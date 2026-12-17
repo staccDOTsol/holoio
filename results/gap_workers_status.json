@@ -1,13 +1,13 @@
 {
   "schema": "holoio/gap-workers-status/2",
-  "updated_unix": 1797545138,
-  "collected": 43,
+  "updated_unix": 1797546668,
+  "collected": 47,
   "counts": {
     "blocked": 1,
-    "partial": 35,
+    "partial": 38,
     "unknown": 3,
     "miss": 2,
-    "pass": 2
+    "pass": 3
   },
   "workers": [
     {
@@ -81,6 +81,18 @@
       "proposed_status": "partial",
       "bytes": 7301,
       "title": "# RESULT \u2014 gap_g14 (G14: Ladder order / no skip / no concurrent rung training)"
+    },
+    {
+      "worker": "gap_g18",
+      "proposed_status": "pass",
+      "bytes": 4418,
+      "title": "# gap_g18 \u2014 G18 Public site mirrored on Tor onion"
+    },
+    {
+      "worker": "gap_g19",
+      "proposed_status": "partial",
+      "bytes": 6651,
+      "title": "# gap_g19 \u2014 G19 live public API surface"
     },
     {
       "worker": "gap_i11",
@@ -175,8 +187,8 @@
     {
       "worker": "gap_l11",
       "proposed_status": "partial",
-      "bytes": 8398,
-      "title": "# RESULT.md \u2014 gap_l11 (SPEC L11)"
+      "bytes": 7455,
+      "title": "# RESULT \u2014 gap_l11 (SPEC item L11)"
     },
     {
       "worker": "gap_lg04",
@@ -215,6 +227,12 @@
       "title": "# gap_m11 \u2014 M11 RESULT"
     },
     {
+      "worker": "gap_m12",
+      "proposed_status": "partial",
+      "bytes": 6971,
+      "title": "# RESULT \u2014 M12 (gap_m12)"
+    },
+    {
       "worker": "gap_m14",
       "proposed_status": "partial",
       "bytes": 5068,
@@ -223,8 +241,14 @@
     {
       "worker": "gap_m18",
       "proposed_status": "partial",
-      "bytes": 7744,
-      "title": "# M18 Result \u2014 gap_m18"
+      "bytes": 11869,
+      "title": "# RESULT \u2014 gap_m18 (SPEC M18)"
+    },
+    {
+      "worker": "gap_m19",
+      "proposed_status": "partial",
+      "bytes": 6737,
+      "title": "# RESULT \u2014 gap_m19 (M19)"
     },
     {
       "worker": "gap_or13",

@@ -1,64 +1,144 @@
-# RESULT.md — gap_l11 (SPEC L11)
+# RESULT — gap_l11 (SPEC item L11)
 
-## Item
-- **ID**: L11 (section 1)
-- **Title**: Registry discovery: `/v1/models` live 159 models, 63 self_run=true, 96 self_run=false NVIDIA/nebius, canonical=false; non-self are listings not receipt-verified independent serving nodes
-- **Proposed status**: **partial** (maximally advanced locally; exact external blocker remains)
+- **Item id:** L11 (section 1)
+- **Proposed status:** **partial** (advanced, not closed)
+- **Priority:** high
 
-### Justification for `partial`
-- Re-verified live: `/v1/models` = 159 models (63 `self_run=true`, 96 `self_run=false`, 0 canonical), with a valid pinned-key `hr1` registry receipt and a manifest `sha256` that recomputes from the live `experts` list.
-- Proved the 96 non-self entries are exactly a live Hugging Face router catalogue snapshot: 5 `nvidia/Nemotron-*` base models (third-party providers nebius/deepinfra/baseten/coreweave/crusoe/river/primalabs/fireworks-ai/modelrun) + 91 prompt-routed capability lanes mapping 1:1 to those models; the 5 base ids and provider lists exactly match a fresh live HF router discovery, and one real HF-router completion returned 200 via Nebius/OpenRouter with **no** `X-Holo-Receipt`.
-- Implemented the missing software capability (`serving_evidence` tiers + non-operator `holoio/serving-attestation/1` + `hr1` verification in `scripts/registry_evidence.py`, wired into `scripts/holowire_registry.py`), validated by 15 unit tests and a local end-to-end synthetic attestation simulation.
-- It is **not pass** because no real outside/non-operator serving node with a pinned key exists, the live registry process (`/opt/holoio-bench/holowire_registry.py`) was not modified/deployed (cwd-only worker), live `/v1/models` still lacks the new evidence fields, and `canonical=false` everywhere (verifier pool remains 2 configured first-party keys).
+## Justification
 
-## Files changed / added (all under worker cwd)
-- `scripts/registry_evidence.py` — **new**. Pure evidence-tier module: `classify_entry`, `verify_serving_attestation` (Ed25519 attestation + embedded hr1 receipt over response bytes, freshness, model binding, operator-key independence), `annotate_entry`, `summarize_counts`, loaders. Defines tiers `receipt_verified_independent`, `receipt_verified_operator`, `node_self_attested`, `operator_live_probe`, `hfindex_listing`, `third_party_listing`.
-- `scripts/holowire_registry.py` — **modified** (additive): annotates every entry with `serving_evidence`, `receipt_verified`, `independent_serving_node`, `evidence_note`; manifest gains `evidence_policy`, `evidence_counts`, `canonical_reason`, `counts.by_serving_evidence`; reads optional `/etc/holowire/independent_nodes.json` + `/etc/holowire/operator_keys.json` (or env). Manifest canonical rule string unchanged.
-- `scripts/registry_discovery_audit.py` — **new**. Read-only live audit producing `results/registry_discovery_audit.json`.
-- `scripts/registry_attestation_sim.py` — **new local-only**. Synthetic ephemeral-key attestation simulation through full `holowire_registry.build()`.
-- `tests/test_registry_discovery.py` — **new**. 15 offline unit tests (no network).
-- `docs/REGISTRY_DISCOVERY_EVIDENCE.md` — **new**. Live snapshot, tiers, attestation schema, remaining gap.
-- `docs/LIVE_GRAPH.md` — **edited** availability-registry section with L11 evidence summary.
-- `results/registry_discovery_audit.json` — **new live evidence** (19/19 checks true).
-- `results/local_registry_build_probe.json` — **new local build probe** (159 entries; tiers 63 operator_live_probe / 96 hfindex_listing; manifest sha recomputes; `live_deployed=false`).
-- `results/local_registry_attestation_simulation.json` — **new local-only sim** (8/8 checks true; `local_only=true`, `live_deployed=false`).
-- `RESULT.md` — this file.
+The live registry is now audited with cryptographic binding and honest
+per-entry provenance, and local registry code can admit genuinely independent
+receipt-verified serving nodes. The item stays **partial** because the actual
+live gap remains: the live `/v1/models` response has **0** receipt-verified
+independent serving nodes; all non-self entries are third-party
+`hfindex`/Hugging Face router listings; `canonical=false` everywhere; no
+k-independent-verifier set exists (D06).
 
-## Commands run and outcomes
-1. Live probe/audit:
-   - `/root/holoio/.venv/bin/python scripts/registry_discovery_audit.py`
-   - exit 0; `checks_all_true=true`; 19 checks; timestamp `generated_unix=1797541446`.
-   - Observed: total=159, self_run_true=63, self_run_false=96, canonical_true=0, receipt_verified_true=0, independent_serving_node_true=0; tiers `{operator_live_probe: 63, hfindex_listing: 96}`; owned_by `{holoio:53, local:2, nvidia:104}`.
-   - Registry receipt: `x-holo-receipt` signature valid under pinned `/etc/holoio/keys/holoio1_ed25519.json`, canonical true, body sha matches.
-   - Manifest sha256 recomputed from live experts == live manifest sha (`2fb40b7b...` at run; dynamic).
-   - HF provenance: 5 base ids exact match + provider sets exact match + 91/91 lanes map; live chat probe model `nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16` status 200 via Nebius/OpenRouter (`x-inference-provider: openrouter`), `has_x_holo_receipt=false`.
-   - Gateway lane `nemotron-3-nano-30b-a3b/coding` without key: HTTP 401 `missing_api_key`, no receipt.
-   - Cairns: verifier_pool 2 (= staked keys 2, no outside keys), state canonical=false, post_count=494, returned 200 posts with 39 distinct authors (only the 2 configured verifier keys present from pool).
-2. Unit tests:
-   - `/root/holoio/.venv/bin/python -m unittest tests.test_registry_discovery -v`
-   - **15 tests, 15 passed, 0 failed** (0.068s).
-3. Local registry build probe:
-   - inline import `holowire_registry.build()` -> 159 entries, tiers `{hfindex_listing:96, operator_live_probe:63}`, canonical_true=0, receipt_verified_true=0, independent=0, manifest sha recompute true; saved to `results/local_registry_build_probe.json`.
-4. Local synthetic attestation simulation:
-   - `/root/holoio/.venv/bin/python scripts/registry_attestation_sim.py`
-   - exit 0; **8/8 checks true**: target `holoio-2` upgraded to `receipt_verified_independent` with `receipt_verified=true`, `independent_serving_node=true`, `canonical=false`; manifest counts 1 receipt_verified; other 158 entries unchanged.
-5. Compile:
-   - `/root/holoio/.venv/bin/python -m py_compile scripts/registry_evidence.py scripts/holowire_registry.py scripts/registry_discovery_audit.py scripts/registry_attestation_sim.py tests/test_registry_discovery.py` -> `COMPILE_OK`.
+Live probe at 2026-12-17 (generated_unix 1797546510) observed:
+- `GET https://rpc.holosol.xyz/v1/models` HTTP 200
+- total **158** entries: **62** `self_run=true`, **96** `self_run=false`,
+  `canonical_true=0`
+- the 96 non-self entries are 5 NVIDIA/Nemotron HF-router models expanded to 96
+  hfindex prompt-routed lanes (`providers` included nebius/deepinfra/baseten/
+  coreweave/crusoe/fireworks-ai/modelrun/primalabs/river)
+- registry response `x-holo-receipt` (`hr1.holo-gw...`): Ed25519 signature,
+  canonical payload, body SHA-256, kind=`registry`, and finalized slot
+  proximity all verified; signer key matches live `/holoio/v1/pubkey` and the
+  Solana pin memo `4PQxcE...` confirmed by two public RPC witnesses
+- fail-closed provenance counts: `operator_self_run_entries=62`,
+  `listed_not_receipt_verified=96`,
+  `receipt_verified_independent_serving_nodes=0`
+- live operator self-run `GET /holoio/v1/run?task=ack&src=000000070040` returns
+  a valid `hr1` inference receipt whose `model_sha` matches the registry
+  `holoio-1` entry (operator self-run, **not** independent)
+- one representative non-self lane call without a prepaid key returned HTTP 401
+  with no `x-holo-receipt` (spot check only, not a claim about all 96)
+- `/holoio/v1/cairns/verifiers`: 2 configured staked keys, `canonical=false`
 
-## Exact evidence paths
-- `results/registry_discovery_audit.json` (live, 19/19 checks: `checks_all_true=true`)
-- `results/local_registry_build_probe.json` (local build, `live_deployed=false`)
-- `results/local_registry_attestation_simulation.json` (local-only synthetic, `local_only=true`, `live_deployed=false`)
-- `docs/REGISTRY_DISCOVERY_EVIDENCE.md`
-- `docs/LIVE_GRAPH.md`
-- `scripts/registry_evidence.py`, `scripts/holowire_registry.py`, `scripts/registry_discovery_audit.py`, `scripts/registry_attestation_sim.py`, `tests/test_registry_discovery.py`
+Note: AGENT_CONTEXT recorded 159/63/96. The live count is dynamic; at this
+probe one ephemeral self-run entry was absent, yielding 158/62/96. Both are
+consistent with the same registry behavior (62/63 self-run operator entries,
+96 non-self listings).
 
-## Remaining gap
-- **External blocker**: no outside/non-operator serving node has a pinned non-operator key or publishes a valid `holoio/serving-attestation/1` + `hr1` receipt for any listed model. All 96 `self_run=false` entries are HF router / hfindex listings served by third-party providers with no HoloIO receipt; all 63 `self_run=true` entries are operator-probed first-party lanes.
-- **Deployment blocker**: the patched registry is local to this worker cwd; the live registry (`/opt/holoio-bench/holowire_registry.py`, process 898340) was not touched, so live `rpc.holosol.xyz/v1/models` still returns the pre-change schema without `serving_evidence` fields (audit records `live_deployed=false`, `nonself_missing_evidence_fields=96`).
-- **Canonical blocker (D06)**: `canonical=false` on every entry/manifest and cairn state; verifier pool is still 2 configured first-party keys and 0 outside keys. Closing requires k distinct staked outside verifiers and a real non-operator node attestation.
+## Files changed / added
+
+Added:
+- `holoio/registry_provenance.py` — fail-closed provenance classification,
+  `hr1` Ed25519 verification (signature/canonical/body/kind/slot), independent
+  attestation check (non-operator key + `model_sha` binding), entry/payload
+  enrichment/audit, configured independent-node probe.
+- `scripts/l11_registry_discovery_audit.py` — live evidence generator; verifies
+  registry receipt, Solana key pin via two RPCs, slot finality, counts,
+  self-run receipt probe, representative non-self probe, verifier pool context.
+- `tests/test_l11_registry_discovery.py` — 13 unit/integration tests (all local;
+  test keys and local HTTP server clearly not independent parties).
+- `docs/L11_REGISTRY_DISCOVERY.md` — details, live evidence, exact remaining gap.
+- `results/l11_registry_discovery_audit.json` — live audit evidence.
+
+Changed:
+- `scripts/holowire_registry.py` — local-only update: emits per-entry
+  `provenance`, `serving_verification`, `serving_verification_reason`,
+  `receipt_verified_independent`, `independent_serving_node`,
+  `canonical_status`, optional `serving_attestation`; manifest
+  `provenance_policy`, `provenance`, and provenance counts; supports optional
+  configured `independent_nodes` / `operator_keys` from
+  `/etc/holowire/sources.json` or env. Not deployed to chi-1/lt-1 by this
+  worker.
+- `docs/LIVE_GRAPH.md` — availability registry provenance/L11 note.
+
+## Commands run
+
+```bash
+/root/holoio/.venv/bin/python -m py_compile \
+  holoio/registry_provenance.py scripts/holowire_registry.py \
+  scripts/l11_registry_discovery_audit.py tests/test_l11_registry_discovery.py
+/root/holoio/.venv/bin/python scripts/l11_registry_discovery_audit.py \
+  --out results/l11_registry_discovery_audit.json
+/root/holoio/.venv/bin/python -m unittest tests.test_l11_registry_discovery -v
+```
+
+Also probed live endpoints:
+- `https://rpc.holosol.xyz/v1/models`
+- `https://rpc.holosol.xyz/holoio/v1/pubkey`
+- `https://rpc.holosol.xyz/holoio/v1/run?task=ack&src=000000070040`
+- `https://rpc.holosol.xyz/holoio/v1/cairns/verifiers`
+- `https://rpc.holosol.xyz/v1/chat/completions` (representative unauth probe)
+- Solana public RPCs: `solana-rpc.publicnode.com`, `api.mainnet-beta.solana.com`
+  (pin memo `4PQxcE...` and slot finality)
+
+## Test counts
+
+- `tests.test_l11_registry_discovery`: **13 passed / 13 run** (0 failures, 0
+  skips, ~2.0 s). Covers fail-closed listing classification, self-asserted
+  flag rejection, operator-key rejection, independent Ed25519 receipt
+  promotion, tampered body/signature/model_sha/kind/slot rejection,
+  noncanonical payload rejection, local mock independent-node HTTP probing,
+  registry builder provenance emission with and without valid attestation, and
+  offline audit behavior.
+- No existing repo-wide suite was run because this worker copy lacks the
+  `swarm/` package (many existing tests import `swarm`); only the new
+  self-contained L11 suite and compile checks were run. Not claiming broader
+  suite status.
+
+## Evidence paths
+
+- `results/l11_registry_discovery_audit.json` — live probe evidence:
+  - `counts`: total=158, self_run_true=62, self_run_false=96,
+    canonical_true_claimed=0, canonical_true_verified=0,
+    receipt_verified_independent_serving_nodes=0,
+    listed_not_receipt_verified=96
+  - `registry_receipt`: ok=true, signature_ok=true, canonical_ok=true,
+    body_ok=true, kind=registry, slot finality verified by two RPCs
+  - `key_pin`: ok=true, memo matches expected holo-gw key on both RPCs
+  - `self_run_receipt_probe`: ok=true, independent=false
+  - `non_self_listing_probe`: HTTP 401, no receipt header
+  - `verifier_pool`: 2 staked keys, canonical=false
+  - `gap_closed`: false
+- `docs/L11_REGISTRY_DISCOVERY.md`
+- `tests/test_l11_registry_discovery.py`
+
+## Remaining gap (exact blocker)
+
+1. Zero independent non-operator serving nodes: no third-party key signs
+   serving/registry responses for any listed model, so all 96 non-self entries
+   remain listings, not receipt-verified serving nodes.
+2. `canonical=false` everywhere; only 2 configured staked verifier keys appear
+   live, not k independent outside verifiers (also D06/B07 gap).
+3. Closing L11 requires an outside operator to run a serving node with its own
+   Ed25519 key signing `hr1` model_sha-bound receipts and have that key admitted
+   as non-operator in registry config. That cannot be fabricated locally.
 
 ## Live vs local/sim distinction
-- **Live (read-only probes only, no deployment)**: `https://rpc.holosol.xyz/v1/models` (HTTP 200, valid pinned-key registry receipt), `https://router.huggingface.co/v1/models` (5 Nemotron models), one real HF-router completion (HTTP 200, provider Nebius/OpenRouter, no `X-Holo-Receipt`), `https://rpc.holosol.xyz/v1/chat/completions` unauthenticated 401, `https://rpc.holosol.xyz/holoio/v1/cairns{,/verifiers,/state}`. No live deployment claimed (`live_deployed=false`).
-- **Local**: `scripts/registry_evidence.py` implementation, patched `scripts/holowire_registry.py` build(), 15 unit tests, local build probe.
-- **Simulation (local only)**: `scripts/registry_attestation_sim.py` uses an ephemeral synthetic Ed25519 node key and synthetic response bytes to prove the attestation upgrade path; it is explicitly not a real independent serving node.
+
+- **Live:** `results/l11_registry_discovery_audit.json` is a real probe of the
+  live public endpoint, with live Ed25519 receipt verification, live Solana
+  memo pin check via two public RPCs, live finalized-slot check, live
+  `/holoio/v1/run` receipt binding, live unauth listing probe, and live
+  verifier-pool read.
+- **Local/not live-deployed:** `holoio/registry_provenance.py`, the
+  `scripts/holowire_registry.py` provenance/independent-node changes,
+  `scripts/l11_registry_discovery_audit.py`, docs, and all test keys/local HTTP
+  server tests. The registry code changes were **not** deployed to chi-1/lt-1;
+  live registry responses do not yet contain the new provenance fields (the
+  audit computes classification externally from the live payload).
+- No fake tests, no paid external calls, no live deployment claimed.
