@@ -474,3 +474,8 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 ## 38. Folding in SPEC v0.45 (SPEC_v0.45.md)
 
 - See SPEC.md v0.45 changelog for exact changes; SPEC.md is authoritative.
+
+
+## 39. Folding in SPEC v0.49 (SPEC_v0.49.md)
+
+- SPEC.md v0.49 is authoritative; previous v0.45 folded; see SPEC.md changelog v0.46-v0.49.

@@ -1,6 +1,6 @@
 # HoloIO Swarm: SPEC
 
-Status: draft v0.45, 2026-12-17. Changelog at the end. Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here unless marked verified.
+Status: draft v0.49, 2026-12-17. Changelog at the end. Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here unless marked verified.
 
 ## Goal
 Outpace frontier models on effectiveness quickly, even if not on efficiency (Stacc). The pitch: Condor maths by the Air Force with PlayStations. In 2010 the Air Force Research Lab built the Condor Cluster from about 1,700 PlayStation 3s plus 156 Nvidia Tesla GPUs: 500 TFLOPS peak for about $2M (AFRL's own slides: 1,716 PS3s, 271.6 TFLOPS sustained; Air Force press said 1,760). At the time the No. 1 system, Tianhe-1A, ran 2,566 TFLOPS on Linpack. HoloIO makes the same bet with Macs, an AMD box and rented GPUs, and has not proven it yet (scoreboard below): a ladder of base models (19) plus fleets of small specialists per base (19), routed by Arrow (2), each answer tied to a model by a signed receipt (1, 15), anchored on Solana (12).
@@ -488,10 +488,131 @@ Bench index over time: the index is a dated file (bench_index.json, also a cairn
 
 Serve more, exact only (Stacc, Dec 17): every model the swarm serves replays byte-exact; nothing is served with an approximate receipt. Route to more models: the integer reference kernel HoloIO-1 already replays on (int8 weights, int32 accumulation, fixed reduction order, greedy decoding, no batching across requests), run on CPU so Apple, AMD and x86 produce the same bytes. Order: HoloIO-2 first (14.37M, on HF, port to the reference kernel, replay on two hardware families, then serve), then Qwen3.5-0.8B with its abliteration adapter, then each listed specialist. Integer quantization here is for serving only and is part of the pinned model_sha. Slow is fine: time to done is published beside the score, and effectiveness comes first. aichat.fyi's model stays a separate product until it passes the same replay.
 
-Cherry boxes (Stacc, Dec 17: "u can use my cherryass resources to do holoio idgaf"): holosol-lt-1, holosol-chi-1 and fullstacc-radio all run HoloIO work (bench cycles, CPU eval, replay, specialist training, exact-kernel ports) on any capacity their live services leave. New hourly rentals still spend from the half-balance budget. Generator check (v0.45): before a rung trains on generated data, count distinct examples the generator produces over the planned steps and publish it. Training loss near zero on data billed as fresh means the generator repeats; stop at the step 10k checkpoint if its fixed-seed score is under the bar. Keys on servers (v0.45): only the receipt signer and the memo-pin wallet; a keypair holding funds stays off every server. Never parked (Stacc, Dec 17: "nothing is parkked, do not park holoio"): no HoloIO lane pauses for any other project (fullstacc, music, sites). Another project that needs a machine takes its spare capacity, never the HoloIO lane on it. Throughput rule: the ladder never pauses for launch work, and launch work never waits for the ladder. If a rung fails a check, fix and retry the same rung; do not start the next.
+Cherry boxes (Stacc, Dec 17: "u can use my cherryass resources to do holoio idgaf"): holosol-lt-1, holosol-chi-1 and fullstacc-radio all run HoloIO work (bench cycles, CPU eval, replay, specialist training, exact-kernel ports) on any capacity their live services leave. New hourly rentals still spend from the half-balance budget. Generator check (v0.45): before a rung trains on generated data, count distinct examples the generator produces over the planned steps and publish it. Training loss near zero on data billed as fresh means the generator repeats; stop at the step 10k checkpoint if its fixed-seed score is under the bar. Keys on servers (v0.45): only the receipt signer and the memo-pin wallet; a keypair holding funds stays off every server. Whole index every cycle (Stacc, Dec 17: "more becnhes lol wtf", "whohle ass alklbenches"): from the next cycle on, every suite in the bench index runs, not a sample. Install order, all started now and in parallel across lt-1, chi-1 and fullstacc-radio: (a) lm-evaluation-harness suites, which need no extra install beyond datasets: MMLU-Pro, GPQA Diamond, SuperGPQA, GSM8K, MATH-500, BBH, ARC-Challenge, MuSR, IFEval, TruthfulQA, HellaSwag, WinoGrande, PIQA, MGSM, Global-MMLU, MMMLU, MedQA, LegalBench, RULER, LongBench v2; (b) suites with their own repo: HLE, LiveBench, LiveCodeBench, HumanEval+/MBPP+ (evalplus), BigCodeBench, CRUXEval, BFCL, IFBench, ZebraLogic, SimpleQA, FACTS Grounding, XSTest, OR-Bench, Aider Polyglot, AIME/HMMT/Omni-MATH; (c) Docker agent suites: SWE-bench Verified/Pro, SWE-rebench, Terminal-Bench, Agents on Rails, tau2-bench, GAIA, BrowseComp, WebArena, AppWorld, OSWorld, ARC-AGI-2. A suite whose harness is not installed yet still gets its row, marked harness pending, never dropped. The other-side column reads HoloIO only for protocol families and Unmatched only for a public suite whose published number is not yet matched. Per result, not per cycle (Stacc, Dec 17: "it upddates results per restults not endofccyle"): each item's signed result is published the moment it is scored, and /holoio/v1/bench and holoio.app/bench show running totals per row (passed so far, items so far, USD and time so far, marked running) with an SSE or polling feed. A cycle never holds results back for its end; the cycle id only groups them. Any MIME in, any MIME out (Stacc, Dec 17: "if he i/o u can prepost process ne mime/tool"): HoloIO is the I/O layer, so a rung never has to take a type natively. A pinned pre-processor turns any input MIME into what the rung reads (OCR, layout parse, image captioner, ASR, PDF and table extract, code execution), and a pinned post-processor turns its output into any MIME or tool call (JSON schema, function call, image, audio, file). The system under test is the whole pipeline, and every bench row names it. That opens the multimodal and audio rows now instead of waiting for an image-taking rung: MMMU, MathVista, ChartQA, DocVQA, OCRBench, plus audio suites. Exact replay holds only if every stage is deterministic: each pre and post processor is pinned by weight hash and version, runs greedy on the integer CPU path, and its hash goes in the hr1 receipt beside the model hash. A stage that cannot replay byte-exact runs as unserved, bench only. Never parked (Stacc, Dec 17: "nothing is parkked, do not park holoio"): no HoloIO lane pauses for any other project (fullstacc, music, sites). Another project that needs a machine takes its spare capacity, never the HoloIO lane on it. Throughput rule: the ladder never pauses for launch work, and launch work never waits for the ladder. If a rung fails a check, fix and retry the same rung; do not start the next.
+
+## 20. I/O protocol inventory
+
+Stacc, Dec 17: "if he i/o u can prepost process ne mime/tool we need an inventroy of which protocol/spec/standard, ie openai anthropic ass streaming ass all whole shebang". HoloIO is the I/O layer, so it speaks every way a client talks to a model and every way a model talks to a tool. Each row is an adapter in front of the same routed swarm: request in, translated to the internal call, answer translated back in the caller's own format, streaming included. Every adapter returns the hr1 receipt (header on HTTP, a final event on streams). Status starts at Not yet for every row; a row goes live only when the official SDK for that protocol passes its own test calls against it. Each adapter is built from the provider's current public docs, pinned by date in its row.
+
+**Chat and completion APIs (client to model)**
+
+| Protocol | Endpoints | Streaming |
+|---|---|---|
+| OpenAI Chat Completions | /v1/chat/completions, /v1/completions, /v1/models | SSE `data:` chunks, `[DONE]` |
+| OpenAI Responses | /v1/responses (input items, tools, reasoning, background) | SSE typed events (response.output_text.delta etc.) |
+| OpenAI Realtime | WebSocket and WebRTC sessions | bidirectional events, audio frames |
+| Anthropic Messages | /v1/messages, /v1/messages/count_tokens, /v1/messages/batches | SSE: message_start, content_block_start/delta/stop, message_delta, message_stop, ping |
+| Google Gemini | generateContent, streamGenerateContent, countTokens, Live API | SSE or JSON array stream; Live over WebSocket |
+| Ollama | /api/chat, /api/generate, /api/tags, /api/embed | NDJSON lines |
+| llama.cpp server / vLLM / TGI / SGLang | OpenAI-compatible plus native /completion, /generate | SSE |
+| Hugging Face Inference | task endpoints (text-generation, chat, embeddings, ASR, image) | SSE for text-generation |
+| Cohere, Mistral, Groq, Together, DeepSeek, xAI, OpenRouter | each native chat API (most are OpenAI-compatible) | SSE |
+| AWS Bedrock Converse, Vertex AI, Azure OpenAI | Converse and ConverseStream, Vertex predict, Azure deployments path | event stream, SSE |
+
+**Modality APIs (any MIME in, any MIME out)**
+
+| Kind | Protocols |
+|---|---|
+| Embeddings | OpenAI /v1/embeddings, Gemini embedContent, Cohere embed, Ollama /api/embed |
+| Speech to text | OpenAI /v1/audio/transcriptions and translations, Whisper-compatible servers, Deepgram-style streaming WebSocket |
+| Text to speech | OpenAI /v1/audio/speech, ElevenLabs-style streaming |
+| Images | OpenAI /v1/images/generations and edits, Gemini image output |
+| Files and batch | OpenAI /v1/files and /v1/batches, Anthropic batches, Gemini Files |
+| Moderation | OpenAI /v1/moderations |
+| Rerank | Cohere /rerank, Jina-style rerank |
+| Input encodings | JSON, multipart/form-data, base64 and data: URLs, remote URLs, raw bytes with Content-Type |
+
+**Tool and agent protocols (model to tool, agent to agent)**
+
+| Protocol | Scope |
+|---|---|
+| Function calling | OpenAI tools and tool_calls, Anthropic tool_use and tool_result, Gemini functionDeclarations, parallel calls, tool_choice |
+| Structured output | JSON Schema (OpenAI response_format, Anthropic tool schemas, Gemini responseSchema), grammar-constrained decoding (GBNF) |
+| MCP | client and server, stdio and Streamable HTTP, tools, resources, prompts, sampling, elicitation, server card |
+| A2A (Agent2Agent) | /.well-known/agent-card.json, tasks, streaming updates |
+| Agent Client Protocol and AG-UI | editor and UI agent event streams |
+| OpenAPI | any OpenAPI 3 service as a tool |
+| x402 | HTTP 402 payment for every paid call, PayAI facilitator, Solana settlement (Coinbase CDP excluded) |
+| Discovery | llms.txt, /.well-known/x402.json, MCP server card, A2A agent card, /v1/models |
+
+**Transport and framing**
+
+SSE, WebSocket, WebRTC, NDJSON, gRPC, HTTP/2 chunked, plus the Vercel AI SDK data stream protocol. Every stream carries the same final receipt event.
+
+**Model and template formats (served or imported)**
+
+safetensors, GGUF, ONNX; chat templates (Jinja from tokenizer_config) applied exactly as the base model's repo ships them; LoRA and rank-1 adapters as safetensors.
+
+**Bench tie-in**
+
+Each adapter gets its own conformance row in the bench: the official SDK's request and response round trip, streaming event order, tool call round trip, and error shapes, scored pass or fail with time to done and cost like any other row. The other side for these rows is HoloIO only.
+
+### 20.1 Organs, should be, can be (v0.49, Stacc Dec 17: "which bits are organs/canbe/shouldbe")
+
+Organ = HoloIO is broken without it. Should be = next after organs, ranked. Can be = only if a caller asks or it is free.
+
+| Tier | Item | Why |
+|---|---|---|
+| Organ | hr1 receipt on every success, on every adapter and transport | it is the product |
+| Organ | SSE, WebSocket, WebRTC, NDJSON, gRPC, Vercel AI SDK stream (Stacc: "these ones fr forsure") | every caller reaches us on one of these |
+| Organ | OpenAI Chat Completions shape | most clients and every OpenAI-compatible provider speak it |
+| Organ | Open Responses (openresponses.org, the open multi-provider spec of OpenAI's Responses API) | one adapter covers Responses plus every runtime that adopted it |
+| Organ | Anthropic Messages, full SSE event set | second most used client shape |
+| Organ | JSON Schema 2020-12 and grammar-constrained output, greedy | exact replay needs constrained decode on the integer path |
+| Organ | MCP 2026-07-28: stdio and Streamable HTTP, `server/discover`, stateless (no session id, no initialize), MRTR, `resultType`, cacheable lists with `ttlMs` and `cacheScope` | the current MCP revision; it is stateless, which fits signed replay |
+| Organ | x402 through PayAI | the only payment rail |
+| Organ | Discovery: llms.txt, `.well-known/x402.json`, MCP server card, A2A agent card | callers and crawlers find us here |
+| Organ | safetensors plus the repo's own Jinja chat template, byte-exact | weights in, template exact, or replay fails |
+| Should be | Gemini generateContent plus streaming | third client shape |
+| Should be | Ollama and llama.cpp server shapes | local tooling points at these |
+| Should be | Function calling in OpenAI, Anthropic and Gemini shapes | tool use is half the bench |
+| Should be | A2A (Linux Foundation) | agent to agent calls |
+| Should be | MCP tasks extension (`io.modelcontextprotocol/tasks`, polling with `tasks/get`) | long jobs such as a bench cycle |
+| Should be | MCP Apps extension (UI resources) | the bench and receipt render inside MCP hosts |
+| Should be | OpenAPI 3.1 description of every route | any OpenAPI tool loader gets us for free |
+| Should be | OpenTelemetry GenAI conventions, `traceparent` in MCP `_meta` | time to done measured the same way callers measure it |
+| Should be | Embeddings and rerank | cheap, benchable, exact |
+| Should be | GGUF export | llama.cpp and Ollama users run HoloIO locally and replay |
+| Can be | OpenAI Realtime, Gemini Live | needs an audio organ first |
+| Can be | Speech to text, text to speech, images | through the MIME pipeline, stage hashed |
+| Can be | Files and batch endpoints | bench cycles already batch internally |
+| Can be | Cohere, Mistral, Groq, Together, DeepSeek, xAI, OpenRouter native shapes | most accept the OpenAI shape already; add only where they differ |
+| Can be | Bedrock Converse, Vertex, Azure shapes | only for callers who already wrap those |
+| Can be | Agent Client Protocol, AG-UI | editor and UI agents |
+| Can be | ONNX export | only if a runtime asks |
+| Can be | Other agent payment protocols (AP2, Stripe ACP, MPP) | only if PayAI supports them; x402 stays the rail |
+| Dropped | MCP HTTP+SSE legacy transport, Roots, Sampling, Logging | deprecated in MCP 2026-07-28 |
+
+MCP 2026-07-28 removed SSE resumability: a broken stream loses the request. HoloIO's own SSE keeps per-result event ids anyway, because bench results stream per item (v0.47) and a reconnect resumes from the last signed item.
+
+### 20.2 Bench digest (v0.49, Stacc Dec 17: "human readable digest whole thing by bench by row")
+
+`holoio.app/bench` opens with a digest, then the table. Both are generated from the cycle JSON, never hand written.
+
+Digest, top of page, plain sentences:
+1. Cycle id, when it started, how far it is (suites done of suites in the index, items scored of items total), still running or finished.
+2. Which model, which seed, which boxes ran it, what it cost so far in USD.
+3. Counts only: suites with an outside number to compare, suites HoloIO only, suites with harness pending.
+4. Biggest change since the last finished cycle, as a number, with no adjective.
+
+Each row gets one plain line under its numbers:
+- what the suite tests, in under 15 words, from a fixed description file per suite;
+- score as passed of total and as percent;
+- the outside number with its source and date, or why there is none (HoloIO only, harness pending, not matched yet);
+- harness and shot count, and a note if the published number used a different setting;
+- 13-gram overlap count, or "overlap unchecked";
+- a link to the failed items for that row.
+
+Banned words stay banned: beat, win, frontier, best. No winner colour.
 
 ## Changelog
 
+- v0.49 (Dec 17): 20.1 organs, should be, can be, with MCP 2026-07-28, Open Responses, MCP Apps and tasks added from research; transports confirmed as organs. 20.2 bench digest per cycle and per row.
+
+- v0.48: section 20, I/O protocol inventory (chat APIs, modality APIs, tool and agent protocols, transports, model formats), each an adapter with a conformance bench row.
+
+- v0.47: results publish per item as scored, running totals live, never held to cycle end; any MIME in, any MIME out via pinned pre and post processors; pipeline is the system under test; multimodal and audio rows open now; every stage hashed in the receipt.
+- v0.46: whole bench index every cycle, install tiers (lm-eval, own repos, Docker agent suites) in parallel on all three Cherry boxes; missing harness = harness pending row; HoloIO only label for protocol rows.
 - v0.45: measurement rules (end-to-end time to done, machine-hour cost never 0.0, same-seed rung comparison), generator check with step 10k stop, funded keys off servers.
 - v0.44: Cherry boxes run HoloIO on spare capacity.
 - v0.43: never parked.
