@@ -70,7 +70,7 @@ export function WhitepaperPage() {
           sources (nothing is listed unless its probe passes; canonical false for every entry). Live probed models include
           HoloIO-1/2 (local CPU workers), HoloIO-3 48.1M v4 and HoloIO-4 143.8M, graph-discovered chat models
           holowire-qwen3.5-9b and holowire-qwen4-35b-a3b (Qwen4-35B-A3B abliterated GGUF on llama.cpp), and 15 distinct
-          Qwen3.5-0.8B specialist LoRA categories served on RunPod. A Qwen4 specialist fleet (15 categories) is not live yet.
+          Qwen3.5-0.8B specialist LoRA categories served on RunPod, plus the live Qwen4 specialist fleet (15 categories).
           HoloIO-3 v4 scores 432/436 on seed 9109 (self-run); HoloIO-4 final 20k checkpoint (sha256 abe0c2e2...) is uploaded
           to release holoio-ladder-20261217 and its final 20k seed-9109 eval landed at 428/436 (0.9817, self-run chi-1 CPU,
           slightly below HoloIO-3 v4); HoloIO-5 430.7M (step 4670), HoloIO-6 1.076B (step 1550) and HoloIO-7 1.24B
