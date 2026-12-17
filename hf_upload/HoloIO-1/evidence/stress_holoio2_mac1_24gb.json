@@ -1,0 +1,292 @@
+{
+  "name": "holoio2_mac1_24gb",
+  "host": "127.0.0.1",
+  "info": {
+    "name": "mac1-h2",
+    "format": "holoio-1",
+    "backend": "mlx",
+    "params": 14371200,
+    "holo_dim": 2048,
+    "ram_slots": 1024,
+    "ram_width": 32,
+    "step": 10000,
+    "corpus": "v2",
+    "has_circuits": true,
+    "has_holo": true,
+    "requests": 1
+  },
+  "note": "",
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 64,
+      "ok": 63,
+      "failed": 1,
+      "exact_rate": 0.9844,
+      "wall_s": 2.348,
+      "req_per_s": 27.26,
+      "latency_ms": {
+        "mean": 36.63,
+        "p50": 17.39,
+        "p95": 119.03,
+        "p99": 138.26,
+        "max": 151.19
+      },
+      "per_task": {
+        "bt_ext": "4/4",
+        "bt_hs": "4/4",
+        "bt_msg": "4/4",
+        "ctx": "3/4",
+        "dns_q": "4/4",
+        "echo": "4/4",
+        "frame": "4/4",
+        "holo": "4/4",
+        "http_req": "4/4",
+        "http_resp": "4/4",
+        "mem": "4/4",
+        "onion": "4/4",
+        "tcp_synack": "4/4",
+        "tracker": "4/4",
+        "udp_echo": "4/4",
+        "xmem_stats": "4/4"
+      },
+      "samples": [
+        {
+          "task": "ctx",
+          "proto": "tcp",
+          "ms": 6.95,
+          "err": "mismatch task=ctx out_hex=14375488"
+        }
+      ]
+    },
+    {
+      "concurrency": 4,
+      "requests": 64,
+      "ok": 61,
+      "failed": 3,
+      "exact_rate": 0.9531,
+      "wall_s": 1.981,
+      "req_per_s": 32.3,
+      "latency_ms": {
+        "mean": 123.74,
+        "p50": 128.72,
+        "p95": 263.97,
+        "p99": 284.06,
+        "max": 294.92
+      },
+      "per_task": {
+        "bt_ext": "4/4",
+        "bt_hs": "4/4",
+        "bt_msg": "4/4",
+        "ctx": "3/4",
+        "dns_q": "2/4",
+        "echo": "4/4",
+        "frame": "4/4",
+        "holo": "4/4",
+        "http_req": "4/4",
+        "http_resp": "4/4",
+        "mem": "4/4",
+        "onion": "4/4",
+        "tcp_synack": "4/4",
+        "tracker": "4/4",
+        "udp_echo": "4/4",
+        "xmem_stats": "4/4"
+      },
+      "samples": [
+        {
+          "task": "dns_q",
+          "proto": "tcp",
+          "ms": 79.52,
+          "err": "mismatch task=dns_q out_hex=06716f7664726f0775667a6b626e78056a6b7670766200"
+        },
+        {
+          "task": "ctx",
+          "proto": "udp",
+          "ms": 212.52,
+          "err": "mismatch task=ctx out_hex=b40e27b0"
+        },
+        {
+          "task": "dns_q",
+          "proto": "tcp",
+          "ms": 90.44,
+          "err": "mismatch task=dns_q out_hex=09756f74666b63646c6a04787569666203617a7100"
+        }
+      ]
+    },
+    {
+      "concurrency": 16,
+      "requests": 64,
+      "ok": 61,
+      "failed": 3,
+      "exact_rate": 0.9531,
+      "wall_s": 1.978,
+      "req_per_s": 32.35,
+      "latency_ms": {
+        "mean": 474.72,
+        "p50": 300.6,
+        "p95": 1456.1,
+        "p99": 1690.36,
+        "max": 1716.71
+      },
+      "per_task": {
+        "bt_ext": "4/4",
+        "bt_hs": "4/4",
+        "bt_msg": "4/4",
+        "ctx": "2/4",
+        "dns_q": "3/4",
+        "echo": "4/4",
+        "frame": "4/4",
+        "holo": "4/4",
+        "http_req": "4/4",
+        "http_resp": "4/4",
+        "mem": "4/4",
+        "onion": "4/4",
+        "tcp_synack": "4/4",
+        "tracker": "4/4",
+        "udp_echo": "4/4",
+        "xmem_stats": "4/4"
+      },
+      "samples": [
+        {
+          "task": "dns_q",
+          "proto": "tcp",
+          "ms": 261.23,
+          "err": "mismatch task=dns_q out_hex=0769666f64636b790771776c67616b7204717863626e05616d6c7000"
+        },
+        {
+          "task": "ctx",
+          "proto": "udp",
+          "ms": 884.69,
+          "err": "mismatch task=ctx out_hex=5ffea8b9"
+        },
+        {
+          "task": "ctx",
+          "proto": "udp",
+          "ms": 656.24,
+          "err": "mismatch task=ctx out_hex=08ba136a"
+        }
+      ]
+    },
+    {
+      "concurrency": 32,
+      "requests": 64,
+      "ok": 61,
+      "failed": 3,
+      "exact_rate": 0.9531,
+      "wall_s": 1.959,
+      "req_per_s": 32.67,
+      "latency_ms": {
+        "mean": 869.95,
+        "p50": 764.61,
+        "p95": 1832.32,
+        "p99": 1846.57,
+        "max": 1846.59
+      },
+      "per_task": {
+        "bt_ext": "4/4",
+        "bt_hs": "4/4",
+        "bt_msg": "4/4",
+        "ctx": "2/4",
+        "dns_q": "3/4",
+        "echo": "4/4",
+        "frame": "4/4",
+        "holo": "4/4",
+        "http_req": "4/4",
+        "http_resp": "4/4",
+        "mem": "4/4",
+        "onion": "4/4",
+        "tcp_synack": "4/4",
+        "tracker": "4/4",
+        "udp_echo": "4/4",
+        "xmem_stats": "4/4"
+      },
+      "samples": [
+        {
+          "task": "dns_q",
+          "proto": "tcp",
+          "ms": 648.74,
+          "err": "mismatch task=dns_q out_hex=02666f017007686a63636b686805737a70747a6b00"
+        },
+        {
+          "task": "ctx",
+          "proto": "udp",
+          "ms": 1479.24,
+          "err": "mismatch task=ctx out_hex=6af36e23"
+        },
+        {
+          "task": "ctx",
+          "proto": "udp",
+          "ms": 1597.59,
+          "err": "mismatch task=ctx out_hex=e33f5063"
+        }
+      ]
+    },
+    {
+      "concurrency": 64,
+      "requests": 64,
+      "ok": 58,
+      "failed": 6,
+      "exact_rate": 0.9062,
+      "wall_s": 1.923,
+      "req_per_s": 33.29,
+      "latency_ms": {
+        "mean": 1170.42,
+        "p50": 1217.95,
+        "p95": 1913.44,
+        "p99": 1916.58,
+        "max": 1916.59
+      },
+      "per_task": {
+        "bt_ext": "4/4",
+        "bt_hs": "4/4",
+        "bt_msg": "4/4",
+        "ctx": "1/4",
+        "dns_q": "1/4",
+        "echo": "4/4",
+        "frame": "4/4",
+        "holo": "4/4",
+        "http_req": "4/4",
+        "http_resp": "4/4",
+        "mem": "4/4",
+        "onion": "4/4",
+        "tcp_synack": "4/4",
+        "tracker": "4/4",
+        "udp_echo": "4/4",
+        "xmem_stats": "4/4"
+      },
+      "samples": [
+        {
+          "task": "ctx",
+          "proto": "tcp",
+          "ms": 515.86,
+          "err": "mismatch task=ctx out_hex=69c85e3f"
+        },
+        {
+          "task": "dns_q",
+          "proto": "tcp",
+          "ms": 618.18,
+          "err": "mismatch task=dns_q out_hex=01760674717a736900"
+        },
+        {
+          "task": "dns_q",
+          "proto": "tcp",
+          "ms": 964.15,
+          "err": "mismatch task=dns_q out_hex=066c657a6e6863096b6266666d626a716d086675617270647700"
+        },
+        {
+          "task": "dns_q",
+          "proto": "tcp",
+          "ms": 1362.68,
+          "err": "mismatch task=dns_q out_hex=0963657667616c76697a076f7778676e7a06666861676c6e00"
+        },
+        {
+          "task": "ctx",
+          "proto": "udp",
+          "ms": 1677.73,
+          "err": "mismatch task=ctx out_hex=8da7c1ef"
+        }
+      ]
+    }
+  ],
+  "total_wall_s": 10.21
+}

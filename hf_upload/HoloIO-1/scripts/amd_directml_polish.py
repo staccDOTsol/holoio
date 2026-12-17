@@ -26,8 +26,8 @@ from holoio.corpus import make_example, encode_example, pad_batch, MAX_LEN_V2
 
 def build_batch(rng, batch, max_len):
     # targeted mixture for weak HOLOIO-2 v2 tasks
-    weights = [(T_DNS_Q, 0.22), (T_HTTP_RESP, 0.26), (T_FRAME, 0.14), (T_CTX, 0.18),
-               (T_ECHO, 0.05), (T_HTTP_REQ, 0.05), (T_BT_EXT, 0.05), (T_BT_HS, 0.025), (T_BT_MSG, 0.025)]
+    weights = [(T_DNS_Q, 0.34), (T_CTX, 0.34), (T_FRAME, 0.12), (T_BT_MSG, 0.08),
+               (T_ECHO, 0.03), (T_HTTP_REQ, 0.03), (T_HTTP_RESP, 0.03), (T_BT_EXT, 0.02), (T_BT_HS, 0.01)]
     tasks = [t for t, _ in weights]; probs = np.array([w for _, w in weights]); probs /= probs.sum()
     seqs = []
     for _ in range(batch):

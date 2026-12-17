@@ -23,7 +23,7 @@ except Exception:  # pragma: no cover - numpy-only machines
     mx = None
     HAS_MLX = False
 
-from .vocab import BOS, EOS, SEP, TASKS, DEFAULT_CFG
+from .vocab import BOS, EOS, SEP, TASKS, TASKS_V2, DEFAULT_CFG
 from .corpus import prompt_for, BT_HANDSHAKE_PREFIX
 from .st import load_file, load_metadata
 from .circuits import (
@@ -57,8 +57,11 @@ class HoloIO:
             self.model, _t, _m = load_checkpoint(checkpoint_path)
             self.backend = "mlx"
             self.is_numpy = False
-        self.cb = CircuitBank(self.tensors)
-        self.holo = HoloCodec(self.tensors)
+        # A learned-only HOLOIO-2 snapshot may omit compiled organ tensors
+        # (`circ.*`, `holo.*`). Load them when present; commands that need a
+        # missing organ raise a clear error instead of crashing construction.
+        self.cb = CircuitBank(self.tensors) if "circ.sha256.h0" in self.tensors else None
+        self.holo = HoloCodec(self.tensors) if "holo.codebook.re" in self.tensors else None
         self.ram = DeltaRAM.from_tensors(self.tensors)
         xmem_path = getattr(self, "xmem_path", None) or (self.persist_path + ".xmem.json")
         self.xmem_path = xmem_path
@@ -92,9 +95,13 @@ class HoloIO:
             return json.dumps({
                 "name": self.name, "format": self.meta.get("format", "holoio-1"),
                 "backend": self.backend,
-                "params": self.nparams, "holo_dim": self.holo.dim,
+                "params": self.nparams,
+                "holo_dim": self.holo.dim if self.holo is not None else None,
                 "ram_slots": self.ram.slots, "ram_width": self.ram.width,
                 "step": int(self.meta.get("step", 0)),
+                "corpus": self.meta.get("corpus", "v1"),
+                "has_circuits": self.cb is not None,
+                "has_holo": self.holo is not None,
                 "requests": self.requests,
             }).encode()
 
@@ -128,7 +135,36 @@ class HoloIO:
                 raise ValueError("ctx payload must be 11 bytes")
             return self.lm_generate(TASKS["ctx"], payload, max_new=8)
 
+        # -- HOLOIO-2 corpus v2 learned tasks ------------------------------
+        if cmd == CMD_DNS_Q:
+            if not (1 <= len(payload) <= 80):
+                raise ValueError("dns_q payload must be 1..80 bytes")
+            labels = payload.split(b".")
+            if any(not (1 <= len(l) <= 63) for l in labels):
+                raise ValueError("dns_q labels must be 1..63 bytes")
+            # target length is len(payload) + 2 (length bytes + root zero)
+            return self.lm_generate(TASKS_V2["dns_q"], payload, max_new=len(payload) + 8)
+
+        if cmd == CMD_HTTP_REQ:
+            if not (1 <= len(payload) <= 40):
+                raise ValueError("http_req payload must be 1..40 bytes")
+            # target = len(path) + 59 bytes of fixed HTTP/1.0 request framing
+            return self.lm_generate(TASKS_V2["http_req"], payload, max_new=len(payload) + 64)
+
+        if cmd == CMD_HTTP_RESP:
+            if not (1 <= len(payload) <= 32):
+                raise ValueError("http_resp payload must be 1..32 bytes")
+            # target = len(body) + 73 bytes of fixed HTTP/1.0 response framing
+            return self.lm_generate(TASKS_V2["http_resp"], payload, max_new=len(payload) + 80)
+
+        if cmd == CMD_BT_EXT:
+            if len(payload) != 20:
+                raise ValueError("bt_ext payload must be 20 bytes")
+            return self.lm_generate(TASKS_V2["bt_ext"], payload, max_new=64)
+
         if cmd == CMD_TCP_SYNACK:
+            if self.cb is None:
+                raise ValueError("checkpoint has no compiled circuit tensors (circ.*)")
             parse_tcp(payload)
             isn = int.from_bytes(sha256(self.cb, payload)[:4], "big")
             return tcp_synack_from_syn(payload, server_isn=isn)
@@ -137,12 +173,16 @@ class HoloIO:
             return udp_echo_wire(payload)
 
         if cmd == CMD_ONION:
+            if self.cb is None:
+                raise ValueError("checkpoint has no compiled circuit tensors (circ.*)")
             if len(payload) != 32:
                 raise ValueError("onion payload must be a 32-byte ed25519 seed")
             ident = tor_v3_identity(self.cb, payload)
             return ident["hostname"] + b"\x00" + ident["pubkey"] + ident["expanded"]
 
         if cmd == CMD_ONION_PUB:
+            if self.cb is None:
+                raise ValueError("checkpoint has no compiled circuit tensors (circ.*)")
             if len(payload) != 32:
                 raise ValueError("onion_pub payload must be a 32-byte ed25519 pubkey")
             return tor_v3_onion_from_pubkey(self.cb, payload)
@@ -175,6 +215,8 @@ class HoloIO:
             return ram_disk.read(int.from_bytes(payload, "big"))
 
         if cmd == CMD_HOLO_RT:
+            if self.holo is None:
+                raise ValueError("checkpoint has no hologram tensors (holo.*)")
             if not (1 <= len(payload) <= self.holo.slots):
                 raise ValueError(f"holo_rt payload must be 1..{self.holo.slots} bytes")
             rec, score, _H = self.holo.roundtrip(payload)

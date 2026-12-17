@@ -34,7 +34,7 @@ def make_batch(rng, batch, max_len=MAX_LEN, tasks=None):
     return pad_batch(seqs, max_len)
 
 
-def generate_batched(model, prompts, max_new=76, eos=EOS):
+def generate_batched(model, prompts, max_new=160, eos=EOS):
     """Greedy decode for prompts that all have the same length."""
     B = len(prompts)
     L = len(prompts[0])

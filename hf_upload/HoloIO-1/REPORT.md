@@ -102,7 +102,7 @@ Checked against leCore `CAPABILITIES.md` (2026-12-17):
 
 | Artifact | HF commit | Notes |
 |---|---|---|
-| `staccs/HoloIO-1` | **`819b6c0e3930`** | Gate-report + truthfulness commit; supersedes earlier `10552c75` (do not cite `10552c` as latest) |
+| `staccs/HoloIO-1` | gate-report commit `819b6c0e3930` | Gate-report + truthfulness commit; supersedes earlier `10552c75`; later docs/evidence pushes advance HF repo HEAD (query HF API for current HEAD) |
 | `staccs/HoloIO-2` | **`e2f5edbf0d82`** | Initial HOLOIO-2 release: 14.37M, v2 tasks, pre-polish2 89.68% held-out; polish2 re-eval must use fresh held-out seed |
 | `staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e` | collection | HoloIO-1 + HoloIO-2 |
 
@@ -111,3 +111,5 @@ Checked against leCore `CAPABILITIES.md` (2026-12-17):
 - **Gate 5 (manifest-gated `/v1/models`) is BLOCKED until `X-Holo-Receipt` is live on BOTH `aichat.fyi/v1/models` and holo-gw (`rpc.holosol.xyz`)**; local/mock tests alone cannot pass gate 5. Live probe is executed by `scripts/rebuild_gates.py` and recorded in `results/rebuild_gates.json` (currently both lack `X-Holo-Receipt`; aichat exposes old `X-Aichat-Receipt-Id`/`Payment-Receipt` headers; rpc exposes `x-holosol-*`).
 - **Gate 1** remains local-demo-only (w20 tests/demo); it is not evidence of live deployment.
 - **HOLOIO-2 polish-2 evaluation rule:** the 89.68% on the card is pre-polish2 held-out seed 3003. Any republished polish-2 checkpoint MUST be scored on a **fresh held-out seed** (eval.py `--seed` added; e.g. 7007) as the headline number, with seed 3003 reported separately as the original set, because polish2 trained directly on the weak task families from that set.
+
+- **GitHub:** [staccDOTsol/holoio](https://github.com/staccDOTsol/holoio)

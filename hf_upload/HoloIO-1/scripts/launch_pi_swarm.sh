@@ -17,7 +17,8 @@ seed_worker() {
   if [ -d "$d" ]; then rm -rf "$d"; fi
   mkdir -p "$d/results/e2e"
   cp -R "$SRC/holoio" "$SRC/scripts" "$SRC/tests" "$SRC/assets" "$d/"
-  cp "$SRC/README.md" "$SRC/REPORT.md" "$SRC/SPEC_PLAN.md" "$d/" 2>/dev/null || true
+  cp "$SRC/README.md" "$SRC/REPORT.md" "$SRC/SPEC_PLAN.md" "$SRC/REBUILD.md" "$SRC/REBUILD_v2.md" "$d/" 2>/dev/null || true
+  cp "$SWARM_ROOT/NUDGE.md" "$SWARM_ROOT/STEER_NUDGE.md" "$d/" 2>/dev/null || true
   cp "/Users/stacc/SPEC.md" "$d/SPEC.md" 2>/dev/null || true
   cp "$SRC/results/eval_final.json" "$SRC/results/unit_tests.json" "$SRC/results/xmemory_bench.json" "$d/results/" 2>/dev/null || true
   cp "$SRC/results/e2e/cluster_main.json" "$SRC/results/e2e/tor_remote.json" "$SRC/results/e2e/live_bittorrent_swarm.json" "$SRC/results/e2e/amd_vulkan_bench.json" "$SRC/results/e2e/tor_live_onion_http.json" "$SRC/results/e2e/amd_raw_socket.json" "$d/results/e2e/" 2>/dev/null || true

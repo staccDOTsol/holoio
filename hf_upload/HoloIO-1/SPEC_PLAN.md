@@ -148,3 +148,82 @@ logs under `~/holoio-swarm/logs/<name>.log`. Launcher: `scripts/launch_pi_swarm.
 - **Step 1 is local demo only:** live `aichat.fyi/v1/models` still returns usual Qwen list without `X-Holo-Receipt`; live `rpc.holosol.xyz` has `x-holosol-*` not `X-Holo-Receipt`; existing `X-Aichat-Receipt-Id`/`Payment-Receipt` are old payment headers. No live deployment claimed.
 - **Step 2 independent check:** old vouch/tip (pre- and post-schema non-cairn) score zero in w25 `graph_bus.py` (`results/e2e/w25_old_vouch_tip_zero.json`); control fresh qwg/cairn/1 verify moves trust. Gate 2 still BLOCKED until w25 tests/RESULT are green.
 - **AMD Vulkan stress:** 600/600 exact, conc 1–64, 109.02 req/s, 2,714.7 gen tok/s after `-np 64 --kv-unified-per-slot 128`.
+
+
+## 9. Folding in SPEC v0.7 ("SPEC_again.md") — WAN router, fitness market, extended first test
+
+### §2 Router rewritten for the open internet
+- **2.1 Lag — two-level routing:** WAN RTT (20-200 ms) > decode step (10-30 ms) so per-token routing never crosses network. Global per request/chunk C=64: score prompt prefix against manifest prototypes, aggregate per node over adapters held, pick best coverage-weighted score minus latency penalty λ·RTT. Local per-token/per-layer Arrow over resident adapters only. Migration at chunk boundary if another node preferred by > μ (`μ=0.02`); same base → one re-prefill, not KV transfer. Pool hop unchanged.
+- **2.2 Manifest lag — slot-pinned routing:** route(slot, prompt, prototypes(manifest(slot))) pure function; accept slots within last R anchor windows (`R=5`), refuse older; in-flight finish on starting slot (§3 stage 7).
+- **2.3 Numeric entropy — replayable routing:** fixed-point scores (int16 cosine after L2 normalize), ties broken by expert hash, hysteresis switch only if challenger beats incumbent by ε (`ε=0.02`), receipt carries router trace hash (chosen experts/weights per chunk), verifiers replay trace never re-route.
+- **2.4 Sampling entropy:** sampling seed = H(slot_hash ‖ request_id).
+- **2.5 Churn:** mask experts with no live replica, hedge to second replica after τ=2×p50 latency, top-k falls through; prototypes keyed by expert hash not node.
+- **2.6 Adversarial entropy:** prototype hijack countered by normalization + GenKnowSub + per-expert routing-share cap `s_max=25%` per anchor window; prompt steering countered by trust gate + independent verify; score inflation/trace mismatch fails spot checks.
+- **2.7 Retrain drift:** prototypes keyed by expert hash (stale prototypes can't route new weights).
+- **2.8 Scale:** beyond a few hundred adapters/pool cluster prototypes and route coarse-to-fine.
+- Open params: C=64, λ tuned so 100 ms RTT costs one score decile, μ=ε=0.02, R=5, τ=2×p50, s_max=25%.
+
+### §6 + §14 Fitness: permissionless market selection
+- `fitness(e, window) = verified_quality(e) × demand_share(e)`: verified_quality = trust EMA from verify cairns (zero → unroutable regardless of earnings); demand_share = share of paid routed weight in window (allocation only, never truth).
+- Darwinian map: organism=expert hash; reproduction=fork/retrain w parent; inheritance=lineage royalties; mutation=retrain/new data/rank; selection=routing share next manifest; death=decay 0 after N epochs (stays listed/revivable); niche=domain bucket+pool.
+- Mechanical fixes: exploration budget ρ=10% routed weight UCB-style to gated experts with few verified calls + s_max; parasite forks must beat parent on parent's eval by δ=1 eval point else share niche/royalties; Goodhart eval rotation + verifier stake slash; collusion k distinct staked verifiers assigned seeded from slot hash; Sybil stake+PoW (mining = Sybil cost not weight proof); monoculture diversity metric manifest condition; commons erosion general-set non-regression.
+- §6 spot checks now deterministic mismatch in **output OR router trace** slashes stake; no verified calls N epochs weight→0 nothing deleted.
+- First test add-on: run §10 with ρ=10%, δ=1, one deliberate parasite fork shows no routing share gain over parent.
+
+### §10 First test additions (items 6-7)
+6. Routing disagreement rate: two nodes on same slot route same 1,000 requests → target **0 mismatches** after 2.3/2.4.
+7. Throughput and score at **10, 100, 1,000 experts**: per-token vs per-chunk global routing, rank-1 Arrow vs GenKnowSub.
+
+### Implementation workers folded
+- `w27_router_wan` (mac1): §2.1-2.8 WAN router, fixed-point replayable trace, slot-pinned routing, churn/hedge, adversarial caps, scale; benchmark 0-mismatch 1000 req + 10/100/1000 experts.
+- `w28_fitness` (mac1): §14 market fitness, ρ=10%, s_max 25%, δ=1 parasite fork, decay/revival, royalties, collusion seeding; sim.
+- `w29_first_test_ext` (mac2): extend §10 harness with items 6-7 + ρ=10%/δ=1/parasite-fork add-on, self-contained.
+- `w30_spec_v7_conformance` (mac2): independent v0.7 conformance matrix §2.1-2.8, §10 6-7, §14.
+- Existing gate/REBUILD v0.2 order unchanged: only w21 step3 active; w22-23 parked; w24 measurement done (DROP expert_hash header); w25 step2 gate passed (57 tests + old vouch/tip zero).
+
+
+## 10. Folding in SPEC v0.8 (SPEC_v08.md) — bribed-resistant router, item 8, status alignment
+
+### §2.9 Decentralized, bribe-resistant routing
+- Router is a pure function => no router operator/vote. Threat: serving node steers to expert paying kickback. Defense = optimistic fraud proof (not per-call proof):
+  1. **Client-side global hop:** prototypes public in manifest(slot); client SDK computes global hop (pool, node, expert set) and signs into request; node has no discretion over eligible experts.
+  2. **Commit before audit:** every receipt carries router trace hash (per-chunk/per-layer local picks+weights); receipts batched into next cairn merkle root (§13) so committed before audit draw.
+  3. **Random prover after the fact:** VRF over later finalized slot hash selects audited receipts (p_audit per domain) and staked verifier replays each; neither known at serve time; verifier never from same owner.
+  4. **Slash sized to bribe:** node stake >= max_kickback_per_call / p_audit (+ margin); failed replay slashes node + drops trust; verifier covering mismatch slashed too (retract upheld by k others).
+  5. **Open challenge:** any key can replay any anchored receipt within W slots + post retract with mismatching trace.
+  6. **Why not ZK:** per-token Arrow+adapter SNARK too heavy today; fixed-point replayable trace (2.3) + random audits gives no-bribe cheaply.
+- Open params: p_audit 1% default, 10% high-value; stake floor 100× median per-call fee at 1%.
+- §6 spot checks updated: VRF-selected sample replayed by VRF-assigned staked verifier; deterministic mismatch (output OR router trace) slashes stake.
+- §10 item 8: bribed node routes 5% of traffic off-trace to favored expert; VRF audits at p_audit catch within expected count and slash it; honest node never slashed.
+- §11: built locally items are swarm reports; offline v0.7/v0.8 workers (WAN router, fitness, first-test 6-8) are **simulations** and do NOT count as gates or unlock anything ahead of step 4.
+- §1 status: HoloIO-1 @819b6c0 exact codec <=64B; stress exact mac1/AMD Vulkan 600/600; mac2 319/320; HoloIO-2 @e2f5edb 89.68% pre-polish heldout (ctx 20/40, dns_q 17/40), polish2 must rescore on fresh held-out before republish; specialist LoRA local only, no Holosol traffic; personal not built; router w3 local + w27 in progress + 2.9 not built.
+
+### Implementation workers folded
+- `w31_bribe_router` (mac2): §2.9 client-signed global hop, commit-before-audit trace hash+cairn merkle batch, VRF-after-the-fact audit selection (p_audit 1%/10%), verifier assignment excluding owner, stake floor/slash sizing, open challenge/retract, §10 item 8 bribed node sim (5% off-trace) caught & slashed, honest never slashed; tests + JSON.
+- `w32_spec_v8_conformance` (mac1): independent conformance matrix for new v0.8 clauses (§2.1/2.9 client hop, §6 VRF spot checks, §10 item8, §11 simulation non-gate rule, open params, status truthfulness); tests + JSON.
+- Offline v0.8 simulations explicitly do not unlock gated steps 4-7 (gate script unchanged; only step checks count).
+
+
+## 11. Folding in SPEC v0.9 (SPEC_v09.md) — §2.9 tightened + §15 live deployment checklist
+
+### §2.9 additions (items 7-13)
+7. **Beacon:** audit seed = H(finalized slot hash at anchor_slot + D), D=32 slots after commit anchor, combined with threshold VRF from staked committee (t/n=3/5; any t reveal suffices). Committee stall past 2D -> fall back to slot hash alone and double p_audit that window.
+8. **Stake sizing:** kickback not observable -> size against cap. Per domain: fee_ref = median per-call fee over last 7 days anchored receipts; kickback_cap = κ·fee_ref (κ default 50, raised by rule-fork on disputes); node stake >= kickback_cap / p_audit × 2 per concurrent request slot, valued in SOL at anchor slot via on-chain stake program (no external oracle); f refuses to list domain without both set.
+9. **Lockup:** stake withdrawal cooldown >= W + 2D + one full anchor window.
+10. **Inclusion & withholding:** receipt valid only if hash appears in anchored cairn batch within one anchor window of serving; client keeps signed receipt and can post directly as cairn; signed unanchored receipt = proof of withholding -> slashes node like failed replay; payment settles against anchored receipt (withholding forfeits fee).
+11. **Canonical trace encoding:** deterministic CBOR (RFC 8949 §4.2), field order {f_version, slot, request_id, pool, node_set, chunks:[{chunk_idx, layers:[{layer, experts:[hash], weights:[int16]}]}]}; trace_hash = sha256(trace); replay scores/weights on pinned reference kernel; mismatch counts only if reproduces on reference kernel.
+12. **Verifier conflict graph:** keys declare owner; graph links keys that co-sign, share funding paths, or repeatedly verify each other; verifier sampling stake-weighted over keys at graph distance >= 2 from node and from expert owner; covering mismatch slashes verifier.
+13. **Audit confidence:** catch prob 1-(1-c*p)^N at cheat fraction c, audit rate p; c=5%,p=1% -> ~39% after 1000 calls, 99% after ~9,200; §10 item 8 must report catch-time distribution over >=100 seeds (not one run) and run honest node through disputes + tolerance-band noise with zero slashes.
+- Open params: p_audit 1% default / 10% high-value, κ=50, D=32 slots, committee t/n=3/5.
+
+### §15 Deployment checklist (live) — before any step counts as live
+1. Both gateways (`aichat.fyi/v1/models`, `rpc.holosol.xyz`) return `X-Holo-Receipt` on a real request, probe recorded in `results/rebuild_gates.json`; Gate 5 depends on this.
+2. Receipts appear in an anchored cairn batch within one window.
+3. Spot-check audits fire at configured p_audit on live receipts.
+4. Offline simulations (WAN router, fitness, bribe sim, conformance matrices) never count toward this list.
+5. HF cards and GitHub repo pushed after every gate change so public record matches gate file.
+
+### Implementation workers folded
+- `w33_v09_tighten` (mac1): §2.9 items 7-13 (beacon/committee VRF+fallback, κ=50 7-day median fee stake formula, lockup W+2D+window, inclusion/withholding slash, canonical CBOR trace hash, owner conflict graph distance≥2 stake-weighted verifier sampling, audit-confidence ≥100 seeds + honest zero-slash through disputes/noise); tests + JSON.
+- `w34_deployment_checklist` (mac2): §15 deploy checklist probe script (`scripts/deployment_checklist.py`) + results/deployment_checklist.json: live gateway header probes, anchored cairn batch check status, live spot-check audit status, offline-sim non-gate invariant, public record freshness check (git/HF); honest status all live items false until deployed.
+- Main agent: gate script records deployment checklist statuses (live header false, anchored batch not live, live audits not live); GitHub/HF pushed on each gate/doc change.

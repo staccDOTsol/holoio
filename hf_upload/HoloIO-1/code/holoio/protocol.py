@@ -23,6 +23,12 @@ CMD_XMEM_ADD = 0x11      # UTF-8 message text -> JSON ingest result (xMemory dec
 CMD_XMEM_QUERY = 0x12    # UTF-8 question -> JSON top-down retrieval result
 CMD_XMEM_STATS = 0x13    # JSON xMemory hierarchy stats
 
+# HOLOIO-2 compiled-lane v2 tasks (learned byte transformer, corpus v2)
+CMD_DNS_Q = 0x14         # dotted domain name -> DNS QNAME wire bytes (learned)
+CMD_HTTP_REQ = 0x15      # path bytes -> HTTP/1.0 GET request (learned)
+CMD_HTTP_RESP = 0x16     # body bytes -> HTTP/1.0 200 OK response (learned)
+CMD_BT_EXT = 0x17        # 20B peer_id -> bencoded ut_metadata extension dict (learned)
+
 CMD_NAMES = {
     CMD_ECHO: "echo", CMD_FRAME: "frame", CMD_TCP_SYNACK: "tcp_synack",
     CMD_UDP_ECHO: "udp_echo", CMD_BT_HS: "bt_hs", CMD_BT_MSG: "bt_msg",
@@ -31,4 +37,6 @@ CMD_NAMES = {
     CMD_MEM_WP: "mem_wp", CMD_MEM_RP: "mem_rp", CMD_HOLO_RT: "holo_rt",
     CMD_INFO: "info", CMD_XMEM_ADD: "xmem_add", CMD_XMEM_QUERY: "xmem_query",
     CMD_XMEM_STATS: "xmem_stats",
+    CMD_DNS_Q: "dns_q", CMD_HTTP_REQ: "http_req", CMD_HTTP_RESP: "http_resp",
+    CMD_BT_EXT: "bt_ext",
 }
