@@ -86,6 +86,7 @@ def main():
     max_len = max(int(cfg.get("max_len", MAX_LEN_V2)), MAX_LEN_V2)
 
     pool = None
+    rejected = 0
     if a.workers and a.workers > 1:
         ctx = mp.get_context("spawn")
         pool = ProcessPoolExecutor(max_workers=a.workers, mp_context=ctx, initializer=_init_worker, initargs=(tuple(eval_seeds),))
