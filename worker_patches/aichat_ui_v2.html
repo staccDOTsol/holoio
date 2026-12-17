@@ -533,6 +533,10 @@ a { color: var(--accent-2); }
       <div class="acct-tier"><span>Top up credits</span><span class="tag">Same-site</span></div>
       <div class="acct-sub">Pick a pack. Card or x402 upto with a browser wallet on Base USDC. Credits auto-connect here.</div>
       <div class="pack-grid" id="packGrid"></div>
+      <div class="claim-row" id="customRow" style="display:none;margin:0 0 8px;">
+        <span style="display:flex;align-items:center;font-size:14px;color:var(--muted);">$</span>
+        <input class="small-input" id="customUsd" type="number" min="0.01" max="500" step="0.01" placeholder="Custom USD amount" inputmode="decimal" />
+      </div>
       <div class="pay-method" id="payMethod">
         <button type="button" data-method="card" class="selected">Card / Stripe</button>
         <button type="button" data-method="wallet">Wallet x402 upto</button>
@@ -1564,7 +1568,19 @@ a { color: var(--accent-2); }
   ];
 
   function setTopupMsg(text, cls) { var el = $("topupMsg"); el.textContent = text || ""; el.className = "acct-msg" + (cls ? " " + cls : ""); }
-  function selectedPackObj() { return TOPUP_PACKS.find(function (p) { return p.id === selectedPack; }) || TOPUP_PACKS[1]; }
+  function customAmount() {
+    var el = $("customUsd");
+    var v = el ? Number(el.value) : NaN;
+    return Number.isFinite(v) ? Math.round(v * 100) / 100 : NaN;
+  }
+  function selectedPackObj() {
+    if (selectedPack === "custom") {
+      var v = customAmount();
+      var usd = Number.isFinite(v) && v > 0 ? v : 0;
+      return { id: "custom", label: "$" + usd.toFixed(2), credits: Math.floor(usd * 20000), sub: "custom", usd: usd };
+    }
+    return TOPUP_PACKS.find(function (p) { return p.id === selectedPack; }) || TOPUP_PACKS[1];
+  }
   function detectEvmProviders() {
     var list = [];
     eip6963List.forEach(function (d) {
@@ -1691,6 +1707,14 @@ a { color: var(--accent-2); }
       b.onclick = function () { selectedPack = p.id; renderTopup(); };
       grid.appendChild(b);
     });
+    var cbBtn = document.createElement("button");
+    cbBtn.type = "button"; cbBtn.className = "pack-btn" + (selectedPack === "custom" ? " selected" : "");
+    var cbStrong = document.createElement("strong"); cbStrong.textContent = "Custom";
+    var cbSpan = document.createElement("span"); cbSpan.textContent = "any amount";
+    cbBtn.appendChild(cbStrong); cbBtn.appendChild(cbSpan);
+    cbBtn.onclick = function () { selectedPack = "custom"; renderTopup(); var el = $("customUsd"); if (el && !el.value) el.value = "5"; if (el) el.focus(); };
+    grid.appendChild(cbBtn);
+    $("customRow").style.display = selectedPack === "custom" ? "flex" : "none";
     document.querySelectorAll("#payMethod button").forEach(function (b) {
       b.classList.toggle("selected", b.getAttribute("data-method") === payMethod);
     });
@@ -1699,8 +1723,12 @@ a { color: var(--accent-2); }
     var pack = selectedPackObj();
     var w = selectedWalletObj();
     var net = walletNetworkFor(w);
-    $("topupCta").textContent = payMethod === "card" ? "Pay " + pack.label + " by card" : (w ? "Pay " + pack.label + " with " + w.name + " on " + chainShortLabel(net) : "Pay " + pack.label + " with wallet");
-    $("topupCta").disabled = topupBusy || (payMethod === "wallet" && !w);
+    var minUsd = payMethod === "card" ? 0.5 : 0.01;
+    var customBad = selectedPack === "custom" && (!pack.usd || pack.usd < minUsd || pack.usd > 500);
+    $("topupCta").textContent = selectedPack === "custom" && !pack.usd
+      ? "Enter a custom amount"
+      : (payMethod === "card" ? "Pay " + pack.label + " by card" : (w ? "Pay " + pack.label + " with " + w.name + " on " + chainShortLabel(net) : "Pay " + pack.label + " with wallet"));
+    $("topupCta").disabled = topupBusy || (payMethod === "wallet" && !w) || customBad;
     $("topupNote").textContent = payMethod === "card"
       ? "Stripe opens in a new window; credits appear here automatically after payment."
       : "Pick a browser wallet and chain. EVM uses x402 upto Permit2 on USDC. Solana uses x402 exact USDC. WalletConnect supported for both.";
@@ -1735,7 +1763,7 @@ a { color: var(--accent-2); }
     try { popup = window.open("", "aichat-stripe", "width=480,height=760,noopener=no"); } catch (e) {}
     fetch("/api/stripe/checkout", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(Object.assign({ packId: pack.id }, chatKey ? { topUpToken: chatKey } : {}))
+      body: JSON.stringify(Object.assign({ packId: pack.id }, pack.id === "custom" ? { amount_usd: pack.usd } : {}, chatKey ? { topUpToken: chatKey } : {}))
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
       if (!res.ok || !res.j || !res.j.ok || !res.j.url) throw new Error((res.j && res.j.error) || "Stripe checkout failed");
       var sid = res.j.id;
@@ -1811,7 +1839,7 @@ a { color: var(--accent-2); }
       owner = accts && accts[0]; if (!owner) throw new Error("No wallet account selected");
       walletConnected = { id: wallet.id, address: owner };
       setTopupMsg("Preparing x402 upto authorization...", "");
-      var pr = await fetch("/api/v1/topup/x402-upto/prepare", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ packId: pack.id, network: network }) });
+      var pr = await fetch("/api/v1/topup/x402-upto/prepare", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ packId: pack.id, network: network }, pack.id === "custom" ? { amount_usd: pack.usd } : {})) });
       var j = await pr.json();
       if (!j || !j.ok) throw new Error((j && j.error) || "Could not prepare x402 upto");
       requirement = j.requirement; permit2 = j.permit2; chainCfg = j.chain;
@@ -1871,7 +1899,7 @@ a { color: var(--accent-2); }
       var paymentPayload = { x402Version: 2, accepted: requirement, payload: { signature: signature, permit2Authorization: {
         permitted: typedMessage.permitted, from: owner, spender: typedMessage.spender, nonce: typedMessage.nonce, deadline: typedMessage.deadline, witness: typedMessage.witness
       } } };
-      var body = { packId: pack.id, network: network, paymentPayload: paymentPayload };
+      var body = Object.assign({ packId: pack.id, network: network, paymentPayload: paymentPayload }, pack.id === "custom" ? { amount_usd: pack.usd } : {});
       if (chatKey) body.topUpToken = chatKey;
       var sr = await fetch("/api/v1/topup/x402-upto/settle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       var sj = await sr.json();
@@ -1930,7 +1958,7 @@ a { color: var(--accent-2); }
       if (!ownerPub) throw new Error("No Solana account selected");
       walletConnected = { id: wallet.id, address: ownerPub };
       setTopupMsg("Preparing x402 exact payment on Solana...", "");
-      var pr = await fetch("/api/v1/topup/x402-upto/prepare", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ packId: pack.id, network: SOL_NETWORK }) });
+      var pr = await fetch("/api/v1/topup/x402-upto/prepare", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ packId: pack.id, network: SOL_NETWORK }, pack.id === "custom" ? { amount_usd: pack.usd } : {})) });
       var j = await pr.json();
       if (!j || !j.ok || !j.requirement) throw new Error((j && j.error) || "Could not prepare Solana x402 payment");
       var req = j.requirement;
@@ -1986,7 +2014,7 @@ a { color: var(--accent-2); }
       var raw = signed.serialize ? signed.serialize() : signed;
       var b64 = bytesToBase64(raw);
       setTopupMsg("Submitting Solana x402 payment...", "");
-      var body = { packId: pack.id, network: SOL_NETWORK, paymentPayload: { x402Version: 2, accepted: req, payload: { transaction: b64 } } };
+      var body = Object.assign({ packId: pack.id, network: SOL_NETWORK, paymentPayload: { x402Version: 2, accepted: req, payload: { transaction: b64 } } }, pack.id === "custom" ? { amount_usd: pack.usd } : {});
       if (chatKey) body.topUpToken = chatKey;
       var sr = await fetch("/api/v1/topup/x402-upto/settle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       var sj = await sr.json();
@@ -2126,6 +2154,7 @@ a { color: var(--accent-2); }
   $("claimBtn").onclick = claimDirectPayment;
   $("copySolBtn").onclick = function () { copyText("331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth"); showToast("Solana address copied"); };
   $("copyEvmBtn").onclick = function () { copyText("0x8A193833B5a78dB53E70e3a4a4f9bbb5975F3FC1"); showToast("EVM address copied"); };
+  $("customUsd").addEventListener("input", function () { renderTopup(); });
   $("keyInput").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); connectKey(); } });
   document.querySelectorAll("[data-close]").forEach(function (el) {
     el.addEventListener("click", function () { closeSheet(el.getAttribute("data-close")); if (!el.classList.contains("sheet-backdrop")) { closeSheet(el.getAttribute("data-close")); } });
