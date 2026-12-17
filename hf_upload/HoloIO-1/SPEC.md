@@ -1,6 +1,6 @@
 # HoloIO Swarm: SPEC
 
-Status: draft v0.23, 2026-12-17. v0.23: no operator side, every role permissionless, two-witness RPC rule (15.6); node key read from its own Solana memo (15.1). v0.22: qwencoin graph cut; Solana is the only chain and its finality the only consensus; cairns are signed JSON on any transport (12). v0.15: coin named HOLOIO (not qwencoin); 18.7 x402 accepts[] rail priced dynamically below USDC, 18.8 further coin uses. v0.14: coin launches on pump.fun as the distribution rail; issuance reworked for fixed supply. v0.13: section 18, the coin (qwencoin canonical on Solana as the swarm's bond and work token). v0.12: one client hop (2.1 = §16 fix 1), one trace (Merkle root committed, CBOR leaves), conflict graph recomputable by f, paid challengers. v0.11: section 17 comparison vs Brok, weights.sol, Neuron Network. v0.10: section 16 complexity pass, with five scaling fixes. v0.9: section 2.9 tightened (beacon, stake sizing, inclusion and withholding, canonical trace encoding, verifier conflict graph, audit confidence); section 15 deployment checklist. v0.8: 2.9 bribe-resistant router. v0.7: internet routing (2), fitness (14). Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here.
+Status: draft v0.27, 2026-12-17. v0.27: Cherry GPU start condition and budget (19). v0.26: one current state everywhere (section 1, 11, 17, positioning, launch column agree with the live HoloIO-1 receipt); scoreboard cut to one hit; HoloIO-2 one number per seed; section 19 window and timeout fixes; qwencoin graph removed from 18. v0.25: section 19 model ladder, sequential; hourly Cherry GPU when a rung outgrows local machines. v0.24: section 17 today column updated to live gates; scoreboard of hits and misses. v0.23: no operator side, every role permissionless, two-witness RPC rule (15.6); node key read from its own Solana memo (15.1). v0.22: qwencoin graph cut; Solana is the only chain and its finality the only consensus; cairns are signed JSON on any transport (12). v0.15: coin named HOLOIO (not qwencoin); 18.7 x402 accepts[] rail priced dynamically below USDC, 18.8 further coin uses. v0.14: coin launches on pump.fun as the distribution rail; issuance reworked for fixed supply. v0.13: section 18, the coin (qwencoin canonical on Solana as the swarm's bond and work token). v0.12: one client hop (2.1 = §16 fix 1), one trace (Merkle root committed, CBOR leaves), conflict graph recomputable by f, paid challengers. v0.11: section 17 comparison vs Brok, weights.sol, Neuron Network. v0.10: section 16 complexity pass, with five scaling fixes. v0.9: section 2.9 tightened (beacon, stake sizing, inclusion and withholding, canonical trace encoding, verifier conflict graph, audit confidence); section 15 deployment checklist. v0.8: 2.9 bribe-resistant router. v0.7: internet routing (2), fitness (14). Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here.
 
 ## 0. Core rule
 Every call yields one receipt with three separate fields:
@@ -13,12 +13,12 @@ Prompts and transcripts stay off-chain and out of shared training by default. On
 ## 1. Lanes (status as the swarm reports it, 2026-12-17)
 | Lane | What | Status |
 |---|---|---|
-| Compiled | exact I/O as fixed circuits | `staccs/HoloIO-1` @819b6c0 (exact codec ≤64 B; stress 320/320 mac1, AMD Vulkan 600/600, mac2 319/320 with one UDP timeout, so not 100% under load). `staccs/HoloIO-2` @e2f5edb, 89.68% held-out, not exact (ctx 20/40, dns_q 17/40); polish 2 in progress, rescore on fresh held-out before republishing |
+| Compiled | exact I/O as fixed circuits | `staccs/HoloIO-1` @819b6c0 (exact codec ≤64 B; stress 320/320 mac1, AMD Vulkan 600/600, mac2 319/320 first pass, one UDP timeout whose retry matched, so exact on every returned output). `staccs/HoloIO-2` polish2 (model sha a25e76de…), not exact: 394/436 = 90.37% on fresh held-out seed 7007 (the headline; the original seed 3003 set scores 391/436 = 89.68%, weak families ctx and dns_q unchanged) |
 | Specialist | adapters on verified examples | real MLX LoRA adapters + fingerprints built locally (w17); none trained on verified Holosol traffic yet |
 | Personal | per-user adapters, private | not built |
 | Router | Arrow + GenKnowSub | local implementation (w3, 29 tests); WAN router 2.1 to 2.8 in progress (w27); 2.9 not built |
 
-Both public gateways now emit X-Holo-Receipt (Dec 17), but as a stub: version.timestamp.random, with no slot, manifest, seed, trace root or signature, so nothing can be replayed from it (rpc.holosol.xyz sends it even on a 404 of /v1/models). Nothing yet learns from Holosol traffic.
+One endpoint gives a checkable answer: HoloIO-1 at rpc.holosol.xyz/holoio/v1/run returns an Ed25519 hr1 receipt (model, input, output and body hashes, finalized slot) under a key pinned by Solana memo 4PQxcE…; a stranger can rerun HoloIO-1 and compare; error calls get no receipt. rpc.holosol.xyz/v1/models lists holoio-1 as listed, canonical false, slot-pinned to a signed hash list (memo 2XQFMZ7b…). Every other X-Holo-Receipt header (aichat.fyi, other holo-gw paths) is still a stub or an HMAC receipt that only its signer can check; treat it as no receipt. Nothing yet learns from Holosol traffic.
 
 ## 2. Router (Arrow over the open internet)
 
@@ -149,7 +149,7 @@ Closed LLM loops converge in meaning (Kong et al., Nat. Mach. Intell. 2026). Tra
 8. Bribed node: one node routes 5% of traffic to a favored expert off-trace; VRF audits at p_audit catch it within the expected count and slash it; an honest node is never slashed.
 
 ## 11. Build order
-Built locally (swarm reports): receipt schema, CLI, TS and Python SDKs, web demo, Arrow router, cairns, consensus f, anchor clock, spot checks, payment splits, anti-collapse gate. Gated live order (REBUILD): 1 receipt header on both gateways (HEADER_ONLY: timestamp+random stub, fails 15.1), 2 cairn bus (passed on the qwencoin graph; re-run on any-transport cairns, 12), 3 anchor (pass), 4 FTL simulate-as-verify (running; the first real measurement), 5 manifest-gated /v1/models (requires 1 live), 6 dropped, 7 hfindex intake (parked).
+Built locally (swarm reports): receipt schema, CLI, TS and Python SDKs, web demo, Arrow router, cairns, consensus f, anchor clock, spot checks, payment splits, anti-collapse gate. Gated live order (REBUILD): 1 replayable receipt (pass: HoloIO-1 Ed25519 endpoint only), 2 cairns on any transport (pass: holo-gw plus HF dataset, two anchorers, same manifest), 3 anchor (pass), 4 FTL simulate-as-verify (pass), 5 slot-pinned /v1/models against a signed hash list (pass; not a canonical manifest, 13), 6 dropped, 7 hfindex intake (blocked). Every pass is self-run: no outside verifier has checked any of it.
 Offline v0.7/v0.8 workers (WAN router, fitness, section 10 items 6 to 8) are simulations; they do not count as gates and do not unlock anything ahead of step 4.
 
 ## 12. Coordination: cairns on any transport
@@ -296,19 +296,19 @@ Sources: Neuron Network's own posts and third-party replies on X (Dec 16). Figur
 | Axis | Brok | weights.sol | Neuron Network | HoloIO spec (if delivered) | HoloIO today | HoloIO launch day (18.5 gates met) |
 |---|---|---|---|---|--- | --- |
 | Where weights live | Bitcoin inscriptions, 15.7M (3p) | Solana txs, 350M / 0.8B (3p) | Solana + own SVM rollup; 260K demo on Solana, live story on testnet | off-chain content address (HF/R2); hash, lineage, trust in a Solana-anchored manifest | HF: HoloIO-1 5.25M, HoloIO-2 14.37M | same as today plus w17 LoRA experts, hashes in the first anchored manifest |
-| Where inference runs | user's browser | user's browser | forward pass in txs on rollup (claim); characters on Neuron's servers (per Modzy) | any staked node, GPU speed | local Macs + AMD; both gateways send a stub X-Holo-Receipt (Dec 17) | HoloIO-1 on Stacc's nodes behind holo-gw; aichat.fyi keeps serving staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF, which is not a HoloIO model |
-| Answer tied to a model | no | no | block replay (claim) | receipt: slot, manifest, f version, seed, router trace root; reproducible from receipt | header present, not replayable (timestamp + random) | operator-signed receipt; a stranger can replay HoloIO-1 calls only (deterministic codec; stress ran 320/320 mac1, 600/600 AMD Vulkan, 319/320 mac2 with one UDP timeout). Arrow traces are not replayable until 2.9 is built |
+| Where inference runs | user's browser | user's browser | forward pass in txs on rollup (claim); characters on Neuron's servers (per Modzy) | any staked node, GPU speed | local Macs + AMD; HoloIO-1 served at rpc.holosol.xyz/holoio/v1/run | HoloIO-1 on Stacc's nodes behind holo-gw; aichat.fyi keeps serving staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF, which is not a HoloIO model |
+| Answer tied to a model | no | no | block replay (claim) | receipt: slot, manifest, f version, seed, router trace root; reproducible from receipt | HoloIO-1: Ed25519 receipt (model, input, output, body hashes; finalized slot), key pinned by Solana memo 4PQxcE… read via two RPC witnesses; replay exact per swarm run. Error calls get no receipt. Arrow traces not built | same as today: Ed25519 receipt under the node key pinned by memo, read via two RPC witnesses; a stranger can replay HoloIO-1 calls only (stress 320/320 mac1, 600/600 AMD Vulkan, 320/320 mac2 counting the one UDP timeout as a retry that matched, 19). Arrow traces are not replayable until 2.9 is built |
 | Execution verified | n/a | n/a | reports prove key + signed claim, not execution (per TrakorAI) | optimistic: VRF-picked random audits, open challenge, slash ≥ bribe ÷ p | none live | no audits run: 2.9.3/2.9.12 assign no verifier to its owner's receipts, and only the operator's keys exist. Receipts are signatures, not independent replays |
 | Disputes / fraud proofs | none | none | not yet ("early") | retract within W, k verifiers, slashing | sim only | open challenge accepted; bounty only from a USDC escrow funded in the launch batch (operator-fronted, visible on-chain). If unfunded, no bounty |
-| Bootstrap trust | inscription | tx | genesis + Solana checkpoints | anchored manifest checkpoint every M windows | sim only | operator-signed hash list anchored by Solana memo; not a canonical manifest (13 needs k outside verifiers) |
-| Operators | none | none | observers replay, don't produce blocks | paid servers + staked verifiers, both slashable | none | Stacc's nodes; domains stay unlisted until outside bonds bring p under p_max (18.4) |
-| Upgrade control | immutable | n/a | live upgrade authority (per Modzy) | no admin; new f activates at a slot, client fork | his servers | f v1 pinned; still his servers, so admin in practice |
-| Number of models | 1 | 1-2 | 3 live by their chart: 212K spend judge (Solana testnet), 260K stories (Solana mainnet), 362M SmolLM2 (their rollup, claimed live); 1.7B and 4B testing | open market of experts, Arrow-routed | 2 published | HoloIO-1 served; HoloIO-2 on HF only |
+| Bootstrap trust | inscription | tx | genesis + Solana checkpoints | anchored manifest checkpoint every M windows | two independent anchor memos finalized on Solana; signed hash list, not canonical (13) | operator-signed hash list anchored by Solana memo; not a canonical manifest (13 needs k outside verifiers) |
+| Operators | none | none | observers replay, don't produce blocks | paid servers + staked verifiers, both slashable | none by design (15.6); today only Stacc's keys post; cairn relay accepts any signed cairn, rejects forged | Stacc's nodes; domains stay unlisted until outside bonds bring p under p_max (18.4) |
+| Upgrade control | immutable | n/a | live upgrade authority (per Modzy) | no admin; new f activates at a slot, client fork | f v1 pinned on paper; in practice whoever runs the only servers (Stacc) can change what they serve | f v1 pinned; still his servers, so admin in practice |
+| Number of models | 1 | 1-2 | 3 live by their chart: 212K spend judge (Solana testnet), 260K stories (Solana mainnet), 362M SmolLM2 (their rollup, claimed live); 1.7B and 4B testing | open market of experts, Arrow-routed | 2 published; /v1/models lists holoio-1, gated by manifest slot (stale slot 409); HoloIO-2 held-out 90.37% | HoloIO-1 served; HoloIO-2 on HF only |
 | Learning | static | static | static | forks + retrains, only verified results train or move trust | offline workers | no retrain until f can assign a verifier; a self-signed check never counts as verified |
 | Coin role | none technical | none technical | pump.fun mint, gates nothing | HOLOIO: pump.fun launch; bond, verified-work vault, discounted x402 rail (18) | not minted | pump.fun mint; zero creator buy in the create tx; no bond does anything yet |
 | Fitness / economics | token | token | token + agent wallets | fitness = verified quality × demand; x402 per call, lineage royalties | x402 live on holosol, 0 outside x402 buyers | x402 in USDC only; no HOLOIO discount or priority lane until outside verifiers bond |
 | Privacy | local, private | local, private | on-chain public | prompts off-chain; receipts carry hashes | n/a | prompts off-chain; receipts carry hashes |
-| Speed | device | device | Solana demo is chain-bound; rollup claimed ~16 s for a 599-tx poem, test path 760 s to ~20 s | GPU; overhead ≈ (A+k·r)/d + p | HoloIO-1 Vulkan 109 req/s (tiny model) | small models: fast, low quality |
+| Speed | device | device | Solana demo is chain-bound; rollup claimed ~16 s for a 599-tx poem, test path 760 s to ~20 s | GPU; overhead ≈ (A+k·r)/d + p | HoloIO-1 Vulkan 109 req/s on a 5.25M model | small models: fast, low quality |
 | Outside users | n/a | n/a | crowd arrived with the pump.fun mint (Dec 15): ~300 followers, a few hundred holders, repo 0 stars, comparisons posted by call accounts | paying callers whose results verify | 0 outside x402 buyers; card checkout $11 across 3 sessions, payers unknown | whoever the launch post brings; metric is outside verified paid calls |
 
 Launch-day honesty: with only the operator's keys, the conflict rule means audits do not run and the first anchor is an operator-signed hash list. Day one is trust-the-operator (including the no-buy and fee-forwarding commitment, 18.3) plus replay of HoloIO-1. The launch post says exactly that.
@@ -320,20 +320,30 @@ Who occupies what, today vs design:
 | Brok, weights.sol | yes | no | no |
 | Neuron | yes, the small one | claimed, not fraud-proven | no, the mint gates nothing |
 | HoloIO spec | hash only | no, on purpose | designed |
-| HoloIO today | two HF repos | no | no |
+| HoloIO today | two HF repos; hashes in Solana memos | no | no (signed replayable receipt, no bond) |
 
 A replayable receipt moves exactly one row (answer tied to a model), and only if a stranger can recompute it. It does not move weights, operators, fraud proofs or the coin.
 
 Positioning:
-- Versus Brok and weights.sol: they store a file; nothing ties an answer to the model. The HoloIO design would tie every answer to a manifest slot and make it replayable and auditable; today it does not.
+- Versus Brok and weights.sol: they store a file; nothing ties an answer to the model. Today HoloIO ties an answer to a model for HoloIO-1 at one URL, replayable by anyone; nothing else it serves is tied. The design extends that to every answer, with a manifest slot and audits.
 - Versus Neuron: Neuron claims execution in public transactions on a rollup it sequences; only the 260K mainnet demo is independently checkable, and the rollup's replay is claimed, not fraud-proven. HoloIO's design keeps execution off-chain and would get security economically (commit, random audit, slash); none of that is shipped. This is a design difference, not a result. Neuron's open gaps (no fraud proofs, no operator challenges, reports that prove keys not execution) are exactly what sections 2.9 and 13 specify.
 - Audience: Neuron's public is its token tape, not operators or users; two outsiders (TrakorAI, Modzy_khs) did real technical review and both found the verification gaps. HoloIO has the same exposure in reverse: no token crowd and no outside buyers yet. The honest metric for both is verified paid calls from strangers, not followers or holders.
+
+Scoreboard (Dec 17, verified live except where marked):
+- **Hit, one row:** answer tied to a model. Only HoloIO-1 at rpc.holosol.xyz/holoio/v1/run has a receipt a stranger can check under a key pinned on Solana; Neuron's block replay is a claim on a rollup it sequences.
+- **Not a hit:** rule changes. f v1 is pinned, but the only servers are Stacc's, so in practice he controls what is served. That does not beat Neuron's upgrade authority; it is the same shape.
+- **Not a comparison:** speed. Post the number (HoloIO-1, Vulkan, 109 req/s, 5.25M parameters) and nothing about theirs.
+- **Their win:** weights on a chain. Brok and weights.sol have it. Stop there.
+- **Miss:** execution checked, until an outside key posts verify cairns on live receipts.
+- **Miss:** model size (5.25M and 14.37M vs 15.7M to 362M). The ladder (19) is the answer.
+- **Wrong score:** crowd. The metric is outside verified paid calls; there are 0.
+- Post only the hit row, stated narrowly: HoloIO-1, 5.25M, replayable by anyone, key on Solana.
 
 ## 18. The coin
 
 Chain: **Solana.** Every swarm primitive already lives there: the anchor clock (13), finality, the stake program read by 2.9.8, x402 settlement via PayAI, and Token-2022. A second chain would add a bridge, which is the largest attack surface in the system.
 
-Coin: **HOLOIO ($HOLOIO), on Solana, launched on pump.fun (18.3).** Named for the HoloIO models already public on HF, so the ticker and the verifiable artifact share a name. Qwencoin is a separate, older project: its PoW chain stays as humanchat's Sybil layer (w24 showed its PoW proves mining cost, not serving) and its graph stays the cairn bus (12); neither is the swarm coin.
+Coin: **HOLOIO ($HOLOIO), on Solana, launched on pump.fun (18.3).** Named for the HoloIO models already public on HF, so the ticker and the verifiable artifact share a name. Qwencoin is a separate, older project and plays no part here: cairns travel on any transport (12), Sybil resistance is HOLOIO stake only.
 
 ### 18.1 Why the coin has to exist
 Payment does not need it: users pay in USDC over x402 and that stays the demand signal (0). The coin exists because the security model needs a **slashable bond the swarm pays out for verified work and burns on fraud**:
@@ -394,3 +404,21 @@ Every 402 response lists HOLOIO beside USDC (and SOL where offered) in accepts[]
 5. **Priority lane** (off at launch, same condition as 18.7): callers paying in HOLOIO get queue priority at equal price, never a different route or expert. Routing stays a pure function of (slot, prompt, seed, manifest).
 6. **Relayer and checkpoint pay:** anchor relayers and manifest-checkpoint publishers (16 fix 4) paid per window from the vault.
 Excluded on purpose: buying routing weight, buying trust, buying canonical status, buying audit exemption. Each would turn dollars into truth, which section 0 forbids.
+
+## 19. Model ladder (ongoing)
+
+Standing item: keep shipping bigger HoloIO models, one at a time. The next rung starts training only after the current rung is published; nothing is skipped and two rungs never train at once.
+
+Rungs (target params, about 3x per step): HoloIO-1 5.25M (served), HoloIO-2 14.37M (HF), HoloIO-3 ~50M, HoloIO-4 ~150M (first rung past 100M: the section 17 eclipse row), HoloIO-5 ~500M, then 1.5B and on while hardware allows.
+
+A rung is published only when all hold:
+1. **Held-out score beats the previous rung** on a fresh seed never used in training or tuning, at equal or wider task coverage. Reported per task, weak tasks named.
+2. **Exact replay:** output bytes identical on the reference kernel across at least two hardware families (Apple Metal and AMD Vulkan today), run by two different machines. Fixed-point or integer kernels and a fixed reduction order are the default, because float nondeterminism grows with size. A rung that only replays approximately is published as "approximate" and does not take the receipt row. A transport failure (timeout, dropped packet) is not a mismatch: retry the same input, and it counts only if the retry returns identical bytes. Only a returned output that differs fails the rung.
+3. **Served with a receipt:** /holoio/v1/run accepts it, model_sha in the Ed25519 receipt, listed in /v1/models under a new manifest slot.
+4. **Pinned:** model_sha and the serving key in a Solana memo, read through two RPC witnesses (15.1, 15.6).
+5. **Public record:** HF card (eval table, replay evidence, lineage to the previous rung) and GitHub pushed before the rung is called published.
+
+Compute: the swarm's machines (two Macs, AMD), sequential so no machine is overloaded. Start condition for rented GPU: a good base for every spec item, meaning each section 15 checklist item passes live or is marked parked in the spec, the HF token works, and HoloIO-1's public verifier runs clean. From then on, rented GPU is the default for every rung, sequentially, biggest model the budget allows. Budget: half of the Cherry account balance, read once at start and recorded in a cairn; every server's hours and cost count against it; stop when it is spent. The other half stays for the live servers (holo-gw on holosol-lt-1 and holosol-chi-1 bill the same account). When a rung outgrows them (does not fit in memory, or a training run would take more than a day locally), spin an hourly Cherry Servers GPU for that rung only: provision, train, eval, replay check, push, then delete it before the next rung starts. Cherry is a build machine only: it serves nothing and is never the published endpoint. Kill it early if its log is empty for 15 minutes. Record server id, hours and cost in the rung's cairns and HF card. One Cherry GPU at a time, matching the one-rung rule. Each rung's training run, eval and replay results are written as cairns (12), so a verifier f assigns can rerun them once one exists.
+
+Throughput rule: the ladder never pauses for launch work, and launch work never waits for the ladder. If a rung fails a check, fix and retry the same rung; do not start the next.
+

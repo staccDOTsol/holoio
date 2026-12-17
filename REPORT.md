@@ -112,7 +112,7 @@ Checked against leCore `CAPABILITIES.md` (2026-12-17):
 
 | Artifact | HF commit | Notes |
 |---|---|---|
-| `staccs/HoloIO-1` | latest commit `345990f256e3` | Gate-report + truthfulness commit; supersedes earlier `10552c75`; later docs/evidence pushes advance HF repo HEAD (query HF API for current HEAD) |
+| `staccs/HoloIO-1` | latest commit `90daf9c8f533` | Gate-report + truthfulness commit; supersedes earlier `10552c75`; later docs/evidence pushes advance HF repo HEAD (query HF API for current HEAD) |
 | `staccs/HoloIO-2` | `0304aee87097` | HOLOIO-2 polish2 packed 97-tensor checkpoint; fresh held-out seed 7007 90.37% (394/436); pre-polish seed 3003 89.68% |
 | `staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e` | collection | HoloIO-1 + HoloIO-2 |
 

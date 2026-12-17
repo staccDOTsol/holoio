@@ -357,3 +357,17 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 ## 23. Folding in SPEC v0.25 revision (SPEC_19ass.md) — Cherry GPU clause for ladder
 
 - §19 compute: swarm machines (two Macs, AMD) sequential; when a rung outgrows them (doesn't fit memory or training >1 day locally), spin an hourly Cherry Servers GPU for that rung only: provision, train, eval, replay check, push, delete server same window; kill early if log empty 15 min; record server id/hours/cost in rung cairns + HF card; one Cherry GPU at a time matching one-rung rule.
+
+## 24. Folding in SPEC v0.26 (SPEC_ou.md) — one current state, one-hit scoreboard, ladder fixes
+
+- v0.26: one current state everywhere (§1/11/17/positioning/launch column agree with live HoloIO-1 receipt); §1 says HoloIO-1 rpc.holosol.xyz/holoio/v1/run Ed25519 receipt under Solana-pinned key; /v1/models lists holoio-1 listed, canonical false, slot-pinned signed hash list; all other X-Holo-Receipt headers (aichat, other holo-gw paths) stub/HMAC — treat as no receipt.
+- §11: gates 1-5 pass self-run (no outside verifier checked any), 6 dropped, 7 hfindex intake blocked. Every pass self-run.
+- §17 scoreboard cut to ONE hit row: answer tied to a model (HoloIO-1 only, key on Solana). Not a hit: rule changes (Stacc controls only servers); not a comparison: speed (post HoloIO-1 109 req/s 5.25M only); their win: weights on chain; misses: execution checked (until outside verify cairns), model size (ladder), wrong score crowd/0 outside paid calls.
+- §17 today: HoloIO-2 polish2 model sha a25e76de; fresh seed7007 394/436=90.37 headline; original seed3003 391/436=89.68 weak families ctx/dns_q unchanged; HoloIO-1 stress 320/320 mac2 counting one UDP timeout retry matched.
+- §18: qwencoin completely removed from coin section (separate older project, no part here; cairns any transport; Sybil = HOLOIO stake only).
+- §19 ladder: transport failure (timeout/dropped packet) not mismatch — retry same input counts only if identical bytes; public record must be pushed before rung called published; Cherry hourly GPU is build machine only (serves nothing, never published endpoint), delete before next rung, kill if log empty 15m, record id/hours/cost.
+
+## 25. Folding in SPEC v0.27 (SPEC_cheery.md) — Cherry GPU start condition + budget
+
+- §19 compute update: rented GPU start condition = a good base for every spec item: each section 15 checklist item passes live or marked parked, HF token works, HoloIO-1 public verifier runs clean. Then rented GPU is default for every rung sequentially, biggest model budget allows.
+- Budget: half of Cherry account balance, read once at start and recorded in a cairn; every server hours/cost counts against it; stop when spent; other half stays for live servers (holo-gw on lt-1/chi-1 bill same account). Cherry build machine only; never published endpoint; delete before next rung; kill early if log empty 15m; record server id/hours/cost in rung cairns + HF card; one Cherry GPU at a time.

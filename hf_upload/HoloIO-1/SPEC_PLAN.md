@@ -346,3 +346,28 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 - §15.1: signing key is the node's own key, published in its registration cairn and pinned by a Solana memo signed by that key; verifier reads it from that memo through two witnesses (item 6), never from signing box or hardcoded copy alone.
 - §15.6: each node picks its own Solana RPC; holosol is SDK default because it is product, not dependency. A check counts only with two RPC witnesses not both run by the party being checked; slot, block time, finality and memo contents must agree, or the check fails.
 - Implemented in verify_holoio1.py + rebuild_gates.py + live_manifest_gating_probe.py: holosol RPC (x-api-key) plus one independent public RPC (publicnode/mainnet), requiring agreement on block time, finalized slot window, pin memo tx slot+memo and manifest/memo confirmation.
+
+## 22. Folding in SPEC v0.25 (SPEC_woot.md) — §19 model ladder + §17 scoreboard + live today column
+
+- v0.24: §17 "today" column updated to live gates (HoloIO-1 Ed25519 receipt/key memo, two anchor memos, /v1/models manifest-slot gated, HoloIO-2 90.37%); scoreboard of hits/misses (hit: answer tied to model, rule changes, speed; miss by design: weights on chain; miss one move away: execution checked via outside verifier; miss next eclipse: model size; miss wrong score: crowd). Post only hit rows narrowly; claim execution row only after outside verifier.
+- v0.25 §19 Model ladder (ongoing): one rung at a time, ~3x params per step: HoloIO-1 5.25M served, HoloIO-2 14.37M HF, HoloIO-3 ~50M, HoloIO-4 ~150M (first >100M; eclipse row), HoloIO-5 ~500M, 1.5B+ while hardware allows. Next rung starts training only after current published; two rungs never train at once.
+- Rung published only if: (1) held-out beats previous rung on fresh seed, equal/wider task coverage, per-task + weak named; (2) exact replay: identical output bytes on reference kernel across >=2 hardware families (Apple Metal + AMD Vulkan), two different machines; fixed-point/integer kernels/fixed reduction default; approximate rung marked approximate and does not take receipt row; (3) served with Ed25519 receipt /holoio/v1/run model_sha listed in /v1/models new manifest slot; (4) model_sha+serving key pinned in Solana memo read via two RPC witnesses; (5) HF card + GitHub pushed same window.
+- Compute: swarm machines (two Macs, AMD) sequential; rented GPU only if rung doesn't fit, killed if log empty. Training/eval/replay written as cairns. Throughput: ladder never pauses for launch work and launch work never waits for ladder; failed rung retried, not skipped.
+
+## 23. Folding in SPEC v0.25 revision (SPEC_19ass.md) — Cherry GPU clause for ladder
+
+- §19 compute: swarm machines (two Macs, AMD) sequential; when a rung outgrows them (doesn't fit memory or training >1 day locally), spin an hourly Cherry Servers GPU for that rung only: provision, train, eval, replay check, push, delete server same window; kill early if log empty 15 min; record server id/hours/cost in rung cairns + HF card; one Cherry GPU at a time matching one-rung rule.
+
+## 24. Folding in SPEC v0.26 (SPEC_ou.md) — one current state, one-hit scoreboard, ladder fixes
+
+- v0.26: one current state everywhere (§1/11/17/positioning/launch column agree with live HoloIO-1 receipt); §1 says HoloIO-1 rpc.holosol.xyz/holoio/v1/run Ed25519 receipt under Solana-pinned key; /v1/models lists holoio-1 listed, canonical false, slot-pinned signed hash list; all other X-Holo-Receipt headers (aichat, other holo-gw paths) stub/HMAC — treat as no receipt.
+- §11: gates 1-5 pass self-run (no outside verifier checked any), 6 dropped, 7 hfindex intake blocked. Every pass self-run.
+- §17 scoreboard cut to ONE hit row: answer tied to a model (HoloIO-1 only, key on Solana). Not a hit: rule changes (Stacc controls only servers); not a comparison: speed (post HoloIO-1 109 req/s 5.25M only); their win: weights on chain; misses: execution checked (until outside verify cairns), model size (ladder), wrong score crowd/0 outside paid calls.
+- §17 today: HoloIO-2 polish2 model sha a25e76de; fresh seed7007 394/436=90.37 headline; original seed3003 391/436=89.68 weak families ctx/dns_q unchanged; HoloIO-1 stress 320/320 mac2 counting one UDP timeout retry matched.
+- §18: qwencoin completely removed from coin section (separate older project, no part here; cairns any transport; Sybil = HOLOIO stake only).
+- §19 ladder: transport failure (timeout/dropped packet) not mismatch — retry same input counts only if identical bytes; public record must be pushed before rung called published; Cherry hourly GPU is build machine only (serves nothing, never published endpoint), delete before next rung, kill if log empty 15m, record id/hours/cost.
+
+## 25. Folding in SPEC v0.27 (SPEC_cheery.md) — Cherry GPU start condition + budget
+
+- §19 compute update: rented GPU start condition = a good base for every spec item: each section 15 checklist item passes live or marked parked, HF token works, HoloIO-1 public verifier runs clean. Then rented GPU is default for every rung sequentially, biggest model budget allows.
+- Budget: half of Cherry account balance, read once at start and recorded in a cairn; every server hours/cost counts against it; stop when spent; other half stays for live servers (holo-gw on lt-1/chi-1 bill same account). Cherry build machine only; never published endpoint; delete before next rung; kill early if log empty 15m; record server id/hours/cost in rung cairns + HF card; one Cherry GPU at a time.
