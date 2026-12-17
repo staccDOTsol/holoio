@@ -77,7 +77,8 @@ export function WhitepaperPage() {
         <p className="mt-3 text-body text-text">
           If the Air Force could turn ~1,700 PlayStations + 156 Tesla GPUs into a ~500-TFLOPS supercomputer for about $2M,
           and we can get the Arrow routing paper doing things like sending guardrailed calls to an abliterated adapter, then
-          nobody needs to do much thinking anymore - just use HoloIO.
+          the endstate is not one company's frontier model. It is a decentralized network where anyone can train, serve,
+          route, verify, and get paid, and the whole swarm competes with frontier AI. Just use HoloIO.
         </p>
         <p className="mt-3 text-meta text-muted">
           That is the bet, not a proven result yet: Arrow refusal routing has not passed its litmus, abliteration v2 failed
