@@ -7710,7 +7710,7 @@ async function __holoioChatIntercept(request, env, ctx) {
         let __sJson = null, __sErr = "";
         try {
           const __sAutoCat = raw.__autoSpecialist && raw.__autoArrow && raw.__autoArrow.chosen ? String(raw.__autoArrow.chosen) : "";
-          const __sBody = { specialist: __sAutoCat || __sCat || "auto", prompt: __sPrompt, max_new_tokens: Math.min(256, Math.max(16, Number(raw.max_tokens) || 128)) };
+          const __sBody = { specialist: __sAutoCat || __sCat || "auto", prompt: __sPrompt, max_new_tokens: Math.min(64, Math.max(16, Number(raw.max_tokens) || 64)) };
           const __sResp = await fetch(__sEnd, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "aichat-edge-compat+holoio-chat/2" }, body: JSON.stringify(__sBody), signal: AbortSignal.timeout(45000) });
           const __sTxt = await __sResp.text();
           try { __sJson = __sTxt ? JSON.parse(__sTxt) : null; } catch (e) { __sJson = { raw: __sTxt.slice(0, 400) }; }
