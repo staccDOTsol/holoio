@@ -8,7 +8,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from swarm.holo_cairn import canonical, cairn_hash
 from swarm.specialist_claims import make_specialist_claim, verify_specialist_claim, is_duplicate, claim_triple
 from scripts.select_specialist_family import load_benchmark, score_families, pick_weakest
-BASE="Qwen/Qwen2.5-0.5B"; SEED=8101; MACHINE="amd-win1"; TRANSPORT="https://rpc.holosol.xyz/cairn/v1"; OUT=ROOT/"results"/"specialist_claims.json"
+BASE="C:/Users/User/holoio/models/qwen25-05b"; SEED=8101; MACHINE="amd-win1"; TRANSPORT="https://rpc.holosol.xyz/cairn/v1"; OUT=ROOT/"results"/"specialist_claims.json"
 
 def post_json(url, raw):
     req=urllib.request.Request(url,data=raw,method="POST",headers={"Content-Type":"application/json","User-Agent":"holoio-specialist/1"})
@@ -21,9 +21,9 @@ def post_json(url, raw):
 def main():
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    torch.manual_seed(SEED); torch.set_num_threads(os.cpu_count() or 8); t0=time.time()
+    torch.manual_seed(SEED); torch.set_num_threads(6); t0=time.time()
     rows=load_benchmark(ROOT/"benchmarks"/"public_exact_v1.jsonl")
-    print(json.dumps({"phase":"load_base","base":BASE}),flush=True)
+    print(json.dumps({"phase":"load_base","base":BASE,"local_model":"qwen25-05b"}),flush=True)
     tok=AutoTokenizer.from_pretrained(BASE)
     if tok.pad_token is None: tok.pad_token=tok.eos_token
     model=AutoModelForCausalLM.from_pretrained(BASE,torch_dtype=torch.float32); model.eval()
@@ -66,7 +66,8 @@ def main():
         opt.zero_grad(); out.loss.backward(); opt.step()
         rec={"step":step,"loss":round(float(out.loss.item()),4),"family":family,"base":BASE,"seed":SEED,"lora_layers":cnt,"elapsed_s":round(time.time()-t0,1)}
         print(json.dumps(rec),flush=True); logf.write(json.dumps(rec)+"\n"); logf.flush()
-    save=ROOT/"results"/f"specialist_qwen25_05b_{family}_lora.pt"; torch.save({"state_dict":{k:v.detach() for k,v in model.state_dict().items() if "a" in k or "b" in k or "lora" in k},"base":BASE,"family":family,"seed":SEED,"lora_layers":cnt},save)
+    save=ROOT/"results"/f"specialist_qwen25_05b_{family}_lora.pt"; lora_sd={k:v.detach().cpu() for k,v in model.state_dict().items() if k.endswith(".a") or k.endswith(".b") or ".lora" in k}
+    torch.save({"state_dict":lora_sd,"base":BASE,"family":family,"seed":SEED,"lora_layers":cnt},save)
     out={"schema":"holoio/specialist_claims/1","generated_at_unix":int(time.time()),"machine":MACHINE,"base":BASE,"family":family,"seed":SEED,
          "benchmark":"benchmarks/public_exact_v1.jsonl","scores":scores,"claim":{"base":BASE,"family":family,"seed":SEED,"hash":cairn_hash(claim),"cairn":claim},
          "post_status":post_st,"post_response":post_resp,"training":{"steps":steps,"lora_layers":cnt,"adapter":str(save.relative_to(ROOT)),"loss_last":rec["loss"],"status":"trained_bounded"},

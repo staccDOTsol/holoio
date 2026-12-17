@@ -1,0 +1,10 @@
+{"family": "citation_grounding", "prompt": "Answer with only the source path: which file records the live gates result?", "answer": "results/rebuild_gates.json"}
+{"family": "citation_grounding", "prompt": "Answer with only the source path: which file compares seed 8008 and seed 7007 sets?", "answer": "results/seed8008_vs_seed7007.json"}
+{"family": "citation_grounding", "prompt": "Answer with only the source path: which file records the budget policy?", "answer": "results/budget_policy.json"}
+{"family": "citation_grounding", "prompt": "Answer with only the source path: which file documents the read-only hfindex proxy?", "answer": "docs/HFINDEX_PROXY.md"}
+{"family": "citation_grounding", "prompt": "Answer with only the source path: which file records the HoloIO-3 training redesign?", "answer": "docs/HOLOIO3_REDESIGN.md"}
+{"family": "citation_grounding", "prompt": "Answer with only the source path: which file holds the signed HoloIO manifest?", "answer": "docs/HOLOIO_MANIFEST.json"}
+{"family": "citation_grounding", "prompt": "Answer with only the source path: which file records the seed 8008 evaluation of HoloIO-2?", "answer": "results/eval_holoio2_seed8008.json"}
+{"family": "citation_grounding", "prompt": "Answer with only the source path: which file records the step 2500 evaluation of HoloIO-3?", "answer": "results/eval_holoio3_step2500_seed8008.json"}
+{"family": "citation_grounding", "prompt": "Answer with only the source path: which file records the HoloIO-3 pipeline evidence?", "answer": "results/holoio3_pipeline.json"}
+{"family": "citation_grounding", "prompt": "Answer with only the source path: which file records the first HoloIO-3 config?", "answer": "configs/holoio3.json"}
