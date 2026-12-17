@@ -129,19 +129,57 @@ def model_sha_for(model_id: str, resolved: str | None = None) -> str:
     return sha256_hex("holoio-model-id:" + (resolved or model_id))
 
 
+_MANIFEST_CACHE = {"slot": 482468394, "ts": 0.0}
+
+
+def current_manifest_slot() -> int:
+    now = time.time()
+    if now - _MANIFEST_CACHE["ts"] < 60.0:
+        return int(_MANIFEST_CACHE["slot"])
+    try:
+        req = urllib.request.Request(PUBLIC + "/holoio/v1/manifest", headers={"User-Agent": "holoio-adapter/0.50", "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=3) as r:
+            d = json.loads(r.read())
+        slots = [int(x["manifest_slot"]) for x in (d.get("data") or []) if isinstance(x, dict) and x.get("manifest_slot") is not None]
+        if slots:
+            _MANIFEST_CACHE["slot"] = max(slots)
+    except Exception:
+        pass
+    _MANIFEST_CACHE["ts"] = now
+    return int(_MANIFEST_CACHE["slot"])
+
+
 def make_receipt_header(body: bytes, input_sha: str, output_sha: str, model_id: str, resolved: str | None, slot: int) -> tuple[str, dict]:
     key, kid, _pub = load_key()
+    f_version = "holo-f/1"
+    manifest_slot = current_manifest_slot()
+    req_seed = getattr(_BILLING, "seed", None)
+    try:
+        if req_seed is not None:
+            seed = int(req_seed)
+        elif input_sha and len(str(input_sha)) >= 8:
+            seed = int(str(input_sha)[:8], 16)
+        else:
+            seed = 0
+    except Exception:
+        seed = 0
+    msha = model_sha_for(model_id, resolved)
+    trace_root = sha256_hex(canonical_json({"f": f_version, "input_sha": input_sha, "manifest_slot": manifest_slot, "model_sha": msha, "output_sha": output_sha, "seed": seed, "slot": int(slot)}))
     rc = {
         "body": sha256_hex(body),
-        "f": "holo-f/1",
+        "f": f_version,
+        "f_version": f_version,
         "id": sha256_hex(os.urandom(32)),
         "input_sha": input_sha,
         "kind": "inference",
-        "model_sha": model_sha_for(model_id, resolved),
+        "manifest_slot": manifest_slot,
+        "model_sha": msha,
         "output_sha": output_sha,
         "payment": None,
+        "seed": seed,
         "sig_alg": "ed25519",
         "slot": int(slot),
+        "trace_root": trace_root,
         "ts": int(time.time() * 1000),
         "v": "holo/receipt/1",
         "verification": {"ref": None, "status": "unverified"},
@@ -170,6 +208,7 @@ def extract_session(headers) -> str:
 def upstream_chat(session: str, model: str, messages: list, max_tokens: int | None, extra: dict | None = None) -> dict:
     _BILLING.credits = None
     _BILLING.quote = None
+    _BILLING.seed = extra.get("seed") if isinstance(extra, dict) and extra.get("seed") is not None else None
     body = {"model": model or DEFAULT_MODEL, "messages": messages, "max_tokens": int(max_tokens or 512), "stream": False}
     if extra:
         for k in ("temperature", "top_p", "stop", "presence_penalty", "frequency_penalty", "seed"):
@@ -2486,6 +2525,7 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra_base)
 
     def do_DELETE(self):
+        _BILLING.credits = None; _BILLING.quote = None; _BILLING.seed = None
         path = self.path.split("?", 1)[0]
         if path.startswith("/v1/files/"):
             fid = path[len("/v1/files/"):].strip("/")
@@ -2509,6 +2549,7 @@ class Handler(BaseHTTPRequestHandler):
         self._send(204, b"")
 
     def do_GET(self):
+        _BILLING.credits = None; _BILLING.quote = None; _BILLING.seed = None
         path = self.path.split("?", 1)[0]
         if path in ("/holoio/.well-known/agent-card.json", "/holoio/a2a/agent-card.json", "/holoio/a2a/.well-known/agent-card.json"):
             return self._a2a_agent_card_get()
@@ -2783,6 +2824,7 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(200, body, extra_headers=extra)
 
     def do_POST(self):
+        _BILLING.credits = None; _BILLING.quote = None; _BILLING.seed = None
         raw_path = self.path
         path = self.path.split("?", 1)[0]
         query = self.path.split("?", 1)[1] if "?" in self.path else ""

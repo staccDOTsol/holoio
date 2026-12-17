@@ -1,7 +1,7 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797510155.1293461,
+  "generated_at_unix": 1797519542.433789,
   "total_items": 258,
   "counts": {
     "pass": 184,
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797510151, 'last_item': 1797510151, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797510150, 'last_item': 1797510150, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797510300, 'last_item': 1797510300, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797510301, 'last_item': 1797510301, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1954,7 +1954,7 @@
       "section": "20 Tool/agent",
       "title": "Discovery: llms.txt, .well-known/x402.json, MCP server card, A2A agent card, /v1/models",
       "status": "pass",
-      "evidence": "Live probes: llms=200, x402=200, mcp_card=200, agent_card=200, /v1/models 200",
+      "evidence": "Live probes: llms=200, x402=200, mcp_card=0, agent_card=200, /v1/models 200",
       "gap": "",
       "priority": "med"
     },
