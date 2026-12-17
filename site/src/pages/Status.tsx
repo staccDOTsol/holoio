@@ -2,7 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { Milestones } from "@/components/Milestones";
 import { Badge } from "@/components/ui/badge";
-import { fetchBenchCycle, fetchModelsPayload, normalizeModelsStatus, type ModelsStatusInfo } from "@/lib/api";
+import { fetchBenchCycle, fetchModelsPayload, fetchMoney, normalizeModelsStatus, type ModelsStatusInfo, type MoneyInfo } from "@/lib/api";
+import { RECORDED_BURNS } from "@/lib/burnRecorded";
 import { cycleStatusLabel, runnerAgeSeconds, type BenchCycle } from "@/lib/bench";
 
 type StatusRow = {
@@ -11,6 +12,16 @@ type StatusRow = {
 };
 
 const FALLBACK_MODELS = "On. Listed models: holoio-1, holoio-2.";
+
+function fmtDec(value: number, digits: number): string {
+  return value.toFixed(digits).replace(/\B(?=(\d{3})+(?!\d))(?=.*\.)/g, ",");
+}
+function fmtUsd(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return "n/a";
+  const n = Number(value);
+  if (Math.abs(n) >= 1) return "$" + fmtDec(n, 2);
+  return "$" + n.toPrecision(3);
+}
 
 function modelsLabel(info: ModelsStatusInfo | null): string {
   if (!info) return FALLBACK_MODELS;
@@ -24,6 +35,7 @@ function modelsLabel(info: ModelsStatusInfo | null): string {
 export function StatusPage() {
   const [modelsInfo, setModelsInfo] = useState<ModelsStatusInfo | null>(null);
   const [benchCycle, setBenchCycle] = useState<BenchCycle | null>(null);
+  const [money, setMoney] = useState<MoneyInfo | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -32,6 +44,9 @@ export function StatusPage() {
     });
     fetchBenchCycle().then((result) => {
       if (active) setBenchCycle(result.state === "ok" ? result.data : null);
+    });
+    fetchMoney().then((info) => {
+      if (active) setMoney(info);
     });
     return () => {
       active = false;
@@ -119,7 +134,7 @@ export function StatusPage() {
       value: (
         <div className="flex flex-col items-end gap-1">
           <Badge tone="neutral">Not yet</Badge>
-          <span className="text-meta text-muted">Payment index draft; checkout not live.</span>
+          <span className="text-meta text-muted">Stripe checkout live on holosol.xyz; paid traffic not yet.</span>
         </div>
       ),
     },
@@ -127,8 +142,8 @@ export function StatusPage() {
       label: "Payments",
       value: (
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <Badge tone="neutral">Draft</Badge>
-          <span className="text-muted">Index at /holoio/v1/payments. Checkout not live.</span>
+          <Badge tone="ok">Live</Badge>
+          <span className="text-muted">Index + ledger at /holoio/v1/payments. Stripe checkout at holosol.xyz. Burn crank live.</span>
         </div>
       ),
     },
@@ -173,6 +188,62 @@ export function StatusPage() {
           </tbody>
         </table>
       </div>
+
+      <section aria-label="HoloWire money" className="mt-8 border-y border-border py-6">
+        <h2 className="text-meta font-medium text-muted">HoloWire money - follows the fees</h2>
+        <p className="mt-1 max-w-3xl text-meta text-muted">
+          Live supply, PumpSwap market, vault and payment ledger. Crank buys WIRE via Jupiter (Pump.fun Amm / PumpSwap) and burns it with Token-2022. Self-run, not canonical.
+        </p>
+        {money ? (
+          <div className="mt-4 overflow-x-auto">
+          <table className="status-table border-collapse font-mono text-meta tabular-nums">
+            <caption className="sr-only">HoloWire money stats</caption>
+            <tbody>
+              <tr><th scope="row" className="font-normal text-text">Price</th><td className="text-muted">{fmtUsd(money.market?.price_usd)} {money.market?.dex ? `(${money.market.dex})` : ""}</td></tr>
+              <tr className="border-t border-border"><th scope="row" className="font-normal text-text">Market cap</th><td className="text-muted">{fmtUsd(money.market?.market_cap_usd)}</td></tr>
+              <tr className="border-t border-border"><th scope="row" className="font-normal text-text">Liquidity</th><td className="text-muted">{fmtUsd(money.market?.liquidity_usd)}</td></tr>
+              <tr className="border-t border-border"><th scope="row" className="font-normal text-text">Supply</th><td className="text-muted">{money.supply ? fmtDec(money.supply.wire, 2) + " WIRE" : "n/a"}</td></tr>
+              <tr className="border-t border-border"><th scope="row" className="font-normal text-text">Burned from 1B</th><td className="text-muted">{money.supply ? fmtDec(money.supply.burned_from_initial_wire, 2) + " WIRE" : "n/a"}</td></tr>
+              <tr className="border-t border-border"><th scope="row" className="font-normal text-text">Vault</th><td className="text-muted">{money.vault && money.vault.sol !== null ? fmtDec(money.vault.sol, 4) + " SOL (" + fmtUsd(money.vault.usd) + ")" : "n/a"}</td></tr>
+              <tr className="border-t border-border"><th scope="row" className="font-normal text-text">Ledger</th><td className="text-muted">{money.ledger ? `${money.ledger.obligations} obligations, ${fmtUsd(money.ledger.pending_burn_usd)} pending burn, ${fmtUsd(money.ledger.burned_verified_usd)} verified burned` : "n/a"}</td></tr>
+              <tr className="border-t border-border"><th scope="row" className="font-normal text-text">Checkout</th><td className="text-muted">Stripe live at holosol.xyz/api/stripe/checkout ({money.checkout?.stripe_packs?.join(", ") || "packs"})</td></tr>
+            </tbody>
+          </table>
+          </div>
+        ) : (
+          <p className="mt-3 text-meta text-muted">Money feed pending /api/holoio/token.</p>
+        )}
+        {RECORDED_BURNS.length > 0 ? (
+          <div className="mt-6 overflow-x-auto">
+            <h3 className="text-meta font-medium text-muted">Recorded buy-and-burn executions</h3>
+            <table className="data-table mt-2 border-collapse font-mono text-meta tabular-nums">
+              <caption className="sr-only">Recorded buy-and-burn executions</caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="text-left font-medium text-muted">Time UTC</th>
+                  <th scope="col" className="text-left font-medium text-muted">SOL in</th>
+                  <th scope="col" className="text-left font-medium text-muted">WIRE burned</th>
+                  <th scope="col" className="text-left font-medium text-muted">USD</th>
+                  <th scope="col" className="text-left font-medium text-muted">Buy tx</th>
+                  <th scope="col" className="text-left font-medium text-muted">Burn tx</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RECORDED_BURNS.map((burn) => (
+                  <tr key={burn.burn_tx} className="border-t border-border">
+                    <td className="text-muted">{new Date((burn.ts ?? 0) * 1000).toISOString().replace(".000Z", "Z")}</td>
+                    <td className="text-muted">{burn.amount_sol}</td>
+                    <td className="text-text">{fmtDec(burn.burned_wire ?? 0, 2)}</td>
+                    <td className="text-muted">{fmtUsd(burn.burned_usd)}</td>
+                    <td><a className="inline-flex min-h-[44px] items-center text-muted underline underline-offset-4 hover:text-text" href={`https://solscan.io/tx/${burn.buy_tx}`} target="_blank" rel="noreferrer">{String(burn.buy_tx).slice(0, 8)}...</a></td>
+                    <td><a className="inline-flex min-h-[44px] items-center text-muted underline underline-offset-4 hover:text-text" href={`https://solscan.io/tx/${burn.burn_tx}`} target="_blank" rel="noreferrer">{String(burn.burn_tx).slice(0, 8)}...</a></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+      </section>
 
       <div
         role="region"

@@ -36,6 +36,21 @@ function finishGroup(name, before) {
 
 const norm = (value) => value.replace(/\s+/g, " ").trim();
 
+const DEFAULT_MONEY = {
+  service: "holoio-money/1",
+  token: { mint: "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump", name: "HoloWire", symbol: "WIRE", chain: "solana", pump_url: "https://pump.fun/coin/CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump", decimals: 6, status: "live" },
+  live_status: "token live on pump.fun; Stripe live on holosol; buy-and-burn crank live",
+  market: { price_usd: 0.000009433, market_cap_usd: 9434, liquidity_usd: 5191.72, volume_24h_usd: 106487.35, change_24h_pct: -57.41, dex: "pumpswap", pair: "B6Jajj4syqdCFUNLfWL5YGknzWxBn8AqA1wHRnwXHiz8" },
+  supply: { wire: 964429098.867332, initial_wire: 1000000000, burned_from_initial_wire: 35570901.132668 },
+  vault: { address: "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD", sol: 15.546, usd: 866.5 },
+  sol_price_usd: 55.74,
+  ledger: { obligations: 0, pending_burn_usd: 0, burned_verified_usd: 0, recent_burns: [] },
+  checkout: { stripe_endpoint: "https://holosol.xyz/api/stripe/checkout", stripe_claim_endpoint: "https://holosol.xyz/api/stripe/claim", stripe_packs: ["micro", "try", "starter", "pro", "scale"], note: "reuses live holosol Stripe checkout" },
+  burn_crank: { status: "live", venue: "pump.fun curve -> PumpSwap", route: "Jupiter quote/swap -> Pump.fun Amm (PumpSwap) -> Token-2022 burn", script: "swarm/burn_crank.py" },
+  partial: false,
+  updated_unix: 1797489000,
+};
+
 const DEFAULT_MODELS = {
   object: "list",
   data: [
@@ -381,16 +396,18 @@ const PAGES = {
       "Audits",
       "Retrain",
       "Listing and paid traffic",
-      "Payment index draft; checkout not live.",
+      "Stripe checkout live on holosol.xyz; paid traffic not yet.",
       "Payments",
-      "Draft",
-      "Index at /holoio/v1/payments. Checkout not live.",
+      "Live",
+      "Index + ledger at /holoio/v1/payments. Stripe checkout at holosol.xyz. Burn crank live.",
       "Coin",
       "Live",
       "HoloWire (WIRE) · CafNJD…pump",
       "aichat.fyi",
       "Lists HoloIO manifest models + payment index.",
       "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.",
+      "HoloWire money - follows the fees",
+      "Recorded buy-and-burn executions",
     ],
     staticRequired: [
       "HoloIO-1 served",
@@ -418,16 +435,18 @@ const PAGES = {
       "Audits",
       "Retrain",
       "Listing and paid traffic",
-      "Payment index draft; checkout not live.",
+      "Stripe checkout live on holosol.xyz; paid traffic not yet.",
       "Payments",
-      "Draft",
-      "Index at /holoio/v1/payments. Checkout not live.",
+      "Live",
+      "Index + ledger at /holoio/v1/payments. Stripe checkout at holosol.xyz. Burn crank live.",
       "Coin",
       "Live",
       "HoloWire (WIRE) · CafNJD…pump",
       "aichat.fyi",
       "Lists HoloIO manifest models + payment index.",
       "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.",
+      "HoloWire money - follows the fees",
+      "Recorded buy-and-burn executions",
     ],
     absent: ["holoio.v1", "89.68", "90.37", "391/436", "seed 3003", "Tape", "7 days", "Stale slot returns 409", "Weights on a chain", "Theirs are", "Frontier", "families measured", "0 measured", "Not served. Not exact.", "HoloIO-1 Exact"],
   },
@@ -638,6 +657,10 @@ async function newPage(viewport, initScript, options = {}) {
         if (api.benchSequence) benchValue = api.benchSequence[Math.min(state.benchCalls - 1, api.benchSequence.length - 1)];
         if (benchValue === "__absent__") return respond(route, { error: "not found" }, 404, "public, max-age=5");
         return respond(route, benchValue ?? {}, 200, "public, max-age=5");
+      }
+      if (p === "/api/holoio/token") {
+        if (api.money === undefined || api.money === "__absent__") return respond(route, api.money ?? DEFAULT_MONEY, api.money === "__absent__" ? 404 : 200, "public, max-age=30");
+        return respond(route, api.money, 200, "public, max-age=30");
       }
       if (p === "/api/models") {
         if (api.modelsStatus !== undefined) {
@@ -853,7 +876,7 @@ const mobile = { width: 375, height: 812 };
       if (route === "/whitepaper") {
         return /^https:\/\/(github\.com\/staccDOTsol\/holoio|rpc\.holosol\.xyz\/(v1\/models|holoio\/v1\/payments)|aichat\.fyi\/v1\/models|pump\.fun\/coin\/|holoio\.app\/(bench|whitepaper))/.test(href);
       }
-      if (route === "/status") return /^https:\/\/(aichat\.fyi\/v1\/models|rpc\.holosol\.xyz\/holoio\/v1\/payments|holoio\.app\/bench|github\.com\/staccDOTsol\/holio\/releases\/tag\/holoio-ladder-20261217|github\.com\/staccDOTsol\/holoio\/releases\/tag\/holoio-ladder-20261217)$/.test(href);
+      if (route === "/status") return /^https:\/\/(aichat\.fyi\/v1\/models|rpc\.holosol\.xyz\/holoio\/v1\/payments|holoio\.app\/bench|solscan\.io\/tx\/[A-Za-z0-9]+|github\.com\/staccDOTsol\/holio\/releases\/tag\/holoio-ladder-20261217|github\.com\/staccDOTsol\/holoio\/releases\/tag\/holoio-ladder-20261217)$/.test(href);
       return false;
     };
     record(
@@ -919,7 +942,7 @@ const mobile = { width: 375, height: 812 };
     "Coin",
     "aichat.fyi",
   ];
-  record("/status: main status table + HoloIO-2 seed table", table.tableCount === 2, `tables=${table.tableCount}`);
+  record("/status: main status table + money tables + HoloIO-2 seed table", table.tableCount === 4, `tables=${table.tableCount}`);
   record("/status: 13 row labels in order", JSON.stringify(table.rows.map((r) => r.label)) === JSON.stringify(expectedLabels), JSON.stringify(table.rows.map((r) => r.label)));
   record(
     "/status: HoloIO-1 served On + endpoint line",
@@ -957,16 +980,16 @@ const mobile = { width: 375, height: 812 };
     record(`/status: ${expectedLabels[i]} Not yet`, table.rows[i].badges.join("|") === "Not yet" && norm(table.rows[i].value) === "Not yet", JSON.stringify(table.rows[i]));
   }
   record(
-    "/status: Listing and paid traffic Not yet + payment index draft subline",
+    "/status: Listing and paid traffic Not yet + stripe checkout live subline",
     table.rows[9].badges.join("|") === "Not yet" &&
       norm(table.rows[9].value).includes("Not yet") &&
-      norm(table.rows[9].value).includes("Payment index draft; checkout not live."),
+      norm(table.rows[9].value).includes("Stripe checkout live on holosol.xyz; paid traffic not yet."),
     JSON.stringify(table.rows[9]),
   );
   record(
-    "/status: Payments Draft row, index path, checkout not live",
-    table.rows[10].badges.join("|") === "Draft" &&
-      norm(table.rows[10].value).includes("Index at /holoio/v1/payments. Checkout not live."),
+    "/status: Payments Live row, index + ledger, stripe checkout, burn crank",
+    table.rows[10].badges.join("|") === "Live" &&
+      norm(table.rows[10].value).includes("Index + ledger at /holoio/v1/payments. Stripe checkout at holosol.xyz. Burn crank live."),
     JSON.stringify(table.rows[10]),
   );
   record(
@@ -981,6 +1004,15 @@ const mobile = { width: 375, height: 812 };
     norm(table.rows[12].value) === "Lists HoloIO manifest models + payment index." && table.rows[12].badges.length === 0 && table.aichatLink === false,
     JSON.stringify(table.rows[12]),
   );
+  const moneyInfo = await page.evaluate(() => {
+    const sec = document.querySelector('section[aria-label="HoloWire money"]');
+    const text = sec?.innerText ?? "";
+    const links = [...(sec?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href") ?? "");
+    return { text, links };
+  });
+  const moneyFlat = moneyInfo.text.replace(/\s+/g, " ").trim();
+  record("/status: HoloWire money section renders live mocked stats", moneyFlat.includes("$0.00000943") && moneyFlat.includes("964,429,098.87 WIRE") && moneyFlat.includes("35,570,901.13 WIRE") && moneyFlat.includes("15.5460 SOL") && moneyFlat.includes("Stripe live at holosol.xyz/api/stripe/checkout"), moneyFlat.slice(0, 420));
+  record("/status: recorded buy-and-burn table links solscan buy + burn tx", moneyInfo.links.some((h) => h.includes("solscan.io/tx/5B8cxQaCBA2WYLjAmmNnPhV1d5dZHfngcGFSmgewf3uJwL3pdhyYqHZXvXTDQfP1WpHUAtRP4AedrLZk9TnGwnMg")) && moneyInfo.links.some((h) => h.includes("solscan.io/tx/ZRA9gVnt5DrgtHmjfRhg4yYcotkNPWdhoezXpesVNKWukJv6Xk1XefH4rpCEMepY8koJ83t6ZL9gXRpxvuPyoAi")), JSON.stringify(moneyInfo.links));
   const expectedNote = "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.";
   record("/status: muted 409 + memo note under table", table.note.some((p) => p === expectedNote), JSON.stringify(table.note));
   record(
@@ -1658,7 +1690,7 @@ const mobile = { width: 375, height: 812 };
 
   const readStatusRows = (page) =>
     page.evaluate(() =>
-      [...document.querySelectorAll("table.status-table tbody tr")].map((tr) => ({
+      [...(document.querySelector("table.status-table")?.querySelectorAll("tbody tr") ?? [])].map((tr) => ({
         label: tr.querySelector("th")?.textContent?.trim(),
         value: tr.querySelector("td")?.innerText.replace(/\s+/g, " ").trim() ?? "",
         badges: [...tr.querySelectorAll("td .rounded-pill")].map((b) => b.textContent.trim()),
@@ -2408,7 +2440,7 @@ if (isLiveBase) {
   await page.goto(`${base}/status`, { waitUntil: "load" });
   await page.waitForTimeout(800);
   const liveRows = await page.evaluate(() =>
-    [...document.querySelectorAll("table.status-table tbody tr")].map((tr) => ({
+    [...(document.querySelector("table.status-table")?.querySelectorAll("tbody tr") ?? [])].map((tr) => ({
       label: tr.querySelector("th")?.textContent?.trim(),
       value: tr.querySelector("td")?.innerText.replace(/\s+/g, " ").trim() ?? "",
       badges: [...tr.querySelectorAll("td .rounded-pill")].map((b) => b.textContent.trim()),
@@ -2434,13 +2466,13 @@ if (isLiveBase) {
     JSON.stringify(liveRows[3]),
   );
   record(
-    "Live Status Payments Draft row and Listing subline",
-    liveRows[10]?.badges.join("|") === "Draft" &&
-      liveRows[10]?.value.includes("Index at /holoio/v1/payments. Checkout not live.") &&
+    "Live Status Payments Live row and Listing subline",
+    liveRows[10]?.badges.join("|") === "Live" &&
+      liveRows[10]?.value.includes("Index + ledger at /holoio/v1/payments. Stripe checkout at holosol.xyz. Burn crank live.") &&
       liveRows[11]?.badges.join("|") === "Live" &&
       liveRows[11]?.value.includes("HoloWire (WIRE) · CafNJD…pump") &&
       liveRows[9]?.badges.join("|") === "Not yet" &&
-      liveRows[9]?.value.includes("Payment index draft; checkout not live."),
+      liveRows[9]?.value.includes("Stripe checkout live on holosol.xyz; paid traffic not yet."),
     JSON.stringify({ listing: liveRows[9], payments: liveRows[10] }),
   );
   if (liveCycle) {
@@ -2466,8 +2498,8 @@ if (isLiveBase) {
       liveStatusMain.includes("397/436, beside HoloIO-1 396/436, self-run") &&
       liveStatusMain.includes("390/436") &&
       liveStatusMain.includes("Payments") &&
-      liveStatusMain.includes("Draft") &&
-      liveStatusMain.includes("Index at /holoio/v1/payments. Checkout not live.") &&
+      liveStatusMain.includes("Payments") &&
+      liveStatusMain.includes("Index + ledger at /holoio/v1/payments. Stripe checkout at holosol.xyz. Burn crank live.") &&
       liveStatusMain.includes("HoloWire (WIRE) · CafNJD…pump") &&
       !/\blead\b/i.test(liveStatusMain) &&
       !/396\/436 on the protocol rows/.test(liveStatusMain),

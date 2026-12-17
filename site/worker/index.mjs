@@ -242,6 +242,89 @@ function safeDecode(segment) {
   }
 }
 
+
+const WIRE_MINT = "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump";
+const VAULT_ADDRESS = "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD";
+const INITIAL_WIRE = 1000000000;
+
+async function handleMoney(request, env) {
+  const url = new URL(request.url);
+  let cache = null;
+  const cacheKey = new Request(new URL("/api/holoio/token", url.origin).toString(), { method: "GET" });
+  try {
+    cache = caches.default;
+    const hit = await cache.match(cacheKey);
+    if (hit) return new Response(await hit.text(), { status: 200, headers: clientHeaders(30) });
+  } catch {
+    cache = null;
+  }
+  const origin = upstreamOrigin(env);
+  const getJson = async (target, init = {}, ms = 7000) => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const r = await fetch(target, {
+        ...init,
+        headers: { accept: "application/json", "user-agent": "Mozilla/5.0 holoio-site/1", ...(init.headers || {}) },
+        signal: ctrl.signal,
+      });
+      if (!r.ok) return null;
+      return await r.json();
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  const rpc = (method, params) => getJson("https://api.mainnet-beta.solana.com", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+  });
+  const [index, dex, supplyR, balR, priceR] = await Promise.all([
+    getJson(origin + "/holoio/v1/payments"),
+    getJson("https://api.dexscreener.com/latest/dex/tokens/" + WIRE_MINT),
+    rpc("getTokenSupply", [WIRE_MINT]),
+    rpc("getBalance", [VAULT_ADDRESS]),
+    getJson("https://lite-api.jup.ag/price/v3?ids=So11111111111111111111111111111111111111112"),
+  ]);
+  const pairs = Array.isArray(dex?.pairs) ? dex.pairs : [];
+  const best = pairs.slice().sort((a, b) => ((b?.liquidity?.usd || 0) - (a?.liquidity?.usd || 0)))[0] || null;
+  const supplyRaw = supplyR?.result?.value?.amount ? Number(supplyR.result.value.amount) : null;
+  const decimals = supplyR?.result?.value?.decimals ?? 6;
+  const supply = supplyRaw === null ? null : supplyRaw / Math.pow(10, decimals);
+  const vaultLamports = typeof balR?.result?.value === "number" ? balR.result.value : null;
+  const solPrice = Number(priceR?.["So11111111111111111111111111111111111111112"]?.usdPrice || 0) || null;
+  const vaultSol = vaultLamports === null ? null : vaultLamports / 1e9;
+  const payload = {
+    service: "holoio-money/1",
+    token: index?.token || { mint: WIRE_MINT, name: "HoloWire", symbol: "WIRE", chain: "solana", pump_url: "https://pump.fun/coin/" + WIRE_MINT },
+    live_status: index?.live_status || null,
+    market: best
+      ? {
+          price_usd: Number(best.priceUsd) || null,
+          market_cap_usd: Number(best.marketCap) || null,
+          liquidity_usd: Number(best?.liquidity?.usd) || null,
+          volume_24h_usd: Number(best?.volume?.h24) || null,
+          change_24h_pct: Number(best?.priceChange?.h24) || null,
+          dex: best.dexId || null,
+          pair: best.pairAddress || null,
+        }
+      : null,
+    supply: supply === null ? null : { wire: supply, initial_wire: INITIAL_WIRE, burned_from_initial_wire: Math.max(0, INITIAL_WIRE - supply) },
+    vault: { address: VAULT_ADDRESS, sol: vaultSol, usd: vaultSol !== null && solPrice ? vaultSol * solPrice : null },
+    sol_price_usd: solPrice,
+    ledger: index?.ledger || null,
+    checkout: index?.checkout || null,
+    burn_crank: index?.burn_crank || null,
+    partial: !(index && best && supply !== null && vaultSol !== null),
+    updated_unix: Math.floor(Date.now() / 1000),
+  };
+  const body = JSON.stringify(payload);
+  await storeCache(cache, cacheKey, body, 30, false, null);
+  return new Response(body, { status: 200, headers: clientHeaders(30) });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -266,6 +349,9 @@ export default {
     }
     if (pathname === "/api/models") {
       return handleCached(request, env, { upstreamPath: "/v1/models", baseTtl: TTL.models });
+    }
+    if (pathname === "/api/holoio/token") {
+      return handleMoney(request, env);
     }
 
     let match = pathname.match(/^\/api\/bench\/cycles\/([^/]+)\/items$/);

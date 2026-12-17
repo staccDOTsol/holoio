@@ -107,3 +107,38 @@ export async function fetchItems(cycleId: string, suite?: string): Promise<Proxy
   const items = normalizeItems(result.data);
   return items ? { state: "ok", data: items } : { state: "invalid" };
 }
+
+export type MoneyInfo = {
+  token: { mint: string; name: string; symbol: string; pump_url?: string } | null;
+  live_status: string | null;
+  market: {
+    price_usd: number | null;
+    market_cap_usd: number | null;
+    liquidity_usd: number | null;
+    volume_24h_usd: number | null;
+    change_24h_pct: number | null;
+    dex: string | null;
+    pair: string | null;
+  } | null;
+  supply: { wire: number; initial_wire: number; burned_from_initial_wire: number } | null;
+  vault: { address: string; sol: number | null; usd: number | null } | null;
+  ledger: {
+    obligations: number;
+    pending_burn_usd: number;
+    burned_verified_usd: number;
+    recent_burns?: Array<{ id: string; burn_tx: string; buy_tx?: string | null; burn_usd: number; burned_raw?: number | null; burn_verified: boolean; burned_unix?: number | null }>;
+  } | null;
+  checkout: { stripe_endpoint?: string; stripe_claim_endpoint?: string; stripe_packs?: string[]; note?: string } | null;
+  burn_crank: { status?: string; venue?: string; route?: string } | null;
+  sol_price_usd?: number | null;
+  partial?: boolean;
+  updated_unix?: number | null;
+};
+
+export async function fetchMoney(): Promise<MoneyInfo | null> {
+  const result = await fetchJson("/api/holoio/token");
+  if (result.state !== "ok") return null;
+  const data = result.data;
+  if (typeof data !== "object" || data === null || Array.isArray(data)) return null;
+  return data as MoneyInfo;
+}
