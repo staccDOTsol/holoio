@@ -6,8 +6,8 @@ import json, pathlib, sys, time, urllib.request
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "hf_upgrade_report.json"
 REPOS = ["staccs/HoloIO-1", "staccs/HoloIO-2", "staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF"]
-BASELINE = {"staccs/HoloIO-1": "2be6e33349143d6d7dff99a869c548f4cf507841",
-            "staccs/HoloIO-2": "94461f5086c5c5ded23a1d7d157553eeffc5a714",
+BASELINE = {"staccs/HoloIO-1": "4b305218a4b784aadd6a798300b8c203f9a95a67",
+            "staccs/HoloIO-2": "6940a4763bd3c57e3d1d95c0136dd9b22a308f1a",
             "staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF": None}
 
 def get_json(url, timeout=15):
