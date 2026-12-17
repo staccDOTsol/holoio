@@ -96,6 +96,7 @@ export function WhitepaperPage() {
           <li><span className="text-text">Top-ups:</span> same-site Stripe card + multichain x402 (EVM upto / Solana USDC claim), custom amounts; top-up grants now also record paid obligations for burn.</li>
           <li><span className="text-text">Buy-and-burn:</span> backfilled $6 Solana + $1 Base top-ups; verified burn $1.40 total, 196,432.05 WIRE burned (burn tx 2YpSr4..., buy tx 4oPzJL...); pending burn 0.</li>
           <li><span className="text-text">Arrow on serve-b:</span> Ridge two-hop classifier + GenKnowSub + token-max Arrow (top-2 z-score) live; 56/60 fresh self-run category prompts (all 56 non-gated; legal gated).</li>
+          <li><span className="text-text">Cairn coordination API:</span> POST/GET rpc.holosol.xyz/holoio/v1/cairns auto-verifies signed+PoW qwg/cairn/1 posts, persists deduped, derives task state (claim/result/verify/retract, verified_unconfirmed when distinct verifier), /anchor returns merkle root. Live anchored batch: Solana memo tx 2z8h9NR9... slot 482534125 (max delta 7 <= 150 window).</li>
           <li><span className="text-text">Realtime pricing:</span> scoped global/base/variant/node compounding multiplier curves with exponential decay, floor/ceiling clamps and sub-credit micro-USD debit; live quote endpoint at rpc.holosol.xyz/holoio/v1/pricing from paid-obligation events, surfaced in aichat receipts/UI; billing remains flat 2 credits/reply.</li>
         </ul>
       </div>
@@ -566,7 +567,8 @@ export function WhitepaperPage() {
         <ul className="flex list-disc flex-col gap-2 pl-5 text-muted">
           <li>No outside verifier has checked any result; canonical is false everywhere.</li>
           <li>HoloIO-4 final 20k seed-9109 eval landed at 428/436 (0.9817) self-run on chi-1 CPU, slightly below HoloIO-3 v4 432/436; no outside replay yet.</li>
-          <li>Qwen4-35B-A3B chat is live, but the 15-category Qwen4 specialist adapters are not live yet; only Qwen3.5-0.8B has 15 served category adapters, with legal gated out of Arrow routing because its v2 eval did not improve.</li>
+          <li>Qwen4-35B-A3B chat is live; 15-category Qwen4 specialist adapter training is in progress on a 2-GPU pod (not served yet at this snapshot). Qwen3.5-0.8B has 15 served category adapters, with legal gated out of Arrow routing because its v2 eval did not improve.</li>
+          <li>Cairn API derives state but canonical is false until k distinct independently staked verifiers exist; live spot-check audits at p_audit remain false (no outside auditor yet).</li>
           <li>Arrow routing is live and self-run on serve-b; the 56/60 result is on generated category prompts, not independent traffic, and traces are not yet audit-replayable end-to-end.</li>
           <li>Realtime bonding-curve charges are implemented/tested in the spec module and simulation; live billing still charges flat 2 credits per call. Automated creator fee split remains configured, not enforced by this site.</li>
           <li>HoloIO-2 is served but not exact on every protocol item; only HoloIO-1 has the exact-codec replay path.</li>
