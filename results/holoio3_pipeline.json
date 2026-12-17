@@ -61,16 +61,20 @@
     "model_sha and serving key pinned in Solana memo read through two RPC witnesses",
     "HF card (eval table, replay evidence, lineage) and GitHub pushed before rung called published"
   ],
-  "status": "pipeline_ready_local_training_started_no_cherry_gpu_plan",
+  "status": "runpod_training_active_amd_free_for_replay_specialist",
   "training": {
-    "status": "started_on_amd_dml",
-    "host": "amd-win1",
-    "pid": 15084,
-    "steps_target": 50000,
-    "batch": 32,
-    "lr": 0.0001,
-    "checkpoint": "results/holoio3.safetensors",
-    "log": "results/holoio3_train.log",
-    "note": "Local training path per v0.29 because Cherry team plans list has no GPU plan; GPU trains only; eval/replay later on Mac apple_metal + AMD amd_vulkan; push only after eval/replay/publish checks"
+    "status": "runpod_4090_training_healthy_amd_killed",
+    "runpod_pod_id": "jqa3cnepcz8p7c",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "cost_per_hr_usd": 0.89,
+    "created_at": "2026-12-17T02:23:01Z",
+    "log_sample": {
+      "step": 820,
+      "loss": 0.19,
+      "elapsed_s": 160.1,
+      "approx_steps_per_s": 5.1
+    },
+    "amd_local_run": "killed PID 15084/32364/26312 at step ~340 per v0.31 no-duplicate rule; AMD kept free for replay check + first specialist claim",
+    "eval_replay": "pending checkpoint copy-off; run fresh seed 8008 on Mac apple_metal + AMD amd_vulkan; also run HoloIO-2 baseline seed 8008 for same-seed comparison"
   }
 }
