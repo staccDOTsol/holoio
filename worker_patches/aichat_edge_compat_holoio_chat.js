@@ -7591,7 +7591,8 @@ async function __holoioChatIntercept(request, env, ctx) {
               raw.__autoArrow = __ap;
               if (__ap.margin >= 0.35 && !(low === "auto:fast" || low === "auto:cheap")) {
                 __useSpec = true; raw.__autoSpecialist = true; __ap.specialist_used = true;
-                entry = __specEntries.find((e) => String(e.domain || "") === "specialist:" + __ap.chosen || String(e.id || "").endsWith("/" + __ap.chosen)) || __specEntries[0];
+                const __cm = __specEntries.filter((e) => String(e.domain || "") === "specialist:" + __ap.chosen || String(e.id || "").endsWith("/" + __ap.chosen));
+                entry = __cm.find((e) => /qwen4/i.test(String(e.id || "") + " " + String(e.model || ""))) || __cm[0] || __specEntries[0];
               }
             }
           }
@@ -7708,7 +7709,8 @@ async function __holoioChatIntercept(request, env, ctx) {
         if (!__sPrompt) return __holoioChatError(route, 400, "prompt_required", "prompt required", __sModel);
         let __sJson = null, __sErr = "";
         try {
-          const __sBody = { specialist: raw.__autoSpecialist ? "auto" : (__sCat || "auto"), prompt: __sPrompt, max_new_tokens: Math.min(256, Math.max(16, Number(raw.max_tokens) || 128)) };
+          const __sAutoCat = raw.__autoSpecialist && raw.__autoArrow && raw.__autoArrow.chosen ? String(raw.__autoArrow.chosen) : "";
+          const __sBody = { specialist: __sAutoCat || __sCat || "auto", prompt: __sPrompt, max_new_tokens: Math.min(256, Math.max(16, Number(raw.max_tokens) || 128)) };
           const __sResp = await fetch(__sEnd, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "aichat-edge-compat+holoio-chat/2" }, body: JSON.stringify(__sBody), signal: AbortSignal.timeout(45000) });
           const __sTxt = await __sResp.text();
           try { __sJson = __sTxt ? JSON.parse(__sTxt) : null; } catch (e) { __sJson = { raw: __sTxt.slice(0, 400) }; }
@@ -7719,7 +7721,8 @@ async function __holoioChatIntercept(request, env, ctx) {
         if (!__sContent) return __holoioChatError(route, 502, "specialist_empty", "Graph specialist returned empty output", __sModel);
         const __sCatOut = String(__sJson.category || __sCat || "");
         const __sSpec = { id: __sModel, category: __sCatOut, base: String(__sJson.base || __sBase || ""), adapter_sha256: __sJson.adapter_sha256 || entry.model_sha || null, endpoint: __sEnd };
-        const __sRoute = __sJson.route || { chosen: __sCatOut, method: __sJson.routed_by || (raw.__autoSpecialist ? "arrow-auto" : "explicit-specialist") };
+        const __sBaseRoute = __sJson.route || { chosen: __sCatOut, method: __sJson.routed_by || (raw.__autoSpecialist ? "arrow-auto" : "explicit-specialist") };
+        const __sRoute = (raw.__autoSpecialist && raw.__autoArrow) ? Object.assign({}, __sBaseRoute, { method: raw.__autoArrow.method || "arrow+genknowsub+trust+two-hop", chosen: __sCatOut, two_hop: { candidates: raw.__autoArrow.candidates || [__sCatOut], margin: raw.__autoArrow.margin }, gated: raw.__autoArrow.gated || [], gks: raw.__autoArrow.gks === true, specialist_selected: __sCatOut, note: "Arrow two-hop probe selected category; specialist endpoint served it explicitly" }) : __sBaseRoute;
         const __sRouteMethod = String(__sRoute.method || __sJson.routed_by || (raw.__autoSpecialist ? "arrow-auto" : "explicit-specialist"));
         const __sCands = (__sRoute.two_hop && Array.isArray(__sRoute.two_hop.candidates) && __sRoute.two_hop.candidates.length) ? __sRoute.two_hop.candidates.join("|") : ((Array.isArray(__sRoute.candidates) && __sRoute.candidates.length) ? __sRoute.candidates.join("|") : __sCatOut);
         const __sGated = Array.isArray(__sRoute.gated) ? __sRoute.gated.join("|") : "";
