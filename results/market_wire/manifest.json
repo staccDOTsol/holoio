@@ -1,0 +1,3013 @@
+{
+  "schema": "holoio/market_wire/1",
+  "generated_unix": 1797497706,
+  "capture": {
+    "file": "results/market_wire/capture.jsonl",
+    "sha256": "cad83dd6e852c3d77d6015e8bfee89daae165d3236155e7411de7232e08ebd50",
+    "seconds": 3.0,
+    "lines": 277,
+    "messages": 277,
+    "bytes": 85188,
+    "exchanges_seen": [
+      "binance",
+      "bitfinex",
+      "bitstamp",
+      "bybit",
+      "coinbase",
+      "deribit",
+      "hyperliquid",
+      "kraken",
+      "okx"
+    ],
+    "exchanges_with_messages": 9,
+    "capture_meta": {
+      "ok": true,
+      "seconds": 3,
+      "out": "/Users/stacc/holoio/results/market_wire/capture.jsonl",
+      "total_bytes": 85188,
+      "counts": {
+        "binance": {
+          "opened": true,
+          "messages": 88,
+          "bytes": 14778,
+          "errors": 0
+        },
+        "coinbase": {
+          "opened": true,
+          "messages": 111,
+          "bytes": 31609,
+          "errors": 0
+        },
+        "kraken": {
+          "opened": true,
+          "messages": 8,
+          "bytes": 2513,
+          "errors": 0
+        },
+        "bybit": {
+          "opened": true,
+          "messages": 38,
+          "bytes": 18802,
+          "errors": 0
+        },
+        "okx": {
+          "opened": true,
+          "messages": 15,
+          "bytes": 3066,
+          "errors": 0
+        },
+        "hyperliquid": {
+          "opened": true,
+          "messages": 6,
+          "bytes": 11252,
+          "errors": 0
+        },
+        "bitstamp": {
+          "opened": true,
+          "messages": 6,
+          "bytes": 1535,
+          "errors": 0
+        },
+        "bitfinex": {
+          "opened": true,
+          "messages": 4,
+          "bytes": 1519,
+          "errors": 0
+        },
+        "deribit": {
+          "opened": true,
+          "messages": 1,
+          "bytes": 114,
+          "errors": 0
+        }
+      }
+    }
+  },
+  "model": {
+    "name": "holoio-1",
+    "endpoint": "https://rpc.holosol.xyz/holoio/v1/run",
+    "task": "frame",
+    "max_chunk_bytes": 32,
+    "pinned_pubkey": "f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087",
+    "pinned_model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+    "live_pubkey_matches_pin": true,
+    "samples": 8,
+    "model_calls": 343,
+    "outputs_exact": 343,
+    "receipts_verified": 343,
+    "receipts_total": 343
+  },
+  "exchanges": {
+    "binance": {
+      "captured_messages": 88,
+      "captured_bytes": 14778,
+      "sample": {
+        "raw_bytes": 168,
+        "raw_sha256": "168539c0f42ec70c2d1174264ae1812b0b27f5947e1edbb0448e4978f3f3324f",
+        "preview": "{\"e\":\"aggTrade\",\"E\":1797497642596,\"s\":\"BTCUSDT\",\"a\":4171543021,\"p\":\"45100.53000000\",\"q\":\"0.00015000\",\"f\":7043580220,\"l\":7043580221,\"T\":1797497642596,\"m\":false,\"M\":true}",
+        "price_preview": "45100.53000000",
+        "chunks": 6,
+        "all_outputs_exact": true,
+        "all_receipts_verified": true,
+        "model_calls": 6,
+        "slots": [
+          482545628,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649
+        ],
+        "chunk_results": [
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545628,
+            "receipt_header_sha256": "508c9bc8060d4b5983836a1198d34543a884793cbd094c3202a8216c4732d2ad"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "a1a626b8f20cff55ecd86a23a95ea6d720e239526311f09e787732dff84ffb51"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "f5c7bad1883500a3880d5662adea7756b4070568acc8d44c5e5778d1d4211ebf"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "f652e575c3e17c5e078a34b62197aaaf893c69d6f08aff6a48598925cf043871"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "03ddb227e4d958341223ad3cf3194eed63375143f18fa139c711d6ae63de7b84"
+          },
+          {
+            "chunk_len": 8,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "da7622ef860f8f102cce96422ca74647bbd47198da42322be5a803261f14778e"
+          }
+        ]
+      }
+    },
+    "bitfinex": {
+      "captured_messages": 4,
+      "captured_bytes": 1519,
+      "sample": {
+        "raw_bytes": 1320,
+        "raw_sha256": "2293ad1224b88b955d23f392c12482e6491556d43cc7e23cb2b34f68bfb36b63",
+        "preview": "[17,[[2032092770,1797497620475,0.01,45124],[2032092769,1797497617565,-0.02685219,45116],[2032092768,1797497617334,-0.0004,45116],[2032092767,1797497617296,-0.01392428,45116],[2032092766,1797497617229,",
+        "price_preview": null,
+        "chunks": 42,
+        "all_outputs_exact": true,
+        "all_receipts_verified": true,
+        "model_calls": 42,
+        "slots": [
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545649,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669
+        ],
+        "chunk_results": [
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "dffcaba2c4d387776a3f2f83a83b94b4c36e4da5243839803cdbf22855ea6c2c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "81b96c50272065cef341deef6dad8ff709f9c26775a5d7eca15011a797d8ae32"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "ef7aad3c372a7e147a043503763717ce50c637fb94abd9a7dce89ab20090046f"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "bfe6e33b7781602b6f284000fd12cfb5fa41ae72a99db3d6c0dd9a4deac04aed"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "8e6bdfb385e0edf250d533a4a1c21e5687d0f9b4a2f32b63cdfd7f4610174f62"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "c656d9ad0b9f4c091f8187e7fd6c7bf665ef530ba36a5a39a88d389a7c28606d"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "f903a8ba76d7ce42778d4e6d2b0fa7c83a192291fc856d2c906e0bfd73ed9256"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "3a5f2427f599a2ff6320b99597e25846835fc30f9e3b24884ca288df121828f2"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "699f1b60d201ba376742b9d0ff467f9d9cc6365341ae6fd1b7f0d2e1129322fc"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "4179d6b49dbe4b353bd11a2f1b6457c416458269d54c2b67b8898d2e03d2c0b1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "fcbfdcf6c79ac976bed8c992e14ad8341e2bc2097b269dbd80dccd459039a421"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "042f3ec2e6861b28449765a520ceb857c2305fba698f740136e0ac8f85173967"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "3b714a9e00328613eda50e9105ade73e82ffafb541b2fd07951904856ad8f3b6"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "a31fedc64d32f01fdd5c452f2887caf157d05075196dbfb34b674782269147ae"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "c8acda860a7dabe4b74323be4ec4a1b2ffd67495374d502d5108005f3dfa258e"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "cfcd86f526c3d3f27a9fc56df02de8dcf3ad4dbf9b43034bb5304d4db1ae0606"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "ba819d029a3bed8f79c4bc02acfcb5d11282c9dde7b26da8ede645acac94f99c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "7266515d964994fd3f0b9b81b3c5560c66e996831b71e1fd3528f0b44bc622e0"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "9daea761cbebddb50ce9c110f89f425e8ec1231967f31d8f6a19ad43dd656a94"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "3e1979a10def666f45b1aa98bc899d828736ca9095db7e5c850d6d28d974893c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545649,
+            "receipt_header_sha256": "8f337475505e0b63fdcece4e30e15de561c1441a8a7f5404a0d0f2f8a033cb05"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "d06fb3b29d32be7f04bc4c21cd11e507b437b823ca7dae245ea9966fd894d0dc"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "34a90af8caeea321d9fb2f4c3358d559a901c9455b0059a123cdf511329c4a25"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "f96e445708fd3b6ab702933d2132a9a0135cf58e73a3abf8bd71102cc430678d"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "ed62c2ecf4d1a4902df1f6dd883398634d8d84bbbe3f7320001edac86aef7bef"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "dc158a2341ff1b3fc7b6c29d2d59b564c4131124167641e211a1d5dd820d9971"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "b84e3a315d06ee138a3c295a72ed23526dff4e51270b7cb6a5b2267b64519293"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "bac9a2c9b9ee23e9301908246be6b6b8b65b8467a1d70e395779c85aa5050fa9"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "ac5ebfb78c5a39ff5bf0bc5c1e36453678542d246cc4476cb113c14e59a5649f"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "f18b3c1313ef48bbeea40243a490b398b66deecca5e1633375d2d99ee01c28b8"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "1ef334d269ed48ab5c291422a186597a992290c6fd263f7ec20e482c85bdb081"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "822eabd8b1a3b6c1398d35c5c0df151d8cbb104f8b973b3a18fead316ab2cf4d"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "ea6708959a0041cd415ce9ed946abfc04ca4504744c3fa994020041796e05f52"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "4403af823a7eda4942fbe1c962725b1ef487ee0031aaebdddbf117a8c9236765"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "e34610ebf7127a4f3ed57fe883748e2aee088fb5ec87b789140d83d93e813cee"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "853db752cdf2461ad6127ceb34fd221a91c19649dac8bfe3064ee4e7d67c0b22"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "026df496fac3b9bf61896cf31f03743348f9336438cc9285f8bbe839a31522a3"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "5529b79d4595f47e5f537df0e83e91896fba649dd0b7f380466b1948f3e86768"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "0ed7a6173bf51ab37079bfca7f2c2f02a85eef414fe98a6b670ff7eb38e3e904"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "43941968b1e13b30df2133747f038c4c696f145f3db9a8a5a1e2791e6953d4b7"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "2145636205e1ef45e886bf4870bcbbe9be7965eb96d7685f223e18ccf664b074"
+          },
+          {
+            "chunk_len": 8,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "bf6b8b1de3bbe790d64df46fd21ed797fb0f3cd891b0f254ecd4aea1cdca8924"
+          }
+        ]
+      }
+    },
+    "bitstamp": {
+      "captured_messages": 6,
+      "captured_bytes": 1535,
+      "sample": {
+        "raw_bytes": 292,
+        "raw_sha256": "0dcc31736a67ee393a184b8133278010a1ad53d83010952254d6fb70a3464dd5",
+        "preview": "{\"data\":{\"id\":704979882,\"timestamp\":\"1797497642\",\"amount\":0.00236831,\"amount_str\":\"0.00236831\",\"price\":45044.9,\"price_str\":\"45044.90\",\"type\":0,\"microtimestamp\":\"1797497642789000\",\"buy_order_id\":208348",
+        "price_preview": "45044.9",
+        "chunks": 10,
+        "all_outputs_exact": true,
+        "all_receipts_verified": true,
+        "model_calls": 10,
+        "slots": [
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545669,
+          482545688,
+          482545688,
+          482545688,
+          482545688,
+          482545688
+        ],
+        "chunk_results": [
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "d34095bbf27a8c50a5309c0c439b4e0fbcd8f581fcb4ff71b2a329cdde356ab6"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "51f132809f404e5db9e73615133c8523725c01080b961641874c64d521386a5e"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "321ac4253b5094d276dcfb3631f427ab336ddd6db0efbfaab08a5196c0e7a72e"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "649ed52345ab67bbddff2dfea32d564244772f481f762b2e4e4408e9e90ce214"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545669,
+            "receipt_header_sha256": "d86f6848387902f619692123f89e4b30f36d2c7c481b8b24ffa2ee6b6ff5b3e3"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "34258ee21e2633f028d2b54b60e66c9dc43a58b9eadb4dc3233e5d4b92dda7dc"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "46d0374f4ff627243288782573c726ca76357ef0e32fa576c816bbcf5a024365"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "9effb23da5e8beff4e4ca1308e88c07a0e5d30e0244bb726d0d3a081a78adac8"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "5275fe52b63c9dba9224017b6c6449a3f6b1feb866db0965adc0bd55fa0eee2f"
+          },
+          {
+            "chunk_len": 4,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "16530880b5fe3719b2e36dcde90ff24bca622ba268719010c31176f4c9206cf0"
+          }
+        ]
+      }
+    },
+    "bybit": {
+      "captured_messages": 38,
+      "captured_bytes": 18802,
+      "sample": {
+        "raw_bytes": 93,
+        "raw_sha256": "2220c52c3346d647065b61ce11ea2948a3251ee129f54c989d70f122c8096208",
+        "preview": "{\"success\":true,\"ret_msg\":\"subscribe\",\"conn_id\":\"dcget6nj3a42v23v6k10-g4bb\",\"op\":\"subscribe\"}",
+        "price_preview": null,
+        "chunks": 3,
+        "all_outputs_exact": true,
+        "all_receipts_verified": true,
+        "model_calls": 3,
+        "slots": [
+          482545688,
+          482545688,
+          482545688
+        ],
+        "chunk_results": [
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "5ea7e5dd229890dd899886cfe529ac7b734bd85cb5602cc1f8f485921910732f"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "f3ddf86aba028fe4094b690670c04492e3a0b15b2acb28ffd6136fad654b7619"
+          },
+          {
+            "chunk_len": 29,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "680bcbe70f4a83a108d4c0b6c5d189c77967ef7dbbcd2fa34ec140f8a393fcb5"
+          }
+        ]
+      }
+    },
+    "coinbase": {
+      "captured_messages": 111,
+      "captured_bytes": 31609,
+      "sample": {
+        "raw_bytes": 291,
+        "raw_sha256": "761b3e447213bba15b6f3b540d6f7e2cd0996b0f225c1348ef51eca94889f0ee",
+        "preview": "{\"type\":\"last_match\",\"trade_id\":1190683548,\"maker_order_id\":\"06e0e77d-45ee-4935-9aff-dba03ac5f03b\",\"taker_order_id\":\"849154e5-73d8-4b11-bea2-d6bccabf48ff\",\"side\":\"buy\",\"size\":\"0.00000007\",\"price\":\"450",
+        "price_preview": "45042.38",
+        "chunks": 10,
+        "all_outputs_exact": true,
+        "all_receipts_verified": true,
+        "model_calls": 10,
+        "slots": [
+          482545688,
+          482545688,
+          482545688,
+          482545688,
+          482545688,
+          482545688,
+          482545688,
+          482545688,
+          482545688,
+          482545688
+        ],
+        "chunk_results": [
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "9d8c0c26e0213fa9fafe80fdf91b987b0e4dd93883e121e8ed525cca89bf3232"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "90e29dac9f8a88a7db602bb4e9eef8e0e8c46a07c588bb915c44690936028899"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "0ef1db2b5a83705996742be8022a6507eb2479a823ae835f263c0a86a6cacb72"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "003fae64221835135e15b960a3476945755b4abdb18b68fb6cbe0b5f4ee231b5"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "ea38f144e9d417a6b166126e37fd910b680f2305020b0ecbc8999d60ee5e0db1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "fb7e34e137b7585ed3bdae7d591a10a26f3d53464bbda527da3f011891fd3020"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "f2f1a6911eaf92a2fe6459445c83333de0bcae3de2f175088d9d136760c17ac9"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "8e627c899b613c0589a04cbc99cf1241727ff057ff1c50673683031c2d319f77"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "c0e28a61b1398c1c40461df9f8812b7a981c59f793482cb359f5c3f0939d9693"
+          },
+          {
+            "chunk_len": 3,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "57571fec1066c3844712891cdfda27edc5abe879a3807413c5b157d2e7778067"
+          }
+        ]
+      }
+    },
+    "deribit": {
+      "captured_messages": 1,
+      "captured_bytes": 114,
+      "sample": null
+    },
+    "hyperliquid": {
+      "captured_messages": 6,
+      "captured_bytes": 11252,
+      "sample": {
+        "raw_bytes": 8279,
+        "raw_sha256": "b601e49e2884e8e10c967341ea929f72dda15d26645acb2636c996b33399af4f",
+        "preview": "{\"channel\":\"trades\",\"data\":[{\"coin\":\"BTC\",\"side\":\"A\",\"px\":\"45080.0\",\"sz\":\"0.00129\",\"time\":1797497628835,\"hash\":\"0x611b8f4982f4f7086295044b26e9f002012f002f1df815da04e43a9c41f8d0f3\",\"tid\":75032572784572",
+        "price_preview": "45080.0",
+        "chunks": 259,
+        "all_outputs_exact": true,
+        "all_receipts_verified": true,
+        "model_calls": 259,
+        "slots": [
+          482545688,
+          482545688,
+          482545688,
+          482545688,
+          482545688,
+          482545688,
+          482545688,
+          482545688,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545707,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545726,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545745,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545765,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545785,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545804,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545824,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545842,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545862,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882
+        ],
+        "chunk_results": [
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "83bfcb384662e2a3ff07e1d2f34cca0125814386e73741f1f58d0a07edf1dd3b"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "137b8796a13886842d2c3459503a633c89d705dd0728e850b0e6e70e7f6b5026"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "1f43ae98a62fa85d59fbe3e6c774ad0adcf45ba6ad72eef26b73f722f867edbe"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "8e21dd6b4721db9bd5b986e49f0e89c1547ae61e8b07722d9dfaf81fcf5d15fd"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "542b6953f40a351696913bae91570bd71265822e7e4c2b8a06ac6d487d6c70db"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "2d2a1bf2eaabf99f0e55fc73446cdfa7a224c453e68385590b22002e66ad983b"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "631e37c4efe7d9b4bedf28f9361dddd0032aa74f5214696ea511f4e2417e8427"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545688,
+            "receipt_header_sha256": "f67afdad182ccd4638f42db01d9e3947644c1ced721b4f3312cf20bdb7328486"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "e40252fe630db6dbd51c0a04bc4ff461db237ee8026295c695c57d8cd0569dad"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "0ee5ba4d1ed7b89a5ceb5ec379264e1bbaee62342a25031dec74c8c873699aa6"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "8f883dbc797878b028c03b43e7cfd37506d08e4522f7ef88fb024e0105101902"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "e1f38f8b9452c484315d1a87b8d2e7c90a9358016552b754001184e66cea30ae"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "7caeae84623699c7530dcb453f3e5bbb6cb510de81d90dcaca51258b31731c9b"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "d327d16dea9a80ba019e6155fa86d0dd3a30bee3ad22f83a9429eaaea1b5743c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "c66e5d988f50723004d3d709651c456543b11d4f4a920d24062fe5ef6bf8911e"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "ac439ceec1d93dfe8b519410bdc47c115dff9c0030bca3f09344ada72603d75b"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "ff500af5fb96810ad7462618a5f9da5fae38651ebffa70ff618932c674226969"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "01318906032011673dc0af3a359ce82011a7b2cd6d63d3238eed616524c96810"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "118997fbdb178a170c802407504ee3856ce9411a163426218c683baa3f672985"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "82a315e558fe7753845e5cdad36d20fac2e99cb108db87b018905096c4eeb74f"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "2423429e7381c4b7ea6f3fe6722f18d93f36ea928663439a2163640a5382255b"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "28c7401466d01e1aac11ea48a719c9aa2573df74670ce9cd8d5cabd2a4fac527"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "e2adaf1b6db23ab88cd90b1fdeeef2553c2cedbd07446359e875e9849c012de5"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "736bfdb3a6d559f02703b2e5d7db3fb9c56061ecb9b45f6b99b868d9c9b8e419"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "623799473fd53e4cabd5ff62380a5f0c6b8be1fe51f6aee1a727b381deb989f6"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "ebc1683346e7f225274a9b9965cbcba7b26fdc06ed0c827b30e36b71d5c3bb46"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "a4b4aee88ddcb3e088a3976ef9d29f146bd37030ab02e8dda10858be0752b68a"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "29b7af772a9bcf2d58a20e8eed61817f92f73fcd070755265dbb933a76194dd1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "edfb6a6bc3773c282a07b666fd878b1dd2dd3f9995e9e508058f40a7900f698e"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "4b8d51eaaf7535f1ec553c15c72798faa888bf6bc4b0307c0cd7d27a557dfbb8"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "a12bae7ff87a2b6da530b6f12c960b71256cf28bf57f3bc50dc18f6c6e0b79cf"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "661e1774a94a4d4c703b2e777df41ff4dfd3ee5989829ff03037f94f5f198056"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "f303329eae281d547a6b678d5ff1c0abf3223b4fc30d20b601ef39d9a4c9bfa2"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545707,
+            "receipt_header_sha256": "7274696f57562b0d0011c5634da0b01e539625845c779b00932a6838e16d0a4a"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "9f9c4db5295299dd36b539af2c513fb4279e5e2a4c7e1147ace39efcff440f3e"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "2468754e16f7804a7063e5f44051793e6c54237d6147b72237c2eaddff891c75"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "c3ad9d545aad7155b3ba7f028214a82f7b9a933615996630beb5d47599d13b33"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "d5b426d63a272b19e9ec3d443a714df617c3c5ee6c6f3f6ecfb669159c2a01bb"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "d2eb5e39472e064fd956a2eff46b701e96baf0f2cd2bb9633013e05833d78f96"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "51cec544e25babb4bddec3aa0ea9e4bf9dc1446a3e277f192bcd09ec03940272"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "78da0ae7a19ea50e02fbd5dba0bd2b3c9fb34f25b4261a20fc8708a15ae45db6"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "3ac93a69d0db4abdee643c7acc110173e719378bd8c4f10ed4e9ef9074cb6f1a"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "d4321e59bd0e1ad3174e6e74a2adb24f261c6ff2b6c8689ad7969f62abf86e2d"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "30672ab07dd5c3d9180dad41e5df1e31975347e2edbd4640b84cfc61f51db066"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "bff6d3ee9311f65a73e1b55e1ccaa4585d0c1aefdc3f172cee5a101ba75e127b"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "ea2ecde3fa1c476b67bc745aaed4ad40c0356199839f2ebc678f0f029bdf8062"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "1293cceb373e948ba83824c65f4c41184ea7405ac79c9cf4f26e33ed27aeb849"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "cc8cfbcb72f2b747d1e35a99c9e1f505ef7bf121f3957413a33dda1e18efdac1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "5e15bbdbbc3014aa49d19568f470679b81aeac62c6151ed75e58df1568581294"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "6e08136d27adc9ad17e24223d3ce939b17f90395d9bc8f8322f62e57e3e58eff"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "afa4ed75c833045c66223d55dc25b0b79e3c0681e0c77331cba486a44a453540"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "fb3a9f27c2d165fdbf9b3fb6e5ba25f9b266aee2a6148f890a2cc84b8306d5fe"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "1915c73e948b36e36c88d46952895ccb9a5d409139dda88ff01f9a064617bf11"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "5c71e7ca2e92c464c89962c9531c6470e2d1a5c4f83269a1418a9e1b1fb4e90e"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "1e460e6fdaf7a7c78724feccae95aa8cfbfab1d848bde259bab45eabcb41ac13"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "51f9877b419b258a352ed47330c2fb37169baa22ff6a6ce30b506eaa9e95c577"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "b675d7d3f1a2920f528c6491ee00e8ae95e392e896a71c4add85feaf1102e2ac"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "2baaf1d6aa3faa6bdea6710c327cf208b3d046e80c832ac65fbf44a25041c922"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545726,
+            "receipt_header_sha256": "decd0ca32723752c3220884a87a180f9ae57811412685133dad2d46819a91624"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "3f4cc75f7434ab13863fba9002196c53cb9b81db6cda9b4f9212e8880d1abed1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "c256942a627248ffc779ccf3a664f83a0d30d79d6db750bad6b87b04cb0b5db6"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "2a47bdcd6762c94399de4639b906bc92c7926e5692f8d15134d3245e75ea59c4"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "8d06ff31720841d033a1b7cef81f41e3128d84781db2205a51996d08532cf3aa"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "f22e44fa7d1750f569234c25da5eb0aec403bab8f0baaa8e666b50e282b866a7"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "cd04bc63044c648c43e2c1eb4ebb02da4fd37204d45ba6ee663c2708e305be3c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "6ace601c9439154491ac7226823ca740a9c2fe628dae9660791a111b93f7364d"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "f511d82268c2e99cf1b189c7b9e24dc9e341fa623d0b1c415e8e99f9989ccc56"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "e8e4a2af8029b8c0d8fafcb32091d3c01d66eb5e9149b29af0464bd7d3f013be"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "465b2957970b2c5cd418e5f393af835cabdbbc9f8c981323f89e62d797f4962b"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "e43243cb63511c50b84dec398f659dfda5ecbce29438bba2cea5fe1efff0fc81"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "dc67806c7e8cb760300b6a969b6fc58797b5323d003234cb5a62ec7a5996aa5d"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "0d8b2a309648a01318c49edd0e166142005fd4724d3565cb847e910ffbb5ac26"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "1f8690624ddcca5b8f79aa3b006e4d1a5bf8aed5c9db19d0bf141bb057196704"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "e129a48d7fbd15033b01b2533a1522848ebee5d55a3d27e14ca580d6e263df84"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "0d5ac538de03eba59292ab496fec4a410fb32f9395e0a2990ed78e56dcda9ce9"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "f9172364029e1189f3cde8e473e409f3b524b5a2c5c8edf8d373c1d46a606cc5"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "736e788b2f9f71f734b1c3063c20d929a9a52f0a8d7ff3f88e5e76e95d0f1495"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "53f2fe2ab4a2abd5e87ebcff1850505a407c3d6c90ffafdd35129e7cb7b69492"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "edd39a540f77a2be267e243720bbc5987cbe9fa470900983b2d88b1bb9a9bd82"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "cfa7af3a4040894b8684a4e23ded8f2e91f179b3ff7010659d58ae5e91cf61bf"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "5397b5502b84663bf0dd1c762b2a4a53be31ba85e1142ffdd1b9414b280e4624"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "1d7c029edd6e3d4706953338be35e16a0aa89e3903e440ebde70d8ccb1a4f600"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "129e60e0cfb6fa5a2cb322601a8109e2228ba20f91306ee135add0799768e981"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "cf8d8e6c2df05cbe9d8ebc8beda34247dd709b6a8b1fe6a02e00529afd8370b4"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545745,
+            "receipt_header_sha256": "fe6355fa4b6ecbbf2cbcfcf72576901270c4f1fa96286701a99af9f90f6d1178"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "78275b1c4f660b560bc4c57d312ce424fad1e1737db8172ced9da10169e188c4"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "4376a18a2944355bd2bcc2512c7e9f7927b360bc6685c6adfe3b0f4fe63cc187"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "ff8cf57f8e8faf4a70230b09ee072ada63ecdcf2ba7981df29903b0f8fdcb0d9"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "5c81621057195adc9db532f379410125823a57be84e2c87ca37d3b7ecf26fb6b"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "5844ce55fefa38b999d54817dc3a2183e6d6edf556932f01f2c0b9b3797ab998"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "d0a6c860e5ead3eaec2179a595b7f8895c53eda4dd4dfcfa0c6f13e185f3e180"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "c5e8678460bedb7924f905d4ed4e52ed48096694b2153423c6abd77a26924fb1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "008bca42bc5476b8c0bed951ec10120e5320ad037446a0dfdc45ba1d9a462195"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "d920adafc2add3a8dba011f44f22db5b9252ba7753e92ff50d9df7de0cf19d34"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "f44a884bbd591cf5de8c0d5900ab0d603544625e9173b0b08ca8a22380122dac"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "0af53c8ef7b7b956f307bb66084cd8b7058c3c701dd6e88aa86f2b28c4d94a2d"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "4f4672e73c83b8fe7cc9c9e135b9ab174ae5c9270b98fe96687b1d31c339dde1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "1de8a577d9ffb2821f460d009651368cd1e9a4ab0064003b7cb51c97667cb19c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "31c984614c5733d3337599ab13660ae3c90353bf7aad5e11289a60b7a8aff53e"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "5afb8ce7843eaa7e4c595b988d9f76d36cc6adad9e52977762ee515f86e2990b"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "4c2c1992a0eace4bd64954617343ac51921ea766ef1beaaa2c3d12faaaa2eab4"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "9f21787fcc07af4534ee07c3e75ef10d0d0c9ee8ec13b51e486cba38b8e1920f"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "9a00c18085a9149e3ef9f489672498175254b89e955c4d76d03d04d3a65ad123"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "e0cfabc416e9aadaeacafb85fd50ce5d82b39a114484d4f582bb6e4827d21999"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "3eb9b853b942c32a3c141eed429a3a44d86c113c2652887c442a165b0db09384"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "acb996ce5c9bd053682f9d4bce2dcc4d692d24a70565d508f5b38bc01c4f24f1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "397d6f4fd4b665263699ab43d84e22a5a2f3564cec24a6cdb4660eb3d7745221"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "78f15fdfa6bdbe9bb7c43be9793b4c4a8d96dedc118c0d980f5b81810638d953"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "11c3d9d6b3360060b7a6fc6955af4146c97f7b184630bbaca65c0d6cae096065"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "5624fc7146e626cf10aa80f8a049225e0ad1b90e4f26fafe78189774bed625bb"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545765,
+            "receipt_header_sha256": "6c809f2604c81262b96a326798f5d2d3b19ea05c252d87624126085ba2a55c93"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "9936a110f7b07c9c7277f07163d84673ac304c445e319db29d3629713e0aa249"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "756774df2f047cc71a03077d5d028d894f451e53e8ea05db4c05917dc0c563ca"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "4ed9232ccd34746fd8427ca65f2006c09d848606d8d9a7564a840b3ffbcba022"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "bfa16a74943c039a22c26e109fdb17a257be73d95943e49af74b3c8aac56d933"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "ab59ec795d2ccfc0bc969a4dd74447a716ad2eff7def4800f37d2b776c5ce28d"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "a8c1857c2165bf438db91b720a709046dcf4edf7b48ec17ff32f3713f038733b"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "2930e2a583bc6b6b4752b8771a836628b55697f03d7fcd703a6d1227a757ea84"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "d0269549f0731125186c05e29b9e67fb012793edfd61b51a5bfaa78164d99074"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "741329634b75971c6ca6ef3ddb748682a4ff9b37722b663e62197303cb4885b0"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "89da1034b7239c68a1883a02be3501f9dcba4bbbdbc2fea9539e25556fd43ce0"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "d0e8d8408f3789e545eab713a9c1396de5533f7f2fb524c3b67b58eaf879f813"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "227273b9c9582fd52613bf09a1a10d49e5dbc395fdb15d00ce4d4508b0dd93e0"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "8fd73598d12866679d415ae2207abb00ed6f1bc114a54b077c89366e682b6415"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "277526717cf986d4f5ddd92006ab126afed783a0a1001cc9b53b5ffd9546d7b7"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "d0a63cdca9edd4e493786dc88edd1d0c51d7c92b48bce6d9f0dc1582b51085ef"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "4b8dc6b1dbe079ab45a0f4135e78b313c2542be9ab25c802c4afe4a009c1a688"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "2e84bd802fdde41f4900324dbad4953b0ca3bcf13ce675c3f1b2acc13156c8d2"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "c80135474057c1425b954fd5ee5372ee9dee48709b2305b230a7ede9efa826e0"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "25c54b120fb300c0d129c73f62bffefc7c2403072b3db9ee1f97ce39aa684a50"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "7233aa14bf41c5063ec0ea4cbe938980110b06c7b11c7062204e3b4debd7f8a1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "76c3f9bcddab5b3196193756a982f879a2d54d7813e7fa57f8d5d518e8e9573c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "9fdcc77b921ca6f528fc62531d8642fc58c5046cef825d0b234c721d17cf84d2"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "43c02036404fa0f2a686d0935f0ce16153a5fd786e45d1f8e3c6bc64d31393c7"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "1bc7e6f16378c3bc409075c2e4cc2171e81939b1ef104969e861b06c428645a3"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "3699badb0c1f781380f3db32ff19af635c4a2d6e069e5eb262eb7e48a2e32c79"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545785,
+            "receipt_header_sha256": "6b23a506a5155949a9cc9139d140e90a10a91d83a3407ff47e06ec286ec9d6c1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "050a05749dd70efc497f664273beb59e656f60c6445c3386a3603c72b09d3007"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "435a1acffdf5f83043ef0fd9fcb29f1eb608cf381a543f42d56b124b6f1701bf"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "a83071eeab9d92d75689f5bd407e69dcf0054fad155e186f8536069dd723a5cb"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "eb92105427c9739efaa4fd5c3b969d183ab673b9bcdb2c6578dadd068591bbf1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "44896b43fc464134c535f5ac6a06409e196826f3d2e4d94d56ded8b27ba2aa43"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "81a21bf7bbf4d2fe45b936c1cf59f3d62b238ace7d27666b7158566cf76731e2"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "46ca4eb1ba58d63b8a83fcfb6992eb092b7a20dfc2d6418f0fda4477f0fbfffe"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "dc4da35da396eb686626dd6e2f74bfd8e3b49837204a0c6dbb52f12fffa8fa3c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "bb9ca2c5767f00f56cb91fb3b75ce6e65e43e32e5b4ef8d65b0b55cdc7f0e4bf"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "bc52a085557ab2b5dbdc302dfa82d29427ba2fb19ce1fd95bba62211d8548502"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "8b7b8e28677f858e512da46a56e77eb68e29707530fed118534c6c3468189f2b"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "bac24480966a9e52b8932c7f77bde37c9e55b18d615d87c989268b2760cf0de3"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "c1d8da6ecf44f22ed77c58248327c12f0ce140dea85caeeaea0cd242c24128e1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "f4a8df3eea18daf6fec96006fa618c78f6aff2ffd4cd91ca5294531f5e898c7c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "caf00aef35e7fd19b9483324abe901359d4479f666ab891cb553b94265ad3408"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "c56dcb048b4633b5866c9583b6034ce09a1b8bd68a0a03db76ad04a433113003"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "8ece899c7b8c76a7bc02725e283db4c3415d2570b61f5f76cfeb37c74a1cdbd1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "0bbc295ad6f2e96242ae784e86f9f775260f40a07b0ee684b1da51e846488607"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "fd0551d958dbfabe6339620a74d4cdc9f29e7da7a7d2eee9fe5bfc4abc24d616"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "c7ab595ef98c0552a4e119d0a10796b9c09cabd4c2e21a487938ddf2e2fc8eed"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "04887ced98d866170e131034c02bea2ad536a5d8e81129daa9f5a1ad4f21378e"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "0f226e8bc4f138b5b3ec59faeb4e2ab7ff7d7566c110067cbbfcb598b5ea824d"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "c4f060e118d67b85bef168ffb29e30747eba55610f6a70cfe3fdf19a7fcc8cc1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545804,
+            "receipt_header_sha256": "08e98f65c0e0e2d20c383e4195d7255e8c6478a7632d6decc72418216ac5620f"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "a14e2372a1dd8b324012f93fa1f24a852406b1ec600866b281c1219d43d06270"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "1226f571096f929215254c26c437a3de1e3d2d5e0c5f96fdf37f01e389a3747c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "275cabe67f0b7099fcc7e0e904bd9a65ac0049dad5595e3702a1cb15cf8c14f1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "a92ad5766086c42e2ff10041465f90f14d04976bfdb7e92d94f94d4775550800"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "216626469effe70f0b0b7d3b45f233579e16d31145d5a3776898170ca4e9e65b"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "be043f16c96d3edfb41877aae13d77d14d6c5ee46ebee17777c7ecc335e779e7"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "fa82e0c3caec44ff54fde99d01ce64e16c5cf05516ca2cda56dece644c564f7d"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "7d7fd0b72658a0dafb691aade1d4137b81c4468218fd676333a593de15770fbd"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "7245d5254e52cf535bf7435e836c43b14a1e0f008469819782a008443e25f10c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "27b16602a4de855a43748f7b1772c162fa6a75554df92523079e47e83732ee69"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "42ffa787b85731fe7d192cce0b0127c4a21bf4d6a24f4a1f96eafb8b9750efaf"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "aa273d0b9a000135059c3271c8b9bf07590255ff373dbee0d644ca1c8cf1f8e7"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "8eef62e98233267f307b82cadbbe2963b0b84e03ffdcd5fdf62f3c19fe5bd1a2"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "76e3af4c1f2bfe9b70b2a90632216041119977a39563796e74c617885fc17909"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "f5817c8ad15fec21e5d235d312ba2ff5a73240a5291e2e5caa858e32b972f126"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "25450c7c0151e2c8af1445793a07df7d982694e27953ca38f5f45c869dfa6c1f"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "b9cae8ea077b4a92f268613112079acc4a5554f18a579c0d6d13880a8876ce28"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "395d9526e5dd5ea2b3b96578f089ad00294808b8e0ae32b10c7ee527def3dfa9"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "499d165a6846ae25dfb266fa6fa6538c1fc76c2716dead6c3ce2729b5baa215a"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "7fb515d742ef2b026899afab87c8bbb4d11c985c7f2c880e28f1488a9ee15c23"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "01b3b7dd27de603eab8e309906ecd95fd7282078858842f90d75731853910302"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "71b54d89b10666e324b813ea1ab2ec48b7828e9845498e5d327004589c74bda1"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "f8913db299d425c61a8ca0e0640636d483bb25218a46da11a824281581df4578"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "1eaa87bbb88f3a85578f1a4bc867ae0466fa18e2fecda51398f74220e2a548c8"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "51233ebda15d156e830c2c2c2e9a0abdebd65c8846de702dd524e38c15552410"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545824,
+            "receipt_header_sha256": "fbdf683f06eb04c309905a445f46ddc8e65424c78a15f533e93b7c1cae315e8d"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "01cd461aca9e024ee84d56e5d184c33aeec863f6e158e33708f767cfeed5675c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "0bd67ee0b01bd167bd7d921077d58255a0f70a89c8b6ffb7a94020227cd88b13"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "d1d1e61de66048c62221207cd30dd394cd993d0dc0e73de85784bdc002ff9d37"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "12a50d2be9ff39cd8f24ebc1547ad68d8594b93a502884812b0c8d7fff7e6f17"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "4e517e135ca401ff050b2928f24158dceb13bec5add4f543ca673d2461dba0d6"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "ef9d7a0f3ffe507be13974cdea46f4ad21e26418921721b51891db6e159ef352"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "4b98057225e0076b53152ca8602adba5838f1bd03df84de879841f829bb4d493"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "4d040f57b658d1188e1182300d95f96aeb897c33dae98b9d85038627d96a94ee"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "875a1f4e1fd2ea7b1ad3220e8f69c8ab38dbe95ff462a1d23035ae4e85e3912a"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "e41e8f35b79aadffa6834d5a92effe78ae56be3cd5f14b496f7ac2191eed61f5"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "fe7e535a74b82f67a7c54dd958b70de78f8c99e164ca08d13027656fe1428e65"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "210d351cfd6d60aa067848612c178b63acf9f3d89dc7a4a7fcdc17e800ed721a"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "20d7e369c30759b2b7d36f88ca6c1a6197a9c372588d791971842aae0c26001c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "bffaba7fb1c1a573d6e590f34e1e41888b8fa96b1b22ce863a655ede4eadc674"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "07e281be88cfa1ee38fbbe8880d2cabfcf146340d65f5aad15b42b636c06fcef"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "8c409319ebd52340616c962d2a7ce31eb3631e03f9c03210d2bcb4e6ea878320"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "9b2e3ad18505d423eef7f354c4bf3e8282da9c4a1dc51435943e5112f16088eb"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "b811216dd33a33880c00880d2d2723f09bee5397e26f82f22f1e54a62a791803"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "81a007bfabb4bf404bc51e8769e9b19f5319cf0c3bd72639d6b6136383277963"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "68ecc3109df08164a87ba81880fdd68e40dd16fc903ebb76746c95de5c7bb127"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "f9041895fc3907c4cd458dbd40a23944cb67fa3cfea9b5d6ef0ff728d14d4a02"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "8c7253c904a04aebb89018f9c87ccc8a6a34a2023cbcc474d6cbe387053bb167"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "d4d8ab581be40ccb8eb2e292085a147263ae0b8cb02ee28055750e48caad8397"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "941b048782109bac6079e1913212cac4e9492ff25e5dec3160220990fdd36aab"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545842,
+            "receipt_header_sha256": "e30ded5134e63817c2d9725974622ae2bbb7dbdbe4303f8991de2036a18a3872"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "8e60925414a2aca164c16b6ab39d49ae51b51775f802a0bfa133a3c7f22be36c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "f557ed15edfb5a109ffa9e145af0c6ed6b19183f7985fa36d2c4f961e7cecf67"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "24a44060742e7e15d132e133dcc94d52bdcdc6c7ed6b4df557818a5276ae53cc"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "9d8031354f5bce9e32ff5b24280bd62862d5f427da56f72609f8977a600faf3b"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "fea1c341e67b50f1edb5f62df9731bb1aae496bcbe15d50b77105d885e6a089e"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "2e39dd9e90008e919b834bfcbff474c46a50d04ccead9a2a135924860aafbbeb"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "baecb936384635f89d8d0201973ce90357a8d443672522b987488b9ebf48b31f"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "511d611263c2673fc0a8a779387ce3e29e93fbc433f9dbbbba20af5a3f5a8d27"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "227bf4df250628bfde38e3c3b6d1e6a74900ed9519f2921c7cb07d08a758885c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "4eef47c627b92e96dbfe9de89cbda6899ca351b178d712bd6ab092423e425699"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "d17feb1347f756afc1ad60363ec8d6c063be7672aaa7856b8ac2f8b5c876733e"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "624bad9b416e68bf478590337a223b2a9aaadaa470a2a3faaf271b7d8dc57cf6"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "3288040d9b12111f59d3a52867af989fa1e2ad63029febd1472ac653db51b493"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "f1c7c00b4c865d32e77f11cef3481912466cec8bb6fb53b20ad7dbe898d52665"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "63f503910a96b767554c94307dec0c062d53e702368a2e88467027eb789a6910"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "4ccea556756bcf314f3944ab621f6edc1e3a2f50339785272eb4908485924ea5"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "4d6be59a9b03732bbd3cea73d38297bf70d31c6aa34739e8eb04e72042f3f5d2"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "725c494da472459f8eb571870ed6c3ff83457b03aa51fdab90790158e4c61354"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "a418f9157b9c005fa9f268eb94f11bb7f9338af6ffcd4ede644869b6a6ff7d13"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "a7f207bd14ed1a7f82ce91e8e98695602f63ef0526f703b233ba978ad3b1b7aa"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "a37f0abaf30f3639f15fee7d867812dab9445febca62f312ebf93fb1183566e8"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "08d32d6340569b96f94b0b6a1c44482f3b844f34edf56dad738cba23b8ffc408"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "f678db0b90ab9347828be496da24716b4c66d6ed14d3347a8c1f740fbf4a1ea6"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "584ac3421f080eded8348ef297f76d557a330ad3b37fcf05ae5b95d6b6cbf202"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "3209336a83e3b88cfcdeb38df8419e24b48586f310aba97262ce05ec8fb4d466"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545862,
+            "receipt_header_sha256": "6b96930635d68e1b3429096f0bc4ca2fa41dd6b462d63a2507abac7c2849a8e6"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "7308c1b3911c85a825ff3129b6fd6cc37115067c9de837cd85f937d1339639f8"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "2e02624f99a7d37fcffc5b8217cac607e31c94d5a82f50db1a2957c79ce8fa05"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "cef8e9c250146246a327d7751966604f42b6a66ae9c65eab334631986604d78e"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "72820c26487d323150ffb75d3c3a15e7546e146a5f4345d8c4083eff74103b72"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "e4a75666b9ee88a8372475e0735e8962dab59f60c73f9219d86ffa2fc936789f"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "4ecd908e3f7d439c9a234e055b1a6f249da4d653ad7b6077ba71a5e49758c9c0"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "0e6b6631eb2581bac3860e2b8c48571f215f0f3f191b6f746b362f33d0ce6812"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "fa5381b2a8c98132b2bd7dd08915935449106b0826b54d2b2ba2c360521aa856"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "4d7460c76ceaa9ba9834b96d9ceaf4b345358ce6baa03816cc60871b81232687"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "dfccff73d76c9df9e815b24f2cc9d76c39cb5b608230ee9f7155c93d538f00b7"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "5416586f95a62b60fdcc51794469ac3915d86fe88b3f2010c99690fcdcea303d"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "7bcdbd15a73619daaad6de59c523ad22f7fa962492efca17cc4d98717dcceb3f"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "a5cfe9293f2c5304a492cfac5d27ff31a642e8b6540076255e036c0d2d95c77e"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "e618d41d448248d149c3ba55bd9038b59528c0d2789bb8391326e7b7103489f3"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "da37111dd984df481cb931210a0fcdef66cac7219f3ab679c8fe94fcef8e1182"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "f6081f0b84b6a69d216aa864660fd684c1b31cb18d935b4a3c7a3b06b3a2c58c"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "eda758f50c9113af738ab6f5e5498d1d8d211b43c87e7b8f18828b45e5d3050f"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "6557003fbd11cfe5763f51ca0f54d73f25ecb931b30feb3f723abbf65d356032"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "d92da156deeeb09fa7b783c8472757d35ef347a898788dc2e99f0b38d251dbf9"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "0498d1a0b3975cc0de84c681a01c82789abd4569748f8475de5d509698e10729"
+          },
+          {
+            "chunk_len": 23,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "f7dd973b6a9c9f0fb5a12047e260261532d983efceb4bd28d5d23ef009dc8c4c"
+          }
+        ]
+      }
+    },
+    "kraken": {
+      "captured_messages": 8,
+      "captured_bytes": 2513,
+      "sample": {
+        "raw_bytes": 311,
+        "raw_sha256": "aa09127850f9ee11a474d65acb95c3a85de0bcc393ede0deca89898497da89bd",
+        "preview": "{\"channel\":\"ticker\",\"type\":\"snapshot\",\"data\":[{\"symbol\":\"BTC/USD\",\"bid\":45044.5,\"bid_qty\":0.57154062,\"ask\":45044.6,\"ask_qty\":0.02263836,\"last\":45044.5,\"volume\":6766.01479880,\"vwap\":43751.4,\"low\":42450",
+        "price_preview": null,
+        "chunks": 10,
+        "all_outputs_exact": true,
+        "all_receipts_verified": true,
+        "model_calls": 10,
+        "slots": [
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545882,
+          482545899,
+          482545899,
+          482545899,
+          482545899,
+          482545899
+        ],
+        "chunk_results": [
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "dfd5e3f2c994f1139444c72a48f857b99abf5a9700ca39dd7e94362e35ee7368"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "7be00b59bd513ef450e4effda13bf1071d8ddf1972262bca04f38e8872a2c7af"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "bb22337ccd71d5b7e3d5553ee3671bc93a3300864c70d0bd3787b1150c0b4e4f"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "456a512ade469fc490e6592fe4d9350e775ef634084ccd07a37d6af2d2fae605"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545882,
+            "receipt_header_sha256": "ae88fff3009681377207713c82efa5186404b0d3e282b4d7382f6c74de568e37"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545899,
+            "receipt_header_sha256": "961eb71528764faf5b197564fddf7ac0d71869e39d702d17a53a3e5f8b2909a2"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545899,
+            "receipt_header_sha256": "da5f8ee9c4cc5337fe954c46c9b36504379bb3011f69ff1bb7e6de35f1c19a69"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545899,
+            "receipt_header_sha256": "a70ea5f20c4ff1925e90a16635ead4201f5ddd23a3925c66bfad72165e58c913"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545899,
+            "receipt_header_sha256": "1d5d7c6263f0b29afd1a6ed6f396cac0a9f91e25eaa8e735f12ec0c53aa6056f"
+          },
+          {
+            "chunk_len": 23,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545899,
+            "receipt_header_sha256": "32762536ce68ebc0682d2d055b9358502bceb71e16a1119d5bebdd60086f9b6d"
+          }
+        ]
+      }
+    },
+    "okx": {
+      "captured_messages": 15,
+      "captured_bytes": 3066,
+      "sample": {
+        "raw_bytes": 88,
+        "raw_sha256": "bc1666869df06f3e362ae36c8205d5a3ec5cb1d9598abb4e9c9bfdc670dfbbe0",
+        "preview": "{\"event\":\"subscribe\",\"arg\":{\"channel\":\"trades\",\"instId\":\"BTC-USDT\"},\"connId\":\"0d7aa4dc\"}",
+        "price_preview": null,
+        "chunks": 3,
+        "all_outputs_exact": true,
+        "all_receipts_verified": true,
+        "model_calls": 3,
+        "slots": [
+          482545899,
+          482545899,
+          482545899
+        ],
+        "chunk_results": [
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545899,
+            "receipt_header_sha256": "01f7215d6cf91b64e14e055ab508a7663d67658360687056077ed947fbfe5cff"
+          },
+          {
+            "chunk_len": 32,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545899,
+            "receipt_header_sha256": "601d901d4e2b27968f8c3a9611bcfe0d3083c7698fe2bbf434b834de235d4038"
+          },
+          {
+            "chunk_len": 24,
+            "output_exact": true,
+            "receipt_verified": true,
+            "slot": 482545899,
+            "receipt_header_sha256": "90727585176cfd3d364275cc67d8f33a256cbb39a926414a5ad17554a7090ebe"
+          }
+        ]
+      }
+    }
+  },
+  "totals": {
+    "captured_messages": 277,
+    "captured_bytes": 85188,
+    "exchanges_with_messages": 9,
+    "sampled_exchanges": 8,
+    "model_calls": 343,
+    "outputs_exact": 343,
+    "receipts_verified": 343
+  },
+  "elapsed_s": 54.37,
+  "canonical": false,
+  "notes": [
+    "Public free exchange market-data WebSockets, no API keys, no auth.",
+    "No Bloomberg data: Bloomberg Terminal/business feeds are licensed and not redistributable.",
+    "HoloIO-1 task=frame length-frames raw bytes; it is a byte-exact I/O model, not a price predictor.",
+    "Every model call verified bit-exact and Ed25519 receipt-checked against docs/HOLOIO1_PUBKEY.json (pinned in Solana memo).",
+    "No orders, no trading, no custody; payment:null verification:unverified; canonical false; no outside verifier."
+  ]
+}
