@@ -79,3 +79,11 @@ Evidence: results/provider_shapes_conformance.json, scripts/conformance_provider
 - AWS Bedrock `/model/{modelId}/converse` JSON and `/converse-stream` AWS eventstream binary frames (`:event-type`, `:content-type`, `:message-type` headers, prelude CRC32 and message CRC32 verified by decoder) with messageStart/contentBlockDelta/contentBlockStop/messageStop/metadata events and transcript hr1 receipt.
 - Vertex `:predict` (instances prompt -> predictions content) and `:generateContent` under `/v1/projects/{project}/locations/{loc}/publishers/google/models/{model}` with hr1 receipts.
 - Cloud shapes accept HoloSol prepaid key bearer/api-key auth rather than AWS SigV4 / Google IAM / Azure Entra. Files and batches are stored in memory on the adapter instance.
+
+## Moderation and generic input encodings (21/21 conformance)
+
+Evidence: results/input_moderation_conformance.json, scripts/conformance_input_moderation.py.
+
+- `POST /v1/moderations`: OpenAI shape id/model/results[{flagged,categories,category_scores}] with 13 standard categories, string or list input, official openai SDK moderations.create pass, hr1 receipt. Classifier is a deterministic lexical keyword baseline, not a neural moderation model.
+- `POST /holoio/v1/input`: accepts JSON text, JSON base64, data: URLs (base64 and percent-encoded), multipart/form-data file upload, remote http/https URL fetch behind an SSRF guard (blocks private, loopback, link-local, multicast, reserved and non-http schemes), and raw bytes with Content-Type. Returns encoding, mime_type, bytes, sha256, text extraction for text-like content, source_url, and hr1 receipt.
+- Public OpenAPI 3.1 doc now lists 96 paths with operationIds; MCP tool `holoio_openapi_call` loads any public OpenAPI 3 document and invokes an operation by operationId or METHOD /path with SSRF blocking (results/mcp_2026_07_28_conformance.json 54/54).

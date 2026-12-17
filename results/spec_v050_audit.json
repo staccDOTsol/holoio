@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797506359.553306,
+  "generated_at_unix": 1797506606.198347,
   "total_items": 258,
   "counts": {
-    "pass": 160,
-    "partial": 46,
-    "miss": 52
+    "pass": 163,
+    "partial": 44,
+    "miss": 51
   },
-  "fully_hit": 160,
-  "hit_rate": 0.6202,
-  "miss_rate_strict_partial_and_miss": 0.3798,
-  "miss_rate_miss_only": 0.2016,
+  "fully_hit": 163,
+  "hit_rate": 0.6318,
+  "miss_rate_strict_partial_and_miss": 0.3682,
+  "miss_rate_miss_only": 0.1977,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,9 +146,9 @@
       "total": 22
     },
     "20": {
-      "pass": 59,
-      "partial": 9,
-      "miss": 16,
+      "pass": 62,
+      "partial": 7,
+      "miss": 15,
       "total": 84
     }
   },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797506356, 'last_item': 1797506356, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797506355, 'last_item': 1797506355, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797506602, 'last_item': 1797506602, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797506603, 'last_item': 1797506601, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1863,9 +1863,9 @@
       "id": "IO16",
       "section": "20 Modality",
       "title": "Moderation: OpenAI /v1/moderations",
-      "status": "miss",
-      "evidence": "No moderation endpoint",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "OpenAI /v1/moderations live via holoio-openai-adapter: input string or list, 13 standard categories with scores and flagged booleans, batch results, official openai 3.72.0 SDK moderations.create pass, hr1 receipt over exact body bytes; results/input_moderation_conformance.json 21/21 true",
+      "gap": "Lexical keyword baseline classifier, not a neural moderation model",
       "priority": "low"
     },
     {
@@ -1881,9 +1881,9 @@
       "id": "IO18",
       "section": "20 Modality",
       "title": "Input encodings: JSON, multipart/form-data, base64/data URLs, remote URLs, raw bytes with Content-Type",
-      "status": "partial",
-      "evidence": "JSON APIs live; aichat UI accepts files/attachments; no generic raw-bytes/multipart/URL contract with hr1 receipt",
-      "gap": "Partial only",
+      "status": "pass",
+      "evidence": "Generic input encodings live at https://rpc.holosol.xyz/holoio/v1/input with hr1 receipts: JSON text, JSON base64, base64 data: URLs and percent-encoded data: URLs, multipart/form-data file upload, remote http/https URL fetch with SSRF guard blocking private/loopback/link-local/localhost/file schemes, raw bytes with Content-Type (binary text null), sha256/bytes/mime/text extraction; also OpenAI files multipart/Gemini files multipart cover multipart; results/input_moderation_conformance.json 21/21 true",
+      "gap": "Remote fetch caps 2MB with DNS check before fetch; DNS rebinding not fully mitigated",
       "priority": "med"
     },
     {
@@ -1935,9 +1935,9 @@
       "id": "IO24",
       "section": "20 Tool/agent",
       "title": "OpenAPI: any OpenAPI 3 service as a tool; OpenAPI 3.1 description of every route",
-      "status": "partial",
-      "evidence": "Cairn exposes /cairn/openapi.json; HoloIO model/adapter routes have no OpenAPI 3.1 spec",
-      "gap": "Not every route; no tool loader",
+      "status": "pass",
+      "evidence": "OpenAPI 3.1 description of every live route at https://rpc.holosol.xyz/holoio/openapi.json (96 paths incl gateway, adapter shapes, MCP, A2A, AG-UI, ACP, files/batches, embeddings/rerank, moderation, input, streaming) with operationIds; MCP tool holoio_openapi_call loads any public OpenAPI 3 document and invokes an operation by operationId or METHOD /path with path/query/body params, SSRF-blocked private hosts, tested against live /holoio/openapi.json pricing GET; results/mcp_2026_07_28_conformance.json 54/54 true",
+      "gap": "OpenAPI tool supports JSON request/response services; multipart OpenAPI request bodies not constructed by the tool",
       "priority": "med"
     },
     {
@@ -2269,7 +2269,7 @@
       "section": "20 20.1",
       "title": "Should be: OpenAPI 3.1 description of every route",
       "status": "pass",
-      "evidence": "Live OpenAPI 3.1 JSON at https://rpc.holosol.xyz/holoio/openapi.json with 40 paths covering HoloIO gateway, protocol cairns, Cairn engine and run API routes, discovery and health; deployed on lt-1/chi-1",
+      "evidence": "Live OpenAPI 3.1 JSON at https://rpc.holosol.xyz/holoio/openapi.json with 96 paths covering HoloIO gateway, protocol cairns, Cairn engine and run API routes, every adapter/protocol shape, MCP, A2A, AG-UI, ACP, files/batches, embeddings/rerank, moderation, input encodings, streaming, discovery and health, each with operationId; deployed on lt-1/chi-1",
       "gap": "",
       "priority": "med"
     },

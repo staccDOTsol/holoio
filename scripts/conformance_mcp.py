@@ -171,7 +171,7 @@ def main() -> int:
     ev["details"]["tools_list"] = {"status": st1, "ttlMs": r1.get("ttlMs"), "cacheScope": r1.get("cacheScope"), "names": names1}
     c["tools_list_cache_fields"] = st1 == 200 and r1.get("resultType") == "complete" and r1.get("ttlMs", 0) > 0 and r1.get("cacheScope") == "public"
     c["tools_list_deterministic"] = names1 == names2 == sorted(names1) and len(names1) >= 7
-    c["tools_list_expected"] = all(n in names1 for n in ("holoio_chat", "holoio_confirm", "holoio_draft", "holoio_long_job", "holoio_ui_bench", "holoio_models", "holoio_pricing", "holoio_bench"))
+    c["tools_list_expected"] = all(n in names1 for n in ("holoio_chat", "holoio_confirm", "holoio_draft", "holoio_long_job", "holoio_ui_bench", "holoio_models", "holoio_pricing", "holoio_bench", "holoio_openapi_call"))
     ui_tool = next((t for t in (r1.get("tools") or []) if t.get("name") == "holoio_ui_bench"), {})
     c["tools_list_apps_resource_uri"] = ((ui_tool.get("_meta") or {}).get("ui") or {}).get("resourceUri") == "ui://holoio/bench.html"
 
@@ -358,6 +358,22 @@ def main() -> int:
         c["client_library_mrtr_sampling"] = False
         c["client_library_task_polling"] = False
 
+    # OpenAPI 3 operation tool
+    st, _, j = call("tools/call", {"name": "holoio_openapi_call", "arguments": {"url": BASE + "/holoio/openapi.json", "operation": "GET /holoio/v1/pricing"}}, msg_id=141)
+    r = (j or {}).get("result") or {}
+    sc = r.get("structuredContent") or {}
+    resp = sc.get("response") if isinstance(sc.get("response"), dict) else {}
+    ev["details"]["openapi_call_tool"] = {"status": st, "isError": r.get("isError"), "tool_status": sc.get("status"), "operation": sc.get("operation"), "models": len(resp.get("models") or {}), "base_micro_usd": resp.get("base_micro_usd")}
+    c["openapi_tool_by_method_path"] = st == 200 and r.get("isError") is False and sc.get("status") == 200 and len(resp.get("models") or {}) >= 30 and int(resp.get("base_micro_usd") or 0) > 0
+    st, _, j = call("tools/call", {"name": "holoio_openapi_call", "arguments": {"url": BASE + "/holoio/openapi.json", "operation": "get_holoio_v1_pricing"}}, msg_id=142)
+    r2 = (j or {}).get("result") or {}
+    sc2 = r2.get("structuredContent") or {}
+    c["openapi_tool_by_operation_id"] = st == 200 and r2.get("isError") is False and sc2.get("status") == 200 and sc2.get("operation") == "get_holoio_v1_pricing"
+    st, _, j = call("tools/call", {"name": "holoio_openapi_call", "arguments": {"url": "http://127.0.0.1:8080/health", "operation": "GET /health"}}, msg_id=143)
+    r3 = (j or {}).get("result") or {}
+    ev["details"]["openapi_tool_ssrf"] = {"status": st, "isError": r3.get("isError"), "text": ((r3.get("content") or [{}])[0].get("text") or "")[:120]}
+    c["openapi_tool_ssrf_blocked"] = st == 200 and r3.get("isError") is True and "blocked private or local address" in str((r3.get("content") or [{}])[0].get("text") or "")
+
     # stdio transport
     try:
         env = dict(os.environ, HOLOSOL_SESSION_KEY=KEY)
@@ -373,7 +389,7 @@ def main() -> int:
         r1 = (lines[1].get("result") or {}) if len(lines) > 1 else {}
         r2 = ((lines[2].get("result") or {}).get("structuredContent") or {}) if len(lines) > 2 else {}
         r3 = (lines[3].get("result") or {}) if len(lines) > 3 else {}
-        c["stdio_discover_and_tools"] = p.returncode == 0 and len(lines) == 4 and r0.get("supportedVersions") == ["2026-07-28"] and len(r1.get("tools") or []) >= 8 and r2.get("count", 0) >= 30
+        c["stdio_discover_and_tools"] = p.returncode == 0 and len(lines) == 4 and r0.get("supportedVersions") == ["2026-07-28"] and len(r1.get("tools") or []) >= 9 and r2.get("count", 0) >= 30
         c["stdio_mrtr_input_required"] = r3.get("resultType") == "input_required" and bool(r3.get("requestState")) and "confirm_action" in (r3.get("inputRequests") or {})
     except Exception as e:
         ev["details"]["stdio"] = {"error": type(e).__name__ + ": " + str(e)[:300]}

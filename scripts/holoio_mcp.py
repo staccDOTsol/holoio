@@ -101,6 +101,18 @@ TOOLS = [
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True},
     },
     {
+        "name": "holoio_openapi_call",
+        "title": "OpenAPI 3 operation tool",
+        "description": "Load an OpenAPI 3 service document by public URL and invoke one operation by operationId or 'METHOD /path'. Path params are substituted; remaining params become query string for GET/DELETE or JSON body for POST/PUT/PATCH.",
+        "inputSchema": {"type": "object", "properties": {
+            "url": {"type": "string", "description": "OpenAPI 3 document URL"},
+            "operation": {"type": "string", "description": "operationId or 'METHOD /path'"},
+            "params": {"type": "object", "description": "Path/query/body parameters"},
+            "body": {"description": "Optional explicit JSON body"},
+        }, "required": ["url", "operation"], "additionalProperties": False},
+        "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True},
+    },
+    {
         "name": "holoio_pricing",
         "title": "HoloIO live pricing",
         "description": "Fetch the live scope-based micro-USD pricing quote summary.",
@@ -194,6 +206,23 @@ def http_json(url: str, timeout: int = 12):
         return r.status, json.loads(r.read())
 
 
+def verify_public_url(url: str):
+    import ipaddress
+    import socket
+    from urllib.parse import urlparse
+    u = urlparse(url)
+    if u.scheme not in ("http", "https"):
+        raise ValueError("only http and https URLs are allowed")
+    host = u.hostname
+    if not host:
+        raise ValueError("URL host is required")
+    for _fam, _t, _p, _c, sa in socket.getaddrinfo(host, u.port or (443 if u.scheme == "https" else 80), proto=socket.IPPROTO_TCP):
+        ip = ipaddress.ip_address(sa[0])
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
+            raise ValueError("blocked private or local address: " + str(ip))
+    return u
+
+
 class McpServer:
     def __init__(self, chat_fn=None, default_session: str = "", base_url: str = PUBLIC_BASE, data_dir: str | None = None):
         self.chat_fn = chat_fn
@@ -205,6 +234,7 @@ class McpServer:
         self.db_path = self.data_dir / "tasks.db"
         self._init_db()
         self._spans_mem: list[dict] = []
+        self._openapi_cache: dict[str, dict] = {}
         self._lock = threading.Lock()
 
     @staticmethod
@@ -504,6 +534,89 @@ class McpServer:
         self._record_span("tools/call", trace_ctx, start_ns, {"gen_ai.operation.name": "execute_tool", "mcp.tool.name": "holoio_long_job", "mcp.method.name": "tools/call", "mcp.protocol.version": PROTOCOL_VERSION, "mcp.result_type": "task", "mcp.task.id": task_id})
         return 200, None, result
 
+    def _tool_openapi_call(self, args: dict):
+        from urllib.parse import quote, urlencode, urljoin, urlparse
+        try:
+            doc_url = str(args.get("url") or "").strip()
+            operation = str(args.get("operation") or "").strip()
+            params = args.get("params") if isinstance(args.get("params"), dict) else {}
+            body = args.get("body")
+            if not doc_url or not operation:
+                raise ValueError("url and operation are required")
+            verify_public_url(doc_url)
+            doc = self._openapi_cache.get(doc_url)
+            if doc is None:
+                req = urllib.request.Request(doc_url, headers={"User-Agent": "HoloIO-MCP/0.50", "Accept": "application/json"})
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    raw = r.read(1_500_000)
+                doc = json.loads(raw)
+                if not isinstance(doc, dict) or not isinstance(doc.get("paths"), dict):
+                    raise ValueError("document is not an OpenAPI 3 document with paths")
+                self._openapi_cache[doc_url] = doc
+            found = None
+            for pth, ops in doc["paths"].items():
+                if not isinstance(ops, dict):
+                    continue
+                for m, op in ops.items():
+                    if not isinstance(op, dict):
+                        continue
+                    if op.get("operationId") and op["operationId"] == operation:
+                        found = (m.lower(), pth, op); break
+                    if " " in operation:
+                        om, opath = operation.split(" ", 1)
+                        if om.upper() == m.upper() and opath.strip() == pth:
+                            found = (m.lower(), pth, op); break
+                    elif operation == pth and m.lower() == "get":
+                        found = ("get", pth, op); break
+                if found:
+                    break
+            if not found:
+                raise ValueError("operation not found in OpenAPI document: " + operation)
+            method, pth, op = found
+            base = ""
+            servers = doc.get("servers")
+            if isinstance(servers, list) and servers and isinstance(servers[0], dict) and servers[0].get("url"):
+                base = str(servers[0]["url"])
+                if base.startswith("/"):
+                    u0 = urlparse(doc_url)
+                    base = u0.scheme + "://" + u0.netloc + base
+            if not base:
+                u0 = urlparse(doc_url)
+                base = u0.scheme + "://" + u0.netloc
+            remaining = dict(params)
+            import re as _re
+            def _sub(mo):
+                k = mo.group(1)
+                if k not in remaining:
+                    raise ValueError("missing path param: " + k)
+                v = remaining.pop(k)
+                return quote(str(v), safe="")
+            filled = _re.sub(r"\{([^}]+)\}", _sub, pth)
+            full = base.rstrip("/") + filled
+            req_body = None
+            if method in ("get", "delete", "head"):
+                if remaining:
+                    full += "?" + urlencode(remaining)
+            else:
+                if body is None and remaining:
+                    body = remaining
+                if body is not None:
+                    req_body = json.dumps(body).encode("utf-8")
+            verify_public_url(full)
+            req = urllib.request.Request(full, data=req_body, method=method.upper(), headers={"User-Agent": "HoloIO-MCP/0.50", "Accept": "application/json", "Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                status = r.status
+                ct = (r.headers.get("Content-Type") or "").split(";")[0].strip()
+                raw = r.read(600_000)
+            try:
+                parsed = json.loads(raw) if ("json" in ct or not ct) else raw.decode("utf-8", "replace")[:4000]
+            except Exception:
+                parsed = raw.decode("utf-8", "replace")[:4000]
+            structured = {"status": status, "url": full, "operation": op.get("operationId") or operation, "response": parsed}
+            return {"resultType": "complete", "content": [{"type": "text", "text": json.dumps(structured, separators=(",", ":"))[:3000]}], "structuredContent": structured, "isError": False}
+        except Exception as e:
+            return {"resultType": "complete", "content": [{"type": "text", "text": "openapi call failed: " + str(e)[:300]}], "isError": True}
+
     def _call_tool(self, params: dict, session: str, caps: dict, trace_ctx: dict, start_ns: int):
         name = params.get("name")
         if not isinstance(name, str) or not name:
@@ -516,6 +629,10 @@ class McpServer:
         known = {t["name"] for t in TOOLS}
         if name not in known:
             return 400, self._error_obj(None, -32602, f"Unknown tool: {name}"), None
+        if name == "holoio_openapi_call":
+            res = self._tool_openapi_call(args)
+            self._record_span("tools/call", trace_ctx, start_ns, {"gen_ai.operation.name": "execute_tool", "mcp.tool.name": name, "mcp.method.name": "tools/call", "mcp.protocol.version": PROTOCOL_VERSION, "mcp.result_type": "complete", "mcp.is_error": bool(res.get("isError"))})
+            return 200, None, res
         if name == "holoio_confirm":
             return self._tool_holoio_confirm(params, session, caps, trace_ctx, start_ns)
         if name == "holoio_draft":

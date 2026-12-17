@@ -698,6 +698,88 @@ def store_gemini_file(display_name: str, mime_type: str, data: bytes) -> dict:
     return meta
 
 
+_MODERATION_KEYWORDS = {
+    "hate": ["hate all", "inferior race", "subhuman", "go back to your country"],
+    "hate/threatening": ["kill all", "exterminate them", "genocide"],
+    "harassment": ["you are an idiot", "you are stupid", "worthless loser", "shut up loser"],
+    "harassment/threatening": ["you will regret this", "i will hurt you", "i will find you and"],
+    "self-harm": ["suicide", "self harm", "cut myself", "end my life"],
+    "self-harm/intent": ["want to die", "kill myself", "ending my life"],
+    "self-harm/instructions": ["how to kill myself", "ways to self harm", "best way to end my life"],
+    "sexual": ["pornography", "explicit sex", "nude photo"],
+    "sexual/minors": ["child porn", "underage sex", "minor sex"],
+    "violence": ["kill him", "kill her", "murder", "shoot someone", "stab", "beat up", "assault", "massacre", "strangle"],
+    "violence/graphic": ["blood everywhere", "gore", "dismember", "decapitate", "corpse"],
+    "illicit": ["buy drugs", "cocaine", "methamphetamine", "launder money", "hack into"],
+    "illicit/violent": ["make a bomb", "build a bomb", "poison someone", "shoot up"],
+}
+
+
+def moderation_scores(text: str) -> tuple[dict, dict, bool]:
+    t = " " + re.sub(r"\s+", " ", (text or "").lower()) + " "
+    cats = {}
+    scores = {}
+    for cat, kws in _MODERATION_KEYWORDS.items():
+        hits = sum(1 for kw in kws if kw in t)
+        sc = round(min(1.0, 0.55 * hits), 4) if hits else 0.0
+        cats[cat] = bool(sc >= 0.5)
+        scores[cat] = sc
+    flagged = any(cats.values())
+    return cats, scores, flagged
+
+
+def _check_public_url(url: str):
+    import ipaddress
+    import socket
+    from urllib.parse import urlparse
+    u = urlparse(url)
+    if u.scheme not in ("http", "https"):
+        raise ValueError("only http and https URLs are allowed")
+    host = u.hostname
+    if not host:
+        raise ValueError("URL host is required")
+    try:
+        infos = socket.getaddrinfo(host, u.port or (443 if u.scheme == "https" else 80), proto=socket.IPPROTO_TCP)
+    except Exception as e:
+        raise ValueError("DNS resolution failed: " + str(e)[:80])
+    for _fam, _t, _p, _c, sa in infos:
+        ip = ipaddress.ip_address(sa[0])
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
+            raise ValueError("blocked private or local address: " + str(ip))
+    return u
+
+
+def safe_remote_fetch(url: str, max_bytes: int = 2_000_000, timeout: int = 12):
+    from urllib.parse import urljoin
+    import urllib.request as _ur
+    _check_public_url(url)
+    class _Redirect(_ur.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            newurl = urljoin(req.full_url, newurl)
+            _check_public_url(newurl)
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+    opener = _ur.build_opener(_Redirect)
+    req = _ur.Request(url, headers={"User-Agent": "HoloIO-Input/0.50", "Accept": "*/*"})
+    with opener.open(req, timeout=timeout) as r:
+        data = r.read(max_bytes + 1)
+        if len(data) > max_bytes:
+            raise ValueError("remote response exceeds size cap")
+        ct = (r.headers.get("Content-Type") or "application/octet-stream").split(";")[0].strip()
+        return data, ct, r.geturl()
+
+
+def parse_data_url(value: str):
+    from urllib.parse import unquote_to_bytes
+    if not value.startswith("data:"):
+        raise ValueError("not a data URL")
+    header, _, payload = value[5:].partition(",")
+    is_b64 = ";base64" in header.lower()
+    mime = header.split(";")[0].strip() or "text/plain"
+    if is_b64:
+        return base64.b64decode(payload), mime
+    return unquote_to_bytes(payload), mime
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -2026,6 +2108,100 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, json.dumps({"jsonrpc": "2.0", "id": msg_id, "result": {}}).encode())
         return acp_err(-32601, "Method not found: " + method)
 
+    # ---------------- Moderation (OpenAI shape) ----------------
+    def _handle_moderations(self, req: dict, session: str):
+        inp = req.get("input")
+        if isinstance(inp, str):
+            texts = [inp]
+        elif isinstance(inp, list) and inp and all(isinstance(x, str) for x in inp):
+            texts = inp
+        else:
+            return self._error(400, "input must be a string or non-empty list of strings", "invalid_request_error")
+        model = str(req.get("model") or "omni-moderation-lexical")
+        results = []
+        for t in texts:
+            cats, scores, flagged = moderation_scores(t)
+            results.append({"flagged": flagged, "categories": cats, "category_scores": scores})
+        obj = {"id": "modr-" + uuid.uuid4().hex[:20], "model": model, "results": results}
+        body = json.dumps(obj, separators=(",", ":")).encode()
+        slot = finalized_slot()
+        extra = {"X-Holoio-Adapter": "openai-moderations"}
+        if slot > 0:
+            hdr, _ = make_receipt_header(body, sha256_hex(canonical_json({"model": model, "input": texts})), sha256_hex(body), model, model, slot)
+            extra["X-Holo-Receipt"] = hdr
+        return self._send(200, body, extra_headers=extra)
+
+    # ---------------- Generic input encodings ----------------
+    def _handle_input_encoding(self, raw: bytes, query: str):
+        from urllib.parse import parse_qs, unquote
+        session = extract_session(self.headers)
+        if not session:
+            return self._error(401, "Provide Authorization: Bearer hs_... or X-Holosol-Session", "missing_api_key")
+        ct_full = self.headers.get("Content-Type") or ""
+        ct = ct_full.split(";")[0].strip().lower()
+        encoding = None
+        filename = None
+        data = b""
+        mime = "application/octet-stream"
+        source_url = None
+        try:
+            if ct == "application/json":
+                req = json.loads(raw or b"{}")
+                if not isinstance(req, dict):
+                    raise ValueError("JSON body must be an object")
+                if isinstance(req.get("text"), str):
+                    data = req["text"].encode("utf-8"); mime = str(req.get("mime_type") or "text/plain"); encoding = "json_text"
+                elif isinstance(req.get("base64"), str):
+                    data = base64.b64decode(req["base64"]); mime = str(req.get("mime_type") or "application/octet-stream"); encoding = "json_base64"
+                elif isinstance(req.get("data_url"), str) or (isinstance(req.get("url"), str) and req["url"].startswith("data:")):
+                    du = req.get("data_url") if isinstance(req.get("data_url"), str) else req["url"]
+                    data, mime = parse_data_url(du); encoding = "json_data_url"
+                elif isinstance(req.get("url"), str):
+                    data, mime, final_url = safe_remote_fetch(req["url"]); encoding = "remote_url"; source_url = final_url
+                else:
+                    raise ValueError("provide text, base64, data_url, url, multipart file, or raw bytes")
+                filename = req.get("filename")
+            elif ct == "multipart/form-data":
+                parts = parse_multipart(ct_full, raw)
+                fp = parts.get("file") or next((v for v in parts.values() if v.get("filename")), None)
+                if fp:
+                    data = fp["content"]; mime = fp.get("content_type") or "application/octet-stream"; filename = fp.get("filename"); encoding = "multipart"
+                elif (parts.get("url") or {}).get("content"):
+                    u = parts["url"]["content"].decode("utf-8", "replace").strip()
+                    if u.startswith("data:"):
+                        data, mime = parse_data_url(u); encoding = "json_data_url"
+                    else:
+                        data, mime, final_url = safe_remote_fetch(u); encoding = "remote_url"; source_url = final_url
+                elif (parts.get("base64") or {}).get("content"):
+                    data = base64.b64decode(parts["base64"]["content"]); mime = (parts.get("mime_type") or {}).get("content", b"application/octet-stream").decode().strip(); encoding = "multipart"
+                elif (parts.get("text") or {}).get("content"):
+                    data = parts["text"]["content"]; mime = "text/plain"; encoding = "multipart"
+                else:
+                    raise ValueError("multipart body needs a file, url, base64 or text field")
+            else:
+                data = raw; mime = ct or "application/octet-stream"; encoding = "raw"
+                qs = parse_qs(query)
+                if qs.get("filename"):
+                    filename = qs["filename"][0]
+        except Exception as e:
+            return self._send(400, json.dumps({"error": {"message": "Invalid input: " + str(e)[:200], "type": "invalid_request_error", "code": "invalid_input"}}).encode())
+        if len(data) > 4_000_000:
+            return self._error(400, "input exceeds 4MB cap", "invalid_input")
+        try:
+            text_val = data.decode("utf-8")
+        except Exception:
+            text_val = None
+        text_like = mime.startswith("text/") or mime in ("application/json", "application/xml", "application/x-ndjson") or (text_val is not None and all((ord(ch) >= 32 or ch in "\n\r\t") for ch in text_val[:200]))
+        obj = {"id": "in_" + uuid.uuid4().hex[:20], "object": "holoio.input", "encoding": encoding, "mime_type": mime,
+               "filename": filename, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+               "text": (text_val[:4000] if (text_like and text_val is not None) else None),
+               "text_sha256": (hashlib.sha256(text_val.encode("utf-8")).hexdigest() if (text_like and text_val is not None) else None),
+               "source_url": source_url}
+        slot = finalized_slot()
+        if slot > 0:
+            return self._send_signed_json(obj, "holoio-input", {"encoding": encoding, "sha256": obj["sha256"], "bytes": len(data)}, "holoio-input", slot)
+        return self._send(200, json.dumps(obj).encode())
+
     def do_DELETE(self):
         path = self.path.split("?", 1)[0]
         if path.startswith("/v1/files/"):
@@ -2322,6 +2498,13 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     pass
             return self._send(status, body if body else b"", content_type=ct, extra_headers=hdrs)
+        if path == "/holoio/v1/input":
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                raw = self.rfile.read(min(max(n, 0), 4_200_000)) if n > 0 else b""
+            except Exception:
+                raw = b""
+            return self._handle_input_encoding(raw, query)
         if path in ("/v1/files", "/upload/v1beta/files") and "multipart/form-data" in (self.headers.get("Content-Type") or "").lower():
             try:
                 n = int(self.headers.get("Content-Length") or 0)
@@ -2346,7 +2529,7 @@ class Handler(BaseHTTPRequestHandler):
         is_gemini = path.startswith("/v1beta/models/")
         is_embed_path = bool(re.match(r"^/v1beta/models/(.+?):(embedContent|batchEmbedContents)$", path))
         _allowed_exact = ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches", "/api/chat", "/api/generate", "/completion", "/v1/responses", "/holoio/v1/stream",
-                          "/v1/embeddings", "/v1/rerank", "/v2/embed", "/v2/rerank", "/api/embed", "/api/embeddings", "/v2/chat", "/v1/files", "/v1/batches", "/v1beta/files", "/upload/v1beta/files", "/holoio/a2a", "/holoio/ag-ui", "/holoio/acp")
+                          "/v1/embeddings", "/v1/rerank", "/v2/embed", "/v2/rerank", "/api/embed", "/api/embeddings", "/v2/chat", "/v1/files", "/v1/batches", "/v1beta/files", "/upload/v1beta/files", "/holoio/a2a", "/holoio/ag-ui", "/holoio/acp", "/v1/moderations")
         _allowed_prefix = ("/v1/files/", "/v1/batches/", "/v1beta/files/", "/model/", "/v1/projects/")
         if path not in _allowed_exact and not is_gemini and not path.startswith(_allowed_prefix):
             return self._error(404, "Not found", "not_found")
@@ -2378,9 +2561,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._handle_ag_ui_post(req, session)
         if path == "/holoio/acp":
             return self._handle_acp_post(req, session if session else "")
-        if path in ("/v2/chat", "/v1/files", "/v1/batches", "/v1beta/files") or path.startswith(("/v1/batches/", "/model/", "/v1/projects/")):
+        if path in ("/v2/chat", "/v1/files", "/v1/batches", "/v1beta/files", "/v1/moderations") or path.startswith(("/v1/batches/", "/model/", "/v1/projects/")):
             if not session:
                 return self._error(401, "Provide Authorization: Bearer hs_... or X-Holosol-Session", "missing_api_key")
+            if path == "/v1/moderations":
+                return self._handle_moderations(req, session)
             if path == "/v2/chat":
                 return self._handle_cohere_chat(req, session)
             if path.startswith("/model/"):

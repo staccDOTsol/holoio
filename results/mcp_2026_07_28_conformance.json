@@ -1,6 +1,6 @@
 {
   "schema": "holoio/mcp-2026-07-28-conformance/1",
-  "generated_unix": 1797505084,
+  "generated_unix": 1797506542,
   "endpoint": "https://rpc.holosol.xyz/holoio/mcp",
   "checks": {
     "server_card_2026_07_28": true,
@@ -52,6 +52,9 @@
     "ui_bench_tool_resource_link": true,
     "client_library_mrtr_sampling": true,
     "client_library_task_polling": true,
+    "openapi_tool_by_method_path": true,
+    "openapi_tool_by_operation_id": true,
+    "openapi_tool_ssrf_blocked": true,
     "stdio_discover_and_tools": true,
     "stdio_mrtr_input_required": true
   },
@@ -106,7 +109,7 @@
     },
     "mcp_hr1_receipt": {
       "ok": true,
-      "slot": 482580411,
+      "slot": 482587179,
       "kid": "holo-gw"
     },
     "discover": {
@@ -141,12 +144,12 @@
             "title": "HoloIO Gateway",
             "version": "0.50.0"
           },
-          "traceparent": "00-0af7651916cd43dd8448eb211c80319c-9dd36b2f2bfe424e-01",
+          "traceparent": "00-0af7651916cd43dd8448eb211c80319c-3291d5137ee54515-01",
           "tracestate": "holoio=test",
           "baggage": "env=conformance"
         }
       },
-      "child_traceparent": "00-0af7651916cd43dd8448eb211c80319c-9dd36b2f2bfe424e-01",
+      "child_traceparent": "00-0af7651916cd43dd8448eb211c80319c-3291d5137ee54515-01",
       "session_header_present": false
     },
     "bad_traceparent": {
@@ -174,6 +177,7 @@
         "holoio_draft",
         "holoio_long_job",
         "holoio_models",
+        "holoio_openapi_call",
         "holoio_pricing",
         "holoio_ui_bench"
       ]
@@ -312,11 +316,11 @@
       "status": 200,
       "result": {
         "resultType": "task",
-        "taskId": "task_b5da87bcae9643fe896b04988cb00188",
+        "taskId": "task_9c3217cd691a438c95121e3bcbf72208",
         "status": "working",
         "statusMessage": "queued",
-        "createdAt": "2026-12-17T10:58:36.314Z",
-        "lastUpdatedAt": "2026-12-17T10:58:36.314Z",
+        "createdAt": "2026-12-17T11:22:53.036Z",
+        "lastUpdatedAt": "2026-12-17T11:22:53.036Z",
         "ttlMs": 300000,
         "pollIntervalMs": 250,
         "_meta": {
@@ -329,7 +333,7 @@
       }
     },
     "task_final": {
-      "polls": 1,
+      "polls": 6,
       "status": "completed",
       "has_result": true
     },
@@ -340,7 +344,7 @@
     },
     "spans": {
       "status": 200,
-      "count": 44,
+      "count": 46,
       "trace_match": 2,
       "chat_spans": 6,
       "sample_attrs": {
@@ -354,10 +358,10 @@
           "stop"
         ],
         "holoio.credits_charged": 3,
-        "holoio.quote_micro_usd": 144,
+        "holoio.quote_micro_usd": 138,
         "mcp.method.name": "tools/call",
         "mcp.tool.name": "holoio_long_job",
-        "mcp.task.id": "task_b5da87bcae9643fe896b04988cb00188",
+        "mcp.task.id": "task_9c3217cd691a438c95121e3bcbf72208",
         "mcp.protocol.version": "2026-07-28"
       }
     },
@@ -374,6 +378,19 @@
       "draft": "Client MRTR OK",
       "task_status": "completed",
       "task_reply": "Hello"
+    },
+    "openapi_call_tool": {
+      "status": 200,
+      "isError": false,
+      "tool_status": 200,
+      "operation": "get_holoio_v1_pricing",
+      "models": 37,
+      "base_micro_usd": 100
+    },
+    "openapi_tool_ssrf": {
+      "status": 200,
+      "isError": true,
+      "text": "openapi call failed: blocked private or local address: 127.0.0.1"
     },
     "stdio": {
       "returncode": 0,

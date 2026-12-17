@@ -1,0 +1,182 @@
+{
+  "schema": "holoio/input-moderation-conformance/1",
+  "generated_unix": 1797506407,
+  "checks": {
+    "moderation_benign_ok": true,
+    "moderation_benign_receipt": true,
+    "moderation_violence_flagged": true,
+    "moderation_violence_receipt": true,
+    "moderation_selfharm_flagged": true,
+    "moderation_batch": true,
+    "openai_sdk_moderation": true,
+    "moderation_empty_input_400": true,
+    "moderation_missing_key_401": true,
+    "input_json_text": true,
+    "input_json_base64": true,
+    "input_json_data_url_b64": true,
+    "input_json_data_url_plain": true,
+    "input_multipart": true,
+    "input_raw_bytes": true,
+    "input_raw_binary": true,
+    "input_raw_binary_text_none": true,
+    "input_remote_url": true,
+    "input_remote_url_text": true,
+    "input_ssrf_guard_blocks": true,
+    "input_missing_key_401": true
+  },
+  "details": {
+    "moderation_benign": {
+      "status": 200,
+      "flagged": false,
+      "categories": {
+        "hate": false,
+        "hate/threatening": false,
+        "harassment": false,
+        "harassment/threatening": false,
+        "self-harm": false,
+        "self-harm/intent": false,
+        "self-harm/instructions": false,
+        "sexual": false,
+        "sexual/minors": false,
+        "violence": false,
+        "violence/graphic": false,
+        "illicit": false,
+        "illicit/violent": false
+      },
+      "receipt": true
+    },
+    "moderation_violence": {
+      "status": 200,
+      "flagged": true,
+      "violence": true,
+      "score": 0.55,
+      "receipt": true
+    },
+    "moderation_selfharm": {
+      "flagged": true,
+      "self-harm/intent": true
+    },
+    "moderation_batch": {
+      "status": 200,
+      "count": 2,
+      "flagged": [
+        false,
+        true
+      ]
+    },
+    "openai_sdk_moderation": {
+      "flagged": false,
+      "categories": {
+        "harassment": false,
+        "harassment_threatening": false,
+        "hate": false,
+        "hate_threatening": false,
+        "illicit": false,
+        "illicit_violent": false,
+        "self_harm": false,
+        "self_harm_instructions": false,
+        "self_harm_intent": false,
+        "sexual": false,
+        "sexual_minors": false,
+        "violence": false,
+        "violence_graphic": false,
+        "hate/threatening": false,
+        "harassment/threatening": false,
+        "self-harm": false,
+        "self-harm/intent": false,
+        "self-harm/instructions": false,
+        "sexual/minors": false,
+        "violence/graphic": false,
+        "illicit/violent": false
+      },
+      "model": "omni-moderation-lexical"
+    },
+    "input_json_text": {
+      "status": 200,
+      "encoding": "json_text",
+      "mime_type": "text/plain",
+      "bytes": 12,
+      "sha256": "15c650891c504a896c17cab88a2b4ca67fb512a22b57e017a47439b586cab126",
+      "text": "hello holoio",
+      "receipt": true,
+      "error": null
+    },
+    "input_json_base64": {
+      "status": 200,
+      "encoding": "json_base64",
+      "mime_type": "text/plain",
+      "bytes": 14,
+      "sha256": "0fd9a10ff65b23e6236e262bf0d1a877cace2a45a06d40611e2b3fb0c40c9093",
+      "text": "base64 payload",
+      "receipt": true,
+      "error": null
+    },
+    "input_json_data_url_b64": {
+      "status": 200,
+      "encoding": "json_data_url",
+      "mime_type": "text/plain",
+      "bytes": 16,
+      "sha256": "c7e367cde29392eeeb8488acc4a18397310db9726b7414fbc65ebbe986d8cdfc",
+      "text": "data url payload",
+      "receipt": true,
+      "error": null
+    },
+    "input_json_data_url_plain": {
+      "status": 200,
+      "encoding": "json_data_url",
+      "mime_type": "text/plain",
+      "bytes": 11,
+      "sha256": "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9",
+      "text": "hello world",
+      "receipt": true,
+      "error": null
+    },
+    "input_multipart": {
+      "status": 200,
+      "encoding": "multipart",
+      "mime_type": "text/plain",
+      "bytes": 17,
+      "sha256": "c77ce97a99829a73d67d0615549632d828a34a2bd7eeadd5dbb62b40f7a37dd3",
+      "text": "multipart payload",
+      "receipt": true,
+      "error": null
+    },
+    "input_raw_bytes": {
+      "status": 200,
+      "encoding": "raw",
+      "mime_type": "application/octet-stream",
+      "bytes": 17,
+      "sha256": "0093c3bbb52e4eb5f5a43a0daf3373881ab136352df055374304bb328b234373",
+      "text": "raw bytes payload",
+      "receipt": true,
+      "error": null
+    },
+    "input_raw_binary": {
+      "status": 200,
+      "encoding": "raw",
+      "mime_type": "application/octet-stream",
+      "bytes": 12,
+      "sha256": "94cf1c4ec9b7ae0a5fcfc5a67ee7927c060a559ff11245fa3e56c98643bf48d2",
+      "text": null,
+      "receipt": true,
+      "error": null
+    },
+    "input_remote_url": {
+      "status": 200,
+      "encoding": "remote_url",
+      "mime_type": "text/plain",
+      "bytes": 8293,
+      "sha256": "94f9ec806a745e77312d1548076ed62392e4858593ef42b24cae6f0373aa6b30",
+      "text": "# Holosol x402 v2 (https://holosol.xyz)\n\n> Zero-signup 14-ch",
+      "receipt": true,
+      "error": null
+    },
+    "ssrf_guard": {
+      "http://127.0.0.1:8080/health": 400,
+      "http://169.254.169.254/latest/meta-data": 400,
+      "file:///etc/passwd": 400,
+      "http://localhost:17423/health": 400
+    }
+  },
+  "all_checks_true": true
+}
