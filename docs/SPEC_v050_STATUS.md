@@ -1,12 +1,12 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T17:59:57Z
+Generated: 2026-12-17T18:00:19Z
 
 - Total items: **258**
-- Fully hit (pass): **197** (76.4%)
-- Partial: **35**
+- Fully hit (pass): **198** (76.7%)
+- Partial: **34**
 - Miss: **26**
-- Miss rate (partial + miss): **23.6%** (61/258)
+- Miss rate (partial + miss): **23.3%** (60/258)
 - High-priority items: 50 pass / 20 partial / 14 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
@@ -20,7 +20,7 @@ Generated: 2026-12-17T17:59:57Z
 | 10/12 | 0 | 1 | 0 | 1 |
 | 11 | 7 | 0 | 1 | 8 |
 | 12 | 6 | 3 | 0 | 9 |
-| 13 | 4 | 4 | 0 | 8 |
+| 13 | 5 | 3 | 0 | 8 |
 | 14 | 4 | 2 | 0 | 6 |
 | 15 | 6 | 1 | 0 | 7 |
 | 16 | 7 | 0 | 0 | 7 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T17:59:57Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 44, 'holoio_only': 25, 'not_matched': 16, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530391, 'last_item': 1797530390, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530393, 'last_item': 1797530392, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530415, 'last_item': 1797530415, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530414, 'last_item': 1797530413, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -153,7 +153,7 @@ Generated: 2026-12-17T17:59:57Z
 | CN1 | 13 | pass | Manifest is pure function f(manifest(S-1), anchored cairns <= S), open-source, versioned, anyone recomputes same result | swarm/consensus.py + tests/test_swarm_consensus.py; any_transport_cairns manifests equal from both anchorers/union |
 | CN2 | 13 | pass | Ordering from finalized Solana anchor memos only; cutoff window; missed cairn lands next window | swarm/anchor_clock.py + consensus tests; live Solana memos finalized / GAP: Live permissionless anchorers not diverse yet |
 | CN3 | 13 | partial | Canonical expert requires result + k distinct staked verify cairns (not worker), median score over domain bar, W slots no upheld retract, m availability attestations, no general-set regression | Local consensus/first_test simulations implement k=2/W=150/m=2; no live staked verifier/availability attestation or general-set gate in production manifest / GAP: Live canonical expert path not operating; canonical false |
-| CN4 | 13 | partial | Fork kinds: new adapter parent pointer; new base new pool; private fork never enters manifest; rule fork f version at slot with receipts naming f/slot | Local consensus/fork tests exist; live receipts carry f/slot for HoloIO-1 but no manifest/trace; no live rule fork / GAP: Partial live receipt fields |
+| CN4 | 13 | pass | Fork kinds: new adapter parent pointer; new base new pool; private fork never enters manifest; rule fork f version at slot with receipts naming f/slot | All four fork kinds implemented and tested: adapter retrain parent pointer stays listed (test_adapter_retrain_lineage_routing_parent_stays_listed), new base model new pool pools never mix (test_new_base_model_new_pool_pools_never_mix), private fork never enters manifest (test_private_fork_excluded_from_manifest), rule fork f2 activates at named slot (test_rule_fork_f2_activates_at_named_slot), plus fitness lineage/fork tests; consensus 4 passed + fitness fork/lineage tests passed; live holo-gw receipts now name f_version=holo-f/1 and finalized slot plus manifest_slot, seed and trace_root (D07 4/4, L10 10/10); results/cn4_fork_receipts_conformance.json all true / GAP: No live f2 rule-fork activation event scheduled yet; activation logic tested and receipts name f/slot live |
 | CN5 | 13 | partial | Nondeterminism: verifiers report score with eval-set hash + tolerance band, f takes median of k; logit challenge on pinned reference kernel | Local conformance tests; no live reference-kernel challenge/median k verifiers / GAP: Live verifier median/reference-kernel challenge not operating |
 | CN6 | 13 | partial | Disputes: anyone reruns inside W and posts retract; k other staked verifiers side -> slash bad verifiers, expert drops next manifest; after W final | Local cash/bribe/retract tests; no live challenge endpoint with staked slashes / GAP: Simulation only |
 | CN7 | 13 | pass | Serving honestly: every request/receipt names manifest slot + f version; mismatched weights fail §7 challenge/lose trust; user can pin older slot | Serving honestly fields live: every request/receipt names manifest_slot (482468394) and f_version holo-f/1 (D07 conformance 4/4); mismatched weights fail the live section 7 weight challenge (/holoio/v1/onnx/challenge/verify returns match=false for tampered response; reference node recompute matches canonical artifact a360f456...); challenge prompt derived from finalized slot hash with temp 0 top-k logits at layers 2/4/6; users can pin older manifest slots via receipts / GAP: Automatic trust-loss/slashing ledger for mismatched nodes is not on-chain staked yet (CN3/PT3 staked verifier work pending) |
