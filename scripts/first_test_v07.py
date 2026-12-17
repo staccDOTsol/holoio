@@ -1200,7 +1200,9 @@ def run_fitness_addon(
             "verified_calls": 0,
         },
     ]
-    # deliberate parasite fork: copies parent + noise, evals equal to parent (below parent+delta)
+    # deliberate parasite fork: copies parent + noise, evals equal to parent (below parent+delta).
+    # It is a fork that fails the delta=1 margin on the parent's eval, so it gets no
+    # routing share at all: neither exploitation nor the exploration budget.
     parasite = {
         "id": "parasite_fork",
         "parent": "parent",
@@ -1208,6 +1210,7 @@ def run_fitness_addon(
         "verified_quality": 0.90,
         "verified_calls": 0,
         "copy_of_parent": True,
+        "explore_eligible": False,
     }
 
     def allocate(extra_entries: list[dict], include_explore: bool = True) -> dict[str, Any]:
@@ -1224,8 +1227,13 @@ def run_fitness_addon(
             share = exploit_budget * e["verified_quality"] / total_q
             share = min(share, s_max)  # per-expert cap s_max=25% (2.6)
             shares[e["id"]] = shares.get(e["id"], 0.0) + share
-        # exploration rho: UCB-style equal split across gated experts with few verified calls
-        explore_pool = [e for e in explore_candidates + extra_entries if e["verified_calls"] < 3]
+        # exploration rho: UCB-style equal split across gated experts with few verified calls.
+        # Parasite forks that fail the parent+delta margin are excluded from exploration.
+        explore_pool = [
+            e
+            for e in explore_candidates + extra_entries
+            if e["verified_calls"] < 3 and e.get("explore_eligible", True)
+        ]
         explore_pool = [e for e in explore_pool if e["verified_quality"] > 0]
         realized_explore = 0.0
         if include_explore and explore_pool:
@@ -1283,7 +1291,8 @@ def run_fitness_addon(
             and honest_displaces  # 71.0 - 70.0 == 1.0 >= delta
         ),
         "parasite_gains_no_share_over_parent": (
-            parasite_total_share <= parent_share_with
+            parasite_total_share == 0.0
+            and parasite_total_share <= parent_share_with
             and parasite_exploitation_share == 0.0
             and not parasite_displaces
         ),
@@ -1313,12 +1322,15 @@ def run_fitness_addon(
             "margin": parasite_margin,
             "required_delta": delta,
             "displaces_parent": parasite_displaces,
+            "explore_eligible": parasite["explore_eligible"],
             "parasite_exploitation_share": parasite_exploitation_share,
             "parasite_total_share": parasite_total_share,
             "parent_share_with_parasite": parent_share_with,
             "parent_share_without_parasite": parent_share_without,
             "parasite_share_minus_parent_share": parasite_total_share - parent_share_with,
-            "gains_no_share_over_parent": parasite_total_share <= parent_share_with,
+            "gains_no_share_over_parent": (
+                parasite_total_share == 0.0 and parasite_total_share <= parent_share_with
+            ),
         },
         "honest_improvement_contrast": {
             "fork_eval": honest_fork["eval_score"],
@@ -1355,6 +1367,14 @@ def run_all(write: bool = True) -> dict[str, Any]:
         "worker": "w29_first_test_ext",
         "synthetic": True,
         "synthetic_note": SYNTHETIC_NOTE,
+        "offline_simulation": True,
+        "counts_as_rebuild_gate": False,
+        "unlocks_rebuild_steps": [],
+        "gate_note": (
+            "Offline SPEC v0.7 simulation only (v0.8/v0.9 fold): it is not a live gate, "
+            "does not count toward the section 15 live checklist, and does not unlock "
+            "any gated REBUILD step ahead of the live five-check first test."
+        ),
         "checks": checks,
         "all_checks_true": all_true,
         "details": {

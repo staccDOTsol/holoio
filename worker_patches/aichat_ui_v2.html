@@ -1185,9 +1185,33 @@ a { color: var(--accent-2); }
       if (label) {
         var badge = document.createElement("span"); badge.className = "chip badge" + (meta.receipt || meta.holoio ? " holo" : "");
         badge.textContent = label + (meta.receipt ? " - signed" : "");
-        if (meta.receipt) badge.title = "X-Holo-Receipt present. Self-run, unverified by an outside verifier.";
-        else if (meta.helper) badge.title = "Graph-listed HoloIO helper: " + String(meta.helper) + ". Self-run, canonical false.";
+        var tip = [];
+        if (meta.layers) tip.push("Layers: " + String(meta.layers).split(",").join(" > "));
+        if (meta.specialists) tip.push("Specialists: " + meta.specialists);
+        if (meta.valueAdd) tip.push("Value: " + String(meta.valueAdd).split(",").join(", "));
+        if (meta.receipt) tip.push("X-Holo-Receipt present. Self-run, unverified by an outside verifier.");
+        tip.push("Self-run, canonical false.");
+        badge.title = tip.join(" | ");
         metaRow.appendChild(badge);
+      }
+      if (meta.specialists) {
+        var spBadge = document.createElement("span"); spBadge.className = "chip badge holo";
+        spBadge.textContent = "specialist: " + meta.specialists; metaRow.appendChild(spBadge);
+      }
+      if (meta.routeChosen) {
+        var rtBadge = document.createElement("span"); rtBadge.className = "chip badge";
+        var rtText = "route: " + String(meta.routeMethod || "graph").replace("arrow+genknowsub+trust+two-hop", "Arrow+GKS") + " > " + meta.routeChosen;
+        if (meta.routeCandidates && meta.routeCandidates !== meta.routeChosen) rtText += " (bucket " + String(meta.routeCandidates).split("|").join(" / ") + ")";
+        rtBadge.textContent = rtText;
+        rtBadge.title = "Graph route trace. Self-run; canonical false.";
+        metaRow.appendChild(rtBadge);
+      }
+      if (meta.layers) {
+        var lyBadge = document.createElement("span"); lyBadge.className = "chip badge";
+        var parts = String(meta.layers).split(",").filter(Boolean);
+        lyBadge.textContent = "layers: " + parts.slice(-3).join(" > ");
+        lyBadge.title = String(meta.layers).split(",").join(" > ");
+        metaRow.appendChild(lyBadge);
       }
       if (meta.stopped) { var stp = document.createElement("span"); stp.className = "chip badge"; stp.textContent = "Stopped"; metaRow.appendChild(stp); }
     }
@@ -1434,6 +1458,18 @@ a { color: var(--accent-2); }
       if (helper) meta.helper = helper;
       if (resolved) meta.resolved = resolved;
       if (receipt) meta.receipt = receipt.slice(0, 120);
+      var hSpecs = resp.headers.get("X-Holoio-Specialists") || "";
+      var hLayers = resp.headers.get("X-Holoio-Layers") || "";
+      var hRouteChosen = resp.headers.get("X-Holoio-Route-Chosen") || "";
+      var hRouteMethod = resp.headers.get("X-Holoio-Route-Method") || "";
+      var hRouteCands = resp.headers.get("X-Holoio-Route-Candidates") || "";
+      var hValueAdd = resp.headers.get("X-Holoio-Value-Add") || "";
+      if (hSpecs && hSpecs !== "none") meta.specialists = hSpecs;
+      if (hLayers) meta.layers = hLayers;
+      if (hRouteChosen) meta.routeChosen = hRouteChosen;
+      if (hRouteMethod) meta.routeMethod = hRouteMethod;
+      if (hRouteCands) meta.routeCandidates = hRouteCands;
+      if (hValueAdd) meta.valueAdd = hValueAdd;
       msg.meta = Object.assign({}, msg.meta || {}, meta);
       startStatusTicker(spec.kind === "holoio" ? "HoloIO running" : "Writing");
       var lastPaint = 0;

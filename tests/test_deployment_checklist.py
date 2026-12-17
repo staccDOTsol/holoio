@@ -122,6 +122,52 @@ class TestCrosscheck(unittest.TestCase):
             self.assertTrue(c["present"])
             self.assertIsNone(c["matches_live_probe"])
 
+    def test_real_rebuild_gates_schema_matches(self):
+        # Actual results/rebuild_gates.json shape: aichat_v1_models / holo_gw_rpc
+        # with header_present + x_holo_receipt + stringified header_names list.
+        with tempfile.TemporaryDirectory() as td:
+            fetcher = fake_fetch_factory([("x-holo-receipt", "hr1.a.b")], [("x-holo-receipt", "hr1.c.d")])
+            probes = DC.probe_all_gateways(fetcher=fetcher)
+            g = pathlib.Path(td) / "rebuild_gates.json"
+            g.write_text(json.dumps({"live_gateway_header_probe": {
+                "aichat_v1_models": {"http": 200, "header_present": True, "x_holo_receipt": True,
+                                     "header_names": "['x-holo-receipt']"},
+                "holo_gw_rpc": {"http": 200, "header_present": True, "x_holo_receipt": True,
+                                "header_names": ["x-holo-receipt", "server"]},
+                "live_header_deployed": True,
+            }}))
+            c = DC.crosscheck_rebuild_gates(g, probes)
+            self.assertTrue(c["present"])
+            self.assertTrue(c["matches_live_probe"], c)
+            self.assertTrue(c["per_gateway"]["aichat"]["header_present_agree"])
+            self.assertEqual(c["per_gateway"]["aichat"]["local_http"], 200)
+            self.assertTrue(c["per_gateway"]["aichat"]["http_agree"])
+            self.assertTrue(c["per_gateway"]["rpc"]["header_names_agree"])
+            self.assertTrue(c["recorded_live_header_deployed"])
+
+    def test_real_schema_mismatch_when_local_absent(self):
+        with tempfile.TemporaryDirectory() as td:
+            probes = DC.probe_all_gateways(fetcher=fake_fetch_factory([], []))
+            g = pathlib.Path(td) / "rebuild_gates.json"
+            g.write_text(json.dumps({"live_gateway_header_probe": {
+                "aichat_v1_models": {"http": 200, "header_present": True, "x_holo_receipt": True},
+                "holo_gw_rpc": {"http": 200, "header_present": True, "x_holo_receipt": True},
+            }}))
+            c = DC.crosscheck_rebuild_gates(g, probes)
+            self.assertFalse(c["matches_live_probe"])
+            self.assertIn("aichat", c["detail"])
+            self.assertIn("rpc", c["detail"])
+
+    def test_resolve_gates_path_prefers_worker_then_fallback(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            explicit = pathlib.Path(td) / "x.json"
+            self.assertEqual(DC.resolve_gates_path(root, explicit), explicit)
+            local = root / "results" / "rebuild_gates.json"
+            local.parent.mkdir(parents=True)
+            local.write_text("{}")
+            self.assertEqual(DC.resolve_gates_path(root), local)
+
 
 class TestChecklistHonesty(unittest.TestCase):
     def _empty_hf(self):
@@ -301,6 +347,28 @@ class TestSchemaAndMain(unittest.TestCase):
             data = json.loads(out.read_text())
             self.assertFalse(data["status"]["live_ready"])
             self.assertIsInstance(data["items"]["1_gateways_x_holo_receipt_live"]["status"], bool)
+
+    def test_item5_git_fallback_shape_is_honest(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            gates = root / "results" / "rebuild_gates.json"
+            gates.parent.mkdir(parents=True)
+            gates.write_text("{}")
+            git = {"git_repo_present": True, "head_sha": "d" * 40,
+                   "head_timestamp": 4_102_444_800, "dirty": True,
+                   "fallback_repo_root": "/Users/stacc/holoio"}
+            f = DC.freshness_check(root, gates, hf_state={
+                "repos": {
+                    "staccs/HoloIO-1": {"latest_commit_sha": "a" * 40,
+                                         "last_modified_utc": "2099-01-01T00:00:00+00:00", "error": None},
+                    "staccs/HoloIO-2": {"latest_commit_sha": "b" * 40,
+                                         "last_modified_utc": "2099-01-01T00:00:00+00:00", "error": None},
+                }, "all_resolved": True, "error": None,
+            }, git_override=git)
+            self.assertFalse(f["stale"])
+            self.assertEqual(f["local_git"]["fallback_repo_root"], "/Users/stacc/holoio")
+            self.assertTrue(f["local_git"]["dirty"])
+            self.assertTrue(f["status"])
 
 
 @unittest.skipUnless(os.environ.get("HOLOIO_LIVE_CHECKLIST") == "1", "opt-in live probe")

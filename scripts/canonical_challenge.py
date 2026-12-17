@@ -9,6 +9,14 @@ runtime node matches, runs in-memory tamper tests (DeltaRAM row + transformer
 weight, MLX and NumPy), records latencies, and writes
 ``results/e2e/canonical_challenge.json``.
 
+Pinned-kernel design (SPEC section 13): greedy outputs are decoded through the
+runtime's native backend (MLX for the primary node, NumPy for the parity node),
+while the logit/hidden observation is computed on a pinned pure-NumPy CPU
+forward pass using the weights currently loaded in that runtime.  That makes the
+canonical hash match exactly across backends/reference nodes while still
+detecting in-memory weight tampering on either backend.  Raw native MLX-vs-NumPy
+logit drift is measured and recorded separately in ``backend_parity``.
+
 Offline note: the slot hash is derived deterministically from a slot number and
 anchor string as a stand-in for a finalized Solana slot blockhash/memo anchor.
 In production replace ``--slot-hash`` with the real finalized slot hash.
@@ -333,10 +341,12 @@ def main() -> int:
         "quote over canonical checkpoint digest + slot_hash + challenge_hash signed by an enclave-bound "
         "key); a verifier checks the quote measurement against the published canonical kernel/checkpoint "
         "digest before trusting the response. TEE attestation is NOT implemented in this offline evidence; "
-        "non-TEE nodes remain subject to the relay caveat. Per SPEC section 13, production challenge hashes "
-        "should run on a pinned reference kernel set (or CPU) so hashes match exactly; this evidence pins "
-        "the local MLX runtime and shows exact hash parity with the pure-NumPy backend at the documented "
-        "quantization grids (top-k logits 1/16 grid, hidden projections 1/4 grid)."
+        "non-TEE nodes remain subject to the relay caveat. Per SPEC section 13, the logit/hidden "
+        "observation runs on a pinned pure-NumPy CPU forward pass using the runtime's live loaded "
+        "weights, so the MLX-backed primary runtime and the pure-NumPy parity runtime produce identical "
+        "canonical hashes at the documented quantization grids (top-k logits 1/16 grid, hidden "
+        "projections 1/4 grid); raw native MLX-vs-NumPy logit drift is recorded separately in "
+        "backend_parity.raw_logit_max_abs_diff."
     )
 
     # -- checks ------------------------------------------------------------
@@ -431,11 +441,17 @@ def main() -> int:
                 "The runtime decodes greedily at temperature 0 through its normal command path "
                 "(CMD_ECHO/CMD_FRAME/CMD_BT_HS/CMD_BT_MSG/CMD_TRACKER/CMD_CTX; ack via runtime "
                 "lm_generate because the daemon API has no CMD_ACK). For each prompt we hash: "
-                "(a) greedy output bytes, (b) top-8 final logits: token ids + logit values quantized "
-                "to a 1/16 grid, (c) hidden-state projections at layers 0, 2, 5: 8 deterministic "
-                "+-1 projections quantized to a 1/4 grid, and (d) DeltaRAM probe rows read at 4 keys "
-                "derived from the slot hash. The aggregate canonical_hash is SHA-256 over the "
-                "canonical JSON of config + per-prompt observation hashes + ram probe hash."
+                "(a) greedy output bytes from the native runtime backend, (b) top-8 final logits: "
+                "token ids + logit values quantized to a 1/16 grid, (c) hidden-state projections at "
+                "layers 0, 2, 5: 8 deterministic +-1 projections (dot product) quantized to a 1/4 "
+                "grid, and (d) DeltaRAM probe rows read at 4 keys derived from the slot hash. "
+                "Per SPEC section 13, the logits/hidden observation is computed on a pinned "
+                "pure-NumPy CPU forward pass using the runtime's live loaded weights, so hashes "
+                "match exactly across pinned reference nodes while in-memory tampering of either "
+                "the MLX or NumPy model weights still changes the hash; raw native MLX-vs-NumPy "
+                "logit drift is recorded in backend_parity. The aggregate canonical_hash is "
+                "SHA-256 over the canonical JSON of config + per-prompt observation hashes + ram "
+                "probe hash."
             ),
             "config": primary["config"],
             "prompts": primary["prompts"],
@@ -478,8 +494,10 @@ def main() -> int:
             "ram_probe_keys": challenge_ram_keys(slot_hash),
             "nondeterminism_tolerance": (
                 "None for this hash: quantization grids (1/16 logits, 1/4 hidden projections) are "
-                "documented and MLX/NumPy parity is exact on this checkpoint. SPEC section 13 pins "
-                "the reference kernel set (or CPU) for production verifiers."
+                "documented and the observation forward pass runs on a pinned pure-NumPy CPU kernel "
+                "using the runtime's live loaded weights (SPEC section 13), so MLX-backed and "
+                "NumPy-backed runtimes produce the same canonical_hash; native raw logit drift is "
+                "measured separately in backend_parity and is not part of the hash."
             ),
         },
         "checks": checks,

@@ -41,6 +41,8 @@ from holoio.runtime import HoloIO
 
 RESULTS = {}
 CKPT = os.environ.get("HOLOIO_CKPT", str(ROOT / "results" / "holoio_phase1_packed.safetensors"))
+if "HOLOIO_CKPT" not in os.environ and not os.path.exists(CKPT) and (ROOT / "model.safetensors").exists():
+    CKPT = str(ROOT / "model.safetensors")
 
 
 def section(name, fn):
@@ -428,10 +430,258 @@ def test_runtime_commands():
     return out
 
 
+def test_xmemory():
+    """xMemory decouple/aggregate organ: state supersession, stale echo discard,
+    detail, abstention, top-down expansion, persistence reload, runtime protocol,
+    receipt/cairn bridge, and bench vs flat RAG (accuracy + context tokens)."""
+    from holoio.xmemory import XMemory, flat_rag_query, approx_tokens
+    from holoio import xmem_receipt as xr
+
+    conv = [
+        "Alice's coffee order is flat white.",
+        "The weather in the office is sunny today.",
+        "Alice's coffee order changed to oat latte.",
+        "Alice's coffee order is flat white.",      # stale echo of superseded value
+        "Detail: Alice's passcode is 4821.",
+        "Bob lives in Toronto.",
+        "Alice prefers oat milk.",
+        "Bob's project is Atlas.",
+        "Detail: Bob's seat is 12B.",
+    ]
+    xm = XMemory(dim=256, expand_threshold=0.35)
+    base_ts = 1_700_000_000.0
+    ing = [xm.add_message(t, ts=base_ts + 60 * i) for i, t in enumerate(conv)]
+    assert len(ing) == len(conv)
+    assert [r["message_id"] for r in ing] == [f"m{i}" for i in range(len(conv))]
+    st = xm.stats()
+    assert st["messages"] == 9 and st["components_total"] == 9, st
+    assert st["components_active"] == 7 and st["components_superseded"] == 2, st
+    assert st["by_kind"] == {"fact": 2, "update": 1, "preference": 1, "detail": 3}, st
+    assert st["groups"] == 3 and st["events"] >= 1, st
+
+    by_id = {c["id"]: c for c in xm.components}
+    # 1) ingest / update supersession: explicit update replaces active value
+    active_coffee = [c for c in xm.components if c["status"] == "active"
+                     and c["entity"] == "Alice" and c["attr"] == "coffee order"]
+    assert len(active_coffee) == 1, active_coffee
+    upd = active_coffee[0]
+    assert upd["id"] == "c2" and upd["kind"] == "update" and upd["value"] == "oat latte", upd
+    old = by_id["c0"]
+    assert old["status"] == "superseded" and old["superseded_by"] == "c2" and old["value"] == "flat white", old
+    assert upd["supersedes"] == ["c0"], upd
+    # 2) stale echo discard: later bare fact does not overwrite active truth
+    stale = by_id["c3"]
+    assert stale.get("stale_echo") is True and stale["status"] == "superseded", stale
+    assert stale["superseded_by"] == "c2" and stale["supersedes"] == [], stale
+    assert [c["value"] for c in xm._active_components()
+            if c["entity"] == "Alice" and c["attr"] == "coffee order"] == ["oat latte"]
+    r_state = xm.query("What is Alice's current coffee order?")
+    assert not r_state["abstain"] and not r_state["expanded"], r_state
+    assert r_state["context"].strip().splitlines()[-1] == "current Alice's coffee order is oat latte"
+    assert "flat white" not in r_state["context"]
+    assert r_state["confidence"] >= 0.9
+    assert r_state["tokens"] == approx_tokens(r_state["context"])
+
+    # 3) detail extraction + retrieval
+    details = [c for c in xm.components if c["kind"] == "detail" and "4821" in c["value"]]
+    assert len(details) == 1 and details[0]["entity"] == "Alice", details
+    r_detail = xm.query("What is Alice's passcode?")
+    assert not r_detail["abstain"] and not r_detail["expanded"], r_detail
+    assert "4821" in r_detail["context"] and "Alice's passcode is 4821" in r_detail["context"]
+    assert r_detail["confidence"] >= 0.8
+    assert r_detail["tokens"] == approx_tokens(r_detail["context"]) and r_detail["tokens"] <= 32
+
+    # 4) abstention: unknown attribute -> empty context, 0 tokens, zero confidence
+    r_abs = xm.query("What is Alice's blood type?")
+    assert r_abs["abstain"] is True and r_abs["backbone"] == [], r_abs
+    assert r_abs["context"] == "" and r_abs["tokens"] == 0
+    assert r_abs["confidence"] == 0.0 and r_abs["expanded"] is False
+
+    # 5) top-down expansion: low-confidence backbone expands to local event/message
+    r_exp = xm.query("Where does Bob live now?")
+    assert not r_exp["abstain"] and r_exp["expanded"] is True, r_exp
+    assert len(r_exp["expanded_messages"]) >= 1
+    assert "Toronto" in r_exp["context"] and "Bob lives in Toronto." in r_exp["context"]
+    assert r_exp["confidence"] >= 0.7
+    # expanded raw evidence precedes canonical active backbone
+    assert r_exp["context"].find("Bob lives in Toronto.") < r_exp["context"].find("current Bob's location is Toronto")
+
+    # 6) persistence reload: save -> constructor reload / explicit load -> identical queries
+    tmpdir = pathlib.Path(tempfile.mkdtemp(prefix="holoio_xmem_"))
+    state = tmpdir / "xmem.json"
+    xm.save(str(state))
+    assert state.exists() and state.stat().st_size > 1000
+    xm_reload = XMemory(persist_path=str(state))
+    assert xm_reload.stats() == xm.stats(), (xm_reload.stats(), xm.stats())
+    reload_queries = ["What is Alice's current coffee order?", "What is Alice's passcode?",
+                      "What is Alice's blood type?", "Where does Bob live now?"]
+    reload_identical = {}
+    for q in reload_queries:
+        a = json.dumps(xm.query(q), sort_keys=True)
+        b = json.dumps(xm_reload.query(q), sort_keys=True)
+        reload_identical[q] = (a == b)
+        assert a == b, f"reload query mismatch: {q}"
+    xm3 = XMemory()
+    xm3.load(str(state))
+    assert xm3.stats() == xm.stats()
+    add_after = xm3.add_message("Cara's project is Beacon.", ts=base_ts + 3600)
+    assert add_after["message_id"] == "m9", add_after
+    assert add_after["stats"]["messages"] == 10 and add_after["components"], add_after
+
+    # 7) runtime protocol CMD_XMEM_* through HoloIO + state file reload
+    rt_state = tmpdir / "rt_base"
+    rt = HoloIO(CKPT, persist_path=str(rt_state), name="xmem_unit")
+    xmem_path = pathlib.Path(rt.xmem_path)
+    assert xmem_path == pathlib.Path(str(rt_state) + ".xmem.json")
+    for text in conv:
+        rec = json.loads(rt.handle(CMD_XMEM_ADD, text.encode("utf-8")))
+        assert rec["message_id"] and rec["components"], rec
+    rt_stats = json.loads(rt.handle(CMD_XMEM_STATS, b""))
+    assert rt_stats["persist_path"] == str(xmem_path)
+    rt_core = {k: v for k, v in rt_stats.items() if k != "persist_path"}
+    assert rt_core == st, (rt_core, st)
+    assert xmem_path.exists()
+    rt_q_body = rt.handle(CMD_XMEM_QUERY, b"Where does Bob live now?")
+    rt_q = json.loads(rt_q_body)
+    assert rt_q["context"] == r_exp["context"] and rt_q["tokens"] == r_exp["tokens"]
+    assert rt_q["confidence"] == r_exp["confidence"] and rt_q["abstain"] == r_exp["abstain"]
+    rt2 = HoloIO(CKPT, persist_path=str(rt_state), name="xmem_unit_reload")
+    rt2_q_body = rt2.handle(CMD_XMEM_QUERY, b"Where does Bob live now?")
+    assert rt2_q_body == rt_q_body, "second runtime from same .xmem.json produced different bytes"
+
+    # 8) SPEC receipt + cairn bridge: payment/verification/slot, qwg/cairn/1, manifest(S), verify
+    slot = 350000123
+    manifest = {"slot": slot, "f": "holo-f/1", "canonical": False, "source": "local-xmem-unit"}
+    ver = xr.verify_xmem_result(r_exp)
+    assert ver["status"] == "verified" and ver["score"] == 1.0 and all(ver["checks"].values()), ver
+    receipt = xr.xmem_receipt(r_exp, slot=slot, payment={"method": "free"}, manifest=manifest)
+    assert receipt["v"] == "holo/receipt/1" and receipt["slot"] == slot
+    assert receipt["payment"] == {"method": "free"}
+    assert receipt["verification"]["status"] == "verified" and receipt["verification"]["ref"]
+    assert receipt["manifest"] == manifest
+    assert receipt["body"] == xr.sha256_hex(xr.canonical_json(xr.result_payload(r_exp)))
+    assert len(receipt["body"]) == 64
+    # hr1 compatibility: kind="inference" canonical holo/receipt/1 decodes with the stack checker
+    from scripts.rebuild_gates import decode_hr1_receipt
+    hr_receipt = xr.xmem_receipt(r_exp, slot=slot, payment={"method": "free"},
+                                 manifest=manifest, kind="inference")
+    hr_payload = xr.canonical_json(hr_receipt)
+    b64 = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
+    hr_hdr = "hr1.xmem_unit." + b64(hr_payload) + "." + b64(b"m" * 32)
+    hr_obj, hr_err = decode_hr1_receipt(hr_hdr)
+    assert hr_err is None and hr_obj is not None, hr_err
+    assert hr_obj["kind"] == "inference" and hr_obj["slot"] == slot
+    assert hr_obj["verification"]["status"] == "verified"
+    assert hr_obj["manifest"] == manifest
+    bad = dict(r_exp); bad["tokens"] = r_exp["tokens"] + 1
+    bad_ver = xr.verify_xmem_result(bad)
+    assert bad_ver["status"] == "failed" and bad_ver["checks"]["tokens_match_context"] is False
+    assert xr.verify_xmem_result(r_abs)["status"] == "verified"
+    task = xr.derive_task_hash({"kind": "xmem_unit_task", "slot": slot})
+    prev = xr.sha256_hex(b"xmem-unit-task-root")
+    ev = xr.xmem_evidence(r_exp, task=task, prev=prev, slot=slot, score=1.0,
+                          eval_set=xr.XMEM_SCHEMA_EVAL_SET, worker_key="worker_unit",
+                          verifier_key="verifier_unit", staked=True,
+                          payment={"method": "free"}, manifest=manifest)
+    assert ev["all_checks"] is True, ev["checks"]
+    assert ev["result_cairn"]["schema"] == "qwg/cairn/1" and ev["result_cairn"]["kind"] == "result"
+    assert ev["verify_cairn"]["schema"] == "qwg/cairn/1" and ev["verify_cairn"]["kind"] == "verify"
+    assert ev["verify_cairn"]["prev"] == xr.cairn_hash(ev["result_cairn"])
+    assert xr.validate_cairn(ev["result_cairn"]) == (True, [])
+    assert xr.validate_cairn(ev["verify_cairn"]) == (True, [])
+    bad_old = {"kind": "verify", "score": 1.0}
+    assert xr.is_verify_evidence(bad_old, worker_key="worker_unit",
+                                 verifier_key="verifier_unit", staked=True) is False
+
+    # 9) bench compare vs flat RAG accuracy and prompt tokens (scripts/xmem_bench.py)
+    from scripts.xmem_bench import build_stream, make_queries, eval_retriever
+    msgs, truth = build_stream(seed=42)
+    queries = make_queries(truth)
+    xm_b = XMemory(dim=256, expand_threshold=0.35)
+    for ts, text in msgs:
+        xm_b.add_message(text, role="user" if not text.startswith("Detail:") else "assistant", ts=ts)
+
+    def xmem_fn(q):
+        return xm_b.query(q, max_groups=3, max_backbone=6, expand_threshold=0.35)
+
+    def rag_fn(q):
+        return flat_rag_query(xm_b.messages, q, k=3, mode="hybrid")
+
+    x_res, _ = eval_retriever("xmemory_topdown", xmem_fn, queries)
+    r_res, _ = eval_retriever("flat_rag_hybrid_k3", rag_fn, queries)
+    assert x_res["n_queries"] == r_res["n_queries"] == 36
+    assert x_res["accuracy"] > r_res["accuracy"], (x_res["accuracy"], r_res["accuracy"])
+    assert x_res["accuracy"] >= 0.9 and r_res["accuracy"] <= 0.8
+    assert x_res["avg_context_tokens"] < r_res["avg_context_tokens"], (x_res["avg_context_tokens"], r_res["avg_context_tokens"])
+    assert x_res["per_category"]["state"]["acc"] > r_res["per_category"]["state"]["acc"]
+
+    # 10) CLI smoke test (machine-readable JSON for swarm wiring)
+    cli_state = tmpdir / "cli.json"
+    p_add = subprocess.run(
+        [sys.executable, "-m", "holoio.xmem_receipt", "add", "--state", str(cli_state),
+         "--text", "Alice's coffee order is flat white."],
+        cwd=str(ROOT), capture_output=True, text=True, timeout=30)
+    assert p_add.returncode == 0, p_add.stderr
+    p_add2 = subprocess.run(
+        [sys.executable, "-m", "holoio.xmem_receipt", "add", "--state", str(cli_state),
+         "--text", "Alice's coffee order changed to oat latte."],
+        cwd=str(ROOT), capture_output=True, text=True, timeout=30)
+    assert p_add2.returncode == 0, p_add2.stderr
+    p_q = subprocess.run(
+        [sys.executable, "-m", "holoio.xmem_receipt", "query", "--state", str(cli_state),
+         "--question", "What is Alice's current coffee order?", "--slot", str(slot), "--receipt"],
+        cwd=str(ROOT), capture_output=True, text=True, timeout=30)
+    assert p_q.returncode == 0, p_q.stderr
+    cli_out = json.loads(p_q.stdout)
+    assert "oat latte" in cli_out["result"]["context"] and "flat white" not in cli_out["result"]["context"]
+    assert cli_out["receipt"]["slot"] == slot and cli_out["receipt"]["verification"]["status"] == "verified"
+    assert cli_out["cairn"]["schema"] == "qwg/cairn/1"
+
+    return {
+        "conversation_messages": len(conv),
+        "stats": st,
+        "supersession": {"old": "c0", "new": upd["id"], "active_value": upd["value"],
+                         "old_superseded_by": old["superseded_by"]},
+        "stale_echo": {"id": stale["id"], "value": stale["value"],
+                       "status": stale["status"], "stale_echo": stale.get("stale_echo")},
+        "state_query": {"question": r_state["question"], "context": r_state["context"],
+                        "tokens": r_state["tokens"], "confidence": r_state["confidence"]},
+        "detail_query": {"question": r_detail["question"], "context": r_detail["context"],
+                         "tokens": r_detail["tokens"], "confidence": r_detail["confidence"]},
+        "abstention": {"question": r_abs["question"], "abstain": r_abs["abstain"],
+                       "tokens": r_abs["tokens"], "confidence": r_abs["confidence"]},
+        "topdown_expansion": {"question": r_exp["question"], "expanded": r_exp["expanded"],
+                              "expanded_messages": len(r_exp["expanded_messages"]),
+                              "tokens": r_exp["tokens"], "confidence": r_exp["confidence"],
+                              "context": r_exp["context"]},
+        "persistence_reload_identical": reload_identical,
+        "persistence_reload_all_identical": all(reload_identical.values()),
+        "runtime_protocol": {"xmem_path": str(xmem_path), "state_bytes": xmem_path.stat().st_size,
+                              "stats_core_match": True, "second_runtime_bytes_identical": True},
+        "receipt": {"v": receipt["v"], "kind": receipt["kind"], "slot": receipt["slot"],
+                    "body": receipt["body"], "payment": receipt["payment"],
+                    "verification": receipt["verification"], "manifest": receipt["manifest"],
+                    "hr1_decodable_with_kind_inference": bool(hr_err is None)},
+        "cairn": {"schema": ev["result_cairn"]["schema"], "result": ev["result_cairn"],
+                  "verify": ev["verify_cairn"], "checks": ev["checks"],
+                  "all_checks": ev["all_checks"]},
+        "bench": {
+            "xmemory_topdown": {k: x_res[k] for k in ("n_queries", "accuracy", "avg_context_tokens",
+                                                      "per_category", "expansion_rate", "avg_retrieval_ms")},
+            "flat_rag_hybrid_k3": {k: r_res[k] for k in ("n_queries", "accuracy", "avg_context_tokens",
+                                                         "per_category", "avg_retrieval_ms")},
+            "accuracy_gain_points": round((x_res["accuracy"] - r_res["accuracy"]) * 100, 2),
+            "context_token_reduction_pct": round((1 - x_res["avg_context_tokens"] / r_res["avg_context_tokens"]) * 100, 2),
+        },
+        "cli_ok": True,
+    }
+
+
 def test_hygiene():
     inference_modules = [
         "circuits.py", "circuit_constants.py", "wire.py", "framing.py", "hologram.py",
         "deltaram.py", "model.py", "model_np.py", "runtime.py", "st.py", "protocol.py", "vocab.py",
+        "xmemory.py",
     ]
     forbidden = {
         "hashlib", "hmac", "base64", "ipaddress", "scapy", "cryptography", "nacl",
@@ -462,6 +712,7 @@ def main():
     section("hologram", test_hologram)
     section("deltaram", test_deltaram)
     section("runtime_commands", test_runtime_commands)
+    section("xmemory", test_xmemory)
     section("hygiene", test_hygiene)
     passed = sum(1 for v in RESULTS.values() if v["pass"])
     summary = {"checkpoint": CKPT, "passed": passed, "total": len(RESULTS), "sections": RESULTS}

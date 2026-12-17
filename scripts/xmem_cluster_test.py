@@ -32,6 +32,7 @@ from holoio.client import tcp_request
 from holoio.protocol import CMD_INFO, CMD_XMEM_ADD, CMD_XMEM_QUERY, CMD_XMEM_STATS
 from holoio.runtime import HoloIO
 from holoio.xmemory import approx_tokens
+from holoio import xmem_receipt as xr
 
 MODEL = ROOT / "model.safetensors"
 UDP_PORT = 17500
@@ -264,6 +265,38 @@ def main() -> int:
                 f"confidence={rec['confidence']} abstain={rec['abstain']} expanded={rec['expanded']}"
             )
 
+        # ---- SPEC receipt + qwg/cairn/1 bridge over the live daemon results ----
+        SLOT = 350000123
+        manifest = {"slot": SLOT, "f": "holo-f/1", "canonical": False,
+                    "source": "local-daemon-xmem-cluster"}
+        task = xr.derive_task_hash({"kind": "xmem_cluster_task", "conversation": CONVERSATION})
+        prev = xr.sha256_hex(b"xmem-cluster-task-root")
+        receipts = {}
+        for q in QUERIES:
+            qtext = q["question"]
+            rec = query_records[qtext]
+            expected = None if q["expect_abstain"] else q["expected_answer"]
+            ver = xr.verify_xmem_result(rec, expected_answer=expected)
+            receipt = xr.xmem_receipt(rec, slot=SLOT, payment={"method": "free"}, manifest=manifest)
+            ev = xr.xmem_evidence(rec, task=task, prev=prev, slot=SLOT, score=1.0,
+                                  eval_set=xr.XMEM_SCHEMA_EVAL_SET,
+                                  worker_key="xmem_node_a", verifier_key="xmem_verifier",
+                                  staked=True, payment={"method": "free"}, manifest=manifest)
+            body_ok = receipt["body"] == xr.sha256_hex(xr.canonical_json(xr.result_payload(rec)))
+            ok = bool(ver["status"] == "verified" and body_ok and receipt["slot"] == SLOT
+                      and receipt["manifest"] == manifest and ev["all_checks"])
+            receipts[q["name"]] = {
+                "question": qtext, "verification": ver, "receipt": receipt,
+                "result_cairn": ev["result_cairn"], "verify_cairn": ev["verify_cairn"],
+                "cairn_checks": ev["checks"], "all_checks": ok,
+            }
+            assert ok, f"receipt/cairn bridge failed for {q['name']}: {ver} {ev['checks']}"
+        report["manifest"] = manifest
+        report["receipt_schema"] = {"version": xr.RECEIPT_VERSION,
+                                    "fields": ["payment", "verification", "slot", "body", "f", "manifest"]}
+        report["cairns"] = receipts
+        report["receipts_all_ok"] = all(v["all_checks"] for v in receipts.values())
+
         # ---- copy the .xmem.json state file to a second runtime instance ----
         assert NODE_A_XMEM.exists(), f"missing state file {NODE_A_XMEM}"
         state_bytes = NODE_A_XMEM.read_bytes()
@@ -341,6 +374,7 @@ def main() -> int:
             report["daemon_log"].get("all_status_ok")
             and report["daemon_log"].get("all_requests_logged")
             and report.get("daemon_returncode") is not None
+            and report.get("receipts_all_ok")
         )
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -357,6 +391,9 @@ def main() -> int:
           f"equal={report['persistence_copy'].get('copy_sha256_equal')}")
     print(f"second runtime identical={report.get('second_runtime', {}).get('all_queries_identical')} "
           f"stats_match={report.get('second_runtime', {}).get('stats_match_daemon')}")
+    print(f"receipts/cairns: {len(report.get('cairns', {}))} queries, "
+          f"schema={report.get('receipt_schema', {}).get('version')}, "
+          f"qwg/cairn/1 checks all_ok={report.get('receipts_all_ok')}")
     print(f"daemon log: {report['daemon_log']}")
     print(f"OK={report['ok']} -> {OUT}")
     return 0 if report["ok"] else 1

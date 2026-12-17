@@ -120,6 +120,9 @@ class TestFirstTestV07(unittest.TestCase):
         self.assertTrue(self.result["all_checks_true"])
         self.assertTrue(self.result["synthetic"])
         self.assertIn("SYNTHETIC", self.result["synthetic_note"])
+        self.assertTrue(self.result["offline_simulation"])
+        self.assertFalse(self.result["counts_as_rebuild_gate"])
+        self.assertEqual(self.result["unlocks_rebuild_steps"], [])
 
     def test_results_json_emitted_and_valid(self):
         self.assertTrue(RESULTS_JSON.exists())
@@ -128,6 +131,9 @@ class TestFirstTestV07(unittest.TestCase):
         self.assertEqual(loaded["spec_version"], "v0.7")
         self.assertTrue(loaded["all_checks_true"])
         self.assertTrue(all(loaded["checks"].values()))
+        self.assertTrue(loaded["offline_simulation"])
+        self.assertFalse(loaded["counts_as_rebuild_gate"])
+        self.assertEqual(loaded["unlocks_rebuild_steps"], [])
         self.assertEqual(sorted(loaded["checks"].keys()), sorted(EXPECTED_CHECKS))
         # required top-level term blocks
         for key in ("receipt", "cairn", "manifest", "verify"):
@@ -231,9 +237,12 @@ class TestFirstTestV07(unittest.TestCase):
         pa = d["parasite_analysis"]
         self.assertFalse(pa["displaces_parent"])
         self.assertEqual(pa["margin"], 0.0)
+        self.assertFalse(pa["explore_eligible"])
         self.assertEqual(pa["parasite_exploitation_share"], 0.0)
+        self.assertEqual(pa["parasite_total_share"], 0.0)
         self.assertLessEqual(pa["parasite_total_share"], pa["parent_share_with_parasite"])
         self.assertLessEqual(pa["parasite_share_minus_parent_share"], 0.0)
+        self.assertEqual(alloc["shares"]["parasite_fork"], 0.0)
         # parent share not displaced by the parasite
         self.assertAlmostEqual(
             pa["parent_share_with_parasite"], pa["parent_share_without_parasite"], places=12

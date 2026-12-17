@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import datetime as _dt
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -36,6 +37,9 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "results" / "deployment_checklist.json"
 GATES = ROOT / "results" / "rebuild_gates.json"
+# Optional read-only fallback to the main repo (never written) so the worker
+# can cross-check the live gate file and git HEAD without touching the repo.
+REPO_FALLBACK = pathlib.Path(os.environ.get("HOLOIO_REPO_ROOT", "/Users/stacc/holoio"))
 
 GATEWAYS = [
     ("aichat", "https://aichat.fyi/v1/models"),
@@ -151,12 +155,55 @@ def probe_all_gateways(fetcher=None, now: str | None = None, timeout: float = 20
     return out
 
 
+# Recorded probe key aliases per gateway used in results/rebuild_gates.json.
+RECORDED_PROBE_KEYS = {
+    "aichat": ["aichat", "aichat_v1_models", "aichat_fyi_v1_models"],
+    "rpc": ["rpc", "holo_gw_rpc", "rpc_holosol_xyz", "holo_gw", "holosol_rpc"],
+}
+
+
+def resolve_gates_path(root: pathlib.Path, explicit: pathlib.Path | None = None) -> pathlib.Path:
+    """Find the gate file: explicit, then worker results, then main repo (read-only)."""
+    if explicit is not None:
+        return explicit
+    local = root / "results" / "rebuild_gates.json"
+    if local.exists():
+        return local
+    fallback = REPO_FALLBACK / "results" / "rebuild_gates.json"
+    if fallback.exists():
+        return fallback
+    return local
+
+
+def _recorded_header_present(recorded) -> tuple[bool | None, list[str] | None, int | None]:
+    """Extract (header_present, header_names, http_status) from a recorded probe."""
+    if not isinstance(recorded, dict):
+        return None, None, None
+    present = None
+    for key in ("x_holo_receipt_present", "x_holo_receipt", "header_present"):
+        if key in recorded:
+            present = bool(recorded[key])
+            break
+    names = recorded.get("header_names")
+    if isinstance(names, str):
+        # tolerates recorded repr of a list, e.g. "['x-holo-receipt']"
+        names = [n.strip(" '\"[]") for n in names.split(",")]
+    elif isinstance(names, list):
+        names = [str(n) for n in names]
+    else:
+        names = None
+    status = recorded.get("http", recorded.get("http_status"))
+    status = int(status) if isinstance(status, int) or str(status).isdigit() else None
+    return present, names, status
+
+
 def crosscheck_rebuild_gates(gates_path: pathlib.Path, probes: dict) -> dict:
     """Cross-check results/rebuild_gates.json live_gateway_header_probe."""
     res = {
         "path": str(gates_path),
         "present": False,
         "live_gateway_header_probe": None,
+        "per_gateway": {},
         "matches_live_probe": None,
         "detail": "",
     }
@@ -180,24 +227,51 @@ def crosscheck_rebuild_gates(gates_path: pathlib.Path, probes: dict) -> dict:
     res["live_gateway_header_probe"] = probe
     # Compare per-gateway header-present booleans if the recorded probe carries them.
     mismatches = []
-    compared = 0
+    uncompared = []
     for name, _ in GATEWAYS:
         local = probes[name]["x_holo_receipt_present"]
-        recorded = probe.get(name)
-        if isinstance(recorded, dict) and "x_holo_receipt_present" in recorded:
-            compared += 1
-            if bool(recorded["x_holo_receipt_present"]) != bool(local):
-                mismatches.append(name)
-    if compared == 0:
+        recorded = None
+        recorded_key = None
+        for alias in RECORDED_PROBE_KEYS[name]:
+            if isinstance(probe.get(alias), dict):
+                recorded = probe[alias]
+                recorded_key = alias
+                break
+        r_present, r_names, r_status = _recorded_header_present(recorded)
+        local_names = [str(n) for n in probes[name].get("header_names") or []]
+        local_status = probes[name].get("http_status")
+        header_names_agree = None
+        if r_names is not None:
+            header_names_agree = (RECEIPT_HEADER in [n.lower() for n in r_names]) == (
+                RECEIPT_HEADER in [n.lower() for n in local_names]
+            )
+        status_agree = (r_status == local_status) if r_status is not None else None
+        entry = {
+            "recorded_key": recorded_key,
+            "recorded_header_present": r_present,
+            "local_header_present": bool(local),
+            "header_present_agree": (r_present == bool(local)) if r_present is not None else None,
+            "recorded_http": r_status,
+            "local_http": local_status,
+            "http_agree": status_agree,
+            "header_names_agree": header_names_agree,
+        }
+        res["per_gateway"][name] = entry
+        if r_present is None:
+            uncompared.append(name)
+        elif bool(r_present) != bool(local):
+            mismatches.append(name)
+    if len(uncompared) == len(GATEWAYS):
         res["matches_live_probe"] = None
         res["detail"] = "recorded probe present but not comparable per-gateway; see live_gateway_header_probe"
     else:
-        res["matches_live_probe"] = len(mismatches) == 0
+        res["matches_live_probe"] = len(mismatches) == 0 and not uncompared
         res["detail"] = (
             "recorded probe matches local live probe"
-            if not mismatches
-            else f"mismatch on gateways: {mismatches}"
+            if not mismatches and not uncompared
+            else f"mismatch on gateways: {mismatches}; uncompared: {uncompared}"
         )
+    res["recorded_live_header_deployed"] = probe.get("live_header_deployed")
     return res
 
 
@@ -222,9 +296,21 @@ def _read_live_evidence(path: pathlib.Path, required_field: str | None = None):
     return True, f"{path}: {required_field or 'present'} is true"
 
 
+def _find_live_evidence(root: pathlib.Path, rel: str) -> pathlib.Path:
+    """Look for a live evidence file in the worker, then the main repo (read-only)."""
+    local = root / rel
+    if local.exists():
+        return local
+    fallback = REPO_FALLBACK / rel
+    if fallback.exists():
+        return fallback
+    return local
+
+
 def check_anchored_batch(probes: dict, root: pathlib.Path | None = None) -> tuple[bool, dict]:
+    root = root or ROOT
     ok, detail = _read_live_evidence(
-        (root or ROOT) / LIVE_ANCHORED_BATCH_EVIDENCE, "within_one_anchor_window"
+        _find_live_evidence(root, LIVE_ANCHORED_BATCH_EVIDENCE), "within_one_anchor_window"
     )
     status = bool(probes.get("both_live") and ok)
     return status, {
@@ -237,8 +323,9 @@ def check_anchored_batch(probes: dict, root: pathlib.Path | None = None) -> tupl
 
 
 def check_live_audits(probes: dict, root: pathlib.Path | None = None) -> tuple[bool, dict]:
+    root = root or ROOT
     ok, detail = _read_live_evidence(
-        (root or ROOT) / LIVE_AUDIT_EVIDENCE, "audits_fired_at_p_audit"
+        _find_live_evidence(root, LIVE_AUDIT_EVIDENCE), "audits_fired_at_p_audit"
     )
     status = bool(probes.get("both_live") and ok)
     return status, {
@@ -454,7 +541,14 @@ def build_report(
     now: str | None = None,
     timeout: float = 20.0,
 ) -> dict:
-    gates_path = gates_path or (root / "results" / "rebuild_gates.json")
+    gates_path = gates_path or resolve_gates_path(root)
+    if git_override is None:
+        git_override = git_state(root)
+        if not git_override.get("git_repo_present") and REPO_FALLBACK.exists():
+            repo_git = git_state(REPO_FALLBACK)
+            if repo_git.get("git_repo_present"):
+                repo_git["fallback_repo_root"] = str(REPO_FALLBACK)
+                git_override = repo_git
     probes = probe_all_gateways(fetcher=fetcher, now=now, timeout=timeout)
 
     item1 = bool(probes["both_live"])
@@ -465,6 +559,7 @@ def build_report(
     cross = crosscheck_rebuild_gates(gates_path, probes)
 
     live_ready = bool(item1 and item2 and item3)
+    false_live = [name for name, ok in (("1_live_headers", item1), ("2_anchored_batch", item2), ("3_live_audits", item3)) if not ok]
     items = {
         "1_gateways_x_holo_receipt_live": {
             "status": item1,
@@ -493,10 +588,13 @@ def build_report(
             "item_4_offline_sims_excluded": item4["status"],
             "item_5_public_record_ok": item5["status"],
             "honest_note": (
-                "Live deployment not ready: items 1-3 false until gateways emit X-Holo-Receipt "
-                "and live anchored receipts/audits are observed. Offline simulations never count."
-                if not live_ready
-                else "All live items 1-3 observed true."
+                "All live items 1-3 observed true."
+                if live_ready
+                else (
+                    "Live deployment not ready: "
+                    + ", ".join(false_live)
+                    + " false. Offline simulations never count."
+                )
             ),
         },
         "gateways_probed": [url for _, url in GATEWAYS],
@@ -509,7 +607,8 @@ def build_report(
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="SPEC v0.9 §15 live deployment checklist")
     ap.add_argument("--out", default=str(OUT))
-    ap.add_argument("--gates", default=str(GATES))
+    ap.add_argument("--gates", default=None,
+                    help="path to rebuild_gates.json (default: worker results, then main repo read-only)")
     ap.add_argument("--timeout", type=float, default=20.0)
     ap.add_argument("--no-network", action="store_true",
                     help="skip live HTTP probe (marks gateways unreachable; for offline smoke only)")
@@ -523,7 +622,7 @@ def main(argv=None) -> int:
 
     report = build_report(
         root=ROOT,
-        gates_path=pathlib.Path(args.gates),
+        gates_path=pathlib.Path(args.gates) if args.gates else None,
         fetcher=fetcher,
         timeout=args.timeout,
     )

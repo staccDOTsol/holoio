@@ -1,188 +1,272 @@
-"""qwg/cairn/1 — signed coordination markers for the aichat graph (SPEC v2 §12).
+"""qwg/cairn/1 coordination markers on the aichat graph (SPEC §12).
 
-A cairn is a signed graph post whose text is one canonical JSON object:
+Cairns are signed graph posts whose text is one canonical JSON object:
 
-    {"schema": "qwg/cairn/1", "kind": "claim|result|verify|handoff|retract",
-     "task": "<content hash of task spec>", "prev": "<hash of answered cairn>",
-     "slot": <finalized slot int>, "body": "<sha256 of off-chain payload>",
-     "lease": <claim only>, "score": {"value": ..., "eval_set": "..."} }
+    {"schema": "qwg/cairn/1", "kind": ..., "task": ..., "prev": ..., "slot": ...,
+     "body": ..., "lease"?: int, "score"?: {"value": float, "eval_set": hex64}}
 
-This module is fully local/mock: no network calls, no wallet spends, no live
-aichat posts.  It provides:
+Kinds: claim | result | verify | handoff | retract.
 
-* canonical JSON + exact schema validation
-* Ed25519 signing/verification (cryptography) with deterministic test keys
-* content-addressed local payload store
-* PoW nonce mining/checking (20 bits default, 14 bits if staked)
-* stake/slash + trust EMA ledger (trust moves ONLY on accepted verify)
-* thread/prev-chain/lease validation (`TrailValidator`)
-* merkle-root batching: off-chain events + one anchor cairn per window
-* mock aichat relay queue: posts queue until a node with coins and
-  QWG_RELAY_PAY=1 inscribes them (queue empty -> paid node -> queue drained)
-* stake/slash ledger and retract handling (rollback + slash)
+Flow (SPEC §12):
+  task (content-addressed spec) -> claim (lease) -> result -> verify (different
+  key, staked) -> trust update.  Only verify cairns move trust and feed training.
+  A wrong verify that is disproved gets a retract, rolls the verify back out of
+  the trust EMA and slashes the verifier's stake.  A result with no verify counts
+  for nothing.
 
-Honest boundary: the aichat.fyi graph is mocked; real relay/inscription,
-wallet spends, and live Solana slots are out of scope for local tests.
+Off-chain hot path: events are recorded off-chain and anchored once per window by
+one ``handoff`` cairn holding a merkle root of the batch; disputes open the batch
+with merkle proofs.
+
+Rate limit / relay mock (aichat graph settings as read 2026-12-17):
+  * 2 posts per key per 30 min (1800 s) window, 2000-byte text cap
+  * PoW per post: 20 bits default, 14 bits if staked (MIN_STAKE = 100)
+  * relay queue holds posts until a node with coins AND QWG_RELAY_PAY=1 inscribes
+
+This module is the local, deterministic mock of that bus.  No live posts,
+inscriptions or wallet spends are ever made here.
+
+Python API: KeyPair / key_from_seed, make_cairn / validate_cairn_schema,
+make_post / verify_post, ContentStore, StakeLedger, MockAichatGraph, RelayNode,
+CairnAgent, EventBatcher, TrailValidator, validate_trail, merkle_root/proof,
+payload helpers (claim_payload, result_payload, verify_payload, dispute_payload).
+
+CLI:
+    python -m swarm.cairn selftest
+    python -m swarm.cairn validate <trail.json>
+    python -m swarm.cairn relay-state
 """
 from __future__ import annotations
 
 import copy
 import hashlib
 import json
-import math
 import os
-import re
+import struct
 import time
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Iterable, Optional
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey,
     Ed25519PublicKey,
 )
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 # ---------------------------------------------------------------------------
-# constants / errors
+# Constants
 # ---------------------------------------------------------------------------
-SCHEMA = "qwg/cairn/1"
+CAIRN_SCHEMA = "qwg/cairn/1"
 TASK_SCHEMA = "qwg/task/1"
-EVALSET_SCHEMA = "qwg/evalset/1"
 STREAM_SCHEMA = "qwg/stream/1"
-BATCH_SCHEMA = "qwg/batch/1"
-CLAIM_PAYLOAD_SCHEMA = "qwg/claim/1"
-RESULT_PAYLOAD_SCHEMA = "qwg/result/1"
-VERIFY_PAYLOAD_SCHEMA = "qwg/verify/1"
-DISPUTE_PAYLOAD_SCHEMA = "qwg/dispute/1"
+EVALSET_SCHEMA = "qwg/evalset/1"
+BATCH_SCHEMA = "qwg/cairn-batch/1"
+CLAIM_PAYLOAD_SCHEMA = "qwg/claim-payload/1"
+RESULT_PAYLOAD_SCHEMA = "qwg/result-payload/1"
+VERIFY_PAYLOAD_SCHEMA = "qwg/verify-payload/1"
+DISPUTE_PAYLOAD_SCHEMA = "qwg/dispute-payload/1"
 
 KINDS = ("claim", "result", "verify", "handoff", "retract")
 DEFAULT_POW_BITS = 20
 STAKED_POW_BITS = 14
 MIN_STAKE = 100
 SLASH_AMOUNT = 100
-TRUST_ALPHA = 0.5
-RATE_LIMIT_POSTS = 2
-RATE_LIMIT_WINDOW_SECONDS = 1800
-RELAY_FEE = 1
 MAX_POST_BYTES = 2000
+POST_WINDOW_SECONDS = 1800
+MAX_POSTS_PER_WINDOW = 2
+NONCE_LIMIT = 2**64
 
-_HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
-_SIG_RE = re.compile(r"^[0-9a-f]{128}$")
+HEX64 = set("0123456789abcdef")
 
 
+# ---------------------------------------------------------------------------
+# Errors
+# ---------------------------------------------------------------------------
 class CairnError(Exception):
-    """Base error for cairn codec / validation / ledger failures."""
+    """Base error for cairn coordination."""
 
 
 class SchemaError(CairnError):
-    pass
+    """Malformed cairn / envelope / payload / spec."""
 
 
 class SignatureError(CairnError):
-    pass
+    """Ed25519 signature check failed."""
 
 
 class PowError(CairnError):
-    pass
+    """Proof-of-work check or mining failed."""
 
 
-class ChainError(CairnError):
-    pass
-
-
-def _require(cond: bool, msg: str) -> None:
-    if not cond:
-        raise SchemaError(msg)
-
-
-def _is_int(v: Any) -> bool:
-    return isinstance(v, int) and not isinstance(v, bool)
-
-
-def _is_number(v: Any) -> bool:
-    return (
-        isinstance(v, (int, float))
-        and not isinstance(v, bool)
-        and math.isfinite(float(v))
+# ---------------------------------------------------------------------------
+# Canonical JSON / hashing
+# ---------------------------------------------------------------------------
+def canonical_json(obj: Any) -> bytes:
+    """Canonical JSON: sorted keys, compact separators, raw UTF-8."""
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode(
+        "utf-8"
     )
 
 
-def is_hex64(v: Any) -> bool:
-    return isinstance(v, str) and bool(_HEX64_RE.match(v))
-
-
-def is_sig_hex(v: Any) -> bool:
-    return isinstance(v, str) and bool(_SIG_RE.match(v))
-
-
-# ---------------------------------------------------------------------------
-# canonical JSON + hashing
-# ---------------------------------------------------------------------------
-def canonical_json(obj: Any) -> bytes:
-    """Deterministic JSON encoding used for hashing and signing."""
-    return json.dumps(
-        obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
-    ).encode("utf-8")
-
-
 def sha256_hex(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
+    if not isinstance(data, (bytes, bytearray)):
+        raise TypeError("sha256_hex expects bytes")
+    return hashlib.sha256(bytes(data)).hexdigest()
 
 
 def content_hash(obj: Any) -> str:
+    """Content address of a JSON object (canonical JSON sha256)."""
     return sha256_hex(canonical_json(obj))
 
 
+def is_hex64(value: Any) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and all(ch in HEX64 for ch in value)
+    )
+
+
+def is_hex128(value: Any) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 128
+        and all(ch in HEX64 for ch in value)
+    )
+
+
+def _is_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
 # ---------------------------------------------------------------------------
-# schemas
+# Ed25519 keys
 # ---------------------------------------------------------------------------
-def make_score(value: float, eval_set: str) -> dict:
+def _private_from_seed_hex(seed_hex: str) -> Ed25519PrivateKey:
+    return Ed25519PrivateKey.from_private_bytes(bytes.fromhex(seed_hex))
+
+
+class KeyPair:
+    """Deterministic Ed25519 keypair. ``name`` is a label only (not key material)."""
+
+    __slots__ = ("name", "seed_hex", "_private", "pubkey")
+
+    def __init__(self, name: str, seed_hex: str, private: Ed25519PrivateKey):
+        self.name = name
+        self.seed_hex = seed_hex
+        self._private = private
+        self.pubkey = private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
+
+    def sign(self, msg: bytes) -> str:
+        if isinstance(msg, str):
+            msg = msg.encode("utf-8")
+        return self._private.sign(bytes(msg)).hex()
+
+    def verify(self, msg: bytes, sig_hex: str) -> bool:
+        return verify_signature(self.pubkey, sig_hex, msg)
+
+    def __repr__(self) -> str:  # pragma: no cover - debug helper
+        return f"KeyPair(name={self.name!r}, pubkey={self.pubkey[:12]}...)"
+
+
+def key_from_seed(seed: bytes | str, name: str = "") -> KeyPair:
+    """Deterministic test key: seed_hex = sha256(seed), Ed25519 from that seed."""
+    if isinstance(seed, str):
+        seed = seed.encode("utf-8")
+    if not isinstance(seed, (bytes, bytearray)):
+        raise TypeError("seed must be bytes or str")
+    seed_hex = sha256_hex(bytes(seed))
+    private = _private_from_seed_hex(seed_hex)
+    return KeyPair(name, seed_hex, private)
+
+
+def verify_signature(pubkey_hex: str, sig_hex: str, msg: bytes) -> bool:
+    """Verify an Ed25519 signature; malformed inputs return False (never raise)."""
+    try:
+        if not is_hex64(pubkey_hex) or not is_hex128(sig_hex):
+            return False
+        if isinstance(msg, str):
+            msg = msg.encode("utf-8")
+        if not isinstance(msg, (bytes, bytearray)):
+            return False
+        pub = Ed25519PublicKey.from_public_bytes(bytes.fromhex(pubkey_hex))
+        pub.verify(bytes.fromhex(sig_hex), bytes(msg))
+        return True
+    except (InvalidSignature, ValueError, TypeError):
+        return False
+
+
+# ---------------------------------------------------------------------------
+# Cairn schema
+# ---------------------------------------------------------------------------
+def validate_score(score: Any) -> None:
+    if not isinstance(score, dict):
+        raise SchemaError("score must be an object")
+    if set(score) != {"value", "eval_set"}:
+        raise SchemaError("score must have exactly keys value, eval_set")
+    value = score["value"]
+    if not _is_number(value):
+        raise SchemaError("score.value must be a finite number")
+    fvalue = float(value)
+    if fvalue != fvalue or fvalue in (float("inf"), float("-inf")):
+        raise SchemaError("score.value must be finite")
+    if not is_hex64(score["eval_set"]):
+        raise SchemaError("score.eval_set must be a 64-char lowercase hex hash")
+
+
+def make_score(value: float | int, eval_set: str) -> dict:
     score = {"value": float(value), "eval_set": eval_set}
     validate_score(score)
     return score
 
 
-def validate_score(score: Any) -> dict:
-    _require(isinstance(score, dict), "score must be an object")
-    _require(
-        set(score.keys()) == {"value", "eval_set"},
-        "score must have exactly 'value' and 'eval_set'",
-    )
-    _require(_is_number(score["value"]), "score.value must be a finite number")
-    _require(is_hex64(score["eval_set"]), "score.eval_set must be a 64-hex hash")
-    return score
-
-
-def validate_cairn_schema(cairn: Any) -> dict:
-    """Exact qwg/cairn/1 field checker for one JSON object."""
-    _require(isinstance(cairn, dict), "cairn must be a JSON object")
-    _require(cairn.get("schema") == SCHEMA, f"schema must be {SCHEMA!r}")
-    kind = cairn.get("kind")
-    _require(kind in KINDS, f"kind must be one of {KINDS}")
-
-    required = {"schema", "kind", "task", "prev", "slot", "body"}
+def _required_keys(kind: str) -> set[str]:
+    base = {"schema", "kind", "task", "prev", "slot", "body"}
     if kind == "claim":
-        required.add("lease")
+        return base | {"lease"}
     if kind in ("result", "verify"):
-        required.add("score")
-    keys = set(cairn.keys())
-    _require(
-        keys == required,
-        f"cairn kind={kind} must have exactly {sorted(required)} (got {sorted(keys)})",
-    )
+        return base | {"score"}
+    return base
 
-    _require(is_hex64(cairn["task"]), "task must be a 64-hex content hash")
-    _require(is_hex64(cairn["prev"]), "prev must be a 64-hex hash")
-    _require(_is_int(cairn["slot"]) and cairn["slot"] >= 0, "slot must be a non-negative int")
-    _require(is_hex64(cairn["body"]), "body must be a 64-hex sha256 of payload")
+
+def validate_cairn_schema(cairn: Any) -> None:
+    """Validate one qwg/cairn/1 object (exact keys per kind)."""
+    if not isinstance(cairn, dict):
+        raise SchemaError("cairn must be an object")
+    for key in ("schema", "kind", "task", "prev", "slot", "body"):
+        if key not in cairn:
+            raise SchemaError(f"missing required field: {key}")
+    if cairn["schema"] != CAIRN_SCHEMA:
+        raise SchemaError("schema must be qwg/cairn/1")
+    kind = cairn["kind"]
+    if kind not in KINDS:
+        raise SchemaError("kind must be claim|result|verify|handoff|retract")
+    expected = _required_keys(kind)
+    extra = set(cairn) - expected
+    if extra:
+        raise SchemaError(f"unexpected fields for {kind}: {sorted(extra)}")
+    missing = expected - set(cairn)
+    if missing:
+        raise SchemaError(f"missing fields for {kind}: {sorted(missing)}")
+    if not is_hex64(cairn["task"]):
+        raise SchemaError("task must be a 64-char lowercase hex hash")
+    if not is_hex64(cairn["prev"]):
+        raise SchemaError("prev must be a 64-char lowercase hex hash")
+    if not is_hex64(cairn["body"]):
+        raise SchemaError("body must be a 64-char lowercase hex hash")
+    slot = cairn["slot"]
+    if not _is_int(slot) or slot < 0:
+        raise SchemaError("slot must be a non-negative int")
     if kind == "claim":
-        _require(
-            _is_int(cairn["lease"]) and cairn["lease"] >= 1,
-            "lease must be a positive int (claim only)",
-        )
+        lease = cairn["lease"]
+        if not _is_int(lease) or lease <= 0:
+            raise SchemaError("lease must be a positive int")
     if kind in ("result", "verify"):
         validate_score(cairn["score"])
-    return cairn
 
 
 def make_cairn(
@@ -192,24 +276,14 @@ def make_cairn(
     prev: str,
     slot: int,
     body: str,
-    lease: int | None = None,
-    score: dict | None = None,
+    lease: Optional[int] = None,
+    score: Optional[dict] = None,
 ) -> dict:
+    """Build one canonical cairn object; raises SchemaError if fields are wrong."""
     if kind not in KINDS:
-        raise SchemaError(f"kind must be one of {KINDS}")
-    if kind == "claim":
-        if lease is None:
-            raise SchemaError("claim requires lease")
-    elif lease is not None:
-        raise SchemaError("lease is allowed on claim only")
-    if kind in ("result", "verify"):
-        if score is None:
-            raise SchemaError(f"{kind} requires score")
-    elif score is not None:
-        raise SchemaError("score is allowed on result/verify only")
-
+        raise SchemaError("kind must be claim|result|verify|handoff|retract")
     cairn: dict[str, Any] = {
-        "schema": SCHEMA,
+        "schema": CAIRN_SCHEMA,
         "kind": kind,
         "task": task,
         "prev": prev,
@@ -217,538 +291,488 @@ def make_cairn(
         "body": body,
     }
     if kind == "claim":
+        if lease is None:
+            raise SchemaError("claim requires lease")
+        if score is not None:
+            raise SchemaError("claim must not carry score")
         cairn["lease"] = lease
-    if kind in ("result", "verify"):
+    elif kind in ("result", "verify"):
+        if score is None:
+            raise SchemaError(f"{kind} requires score")
+        if lease is not None:
+            raise SchemaError(f"{kind} must not carry lease")
         cairn["score"] = score
+    else:
+        if lease is not None:
+            raise SchemaError(f"{kind} must not carry lease")
+        if score is not None:
+            raise SchemaError(f"{kind} must not carry score")
     validate_cairn_schema(cairn)
     return cairn
 
 
 def cairn_hash(cairn: dict) -> str:
-    """Canonical hash of a cairn (the value used in `prev` links)."""
-    return sha256_hex(canonical_json(cairn))
-
-
-def claim_expiry_slot(claim: dict) -> int:
-    return int(claim["slot"]) + int(claim["lease"])
-
-
-def claim_is_live(claim: dict, at_slot: int) -> bool:
-    """A claim is live through slot+lease; it lapses after that slot."""
-    return int(at_slot) <= claim_expiry_slot(claim)
+    return content_hash(cairn)
 
 
 # ---------------------------------------------------------------------------
-# content-addressed payload store (mock R2/HF)
+# Proof of work
+# ---------------------------------------------------------------------------
+_POW_DOMAIN = b"qwg/pow/1\x00"
+
+
+def pow_prefix(text: str, author: str, sig: str) -> bytes:
+    """Canonical PoW prefix: domain + text + author + signature (all UTF-8)."""
+    return _POW_DOMAIN + text.encode("utf-8") + b"\x00" + author.encode("ascii") + b"\x00" + sig.encode("ascii")
+
+
+def pow_digest(prefix: bytes, nonce: int) -> bytes:
+    return hashlib.sha256(prefix + struct.pack(">Q", nonce)).digest()
+
+
+def leading_zero_bits(digest: bytes) -> int:
+    bits = 0
+    for byte in digest:
+        if byte == 0:
+            bits += 8
+            continue
+        break
+    else:
+        return bits
+    # first non-zero byte: count leading zeros in byte
+    bits += 8 - byte.bit_length()
+    return bits
+
+
+def check_pow(prefix: bytes, nonce: int, bits: int) -> bool:
+    if not _is_int(nonce) or nonce < 0 or nonce >= NONCE_LIMIT:
+        return False
+    if bits <= 0:
+        return True
+    if bits > 256:
+        return False
+    return leading_zero_bits(pow_digest(prefix, nonce)) >= bits
+
+
+def mine_nonce(prefix: bytes, bits: int, start: int = 0, max_iter: Optional[int] = None) -> int:
+    """Find a nonce giving ``bits`` leading zero bits; deterministic from start."""
+    if not _is_int(start) or start < 0 or start >= NONCE_LIMIT:
+        raise PowError("nonce start out of range")
+    if max_iter is None:
+        max_iter = NONCE_LIMIT - start
+    if max_iter < 0:
+        raise PowError("max_iter must be non-negative")
+    end = min(NONCE_LIMIT, start + max_iter)
+    if bits <= 0:
+        if start < end:
+            return start
+        raise PowError("no nonce in range")
+    if bits > 256:
+        raise PowError("impossible pow")
+    full = bits // 8
+    rem = bits % 8
+    zero = b"\x00" * full
+    sha = hashlib.sha256
+    for nonce in range(start, end):
+        digest = sha(prefix + struct.pack(">Q", nonce)).digest()
+        if full and digest[:full] != zero:
+            continue
+        if rem and (digest[full] >> (8 - rem)) != 0:
+            continue
+        return nonce
+    raise PowError(f"no nonce found for {bits} bits in range")
+
+
+# ---------------------------------------------------------------------------
+# Graph post envelope
+# ---------------------------------------------------------------------------
+def validate_post_envelope(post: Any) -> dict:
+    """Validate the graph post envelope + canonical qwg/cairn/1 text; return cairn."""
+    if not isinstance(post, dict):
+        raise SchemaError("post must be an object")
+    if set(post) != {"text", "author", "sig", "nonce"}:
+        raise SchemaError("post must have exactly keys text, author, sig, nonce")
+    text, author, sig, nonce = post["text"], post["author"], post["sig"], post["nonce"]
+    if not isinstance(text, str):
+        raise SchemaError("post.text must be a string")
+    if len(text.encode("utf-8")) > MAX_POST_BYTES:
+        raise SchemaError(f"post.text exceeds {MAX_POST_BYTES} bytes")
+    if not is_hex64(author):
+        raise SchemaError("post.author must be a 64-char hex pubkey")
+    if not is_hex128(sig):
+        raise SchemaError("post.sig must be a 128-char hex signature")
+    if not _is_int(nonce) or nonce < 0 or nonce >= NONCE_LIMIT:
+        raise SchemaError("post.nonce must be an int in [0, 2**64)")
+    try:
+        obj = json.loads(text)
+    except (ValueError, TypeError) as exc:
+        raise SchemaError(f"post.text is not JSON: {exc}") from exc
+    if canonical_json(obj).decode("utf-8") != text:
+        raise SchemaError("post.text is not canonical JSON")
+    validate_cairn_schema(obj)
+    return obj
+
+
+def make_post(cairn: dict, keypair: KeyPair, bits: int = DEFAULT_POW_BITS) -> dict:
+    """Sign a cairn with keypair and mine a nonce for ``bits`` PoW. Deterministic."""
+    validate_cairn_schema(cairn)
+    text = canonical_json(cairn).decode("utf-8")
+    author = keypair.pubkey
+    sig = keypair.sign(text.encode("utf-8"))
+    prefix = pow_prefix(text, author, sig)
+    nonce = mine_nonce(prefix, bits)
+    return {"text": text, "author": author, "sig": sig, "nonce": nonce}
+
+
+def verify_post(post: Any, bits: int = DEFAULT_POW_BITS) -> dict:
+    """Validate envelope, schema, Ed25519 signature and PoW; return info."""
+    cairn = validate_post_envelope(post)
+    text = post["text"]
+    author = post["author"]
+    sig = post["sig"]
+    nonce = post["nonce"]
+    if not verify_signature(author, sig, text.encode("utf-8")):
+        raise SignatureError("signature verification failed")
+    prefix = pow_prefix(text, author, sig)
+    if not check_pow(prefix, nonce, bits):
+        raise PowError(f"insufficient leading zero bits (need {bits})")
+    return {
+        "hash": cairn_hash(cairn),
+        "author": author,
+        "kind": cairn["kind"],
+        "cairn": cairn,
+        "nonce": nonce,
+        "text": text,
+        "pow_bits": leading_zero_bits(pow_digest(prefix, nonce)),
+    }
+
+
+def post_hash(post: dict) -> str:
+    """Hash of the cairn in a post (same as cairn_hash of its cairn object)."""
+    obj = json.loads(post["text"])
+    return content_hash(obj)
+
+
+def post_problem(post: Any, bits: int = DEFAULT_POW_BITS) -> Optional[str]:
+    try:
+        verify_post(post, bits)
+        return None
+    except SchemaError as exc:
+        return f"schema: {exc}"
+    except SignatureError as exc:
+        return f"signature: {exc}"
+    except PowError as exc:
+        return f"pow: {exc}"
+    except CairnError as exc:
+        return f"cairn: {exc}"
+
+
+def is_valid_post(post: Any, bits: int = DEFAULT_POW_BITS) -> bool:
+    return post_problem(post, bits) is None
+
+
+# ---------------------------------------------------------------------------
+# Content store (local mock of R2 / HF content-addressed payload storage)
 # ---------------------------------------------------------------------------
 class ContentStore:
-    """Local mock of content-addressed off-chain payload storage."""
+    """Local content-addressed blob store: sha256(bytes) -> bytes."""
 
     def __init__(self) -> None:
-        self.blobs: dict[str, bytes] = {}
+        self._blobs: dict[str, bytes] = {}
 
     def put_bytes(self, data: bytes) -> str:
         if not isinstance(data, (bytes, bytearray)):
-            raise TypeError("put_bytes expects bytes")
-        data = bytes(data)
-        h = sha256_hex(data)
-        self.blobs[h] = data
-        return h
+            raise TypeError("ContentStore.put_bytes expects bytes")
+        raw = bytes(data)
+        digest = sha256_hex(raw)
+        self._blobs[digest] = raw
+        return digest
 
     def put_json(self, obj: Any) -> str:
         return self.put_bytes(canonical_json(obj))
 
     def get(self, digest: str) -> bytes:
-        try:
-            return self.blobs[digest]
-        except KeyError:
-            raise CairnError(f"payload {digest[:16]}... not found in store")
+        if digest not in self._blobs:
+            raise CairnError(f"content not found: {digest}")
+        return self._blobs[digest]
 
     def get_json(self, digest: str) -> Any:
         return json.loads(self.get(digest).decode("utf-8"))
 
     def has(self, digest: str) -> bool:
-        return digest in self.blobs
-
-    def digest_of_json(self, obj: Any) -> str:
-        return content_hash(obj)
+        return digest in self._blobs
 
     def __len__(self) -> int:
-        return len(self.blobs)
+        return len(self._blobs)
 
 
-def make_evalset(store: ContentStore, examples: list, **extra: Any) -> str:
-    obj = {"schema": EVALSET_SCHEMA, "examples": list(examples), **extra}
+# ---------------------------------------------------------------------------
+# Specs: eval set / task / stream
+# ---------------------------------------------------------------------------
+def validate_evalset_spec(obj: Any) -> None:
+    if not isinstance(obj, dict):
+        raise SchemaError("evalset spec must be an object")
+    if obj.get("schema") != EVALSET_SCHEMA:
+        raise SchemaError("evalset schema mismatch")
+    if not isinstance(obj.get("examples"), list):
+        raise SchemaError("evalset.examples must be a list")
+    if "seed" in obj and not isinstance(obj["seed"], str):
+        raise SchemaError("evalset.seed must be a string")
+
+
+def make_evalset(store: ContentStore, examples: list, seed: str = "") -> str:
+    obj = {"schema": EVALSET_SCHEMA, "examples": list(examples), "seed": seed}
     validate_evalset_spec(obj)
     return store.put_json(obj)
 
 
-def validate_evalset_spec(spec: Any) -> dict:
-    _require(isinstance(spec, dict), "eval set must be an object")
-    _require(spec.get("schema") == EVALSET_SCHEMA, f"eval set schema must be {EVALSET_SCHEMA!r}")
-    _require(isinstance(spec.get("examples"), list), "eval set examples must be a list")
-    return spec
+def validate_task_spec(spec: Any) -> None:
+    if not isinstance(spec, dict):
+        raise SchemaError("task spec must be an object")
+    if spec.get("schema") != TASK_SCHEMA:
+        raise SchemaError("task spec schema mismatch")
+    if not isinstance(spec.get("name"), str) or not spec["name"]:
+        raise SchemaError("task.name must be a non-empty string")
+    if not isinstance(spec.get("base"), str):
+        raise SchemaError("task.base must be a string")
+    if not isinstance(spec.get("domain"), str):
+        raise SchemaError("task.domain must be a string")
+    if not is_hex64(spec.get("eval_set")):
+        raise SchemaError("task.eval_set must be a 64-char hex hash")
+    created_slot = spec.get("created_slot")
+    if not _is_int(created_slot) or created_slot < 0:
+        raise SchemaError("task.created_slot must be a non-negative int")
+    if "adapter_config" in spec and not isinstance(spec["adapter_config"], dict):
+        raise SchemaError("task.adapter_config must be an object")
 
 
 def make_task_spec(
     name: str,
     base: str,
-    adapter: str,
+    domain: str,
     eval_set: str,
     created_slot: int,
-    **extra: Any,
+    adapter_config: Optional[dict] = None,
 ) -> dict:
     spec = {
         "schema": TASK_SCHEMA,
         "name": name,
         "base": base,
-        "adapter": adapter,
+        "domain": domain,
         "eval_set": eval_set,
-        "created_slot": int(created_slot),
-        **extra,
+        "created_slot": created_slot,
+        "adapter_config": dict(adapter_config or {}),
     }
     validate_task_spec(spec)
     return spec
 
 
-def validate_task_spec(spec: Any) -> dict:
-    _require(isinstance(spec, dict), "task spec must be an object")
-    _require(spec.get("schema") == TASK_SCHEMA, f"task schema must be {TASK_SCHEMA!r}")
-    _require(isinstance(spec.get("name"), str) and spec["name"], "task name required")
-    _require(isinstance(spec.get("base"), str) and spec["base"], "task base required")
-    _require(isinstance(spec.get("adapter"), str) and spec["adapter"], "task adapter required")
-    _require(is_hex64(spec.get("eval_set")), "task eval_set must be a 64-hex hash")
-    _require(
-        _is_int(spec.get("created_slot")) and spec["created_slot"] >= 0,
-        "task created_slot must be a non-negative int",
-    )
-    return spec
+def validate_stream_spec(spec: Any) -> None:
+    if not isinstance(spec, dict):
+        raise SchemaError("stream spec must be an object")
+    if spec.get("schema") != STREAM_SCHEMA:
+        raise SchemaError("stream spec schema mismatch")
+    if not isinstance(spec.get("name"), str) or not spec["name"]:
+        raise SchemaError("stream.name must be a non-empty string")
+    if not is_hex64(spec.get("agent")):
+        raise SchemaError("stream.agent must be a 64-char hex pubkey")
 
 
-def make_stream_spec(name: str, agent_pubkey: str, **extra: Any) -> dict:
-    spec = {"schema": STREAM_SCHEMA, "name": name, "agent": agent_pubkey, **extra}
+def make_stream_spec(name: str, agent: str) -> dict:
+    spec = {"schema": STREAM_SCHEMA, "name": name, "agent": agent}
     validate_stream_spec(spec)
     return spec
 
 
-def validate_stream_spec(spec: Any) -> dict:
-    _require(isinstance(spec, dict), "stream spec must be an object")
-    _require(spec.get("schema") == STREAM_SCHEMA, f"stream schema must be {STREAM_SCHEMA!r}")
-    _require(isinstance(spec.get("name"), str) and spec["name"], "stream name required")
-    _require(is_hex64(spec.get("agent")), "stream agent must be a 64-hex pubkey")
-    return spec
-
-
-def claim_payload(agent: str, lease: int, slot: int, **extra: Any) -> dict:
-    return {
+# ---------------------------------------------------------------------------
+# Payload helpers (off-chain bodies referenced by cairn.body)
+# ---------------------------------------------------------------------------
+def claim_payload(pubkey: str, lease: int, slot: int, task: Optional[str] = None, **extra: Any) -> dict:
+    if not is_hex64(pubkey):
+        raise SchemaError("claim pubkey must be 64-char hex")
+    payload: dict[str, Any] = {
         "schema": CLAIM_PAYLOAD_SCHEMA,
-        "agent": agent,
-        "lease": int(lease),
-        "slot": int(slot),
-        **extra,
+        "pubkey": pubkey,
+        "lease": lease,
+        "slot": slot,
     }
+    if task is not None:
+        payload["task"] = task
+    payload.update(extra)
+    return payload
 
 
-def result_payload(task: str, claim: str, eval_set: str, value: float, **extra: Any) -> dict:
-    return {
+def result_payload(task: str, prev: str, eval_set: str, score: float, **extra: Any) -> dict:
+    payload: dict[str, Any] = {
         "schema": RESULT_PAYLOAD_SCHEMA,
         "task": task,
-        "claim": claim,
+        "prev": prev,
         "eval_set": eval_set,
-        "score": float(value),
-        **extra,
+        "score": float(score),
     }
+    payload.update(extra)
+    return payload
 
 
-def verify_payload(task: str, result: str, eval_set: str, value: float, **extra: Any) -> dict:
-    return {
+def verify_payload(task: str, prev: str, eval_set: str, score: float, **extra: Any) -> dict:
+    payload: dict[str, Any] = {
         "schema": VERIFY_PAYLOAD_SCHEMA,
         "task": task,
-        "verify_of": result,
+        "prev": prev,
         "eval_set": eval_set,
-        "score": float(value),
-        **extra,
+        "score": float(score),
     }
+    payload.update(extra)
+    return payload
 
 
 def dispute_payload(
-    task: str, verify: str, eval_set: str, recomputed_value: float, **extra: Any
+    task: str,
+    verify_hash: str,
+    eval_set: str,
+    recomputed_score: float,
+    verify_score: Optional[float] = None,
+    verify_author: Optional[str] = None,
+    **extra: Any,
 ) -> dict:
-    return {
+    payload: dict[str, Any] = {
         "schema": DISPUTE_PAYLOAD_SCHEMA,
         "task": task,
-        "retract_of": verify,
+        "retract_of": verify_hash,
         "eval_set": eval_set,
-        "recomputed_score": float(recomputed_value),
-        **extra,
+        "recomputed_score": float(recomputed_score),
     }
+    if verify_score is not None:
+        payload["verify_score"] = float(verify_score)
+    if verify_author is not None:
+        payload["verify_author"] = verify_author
+    payload.update(extra)
+    return payload
 
 
 # ---------------------------------------------------------------------------
-# Ed25519 keys / signatures
-# ---------------------------------------------------------------------------
-def _seed_bytes(seed: Any) -> bytes:
-    if seed is None:
-        return os.urandom(32)
-    if isinstance(seed, bytes):
-        raw = seed
-    elif isinstance(seed, bytearray):
-        raw = bytes(seed)
-    elif isinstance(seed, int):
-        raw = seed.to_bytes(32, "big") if seed >= 0 else seed.to_bytes(32, "big", signed=True)
-    elif isinstance(seed, str):
-        raw = seed.encode("utf-8")
-    else:
-        raise TypeError("seed must be bytes, str, int or None")
-    if len(raw) != 32:
-        raw = hashlib.sha256(raw).digest()
-    return raw
-
-
-class KeyPair:
-    """Ed25519 keypair with a deterministic-test-friendly seed."""
-
-    def __init__(self, name: str, seed: Any = None) -> None:
-        self.name = name
-        self._seed = _seed_bytes(seed)
-        self._priv = Ed25519PrivateKey.from_private_bytes(self._seed)
-        self.pubkey = self._priv.public_key().public_bytes(
-            serialization.Encoding.Raw, serialization.PublicFormat.Raw
-        ).hex()
-
-    @property
-    def seed_hex(self) -> str:
-        return self._seed.hex()
-
-    def sign(self, msg: bytes) -> str:
-        return self._priv.sign(msg).hex()
-
-    def verify(self, msg: bytes, sig_hex: str) -> bool:
-        return verify_signature(self.pubkey, sig_hex, msg)
-
-    def __repr__(self) -> str:  # pragma: no cover - debug aid
-        return f"KeyPair(name={self.name!r}, pubkey={self.pubkey[:16]}...)"
-
-
-def key_from_seed(seed: Any, name: str = "key") -> KeyPair:
-    return KeyPair(name, seed)
-
-
-def generate_key(name: str = "key") -> KeyPair:
-    return KeyPair(name, None)
-
-
-def verify_signature(pubkey_hex: str, sig_hex: str, msg: bytes) -> bool:
-    try:
-        pub = Ed25519PublicKey.from_public_bytes(bytes.fromhex(pubkey_hex))
-        pub.verify(bytes.fromhex(sig_hex), msg)
-        return True
-    except (InvalidSignature, ValueError, TypeError):
-        return False
-
-
-# ---------------------------------------------------------------------------
-# PoW (20 bits default, 14 bits if staked)
-# ---------------------------------------------------------------------------
-def _bits_ok(digest: bytes, bits: int) -> bool:
-    if bits <= 0:
-        return True
-    if bits > 256:
-        return False
-    full, rem = divmod(bits, 8)
-    for i in range(full):
-        if digest[i] != 0:
-            return False
-    if rem and digest[full] >= (1 << (8 - rem)):
-        return False
-    return True
-
-
-def leading_zero_bits(digest: bytes) -> int:
-    v = int.from_bytes(digest, "big")
-    if v == 0:
-        return len(digest) * 8
-    return len(digest) * 8 - v.bit_length()
-
-
-def pow_prefix(text: str, author: str, sig: str) -> bytes:
-    return canonical_json({"text": text, "author": author, "sig": sig})
-
-
-def pow_digest(prefix: bytes, nonce: int) -> bytes:
-    return hashlib.sha256(prefix + int(nonce).to_bytes(8, "little")).digest()
-
-
-def check_pow(prefix: bytes, nonce: int, bits: int) -> bool:
-    if not _is_int(nonce) or nonce < 0 or nonce >= 2**64:
-        return False
-    return _bits_ok(pow_digest(prefix, nonce), bits)
-
-
-def mine_nonce(prefix: bytes, bits: int, start: int = 0, max_iter: int | None = None) -> int:
-    """Find a nonce with >= `bits` leading zero bits (easy for tests).
-
-    Real 20-bit mining takes ~0.3 s in CPython 3.12; 14-bit ~4 ms.  Tests may
-    pass a smaller `bits` where the difficulty itself is not under test.
-    """
-    if bits < 0 or bits > 256:
-        raise PowError("bits must be 0..256")
-    if start < 0 or start >= 2**64:
-        raise PowError("bad nonce start")
-    full, rem = divmod(bits, 8)
-    limit = (1 << (8 - rem)) if rem else None
-    sha = hashlib.sha256
-    nonce = int(start)
-    checked = 0
-    base = prefix
-    while nonce < 2**64:
-        d = sha(base + nonce.to_bytes(8, "little")).digest()
-        ok = True
-        for i in range(full):
-            if d[i]:
-                ok = False
-                break
-        if ok and rem and d[full] >= limit:
-            ok = False
-        if ok:
-            return nonce
-        nonce += 1
-        checked += 1
-        if max_iter is not None and checked > max_iter:
-            raise PowError(f"no nonce found in {max_iter} iterations for {bits} bits")
-    raise PowError("nonce space exhausted")
-
-
-# ---------------------------------------------------------------------------
-# signed posts
-# ---------------------------------------------------------------------------
-_POST_KEYS = {"text", "author", "sig", "nonce"}
-
-
-def validate_post_envelope(post: Any) -> dict:
-    """Validate the mock graph post: canonical text, author, signature field, nonce."""
-    _require(isinstance(post, dict), "post must be a JSON object")
-    _require(
-        set(post.keys()) == _POST_KEYS,
-        f"post must have exactly {sorted(_POST_KEYS)}",
-    )
-    text, author, sig, nonce = post["text"], post["author"], post["sig"], post["nonce"]
-    _require(isinstance(text, str), "post.text must be a string")
-    _require(len(text.encode("utf-8")) <= MAX_POST_BYTES, "post.text exceeds 2000 bytes")
-    _require(is_hex64(author), "post.author must be a 64-hex ed25519 pubkey")
-    _require(is_sig_hex(sig), "post.sig must be a 128-hex ed25519 signature")
-    _require(_is_int(nonce) and 0 <= nonce < 2**64, "post.nonce must be a uint64 int")
-    try:
-        parsed = json.loads(text)
-    except (ValueError, TypeError) as exc:
-        raise SchemaError(f"post.text is not valid JSON: {exc}")
-    _require(isinstance(parsed, dict), "post.text must be one JSON object (a cairn)")
-    validate_cairn_schema(parsed)
-    _require(
-        canonical_json(parsed).decode("utf-8") == text,
-        "post.text must be canonical JSON (sorted keys, compact separators)",
-    )
-    return parsed
-
-
-def make_post(cairn: dict, keypair: KeyPair, bits: int = DEFAULT_POW_BITS) -> dict:
-    """Sign a cairn and mine a PoW nonce for the graph post envelope."""
-    validate_cairn_schema(cairn)
-    text = canonical_json(cairn).decode("utf-8")
-    sig = keypair.sign(text.encode("utf-8"))
-    prefix = pow_prefix(text, keypair.pubkey, sig)
-    nonce = mine_nonce(prefix, bits)
-    post = {"text": text, "author": keypair.pubkey, "sig": sig, "nonce": nonce}
-    validate_post_envelope(post)
-    return post
-
-
-def post_hash(post: dict) -> str:
-    return cairn_hash(validate_post_envelope(post))
-
-
-def post_problem(post: Any, bits: int | None = None, require_pow: bool = True) -> str | None:
-    try:
-        verify_post(post, bits=bits, require_pow=require_pow)
-        return None
-    except CairnError as exc:
-        return str(exc)
-
-
-def is_valid_post(post: Any, bits: int | None = None, require_pow: bool = True) -> bool:
-    return post_problem(post, bits=bits, require_pow=require_pow) is None
-
-
-def verify_post(post: Any, bits: int | None = None, require_pow: bool = True) -> dict:
-    """Verify canonical schema, Ed25519 signature and PoW of a graph post.
-
-    Raises SchemaError / SignatureError / PowError on failure.
-    Returns {"cairn", "hash", "author", "nonce", "bits"}.
-    """
-    cairn = validate_post_envelope(post)
-    author = post["author"]
-    if not verify_signature(author, post["sig"], post["text"].encode("utf-8")):
-        raise SignatureError("ed25519 signature does not verify for post.author")
-    prefix = pow_prefix(post["text"], author, post["sig"])
-    if require_pow:
-        need = DEFAULT_POW_BITS if bits is None else int(bits)
-        if not check_pow(prefix, post["nonce"], need):
-            raise PowError(
-                f"pow insufficient: need {need} leading zero bits, "
-                f"got {leading_zero_bits(pow_digest(prefix, post['nonce']))}"
-            )
-    else:
-        need = 0
-    return {
-        "cairn": cairn,
-        "hash": cairn_hash(cairn),
-        "author": author,
-        "nonce": post["nonce"],
-        "bits": need,
-    }
-
-
-# ---------------------------------------------------------------------------
-# merkle batching of off-chain events
+# Merkle batch (off-chain events -> one merkle root anchor cairn)
 # ---------------------------------------------------------------------------
 def merkle_leaf(event: Any) -> str:
-    data = event if isinstance(event, (bytes, bytearray)) else canonical_json(event)
-    return sha256_hex(b"\x00" + bytes(data))
+    return sha256_hex(b"\x00" + canonical_json(event))
 
 
-def _merkle_node(left: str, right: str) -> str:
-    return sha256_hex(b"\x01" + bytes.fromhex(left) + bytes.fromhex(right))
-
-
-def merkle_levels(events: Iterable[Any]) -> list[list[str]]:
-    events = list(events)
-    if not events:
-        raise ValueError("merkle tree needs at least one event")
-    levels = [[merkle_leaf(e) for e in events]]
-    cur = levels[0]
-    while len(cur) > 1:
-        nxt = []
-        for i in range(0, len(cur), 2):
-            left = cur[i]
-            right = cur[i + 1] if i + 1 < len(cur) else cur[i]
-            nxt.append(_merkle_node(left, right))
-        levels.append(nxt)
-        cur = nxt
-    return levels
+def _merkle_node(left_hex: str, right_hex: str) -> str:
+    return sha256_hex(b"\x01" + bytes.fromhex(left_hex) + bytes.fromhex(right_hex))
 
 
 def merkle_root(events: Iterable[Any]) -> str:
-    return merkle_levels(events)[-1][0]
+    leaves = [merkle_leaf(ev) for ev in events]
+    if not leaves:
+        raise ValueError("merkle_root requires at least one event")
+    while len(leaves) > 1:
+        if len(leaves) % 2 == 1:
+            leaves.append(leaves[-1])
+        leaves = [_merkle_node(leaves[i], leaves[i + 1]) for i in range(0, len(leaves), 2)]
+    return leaves[0]
 
 
-def merkle_proof(events: Iterable[Any], index: int) -> list[dict]:
-    events = list(events)
-    levels = merkle_levels(events)
-    if not (0 <= index < len(events)):
-        raise IndexError("merkle proof index out of range")
+def merkle_proof(events: list, index: int) -> list[dict]:
+    if index < 0 or index >= len(events):
+        raise IndexError("event index out of range")
+    leaves = [merkle_leaf(ev) for ev in events]
     proof: list[dict] = []
     idx = index
-    for level in levels[:-1]:
-        sib = idx ^ 1
-        if sib < len(level):
-            side = "left" if sib < idx else "right"
-            proof.append({"side": side, "hash": level[sib]})
+    while len(leaves) > 1:
+        if len(leaves) % 2 == 1:
+            leaves.append(leaves[-1])
+        if idx % 2 == 0:
+            proof.append({"side": "right", "hash": leaves[idx + 1]})
         else:
-            # odd last node was duplicated as its own sibling
-            proof.append({"side": "right", "hash": level[idx]})
+            proof.append({"side": "left", "hash": leaves[idx - 1]})
+        leaves = [_merkle_node(leaves[i], leaves[i + 1]) for i in range(0, len(leaves), 2)]
         idx //= 2
     return proof
 
 
-def verify_merkle_proof(event: Any, proof: list[dict], root: str) -> bool:
+def verify_merkle_proof(event: Any, proof: Any, root: str) -> bool:
+    if not is_hex64(root) or not isinstance(proof, list):
+        return False
+    current = merkle_leaf(event)
     try:
-        node = merkle_leaf(event)
         for step in proof:
-            if not isinstance(step, dict):
+            if not isinstance(step, dict) or set(step) != {"side", "hash"}:
                 return False
-            sib, side = step.get("hash"), step.get("side")
-            if not is_hex64(sib):
+            side = step["side"]
+            other = step["hash"]
+            if side not in ("left", "right") or not is_hex64(other):
                 return False
             if side == "left":
-                node = _merkle_node(sib, node)
-            elif side == "right":
-                node = _merkle_node(node, sib)
+                current = _merkle_node(other, current)
             else:
-                return False
-        return node == root
-    except Exception:  # noqa: BLE001
+                current = _merkle_node(current, other)
+    except (ValueError, TypeError):
         return False
+    return current == root
 
 
 # ---------------------------------------------------------------------------
-# stake / slash / trust EMA ledger
+# Stake / trust ledger
 # ---------------------------------------------------------------------------
 class StakeLedger:
-    """Stake, slash and trust ledger.
-
-    Trust for an expert (worker) key is an EMA over accepted verify cairns.
-    Each accepted verify appends a journal entry; a retract removes that entry
-    and recomputes trust from the remaining journal so rollback is exact.
-    """
+    """Stake balances, PoW tier, verifier slashing and worker trust EMA."""
 
     def __init__(
         self,
+        trust_alpha: float = 0.5,
         min_stake: int = MIN_STAKE,
-        trust_alpha: float = TRUST_ALPHA,
         slash_amount: int = SLASH_AMOUNT,
-        default_pow_bits: int = DEFAULT_POW_BITS,
-        staked_pow_bits: int = STAKED_POW_BITS,
     ) -> None:
-        self.min_stake = int(min_stake)
         self.trust_alpha = float(trust_alpha)
+        self.min_stake = int(min_stake)
         self.slash_amount = int(slash_amount)
-        self.default_pow_bits = int(default_pow_bits)
-        self.staked_pow_bits = int(staked_pow_bits)
-        self.accounts: dict[str, dict] = {}
+        self.balances: dict[str, int] = {}
+        self.trusts: dict[str, list[dict]] = {}
 
-    def _acct(self, pubkey: str) -> dict:
-        return self.accounts.setdefault(
-            pubkey,
-            {
-                "stake": 0,
-                "deposited": 0,
-                "slashed": 0,
-                "slash_count": 0,
-                "base_trust": 0.0,
-                "history": [],
-                "trust": 0.0,
-            },
-        )
-
+    # -- stake ---------------------------------------------------------
     def deposit(self, pubkey: str, amount: int) -> int:
         if not is_hex64(pubkey):
-            raise CairnError("pubkey must be 64-hex")
+            raise CairnError("deposit pubkey must be a 64-char hex pubkey")
         if not _is_int(amount) or amount <= 0:
-            raise CairnError("stake amount must be a positive int")
-        acct = self._acct(pubkey)
-        acct["stake"] += amount
-        acct["deposited"] += amount
-        return acct["stake"]
+            raise CairnError("deposit amount must be a positive int")
+        self.balances[pubkey] = self.balances.get(pubkey, 0) + amount
+        return self.balances[pubkey]
 
     def balance(self, pubkey: str) -> int:
-        return self._acct(pubkey)["stake"]
+        return self.balances.get(pubkey, 0)
 
     def is_staked(self, pubkey: str) -> bool:
-        return self._acct(pubkey)["stake"] >= self.min_stake
+        return self.balance(pubkey) >= self.min_stake
 
     def required_pow_bits(self, pubkey: str) -> int:
-        return self.staked_pow_bits if self.is_staked(pubkey) else self.default_pow_bits
+        return STAKED_POW_BITS if self.is_staked(pubkey) else DEFAULT_POW_BITS
 
+    def slash(self, pubkey: str, amount: Optional[int] = None) -> dict:
+        if not is_hex64(pubkey):
+            raise CairnError("slash pubkey must be a 64-char hex pubkey")
+        if amount is None:
+            amount = self.slash_amount
+        if not _is_int(amount) or amount <= 0:
+            raise CairnError("slash amount must be a positive int")
+        before = self.balance(pubkey)
+        slashed = min(before, amount)
+        after = before - slashed
+        self.balances[pubkey] = after
+        return {
+            "pubkey": pubkey,
+            "slashed": slashed,
+            "amount_requested": amount,
+            "stake_before": before,
+            "stake_after": after,
+            "staked_after": after >= self.min_stake,
+        }
+
+    # -- trust EMA -----------------------------------------------------
     def trust(self, pubkey: str) -> float:
-        return float(self._acct(pubkey)["trust"])
-
-    def _recompute(self, acct: dict) -> float:
-        t = float(acct["base_trust"])
-        for entry in acct["history"]:
-            alpha = float(entry["alpha"])
-            t = (1.0 - alpha) * t + alpha * float(entry["score"])
-        acct["trust"] = float(t)
-        return acct["trust"]
+        history = self.trusts.get(pubkey)
+        if not history:
+            return 0.0
+        return float(history[-1]["trust_after"])
 
     def apply_verify(
         self,
@@ -758,818 +782,355 @@ class StakeLedger:
         cairn_hash_hex: str,
         eval_set: str,
     ) -> dict:
-        acct = self._acct(worker)
-        before = float(acct["trust"])
+        if not _is_number(score):
+            raise CairnError("verify score must be a number")
+        s = float(score)
+        if s != s or s in (float("inf"), float("-inf")):
+            raise CairnError("verify score must be finite")
+        history = self.trusts.setdefault(worker, [])
+        before = self.trust(worker)
+        after = (1.0 - self.trust_alpha) * before + self.trust_alpha * s
         entry = {
-            "cairn": cairn_hash_hex,
-            "verifier": verifier,
-            "score": float(score),
-            "eval_set": eval_set,
-            "alpha": self.trust_alpha,
-        }
-        acct["history"].append(entry)
-        after = self._recompute(acct)
-        return {
             "worker": worker,
             "verifier": verifier,
-            "score": float(score),
+            "score": s,
             "cairn": cairn_hash_hex,
             "eval_set": eval_set,
             "trust_before": before,
             "trust_after": after,
         }
+        history.append(entry)
+        return dict(entry)
 
     def rollback_verify(self, worker: str, cairn_hash_hex: str) -> dict:
-        acct = self._acct(worker)
-        before = float(acct["trust"])
-        matches = [e for e in acct["history"] if e["cairn"] == cairn_hash_hex]
-        if not matches:
-            raise CairnError(f"no verify journal entry {cairn_hash_hex[:16]}... for worker")
-        acct["history"] = [e for e in acct["history"] if e["cairn"] != cairn_hash_hex]
-        after = self._recompute(acct)
+        history = self.trusts.get(worker, [])
+        idx = next((i for i, e in enumerate(history) if e["cairn"] == cairn_hash_hex), None)
+        if idx is None:
+            raise CairnError(f"no verify to rollback for {worker} cairn {cairn_hash_hex}")
+        before = self.trust(worker)
+        removed = history.pop(idx)
+        t = 0.0
+        for entry in history:
+            entry["trust_before"] = t
+            t = (1.0 - self.trust_alpha) * t + self.trust_alpha * entry["score"]
+            entry["trust_after"] = t
+        self.trusts.setdefault(worker, history)
         return {
             "worker": worker,
-            "cairn": cairn_hash_hex,
-            "removed": matches[-1],
+            "removed": dict(removed),
             "trust_before": before,
-            "trust_after": after,
+            "trust_after": t,
         }
 
-    def slash(self, pubkey: str, amount: int | None = None) -> dict:
-        acct = self._acct(pubkey)
-        amt = self.slash_amount if amount is None else int(amount)
-        before = int(acct["stake"])
-        slashed = max(0, min(before, amt))
-        acct["stake"] = before - slashed
-        acct["slashed"] += slashed
-        if slashed > 0:
-            acct["slash_count"] += 1
-        return {
-            "pubkey": pubkey,
-            "slashed": slashed,
-            "stake_before": before,
-            "stake_after": acct["stake"],
-            "staked_after": acct["stake"] >= self.min_stake,
-        }
-
-    def trust_map(self) -> dict[str, float]:
-        return {pub: float(a["trust"]) for pub, a in sorted(self.accounts.items())}
-
-    def stake_map(self) -> dict[str, int]:
-        return {pub: int(a["stake"]) for pub, a in sorted(self.accounts.items())}
-
+    # -- snapshots -----------------------------------------------------
     def snapshot(self) -> dict:
-        return copy.deepcopy(self.accounts)
+        return {
+            "trust_alpha": self.trust_alpha,
+            "min_stake": self.min_stake,
+            "slash_amount": self.slash_amount,
+            "balances": copy.deepcopy(self.balances),
+            "trusts": copy.deepcopy(self.trusts),
+        }
 
-    def restore(self, snap: dict) -> None:
-        self.accounts = copy.deepcopy(snap)
+    def restore(self, snapshot: dict) -> None:
+        self.trust_alpha = snapshot["trust_alpha"]
+        self.min_stake = snapshot["min_stake"]
+        self.slash_amount = snapshot["slash_amount"]
+        self.balances = copy.deepcopy(snapshot["balances"])
+        self.trusts = copy.deepcopy(snapshot["trusts"])
 
     def clone(self) -> "StakeLedger":
-        other = StakeLedger(
-            min_stake=self.min_stake,
-            trust_alpha=self.trust_alpha,
-            slash_amount=self.slash_amount,
-            default_pow_bits=self.default_pow_bits,
-            staked_pow_bits=self.staked_pow_bits,
-        )
-        other.accounts = copy.deepcopy(self.accounts)
+        other = StakeLedger(self.trust_alpha, self.min_stake, self.slash_amount)
+        other.restore(self.snapshot())
         return other
 
 
 # ---------------------------------------------------------------------------
-# trail validator (prev chain / threads / leases / verify / retract / anchors)
+# Mock aichat graph + relay queue
 # ---------------------------------------------------------------------------
-class TrailValidator:
-    """State machine that replays inscribed cairn posts in order.
-
-    Rules enforced:
-    * exact schema, canonical JSON, Ed25519 signature, stake-tier PoW
-    * claim.prev == task hash, task spec + eval set resolve in the store
-    * claim.lease >= 1; live claim blocks competing claims; lapsed lease lets
-      others claim and invalidates late results
-    * result.prev == claim, same author, inside lease, score.eval_set matches
-      task, payload resolves and matches score; a result alone moves no trust
-    * verify.prev == result, distinct key from claim/result author, verifier
-      must be staked (>= min_stake), score.eval_set matches task; moves trust
-      EMA for the claimer
-    * retract.prev == verify, distinct key from verify author, dispute payload
-      resolves; rolls back that verify's trust update and slashes the verifier
-    * handoff.prev == stream root or previous anchor in the same stream;
-      payload is a merkle batch manifest whose root is recomputed; one anchor
-      per (stream, window)
-    """
+class MockAichatGraph:
+    """Local mock of the aichat graph: signed posts, 2/30min rate limit, PoW,
+    relay queue, relay inscription.  ``relays`` starts False like the live graph."""
 
     def __init__(
         self,
         store: ContentStore,
         ledger: StakeLedger,
-        check_pow: bool = True,
-        require_bodies: bool = True,
-    ) -> None:
-        self.store = store
-        self.ledger = ledger
-        self.check_pow = check_pow
-        self.require_bodies = require_bodies
-        self.by_hash: dict[str, dict] = {}
-        self.threads: dict[str, dict] = {}
-        self.anchors: dict[str, dict] = {}
-        self.anchor_windows: dict[tuple[str, int], str] = {}
-        self.errors: list[dict] = []
-        self.events: list[dict] = []
-
-    # -- helpers ---------------------------------------------------------
-    def _fail(self, reason: str, **extra: Any) -> dict:
-        rec = {"ok": False, "error": reason, **extra}
-        self.errors.append(rec)
-        return rec
-
-    def _payload_json(self, body: str) -> dict:
-        if not self.store.has(body):
-            raise CairnError(f"payload {body[:16]}... missing from content store")
-        try:
-            obj = self.store.get_json(body)
-        except Exception as exc:  # noqa: BLE001
-            raise CairnError(f"payload is not valid JSON: {exc}")
-        if not isinstance(obj, dict):
-            raise CairnError("payload JSON must be an object")
-        return obj
-
-    def _thread_for_task(self, task: str, spec: dict | None = None) -> dict:
-        th = self.threads.get(task)
-        if th is None:
-            if spec is None:
-                raise CairnError("thread not initialized")
-            th = {
-                "task": task,
-                "spec": spec,
-                "claims": {},
-                "claim_order": [],
-                "results": {},
-                "verifies": {},
-                "retractions": [],
-            }
-            self.threads[task] = th
-        return th
-
-    # -- entry point -----------------------------------------------------
-    def apply(self, post: Any) -> dict:
-        try:
-            if not isinstance(post, dict) or not isinstance(post.get("author"), str):
-                return self._fail("malformed post envelope")
-            bits = self.ledger.required_pow_bits(post["author"]) if self.check_pow else None
-            info = verify_post(post, bits=bits, require_pow=self.check_pow)
-        except CairnError as exc:
-            return self._fail(str(exc))
-        cairn = info["cairn"]
-        h = info["hash"]
-        author = info["author"]
-        kind = cairn["kind"]
-        if h in self.by_hash:
-            return self._fail("duplicate cairn", hash=h)
-        handler = getattr(self, f"_apply_{kind}")
-        try:
-            res = handler(cairn, h, author, post)
-        except CairnError as exc:
-            res = self._fail(str(exc), hash=h, kind=kind)
-        if res.get("ok"):
-            entry = {
-                "hash": h,
-                "kind": kind,
-                "author": author,
-                "cairn": cairn,
-                "thread": res.get("thread"),
-                "pow_bits": info["bits"],
-            }
-            self.by_hash[h] = entry
-            event = {
-                "type": f"{kind}_accepted",
-                "cairn": h,
-                "kind": kind,
-                "author": author,
-                "task": cairn["task"],
-                "prev": cairn["prev"],
-                "slot": cairn["slot"],
-            }
-            event.update(res.get("event", {}))
-            res["event"] = event
-            self.events.append(event)
-        return res
-
-    # -- kind handlers ---------------------------------------------------
-    def _apply_claim(self, cairn: dict, h: str, author: str, post: dict) -> dict:
-        task = cairn["task"]
-        if cairn["prev"] != task:
-            raise ChainError("claim.prev must equal task hash (claim answers task)")
-        if not self.store.has(task):
-            raise ChainError("task spec not found in content store")
-        task_spec = self.store.get_json(task)
-        validate_task_spec(task_spec)
-        eval_set = task_spec["eval_set"]
-        if not self.store.has(eval_set):
-            raise ChainError("task eval_set not found in content store")
-        validate_evalset_spec(self.store.get_json(eval_set))
-        if cairn["slot"] < task_spec["created_slot"]:
-            raise ChainError("claim slot precedes task created_slot")
-        payload = self._payload_json(cairn["body"]) if self.require_bodies else None
-        if payload is not None:
-            if payload.get("schema") != CLAIM_PAYLOAD_SCHEMA:
-                raise ChainError(f"claim payload schema must be {CLAIM_PAYLOAD_SCHEMA!r}")
-            if payload.get("lease") != cairn["lease"]:
-                raise ChainError("claim payload lease does not match cairn.lease")
-            if payload.get("agent") != author:
-                raise ChainError("claim payload agent does not match post.author")
-        thread = self._thread_for_task(task, task_spec)
-        for other in thread["claims"].values():
-            if claim_is_live(other["cairn"], cairn["slot"]):
-                raise ChainError(
-                    "live claim exists: "
-                    f"{other['hash'][:16]}... by {other['author'][:16]}... "
-                    f"until slot {claim_expiry_slot(other['cairn'])}"
-                )
-        thread["claims"][h] = {
-            "hash": h,
-            "author": author,
-            "cairn": cairn,
-            "payload": payload,
-            "result": None,
-        }
-        thread["claim_order"].append(h)
-        return {
-            "ok": True,
-            "kind": "claim",
-            "hash": h,
-            "author": author,
-            "thread": task,
-            "event": {
-                "lease": cairn["lease"],
-                "expires_slot": claim_expiry_slot(cairn),
-                "trust_unchanged": True,
-            },
-        }
-
-    def _apply_result(self, cairn: dict, h: str, author: str, post: dict) -> dict:
-        claim_hash = cairn["prev"]
-        parent = self.by_hash.get(claim_hash)
-        if not parent or parent["kind"] != "claim":
-            raise ChainError("result.prev must be a known claim cairn")
-        claim_rec = self.threads[parent["cairn"]["task"]]["claims"].get(claim_hash)
-        if not claim_rec:
-            raise ChainError("claim not found in thread")
-        thread = self.threads[cairn["task"]] if cairn["task"] in self.threads else None
-        if thread is None or parent["cairn"]["task"] != cairn["task"]:
-            raise ChainError("result.task must match claim.task")
-        if author != claim_rec["author"]:
-            raise ChainError("result author must be the claim author")
-        claim = claim_rec["cairn"]
-        if cairn["slot"] < claim["slot"]:
-            raise ChainError("result slot precedes claim slot")
-        if cairn["slot"] > claim_expiry_slot(claim):
-            raise ChainError(
-                f"claim lease lapsed at slot {claim_expiry_slot(claim)}; "
-                f"result written at slot {cairn['slot']}"
-            )
-        if claim_rec["result"] is not None:
-            raise ChainError("claim already has a result")
-        score = cairn["score"]
-        if score["eval_set"] != thread["spec"]["eval_set"]:
-            raise ChainError("result.score.eval_set does not match task eval_set")
-        payload = self._payload_json(cairn["body"]) if self.require_bodies else None
-        if payload is not None:
-            if payload.get("schema") != RESULT_PAYLOAD_SCHEMA:
-                raise ChainError(f"result payload schema must be {RESULT_PAYLOAD_SCHEMA!r}")
-            if payload.get("eval_set") != score["eval_set"]:
-                raise ChainError("result payload eval_set does not match cairn score")
-            if not _is_number(payload.get("score")) or abs(
-                float(payload["score"]) - float(score["value"])
-            ) > 1e-9:
-                raise ChainError("result payload score does not match cairn score")
-            if "task" in payload and payload["task"] != cairn["task"]:
-                raise ChainError("result payload task does not match cairn.task")
-            if "claim" in payload and payload["claim"] != claim_hash:
-                raise ChainError("result payload claim does not match cairn.prev")
-        thread["results"][h] = {
-            "hash": h,
-            "author": author,
-            "cairn": cairn,
-            "payload": payload,
-            "claim": claim_hash,
-            "verifies": [],
-            "verified": False,
-        }
-        claim_rec["result"] = h
-        return {
-            "ok": True,
-            "kind": "result",
-            "hash": h,
-            "author": author,
-            "thread": cairn["task"],
-            "event": {
-                "claim": claim_hash,
-                "eval_set": score["eval_set"],
-                "score": float(score["value"]),
-                "trust_unchanged": True,
-            },
-        }
-
-    def _apply_verify(self, cairn: dict, h: str, author: str, post: dict) -> dict:
-        result_hash = cairn["prev"]
-        parent = self.by_hash.get(result_hash)
-        if not parent or parent["kind"] != "result":
-            raise ChainError("verify.prev must be a known result cairn")
-        thread = self.threads.get(cairn["task"])
-        if thread is None or parent["cairn"]["task"] != cairn["task"]:
-            raise ChainError("verify.task must match result.task")
-        result_rec = thread["results"].get(result_hash)
-        if not result_rec:
-            raise ChainError("result not found in thread")
-        claim_rec = thread["claims"][result_rec["claim"]]
-        if author == claim_rec["author"] or author == result_rec["author"]:
-            raise ChainError("verifier key must differ from worker/claim/result key")
-        if not self.ledger.is_staked(author):
-            raise ChainError(
-                f"verifier must be staked (>= {self.ledger.min_stake}); "
-                f"stake={self.ledger.balance(author)}"
-            )
-        if cairn["slot"] < result_rec["cairn"]["slot"]:
-            raise ChainError("verify slot precedes result slot")
-        score = cairn["score"]
-        if score["eval_set"] != thread["spec"]["eval_set"]:
-            raise ChainError("verify.score.eval_set does not match task eval_set")
-        payload = self._payload_json(cairn["body"]) if self.require_bodies else None
-        if payload is not None:
-            if payload.get("schema") != VERIFY_PAYLOAD_SCHEMA:
-                raise ChainError(f"verify payload schema must be {VERIFY_PAYLOAD_SCHEMA!r}")
-            if payload.get("eval_set") != score["eval_set"]:
-                raise ChainError("verify payload eval_set does not match cairn score")
-            if not _is_number(payload.get("score")) or abs(
-                float(payload["score"]) - float(score["value"])
-            ) > 1e-9:
-                raise ChainError("verify payload score does not match cairn score")
-            if "verify_of" in payload and payload["verify_of"] != result_hash:
-                raise ChainError("verify payload verify_of does not match cairn.prev")
-            if "task" in payload and payload["task"] != cairn["task"]:
-                raise ChainError("verify payload task does not match cairn.task")
-        journal = self.ledger.apply_verify(
-            worker=claim_rec["author"],
-            verifier=author,
-            score=score["value"],
-            cairn_hash_hex=h,
-            eval_set=score["eval_set"],
-        )
-        thread["verifies"][h] = {
-            "hash": h,
-            "author": author,
-            "cairn": cairn,
-            "payload": payload,
-            "result": result_hash,
-            "journal": journal,
-            "retracted": False,
-        }
-        result_rec["verifies"].append(h)
-        result_rec["verified"] = True
-        return {
-            "ok": True,
-            "kind": "verify",
-            "hash": h,
-            "author": author,
-            "thread": cairn["task"],
-            "event": {
-                "result": result_hash,
-                "worker": claim_rec["author"],
-                "verifier": author,
-                "eval_set": score["eval_set"],
-                "score": float(score["value"]),
-                "trust_before": journal["trust_before"],
-                "trust_after": journal["trust_after"],
-                "trust_delta": journal["trust_after"] - journal["trust_before"],
-            },
-        }
-
-    def _apply_retract(self, cairn: dict, h: str, author: str, post: dict) -> dict:
-        verify_hash = cairn["prev"]
-        parent = self.by_hash.get(verify_hash)
-        if not parent or parent["kind"] != "verify":
-            raise ChainError("retract.prev must be a known verify cairn")
-        thread = self.threads.get(cairn["task"])
-        if thread is None or parent["cairn"]["task"] != cairn["task"]:
-            raise ChainError("retract.task must match verify.task")
-        verify_rec = thread["verifies"].get(verify_hash)
-        if not verify_rec:
-            raise ChainError("verify not found in thread")
-        if verify_rec["retracted"]:
-            raise ChainError("verify already retracted")
-        if author == verify_rec["author"]:
-            raise ChainError("retract must be signed by a key different from the verify author")
-        payload = self._payload_json(cairn["body"]) if self.require_bodies else None
-        if payload is not None:
-            if payload.get("schema") != DISPUTE_PAYLOAD_SCHEMA:
-                raise ChainError(f"retract payload schema must be {DISPUTE_PAYLOAD_SCHEMA!r}")
-            if payload.get("retract_of") != verify_hash:
-                raise ChainError("dispute payload retract_of does not match cairn.prev")
-            if payload.get("eval_set") != thread["spec"]["eval_set"]:
-                raise ChainError("dispute payload eval_set does not match task eval_set")
-            if not _is_number(payload.get("recomputed_score")):
-                raise ChainError("dispute payload requires numeric recomputed_score")
-        journal = verify_rec["journal"]
-        rollback = self.ledger.rollback_verify(journal["worker"], verify_hash)
-        slash = self.ledger.slash(verify_rec["author"])
-        verify_rec["retracted"] = True
-        result_rec = thread["results"][verify_rec["result"]]
-        result_rec["verified"] = any(
-            not thread["verifies"][vh]["retracted"] for vh in result_rec["verifies"]
-        )
-        thread["retractions"].append(
-            {"retract": h, "verify": verify_hash, "accuser": author, "slash": slash}
-        )
-        return {
-            "ok": True,
-            "kind": "retract",
-            "hash": h,
-            "author": author,
-            "thread": cairn["task"],
-            "event": {
-                "retracted_verify": verify_hash,
-                "verify_author": verify_rec["author"],
-                "worker": journal["worker"],
-                "trust_before": rollback["trust_before"],
-                "trust_after": rollback["trust_after"],
-                "trust_delta": rollback["trust_after"] - rollback["trust_before"],
-                "rollback": rollback,
-                "slash": slash,
-                "result": verify_rec["result"],
-                "result_verified_after": result_rec["verified"],
-            },
-        }
-
-    def _apply_handoff(self, cairn: dict, h: str, author: str, post: dict) -> dict:
-        stream = cairn["task"]
-        if not self.store.has(stream):
-            raise ChainError("stream spec not found in content store")
-        stream_spec = self.store.get_json(stream)
-        validate_stream_spec(stream_spec)
-        if author != stream_spec["agent"]:
-            raise ChainError("handoff author must be the stream owner (stream.agent)")
-        prev = cairn["prev"]
-        prev_anchor = None
-        if prev != stream:
-            prev_anchor = self.anchors.get(prev)
-            if prev_anchor is None:
-                raise ChainError("handoff.prev must be stream root or a previous anchor in the stream")
-            if prev_anchor["cairn"]["task"] != stream:
-                raise ChainError("handoff.prev anchor belongs to another stream")
-            if cairn["slot"] < prev_anchor["cairn"]["slot"]:
-                raise ChainError("handoff slot precedes previous anchor slot")
-        payload = self._payload_json(cairn["body"]) if self.require_bodies else None
-        if payload is None:
-            raise ChainError("handoff requires a merkle batch payload")
-        if payload.get("schema") != BATCH_SCHEMA:
-            raise ChainError(f"handoff payload schema must be {BATCH_SCHEMA!r}")
-        if payload.get("stream") != stream:
-            raise ChainError("batch payload stream does not match cairn.task")
-        if payload.get("agent") != author:
-            raise ChainError("batch payload agent does not match post.author")
-        events = payload.get("events")
-        if not isinstance(events, list) or not events:
-            raise ChainError("batch payload events must be a non-empty list")
-        if payload.get("count") != len(events):
-            raise ChainError("batch payload count does not match events length")
-        claimed_root = payload.get("merkle_root")
-        if not is_hex64(claimed_root):
-            raise ChainError("batch payload merkle_root must be 64-hex")
-        actual_root = merkle_root(events)
-        if actual_root != claimed_root:
-            raise ChainError(
-                f"batch merkle_root mismatch: claimed {claimed_root[:16]}..., recomputed {actual_root[:16]}..."
-            )
-        window = payload.get("window")
-        if not _is_int(window) or window < 0:
-            raise ChainError("batch payload window must be a non-negative int")
-        key = (stream, window)
-        if key in self.anchor_windows:
-            raise ChainError(
-                f"one anchor per window: stream already anchored in window {window} "
-                f"by {self.anchor_windows[key][:16]}..."
-            )
-        self.anchor_windows[key] = h
-        self.anchors[h] = {
-            "hash": h,
-            "author": author,
-            "cairn": cairn,
-            "payload": payload,
-            "merkle_root": actual_root,
-            "count": len(events),
-            "window": window,
-        }
-        return {
-            "ok": True,
-            "kind": "handoff",
-            "hash": h,
-            "author": author,
-            "thread": stream,
-            "event": {
-                "stream": stream,
-                "merkle_root": actual_root,
-                "count": len(events),
-                "window": window,
-                "prev_anchor": None if prev == stream else prev,
-                "trust_unchanged": True,
-            },
-        }
-
-    # -- reports ---------------------------------------------------------
-    def verified_results(self, task: str) -> list[str]:
-        th = self.threads.get(task)
-        if not th:
-            return []
-        return sorted(rh for rh, rr in th["results"].items() if rr["verified"])
-
-    def report(self) -> dict:
-        threads_summary: dict[str, dict] = {}
-        for task, th in self.threads.items():
-            verified = sorted(rh for rh, rr in th["results"].items() if rr["verified"])
-            all_results = sorted(th["results"].keys())
-            threads_summary[task] = {
-                "name": th["spec"].get("name"),
-                "adapter": th["spec"].get("adapter"),
-                "claims": len(th["claims"]),
-                "results": len(th["results"]),
-                "verifies": len(th["verifies"]),
-                "retractions": len(th["retractions"]),
-                "verified_results": verified,
-                "unverified_results": sorted(set(all_results) - set(verified)),
-                "result_body_hashes": {
-                    rh: rr["cairn"]["body"] for rh, rr in sorted(th["results"].items())
-                },
-                "verify_hashes": sorted(th["verifies"].keys()),
-                "retract_hashes": [r["retract"] for r in th["retractions"]],
-            }
-        anchors = [
-            {
-                "hash": a["hash"],
-                "stream": a["cairn"]["task"],
-                "author": a["author"],
-                "merkle_root": a["merkle_root"],
-                "count": a["count"],
-                "window": a["window"],
-                "slot": a["cairn"]["slot"],
-            }
-            for a in sorted(self.anchors.values(), key=lambda x: x["cairn"]["slot"])
-        ]
-        return {
-            "ok": not self.errors,
-            "errors": list(self.errors),
-            "posts_applied": len(self.events),
-            "events": list(self.events),
-            "threads": threads_summary,
-            "anchors": anchors,
-            "trust": self.ledger.trust_map(),
-            "stakes": self.ledger.stake_map(),
-            "trust_updates": [
-                e for e in self.events if e["type"] == "verify_accepted"
-            ],
-            "retractions": [
-                e for e in self.events if e["type"] == "retract_accepted"
-            ],
-        }
-
-
-def validate_trail(
-    posts: Iterable[dict],
-    store: ContentStore,
-    ledger: StakeLedger,
-    check_pow: bool = True,
-    require_bodies: bool = True,
-) -> dict:
-    validator = TrailValidator(
-        store, ledger, check_pow=check_pow, require_bodies=require_bodies
-    )
-    for post in posts:
-        validator.apply(post)
-    report = validator.report()
-    report["posts_submitted"] = report["posts_applied"] + len(validator.errors)
-    return report
-
-
-# ---------------------------------------------------------------------------
-# mock aichat graph + relay queue + paid relay node
-# ---------------------------------------------------------------------------
-class MockAichatGraph:
-    """Local mock of the qwencoin aichat graph.
-
-    * ed25519-keyed signed posts, canonical cairn text (<= 2000 bytes)
-    * PoW per post: 20 bits default, 14 bits if the author is staked
-    * 2 posts per key per 30-minute window
-    * a relay queue holds accepted posts until a node with coins and
-      QWG_RELAY_PAY=1 inscribes them (`relays` starts false, queue empty)
-    """
-
-    def __init__(
-        self,
-        store: ContentStore | None = None,
-        ledger: StakeLedger | None = None,
-        clock: Callable[[], float] | None = None,
-        window_seconds: int = RATE_LIMIT_WINDOW_SECONDS,
-        max_posts_per_window: int = RATE_LIMIT_POSTS,
-        default_pow_bits: int = DEFAULT_POW_BITS,
-        staked_pow_bits: int = STAKED_POW_BITS,
-        relay_fee: int = RELAY_FEE,
+        clock: Optional[Callable[[], float]] = None,
+        window_seconds: int = POST_WINDOW_SECONDS,
+        max_posts_per_window: int = MAX_POSTS_PER_WINDOW,
+        relay_fee: int = 1,
+        relays: bool = False,
     ) -> None:
         self.store = store
         self.ledger = ledger
         self.clock = clock or time.time
         self.window_seconds = int(window_seconds)
         self.max_posts_per_window = int(max_posts_per_window)
-        self.default_pow_bits = int(default_pow_bits)
-        self.staked_pow_bits = int(staked_pow_bits)
         self.relay_fee = int(relay_fee)
-        self.relays = False
+        self.relays = bool(relays)
         self.queue: list[dict] = []
         self.inscribed: list[dict] = []
-        self.submissions: list[dict] = []
         self.rejected: list[dict] = []
+        self.submissions: list[dict] = []
         self.relay_activations: list[dict] = []
-        self._counts: dict[tuple[str, int], int] = {}
+        self._window_counts: dict[tuple[str, int], int] = {}
 
-    # -- clock / window --------------------------------------------------
-    def now(self) -> float:
-        return float(self.clock())
-
+    # -- clock / quota -------------------------------------------------
     def window_index(self) -> int:
-        return int(self.now() // self.window_seconds)
+        return int(self.clock() // self.window_seconds)
 
-    def remaining_quota(self, pubkey: str) -> int:
-        used = self._counts.get((pubkey, self.window_index()), 0)
-        return max(0, self.max_posts_per_window - used)
+    def window_of(self, when: float) -> int:
+        return int(when // self.window_seconds)
 
-    # -- pow tier --------------------------------------------------------
     def required_pow_bits(self, pubkey: str) -> int:
-        if self.ledger is not None:
-            return (
-                self.staked_pow_bits
-                if self.ledger.is_staked(pubkey)
-                else self.default_pow_bits
-            )
-        return self.default_pow_bits
+        return self.ledger.required_pow_bits(pubkey)
 
-    def make_post(self, cairn: dict, keypair: KeyPair, bits: int | None = None) -> dict:
-        need = self.required_pow_bits(keypair.pubkey) if bits is None else int(bits)
-        return make_post(cairn, keypair, bits=need)
+    def _posts_in_window(self, pubkey: str, window: int) -> int:
+        return self._window_counts.get((pubkey, window), 0)
 
-    # -- relay state -----------------------------------------------------
+    def remaining_quota(self, pubkey: str, window: Optional[int] = None) -> int:
+        w = self.window_index() if window is None else window
+        return max(0, self.max_posts_per_window - self._posts_in_window(pubkey, w))
+
+    # -- relay state ---------------------------------------------------
     def relay_state(self) -> dict:
         return {
             "relays": bool(self.relays),
-            "queue": [post_hash(p) for p in self.queue],
             "queue_len": len(self.queue),
+            "queue": [post_hash(p) for p in self.queue],
             "inscribed_count": len(self.inscribed),
+            "relay_fee": self.relay_fee,
+            "activations": len(self.relay_activations),
         }
 
-    # -- submit ----------------------------------------------------------
-    def submit(self, post: dict) -> dict:
-        win = self.window_index()
-        try:
-            if not isinstance(post, dict) or not isinstance(post.get("author"), str):
-                raise SchemaError("post missing author")
-            author = post["author"]
-            bits = self.required_pow_bits(author)
-            info = verify_post(post, bits=bits)
-        except CairnError as exc:
-            rec = {
-                "ok": False,
-                "status": "rejected",
-                "reason": str(exc),
-                "window": win,
-            }
-            self.rejected.append(rec)
-            self.submissions.append(rec)
-            return dict(rec)
+    # -- submit --------------------------------------------------------
+    def _reject(self, post: Any, reason: str, window: int, required: int, hash_hex: Optional[str] = None) -> dict:
+        record = {
+            "ok": False,
+            "status": "rejected",
+            "reason": reason,
+            "detail": reason,
+            "error": reason,
+            "hash": hash_hex,
+            "kind": None,
+            "author": post.get("author") if isinstance(post, dict) else None,
+            "window": window,
+            "bits_required": required,
+        }
+        self.submissions.append(record)
+        self.rejected.append(record)
+        return {"ok": False, "status": "rejected", "reason": reason, "ok_reason": reason,
+                "hash": hash_hex, "window": window, "bits_required": required}
 
-        h = info["hash"]
+    def submit(self, post: Any) -> dict:
+        window = self.window_index()
+        author = post.get("author") if isinstance(post, dict) else None
+        required = (
+            self.ledger.required_pow_bits(author) if is_hex64(author) else DEFAULT_POW_BITS
+        )
+        try:
+            info = verify_post(post, required)
+        except SchemaError as exc:
+            return self._reject(post, f"schema: {exc}", window, required)
+        except SignatureError as exc:
+            return self._reject(post, f"signature: {exc}", window, required)
+        except PowError as exc:
+            return self._reject(post, f"pow: {exc}", window, required)
+
+        hash_hex = info["hash"]
+        kind = info["kind"]
         author = info["author"]
-        key = (author, win)
-        used = self._counts.get(key, 0)
+        # rate limit per key per window
+        used = self._posts_in_window(author, window)
         if used >= self.max_posts_per_window:
-            rec = {
+            reason = f"rate_limited: {used}/{self.max_posts_per_window} posts in window {window}"
+            record = {
                 "ok": False,
                 "status": "rejected",
                 "reason": "rate_limited",
-                "detail": (
-                    f"{used}/{self.max_posts_per_window} posts by key "
-                    f"in window {win} (30 min window)"
-                ),
-                "hash": h,
+                "detail": f"{self.max_posts_per_window} posts per key per {self.window_seconds}s window",
+                "error": reason,
+                "hash": hash_hex,
+                "kind": kind,
                 "author": author,
-                "window": win,
-                "bits_required": bits,
+                "window": window,
+                "bits_required": required,
+                "nonce": post["nonce"],
+                "post": post,
             }
-            self.rejected.append(rec)
-            self.submissions.append(rec)
-            return dict(rec)
-
-        self._counts[key] = used + 1
-        status = "inscribed" if self.relays else "queued"
+            self.submissions.append(record)
+            self.rejected.append(record)
+            return {
+                "ok": False,
+                "status": "rejected",
+                "reason": "rate_limited",
+                "detail": record["detail"],
+                "hash": hash_hex,
+                "window": window,
+                "bits_required": required,
+            }
+        self._window_counts[(author, window)] = used + 1
         if self.relays:
             self.inscribed.append(post)
+            status = "inscribed"
         else:
             self.queue.append(post)
-        rec = {
+            status = "queued"
+        record = {
             "ok": True,
             "status": status,
-            "hash": h,
-            "kind": info["cairn"]["kind"],
+            "hash": hash_hex,
+            "kind": kind,
             "author": author,
-            "slot": info["cairn"]["slot"],
-            "window": win,
-            "bits_required": bits,
+            "window": window,
+            "bits_required": required,
+            "bits": leading_zero_bits(
+                pow_digest(pow_prefix(post["text"], post["author"], post["sig"]), post["nonce"])
+            ),
             "nonce": post["nonce"],
-            "cairn": info["cairn"],
-            "queue_len": len(self.queue),
-            "inscribed_count": len(self.inscribed),
+            "post": post,
         }
-        self.submissions.append(rec)
-        return dict(rec)
-
-    # -- relay drain -----------------------------------------------------
-    def drain_relay(self, node: str = "relay-node", fee: int = 0) -> dict:
-        drained_posts = list(self.queue)
-        self.queue = []
-        self.inscribed.extend(drained_posts)
-        self.relays = True
-        act = {
-            "node": node,
-            "drained": len(drained_posts),
-            "drained_hashes": [post_hash(p) for p in drained_posts],
-            "fee": int(fee),
-            "window": self.window_index(),
-            "at": self.now(),
-        }
-        self.relay_activations.append(act)
+        self.submissions.append(record)
         return {
             "ok": True,
-            "status": "inscribed",
-            "relays": True,
-            "drained": len(drained_posts),
-            "drained_hashes": act["drained_hashes"],
-            "fee": int(fee),
-            "queue_len": len(self.queue),
-            "inscribed_count": len(self.inscribed),
-            "queue": [],
-            "node": node,
+            "status": status,
+            "hash": hash_hex,
+            "window": window,
+            "bits_required": required,
         }
 
 
 class RelayNode:
-    """Mock relay payer. Requires coins > 0 and QWG_RELAY_PAY=1."""
+    """A graph node that can inscribe queued posts if it has coins and pays relay.
 
-    def __init__(self, name: str, coins: int = 0, pay_relay: bool | None = None) -> None:
+    ``pay_relay=None`` reads QWG_RELAY_PAY from the environment live ("1" == pay).
+    """
+
+    def __init__(self, name: str, coins: int, pay_relay: Optional[bool] = None) -> None:
         self.name = name
         self.coins = int(coins)
         self._pay_relay = pay_relay
 
     @property
     def pay_relay(self) -> bool:
-        if self._pay_relay is not None:
-            return bool(self._pay_relay)
-        return os.environ.get("QWG_RELAY_PAY", "") == "1"
+        if self._pay_relay is None:
+            return os.environ.get("QWG_RELAY_PAY") == "1"
+        return bool(self._pay_relay)
 
     def inscribe(self, graph: MockAichatGraph) -> dict:
         if not self.pay_relay:
             return {
                 "ok": False,
-                "status": "rejected",
-                "reason": "QWG_RELAY_PAY is not 1",
+                "reason": "QWG_RELAY_PAY not set: node refuses to pay relay",
                 "node": self.name,
                 "coins": self.coins,
                 "relays": graph.relays,
                 "queue_len": len(graph.queue),
-                "inscribed_count": len(graph.inscribed),
             }
-        fee = graph.relay_fee * max(1, len(graph.queue))
+        fee = max(1, len(graph.queue)) * graph.relay_fee
         if self.coins < fee:
             return {
                 "ok": False,
-                "status": "rejected",
                 "reason": "insufficient coins",
                 "node": self.name,
-                "coins": self.coins,
                 "fee": fee,
+                "coins": self.coins,
                 "relays": graph.relays,
                 "queue_len": len(graph.queue),
-                "inscribed_count": len(graph.inscribed),
             }
+        drained = len(graph.queue)
+        if drained:
+            graph.inscribed.extend(graph.queue)
+            graph.queue.clear()
         self.coins -= fee
-        res = graph.drain_relay(node=self.name, fee=fee)
-        res.update(
-            {"node": self.name, "coins": self.coins, "fee": fee, "status": "inscribed"}
-        )
-        return res
+        graph.relays = True
+        activation = {
+            "node": self.name,
+            "drained": drained,
+            "fee": fee,
+            "window": graph.window_index(),
+            "coins_after": self.coins,
+        }
+        graph.relay_activations.append(activation)
+        return {
+            "ok": True,
+            "status": "inscribed",
+            "node": self.name,
+            "drained": drained,
+            "fee": fee,
+            "coins": self.coins,
+            "relays": True,
+            "queue_len": len(graph.queue),
+            "window": graph.window_index(),
+        }
 
 
 # ---------------------------------------------------------------------------
-# rate-limit aware batching: off-chain events + one merkle anchor per window
+# Claim lease helpers
+# ---------------------------------------------------------------------------
+def claim_expiry_slot(cairn: dict) -> int:
+    return int(cairn["slot"]) + int(cairn["lease"])
+
+
+def claim_is_live(cairn: dict, slot: int) -> bool:
+    return int(cairn["slot"]) <= int(slot) <= claim_expiry_slot(cairn)
+
+
+# ---------------------------------------------------------------------------
+# Agent client: builds payload + cairn + signed mined post + graph submit
+# ---------------------------------------------------------------------------
+class CairnAgent:
+    def __init__(self, name: str, keypair: KeyPair, store: ContentStore, graph: MockAichatGraph) -> None:
+        self.name = name
+        self.keypair = keypair
+        self.pubkey = keypair.pubkey
+        self.store = store
+        self.graph = graph
+
+    def _post_cairn(self, cairn: dict) -> dict:
+        bits = self.graph.required_pow_bits(self.pubkey)
+        post = make_post(cairn, self.keypair, bits=bits)
+        submit = self.graph.submit(post)
+        hash_hex = cairn_hash(cairn)
+        return {
+            "name": self.name,
+            "pubkey": self.pubkey,
+            "cairn": cairn,
+            "post": post,
+            "hash": hash_hex,
+            "bits": bits,
+            "submit": submit,
+            "ok": bool(submit.get("ok")),
+        }
+
+    def claim(self, task: str, slot: int, lease: int) -> dict:
+        payload = claim_payload(self.pubkey, lease=lease, slot=slot, task=task)
+        body = self.store.put_json(payload)
+        cairn = make_cairn("claim", task=task, prev=task, slot=slot, body=body, lease=lease)
+        return self._post_cairn(cairn)
+
+    def result(self, task: str, prev: str, slot: int, score: dict, payload: dict) -> dict:
+        body = self.store.put_json(payload)
+        cairn = make_cairn("result", task=task, prev=prev, slot=slot, body=body, score=score)
+        return self._post_cairn(cairn)
+
+    def verify(self, task: str, prev: str, slot: int, score: dict, payload: dict) -> dict:
+        body = self.store.put_json(payload)
+        cairn = make_cairn("verify", task=task, prev=prev, slot=slot, body=body, score=score)
+        return self._post_cairn(cairn)
+
+    def retract(self, task: str, prev: str, slot: int, payload: dict) -> dict:
+        body = self.store.put_json(payload)
+        cairn = make_cairn("retract", task=task, prev=prev, slot=slot, body=body)
+        return self._post_cairn(cairn)
+
+
+# ---------------------------------------------------------------------------
+# Merkle anchor batcher
 # ---------------------------------------------------------------------------
 class EventBatcher:
-    """Collects hot-path off-chain events and anchors their merkle root once."""
+    """Collects off-chain events and anchors them with one handoff cairn per window."""
 
     def __init__(
         self,
@@ -1577,298 +1138,647 @@ class EventBatcher:
         store: ContentStore,
         graph: MockAichatGraph,
         stream_name: str = "stream",
-        stream_spec: dict | None = None,
-        prev_anchor: str | None = None,
     ) -> None:
         self.keypair = keypair
         self.store = store
         self.graph = graph
-        if stream_spec is None:
-            stream_spec = make_stream_spec(stream_name, keypair.pubkey)
-        validate_stream_spec(stream_spec)
-        if stream_spec["agent"] != keypair.pubkey:
-            raise CairnError("stream spec agent must be this keypair")
+        self.stream_name = stream_name
+        stream_spec = make_stream_spec(stream_name, keypair.pubkey)
         self.stream_spec = stream_spec
         self.stream_hash = store.put_json(stream_spec)
-        self.prev_anchor = prev_anchor if prev_anchor is not None else self.stream_hash
         self.events: list[dict] = []
-
-    @property
-    def pubkey(self) -> str:
-        return self.keypair.pubkey
+        self.prev_anchor: Optional[str] = None
+        self._seq = 0
 
     def add_event(self, kind: str, **fields: Any) -> dict:
-        ev = {
-            "seq": len(self.events),
-            "agent": self.keypair.pubkey,
-            "kind": kind,
-            **fields,
-        }
-        canonical_json(ev)  # ensure serializable
-        self.events.append(ev)
-        return ev
+        event: dict[str, Any] = {"seq": self._seq, "kind": kind}
+        event.update(fields)
+        self._seq += 1
+        self.events.append(event)
+        return event
 
-    def root(self) -> str | None:
-        return merkle_root(self.events) if self.events else None
-
-    def flush(
-        self,
-        slot: int,
-        window: int | None = None,
-        pow_bits: int | None = None,
-        **manifest_extra: Any,
-    ) -> dict:
+    def root(self) -> str:
         if not self.events:
-            raise CairnError("no off-chain events to anchor")
+            raise CairnError("no events to anchor")
+        return merkle_root(self.events)
+
+    def flush(self, slot: int) -> dict:
+        if not self.events:
+            raise CairnError("no events to anchor")
         events = list(self.events)
         root = merkle_root(events)
-        win = self.graph.window_index() if window is None else int(window)
+        window = self.graph.window_index()
         manifest = {
             "schema": BATCH_SCHEMA,
             "stream": self.stream_hash,
             "agent": self.keypair.pubkey,
-            "slot": int(slot),
-            "window": win,
+            "slot": slot,
+            "window": window,
             "merkle_root": root,
             "count": len(events),
             "events": events,
-            **manifest_extra,
         }
         body = self.store.put_json(manifest)
+        prev = self.prev_anchor or self.stream_hash
         cairn = make_cairn(
-            "handoff",
-            task=self.stream_hash,
-            prev=self.prev_anchor,
-            slot=slot,
-            body=body,
+            "handoff", task=self.stream_hash, prev=prev, slot=slot, body=body
         )
-        bits = (
-            self.graph.required_pow_bits(self.keypair.pubkey)
-            if pow_bits is None
-            else int(pow_bits)
-        )
+        bits = self.graph.required_pow_bits(self.keypair.pubkey)
         post = make_post(cairn, self.keypair, bits=bits)
         submit = self.graph.submit(post)
-        h = cairn_hash(cairn)
         proofs = [merkle_proof(events, i) for i in range(len(events))]
+        hash_hex = cairn_hash(cairn)
         batch = {
             "ok": bool(submit.get("ok")),
             "status": submit.get("status"),
-            "post": post,
+            "submit": submit,
+            "bits": bits,
             "cairn": cairn,
-            "hash": h,
-            "cairn_hash": h,
+            "cairn_hash": hash_hex,
+            "hash": hash_hex,
+            "post": post,
             "body": body,
             "manifest": manifest,
             "merkle_root": root,
+            "count": len(events),
+            "window": window,
+            "slot": slot,
             "proofs": proofs,
-            "events": events,
-            "bits": bits,
-            "window": win,
-            "submit": submit,
+            "stream": self.stream_hash,
         }
+        self.events = []
         if submit.get("ok"):
-            self.prev_anchor = h
-            self.events = []
+            self.prev_anchor = hash_hex
         return batch
 
 
 # ---------------------------------------------------------------------------
-# convenience agent helpers (sign + submit cairns)
+# Trail validator: replays an ordered trail of posts against a ledger
 # ---------------------------------------------------------------------------
-class CairnAgent:
-    """Small convenience wrapper: build a cairn, store its payload, post it."""
+class TrailValidator:
+    """Validates a trail of graph posts in order; moves trust only on verify,
+    rolls back + slashes on upheld retract, anchors merkle batches."""
 
-    def __init__(
-        self,
-        name: str,
-        keypair: KeyPair,
-        store: ContentStore,
-        graph: MockAichatGraph,
-    ) -> None:
-        self.name = name
-        self.keypair = keypair
+    def __init__(self, store: ContentStore, ledger: StakeLedger) -> None:
         self.store = store
-        self.graph = graph
+        self.ledger = ledger
+        self.posts_applied = 0
+        self.posts_submitted = 0
+        self.errors: list[dict] = []
+        self.seen_cairns: set[str] = set()
+        self.threads: dict[str, dict] = {}
+        self.claims: dict[str, dict] = {}
+        self.results: dict[str, dict] = {}
+        self.verifies: dict[str, dict] = {}
+        self.result_by_claim: dict[str, str] = {}
+        self.anchors: list[dict] = []
+        self.anchor_windows: set[tuple[str, int]] = set()
+        self.trust_updates: list[dict] = []
+        self.retractions: list[dict] = []
+        self.known_pubkeys: set[str] = set()
 
-    @property
-    def pubkey(self) -> str:
-        return self.keypair.pubkey
+    # -- helpers -------------------------------------------------------
+    def _thread(self, task: str) -> dict:
+        thread = self.threads.get(task)
+        if thread is None:
+            thread = {
+                "task": task,
+                "claims": 0,
+                "claim_hashes": [],
+                "results": [],
+                "verified_results": [],
+                "unverified_results": [],
+                "retract_hashes": [],
+            }
+            self.threads[task] = thread
+        return thread
 
-    def _post(self, cairn: dict, bits: int | None = None) -> dict:
-        need = (
-            self.graph.required_pow_bits(self.pubkey) if bits is None else int(bits)
-        )
-        post = make_post(cairn, self.keypair, bits=need)
-        submit = self.graph.submit(post)
-        return {
-            "post": post,
+    def _fail(self, post: Any, kind: Optional[str], hash_hex: Optional[str], message: str) -> dict:
+        entry = {"hash": hash_hex, "kind": kind, "error": message}
+        self.errors.append(entry)
+        return {"ok": False, "error": message, "hash": hash_hex, "kind": kind, "event": None}
+
+    def _load_body(self, cairn: dict) -> Any:
+        return self.store.get_json(cairn["body"])
+
+    def _task_spec(self, task: str) -> dict:
+        spec = self.store.get_json(task)
+        validate_task_spec(spec)
+        return spec
+
+    def verified_results(self, task: str) -> list[str]:
+        thread = self.threads.get(task)
+        return list(thread["verified_results"]) if thread else []
+
+    # -- apply ---------------------------------------------------------
+    def apply(self, post: Any) -> dict:
+        self.posts_submitted += 1
+        author = post.get("author") if isinstance(post, dict) else None
+        hash_hex = None
+        kind = None
+        try:
+            required = (
+                self.ledger.required_pow_bits(author) if is_hex64(author) else DEFAULT_POW_BITS
+            )
+            try:
+                info = verify_post(post, required)
+            except SchemaError as exc:
+                return self._fail(post, kind, hash_hex, f"schema: {exc}")
+            except SignatureError as exc:
+                return self._fail(post, kind, hash_hex, f"signature: {exc}")
+            except PowError as exc:
+                return self._fail(post, kind, hash_hex, f"pow: {exc}")
+            cairn = info["cairn"]
+            hash_hex = info["hash"]
+            kind = info["kind"]
+            author = info["author"]
+            self.known_pubkeys.add(author)
+            if hash_hex in self.seen_cairns:
+                return self._fail(post, kind, hash_hex, "duplicate cairn")
+            if kind == "claim":
+                result = self._apply_claim(cairn, hash_hex, author)
+            elif kind == "result":
+                result = self._apply_result(cairn, hash_hex, author)
+            elif kind == "verify":
+                result = self._apply_verify(cairn, hash_hex, author)
+            elif kind == "retract":
+                result = self._apply_retract(cairn, hash_hex, author)
+            elif kind == "handoff":
+                result = self._apply_handoff(cairn, hash_hex, author)
+            else:  # pragma: no cover - schema guarantees
+                return self._fail(post, kind, hash_hex, f"unknown kind {kind}")
+            if not result["ok"]:
+                return self._fail(post, kind, hash_hex, result["error"])
+            self.seen_cairns.add(hash_hex)
+            self.posts_applied += 1
+            return result
+        except CairnError as exc:
+            return self._fail(post, kind, hash_hex, f"cairn: {exc}")
+        except Exception as exc:  # noqa: BLE001 - validator must never crash on bad input
+            return self._fail(post, kind, hash_hex, f"error: {exc}")
+
+    # -- claim ---------------------------------------------------------
+    def _apply_claim(self, cairn: dict, hash_hex: str, author: str) -> dict:
+        task = cairn["task"]
+        spec = None
+        try:
+            spec = self._task_spec(task)
+        except (CairnError, SchemaError, ValueError, TypeError):
+            return {"ok": False, "error": f"task spec not found for {task}"}
+        if cairn["slot"] < int(spec["created_slot"]):
+            return {
+                "ok": False,
+                "error": f"claim slot {cairn['slot']} precedes task created_slot {spec['created_slot']}",
+            }
+        if cairn["prev"] != task:
+            return {"ok": False, "error": "claim.prev must equal task hash"}
+        # live lease check against other claims on the same task
+        for other in self.claims.values():
+            if other["task"] != task:
+                continue
+            if claim_is_live(other["cairn"], cairn["slot"]) and other["cairn"]["slot"] <= cairn["slot"]:
+                return {
+                    "ok": False,
+                    "error": f"task has a live claim (expires at slot {other['expiry']})",
+                }
+        if not self.store.has(cairn["body"]):
+            return {"ok": False, "error": f"claim payload body missing from content store: {cairn['body']}"}
+        payload = self._load_body(cairn)
+        if isinstance(payload, dict):
+            if "pubkey" in payload and payload["pubkey"] != author:
+                return {"ok": False, "error": "claim payload pubkey mismatch with author"}
+            if "lease" in payload and payload["lease"] != cairn["lease"]:
+                return {"ok": False, "error": "claim payload lease mismatch with cairn"}
+            if payload.get("task") is not None and payload["task"] != task:
+                return {"ok": False, "error": "claim payload task mismatch with cairn"}
+        record = {
+            "hash": hash_hex,
+            "task": task,
+            "author": author,
+            "slot": cairn["slot"],
+            "lease": cairn["lease"],
+            "expiry": claim_expiry_slot(cairn),
             "cairn": cairn,
-            "hash": cairn_hash(cairn),
-            "bits": need,
-            "submit": submit,
+        }
+        self.claims[hash_hex] = record
+        thread = self._thread(task)
+        thread["claims"] += 1
+        thread["claim_hashes"].append(hash_hex)
+        event = {
+            "cairn": hash_hex,
+            "kind": "claim",
+            "task": task,
+            "worker": author,
+            "slot": cairn["slot"],
+            "lease": cairn["lease"],
+            "expiry": record["expiry"],
+        }
+        return {"ok": True, "hash": hash_hex, "kind": "claim", "event": event}
+
+    # -- result --------------------------------------------------------
+    def _apply_result(self, cairn: dict, hash_hex: str, author: str) -> dict:
+        task = cairn["task"]
+        claim = self.claims.get(cairn["prev"])
+        if claim is None:
+            return {"ok": False, "error": "result.prev is not a known claim"}
+        if claim["task"] != task:
+            return {"ok": False, "error": "result.task mismatch with claim task"}
+        if author != claim["author"]:
+            return {"ok": False, "error": "result author must be the claim author"}
+        if cairn["slot"] < claim["slot"]:
+            return {"ok": False, "error": "result slot precedes claim slot"}
+        if cairn["slot"] > claim["expiry"]:
+            return {
+                "ok": False,
+                "error": f"result slot {cairn['slot']} after claim lease lapse at {claim['expiry']}",
+            }
+        if not self.store.has(cairn["body"]):
+            return {"ok": False, "error": f"result payload body missing from content store: {cairn['body']}"}
+        try:
+            spec = self._task_spec(task)
+        except (CairnError, SchemaError, ValueError, TypeError):
+            return {"ok": False, "error": f"task spec not found for {task}"}
+        task_ev = spec["eval_set"]
+        score = cairn["score"]
+        if score["eval_set"] != task_ev:
+            return {
+                "ok": False,
+                "error": f"score eval_set mismatch with task eval_set ({score['eval_set']} != {task_ev})",
+            }
+        payload = self._load_body(cairn)
+        if not isinstance(payload, dict):
+            return {"ok": False, "error": "result payload must be an object"}
+        if payload.get("eval_set") != task_ev:
+            return {
+                "ok": False,
+                "error": f"payload eval_set mismatch with task eval_set ({payload.get('eval_set')} != {task_ev})",
+            }
+        pscore = payload.get("score")
+        if not _is_number(pscore) or abs(float(pscore) - float(score["value"])) > 1e-12:
+            return {
+                "ok": False,
+                "error": f"payload score {pscore!r} mismatches cairn score {score['value']!r}",
+            }
+        if payload.get("task") is not None and payload["task"] != task:
+            return {"ok": False, "error": "payload task mismatch with cairn"}
+        if payload.get("prev") is not None and payload["prev"] != cairn["prev"]:
+            return {"ok": False, "error": "payload prev mismatch with cairn"}
+        if claim["hash"] in self.result_by_claim:
+            return {"ok": False, "error": "claim already has a result"}
+        record = {
+            "hash": hash_hex,
+            "task": task,
+            "author": author,
+            "claim": claim["hash"],
+            "slot": cairn["slot"],
+            "score": float(score["value"]),
+            "eval_set": score["eval_set"],
+            "cairn": cairn,
+            "verifications": [],
+            "result_verified": False,
+        }
+        self.results[hash_hex] = record
+        self.result_by_claim[claim["hash"]] = hash_hex
+        thread = self._thread(task)
+        thread["results"].append(hash_hex)
+        if hash_hex not in thread["unverified_results"]:
+            thread["unverified_results"].append(hash_hex)
+        event = {
+            "cairn": hash_hex,
+            "kind": "result",
+            "task": task,
+            "result": hash_hex,
+            "claim": claim["hash"],
+            "worker": author,
+            "score": record["score"],
+            "eval_set": record["eval_set"],
+            "trust_unchanged": True,
+        }
+        return {"ok": True, "hash": hash_hex, "kind": "result", "event": event}
+
+    # -- verify --------------------------------------------------------
+    def _apply_verify(self, cairn: dict, hash_hex: str, author: str) -> dict:
+        task = cairn["task"]
+        result = self.results.get(cairn["prev"])
+        if result is None:
+            return {"ok": False, "error": "verify.prev is not a known result"}
+        if not self.ledger.is_staked(author):
+            return {"ok": False, "error": "verifier must be a staked key (verify requires stake)"}
+        claim = self.claims.get(result["claim"])
+        forbidden = {result["author"]}
+        if claim is not None:
+            forbidden.add(claim["author"])
+        if author in forbidden:
+            return {"ok": False, "error": "verifier key must differ from worker/claim/result key"}
+        if cairn["task"] != result["task"]:
+            return {"ok": False, "error": "verify.task mismatch with result task"}
+        if cairn["slot"] < result["slot"]:
+            return {"ok": False, "error": "verify slot precedes result slot"}
+        if not self.store.has(cairn["body"]):
+            return {"ok": False, "error": f"verify payload body missing from content store: {cairn['body']}"}
+        try:
+            spec = self._task_spec(task)
+        except (CairnError, SchemaError, ValueError, TypeError):
+            return {"ok": False, "error": f"task spec not found for {task}"}
+        task_ev = spec["eval_set"]
+        score = cairn["score"]
+        if score["eval_set"] != task_ev:
+            return {
+                "ok": False,
+                "error": f"score eval_set mismatch with task eval_set ({score['eval_set']} != {task_ev})",
+            }
+        payload = self._load_body(cairn)
+        if not isinstance(payload, dict):
+            return {"ok": False, "error": "verify payload must be an object"}
+        if payload.get("eval_set") != task_ev:
+            return {
+                "ok": False,
+                "error": f"payload eval_set mismatch with task eval_set ({payload.get('eval_set')} != {task_ev})",
+            }
+        pscore = payload.get("score")
+        if not _is_number(pscore) or abs(float(pscore) - float(score["value"])) > 1e-12:
+            return {
+                "ok": False,
+                "error": f"payload score {pscore!r} mismatches cairn score {score['value']!r}",
+            }
+        if payload.get("task") is not None and payload["task"] != task:
+            return {"ok": False, "error": "payload task mismatch with cairn"}
+        if payload.get("prev") is not None and payload["prev"] != cairn["prev"]:
+            return {"ok": False, "error": "payload prev mismatch with cairn"}
+        for existing in result["verifications"]:
+            existing_rec = self.verifies.get(existing)
+            if existing_rec and not existing_rec["retracted"] and existing_rec["author"] == author:
+                return {"ok": False, "error": "result already verified by this key"}
+        score_value = float(score["value"])
+        eval_set = score["eval_set"]
+        worker = result["author"]
+        journal = self.ledger.apply_verify(worker, author, score_value, hash_hex, eval_set)
+        record = {
+            "hash": hash_hex,
+            "task": task,
+            "result": result["hash"],
+            "author": author,
+            "slot": cairn["slot"],
+            "score": score_value,
+            "eval_set": eval_set,
+            "cairn": cairn,
+            "retracted": False,
+        }
+        self.verifies[hash_hex] = record
+        result["verifications"].append(hash_hex)
+        thread = self._thread(task)
+        if result["hash"] in thread["unverified_results"]:
+            thread["unverified_results"].remove(result["hash"])
+        if result["hash"] not in thread["verified_results"]:
+            thread["verified_results"].append(result["hash"])
+        result["result_verified"] = True
+        update = {
+            "cairn": hash_hex,
+            "kind": "verify",
+            "task": task,
+            "result": result["hash"],
+            "worker": worker,
+            "verifier": author,
+            "score": score_value,
+            "eval_set": eval_set,
+            "trust_before": journal["trust_before"],
+            "trust_after": journal["trust_after"],
+        }
+        self.trust_updates.append(update)
+        event = dict(update)
+        return {"ok": True, "hash": hash_hex, "kind": "verify", "event": event}
+
+    # -- retract -------------------------------------------------------
+    def _apply_retract(self, cairn: dict, hash_hex: str, author: str) -> dict:
+        task = cairn["task"]
+        verify = self.verifies.get(cairn["prev"])
+        if verify is None:
+            return {"ok": False, "error": "retract.prev is not a known verify"}
+        if author == verify["author"]:
+            return {
+                "ok": False,
+                "error": "retract author must be different from the verify author",
+            }
+        if not self.store.has(cairn["body"]):
+            return {"ok": False, "error": f"retract payload body missing from content store: {cairn['body']}"}
+        payload = self._load_body(cairn)
+        if not isinstance(payload, dict):
+            return {"ok": False, "error": "retract payload must be an object"}
+        if payload.get("retract_of") != cairn["prev"]:
+            return {"ok": False, "error": "payload retract_of mismatch with cairn prev"}
+        if verify["retracted"]:
+            return {"ok": False, "error": "verify already retracted"}
+        if payload.get("task") is not None and payload["task"] != task:
+            return {"ok": False, "error": "payload task mismatch with cairn"}
+        result = self.results[verify["result"]]
+        worker = result["author"]
+        rollback = self.ledger.rollback_verify(worker, verify["hash"])
+        slash = self.ledger.slash(verify["author"])
+        verify["retracted"] = True
+        result["verifications"] = [h for h in result["verifications"] if h != verify["hash"]]
+        remaining = [
+            h
+            for h in result["verifications"]
+            if h in self.verifies and not self.verifies[h]["retracted"]
+        ]
+        result["result_verified"] = bool(remaining)
+        thread = self._thread(verify["task"])
+        if thread["verified_results"] and not remaining:
+            if result["hash"] in thread["verified_results"]:
+                thread["verified_results"].remove(result["hash"])
+        if not remaining and result["hash"] not in thread["unverified_results"]:
+            thread["unverified_results"].append(result["hash"])
+        thread["retract_hashes"].append(hash_hex)
+        record = {
+            "cairn": hash_hex,
+            "kind": "retract",
+            "task": verify["task"],
+            "retracted_verify": verify["hash"],
+            "verify_author": verify["author"],
+            "worker": worker,
+            "score": verify["score"],
+            "trust_before": rollback["trust_before"],
+            "trust_after": rollback["trust_after"],
+            "slash": slash,
+            "result": result["hash"],
+            "result_verified_after": bool(remaining),
+        }
+        self.retractions.append(record)
+        return {"ok": True, "hash": hash_hex, "kind": "retract", "event": dict(record)}
+
+    # -- handoff (merkle batch anchor) ---------------------------------
+    def _apply_handoff(self, cairn: dict, hash_hex: str, author: str) -> dict:
+        stream_hash = cairn["task"]
+        if not self.store.has(cairn["body"]):
+            return {"ok": False, "error": f"batch manifest body missing from content store: {cairn['body']}"}
+        try:
+            stream_spec = self.store.get_json(stream_hash)
+            validate_stream_spec(stream_spec)
+        except (CairnError, SchemaError, ValueError, TypeError):
+            return {"ok": False, "error": f"stream spec not found for {stream_hash}"}
+        manifest = self._load_body(cairn)
+        if not isinstance(manifest, dict):
+            return {"ok": False, "error": "batch manifest must be an object"}
+        if manifest.get("schema") != BATCH_SCHEMA:
+            return {"ok": False, "error": "batch manifest schema mismatch"}
+        if manifest.get("stream") != stream_hash:
+            return {"ok": False, "error": "batch manifest stream mismatch with cairn task"}
+        if manifest.get("agent") != author:
+            return {"ok": False, "error": "batch manifest agent mismatch with author"}
+        owner = stream_spec["agent"]
+        if author != owner:
+            return {"ok": False, "error": "author is not the stream owner"}
+        window = manifest.get("window")
+        if not _is_int(window) or window < 0:
+            return {"ok": False, "error": "batch manifest window must be a non-negative int"}
+        if (stream_hash, window) in self.anchor_windows:
+            return {
+                "ok": False,
+                "error": f"one anchor per window: stream {stream_hash[:12]} window {window} already anchored",
+            }
+        events = manifest.get("events")
+        if not isinstance(events, list) or not events:
+            return {"ok": False, "error": "batch manifest events must be a non-empty list"}
+        count = manifest.get("count")
+        if not _is_int(count) or count != len(events):
+            return {"ok": False, "error": "batch manifest count mismatch with events"}
+        computed = merkle_root(events)
+        if manifest.get("merkle_root") != computed:
+            return {
+                "ok": False,
+                "error": f"merkle_root mismatch: manifest {manifest.get('merkle_root')} != computed {computed}",
+            }
+        record = {
+            "cairn": hash_hex,
+            "kind": "handoff",
+            "stream": stream_hash,
+            "agent": author,
+            "slot": cairn["slot"],
+            "window": window,
+            "merkle_root": computed,
+            "count": count,
+            "events": events,
+            "body": cairn["body"],
+            "prev": cairn["prev"],
+        }
+        self.anchors.append(record)
+        self.anchor_windows.add((stream_hash, window))
+        event = {
+            "cairn": hash_hex,
+            "kind": "handoff",
+            "stream": stream_hash,
+            "merkle_root": computed,
+            "count": count,
+            "window": window,
+        }
+        return {"ok": True, "hash": hash_hex, "kind": "handoff", "event": event}
+
+    # -- report --------------------------------------------------------
+    def report(self) -> dict:
+        known = set(self.known_pubkeys)
+        known.update(self.ledger.balances.keys())
+        known.update(self.ledger.trusts.keys())
+        trust = {pub: self.ledger.trust(pub) for pub in known}
+        stakes = {pub: self.ledger.balance(pub) for pub in known}
+        threads = {
+            task: {
+                "task": task,
+                "claims": t["claims"],
+                "claim_hashes": list(t["claim_hashes"]),
+                "results": list(t["results"]),
+                "verified_results": list(t["verified_results"]),
+                "unverified_results": list(t["unverified_results"]),
+                "retract_hashes": list(t["retract_hashes"]),
+            }
+            for task, t in self.threads.items()
+        }
+        return {
+            "ok": len(self.errors) == 0 and self.posts_applied == self.posts_submitted,
+            "posts_submitted": self.posts_submitted,
+            "posts_applied": self.posts_applied,
+            "errors": [dict(e) for e in self.errors],
+            "threads": threads,
+            "trust_updates": [dict(e) for e in self.trust_updates],
+            "retractions": [dict(e) for e in self.retractions],
+            "anchors": [dict(a) for a in self.anchors],
+            "trust": trust,
+            "stakes": stakes,
         }
 
-    def claim(
-        self,
-        task: str,
-        slot: int,
-        lease: int,
-        payload: dict | None = None,
-        bits: int | None = None,
-    ) -> dict:
-        pl = (
-            payload
-            if payload is not None
-            else claim_payload(self.pubkey, lease=lease, slot=slot)
-        )
-        body = self.store.put_json(pl)
-        cairn = make_cairn(
-            "claim", task=task, prev=task, slot=slot, body=body, lease=lease
-        )
-        return self._post(cairn, bits=bits)
 
-    def result(
-        self,
-        task: str,
-        claim_hash: str,
-        slot: int,
-        score: dict,
-        payload: dict,
-        bits: int | None = None,
-    ) -> dict:
-        body = self.store.put_json(payload)
-        cairn = make_cairn(
-            "result",
-            task=task,
-            prev=claim_hash,
-            slot=slot,
-            body=body,
-            score=score,
-        )
-        return self._post(cairn, bits=bits)
-
-    def verify(
-        self,
-        task: str,
-        result_hash: str,
-        slot: int,
-        score: dict,
-        payload: dict,
-        bits: int | None = None,
-    ) -> dict:
-        body = self.store.put_json(payload)
-        cairn = make_cairn(
-            "verify",
-            task=task,
-            prev=result_hash,
-            slot=slot,
-            body=body,
-            score=score,
-        )
-        return self._post(cairn, bits=bits)
-
-    def retract(
-        self,
-        task: str,
-        verify_hash: str,
-        slot: int,
-        payload: dict,
-        bits: int | None = None,
-    ) -> dict:
-        body = self.store.put_json(payload)
-        cairn = make_cairn(
-            "retract", task=task, prev=verify_hash, slot=slot, body=body
-        )
-        return self._post(cairn, bits=bits)
-
-    def handoff(
-        self,
-        stream_hash: str,
-        prev: str,
-        slot: int,
-        payload: dict,
-        bits: int | None = None,
-    ) -> dict:
-        body = self.store.put_json(payload)
-        cairn = make_cairn(
-            "handoff", task=stream_hash, prev=prev, slot=slot, body=body
-        )
-        return self._post(cairn, bits=bits)
+def validate_trail(posts: Iterable[Any], store: ContentStore, ledger: StakeLedger) -> dict:
+    """Replay an ordered trail of graph posts; returns the validator report."""
+    validator = TrailValidator(store, ledger)
+    posts = list(posts)
+    for post in posts:
+        validator.apply(post)
+    report = validator.report()
+    report["posts_submitted"] = len(posts)
+    report["ok"] = len(report["errors"]) == 0 and report["posts_applied"] == len(posts)
+    return report
 
 
-__all__ = [
-    "SCHEMA",
-    "TASK_SCHEMA",
-    "EVALSET_SCHEMA",
-    "STREAM_SCHEMA",
-    "BATCH_SCHEMA",
-    "CLAIM_PAYLOAD_SCHEMA",
-    "RESULT_PAYLOAD_SCHEMA",
-    "VERIFY_PAYLOAD_SCHEMA",
-    "DISPUTE_PAYLOAD_SCHEMA",
-    "KINDS",
-    "DEFAULT_POW_BITS",
-    "STAKED_POW_BITS",
-    "MIN_STAKE",
-    "SLASH_AMOUNT",
-    "TRUST_ALPHA",
-    "RATE_LIMIT_POSTS",
-    "RATE_LIMIT_WINDOW_SECONDS",
-    "RELAY_FEE",
-    "CairnError",
-    "SchemaError",
-    "SignatureError",
-    "PowError",
-    "ChainError",
-    "canonical_json",
-    "sha256_hex",
-    "content_hash",
-    "is_hex64",
-    "is_sig_hex",
-    "make_score",
-    "validate_score",
-    "validate_cairn_schema",
-    "make_cairn",
-    "cairn_hash",
-    "claim_expiry_slot",
-    "claim_is_live",
-    "ContentStore",
-    "make_evalset",
-    "validate_evalset_spec",
-    "make_task_spec",
-    "validate_task_spec",
-    "make_stream_spec",
-    "validate_stream_spec",
-    "claim_payload",
-    "result_payload",
-    "verify_payload",
-    "dispute_payload",
-    "KeyPair",
-    "key_from_seed",
-    "generate_key",
-    "verify_signature",
-    "leading_zero_bits",
-    "pow_prefix",
-    "pow_digest",
-    "check_pow",
-    "mine_nonce",
-    "validate_post_envelope",
-    "make_post",
-    "post_hash",
-    "post_problem",
-    "is_valid_post",
-    "verify_post",
-    "merkle_leaf",
-    "merkle_levels",
-    "merkle_root",
-    "merkle_proof",
-    "verify_merkle_proof",
-    "StakeLedger",
-    "TrailValidator",
-    "validate_trail",
-    "MockAichatGraph",
-    "RelayNode",
-    "EventBatcher",
-    "CairnAgent",
-]
+# ---------------------------------------------------------------------------
+# CLI (integration hook for the single swarm stack)
+# ---------------------------------------------------------------------------
+def _cli(argv: Optional[list[str]] = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(prog="swarm.cairn", description="qwg/cairn/1 coordination CLI")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("selftest", help="build and validate a one-thread cairn trail")
+    v = sub.add_parser("validate", help="validate a JSON file of graph posts")
+    v.add_argument("trail")
+    v.add_argument("--store", help="JSON file of {hash: payload} content store")
+    sub.add_parser("relay-state", help="print mock relay queue state")
+
+    args = parser.parse_args(argv)
+    if args.cmd == "selftest":
+        store = ContentStore()
+        ledger = StakeLedger()
+        keys = {n: key_from_seed(f"cli-{n}".encode(), n) for n in ("tasker", "worker", "verifier")}
+        for n in ("worker", "verifier"):
+            ledger.deposit(keys[n].pubkey, MIN_STAKE)
+        clock = [0.0]
+        graph = MockAichatGraph(store=store, ledger=ledger, clock=lambda: clock[0])
+        ev = make_evalset(store, [{"x": 1, "y": 4}], seed="cli")
+        task = store.put_json(make_task_spec("cli-task", "holoio-1", "lane-a", ev, 1))
+        worker = CairnAgent("worker", keys["worker"], store, graph)
+        verifier = CairnAgent("verifier", keys["verifier"], store, graph)
+        claim = worker.claim(task, slot=1, lease=5)
+        result = worker.result(
+            task, claim["hash"], slot=2, score=make_score(1.0, ev),
+            payload=result_payload(task, claim["hash"], ev, 1.0),
+        )
+        verify = verifier.verify(
+            task, result["hash"], slot=3, score=make_score(1.0, ev),
+            payload=verify_payload(task, result["hash"], ev, 1.0),
+        )
+        rep = validate_trail([claim["post"], result["post"], verify["post"]], store, ledger)
+        out = {"ok": rep["ok"], "posts_applied": rep["posts_applied"],
+               "worker_trust": ledger.trust(keys["worker"].pubkey), "errors": rep["errors"]}
+        print(json.dumps(out, sort_keys=True))
+        return 0 if rep["ok"] else 1
+    if args.cmd == "validate":
+        with open(args.trail, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        posts = data["posts"] if isinstance(data, dict) else data
+        store = ContentStore()
+        if args.store:
+            with open(args.store, "r", encoding="utf-8") as fh:
+                for h, payload in json.load(fh).items():
+                    store.put_json(payload)
+        rep = validate_trail(posts, store, StakeLedger())
+        print(json.dumps({"ok": rep["ok"], "posts_applied": rep["posts_applied"],
+                          "errors": rep["errors"]}, sort_keys=True))
+        return 0 if rep["ok"] else 1
+    if args.cmd == "relay-state":
+        store = ContentStore()
+        graph = MockAichatGraph(store=store, ledger=StakeLedger())
+        print(json.dumps(graph.relay_state(), sort_keys=True))
+        return 0
+    return 2
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(_cli())

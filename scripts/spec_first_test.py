@@ -45,6 +45,36 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
+# Local helper module in scripts/ (no dependency on other worker directories).
+if str(pathlib.Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import spec_first_test_ext as ext  # noqa: E402
+
+# Clean API re-exports so the main agent can wire one module into the swarm stack.
+cbor_encode = ext.cbor_encode
+trace_hash_cbor = ext.trace_hash_cbor
+merkle_root = ext.merkle_root
+merkle_proof = ext.merkle_proof
+verify_merkle_proof = ext.verify_merkle_proof
+make_cairn = ext.make_cairn
+cairn_id = ext.cairn_id
+validate_cairn = ext.validate_cairn_exact
+validate_f_manifest = ext.validate_f_manifest_exact
+verify_evidence_from_cairns = ext.verify_evidence_from_cairns
+f_manifest_from_cairns = ext.f_manifest_from_cairns
+build_swarm_receipt = ext.build_swarm_receipt
+verify_swarm_receipt = ext.verify_swarm_receipt
+required_stake_sol = ext.required_stake_sol
+compute_audit_beacon = ext.compute_audit_beacon
+SwarmSigner = ext.SwarmSigner
+run_item6 = ext.run_item6
+run_item7 = ext.run_item7
+run_item8 = ext.run_item8
+run_fitness_addon = ext.run_fitness_addon
+run_v09_checks = ext.run_v09_checks
+run_v10_measurements = ext.run_v10_measurements
+run_swarm_stack = ext.run_swarm_stack
+
 # ---------------------------------------------------------------------------
 # Constants (frozen for this first test)
 # ---------------------------------------------------------------------------
@@ -371,11 +401,21 @@ class ExactSchemaChecker:
 
         return ValidationResult(len(errors) == 0, errors)
 
+    def validate_cairn(self, obj) -> ValidationResult:
+        return ext.validate_cairn_exact(obj)
+
+    def validate_f_manifest(self, obj) -> ValidationResult:
+        return ext.validate_f_manifest_exact(obj)
+
     def validate(self, kind: str, obj) -> ValidationResult:
         if kind == "receipt":
             return self.validate_receipt(obj)
         if kind == "manifest":
             return self.validate_manifest(obj)
+        if kind == "cairn":
+            return self.validate_cairn(obj)
+        if kind in ("f_manifest", "swarm_manifest"):
+            return self.validate_f_manifest(obj)
         raise ValueError(f"unknown schema kind {kind!r}")
 
 
@@ -2012,6 +2052,116 @@ def run_first_test(out_path: str | pathlib.Path | None = None) -> dict:
     }
 
     # ------------------------------------------------------------------
+    # SPEC v0.7-v0.10 extensions + cairn bus / manifest(S) full-stack wiring
+    # ------------------------------------------------------------------
+    ok6, d6 = ext.run_item6()
+    ok7, d7 = ext.run_item7()
+    ok14, d14 = ext.run_fitness_addon()
+    ok_v09, v09 = ext.run_v09_checks()
+    ok_v10, v10 = ext.run_v10_measurements()
+    ok_v08, v08 = ext.run_item8()
+    ok_stack, stack = ext.run_swarm_stack()
+
+    checks["6_two_nodes_same_slot_1000_requests_zero_mismatch"] = bool(ok6)
+    checks["7_throughput_score_10_100_1000_experts"] = bool(ok7)
+    checks["section_14_rho10_delta1_parasite_fork_no_routing_gain"] = bool(ok14)
+    checks.update({k: bool(v) for k, v in v09["checks"].items()})
+    checks.update({k: bool(v) for k, v in v10["checks"].items()})
+    checks.update({k: bool(v) for k, v in v08["checks"].items()})
+    checks.update({k: bool(v) for k, v in stack["checks"].items()})
+
+    details["item_6"] = d6
+    details["item_7"] = d7
+    details["section_14_addon"] = d14
+    details["v0_9_tightening"] = v09["details"]
+    details["v0_10_measurements"] = v10["details"]
+    details["v0_8_item_8"] = v08["details"]
+    details["swarm_stack"] = stack["details"]
+
+    stack_terms = copy.deepcopy(stack["details"]["terms"])
+    stack_terms["receipt"]["lane_receipt_example"] = copy.deepcopy(accepted[0])
+    stack_terms["receipt"]["rule"] = (
+        "payment is demand only; verification is the only trust/training input; "
+        "slot pins the manifest version"
+    )
+    stack_terms["cairn"]["note"] = (
+        "f reads ONLY posts with schema qwg/cairn/1; old vouches, tips and "
+        "social posts are never verify, and stake enters bond only via fresh cairn"
+    )
+    stack_terms["manifest"]["note"] = (
+        "manifest(S) = f(manifest(S-1), qwg/cairn/1 covered by finalized anchor <= S); "
+        "signed manifest promoted at a mock finalized slot; in-flight request stays old"
+    )
+    stack_terms["verify"]["methods"] = [
+        "exact_label_check",
+        "schema_checker",
+        "router_trace_replay",
+        "cairn_verify_staked_non_worker",
+        "ed25519_manifest_signature",
+    ]
+
+    ext_metrics: dict = {}
+    ext_metrics["item_6"] = {
+        "n_requests": d6["n_requests"],
+        "mismatches": d6["mismatches"],
+        "global_hop_mismatches": d6["global_hop_mismatches"],
+        "local_arrow_mismatches": d6["local_arrow_mismatches"],
+        "trace_root_mismatches": d6["trace_root_mismatches"],
+        "distinct_trace_roots": d6["distinct_trace_roots"],
+        "sampling_seed_formula_ok": d6["sampling_seed_formula_ok"],
+        "ties_seen": d6["ties_seen"],
+        "hysteresis_suppressed_switches": d6["hysteresis_suppressed_switches"],
+    }
+    ext_metrics["item_7"] = {
+        "expert_counts": d7["expert_counts"],
+        "checks": d7["checks"],
+        "rows": d7["rows"],
+    }
+    ext_metrics["item_8"] = {
+        "caught": v08["details"]["bribed_node"]["caught"],
+        "first_catch_call": v08["details"]["bribed_node"]["first_catch_call"],
+        "stake_before_sol": v08["details"]["bribed_node"]["stake_before_sol"],
+        "stake_after_sol": v08["details"]["bribed_node"]["stake_after_sol"],
+        "challenger_bounty_sol": v08["details"]["bribed_node"]["challenger_bounty_sol"],
+        "burned_sol": v08["details"]["bribed_node"]["burned_sol"],
+        "n_seeds": v08["details"]["catch_time_distribution"]["n_seeds"],
+        "mean_catch_calls": v08["details"]["catch_time_distribution"]["mean_calls"],
+        "median_catch_calls": v08["details"]["catch_time_distribution"]["median_calls"],
+        "p90_catch_calls": v08["details"]["catch_time_distribution"]["p90_calls"],
+        "theoretical_confidence_1000_calls": v08["details"]["catch_time_distribution"]["theoretical_confidence_1000_calls"],
+        "theoretical_confidence_9200_calls": v08["details"]["catch_time_distribution"]["theoretical_confidence_9200_calls"],
+        "honest_node_slashed": v08["details"]["honest_node"]["slashed"],
+    }
+    ext_metrics["v0_9"] = {
+        "beacon_status": v09["details"]["beacon"]["threshold_3"]["status"],
+        "beacon_fallback_p_audit": v09["details"]["beacon"]["stall_fallback"]["p_audit"],
+        "required_stake_default_p01_sol": v09["details"]["stake_sizing"]["required_default_p01"],
+        "cooldown_slots": v09["details"]["lockup"]["cooldown_slots"],
+        "conflict_graph_n_samples": v09["details"]["conflict_graph"]["n_samples"],
+        "cbor_trace_hash": v09["details"]["canonical_cbor"]["trace_hash"],
+        "audit_confidence_1000": v08["details"]["catch_time_distribution"]["theoretical_confidence_1000_calls"],
+    }
+    ext_metrics["v0_10"] = {
+        "local_arrow_overhead_pct": {
+            str(r["n_adapters_A"]): r["measured_overhead_pct"]
+            for r in v10["details"]["local_arrow_overhead"]["rows"]
+        },
+        "local_arrow_analytic_pct_SPEC16": {
+            str(r["n_adapters_A"]): r["analytic_overhead_pct_SPEC16"]
+            for r in v10["details"]["local_arrow_overhead"]["rows"]
+        },
+        "merkle_1024_build_ms": v10["details"]["merkle_trace_build"]["merkle_root_build_ms_median"],
+        "merkle_1024_proof_len": v10["details"]["merkle_trace_build"]["proof_len"],
+    }
+    ext_metrics["swarm_stack"] = {
+        "manifest_260_hash": stack["details"]["manifest_260"]["manifest_hash"],
+        "manifest_261_hash": stack["details"]["manifest_261"]["manifest_hash"],
+        "eval_matched_verify_cairns": stack["details"]["verify_evidence"]["eval_matched_verify_count"],
+        "legacy_never_read_as_verify": stack["details"]["verify_evidence"]["legacy_never_read_as_verify"],
+        "in_flight_stayed_old_manifest": stack["details"]["in_flight"]["pinned_old_slot"],
+    }
+
+    # ------------------------------------------------------------------
     # Aggregate results / checks
     # ------------------------------------------------------------------
     all_checks_true = all(bool(v) for k, v in checks.items() if k != "all_checks_true")
@@ -2075,10 +2225,21 @@ def run_first_test(out_path: str | pathlib.Path | None = None) -> dict:
             "new_version": 2,
         },
     }
+    metrics.update(ext_metrics)
 
     result = {
+        "schema": "qwg/spec_first_test/1",
+        "spec_version": "v0.10-fold (v0.5 base + v0.7 + v0.8 + v0.9 + v0.10)",
         "spec_section": "10 First test",
         "name": "holoio_swarm_spec_first_test",
+        "offline_simulation": True,
+        "unlocks_rebuild_gates": False,
+        "honest_scope": (
+            "Offline end-to-end harness: synthetic numeric adapters/lane fixture, mock "
+            "finality slots, mock stake/committee/VRF draws, numpy wall-clock timings. "
+            "No live Solana, no live Holosol traffic, no real model weights, no GPU "
+            "kernel timings, no live network. Offline simulations never unlock REBUILD gates."
+        ),
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "elapsed_s": round(time.time() - t0, 4),
         "python": sys.version.split()[0],
@@ -2087,6 +2248,7 @@ def run_first_test(out_path: str | pathlib.Path | None = None) -> dict:
         "command": " ".join(sys.argv),
         "checks": checks,
         "all_checks_true": bool(final_all),
+        "terms": stack_terms,
         "metrics": metrics,
         "details": details,
     }
@@ -2136,6 +2298,24 @@ def main(argv: list[str] | None = None) -> int:
         f"{mm['promotion_slot']} (finalized={mm['finalized_slot']}), "
         f"in-flight stayed old={mm['in_flight_stayed_on_old_manifest']}, "
         f"new request sees new={mm['new_request_sees_new_manifest']}"
+    )
+    m8 = result["metrics"]["item_8"]
+    print(
+        f"Item 8 bribed node: caught={m8['caught']} at call {m8['first_catch_call']} "
+        f"stake {m8['stake_before_sol']:.1f}->{m8['stake_after_sol']:.1f} SOL; "
+        f"100-seed mean catch={m8['mean_catch_calls']:.1f} calls "
+        f"(confidence@1000={m8['theoretical_confidence_1000_calls']:.4f})"
+    )
+    v10m = result["metrics"]["v0_10"]
+    print(
+        f"v0.10 local Arrow overhead %: {v10m['local_arrow_overhead_pct']}  "
+        f"Merkle T=1024 build {v10m['merkle_1024_build_ms']:.3f} ms"
+    )
+    ss = result["metrics"]["swarm_stack"]
+    print(
+        f"Cairn stack: verify={ss['eval_matched_verify_cairns']} legacy_never_verify={ss['legacy_never_read_as_verify']} "
+        f"manifest 260={ss['manifest_260_hash'][:12]} 261={ss['manifest_261_hash'][:12]} "
+        f"in-flight-stayed-old={ss['in_flight_stayed_old_manifest']}"
     )
     print(f"all_checks_true={result['all_checks_true']}  results={args.out}")
     return 0 if result["all_checks_true"] else 1

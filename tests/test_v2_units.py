@@ -20,6 +20,7 @@ import json
 import os
 import pathlib
 import sys
+import tempfile
 import time
 
 import numpy as np
@@ -222,12 +223,47 @@ def test_backend_parity_v2():
     return {"parity": f"{parity}/{len(cases)}", "cases": outs}
 
 
+def test_daemon_v2_dispatch():
+    from holoio.daemon import HoloDaemon
+    rt = HoloIO(CKPT, persist_path=PERSIST)
+    logp = tempfile.mktemp(prefix="holoio2_daemon_", suffix=".jsonl")
+    d = HoloDaemon(rt, name="v2test", log_path=logp)
+    cases = [
+        (CMD_DNS_Q, b"example.com", b"\x07example\x03com\x00"),
+        (CMD_HTTP_REQ, b"/index.html",
+         b"GET /index.html HTTP/1.0\r\nHost: holoio.local\r\nUser-Agent: holoio-1\r\n\r\n"),
+        (CMD_HTTP_RESP, b"hello",
+         b"HTTP/1.0 200 OK\r\nServer: holoio\r\n"
+         b"Content-Type: application/octet-stream\r\n\r\nhello"),
+        (CMD_BT_EXT, bytes(range(20)),
+         b"d1:md11:ut_metadatai1ee1:p20:" + bytes(range(20)) + b"e"),
+    ]
+    dispatched = {}
+    for cmd, payload, expected in cases:
+        status, out, ms, err = d.process(cmd, payload)
+        assert status == 0 and err is None, (CMD_NAMES[cmd], status, err)
+        assert out == expected, (CMD_NAMES[cmd], out.hex(), expected.hex())
+        # daemon request-log hashing must work on learned-only checkpoint (cb is None)
+        assert len(d._hash(payload)) == 32 and len(d._hash(out)) == 32
+        dispatched[CMD_NAMES[cmd]] = {"status": status, "out_len": len(out), "ms": ms}
+    # invalid payload still becomes an error body, not an exception
+    status, out, _ms, err = d.process(CMD_BT_EXT, b"short")
+    assert status == 1 and err is not None and out.startswith(b"error:")
+    d.logf.close()
+    try:
+        os.remove(logp)
+    except OSError:
+        pass
+    return {"dispatched": dispatched, "invalid_payload_status": status}
+
+
 def main():
     section("protocol_and_vocab", test_protocol_and_vocab)
     section("snapshot_load_checkpoint", test_snapshot_load_checkpoint)
     section("runtime_init_and_validation", test_runtime_init_and_validation)
     section("v2_commands_on_snapshot", test_v2_commands_on_snapshot)
     section("backend_parity_v2", test_backend_parity_v2)
+    section("daemon_v2_dispatch", test_daemon_v2_dispatch)
     passed = sum(1 for v in RESULTS.values() if v["pass"])
     summary = {"checkpoint": CKPT, "passed": passed, "total": len(RESULTS), "sections": RESULTS}
     outp = ROOT / "results" / "v2_unit_tests.json"

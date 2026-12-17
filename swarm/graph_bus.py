@@ -1,171 +1,139 @@
-"""swarm/graph_bus.py — qwencoin graph as the cairn bus (REBUILD v2, step 2).
+"""swarm/graph_bus.py — the qwencoin graph as a cairn bus (REBUILD v2, step 2).
 
-The qwencoin graph (signed posts, PoW, relay queue, vouch/tip/stake) becomes
-the swarm's cairn bus:
+Terms (SPEC.md):
+  * cairn    — a signed graph post whose text is one canonical JSON object with
+               schema ``qwg/cairn/1``.
+  * bond     — verifier stake enters a bond only through a *fresh* bond cairn.
+  * verify   — a cairn kind carrying a score + eval-set hash. Only verify cairns
+               from bonded swarm verifiers (never the worker) are verify evidence.
+  * retract  — a dispute of a verify cairn; upheld when k other staked swarm
+               verifiers side with it -> the bad verifier's bond is slashed and
+               the verify is rolled back from evidence/trust.
+  * f_read   — pure reader: f reads ONLY schema ``qwg/cairn/1`` posts. Old
+               vouches, tips and social posts are never verify evidence, even
+               after the schema ships.
 
-* Posts are envelopes ``{text, author, sig, nonce}``: ed25519-signed text,
-  PoW over ``sha256(prefix || nonce_u64le)``, 2000-byte text cap.
-* A *cairn* is a post whose ``text`` is one canonical JSON object with schema
-  ``qwg/cairn/1``.  Kinds: claim, result, verify, handoff, retract, plus the
-  graph-bus ``bond`` cairn that moves stake into a verifier bond.
-* ``f`` / readers read **only** cairns with ``schema == "qwg/cairn/1"``.  Old
-  vouches, tips, social posts and posts under any other schema are ignored
-  forever, even after the schema ships.
-* A ``verify`` cairn is verify evidence only if it carries a score with an
-  eval-set hash, is posted by a bonded swarm verifier, and is not authored by
-  the worker that produced the result.
-* Vouch stays social: only ``verify`` cairns move trust.  Tips / payments go
-  to a separate PaymentLedger and never touch trust or manifest evidence.
-* Stake enters a verifier bond **only** through a fresh (inscribed)
-  ``kind: "bond"`` cairn whose off-chain payload names the verifier and
-  amount.  Legacy/pre-schema stake never becomes a bond.
-* Rate limits: swarm-registry keys with an active bond use a 60 posts/min
-  token bucket and an 8-bit PoW spam floor; anonymous keys keep 2 posts per
-  30 min and 20-bit PoW; legacy-staked non-swarm keys keep 14-bit PoW and the
-  2/30min cap.
-* A relay queue holds submitted posts until a mock node with
-  ``QWG_RELAY=1`` and ``QWG_RELAY_PAY=1`` (and coins) drains it, inscribing
-  posts FIFO.  Queued posts are not visible to ``f``.
-* Disproved vouch: a retract cairn against a verify (dispute payload with a
-  recomputed score) that is sided with by ``k=2`` other staked verifier keys
-  is upheld: the bad verifier's bond is slashed, the verify is removed from
-  evidence and its trust contribution is rolled back.
+Structural guarantees enforced here:
+  1. schema-only reader (qwg/cairn/1), canonical-JSON-only, no legacy fallback.
+  2. stake -> verifier bond only via a fresh, freshly-inscribed bond cairn from a
+     swarm-registry key; legacy stake is never a bond.
+  3. vouch stays social; tips/payments never touch trust.
+  4. ed25519 signed posts + PoW; PoW tiers anonymous 20 / staked_anonymous 14 /
+     swarm 8 bits; 2000-byte text cap; reply threads via prev.
+  5. rate limits: anonymous + staked anonymous 2 posts / 30 min; swarm token
+     bucket burst 60/min.
+  6. relay queue: posts sit in the relay queue until a node with QWG_RELAY=1,
+     QWG_RELAY_PAY=1 and coins drains them; only inscribed posts are visible to f.
+  7. retract upheld by k=2 other staked verifier keys slashes the bad verifier's
+     bond and rolls back trust/evidence; worker cannot verify its own result.
 
-No live network, chain, wallet or HF access: everything here is a local mock.
+Structurally this is a local mock of the graph; no live posts, inscriptions or
+wallet spends happen here.
 """
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import math
 import os
-import time
+import struct
 from collections import defaultdict
 from typing import Any, Callable, Iterable
 
+from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey,
     Ed25519PublicKey,
 )
-from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-# --------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
 # Constants
-# --------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
 
 SCHEMA = "qwg/cairn/1"
+CAIRN_HASH_SCHEMA = "qwg/cairnhash/1"
+
 BOND_SCHEMA = "qwg/bond/1"
-DISPUTE_SCHEMA = "qwg/dispute/1"
 CLAIM_SCHEMA = "qwg/claim/1"
 RESULT_SCHEMA = "qwg/result/1"
 VERIFY_SCHEMA = "qwg/verify/1"
+DISPUTE_SCHEMA = "qwg/dispute/1"
 HANDOFF_SCHEMA = "qwg/handoff/1"
 TASK_SCHEMA = "qwg/task/1"
 EVALSET_SCHEMA = "qwg/evalset/1"
 
-# The five SPEC 12 kinds plus the graph-bus `bond` cairn (REBUILD v2: stake
-# enters a verifier bond only by a fresh cairn).
 KINDS = ("claim", "result", "verify", "handoff", "retract", "bond")
+BASE_FIELDS = ("schema", "kind", "task", "prev", "slot", "body")
 
 ZERO_HASH = "0" * 64
+HEX_CHARS = set("0123456789abcdef")
 
+# SPEC §12/§13 first-test parameters + REBUILD v0.2 step 2.
+K_RETRACT = 2
+MIN_BOND = 100
+TRUST_ALPHA = 0.5
+DISPROOF_TOLERANCE = 0.05
+
+POW_BITS = {"anonymous": 20, "staked_anonymous": 14, "swarm": 8}
 MAX_TEXT_BYTES = 2000
 
-# Swarm key classes (SPEC 12 + v4 graph settings).
-KEY_CLASSES = ("anonymous", "staked_anonymous", "swarm")
-POW_BITS = {"anonymous": 20, "staked_anonymous": 14, "swarm": 8}
-
-SWARM_BURST = 60
-SWARM_REFILL_PER_SEC = 1.0
-ANON_MAX_POSTS = 2
 ANON_WINDOW_SECONDS = 1800
-LEGACY_MIN_STAKE = 100
-
-MIN_BOND = 100
-K_RETRACT = 2
-TRUST_ALPHA = 0.5
-SCORE_TOL = 1e-9
+ANON_BURST = 2
+SWARM_BURST = 60
+SWARM_WINDOW_SECONDS = 60
 RELAY_FEE = 1
 
-# Legacy post kinds that predate the cairn schema.  Kept only so the reader
-# can count/ignore them; `f` never reads their content.
-LEGACY_KINDS = ("vouch", "tip", "social", "stake")
 
-
-# --------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
 # Errors
-# --------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
 
 
-class GraphBusError(Exception):
-    """Base error for the cairn graph bus."""
+class CairnError(Exception):
+    pass
 
 
-class SchemaError(GraphBusError):
-    """Cairn/post schema violation."""
+class SchemaError(CairnError):
+    pass
 
 
-class SignatureError(GraphBusError):
-    """Bad ed25519 signature."""
+class PostError(CairnError):
+    pass
 
 
-class PowError(GraphBusError):
-    """Insufficient proof of work."""
+class SignatureError(PostError):
+    pass
 
 
-class PostError(GraphBusError):
-    """Malformed or duplicate post."""
+class PowError(PostError):
+    pass
 
 
-class RateLimitError(GraphBusError):
-    """Key class rate limit / burst exhausted."""
+class RateLimitError(CairnError):
+    pass
 
 
-# --------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
 # Canonical JSON / hashing helpers
-# --------------------------------------------------------------------------
-
-
-def _require(cond: bool, msg: str) -> None:
-    if not cond:
-        raise GraphBusError(msg)
-
-
-def _is_int(v: Any) -> bool:
-    return isinstance(v, int) and not isinstance(v, bool)
-
-
-def _is_number(v: Any) -> bool:
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
-
-
-def is_hex64(v: Any) -> bool:
-    if not isinstance(v, str) or len(v) != 64:
-        return False
-    try:
-        bytes.fromhex(v)
-    except ValueError:
-        return False
-    return True
-
-
-def is_sig_hex(v: Any) -> bool:
-    if not isinstance(v, str) or len(v) != 128:
-        return False
-    try:
-        bytes.fromhex(v)
-    except ValueError:
-        return False
-    return True
+# ---------------------------------------------------------------------------
 
 
 def canonical_json(obj: Any) -> bytes:
-    """Canonical JSON bytes: sorted keys, no whitespace, UTF-8."""
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    """Canonical JSON bytes: sorted keys, no whitespace, UTF-8, no NaN/Inf."""
+    return json.dumps(
+        obj,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    ).encode("utf-8")
 
 
 def sha256_hex(data: bytes) -> str:
+    if isinstance(data, str):
+        data = data.encode("utf-8")
     return hashlib.sha256(data).hexdigest()
 
 
@@ -173,71 +141,44 @@ def content_hash(obj: Any) -> str:
     return sha256_hex(canonical_json(obj))
 
 
+def is_hex64(value: Any) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and all(ch in HEX_CHARS for ch in value)
+    )
+
+
+def _is_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_finite_number(value: Any) -> bool:
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(float(value))
+    )
+
+
+# ---------------------------------------------------------------------------
+# Cairn schema / codec
+# ---------------------------------------------------------------------------
+
+
 def make_score(value: float, eval_set: str) -> dict:
-    _require(_is_number(value), "score value must be a finite number")
-    _require(is_hex64(eval_set), "eval_set must be 64-hex")
-    return {"value": value, "eval_set": eval_set}
+    return {"value": float(value), "eval_set": eval_set}
 
 
-def validate_score(score: Any) -> dict:
+def _validate_score(score: Any) -> None:
     if not isinstance(score, dict):
-        raise SchemaError("score must be an object")
+        raise SchemaError("bad_score")
     if set(score) != {"value", "eval_set"}:
-        raise SchemaError("score keys must be exactly value,eval_set")
-    if not _is_number(score["value"]):
-        raise SchemaError("score.value must be a finite number")
+        raise SchemaError("bad_score_fields")
+    if not _is_finite_number(score["value"]):
+        raise SchemaError("bad_score_value")
     if not is_hex64(score["eval_set"]):
-        raise SchemaError("score.eval_set must be 64-hex")
-    return score
-
-
-# --------------------------------------------------------------------------
-# Cairn schema (qwg/cairn/1, exact field checker)
-# --------------------------------------------------------------------------
-
-_BASE_FIELDS = {"schema", "kind", "task", "prev", "slot", "body"}
-
-
-def validate_cairn_schema(cairn: Any) -> dict:
-    """Strict qwg/cairn/1 checker.  Returns the cairn or raises SchemaError."""
-    if not isinstance(cairn, dict):
-        raise SchemaError("cairn must be an object")
-    if cairn.get("schema") != SCHEMA:
-        raise SchemaError("cairn.schema must be qwg/cairn/1")
-    kind = cairn.get("kind")
-    if kind not in KINDS:
-        raise SchemaError(f"cairn.kind must be one of {KINDS}")
-
-    allowed = set(_BASE_FIELDS)
-    required = set(_BASE_FIELDS)
-    if kind == "claim":
-        allowed.add("lease")
-        required.add("lease")
-    if kind in ("result", "verify"):
-        allowed.add("score")
-        required.add("score")
-
-    extra = set(cairn) - allowed
-    if extra:
-        raise SchemaError(f"unexpected cairn fields: {sorted(extra)}")
-    missing = required - set(cairn)
-    if missing:
-        raise SchemaError(f"missing cairn fields: {sorted(missing)}")
-
-    # schema/kind were checked by lookup above; validate exact string.
-    if not isinstance(cairn["schema"], str):
-        raise SchemaError("schema must be a string")
-    for f in ("task", "prev", "body"):
-        if not is_hex64(cairn[f]):
-            raise SchemaError(f"cairn.{f} must be 64-hex")
-    if not _is_int(cairn["slot"]) or cairn["slot"] < 0:
-        raise SchemaError("cairn.slot must be a non-negative int")
-    if "lease" in cairn:
-        if not _is_int(cairn["lease"]) or cairn["lease"] <= 0:
-            raise SchemaError("cairn.lease must be a positive int")
-    if "score" in cairn:
-        validate_score(cairn["score"])
-    return cairn
+        raise SchemaError("bad_score_eval_set")
 
 
 def make_cairn(
@@ -246,7 +187,6 @@ def make_cairn(
     prev: str,
     slot: int,
     body: str,
-    *,
     lease: int | None = None,
     score: dict | None = None,
 ) -> dict:
@@ -262,800 +202,853 @@ def make_cairn(
         cairn["lease"] = lease
     if score is not None:
         cairn["score"] = score
-    return validate_cairn_schema(cairn)
+    return cairn
 
 
-def cairn_hash(cairn: dict, author: str) -> str:
-    """Identity hash of a cairn post: includes the signing key (envelope author).
+def validate_cairn_schema(cairn: Any) -> None:
+    if not isinstance(cairn, dict):
+        raise SchemaError("not_object")
+    if cairn.get("schema") != SCHEMA:
+        raise SchemaError("bad_schema")
+    kind = cairn.get("kind")
+    if kind not in KINDS:
+        raise SchemaError("bad_kind")
 
-    Two different keys can post the same cairn JSON (e.g. two verifiers
-    attesting the same score, or a self-verify attempt next to a real one);
-    the signer is part of the cairn's identity, so it is part of the hash
-    used in `prev` links and `retract_of`.  This value is what `prev` points
-    at (claims point at the task spec content hash instead).
-    """
-    if not isinstance(author, str) or not is_hex64(author):
-        raise SchemaError("cairn author must be 64-hex")
-    return content_hash({"author": author, "cairn": cairn})
+    required = set(BASE_FIELDS)
+    allowed = set(BASE_FIELDS)
+    if kind == "claim":
+        required.add("lease")
+        allowed.add("lease")
+    elif kind in ("result", "verify"):
+        required.add("score")
+        allowed.add("score")
+
+    keys = set(cairn)
+    if not required.issubset(keys):
+        raise SchemaError("missing_field")
+    if not keys.issubset(allowed):
+        raise SchemaError("unexpected_field")
+
+    for field in ("task", "prev", "body"):
+        if not is_hex64(cairn[field]):
+            raise SchemaError(f"bad_{field}")
+    if not _is_int(cairn["slot"]) or cairn["slot"] < 0:
+        raise SchemaError("bad_slot")
+
+    if "lease" in allowed:
+        lease = cairn["lease"]
+        if not _is_int(lease) or lease <= 0:
+            raise SchemaError("bad_lease")
+    if "score" in allowed:
+        _validate_score(cairn["score"])
+
+
+def _reject_constant(name: str) -> Any:
+    raise ValueError(f"bad_json_constant:{name}")
+
+
+def _no_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict:
+    out: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError("duplicate_json_key")
+        out[key] = value
+    return out
 
 
 def parse_cairn_text(text: Any) -> dict | None:
-    """Return the cairn if `text` is canonical JSON for a valid qwg/cairn/1.
+    """Parse a graph post text as a qwg/cairn/1 cairn.
 
-    Anything else (plain social text, old vouch/tip JSON, wrong schema,
-    non-canonical encoding, invalid fields) returns None.  This is the only
-    gate readers use: old vouches, tips and social posts are never read as
-    verify even after the schema ships.
+    Returns the cairn dict only if the text is *canonical* JSON for a
+    schema-valid qwg/cairn/1 object. Everything else (social posts, legacy
+    vouch/tip JSON, wrong schema, non-canonical whitespace/key-order) -> None.
     """
     if not isinstance(text, str):
         return None
-    if len(text.encode("utf-8")) > MAX_TEXT_BYTES:
-        return None
     try:
-        obj = json.loads(text)
-    except (ValueError, TypeError):
+        obj = json.loads(
+            text,
+            object_pairs_hook=_no_duplicate_keys,
+            parse_constant=_reject_constant,
+        )
+    except Exception:
         return None
-    if not isinstance(obj, dict) or obj.get("schema") != SCHEMA:
+    if not isinstance(obj, dict):
         return None
     try:
         if canonical_json(obj).decode("utf-8") != text:
             return None
+    except Exception:
+        return None
+    try:
         validate_cairn_schema(obj)
-    except (GraphBusError, ValueError, TypeError):
+    except SchemaError:
         return None
     return obj
 
 
-# --------------------------------------------------------------------------
-# Off-chain payload store (content addressed; payloads stay off-chain)
-# --------------------------------------------------------------------------
+def cairn_hash(cairn: dict, author_pubkey_hex: str) -> str:
+    """Content hash of a cairn bound to its author key."""
+    return sha256_hex(
+        canonical_json(
+            {"schema": CAIRN_HASH_SCHEMA, "cairn": cairn, "author": author_pubkey_hex}
+        )
+    )
+
+
+# ---------------------------------------------------------------------------
+# Content store (payloads stay off-chain at a content address, SPEC §0/§12)
+# ---------------------------------------------------------------------------
 
 
 class ContentStore:
-    """Mock content-addressed payload store (R2/HF stand-in)."""
-
     def __init__(self) -> None:
-        self._items: dict[str, Any] = {}
+        self._data: dict[str, Any] = {}
 
     def put(self, payload: Any) -> str:
         h = content_hash(payload)
-        self._items[h] = payload
+        self._data[h] = copy.deepcopy(payload)
         return h
 
     def get(self, h: str) -> Any:
-        if h not in self._items:
-            raise KeyError(f"payload not found: {h}")
-        return self._items[h]
+        if h not in self._data:
+            raise KeyError(h)
+        return copy.deepcopy(self._data[h])
 
     def has(self, h: str) -> bool:
-        return h in self._items
+        return h in self._data
 
     def __len__(self) -> int:
-        return len(self._items)
+        return len(self._data)
+
+    def __contains__(self, h: str) -> bool:
+        return h in self._data
 
 
-# --------------------------------------------------------------------------
-# Keys / signatures (ed25519 via cryptography)
-# --------------------------------------------------------------------------
-
-
-def _seed_bytes(seed: Any) -> bytes:
-    if isinstance(seed, bytes):
-        return seed
-    return str(seed).encode("utf-8")
+# ---------------------------------------------------------------------------
+# Keys / ed25519 signatures / posts / PoW
+# ---------------------------------------------------------------------------
 
 
 class KeyPair:
-    """Ed25519 keypair derived deterministically from a seed."""
-
-    def __init__(self, seed: Any, name: str = "key") -> None:
-        digest = hashlib.sha256(_seed_bytes(seed)).digest()
-        self._priv = Ed25519PrivateKey.from_private_bytes(digest)
+    def __init__(self, seed: bytes) -> None:
+        self._priv = Ed25519PrivateKey.from_private_bytes(seed)
         self._pub = self._priv.public_key()
-        self.pubkey_hex = self._pub.public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
-        self.name = name
+        raw = self._pub.public_bytes_raw()
+        self.pubkey_hex = raw.hex()
 
     def sign(self, msg: bytes) -> str:
+        if isinstance(msg, str):
+            msg = msg.encode("utf-8")
         return self._priv.sign(msg).hex()
 
     def __repr__(self) -> str:  # pragma: no cover - debug helper
-        return f"KeyPair({self.name}, {self.pubkey_hex[:12]}…)"
+        return f"KeyPair({self.pubkey_hex[:12]}…)"
 
 
-def key_from_seed(seed: Any, name: str = "key") -> KeyPair:
-    return KeyPair(seed, name)
+def key_from_seed(seed: str, label: str = "") -> KeyPair:
+    material = f"qwg/key/1|{seed}|{label}".encode("utf-8")
+    return KeyPair(hashlib.sha256(material).digest())
 
 
-def generate_key(name: str = "key") -> KeyPair:
-    return KeyPair(os.urandom(32), name)
-
-
-def verify_signature(pubkey_hex: str, sig_hex: str, msg: bytes) -> bool:
-    if not is_hex64(pubkey_hex) or not is_sig_hex(sig_hex):
+def verify_signature(pubkey_hex: Any, sig_hex: Any, msg: bytes) -> bool:
+    if not isinstance(pubkey_hex, str) or not isinstance(sig_hex, str):
+        return False
+    if len(pubkey_hex) != 64 or len(sig_hex) != 128:
         return False
     try:
-        pub = Ed25519PublicKey.from_public_bytes(bytes.fromhex(pubkey_hex))
-        pub.verify(bytes.fromhex(sig_hex), msg)
+        pub_bytes = bytes.fromhex(pubkey_hex)
+        sig_bytes = bytes.fromhex(sig_hex)
+        pub = Ed25519PublicKey.from_public_bytes(pub_bytes)
+        pub.verify(sig_bytes, msg)
         return True
-    except Exception:
+    except (ValueError, InvalidSignature, Exception):
         return False
-
-
-# --------------------------------------------------------------------------
-# Post envelope + PoW
-# --------------------------------------------------------------------------
-
-_POST_KEYS = {"text", "author", "sig", "nonce"}
-
-
-def validate_post_envelope(post: Any) -> dict:
-    if not isinstance(post, dict):
-        raise PostError("post must be an object")
-    if set(post) != _POST_KEYS:
-        raise PostError("post envelope keys must be exactly text,author,sig,nonce")
-    if not isinstance(post["text"], str):
-        raise PostError("post.text must be a string")
-    if len(post["text"].encode("utf-8")) > MAX_TEXT_BYTES:
-        raise PostError(f"post.text exceeds {MAX_TEXT_BYTES}-byte cap")
-    if not is_hex64(post["author"]):
-        raise PostError("post.author must be 64-hex ed25519 pubkey")
-    if not is_sig_hex(post["sig"]):
-        raise PostError("post.sig must be 128-hex ed25519 signature")
-    if not _is_int(post["nonce"]) or post["nonce"] < 0:
-        raise PostError("post.nonce must be a non-negative int")
-    return post
 
 
 def pow_prefix(text: str, author: str, sig: str) -> bytes:
-    return canonical_json({"author": author, "sig": sig, "text": text})
+    return text.encode("utf-8") + b"|" + author.encode("utf-8") + b"|" + sig.encode("utf-8")
 
 
-def pow_digest(prefix: bytes, nonce: int) -> bytes:
-    return hashlib.sha256(prefix + int(nonce).to_bytes(8, "little")).digest()
-
-
-def leading_zero_bits(digest: bytes) -> int:
-    count = 0
-    for byte in digest:
-        if byte == 0:
-            count += 8
-            continue
-        count += 8 - byte.bit_length()
-        break
-    return count
+def _nonce_bytes(nonce: int) -> bytes:
+    return struct.pack(">Q", nonce)
 
 
 def check_pow(prefix: bytes, nonce: int, bits: int) -> bool:
-    if bits <= 0:
-        return True
-    return leading_zero_bits(pow_digest(prefix, nonce)) >= bits
+    if not _is_int(nonce) or nonce < 0 or nonce >= (1 << 64):
+        return False
+    if not isinstance(bits, int) or bits < 0 or bits > 256:
+        return False
+    digest = hashlib.sha256(prefix + _nonce_bytes(nonce)).digest()
+    full = bits // 8
+    rem = bits % 8
+    if full and digest[:full] != b"\x00" * full:
+        return False
+    if rem and digest[full] >= (1 << (8 - rem)):
+        return False
+    return True
 
 
-def mine_nonce(prefix: bytes, bits: int, start: int = 0, max_iter: int | None = None) -> int:
-    """Find a nonce with `bits` leading zero bits.  Raises GraphBusError if capped."""
-    if bits <= 0:
-        return start
-    full, rem = divmod(bits, 8)
-    zero_bytes = b"\x00" * full
-    threshold = (1 << (8 - rem)) if rem else 0
-    sha = hashlib.sha256
-    nonce = start
-    iters = 0
-    while True:
-        d = sha(prefix + nonce.to_bytes(8, "little")).digest()
-        if d[:full] == zero_bytes and (rem == 0 or d[full] < threshold):
-            return nonce
-        nonce += 1
-        iters += 1
-        if max_iter is not None and iters >= max_iter:
-            raise PowError(f"could not mine {bits} bits in {max_iter} iterations")
-
-
-def make_post(text: str, keypair: KeyPair, bits: int) -> dict:
+def make_post(text: str, key: KeyPair, bits: int) -> dict:
+    if not isinstance(text, str):
+        raise PostError("text_not_str")
     if len(text.encode("utf-8")) > MAX_TEXT_BYTES:
-        raise PostError(f"post.text exceeds {MAX_TEXT_BYTES}-byte cap")
-    sig = keypair.sign(text.encode("utf-8"))
-    prefix = pow_prefix(text, keypair.pubkey_hex, sig)
-    nonce = mine_nonce(prefix, bits)
-    post = {"text": text, "author": keypair.pubkey_hex, "sig": sig, "nonce": nonce}
-    validate_post_envelope(post)
-    return post
+        raise PostError("text_too_long")
+    author = key.pubkey_hex
+    sig = key.sign(text.encode("utf-8"))
+    prefix = pow_prefix(text, author, sig)
+    nonce = 0
+    while not check_pow(prefix, nonce, bits):
+        nonce += 1
+    return {"text": text, "author": author, "sig": sig, "nonce": nonce}
+
+
+def validate_post_envelope(post: Any) -> None:
+    if not isinstance(post, dict):
+        raise PostError("not_object")
+    if set(post) != {"text", "author", "sig", "nonce"}:
+        raise PostError("bad_envelope_fields")
+    text = post["text"]
+    if not isinstance(text, str):
+        raise PostError("text_not_str")
+    if len(text.encode("utf-8")) > MAX_TEXT_BYTES:
+        raise PostError("text_too_long")
+    if not is_hex64(post["author"]):
+        raise PostError("bad_author")
+    sig = post["sig"]
+    if not (isinstance(sig, str) and len(sig) == 128 and all(c in HEX_CHARS for c in sig)):
+        raise PostError("bad_signature")
+    nonce = post["nonce"]
+    if not _is_int(nonce) or nonce < 0 or nonce >= (1 << 64):
+        raise PostError("bad_nonce")
 
 
 def post_hash(post: dict) -> str:
-    return content_hash(post)
+    return sha256_hex(
+        canonical_json(
+            {
+                "text": post["text"],
+                "author": post["author"],
+                "sig": post["sig"],
+                "nonce": post["nonce"],
+            }
+        )
+    )
 
 
-def verify_post(post: Any, bits_required: int) -> dict:
+def verify_post(post: dict, bits: int) -> None:
     validate_post_envelope(post)
-    if not verify_signature(post["author"], post["sig"], post["text"].encode("utf-8")):
-        raise SignatureError("post signature does not verify")
+    msg = post["text"].encode("utf-8")
+    if not verify_signature(post["author"], post["sig"], msg):
+        raise SignatureError("bad_signature")
     prefix = pow_prefix(post["text"], post["author"], post["sig"])
-    if not check_pow(prefix, post["nonce"], bits_required):
-        raise PowError(f"post needs {bits_required} leading zero bits")
-    return post
+    if not check_pow(prefix, post["nonce"], bits):
+        raise PowError(f"pow_below_{bits}_bits")
 
 
-# --------------------------------------------------------------------------
-# Key classes, stake / verifier bond ledger, payments
-# --------------------------------------------------------------------------
+def cairn_hash_of_post(post: dict) -> str | None:
+    cairn = parse_cairn_text(post.get("text"))
+    if cairn is None:
+        return None
+    return cairn_hash(cairn, post["author"])
 
 
-def key_class(pubkey: str, ledger: "VerifierBondLedger", registry: Iterable[str], min_bond: int = MIN_BOND) -> str:
-    """Swarm key class from registry membership + active verifier bond."""
-    reg = registry if isinstance(registry, (set, frozenset, list, tuple, dict)) else set(registry)
-    if pubkey in reg and ledger.bonded(pubkey) >= min_bond:
-        return "swarm"
-    if ledger.legacy_stake.get(pubkey, 0) >= LEGACY_MIN_STAKE or ledger.bonded(pubkey) > 0:
-        return "staked_anonymous"
-    return "anonymous"
+# ---------------------------------------------------------------------------
+# Clocks, ledger, payments, rate limiter
+# ---------------------------------------------------------------------------
+
+
+class FakeClock:
+    def __init__(self, start: float = 0.0) -> None:
+        self.t = float(start)
+
+    def __call__(self) -> float:
+        return self.t
+
+    def advance(self, seconds: float) -> float:
+        self.t += float(seconds)
+        return self.t
 
 
 class VerifierBondLedger:
-    """Verifier bonds + legacy (non-swarm) stake + slashes.
+    """Verifier bond ledger.
 
-    Bonds are only created from inscribed `kind: "bond"` cairns via the
-    internal `_record_bond_cairn` hook that `BusState` calls after schema,
-    signature, PoW, registry and payload checks all pass.  There is no public
-    method that credits a bond directly.
-
-    `credit_legacy_stake` records pre-schema stake.  It only affects the
-    posting tier (14-bit staked-anonymous) and never counts as a bond.
+    Only fresh bond cairns call ``add_bond``. ``credit_legacy_stake`` records
+    pre-schema stake, which can lower PoW to 14 bits but is NEVER a bond.
     """
 
     def __init__(self) -> None:
+        self.records: dict[str, list[dict]] = defaultdict(list)
+        self.bond_cairns: dict[str, str] = {}
         self.legacy_stake: dict[str, int] = defaultdict(int)
-        self.bonds: dict[str, list[dict]] = defaultdict(list)
-        self.slashed_total: dict[str, int] = defaultdict(int)
-        self.bond_cairns: dict[str, str] = {}  # cairn hash -> verifier
+        self.slashed_totals: dict[str, int] = defaultdict(int)
 
-    # -- legacy tier only, never a bond -----------------------------------
     def credit_legacy_stake(self, pubkey: str, amount: int) -> None:
-        if not _is_int(amount) or amount <= 0:
-            raise GraphBusError("legacy stake amount must be a positive int")
-        self.legacy_stake[pubkey] += amount
+        self.legacy_stake[pubkey] += int(amount)
 
-    # -- bond bookkeeping (called by BusState on a fresh bond cairn) ------
-    def _record_bond_cairn(self, pubkey: str, cairn_hash_hex: str, amount: int) -> None:
-        if not _is_int(amount) or amount <= 0:
-            raise SchemaError("bond amount must be a positive int")
-        if cairn_hash_hex in self.bond_cairns:
-            raise GraphBusError("bond cairn already applied")
-        self.bond_cairns[cairn_hash_hex] = pubkey
-        self.bonds[pubkey].append(
-            {"cairn": cairn_hash_hex, "amount": amount, "slashed": False, "slash_reason": None}
+    def legacy_staked(self, pubkey: str) -> int:
+        return self.legacy_stake.get(pubkey, 0)
+
+    def add_bond(self, pubkey: str, amount: int, cairn: str, slot: int | None = None) -> None:
+        self.records[pubkey].append(
+            {"cairn": cairn, "amount": int(amount), "slot": slot, "active": True}
         )
+        self.bond_cairns[cairn] = pubkey
 
-    def bonded(self, pubkey: str) -> int:
-        return sum(b["amount"] for b in self.bonds.get(pubkey, []) if not b["slashed"])
+    # compatibility alias
+    bond = add_bond
 
     def bond_records(self, pubkey: str) -> list[dict]:
-        return list(self.bonds.get(pubkey, []))
+        return [copy.deepcopy(r) for r in self.records.get(pubkey, [])]
+
+    def bonded(self, pubkey: str) -> int:
+        return sum(r["amount"] for r in self.records.get(pubkey, []) if r.get("active"))
 
     def slashed(self, pubkey: str) -> int:
-        return self.slashed_total.get(pubkey, 0)
+        return self.slashed_totals.get(pubkey, 0)
 
-    def slash_all(self, pubkey: str, reason: str) -> int:
-        """Slash every active bond of `pubkey`; returns slashed amount."""
+    def slashed_table(self) -> dict[str, int]:
+        return {pk: amt for pk, amt in self.slashed_totals.items() if amt > 0}
+
+    def slash_all(self, pubkey: str, reason: str = "") -> int:
         total = 0
-        for rec in self.bonds.get(pubkey, []):
-            if rec["slashed"]:
-                continue
-            rec["slashed"] = True
-            rec["slash_reason"] = reason
-            total += rec["amount"]
-        if total:
-            self.slashed_total[pubkey] += total
+        for rec in self.records.get(pubkey, []):
+            if rec.get("active"):
+                total += rec["amount"]
+                rec["active"] = False
+                rec["slashed_reason"] = reason
+        self.slashed_totals[pubkey] += total
         return total
+
+    def bonded_keys(self) -> list[str]:
+        return sorted(set(self.bond_cairns.values()))
 
 
 class PaymentLedger:
-    """Tips / payments.  Never read by f, never affects trust or evidence."""
+    """Tips/payments: allocation only. Never truth, never router/verify trust."""
 
     def __init__(self) -> None:
         self.tips: list[dict] = []
         self.balances: dict[str, int] = defaultdict(int)
 
-    def tip(self, sender: str, receiver: str, amount: int, memo: str = "") -> dict:
-        if not _is_int(amount) or amount <= 0:
-            raise GraphBusError("tip amount must be a positive int")
-        rec = {"sender": sender, "receiver": receiver, "amount": amount, "memo": memo}
-        self.tips.append(rec)
-        self.balances[sender] -= amount
-        self.balances[receiver] += amount
-        return rec
-
-
-# --------------------------------------------------------------------------
-# Rate limiter: swarm token bucket vs anonymous fixed window
-# --------------------------------------------------------------------------
+    def tip(self, sender: str, recipient: str, amount: int, memo: str = "") -> dict:
+        entry = {
+            "schema": "qwg/tip/1",
+            "from": sender,
+            "to": recipient,
+            "amount": int(amount),
+            "memo": memo,
+        }
+        self.tips.append(entry)
+        self.balances[sender] -= int(amount)
+        self.balances[recipient] += int(amount)
+        return entry
 
 
 class RateLimiter:
+    """Two classes of graph rate limit (REBUILD v0.2 step 2 settings).
+
+    * anonymous + staked_anonymous: 2 posts / 30 min per key (continuous bucket).
+    * swarm: token bucket, burst 60, refill 1 token/sec (60 posts/min).
+    """
+
+    def __init__(self) -> None:
+        self.swarm_burst = SWARM_BURST
+        self._buckets: dict[tuple[str, str], dict[str, float]] = {}
+
+    @staticmethod
+    def _params(cls: str) -> tuple[float, float]:
+        if cls == "swarm":
+            return float(SWARM_BURST), float(SWARM_BURST) / float(SWARM_WINDOW_SECONDS)
+        return float(ANON_BURST), float(ANON_BURST) / float(ANON_WINDOW_SECONDS)
+
+    def _refill(self, key: str, cls: str, now: float) -> dict[str, float]:
+        cap, rate = self._params(cls)
+        bucket = self._buckets.get((key, cls))
+        if bucket is None:
+            bucket = {"tokens": cap, "last": float(now), "window": int(float(now) // ANON_WINDOW_SECONDS)}
+            self._buckets[(key, cls)] = bucket
+        if cls == "swarm":
+            # continuous token bucket: burst 60, refill 1 token/sec
+            elapsed = max(0.0, float(now) - bucket["last"])
+            bucket["tokens"] = min(cap, bucket["tokens"] + elapsed * rate)
+            bucket["last"] = float(now)
+        else:
+            # discrete 30-min window: 2 posts per key per window
+            window = int(float(now) // ANON_WINDOW_SECONDS)
+            if bucket["window"] != window:
+                bucket["window"] = window
+                bucket["tokens"] = cap
+            bucket["last"] = float(now)
+        return bucket
+
+    def allow(self, key: str, cls: str, now: float) -> bool:
+        bucket = self._refill(key, cls, now)
+        if bucket["tokens"] >= 1.0:
+            bucket["tokens"] -= 1.0
+            return True
+        return False
+
+    def remaining_swarm_tokens(self, key: str, now: float) -> float:
+        bucket = self._refill(key, "swarm", now)
+        return bucket["tokens"]
+
+
+# ---------------------------------------------------------------------------
+# Mock qwencoin graph + relay node
+# ---------------------------------------------------------------------------
+
+
+class MockQwencoinGraph:
+    """In-memory mock of the qwencoin graph post bus.
+
+    ``posts`` are inscribed/visible posts. ``relay_queue`` holds posts waiting
+    for a node with QWG_RELAY=1 + QWG_RELAY_PAY=1 + coins to inscribe them.
+    """
+
+    def __init__(self, bus: "GraphBus | None" = None) -> None:
+        self.bus = bus
+        self.posts: list[dict] = []
+        self.relay_queue: list[dict] = []
+        self.relays = False
+        self._inscribed_hashes: set[str] = set()
+        self._queued_hashes: set[str] = set()
+        self.legacy_hashes: set[str] = set()
+        self.legacy_reasons: dict[str, str] = {}
+
+    # -- inspection helpers ------------------------------------------------
+    def is_legacy(self, post: dict) -> bool:
+        return post_hash(post) in self.legacy_hashes
+
+    # -- inscription -------------------------------------------------------
+    def _inscribe(self, post: dict, *, legacy: bool = False, reason: str = "") -> dict:
+        h = post_hash(post)
+        self._queued_hashes.discard(h)
+        self._inscribed_hashes.add(h)
+        if legacy:
+            self.legacy_hashes.add(h)
+            self.legacy_reasons[h] = reason
+        self.posts.append(post)
+        return post
+
+    def seed_legacy(self, text: str, key: KeyPair, bits: int = 20, reason: str = "") -> dict:
+        """Seed a pre-schema (legacy) post directly onto the graph.
+
+        Legacy posts are inscribed without the relay queue and marked so the
+        schema-only reader can count them as ignored legacy traffic.
+        """
+        post = make_post(text, key, bits)
+        return self._inscribe(post, legacy=True, reason=reason)
+
+    def submit(self, post: dict) -> dict:
+        """Validate + enqueue a post for the relay queue (not visible to f yet)."""
+        if self.bus is not None:
+            bits = self.bus.pow_bits_for(post.get("author"))
+        else:
+            bits = POW_BITS["anonymous"]
+        verify_post(post, bits)
+        h = post_hash(post)
+        if h in self._inscribed_hashes or h in self._queued_hashes:
+            raise PostError("duplicate_post")
+        self.relay_queue.append(post)
+        self._queued_hashes.add(h)
+        return post
+
+
+class RelayNode:
+    """Mock relay/payer node. Inscribes queued posts only when it has both flags
+    (QWG_RELAY=1, QWG_RELAY_PAY=1) and enough coins to pay RELAY_FEE per post."""
+
     def __init__(
         self,
-        swarm_burst: int = SWARM_BURST,
-        swarm_refill: float = SWARM_REFILL_PER_SEC,
-        anon_max: int = ANON_MAX_POSTS,
-        anon_window: float = ANON_WINDOW_SECONDS,
+        coins: int = 0,
+        env: dict[str, str] | None = None,
+        graph: MockQwencoinGraph | None = None,
     ) -> None:
-        self.swarm_burst = swarm_burst
-        self.swarm_refill = swarm_refill
-        self.anon_max = anon_max
-        self.anon_window = anon_window
-        self._swarm: dict[str, list[float]] = {}  # key -> [tokens, last_ts]
-        self._anon: dict[str, list[float]] = defaultdict(list)
+        self.coins = int(coins)
+        src = os.environ if env is None else env
+        self.relays = src.get("QWG_RELAY") == "1"
+        self.pays = src.get("QWG_RELAY_PAY") == "1"
+        self.spent = 0
+        self.inscribed_count = 0
+        self.graph = graph
+        if graph is not None and self.relays and self.pays:
+            graph.relays = True
 
-    def allow(self, pubkey: str, kclass: str, now: float) -> bool:
-        if kclass == "swarm":
-            if pubkey in self._swarm:
-                tokens, last = self._swarm[pubkey]
-            else:
-                tokens, last = float(self.swarm_burst), now
-            elapsed = max(0.0, now - last)
-            tokens = min(float(self.swarm_burst), tokens + elapsed * self.swarm_refill)
-            if tokens < 1.0:
-                self._swarm[pubkey] = [tokens, now]
-                return False
-            tokens -= 1.0
-            self._swarm[pubkey] = [tokens, now]
-            return True
-        stamps = [t for t in self._anon[pubkey] if now - t < self.anon_window]
-        if len(stamps) >= self.anon_max:
-            self._anon[pubkey] = stamps
-            return False
-        stamps.append(now)
-        self._anon[pubkey] = stamps
-        return True
+    def can_drain(self) -> bool:
+        return bool(self.relays and self.pays and self.coins >= RELAY_FEE)
 
-    def remaining_swarm_tokens(self, pubkey: str, now: float) -> float:
-        if pubkey not in self._swarm:
-            return float(self.swarm_burst)
-        tokens, last = self._swarm[pubkey]
-        return min(float(self.swarm_burst), tokens + max(0.0, now - last) * self.swarm_refill)
+    def drain(self, graph: MockQwencoinGraph) -> list[dict]:
+        if not (self.relays and self.pays):
+            return []
+        graph.relays = True
+        drained: list[dict] = []
+        while graph.relay_queue and self.coins >= RELAY_FEE:
+            post = graph.relay_queue.pop(0)
+            graph._inscribe(post)
+            self.coins -= RELAY_FEE
+            self.spent += RELAY_FEE
+            self.inscribed_count += 1
+            drained.append(post)
+        return drained
 
 
-# --------------------------------------------------------------------------
-# Bus state machine: bonds, claims/results/verify evidence, retracts, trust
-# --------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# BusState: deterministic cairn state machine (used by GraphBus and f_read)
+# ---------------------------------------------------------------------------
 
 
 class BusState:
-    """Deterministic replay machine over inscribed cairns (used live and by f).
-
-    Only `process` mutates state; only a valid `kind: "bond"` cairn can create
-    a verifier bond; only accepted `kind: "verify"` cairns create evidence and
-    move trust; an upheld retract (k distinct staked verifier keys, none the
-    bad verifier or the result's worker) slashes and rolls back.
-    """
-
     def __init__(
         self,
-        registry: Iterable[str] | None = None,
+        registry: Iterable[str] = (),
         ledger: VerifierBondLedger | None = None,
         store: ContentStore | None = None,
         k: int = K_RETRACT,
         min_bond: int = MIN_BOND,
         alpha: float = TRUST_ALPHA,
     ) -> None:
-        self.registry: set[str] = registry if isinstance(registry, set) else set(registry or [])
+        self.registry = set(registry)
         self.ledger = ledger if ledger is not None else VerifierBondLedger()
         self.store = store if store is not None else ContentStore()
-        self.k = k
-        self.min_bond = min_bond
-        self.alpha = alpha
+        self.k = int(k)
+        self.min_bond = int(min_bond)
+        self.alpha = float(alpha)
 
-        self.seen: set[str] = set()
-        self.cairns: dict[str, dict] = {}
-        self.order: list[str] = []
         self.claims: dict[str, dict] = {}
         self.results: dict[str, dict] = {}
-        self.all_verifies: dict[str, dict] = {}
-        self.verifies: dict[str, dict] = {}  # active verify evidence (not retracted)
-        self.retracts: dict[str, dict] = {}  # verify hash -> dispute record
-        self.retract_targets: dict[str, str] = {}  # retract cairn hash -> verify hash
-        self.trust_journal: dict[str, list[str]] = defaultdict(list)
-        self.ignored: list[dict] = []
+        self.verifies: dict[str, dict] = {}
+        self.retract_cairns: dict[str, str] = {}  # retract cairn hash -> target verify hash
+        self.retracts: dict[str, dict] = {}  # target verify hash -> {supporters, upheld, ...}
         self.upheld_retracts: list[str] = []
+        self.known: set[str] = set()
+        self.processed: set[str] = set()
 
-    # -- helpers ----------------------------------------------------------
+        self._evidence: list[dict] = []
+        self._trust: dict[str, float] = {}
+
+    # -- key classes -------------------------------------------------------
     def classify(self, pubkey: str) -> str:
-        return key_class(pubkey, self.ledger, self.registry, self.min_bond)
+        bonded = self.ledger.bonded(pubkey)
+        if pubkey in self.registry and bonded >= self.min_bond:
+            return "swarm"
+        if bonded > 0 or self.ledger.legacy_staked(pubkey) > 0:
+            return "staked_anonymous"
+        return "anonymous"
 
-    def _payload(self, body_hash: str) -> Any | None:
-        try:
-            return self.store.get(body_hash)
-        except KeyError:
-            return None
+    # -- trust / evidence views -------------------------------------------
+    def trust(self, pubkey: str) -> float:
+        return float(self._trust.get(pubkey, 0.0))
 
-    def _ignore(self, h: str | None, reason: str, author: str | None = None, kind: str | None = None) -> dict:
-        rec = {"status": "ignored", "hash": h, "reason": reason, "author": author, "kind": kind}
-        self.ignored.append(rec)
+    def trust_table(self) -> dict[str, float]:
+        return dict(self._trust)
+
+    def verify_evidence(self) -> list[dict]:
+        return copy.deepcopy(self._evidence)
+
+    def retracts_public(self) -> dict[str, dict]:
+        out: dict[str, dict] = {}
+        for target, entry in self.retracts.items():
+            out[target] = {
+                "supporters": list(entry["supporters"]),
+                "upheld": bool(entry["upheld"]),
+                "retract_cairns": list(entry["retract_cairns"]),
+                "slashed": int(entry.get("slashed", 0)),
+            }
+        return out
+
+    # -- helpers -----------------------------------------------------------
+    @staticmethod
+    def _rec(status: str, reason: str = "", **kw: Any) -> dict:
+        rec = {"status": status}
+        if reason:
+            rec["reason"] = reason
+        rec.update(kw)
         return rec
 
-    def _accept(self, h: str, cairn: dict, author: str) -> dict:
-        self.cairns[h] = cairn
-        self.order.append(h)
-        return {"status": "accepted", "hash": h, "kind": cairn["kind"], "author": author}
+    def _ignored(self, cairn_hash_value: str, author: str, reason: str, **kw: Any) -> dict:
+        self.processed.add(cairn_hash_value)
+        return self._rec("ignored", reason, hash=cairn_hash_value, author=author, **kw)
 
-    # -- main replay step -------------------------------------------------
-    def process(self, cairn: dict, h: str | None = None, author: str | None = None) -> dict:
+    def _payload(self, cairn: dict) -> tuple[Any, bool]:
+        try:
+            return self.store.get(cairn["body"]), True
+        except KeyError:
+            return None, False
+
+    # -- main dispatch -----------------------------------------------------
+    def process(self, cairn: dict, cairn_h: str, author: str) -> dict:
+        if cairn_h in self.processed:
+            return self._rec("ignored", "duplicate", hash=cairn_h)
         try:
             validate_cairn_schema(cairn)
         except SchemaError as exc:
-            return self._ignore(h, f"schema:{exc}", author, cairn.get("kind") if isinstance(cairn, dict) else None)
-        if h is None:
-            h = cairn_hash(cairn, author)
+            return self._ignored(cairn_h, author, "schema_invalid", detail=str(exc))
+
         kind = cairn["kind"]
-        if not isinstance(author, str) or not is_hex64(author):
-            return self._ignore(h, "bad_author", author, kind)
-        if h in self.seen:
-            return self._ignore(h, "duplicate", author, kind)
-        self.seen.add(h)
+        handler = {
+            "bond": self._process_bond,
+            "claim": self._process_claim,
+            "result": self._process_result,
+            "verify": self._process_verify,
+            "retract": self._process_retract,
+            "handoff": self._process_handoff,
+        }[kind]
+        return handler(cairn, cairn_h, author)
 
-        handler = getattr(self, f"_process_{kind}")
-        return handler(cairn, h, author)
+    # -- bond --------------------------------------------------------------
+    def _process_bond(self, cairn: dict, cairn_h: str, author: str) -> dict:
+        payload, found = self._payload(cairn)
+        if not found:
+            return self._ignored(cairn_h, author, "payload_missing")
+        if not isinstance(payload, dict):
+            return self._ignored(cairn_h, author, "bad_bond_fields")
+        if payload.get("schema") != BOND_SCHEMA:
+            return self._ignored(cairn_h, author, "bad_bond_schema")
+        if set(payload) != {"schema", "verifier", "amount"}:
+            return self._ignored(cairn_h, author, "bad_bond_fields")
+        if payload["verifier"] != author:
+            return self._ignored(cairn_h, author, "bond_verifier_mismatch")
+        amount = payload["amount"]
+        if not _is_int(amount) or amount <= 0:
+            return self._ignored(cairn_h, author, "bad_bond_amount")
+        if author not in self.registry:
+            return self._ignored(cairn_h, author, "not_in_swarm_registry")
+        if cairn["prev"] != ZERO_HASH:
+            return self._ignored(cairn_h, author, "bond_prev_not_genesis")
 
-    def _process_claim(self, cairn: dict, h: str, author: str) -> dict:
+        self.ledger.add_bond(author, amount, cairn_h, slot=cairn["slot"])
+        self.known.add(cairn_h)
+        self.processed.add(cairn_h)
+        return self._rec(
+            "accepted", kind="bond", hash=cairn_h, verifier=author, amount=amount,
+            bonded=self.ledger.bonded(author),
+        )
+
+    # -- claim -------------------------------------------------------------
+    def _process_claim(self, cairn: dict, cairn_h: str, author: str) -> dict:
         if cairn["prev"] != cairn["task"]:
-            return self._ignore(h, "claim_prev_not_task", author, "claim")
-        self.claims[h] = {
+            return self._ignored(cairn_h, author, "claim_prev_not_task")
+        self.claims[cairn_h] = {
+            "hash": cairn_h,
             "author": author,
             "task": cairn["task"],
             "lease": cairn["lease"],
             "slot": cairn["slot"],
-            "body": cairn["body"],
+            "cairn": copy.deepcopy(cairn),
         }
-        return self._accept(h, cairn, author)
+        self.known.add(cairn_h)
+        self.processed.add(cairn_h)
+        return self._rec("accepted", kind="claim", hash=cairn_h, task=cairn["task"], author=author)
 
-    def _process_handoff(self, cairn: dict, h: str, author: str) -> dict:
-        if cairn["prev"] not in self.cairns:
-            return self._ignore(h, "handoff_missing_prev", author, "handoff")
-        return self._accept(h, cairn, author)
-
-    def _process_result(self, cairn: dict, h: str, author: str) -> dict:
+    # -- result ------------------------------------------------------------
+    def _process_result(self, cairn: dict, cairn_h: str, author: str) -> dict:
         claim = self.claims.get(cairn["prev"])
         if claim is None:
-            return self._ignore(h, "result_missing_claim", author, "result")
-        if claim["task"] != cairn["task"]:
-            return self._ignore(h, "result_task_mismatch", author, "result")
+            return self._ignored(cairn_h, author, "result_missing_claim")
         if claim["author"] != author:
-            return self._ignore(h, "result_not_by_claimer", author, "result")
-        self.results[h] = {
-            "author": author,
+            return self._ignored(cairn_h, author, "result_not_by_claimer")
+        if claim["task"] != cairn["task"]:
+            return self._ignored(cairn_h, author, "result_task_mismatch")
+        score = cairn["score"]
+        self.results[cairn_h] = {
+            "hash": cairn_h,
+            "worker": author,
             "task": cairn["task"],
             "claim": cairn["prev"],
-            "score": cairn["score"]["value"],
-            "eval_set": cairn["score"]["eval_set"],
+            "eval_set": score["eval_set"],
+            "value": score["value"],
+            "slot": cairn["slot"],
+            "cairn": copy.deepcopy(cairn),
+        }
+        self.known.add(cairn_h)
+        self.processed.add(cairn_h)
+        return self._rec(
+            "accepted", kind="result", hash=cairn_h, task=cairn["task"], worker=author,
+            eval_set=score["eval_set"], value=score["value"],
+        )
+
+    # -- verify ------------------------------------------------------------
+    def _process_verify(self, cairn: dict, cairn_h: str, author: str) -> dict:
+        result = self.results.get(cairn["prev"])
+        if result is None:
+            return self._ignored(cairn_h, author, "verify_missing_result")
+        if result["task"] != cairn["task"]:
+            return self._ignored(cairn_h, author, "verify_task_mismatch")
+        if author == result["worker"]:
+            return self._ignored(cairn_h, author, "self_verify")
+        if self.classify(author) != "swarm":
+            return self._ignored(cairn_h, author, "verifier_not_staked")
+        score = cairn["score"]
+        if score["eval_set"] != result["eval_set"]:
+            return self._ignored(cairn_h, author, "verify_eval_set_mismatch")
+
+        value = float(score["value"])
+        worker = result["worker"]
+        prev_trust = self._trust.get(worker, 0.0)
+        self._trust[worker] = self.alpha * value + (1.0 - self.alpha) * prev_trust
+
+        entry = {
+            "verify": cairn_h,
+            "schema": SCHEMA,
+            "kind": "verify",
+            "task": cairn["task"],
+            "prev": cairn["prev"],
+            "worker": worker,
+            "verifier": author,
+            "score": value,
+            "eval_set": score["eval_set"],
             "slot": cairn["slot"],
             "body": cairn["body"],
         }
-        return self._accept(h, cairn, author)
+        self._evidence.append(entry)
+        self.verifies[cairn_h] = copy.deepcopy(entry)
+        self.known.add(cairn_h)
+        self.processed.add(cairn_h)
+        return self._rec(
+            "accepted", kind="verify", hash=cairn_h, worker=worker, verifier=author,
+            score=value, eval_set=score["eval_set"], trust=self._trust[worker],
+        )
 
-    def _process_verify(self, cairn: dict, h: str, author: str) -> dict:
-        res = self.results.get(cairn["prev"])
-        if res is None:
-            return self._ignore(h, "verify_missing_result", author, "verify")
-        if res["task"] != cairn["task"]:
-            return self._ignore(h, "verify_task_mismatch", author, "verify")
-        if author == res["author"]:
-            return self._ignore(h, "self_verify", author, "verify")
-        if cairn["score"]["eval_set"] != res["eval_set"]:
-            return self._ignore(h, "verify_eval_set_mismatch", author, "verify")
-        if self.classify(author) != "swarm":
-            return self._ignore(h, "verifier_not_staked", author, "verify")
-        rec = {
-            "schema": SCHEMA,
-            "kind": "verify",
-            "verify": h,
-            "result": cairn["prev"],
-            "task": cairn["task"],
-            "worker": res["author"],
-            "verifier": author,
-            "score": cairn["score"]["value"],
-            "eval_set": cairn["score"]["eval_set"],
-            "slot": cairn["slot"],
-        }
-        self.all_verifies[h] = rec
-        self.verifies[h] = rec
-        self.trust_journal[res["author"]].append(h)
-        return self._accept(h, cairn, author)
-
-    def _process_retract(self, cairn: dict, h: str, author: str) -> dict:
-        payload = self._payload(cairn["body"])
+    # -- retract -----------------------------------------------------------
+    def _dispute_payload(self, cairn: dict) -> tuple[dict | None, str]:
+        payload, found = self._payload(cairn)
+        if not found:
+            return None, "payload_missing"
         if not isinstance(payload, dict):
-            return self._ignore(h, "payload_missing", author, "retract")
+            return None, "bad_dispute_fields"
         if payload.get("schema") != DISPUTE_SCHEMA:
-            return self._ignore(h, "bad_dispute_schema", author, "retract")
-        if set(payload) - {"schema", "retract_of", "recomputed_score", "eval_set", "reason"}:
-            return self._ignore(h, "bad_dispute_fields", author, "retract")
-        for f in ("retract_of", "eval_set"):
-            if not is_hex64(payload.get(f)):
-                return self._ignore(h, "bad_dispute_fields", author, "retract")
-        if not _is_number(payload.get("recomputed_score")):
-            return self._ignore(h, "bad_dispute_score", author, "retract")
+            return None, "bad_dispute_schema"
+        allowed = {"schema", "retract_of", "recomputed_score", "eval_set", "reason"}
+        required = {"schema", "retract_of", "recomputed_score", "eval_set"}
+        keys = set(payload)
+        if not required.issubset(keys) or not keys.issubset(allowed):
+            return None, "bad_dispute_fields"
+        if not is_hex64(payload["retract_of"]):
+            return None, "bad_dispute_fields"
+        if not _is_finite_number(payload["recomputed_score"]):
+            return None, "bad_dispute_fields"
+        if not is_hex64(payload["eval_set"]):
+            return None, "bad_dispute_fields"
+        return payload, ""
 
-        # Opening retract answers the verify; siding retract answers an
-        # earlier retract in the same dispute.
-        if cairn["prev"] in self.all_verifies:
-            target = cairn["prev"]
-        elif cairn["prev"] in self.retract_targets:
-            target = self.retract_targets[cairn["prev"]]
-        else:
-            return self._ignore(h, "retract_missing_verify", author, "retract")
+    def _resolve_retract_target(self, cairn: dict, payload: dict) -> tuple[str | None, str]:
+        prev = cairn["prev"]
+        target = payload["retract_of"]
+        if prev in self.verifies:
+            if target != prev:
+                return None, "retract_target_mismatch"
+            return target, ""
+        if prev in self.retract_cairns:
+            if target != self.retract_cairns[prev]:
+                return None, "retract_target_mismatch"
+            return target, ""
+        return None, "retract_missing_verify"
 
-        ev = self.all_verifies[target]
-        if cairn["task"] != ev["task"]:
-            return self._ignore(h, "retract_task_mismatch", author, "retract")
-        if payload["retract_of"] != target:
-            return self._ignore(h, "retract_target_mismatch", author, "retract")
-        if payload["eval_set"] != ev["eval_set"]:
-            return self._ignore(h, "retract_eval_set_mismatch", author, "retract")
-        if abs(payload["recomputed_score"] - ev["score"]) <= SCORE_TOL:
-            return self._ignore(h, "verify_not_disproved", author, "retract")
+    def _process_retract(self, cairn: dict, cairn_h: str, author: str) -> dict:
+        payload, reason = self._dispute_payload(cairn)
+        if payload is None:
+            return self._ignored(cairn_h, author, reason)
+        target, reason = self._resolve_retract_target(cairn, payload)
+        if target is None:
+            return self._ignored(cairn_h, author, reason)
+        verify = self.verifies.get(target)
+        if verify is None:
+            return self._ignored(cairn_h, author, "retract_missing_verify")
+        if cairn["task"] != verify["task"]:
+            return self._ignored(cairn_h, author, "retract_task_mismatch")
+        if payload["eval_set"] != verify["eval_set"]:
+            return self._ignored(cairn_h, author, "retract_eval_set_mismatch")
+        recomputed = float(payload["recomputed_score"])
+        if abs(recomputed - verify["score"]) <= DISPROOF_TOLERANCE:
+            return self._ignored(cairn_h, author, "verify_not_disproved")
 
-        self.retract_targets[h] = target
-        self._accept(h, cairn, author)
-        dispute = self.retracts.get(target)
-        if dispute is None:
-            dispute = {
-                "verify": target,
-                "result": ev["result"],
-                "task": ev["task"],
-                "worker": ev["worker"],
-                "bad_verifier": ev["verifier"],
-                "supporters": [],
-                "cairns": [],
-                "upheld": False,
-            }
-            self.retracts[target] = dispute
-        dispute["cairns"].append(h)
+        self.processed.add(cairn_h)
+        self.retract_cairns[cairn_h] = target
+        self.known.add(cairn_h)
+        entry = self.retracts.setdefault(
+            target, {"supporters": [], "upheld": False, "retract_cairns": [], "slashed": 0}
+        )
+        entry["retract_cairns"].append(cairn_h)
 
-        # Only a currently bonded swarm verifier counts toward k, and it must
-        # be someone other than the bad verifier and the result's worker.
         eligible = (
             self.classify(author) == "swarm"
-            and author != ev["verifier"]
-            and author != ev["worker"]
+            and author != verify["verifier"]
+            and author != verify["worker"]
         )
-        if eligible and author not in dispute["supporters"]:
-            dispute["supporters"].append(author)
+        if eligible and author not in entry["supporters"]:
+            entry["supporters"].append(author)
 
-        if not dispute["upheld"] and len(dispute["supporters"]) >= self.k:
-            dispute["upheld"] = True
-            self.upheld_retracts.append(target)
-            self.ledger.slash_all(ev["verifier"], f"retract_upheld:{target}")
-            self.verifies.pop(target, None)
-            journal = self.trust_journal.get(ev["worker"])
-            if journal and target in journal:
-                journal.remove(target)
-        return {
-            "status": "accepted",
-            "hash": h,
-            "kind": "retract",
-            "author": author,
-            "target": target,
-            "supporters": len(dispute["supporters"]),
-            "upheld": dispute["upheld"],
-        }
+        if len(entry["supporters"]) >= self.k and not entry["upheld"]:
+            entry["upheld"] = True
+            entry["slashed"] = self._uphold_retract(target, verify)
 
-    def _process_bond(self, cairn: dict, h: str, author: str) -> dict:
-        if author not in self.registry:
-            return self._ignore(h, "not_in_swarm_registry", author, "bond")
-        if cairn["prev"] != ZERO_HASH:
-            return self._ignore(h, "bond_prev_not_genesis", author, "bond")
-        payload = self._payload(cairn["body"])
-        if not isinstance(payload, dict):
-            return self._ignore(h, "payload_missing", author, "bond")
-        if payload.get("schema") != BOND_SCHEMA:
-            return self._ignore(h, "bad_bond_schema", author, "bond")
-        if set(payload) != {"schema", "verifier", "amount"}:
-            return self._ignore(h, "bad_bond_fields", author, "bond")
-        if payload.get("verifier") != author:
-            return self._ignore(h, "bond_verifier_mismatch", author, "bond")
-        amount = payload.get("amount")
-        if not _is_int(amount) or amount <= 0:
-            return self._ignore(h, "bad_bond_amount", author, "bond")
-        self.ledger._record_bond_cairn(author, h, amount)
-        return self._accept(h, cairn, author)
+        return self._rec(
+            "accepted",
+            kind="retract",
+            hash=cairn_h,
+            target=target,
+            supporters=len(entry["supporters"]),
+            upheld=bool(entry["upheld"]),
+            task=cairn["task"],
+            author=author,
+        )
 
-    # -- derived views ----------------------------------------------------
-    def trust_table(self) -> dict[str, float]:
-        out: dict[str, float] = {}
-        for worker, hashes in self.trust_journal.items():
-            if not hashes:
-                continue
-            t = 0.0
-            for vh in hashes:
-                rec = self.all_verifies[vh]
-                t = (1.0 - self.alpha) * t + self.alpha * rec["score"]
-            out[worker] = t
-        return out
-
-    def trust(self, pubkey: str) -> float:
-        return self.trust_table().get(pubkey, 0.0)
-
-    def verify_evidence(self) -> list[dict]:
-        return [self.verifies[h] for h in self.all_verifies if h in self.verifies]
-
-    def retract_summary(self) -> dict[str, dict]:
-        return {
-            vh: {
-                "verify": vh,
-                "bad_verifier": d["bad_verifier"],
-                "supporters": list(d["supporters"]),
-                "cairns": list(d["cairns"]),
-                "upheld": d["upheld"],
-            }
-            for vh, d in self.retracts.items()
-        }
-
-
-# --------------------------------------------------------------------------
-# Mock qwencoin graph: signed posts + PoW, rate limits, legacy posts, relay
-# --------------------------------------------------------------------------
-
-
-class MockQwencoinGraph:
-    """In-memory qwencoin graph mock.
-
-    `posts` holds *inscribed* envelopes in inscription order; `relay_queue`
-    holds submitted posts waiting for a paying relay node.  Legacy pre-schema
-    posts are inscribed directly by `seed_legacy`.
-    """
-
-    def __init__(
-        self,
-        ledger: VerifierBondLedger | None = None,
-        registry: set[str] | None = None,
-        limiter: RateLimiter | None = None,
-        clock: Callable[[], float] | None = None,
-    ) -> None:
-        self.ledger = ledger if ledger is not None else VerifierBondLedger()
-        self.registry = registry if registry is not None else set()
-        self.limiter = limiter if limiter is not None else RateLimiter()
-        self.clock = clock if clock is not None else time.time
-        self.posts: list[dict] = []
-        self.relay_queue: list[dict] = []
-        self.relays: bool = False
-        self.legacy_hashes: set[str] = set()
-        self.legacy_log: list[dict] = []
-        self._inscribed_hashes: set[str] = set()
-        self._queued_hashes: set[str] = set()
-
-    # -- key class / PoW tier --------------------------------------------
-    def class_of(self, pubkey: str) -> str:
-        return key_class(pubkey, self.ledger, self.registry)
-
-    def pow_bits_for(self, pubkey: str) -> int:
-        return POW_BITS[self.class_of(pubkey)]
-
-    # -- pre-schema legacy posts -----------------------------------------
-    def seed_legacy(self, text: str, key: KeyPair, bits: int = 20, reason: str = "legacy") -> dict:
-        """Inscribe a pre-schema graph post (old vouch/tip/social/stake).
-
-        Legacy posts stay on the graph forever so readers can be tested
-        against them; `f` must ignore them because they are not qwg/cairn/1.
-        """
-        post = make_post(text, key, bits)
-        self._inscribe(post)
-        h = post_hash(post)
-        self.legacy_hashes.add(h)
-        self.legacy_log.append({"hash": h, "reason": reason, "author": key.pubkey_hex, "kind": reason})
-        return post
-
-    def _inscribe(self, post: dict) -> None:
-        self.posts.append(post)
-        self._inscribed_hashes.add(post_hash(post))
-
-    # -- submit / inscribe -------------------------------------------------
-    def submit(self, post: dict) -> dict:
-        """Validate + enqueue a signed, PoW'd post (does not inscribe it)."""
-        validate_post_envelope(post)
-        author = post["author"]
-        if not verify_signature(author, post["sig"], post["text"].encode("utf-8")):
-            raise SignatureError("post signature does not verify")
-        h = post_hash(post)
-        if h in self._inscribed_hashes or h in self._queued_hashes:
-            raise PostError("duplicate post")
-        kclass = self.class_of(author)
-        bits = POW_BITS[kclass]
-        prefix = pow_prefix(post["text"], author, post["sig"])
-        if not check_pow(prefix, post["nonce"], bits):
-            raise PowError(f"post needs {bits} leading zero bits ({kclass} key class)")
-        now = self.clock()
-        if not self.limiter.allow(author, kclass, now):
-            raise RateLimitError(f"rate limit exceeded for {kclass} key")
-        self.relay_queue.append(post)
-        self._queued_hashes.add(h)
-        return post
-
-    def inscribe(self, post: dict) -> dict:
-        """Inscribe a queued post (called by a paying relay node)."""
-        h = post_hash(post)
-        if h in self._inscribed_hashes:
-            raise PostError("post already inscribed")
-        if self.relay_queue and self.relay_queue[0] is post:
-            self.relay_queue.pop(0)
+    def _uphold_retract(self, target: str, verify: dict) -> int:
+        self.upheld_retracts.append(target)
+        # remove the disproved verify cairn from evidence
+        self._evidence = [e for e in self._evidence if e["verify"] != target]
+        # recompute trust for that worker over the remaining accepted history
+        worker = verify["worker"]
+        remaining = [e for e in self._evidence if e["worker"] == worker]
+        if remaining:
+            ema = 0.0
+            for e in remaining:
+                ema = self.alpha * float(e["score"]) + (1.0 - self.alpha) * ema
+            self._trust[worker] = ema
         else:
-            for i, q in enumerate(self.relay_queue):
-                if post_hash(q) == h:
-                    self.relay_queue.pop(i)
-                    break
-        self._queued_hashes.discard(h)
-        self._inscribe(post)
-        return post
+            self._trust.pop(worker, None)
+        # slash the lying verifier's whole active bond
+        return self.ledger.slash_all(verify["verifier"], f"upheld_retract:{target}")
 
-    def inscribed_cairn_posts(self) -> list[dict]:
-        return [p for p in self.posts if parse_cairn_text(p["text"]) is not None]
-
-
-class RelayNode:
-    """Mock qwencoin relay node gated by QWG_RELAY=1 + QWG_RELAY_PAY=1 + coins."""
-
-    def __init__(
-        self,
-        coins: int = 100,
-        env: dict | None = None,
-        fee: int = RELAY_FEE,
-        graph: MockQwencoinGraph | None = None,
-    ) -> None:
-        self.env = os.environ if env is None else env
-        self.coins = coins
-        self.fee = fee
-        self.relays = self.env.get("QWG_RELAY") == "1"
-        self.pays = self.env.get("QWG_RELAY_PAY") == "1"
-        self.inscribed_count = 0
-        self.spent = 0
-        if graph is not None and self.relays:
-            graph.relays = True
-
-    def can_drain(self) -> bool:
-        return bool(self.relays and self.pays and self.coins >= self.fee)
-
-    def drain(self, graph: MockQwencoinGraph) -> list[dict]:
-        """Inscribe queued posts FIFO while this node can pay the relay fee."""
-        if self.relays:
-            graph.relays = True
-        if not self.can_drain():
-            return []
-        out: list[dict] = []
-        while graph.relay_queue and self.coins >= self.fee:
-            post = graph.relay_queue.pop(0)
-            h = post_hash(post)
-            graph._queued_hashes.discard(h)
-            graph._inscribe(post)
-            self.coins -= self.fee
-            self.spent += self.fee
-            self.inscribed_count += 1
-            out.append(post)
-        return out
+    # -- handoff -----------------------------------------------------------
+    def _process_handoff(self, cairn: dict, cairn_h: str, author: str) -> dict:
+        if cairn["prev"] not in self.known:
+            return self._ignored(cairn_h, author, "handoff_missing_prev")
+        self.known.add(cairn_h)
+        self.processed.add(cairn_h)
+        return self._rec("accepted", kind="handoff", hash=cairn_h, task=cairn["task"], author=author)
 
 
-# --------------------------------------------------------------------------
-# f reader: only qwg/cairn/1 verify cairns with score + eval-set hash count
-# --------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# f reader — pure function over inscribed graph posts
+# ---------------------------------------------------------------------------
 
 
 def f_read(
     graph: MockQwencoinGraph,
     store: ContentStore,
-    registry: Iterable[str] | None = None,
+    registry: Iterable[str] = (),
     at_slot: int | None = None,
     k: int = K_RETRACT,
     min_bond: int = MIN_BOND,
     alpha: float = TRUST_ALPHA,
 ) -> dict:
-    """Pure manifest/trust reader `f` over inscribed graph posts.
+    """Deterministic reader used by the manifest function f (SPEC §13 + REBUILD v2).
 
-    Reads ONLY posts whose text is a canonical qwg/cairn/1 cairn.  Legacy
-    vouches, tips, social posts, pre-schema stake posts and any other schema
-    are counted and ignored, even after the schema ships.  Trust and verify
-    evidence come only from accepted `kind: "verify"` cairns (score + eval-set
-    hash, bonded swarm verifier, never the result's worker) that survive
-    retract resolution.  Tips/payments are never consulted.
+    Reads ONLY posts whose text is a canonical qwg/cairn/1 object. Old vouches,
+    tips and social posts are counted as ignored and never become evidence,
+    trust or bonds. Does not mutate graph or store.
     """
-    state = BusState(registry=registry, store=store, k=k, min_bond=min_bond, alpha=alpha)
+    ledger = VerifierBondLedger()
+    state = BusState(
+        registry=set(registry or ()),
+        ledger=ledger,
+        store=store,
+        k=k,
+        min_bond=min_bond,
+        alpha=alpha,
+    )
     counts = {
         "inscribed_posts": len(graph.posts),
         "cairn_posts": 0,
@@ -1063,219 +1056,187 @@ def f_read(
         "legacy_ignored": 0,
         "skipped_after_slot": 0,
     }
+    ignored: list[dict] = []
+
     for post in graph.posts:
-        text = post["text"]
-        cairn = parse_cairn_text(text)
+        h_post = post_hash(post)
+        is_legacy = h_post in getattr(graph, "legacy_hashes", set())
+        cairn = parse_cairn_text(post.get("text"))
         if cairn is None:
             counts["non_cairn_ignored"] += 1
-            if post_hash(post) in graph.legacy_hashes:
+            if is_legacy:
                 counts["legacy_ignored"] += 1
+            continue
+        if is_legacy:
+            # legacy seeded posts are pre-schema traffic and are never read
+            counts["legacy_ignored"] += 1
+            counts["non_cairn_ignored"] += 1
+            ignored.append(
+                {"status": "ignored", "reason": "legacy_pre_schema", "hash": h_post, "author": post.get("author")}
+            )
             continue
         if at_slot is not None and cairn["slot"] > at_slot:
             counts["skipped_after_slot"] += 1
             continue
         counts["cairn_posts"] += 1
-        state.process(cairn, cairn_hash(cairn, post["author"]), post["author"])
+        rec = state.process(cairn, cairn_hash(cairn, post["author"]), post["author"])
+        if rec["status"] != "accepted":
+            ignored.append(rec)
 
-    bonds = {pk: state.ledger.bonded(pk) for pk in state.ledger.bonds}
-    slashed = {pk: v for pk, v in state.ledger.slashed_total.items() if v}
     return {
         "schema": SCHEMA,
-        "f_version": "f/graph-bus.1",
         "schema_only": True,
+        "at_slot": at_slot,
         "counts": counts,
         "verify_evidence": state.verify_evidence(),
         "trust": state.trust_table(),
-        "bonds": bonds,
-        "slashed": slashed,
+        "bonds": {pk: ledger.bonded(pk) for pk in ledger.bonded_keys()},
+        "slashed": ledger.slashed_table(),
+        "retracts": state.retracts_public(),
         "upheld_retracts": list(state.upheld_retracts),
-        "retracts": state.retract_summary(),
-        "ignored_cairns": list(state.ignored),
+        "ignored_cairns": ignored,
     }
 
 
-# --------------------------------------------------------------------------
-# GraphBus: high-level posting + relay pump + f facade
-# --------------------------------------------------------------------------
-
-
-def cairn_hash_of_post(post: dict) -> str:
-    cairn = parse_cairn_text(post["text"])
-    if cairn is None:
-        raise PostError("post text is not a qwg/cairn/1 cairn")
-    return cairn_hash(cairn, post["author"])
+# ---------------------------------------------------------------------------
+# GraphBus — local mock qwencoin graph + cairn bus facade
+# ---------------------------------------------------------------------------
 
 
 class GraphBus:
-    """The cairn bus: graph mock + content store + bond ledger + f view."""
-
     def __init__(
         self,
-        registry: Iterable[str] | None = None,
+        registry: Iterable[str] = (),
         clock: Callable[[], float] | None = None,
-        swarm_burst: int = SWARM_BURST,
-        swarm_refill: float = SWARM_REFILL_PER_SEC,
-        anon_max: int = ANON_MAX_POSTS,
-        anon_window: float = ANON_WINDOW_SECONDS,
         k: int = K_RETRACT,
         min_bond: int = MIN_BOND,
         alpha: float = TRUST_ALPHA,
     ) -> None:
-        self.registry: set[str] = set(registry or [])
-        self.ledger = VerifierBondLedger()
-        self.payments = PaymentLedger()
         self.store = ContentStore()
-        self.clock = clock if clock is not None else time.time
-        self.limiter = RateLimiter(swarm_burst, swarm_refill, anon_max, anon_window)
-        self.graph = MockQwencoinGraph(
-            ledger=self.ledger, registry=self.registry, limiter=self.limiter, clock=self.clock
-        )
+        self.ledger = VerifierBondLedger()
         self.state = BusState(
-            registry=self.registry, ledger=self.ledger, store=self.store, k=k, min_bond=min_bond, alpha=alpha
+            registry=set(registry or ()),
+            ledger=self.ledger,
+            store=self.store,
+            k=k,
+            min_bond=min_bond,
+            alpha=alpha,
         )
-        self.ingest_log: list[dict] = []
+        self.registry = set(registry or ())
+        self.graph = MockQwencoinGraph(bus=self)
+        self.limiter = RateLimiter()
+        self.clock = clock if clock is not None else FakeClock()
+        self.payments = PaymentLedger()
 
-    # -- registry / classes ------------------------------------------------
-    def register_swarm_key(self, pubkey: str) -> None:
-        self.registry.add(pubkey)
-
+    # -- key classes -------------------------------------------------------
     def class_of(self, pubkey: str) -> str:
-        return key_class(pubkey, self.ledger, self.registry)
+        return self.state.classify(pubkey)
 
     def pow_bits_for(self, pubkey: str) -> int:
         return POW_BITS[self.class_of(pubkey)]
 
-    # -- low-level posting -------------------------------------------------
+    # -- posting helpers ---------------------------------------------------
+    def _allow(self, key: KeyPair) -> None:
+        now = float(self.clock())
+        if not self.limiter.allow(key.pubkey_hex, self.class_of(key.pubkey_hex), now):
+            raise RateLimitError(f"rate_limited:{self.class_of(key.pubkey_hex)}")
+
+    def _submit_cairn(self, key: KeyPair, cairn: dict) -> dict:
+        self._allow(key)
+        bits = self.pow_bits_for(key.pubkey_hex)
+        post = make_post(canonical_json(cairn).decode("utf-8"), key, bits)
+        self.graph.submit(post)
+        return post
+
     def post_text(self, key: KeyPair, text: str) -> dict:
-        """Post arbitrary (social / non-cairn) text at the key's PoW tier."""
+        self._allow(key)
         bits = self.pow_bits_for(key.pubkey_hex)
         post = make_post(text, key, bits)
-        return self.graph.submit(post)
+        self.graph.submit(post)
+        return post
 
-    def post_cairn(self, key: KeyPair, cairn: dict) -> dict:
-        validate_cairn_schema(cairn)
-        text = canonical_json(cairn).decode("utf-8")
-        bits = self.pow_bits_for(key.pubkey_hex)
-        post = make_post(text, key, bits)
-        return self.graph.submit(post)
-
-    # -- cairn helper constructors ----------------------------------------
     def post_bond(self, key: KeyPair, amount: int, slot: int = 0) -> dict:
         payload = {"schema": BOND_SCHEMA, "verifier": key.pubkey_hex, "amount": amount}
         body = self.store.put(payload)
         cairn = make_cairn("bond", task=body, prev=ZERO_HASH, slot=slot, body=body)
-        return self.post_cairn(key, cairn)
+        return self._submit_cairn(key, cairn)
 
-    def post_claim(
-        self, key: KeyPair, task: str, lease: int, slot: int, payload: dict | None = None
-    ) -> dict:
-        if payload is None:
-            payload = {"schema": CLAIM_SCHEMA, "agent": key.pubkey_hex, "lease": lease, "slot": slot}
+    def post_claim(self, key: KeyPair, task: str, lease: int, slot: int) -> dict:
+        payload = {"schema": CLAIM_SCHEMA, "agent": key.pubkey_hex, "lease": lease, "slot": slot}
         body = self.store.put(payload)
         cairn = make_cairn("claim", task=task, prev=task, slot=slot, body=body, lease=lease)
-        return self.post_cairn(key, cairn)
+        return self._submit_cairn(key, cairn)
 
     def post_result(
-        self,
-        key: KeyPair,
-        task: str,
-        claim_hash: str,
-        eval_set: str,
-        value: float,
-        slot: int,
-        payload: dict | None = None,
+        self, key: KeyPair, task: str, claim_hash: str, eval_set: str, value: float, slot: int
     ) -> dict:
-        if payload is None:
-            payload = {
-                "schema": RESULT_SCHEMA,
-                "task": task,
-                "claim": claim_hash,
-                "eval_set": eval_set,
-                "value": value,
-            }
+        payload = {
+            "schema": RESULT_SCHEMA,
+            "task": task,
+            "claim": claim_hash,
+            "eval_set": eval_set,
+            "value": float(value),
+        }
         body = self.store.put(payload)
         cairn = make_cairn(
-            "result", task=task, prev=claim_hash, slot=slot, body=body, score=make_score(value, eval_set)
+            "result", task=task, prev=claim_hash, slot=slot, body=body,
+            score=make_score(value, eval_set),
         )
-        return self.post_cairn(key, cairn)
+        return self._submit_cairn(key, cairn)
 
     def post_verify(
-        self,
-        key: KeyPair,
-        task: str,
-        result_hash: str,
-        eval_set: str,
-        value: float,
-        slot: int,
-        payload: dict | None = None,
+        self, key: KeyPair, task: str, result_hash: str, eval_set: str, value: float, slot: int
     ) -> dict:
-        if payload is None:
-            payload = {
-                "schema": VERIFY_SCHEMA,
-                "task": task,
-                "result": result_hash,
-                "eval_set": eval_set,
-                "value": value,
-            }
+        payload = {"schema": VERIFY_SCHEMA, "task": task, "result": result_hash}
         body = self.store.put(payload)
         cairn = make_cairn(
-            "verify", task=task, prev=result_hash, slot=slot, body=body, score=make_score(value, eval_set)
+            "verify", task=task, prev=result_hash, slot=slot, body=body,
+            score=make_score(value, eval_set),
         )
-        return self.post_cairn(key, cairn)
+        return self._submit_cairn(key, cairn)
 
     def post_retract(
         self,
         key: KeyPair,
         task: str,
         prev: str,
-        verify_hash: str,
-        recomputed_score: float,
+        retract_of: str,
+        recomputed: float,
         eval_set: str,
         slot: int,
         reason: str = "",
     ) -> dict:
-        payload: dict[str, Any] = {
+        payload = {
             "schema": DISPUTE_SCHEMA,
-            "retract_of": verify_hash,
-            "recomputed_score": recomputed_score,
+            "retract_of": retract_of,
+            "recomputed_score": float(recomputed),
             "eval_set": eval_set,
         }
         if reason:
             payload["reason"] = reason
         body = self.store.put(payload)
         cairn = make_cairn("retract", task=task, prev=prev, slot=slot, body=body)
-        return self.post_cairn(key, cairn)
+        return self._submit_cairn(key, cairn)
 
-    def post_handoff(
-        self, key: KeyPair, task: str, prev: str, slot: int, payload: dict | None = None
-    ) -> dict:
-        if payload is None:
-            payload = {"schema": HANDOFF_SCHEMA, "agent": key.pubkey_hex, "slot": slot}
+    def post_handoff(self, key: KeyPair, task: str, prev: str, slot: int) -> dict:
+        payload = {"schema": HANDOFF_SCHEMA, "task": task, "prev": prev}
         body = self.store.put(payload)
         cairn = make_cairn("handoff", task=task, prev=prev, slot=slot, body=body)
-        return self.post_cairn(key, cairn)
+        return self._submit_cairn(key, cairn)
 
-    # -- relay pump + ingest ----------------------------------------------
+    # -- relay / ingestion -------------------------------------------------
     def ingest(self, post: dict) -> dict:
-        """Feed one inscribed post into the bus state machine.
-
-        Non-cairn posts (legacy vouch/tip/social, wrong schema, plain text)
-        are recorded as ignored and never touch bonds, evidence or trust.
-        """
-        cairn = parse_cairn_text(post["text"])
+        cairn = parse_cairn_text(post.get("text"))
         if cairn is None:
-            rec = {"status": "ignored", "hash": post_hash(post), "reason": "non_cairn", "author": post.get("author")}
-        else:
-            rec = self.state.process(cairn, cairn_hash(cairn, post["author"]), post["author"])
-        self.ingest_log.append(rec)
-        return rec
+            return {"status": "ignored", "reason": "non_cairn", "author": post.get("author")}
+        h = cairn_hash(cairn, post["author"])
+        return self.state.process(cairn, h, post["author"])
 
     def pump(self, relay: RelayNode) -> list[dict]:
-        """Drain the relay queue through `relay`, then ingest what got inscribed."""
-        new_posts = relay.drain(self.graph)
-        for post in new_posts:
+        drained = relay.drain(self.graph)
+        for post in drained:
             self.ingest(post)
-        return new_posts
+        return drained
 
     # -- reader ------------------------------------------------------------
     def f_read(self, at_slot: int | None = None) -> dict:
@@ -1290,413 +1251,602 @@ class GraphBus:
         )
 
 
-# --------------------------------------------------------------------------
-# Demo: full step-2 walkthrough, all checks true
-# --------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# Demo (REBUILD v2 step 2) — scripts/graph_bus_demo.py -> results/graph_bus_demo.json
+# ---------------------------------------------------------------------------
 
 
-class FakeClock:
-    def __init__(self, start: float = 1_700_000_000.0) -> None:
-        self.t = float(start)
-
-    def __call__(self) -> float:
-        return self.t
-
-    def advance(self, seconds: float) -> float:
-        self.t += float(seconds)
-        return self.t
+def _demo_self_verify_check() -> dict:
+    """Separate mini-bus: worker cannot verify its own result even when bonded."""
+    clock = FakeClock(1_700_000_000.0)
+    w = key_from_seed("w25-demo/mini-worker", "worker")
+    v = key_from_seed("w25-demo/mini-verifier", "verifier")
+    bus = GraphBus(registry={w.pubkey_hex, v.pubkey_hex}, clock=clock)
+    bus.ledger.credit_legacy_stake(w.pubkey_hex, 500)
+    bus.ledger.credit_legacy_stake(v.pubkey_hex, 500)
+    bus.post_bond(w, 100, slot=1)
+    bus.post_bond(v, 100, slot=1)
+    relay = RelayNode(coins=50, env={"QWG_RELAY": "1", "QWG_RELAY_PAY": "1"}, graph=bus.graph)
+    bus.pump(relay)
+    task = bus.store.put({"schema": TASK_SCHEMA, "domain": "mini", "spec": "self-verify", "slot": 1})
+    eval_set = bus.store.put({"schema": EVALSET_SCHEMA, "name": "mini-eval", "slots": [1, 2]})
+    claim = bus.post_claim(w, task, lease=5, slot=1)
+    claim_h = cairn_hash_of_post(claim)
+    res = bus.post_result(w, task, claim_h, eval_set, 0.9, slot=1)
+    res_h = cairn_hash_of_post(res)
+    bus.post_verify(w, task, res_h, eval_set, 0.9, slot=1)
+    bus.pump(relay)
+    f_self = bus.f_read()
+    self_reasons = [r["reason"] for r in f_self["ignored_cairns"]]
+    bus.post_verify(v, task, res_h, eval_set, 0.9, slot=1)
+    bus.pump(relay)
+    f_control = bus.f_read()
+    return {
+        "worker": w.pubkey_hex,
+        "verifier": v.pubkey_hex,
+        "task": task,
+        "result": res_h,
+        "self_verify_evidence": len(f_self["verify_evidence"]),
+        "self_verify_trust": f_self["trust"].get(w.pubkey_hex, 0.0),
+        "self_verify_reasons": self_reasons,
+        "control_evidence": len(f_control["verify_evidence"]),
+        "control_trust": f_control["trust"].get(w.pubkey_hex, 0.0),
+        "worker_cannot_verify_own_result": (
+            len(f_self["verify_evidence"]) == 0
+            and f_self["trust"] == {}
+            and "self_verify" in self_reasons
+            and len(f_control["verify_evidence"]) == 1
+            and f_self["trust"] != f_control["trust"]
+        ),
+    }
 
 
 def run_demo(legacy_bits: int = 20) -> dict:
-    """Run the full graph-bus demo and return machine-readable evidence."""
-    clock = FakeClock()
-    worker = key_from_seed("w25/worker", "worker")
-    vbad = key_from_seed("w25/verifier-bad", "verifier_bad")
-    va = key_from_seed("w25/verifier-a", "verifier_a")
-    vb = key_from_seed("w25/verifier-b", "verifier_b")
-    anon = key_from_seed("w25/anon", "anon")
-    old = key_from_seed("w25/legacy-old-key", "legacy_old")
+    clock = FakeClock(1_700_000_000.0)
+    worker = key_from_seed("w25-demo/worker", "worker")
+    verifier_bad = key_from_seed("w25-demo/verifier-bad", "verifier_bad")
+    verifier_a = key_from_seed("w25-demo/verifier-a", "verifier_a")
+    verifier_b = key_from_seed("w25-demo/verifier-b", "verifier_b")
+    legacy_key = key_from_seed("w25-demo/legacy-old", "legacy")
 
-    registry = {worker.pubkey_hex, vbad.pubkey_hex, va.pubkey_hex, vb.pubkey_hex}
+    registry = {
+        worker.pubkey_hex,
+        verifier_bad.pubkey_hex,
+        verifier_a.pubkey_hex,
+        verifier_b.pubkey_hex,
+    }
     bus = GraphBus(registry=registry, clock=clock)
 
-    # ---- pre-schema era: old vouches, tips, social posts, old stake ------
+    # -- 1. pre-schema legacy graph traffic (old vouch / tip / social / stake / wrong schema)
+    task1 = bus.store.put(
+        {"schema": TASK_SCHEMA, "domain": "ftl", "spec": "swap simulate-as-verify", "slot": 100}
+    )
+    eval_set = bus.store.put(
+        {"schema": EVALSET_SCHEMA, "name": "w25-demo-eval", "slots": [100, 150]}
+    )
     legacy_texts = [
         (
-            "legacy_vouch",
             json.dumps(
                 {
                     "kind": "vouch",
                     "vouched": worker.pubkey_hex,
                     "what": "verify",
-                    "score": {"value": 1.0, "eval_set": "ab" * 32},
+                    "score": {"value": 1.0, "eval_set": eval_set},
                 },
                 separators=(",", ":"),
             ),
+            "legacy_vouch",
         ),
         (
+            json.dumps(
+                {"kind": "tip", "to": verifier_bad.pubkey_hex, "amount": 5000},
+                separators=(",", ":"),
+            ),
             "legacy_tip",
-            json.dumps({"kind": "tip", "to": vbad.pubkey_hex, "amount": 50}, separators=(",", ":")),
         ),
-        ("legacy_social", "gm. shipping cairns soon."),
+        ("gm frens — old qwencoin graph is live", "legacy_social"),
         (
+            json.dumps(
+                {"kind": "stake", "verifier": verifier_bad.pubkey_hex, "amount": 5000},
+                separators=(",", ":"),
+            ),
             "legacy_stake",
-            json.dumps({"kind": "stake", "verifier": vbad.pubkey_hex, "amount": 500}, separators=(",", ":")),
         ),
         (
-            "legacy_wrong_schema_verify",
             canonical_json(
                 {
                     "schema": "qwg/cairn/0",
                     "kind": "verify",
-                    "task": "aa" * 32,
-                    "prev": "bb" * 32,
-                    "slot": 9,
-                    "body": "cc" * 32,
-                    "score": {"value": 1.0, "eval_set": "dd" * 32},
+                    "task": task1,
+                    "prev": "ab" * 32,
+                    "slot": 100,
+                    "body": "cd" * 32,
+                    "score": {"value": 1.0, "eval_set": eval_set},
                 }
             ).decode("utf-8"),
+            "legacy_wrong_schema_verify",
         ),
     ]
-    legacy_posts = [
-        bus.graph.seed_legacy(text, old, bits=legacy_bits, reason=name) for name, text in legacy_texts
-    ]
-    # pre-schema stake recorded on the old ledger: never counts as a bond.
-    bus.ledger.credit_legacy_stake(old.pubkey_hex, 500)
-    bus.ledger.credit_legacy_stake(vbad.pubkey_hex, 500)
+    legacy_hashes = []
+    for text, reason in legacy_texts:
+        p = bus.graph.seed_legacy(text, legacy_key, bits=legacy_bits, reason=reason)
+        legacy_hashes.append(post_hash(p))
+        bus.ingest(p)
 
     f_legacy = bus.f_read()
-    legacy_ok = (
-        len(legacy_posts) == 5
-        and f_legacy["counts"]["legacy_ignored"] == 5
+
+    # -- 2. legacy stake is not a bond; fresh bond cairns are required
+    for k in (worker, verifier_a, verifier_b):
+        bus.ledger.credit_legacy_stake(k.pubkey_hex, 500)
+    pre_bond = {
+        "class_verifier_a": bus.class_of(verifier_a.pubkey_hex),
+        "bonded_verifier_a": bus.ledger.bonded(verifier_a.pubkey_hex),
+        "bonded_worker": bus.ledger.bonded(worker.pubkey_hex),
+        "bond_records_verifier_a": bus.ledger.bond_records(verifier_a.pubkey_hex),
+    }
+
+    bond_posts = [
+        bus.post_bond(worker, 100, slot=100),
+        bus.post_bond(verifier_bad, 100, slot=100),
+        bus.post_bond(verifier_a, 100, slot=100),
+        bus.post_bond(verifier_b, 100, slot=100),
+    ]
+    bond_hashes = [cairn_hash_of_post(p) for p in bond_posts]
+    queued_after_bonds = len(bus.graph.relay_queue)
+    f_before_relay = bus.f_read()
+
+    # -- 3. relays: need QWG_RELAY=1 + QWG_RELAY_PAY=1 + coins
+    unpaid = RelayNode(coins=100, env={"QWG_RELAY": "1"}, graph=bus.graph)
+    unpaid_drained = unpaid.drain(bus.graph)
+    broke = RelayNode(coins=0, env={"QWG_RELAY": "1", "QWG_RELAY_PAY": "1"}, graph=bus.graph)
+    broke_drained = broke.drain(bus.graph)
+    queue_after_refusals = len(bus.graph.relay_queue)
+
+    relay = RelayNode(coins=100, env={"QWG_RELAY": "1", "QWG_RELAY_PAY": "1"}, graph=bus.graph)
+    drained_bonds = bus.pump(relay)
+    drained_total = len(drained_bonds)
+    fifo_ok = [post_hash(p) for p in drained_bonds] == [post_hash(p) for p in bond_posts]
+    relay_after_bonds = {
+        "coins": relay.coins,
+        "spent": relay.spent,
+        "inscribed_count": relay.inscribed_count,
+        "queue_empty": bus.graph.relay_queue == [],
+    }
+    post_bond_state = {
+        "class_worker": bus.class_of(worker.pubkey_hex),
+        "class_verifier_bad": bus.class_of(verifier_bad.pubkey_hex),
+        "class_verifier_a": bus.class_of(verifier_a.pubkey_hex),
+        "class_verifier_b": bus.class_of(verifier_b.pubkey_hex),
+        "bonded_worker": bus.ledger.bonded(worker.pubkey_hex),
+        "bonded_verifier_bad": bus.ledger.bonded(verifier_bad.pubkey_hex),
+        "bonded_verifier_a": bus.ledger.bonded(verifier_a.pubkey_hex),
+        "bonded_verifier_b": bus.ledger.bonded(verifier_b.pubkey_hex),
+        "bond_cairns_match": all(
+            bus.ledger.bond_cairns.get(bond_hashes[i]) == k.pubkey_hex
+            for i, k in enumerate((worker, verifier_bad, verifier_a, verifier_b))
+        ),
+    }
+
+    # -- 4. task 1: claim -> result (no verify yet: counts nothing)
+    claim_post = bus.post_claim(worker, task1, lease=10, slot=100)
+    claim_hash = cairn_hash_of_post(claim_post)
+    result_post = bus.post_result(worker, task1, claim_hash, eval_set, 0.9, slot=100)
+    result_hash = cairn_hash_of_post(result_post)
+    f_before_result_pump = bus.f_read()
+    bus.pump(relay)
+    drained_total += 2
+    f_result_only = bus.f_read()
+
+    # -- 5. bad verifier posts a verify cairn with score 0.8 (wrong: real score 0.9)
+    verify_bad_post = bus.post_verify(verifier_bad, task1, result_hash, eval_set, 0.8, slot=100)
+    verify_bad_hash = cairn_hash_of_post(verify_bad_post)
+    f_before_verify_pump = bus.f_read()
+    bus.pump(relay)
+    drained_total += 1
+    f_after_bad_verify = bus.f_read()
+
+    # -- 6. dispute: retract opened by verifier_a (k=1 -> not upheld), sided by verifier_b (k=2 -> upheld)
+    retract_a = bus.post_retract(
+        verifier_a, task1, verify_bad_hash, verify_bad_hash, 0.9, eval_set, 100,
+        reason="recomputed score is 0.9, verify cairn says 0.8",
+    )
+    retract_a_hash = cairn_hash_of_post(retract_a)
+    bus.pump(relay)
+    drained_total += 1
+    f_open_retract = bus.f_read()
+
+    retract_b = bus.post_retract(
+        verifier_b, task1, retract_a_hash, verify_bad_hash, 0.9, eval_set, 100,
+        reason="replay agrees: score 0.9",
+    )
+    retract_b_hash = cairn_hash_of_post(retract_b)
+    bus.pump(relay)
+    drained_total += 1
+    f_after_k2 = bus.f_read()
+    class_after_slash = bus.class_of(verifier_bad.pubkey_hex)
+    pow_bits_after_slash = bus.pow_bits_for(verifier_bad.pubkey_hex)
+
+    # -- 7. second result with no verify at all (must still count nothing)
+    task2 = bus.store.put(
+        {"schema": TASK_SCHEMA, "domain": "ftl", "spec": "second task no verify", "slot": 101}
+    )
+    claim2_post = bus.post_claim(worker, task2, lease=10, slot=101)
+    claim2_hash = cairn_hash_of_post(claim2_post)
+    result2_post = bus.post_result(worker, task2, claim2_hash, eval_set, 0.9, slot=101)
+    result2_hash = cairn_hash_of_post(result2_post)
+    bus.pump(relay)
+    drained_total += 2
+    f_final = bus.f_read()
+
+    # -- 8. tips/payments never touch trust
+    trust_before_payments = copy.deepcopy(f_final["trust"])
+    evidence_before_payments = len(f_final["verify_evidence"])
+    bus.payments.tip(verifier_a.pubkey_hex, worker.pubkey_hex, 25, "tip for eval work")
+    bus.payments.tip(worker.pubkey_hex, verifier_b.pubkey_hex, 500, "big tip")
+    f_after_payments = bus.f_read()
+    payments = [dict(t) for t in bus.payments.tips]
+
+    # -- 9. independent mini checks ---------------------------------------
+    mini = _demo_self_verify_check()
+
+    # PoW tiers
+    pow_bits_table_ok = POW_BITS == {"anonymous": 20, "staked_anonymous": 14, "swarm": 8}
+    anon_key = key_from_seed("w25-demo/pow-anon", "anon")
+    pow_bus = GraphBus(registry={verifier_a.pubkey_hex}, clock=FakeClock(5.0))
+    anon_post_low = make_post("anon low bits", anon_key, 4)
+    try:
+        pow_bus.graph.submit(anon_post_low)
+        anon_low_rejected = False
+        anon_low_reason = ""
+    except PowError as exc:
+        anon_low_rejected = True
+        anon_low_reason = str(exc)
+    # staked_anonymous needs 14 bits
+    pow_bus.ledger.credit_legacy_stake(anon_key.pubkey_hex, 500)
+    try:
+        pow_bus.graph.submit(make_post("staked low bits", anon_key, 8))
+        staked_low_rejected = False
+    except PowError:
+        staked_low_rejected = True
+    # swarm needs 8 bits
+    pow_bus2 = GraphBus(registry={verifier_a.pubkey_hex}, clock=FakeClock(5.0))
+    pow_bus2.ledger.credit_legacy_stake(verifier_a.pubkey_hex, 500)
+    pow_bus2.post_bond(verifier_a, 100, slot=1)
+    pow_bus2.pump(RelayNode(coins=10, env={"QWG_RELAY": "1", "QWG_RELAY_PAY": "1"}))
+    try:
+        pow_bus2.graph.submit(make_post("swarm low bits", verifier_a, 4))
+        swarm_low_rejected = False
+    except PowError:
+        swarm_low_rejected = True
+    pow_check = {
+        "pow_bits": dict(POW_BITS),
+        "anon_19_bits_rejected": anon_low_rejected,
+        "staked_anon_8_bits_rejected": staked_low_rejected,
+        "swarm_4_bits_rejected": swarm_low_rejected,
+        "pow_tiers_enforced": (
+            pow_bits_table_ok
+            and anon_low_rejected
+            and staked_low_rejected
+            and swarm_low_rejected
+        ),
+    }
+
+    # text cap 2000 bytes
+    cap_2000_ok = True
+    try:
+        validate_post_envelope(make_post("a" * MAX_TEXT_BYTES, legacy_key, 4))
+    except PostError:
+        cap_2000_ok = False
+    cap_2001_rejected = False
+    try:
+        make_post("a" * (MAX_TEXT_BYTES + 1), legacy_key, 4)
+    except PostError:
+        cap_2001_rejected = True
+    cap_multibyte_rejected = False
+    try:
+        make_post("é" * 1001, legacy_key, 4)  # 2002 bytes
+    except PostError:
+        cap_multibyte_rejected = True
+    text_cap_check = {
+        "max_text_bytes": MAX_TEXT_BYTES,
+        "cap_2000_ok": cap_2000_ok,
+        "cap_2001_rejected": cap_2001_rejected,
+        "multibyte_2002_rejected": cap_multibyte_rejected,
+        "text_cap_2000_bytes": cap_2000_ok and cap_2001_rejected and cap_multibyte_rejected,
+    }
+
+    # signed posts tamper rejection
+    good_post = make_post("signed hello", worker, 4)
+    verify_post(good_post, 4)
+    tamper_sig_rejected = False
+    try:
+        verify_post({**good_post, "text": good_post["text"] + "!"}, 4)
+        tamper_sig_rejected = False
+    except SignatureError:
+        tamper_sig_rejected = True
+    tamper_author_rejected = False
+    try:
+        verify_post({**good_post, "author": anon_key.pubkey_hex}, 4)
+        tamper_author_rejected = False
+    except SignatureError:
+        tamper_author_rejected = True
+    signature_check = {
+        "post": good_post,
+        "tamper_text_rejected": tamper_sig_rejected,
+        "tamper_author_rejected": tamper_author_rejected,
+        "signed_posts_tamper_rejected": tamper_sig_rejected and tamper_author_rejected,
+    }
+
+    # rate limits
+    limiter = RateLimiter()
+    anon_rl = [
+        limiter.allow("demo-anon", "anonymous", 0.0),
+        limiter.allow("demo-anon", "anonymous", 0.0),
+        limiter.allow("demo-anon", "anonymous", 10.0),
+        limiter.allow("demo-anon", "anonymous", ANON_WINDOW_SECONDS - 1.0),
+        limiter.allow("demo-anon", "anonymous", ANON_WINDOW_SECONDS + 1.0),
+    ]
+    anon_rate_check = {
+        "sequence": anon_rl,
+        "window_seconds": ANON_WINDOW_SECONDS,
+        "anon_rate_limit_2_per_30min": anon_rl == [True, True, False, False, True],
+    }
+    swarm_limiter = RateLimiter()
+    swarm_allowed = sum(1 for _ in range(SWARM_BURST) if swarm_limiter.allow("demo-swarm", "swarm", 100.0))
+    swarm_61 = swarm_limiter.allow("demo-swarm", "swarm", 100.0)
+    swarm_after_1s = swarm_limiter.allow("demo-swarm", "swarm", 101.0)
+    swarm_rate_check = {
+        "burst": SWARM_BURST,
+        "allowed_at_burst": swarm_allowed,
+        "sixty_first": swarm_61,
+        "after_1s_refill": swarm_after_1s,
+        "swarm_burst_60_per_min_token_bucket": (
+            swarm_allowed == 60 and swarm_61 is False and swarm_after_1s is True
+        ),
+    }
+
+    # thread prev replies
+    thread_check = {
+        "task1": task1,
+        "claim_prev_equals_task": claim_post["text"] and parse_cairn_text(claim_post["text"])["prev"] == task1,
+        "result_prev_equals_claim": parse_cairn_text(result_post["text"])["prev"] == claim_hash,
+        "verify_prev_equals_result": parse_cairn_text(verify_bad_post["text"])["prev"] == result_hash,
+        "retract_a_prev_equals_verify": parse_cairn_text(retract_a["text"])["prev"] == verify_bad_hash,
+        "retract_b_prev_equals_retract_a": parse_cairn_text(retract_b["text"])["prev"] == retract_a_hash,
+        "all_same_task": {
+            parse_cairn_text(p["text"])["task"]
+            for p in (claim_post, result_post, verify_bad_post, retract_a, retract_b)
+        } == {task1},
+    }
+    thread_check["thread_prev_replies"] = all(
+        thread_check[k]
+        for k in (
+            "claim_prev_equals_task",
+            "result_prev_equals_claim",
+            "verify_prev_equals_result",
+            "retract_a_prev_equals_verify",
+            "retract_b_prev_equals_retract_a",
+            "all_same_task",
+        )
+    )
+
+    # f purity / schema-only
+    f_a = bus.f_read()
+    f_b = bus.f_read()
+    f_purity_check = {
+        "schema": f_a["schema"],
+        "schema_only": f_a["schema_only"],
+        "deterministic": f_a == f_b,
+        "legacy_ignored": f_a["counts"]["legacy_ignored"],
+        "non_cairn_ignored": f_a["counts"]["non_cairn_ignored"],
+        "f_reader_schema_only_and_pure": (
+            f_a["schema"] == SCHEMA
+            and f_a["schema_only"] is True
+            and f_a == f_b
+            and f_a["counts"]["legacy_ignored"] == 5
+        ),
+    }
+
+    # -- assemble checks ---------------------------------------------------
+    checks: dict[str, bool] = {}
+    checks["legacy_posts_seeded_pre_schema"] = (
+        f_legacy["counts"]["legacy_ignored"] == 5
+        and f_legacy["counts"]["cairn_posts"] == 0
         and f_legacy["verify_evidence"] == []
         and f_legacy["trust"] == {}
-        and bus.ledger.bonded(vbad.pubkey_hex) == 0
-        and bus.class_of(vbad.pubkey_hex) == "staked_anonymous"
+        and f_legacy["bonds"] == {}
     )
-
-    # ---- schema ships: task + eval set content addresses -----------------
-    eval_set = bus.store.put(
-        {"schema": EVALSET_SCHEMA, "name": "old-faithful/ftl-sim/v0", "slots": [1000, 1150]}
+    checks["queued_posts_invisible_before_inscription"] = (
+        queued_after_bonds == 4
+        and f_before_relay["counts"]["inscribed_posts"] == 5  # only the 5 legacy posts
+        and f_before_relay["verify_evidence"] == []
+        and len(f_before_result_pump["verify_evidence"]) == 0
+        and f_before_result_pump["counts"]["cairn_posts"] == 4  # 4 bonds only
+        and len(f_before_verify_pump["verify_evidence"]) == 0
+        and f_before_verify_pump["counts"]["cairn_posts"] == 6  # bonds+claim+result, verify queued
     )
-    task_hash = bus.store.put(
-        {"schema": TASK_SCHEMA, "domain": "ftl-verify", "spec": "simulate tx at named slot", "slot": 1000}
+    checks["relay_requires_relay_and_pay_and_coins"] = (
+        unpaid_drained == []
+        and broke_drained == []
+        and queue_after_refusals == 4
+        and unpaid.relays is True and unpaid.pays is False
+        and broke.relays is True and broke.pays is True and broke.coins == 0
     )
-
-    # ---- phase 1a: bonds + claim + result queued (not yet inscribed) -----
-    posts: dict[str, dict] = {}
-    posts["bond_worker"] = bus.post_bond(worker, 100, slot=1000)
-    posts["bond_bad"] = bus.post_bond(vbad, 100, slot=1000)
-    posts["bond_a"] = bus.post_bond(va, 100, slot=1000)
-    posts["bond_b"] = bus.post_bond(vb, 100, slot=1000)
-    posts["claim"] = bus.post_claim(worker, task_hash, lease=10, slot=1000)
-    claim_h = cairn_hash_of_post(posts["claim"])
-    # Worker is still an anonymous key (its bond is queued, not inscribed), so
-    # it has used its 2 posts/30min window (bond + claim).  Advance the clock
-    # one window: the next post is allowed.
-    clock.advance(ANON_WINDOW_SECONDS + 1)
-    worker_class_at_result = bus.class_of(worker.pubkey_hex)
-    posts["result"] = bus.post_result(worker, task_hash, claim_h, eval_set, 0.9, slot=1000)
-    result_h = cairn_hash_of_post(posts["result"])
-    queued_after_1a = len(bus.graph.relay_queue)
-    anon_window_ok = worker_class_at_result == "anonymous" and queued_after_1a == 6
-
-    pre_f = bus.f_read()
-    pre_ok = (
-        len(bus.graph.posts) == 5  # only legacy posts are inscribed
-        and queued_after_1a == 6
-        and pre_f["verify_evidence"] == []
-        and pre_f["trust"] == {}
-        and bus.ledger.bonded(vbad.pubkey_hex) == 0
-        and bus.class_of(vbad.pubkey_hex) == "staked_anonymous"
-        and bus.graph.pow_bits_for(anon.pubkey_hex) == 20
+    checks["paid_relay_node_drains_queue_fifo"] = (
+        len(drained_bonds) == 4
+        and fifo_ok
+        and relay_after_bonds["coins"] == 100 - 4 * RELAY_FEE
+        and relay_after_bonds["spent"] == 4 * RELAY_FEE
+        and relay_after_bonds["inscribed_count"] == 4
+        and relay_after_bonds["queue_empty"] is True
+        and relay.coins == 100 - drained_total * RELAY_FEE
+        and relay.spent == drained_total * RELAY_FEE
+        and relay.inscribed_count == drained_total
+        and bus.graph.relays is True
     )
-
-    # relay gating: QWG_RELAY=1 alone is not enough; zero coins is not enough
-    relay_unpaid = RelayNode(coins=100, env={"QWG_RELAY": "1"}, graph=bus.graph)
-    drained_unpaid = relay_unpaid.drain(bus.graph)
-    relay_broke = RelayNode(coins=0, env={"QWG_RELAY": "1", "QWG_RELAY_PAY": "1"})
-    drained_broke = relay_broke.drain(bus.graph)
-    relay_gate_ok = (
-        drained_unpaid == []
-        and drained_broke == []
-        and len(bus.graph.relay_queue) == queued_after_1a
-    )
-
-    relay = RelayNode(coins=50, env={"QWG_RELAY": "1", "QWG_RELAY_PAY": "1"}, graph=bus.graph)
-    drained_1a = bus.pump(relay)
-    f_result_only = bus.f_read()
-    result_only_ok = (
-        len(drained_1a) == 6
-        and relay.coins == 44
-        and bus.graph.relay_queue == []
-        and f_result_only["verify_evidence"] == []
+    checks["result_without_verify_counts_nothing"] = (
+        f_result_only["verify_evidence"] == []
         and f_result_only["trust"] == {}
-        and bus.ledger.bonded(vbad.pubkey_hex) == 100
-        and bus.class_of(vbad.pubkey_hex) == "swarm"
+        and f_result_only["counts"]["cairn_posts"] == 6
     )
-
-    # ---- phase 1b: worker self-verify attempt + bad verifier's verify ----
-    posts["self_verify"] = bus.post_verify(worker, task_hash, result_h, eval_set, 0.9, slot=1000)
-    self_verify_h = cairn_hash_of_post(posts["self_verify"])
-    posts["verify_bad"] = bus.post_verify(vbad, task_hash, result_h, eval_set, 0.8, slot=1000)
-    verify_bad_h = cairn_hash_of_post(posts["verify_bad"])
-    drained_1b = bus.pump(relay)
-    f_phase1 = bus.f_read()
-    phase1_ok = (
-        len(drained_1b) == 2
-        and relay.coins == 42
-        and len(f_phase1["verify_evidence"]) == 1
-        and f_phase1["verify_evidence"][0]["verify"] == verify_bad_h
-        and f_phase1["verify_evidence"][0]["score"] == 0.8
-        and f_phase1["verify_evidence"][0]["eval_set"] == eval_set
-        and f_phase1["trust"].get(worker.pubkey_hex) == 0.4
-        and bus.state.trust(worker.pubkey_hex) == 0.4
-        and any(
-            rec.get("reason") == "self_verify" and rec.get("hash") == self_verify_h
-            for rec in bus.state.ignored
-        )
+    checks["bond_only_after_fresh_bond_cairn_inscribed"] = (
+        pre_bond["class_verifier_a"] == "staked_anonymous"
+        and pre_bond["bonded_verifier_a"] == 0
+        and pre_bond["bonded_worker"] == 0
+        and pre_bond["bond_records_verifier_a"] == []
+        and f_before_relay["bonds"] == {}
+        and post_bond_state["bonded_worker"] == 100
+        and post_bond_state["bonded_verifier_bad"] == 100
+        and post_bond_state["bonded_verifier_a"] == 100
+        and post_bond_state["bonded_verifier_b"] == 100
+        and post_bond_state["class_verifier_a"] == "swarm"
+        and post_bond_state["bond_cairns_match"]
     )
-
-    # ---- phase 2: opening retract (1 staked verifier) + post-schema social -
-    posts["retract_open"] = bus.post_retract(
-        va,
-        task_hash,
-        verify_bad_h,
-        verify_bad_h,
-        0.9,
-        eval_set,
-        slot=1000,
-        reason="verify score wrong; recomputed 0.9",
+    checks["worker_cannot_verify_own_result"] = bool(mini["worker_cannot_verify_own_result"])
+    ev_bad = f_after_bad_verify["verify_evidence"][0] if f_after_bad_verify["verify_evidence"] else {}
+    checks["verify_cairn_with_score_and_evalset_moves_trust"] = (
+        len(f_after_bad_verify["verify_evidence"]) == 1
+        and abs(f_after_bad_verify["trust"].get(worker.pubkey_hex, 0.0) - 0.4) < 1e-12
+        and ev_bad.get("verify") == verify_bad_hash
+        and ev_bad.get("schema") == SCHEMA
+        and ev_bad.get("kind") == "verify"
+        and ev_bad.get("worker") == worker.pubkey_hex
+        and ev_bad.get("verifier") == verifier_bad.pubkey_hex
+        and ev_bad.get("score") == 0.8
+        and ev_bad.get("eval_set") == eval_set
     )
-    retract_open_h = cairn_hash_of_post(posts["retract_open"])
-    posts["social_after_schema"] = bus.post_text(anon, "gm frens, schema is live")
-    drained_2 = bus.pump(relay)
-    f_open = bus.f_read()
-    open_ok = (
-        len(drained_2) == 2
-        and relay.coins == 40
-        and len(f_open["verify_evidence"]) == 1
-        and f_open["trust"].get(worker.pubkey_hex) == 0.4
-        and f_open["bonds"].get(vbad.pubkey_hex) == 100
-        and f_open["slashed"] == {}
-        and f_open["retracts"][verify_bad_h]["upheld"] is False
-        and f_open["retracts"][verify_bad_h]["supporters"] == [va.pubkey_hex]
-        and f_open["counts"]["non_cairn_ignored"] == 6
+    r_entry_open = f_open_retract["retracts"].get(verify_bad_hash, {})
+    checks["retract_needs_k2_other_staked_verifiers"] = (
+        r_entry_open.get("upheld") is False
+        and r_entry_open.get("supporters") == [verifier_a.pubkey_hex]
+        and len(f_open_retract["verify_evidence"]) == 1
+        and f_open_retract["bonds"].get(verifier_bad.pubkey_hex) == 100
     )
-
-    # ---- phase 3: second independent staked verifier sides -> k=2 upheld --
-    posts["retract_side"] = bus.post_retract(
-        vb,
-        task_hash,
-        retract_open_h,
-        verify_bad_h,
-        0.9,
-        eval_set,
-        slot=1000,
-        reason="siding: rerun confirms 0.9",
+    r_entry_final = f_after_k2["retracts"].get(verify_bad_hash, {})
+    checks["k2_upholds_retract_slashes_bad_verifier_bond"] = (
+        r_entry_final.get("upheld") is True
+        and len(r_entry_final.get("supporters", [])) == 2
+        and set(r_entry_final.get("supporters", []))
+        == {verifier_a.pubkey_hex, verifier_b.pubkey_hex}
+        and f_after_k2["slashed"].get(verifier_bad.pubkey_hex) == 100
+        and f_after_k2["bonds"].get(verifier_bad.pubkey_hex) == 0
+        and f_after_k2["bonds"].get(verifier_a.pubkey_hex) == 100
+        and f_after_k2["bonds"].get(verifier_b.pubkey_hex) == 100
+        and f_after_k2["slashed"].get(verifier_a.pubkey_hex, 0) == 0
+        and f_after_k2["slashed"].get(verifier_b.pubkey_hex, 0) == 0
     )
-    drained_3 = bus.pump(relay)
-    f_final = bus.f_read()
-    final_ok = (
-        len(drained_3) == 1
-        and relay.coins == 39
+    checks["upheld_retract_rolls_back_trust_and_evidence"] = (
+        f_after_k2["verify_evidence"] == []
+        and f_after_k2["trust"] == {}
+        and f_after_k2["upheld_retracts"] == [verify_bad_hash]
         and f_final["verify_evidence"] == []
         and f_final["trust"] == {}
-        and bus.state.trust(worker.pubkey_hex) == 0.0
-        and f_final["bonds"].get(vbad.pubkey_hex, 0) == 0
-        and f_final["slashed"].get(vbad.pubkey_hex) == 100
-        and f_final["retracts"][verify_bad_h]["upheld"] is True
-        and sorted(f_final["retracts"][verify_bad_h]["supporters"]) == sorted([va.pubkey_hex, vb.pubkey_hex])
-        and bus.class_of(vbad.pubkey_hex) == "staked_anonymous"
-        and bus.class_of(vbad.pubkey_hex) != "swarm"
-        and bus.ledger.bonded(va.pubkey_hex) == 100
-        and bus.ledger.bonded(vb.pubkey_hex) == 100
     )
-
-    # ---- tips / payments never touch trust or evidence --------------------
-    f_before_tip = bus.f_read()
-    bus.payments.tip(vbad.pubkey_hex, worker.pubkey_hex, 25, "tip for fast claim")
-    bus.payments.tip(worker.pubkey_hex, va.pubkey_hex, 10, "good retract")
-    f_after_tip = bus.f_read()
-    tips_ok = f_before_tip == f_after_tip and len(bus.payments.tips) == 2 and f_after_tip is not None
-
-    # ---- thread prev chain ------------------------------------------------
-    claim_cairn = parse_cairn_text(posts["claim"]["text"])
-    result_cairn = parse_cairn_text(posts["result"]["text"])
-    verify_cairn = parse_cairn_text(posts["verify_bad"]["text"])
-    open_cairn = parse_cairn_text(posts["retract_open"]["text"])
-    side_cairn = parse_cairn_text(posts["retract_side"]["text"])
-    thread_ok = (
-        claim_cairn["prev"] == task_hash
-        and claim_cairn["task"] == task_hash
-        and result_cairn["prev"] == claim_h
-        and verify_cairn["prev"] == result_h
-        and open_cairn["prev"] == verify_bad_h
-        and side_cairn["prev"] == retract_open_h
+    checks["slashed_verifier_loses_swarm_class"] = (
+        class_after_slash == "anonymous"
+        and pow_bits_after_slash == POW_BITS["anonymous"]
+        and bus.ledger.bonded(verifier_bad.pubkey_hex) == 0
     )
-
-    # ---- signed posts + PoW + 2000-byte cap -------------------------------
-    good_post = posts["verify_bad"]
-    tampered_text_post = dict(good_post)
-    tampered_text_post["text"] = good_post["text"] + " "
-    try:
-        bus.graph.submit(tampered_text_post)
-        tamper_rejected = False
-    except SignatureError:
-        tamper_rejected = True
-
-    prefix = pow_prefix(good_post["text"], good_post["author"], good_post["sig"])
-    bits_ok = check_pow(prefix, good_post["nonce"], 8) and not check_pow(prefix, good_post["nonce"], 9 + 16)
-    # an anonymous key posting an 8-bit PoW post must be rejected
-    anon_msg = "anon post with too little work"
-    sig = anon.sign(anon_msg.encode("utf-8"))
-    anon_prefix = pow_prefix(anon_msg, anon.pubkey_hex, sig)
-    anon_nonce = mine_nonce(anon_prefix, 8)
-    anon_low = {"text": anon_msg, "author": anon.pubkey_hex, "sig": sig, "nonce": anon_nonce}
-    try:
-        bus.graph.submit(anon_low)
-        anon_low_rejected = False
-    except PowError:
-        anon_low_rejected = True
-
-    overlong = "x" * (MAX_TEXT_BYTES + 1)
-    try:
-        bus.graph.submit(
-            {"text": overlong, "author": anon.pubkey_hex, "sig": "00" * 64, "nonce": 0}
-        )
-        cap_rejected = False
-    except PostError:
-        cap_rejected = True
-    at_limit_post = bus.graph.seed_legacy("y" * MAX_TEXT_BYTES, old, bits=legacy_bits, reason="cap_boundary")
-    cap_ok = cap_rejected and len(at_limit_post["text"].encode("utf-8")) == MAX_TEXT_BYTES and anon_low_rejected
-    pow_sig_ok = tamper_rejected and bits_ok and cap_ok
-
-    # ---- anonymous 2 posts / 30 min (separate mini bus) -------------------
-    mini_clock = FakeClock()
-    mini = GraphBus(clock=mini_clock)
-    anon2 = key_from_seed("w25/anon-rate", "anon_rate")
-    started = 0
-    rate_rejected = False
-    for i in range(3):
-        post = make_post(f"anon post {i}", anon2, POW_BITS["anonymous"])
-        try:
-            mini.graph.submit(post)
-            started += 1
-        except RateLimitError:
-            rate_rejected = True
-    stored_before = len(mini.graph.relay_queue)
-    mini_clock.advance(ANON_WINDOW_SECONDS + 1)
-    post_after = make_post("anon post after window", anon2, POW_BITS["anonymous"])
-    mini.graph.submit(post_after)
-    anon_rate_ok = (
-        started == 2
-        and rate_rejected
-        and stored_before == 2
-        and len(mini.graph.relay_queue) == 3
+    checks["tips_payments_never_touch_trust"] = (
+        len(payments) == 2
+        and payments[0]["amount"] == 25
+        and trust_before_payments == f_after_payments["trust"]
+        and trust_before_payments == {}
+        and evidence_before_payments == len(f_after_payments["verify_evidence"]) == 0
     )
-
-    # ---- swarm burst 60 posts/min (RateLimiter on the bonded worker) ------
-    swarm_limiter = RateLimiter()
-    t0 = 0.0
-    allowed = sum(1 for _ in range(SWARM_BURST) if swarm_limiter.allow(vbad.pubkey_hex, "swarm", t0))
-    denied = swarm_limiter.allow(vbad.pubkey_hex, "swarm", t0)
-    refill_ok = swarm_limiter.allow(vbad.pubkey_hex, "swarm", t0 + 1.0)
-    swarm_burst_ok = allowed == SWARM_BURST and denied is False and refill_ok is True
-
-    # ---- reader purity + counts ------------------------------------------
-    f_final_again = bus.f_read()
-    f_now = bus.f_read()
-    # graph posts at this point: 5 legacy + 1 cap_boundary legacy + 10 queued
-    # cairns + 1 post-schema social post = 17.
-    pure_ok = (
-        f_now == f_final_again
-        and len(bus.graph.posts) == 17
-        and f_now["counts"]["cairn_posts"] == 10
-        and f_now["counts"]["legacy_ignored"] == 6
-        and f_now["counts"]["non_cairn_ignored"] == 7
-        and all(e["kind"] == "verify" and e["schema"] == SCHEMA for e in f_phase1["verify_evidence"])
-        and f_now["schema"] == SCHEMA
-        and f_now["schema_only"] is True
-        and bus.state.verify_evidence() == f_now["verify_evidence"]
-        and bus.state.trust_table() == f_now["trust"]
+    checks["thread_prev_replies"] = bool(thread_check["thread_prev_replies"])
+    checks["signed_posts_tamper_rejected"] = bool(signature_check["signed_posts_tamper_rejected"])
+    checks["pow_tiers_enforced"] = bool(pow_check["pow_tiers_enforced"])
+    checks["text_cap_2000_bytes"] = bool(text_cap_check["text_cap_2000_bytes"])
+    checks["anon_rate_limit_2_per_30min"] = bool(anon_rate_check["anon_rate_limit_2_per_30min"])
+    checks["swarm_burst_60_per_min_token_bucket"] = bool(
+        swarm_rate_check["swarm_burst_60_per_min_token_bucket"]
     )
+    checks["f_reader_schema_only_and_pure"] = bool(f_purity_check["f_reader_schema_only_and_pure"])
 
-    checks = {
-        "legacy_posts_seeded_pre_schema": legacy_ok,
-        "queued_posts_invisible_before_inscription": pre_ok,
-        "relay_requires_relay_and_pay_and_coins": relay_gate_ok,
-        "paid_relay_node_drains_queue_fifo": result_only_ok,
-        "result_without_verify_counts_nothing": result_only_ok,
-        "bond_only_after_fresh_bond_cairn_inscribed": pre_ok and result_only_ok,
-        "worker_cannot_verify_own_result": phase1_ok,
-        "verify_cairn_with_score_and_evalset_moves_trust": phase1_ok,
-        "retract_needs_k2_other_staked_verifiers": open_ok and final_ok,
-        "k2_upholds_retract_slashes_bad_verifier_bond": final_ok,
-        "upheld_retract_rolls_back_trust_and_evidence": final_ok,
-        "slashed_verifier_loses_swarm_class": final_ok,
-        "tips_payments_never_touch_trust": tips_ok,
-        "thread_prev_replies": thread_ok,
-        "signed_posts_tamper_rejected": pow_sig_ok,
-        "pow_tiers_enforced": pow_sig_ok and pre_ok and result_only_ok,
-        "text_cap_2000_bytes": cap_ok,
-        "anon_rate_limit_2_per_30min": anon_rate_ok,
-        "anon_window_refills_after_30min": anon_window_ok,
-        "swarm_burst_60_per_min_token_bucket": swarm_burst_ok,
-        "f_reader_schema_only_and_pure": pure_ok,
-    }
+    all_true = all(bool(v) for v in checks.values())
 
-    summary = {
-        "module": "swarm/graph_bus.py",
-        "task": "REBUILD v2 step 2 — qwencoin graph as cairn bus",
-        "schema": SCHEMA,
-        "f_version": "f/graph-bus.1",
-        "all_checks_true": all(bool(v) for v in checks.values()),
-        "checks": {k: bool(v) for k, v in checks.items()},
-        "evidence": {
-            "keys": {
-                "worker": worker.pubkey_hex,
-                "verifier_bad": vbad.pubkey_hex,
-                "verifier_a": va.pubkey_hex,
-                "verifier_b": vb.pubkey_hex,
-                "anonymous": anon.pubkey_hex,
-                "legacy_old": old.pubkey_hex,
-            },
-            "task_hash": task_hash,
-            "eval_set": eval_set,
-            "cairns": {
-                "claim": claim_h,
-                "result": result_h,
-                "self_verify_ignored": self_verify_h,
-                "verify_bad": verify_bad_h,
-                "retract_open": retract_open_h,
-                "retract_side": cairn_hash_of_post(posts["retract_side"]),
-            },
-            "legacy_posts": bus.graph.legacy_log,
-            "relay": {
-                "fee": RELAY_FEE,
-                "queued_before_drain": queued_after_1a,
-                "unpaid_drained": len(drained_unpaid),
-                "broke_drained": len(drained_broke),
-                "coins_start": 50,
-                "coins_end": relay.coins,
-                "drained_total": relay.inscribed_count,
-            },
-            "f_legacy": f_legacy,
-            "f_result_only": f_result_only,
-            "f_after_bad_verify": f_phase1,
-            "f_open_retract": f_open,
-            "f_final": f_final,
-            "payments": list(bus.payments.tips),
-            "pow": {
-                "anonymous_bits": POW_BITS["anonymous"],
-                "staked_anonymous_bits": POW_BITS["staked_anonymous"],
-                "swarm_bits": POW_BITS["swarm"],
-                "swarm_burst": SWARM_BURST,
-                "anon_max_posts": ANON_MAX_POSTS,
-                "anon_window_seconds": ANON_WINDOW_SECONDS,
-            },
-            "params": {"k": K_RETRACT, "min_bond": MIN_BOND, "alpha": TRUST_ALPHA, "text_cap": MAX_TEXT_BYTES},
+    evidence = {
+        "keys": {
+            "worker": worker.pubkey_hex,
+            "verifier_bad": verifier_bad.pubkey_hex,
+            "verifier_a": verifier_a.pubkey_hex,
+            "verifier_b": verifier_b.pubkey_hex,
+            "legacy": legacy_key.pubkey_hex,
         },
+        "cairns": {
+            "bond_worker": bond_hashes[0],
+            "bond_verifier_bad": bond_hashes[1],
+            "bond_verifier_a": bond_hashes[2],
+            "bond_verifier_b": bond_hashes[3],
+            "claim": claim_hash,
+            "result": result_hash,
+            "verify_bad": verify_bad_hash,
+            "retract_a": retract_a_hash,
+            "retract_b": retract_b_hash,
+            "claim2": claim2_hash,
+            "result2": result2_hash,
+        },
+        "tasks": {"task1": task1, "task2": task2, "eval_set": eval_set},
+        "legacy_hashes": legacy_hashes,
+        "f_legacy": f_legacy,
+        "f_result_only": f_result_only,
+        "f_after_bad_verify": f_after_bad_verify,
+        "f_open_retract": f_open_retract,
+        "f_after_k2": f_after_k2,
+        "f_final": f_final,
+        "payments": payments,
+        "relay": {
+            "drained_total": drained_total,
+            "unpaid_drained": len(unpaid_drained),
+            "broke_drained": len(broke_drained),
+            "fee": RELAY_FEE,
+            "paid_coins_remaining": relay.coins,
+            "paid_spent": relay.spent,
+            "paid_inscribed_count": relay.inscribed_count,
+            "after_bonds": relay_after_bonds,
+            "fifo": fifo_ok,
+            "queue_empty_at_end": bus.graph.relay_queue == [],
+            "inscribed_posts": len(bus.graph.posts),
+        },
+        "pre_bond": pre_bond,
+        "post_bond": post_bond_state,
+        "class_after_slash": class_after_slash,
+        "pow_bits_after_slash": pow_bits_after_slash,
+        "mini_self_verify": mini,
+        "pow": pow_check,
+        "text_cap": text_cap_check,
+        "signature": {"tamper_text_rejected": tamper_sig_rejected, "tamper_author_rejected": tamper_author_rejected},
+        "rate_limit": {"anon": anon_rate_check, "swarm": swarm_rate_check},
+        "thread": thread_check,
+        "f_purity": f_purity_check,
+        "legacy_bits": legacy_bits,
     }
-    return summary
+
+    return {
+        "schema": SCHEMA,
+        "worker": "w25_graph_vouch_stake",
+        "rebuild_step": 2,
+        "mock_only": True,
+        "live_posts": False,
+        "checks": {k: bool(v) for k, v in checks.items()},
+        "all_checks_true": bool(all_true),
+        "evidence": evidence,
+    }
+
+
+__all__ = [
+    "SCHEMA", "BOND_SCHEMA", "CLAIM_SCHEMA", "RESULT_SCHEMA", "VERIFY_SCHEMA",
+    "DISPUTE_SCHEMA", "HANDOFF_SCHEMA", "TASK_SCHEMA", "EVALSET_SCHEMA",
+    "KINDS", "ZERO_HASH", "K_RETRACT", "MIN_BOND", "TRUST_ALPHA", "POW_BITS",
+    "MAX_TEXT_BYTES", "ANON_WINDOW_SECONDS", "SWARM_BURST", "RELAY_FEE",
+    "CairnError", "SchemaError", "PostError", "SignatureError", "PowError",
+    "RateLimitError",
+    "canonical_json", "sha256_hex", "content_hash", "is_hex64",
+    "make_score", "make_cairn", "validate_cairn_schema", "parse_cairn_text",
+    "cairn_hash", "cairn_hash_of_post", "ContentStore",
+    "KeyPair", "key_from_seed", "verify_signature", "pow_prefix", "check_pow",
+    "make_post", "validate_post_envelope", "post_hash", "verify_post",
+    "FakeClock", "VerifierBondLedger", "PaymentLedger", "RateLimiter",
+    "MockQwencoinGraph", "RelayNode", "BusState", "f_read", "GraphBus", "run_demo",
+]

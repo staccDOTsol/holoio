@@ -36,7 +36,7 @@ from holoio.corpus import (  # noqa: E402
     T_CTX, T_DNS_Q, T_FRAME, T_HTTP_RESP,
 )
 from holoio.model import load_checkpoint, save_checkpoint  # noqa: E402
-from holoio.st import load_metadata  # noqa: E402
+from holoio.st import load_file, load_metadata  # noqa: E402
 from holoio.train import generate_batched  # noqa: E402
 from holoio.polish import frame_with_pairs  # noqa: E402
 
@@ -145,8 +145,14 @@ def main():
     args = ap.parse_args()
 
     base_meta = load_metadata(args.resume)
+    all_tensors = load_file(args.resume)
     model, _t, _m = load_checkpoint(args.resume)
-    print(f"loaded {args.resume} params={model.nparams():,} base_step={base_meta.get('step')}", flush=True)
+    # Preserve any compiled organ tensors (circ.*, holo.*, delta_ram.weight)
+    # when polishing a full checkpoint; they are not model parameters.
+    param_keys = {k for k, _ in nn.utils.tree_flatten(model.parameters())}
+    extras = {k: v for k, v in all_tensors.items() if k not in param_keys}
+    print(f"loaded {args.resume} params={model.nparams():,} base_step={base_meta.get('step')} "
+          f"extras_preserved={len(extras)}", flush=True)
 
     os.makedirs(os.path.dirname(args.save) or ".", exist_ok=True)
     os.makedirs(os.path.dirname(args.log) or ".", exist_ok=True)
@@ -214,7 +220,7 @@ def main():
         "polish_stop_early": str(bool(stopped_early)),
         "polish_elapsed_s": round(time.time() - t0, 1),
     })
-    save_checkpoint(args.save, model, metadata=meta)
+    save_checkpoint(args.save, model, extras=extras or None, metadata=meta)
     log({"kind": "polish_v2_saved", "save": args.save, "steps_done": steps_done,
          "stopped_early": bool(stopped_early), "elapsed_s": round(time.time() - t_start, 1)})
     logf.close()

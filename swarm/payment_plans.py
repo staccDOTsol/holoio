@@ -255,7 +255,20 @@ def catalog() -> dict[str, Any]:
         "rails": RAILS,
         "settlement_adapters": SETTLEMENT_ADAPTERS,
         "plans": PLANS,
-        "live_status": "draft target; network token not launched, buy-and-burn not live, Stripe not live on holosol; HoloIO-1/HoloIO-2 serving is separate",
+        "live_status": "token live on pump.fun; Stripe live on holosol (reused via https://holosol.xyz/api/stripe/checkout); buy-and-burn crank live on Solana via Jupiter -> Pump.fun Amm/PumpSwap + Token-2022 burn; HoloIO-specific checkout, paid traffic and x402 settlement are not live yet; ledger is real SQLite",
+        "checkout": {
+            "stripe_endpoint": "https://holosol.xyz/api/stripe/checkout",
+            "stripe_claim_endpoint": "https://holosol.xyz/api/stripe/claim",
+            "stripe_packs": ["micro", "try", "starter", "pro", "scale"],
+            "note": "reuses live holosol Stripe checkout and claim; no separate HoloIO Stripe keys",
+        },
+        "burn_crank": {
+            "status": "live",
+            "venue": BURN_VENUE,
+            "route": "Jupiter quote/swap -> Pump.fun Amm (PumpSwap) -> Token-2022 burn",
+            "key_location": "local vault key only; never on payment server",
+            "script": "swarm/burn_crank.py",
+        },
     }
 
 
