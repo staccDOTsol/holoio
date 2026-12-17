@@ -297,3 +297,27 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 ### §17 truth correction (SPEC_onemore.md, 2026-12-17)
 - Both gateways now send a stub X-Holo-Receipt (Dec 17): value is timestamp+random; header present, not replayable. No spec-column row is live; a signed replayable three-field receipt is the first thing that moves a row from today to spec.
 - Gate status correction: Gate 1 = HEADER_ONLY (both gateways header present; signed fields/replay false); Gate 5 = BLOCKED (header does not gate /v1/models on manifest; needs signed receipt + live_manifest_gating evidence); Gate 6 = MEASURED_DROPPED (cost measurement dropped expert_hash header rule). pass_count=0 until real receipt. w41_real_receipt builds hr1 signed receipt for holo-gw + aichat Worker. w40 claims lint must block "live"/"verifiable"/"6 PASS".
+
+## 16. Folding in SPEC v0.17 (SPEC_m.md, SPEC_m2.md) — launch-day honesty + comparison fixes
+
+- §1: Both live gateways emit X-Holo-Receipt (Dec 17) but stub `version.timestamp.random` with no slot/manifest/seed/trace root/signature; rpc.holosol.xyz sends it even on 404 of /v1/models.
+- §15 item 1: both gateways must return a **signed** X-Holo-Receipt on a real request that a stranger can replay from fields (slot, manifest, f, seed, trace root); a header alone does not pass; probe recorded in results/rebuild_gates.json.
+- §17: added "HoloIO launch day (18.5 gates met)" column with launch-day honesty (verifiers mostly operator keys, bonds small → near trust-the-operator until outside verifiers bond); comparison updated for Neuron models/speed; "who occupies what" table; replayable receipt moves exactly one row only if stranger recomputes it.
+- §18.5 coin not minted; Gate 1 header present only; Gate 5 blocked; Gate 6 measured dropped.
+
+## 17. Folding in SPEC v0.18 (SPEC_ok.md) — launch-day honesty tightened
+
+- §2.9.8: stake denominated in HOLOIO and valued at 7-day TWAP of on-chain HOLOIO/USDC pool (same price feed as 18.4).
+- §11: gate 1 = HEADER_ONLY (timestamp+random stub, fails 15.1).
+- §17 launch-day column: with only operator keys, conflict rule 2.9.3/2.9.12 assigns no verifier to owner's receipts so audits do not run; day-one is trust-the-operator plus replay of HoloIO-1; receipts are signatures not independent replays; operator-signed hash list not canonical manifest; aichat.fyi serves Qwen3.5-9B-Ablit-Qwencoin-GGUF not HoloIO; HoloIO-2 on HF only.
+- §18.3: zero initial supply checkable via create tx showing zero creator buy; creator-fee forwarding is public promise unless vault PDA is creator; challenge bounties before fees only from operator-funded USDC escrow in launch batch (if unfunded no bounty).
+- §18.6/18.7/18.8.5: HOLOIO discount/priority lane are "tape bait" bids for same audience; off at launch until outside verifiers bond; x402 launch in USDC only.
+
+## 18. Folding in SPEC v0.19 (SPEC_okk.md) — launch-day honesty final pass
+
+- §1: HoloIO-1 stress 320/320 mac1, AMD Vulkan 600/600, mac2 319/320 (one UDP timeout) — not 100% under load.
+- §15.1 Gate 1 redefined: the HoloIO-1 endpoint on holo-gw (one named URL published in launch post) must return a signed X-Holo-Receipt on a real request a stranger can replay: unrouted exact-codec call fields = model hash, slot, input hash, output hash, signature, replayed on reference kernel; routed call after 2.9 adds manifest, f, seed, trace root. Header alone does not pass. aichat.fyi serves a non-HoloIO model and is out of scope for Gate 1. Probe recorded in results/rebuild_gates.json; Gate 5 depends on it.
+- §17: answer-tied-to-model launch cell notes replayable HoloIO-1 calls only (deterministic codec; stress numbers); Arrow traces not replayable until 2.9.
+- §18.2: coin integral only when outside verifier exists (audits assignable) AND 7 days of pool trades exist (TWAP/p defined); until then only resale, unbonded serving key challenge seizes nothing, receipt only marked failed.
+- §18.4 warm-up: until pool has 7 days trades TWAP does not exist, p undefined, no domain lists; f never falls back to spot.
+- §18.5: launch after Gate 1 replayable HoloIO-1 URL; bonding opens but does nothing yet (no TWAP, no outside verifier); day one coin is a tape, check is HoloIO-1 replay.

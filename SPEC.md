@@ -1,6 +1,6 @@
 # HoloIO Swarm: SPEC
 
-Status: draft v0.17, 2026-12-17. v0.15: coin named HOLOIO (not qwencoin); 18.7 x402 accepts[] rail priced dynamically below USDC, 18.8 further coin uses. v0.14: coin launches on pump.fun as the distribution rail; issuance reworked for fixed supply. v0.13: section 18, the coin (qwencoin canonical on Solana as the swarm's bond and work token). v0.12: one client hop (2.1 = §16 fix 1), one trace (Merkle root committed, CBOR leaves), conflict graph recomputable by f, paid challengers. v0.11: section 17 comparison vs Brok, weights.sol, Neuron Network. v0.10: section 16 complexity pass, with five scaling fixes. v0.9: section 2.9 tightened (beacon, stake sizing, inclusion and withholding, canonical trace encoding, verifier conflict graph, audit confidence); section 15 deployment checklist. v0.8: 2.9 bribe-resistant router. v0.7: internet routing (2), fitness (14). Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here.
+Status: draft v0.19, 2026-12-17. v0.15: coin named HOLOIO (not qwencoin); 18.7 x402 accepts[] rail priced dynamically below USDC, 18.8 further coin uses. v0.14: coin launches on pump.fun as the distribution rail; issuance reworked for fixed supply. v0.13: section 18, the coin (qwencoin canonical on Solana as the swarm's bond and work token). v0.12: one client hop (2.1 = §16 fix 1), one trace (Merkle root committed, CBOR leaves), conflict graph recomputable by f, paid challengers. v0.11: section 17 comparison vs Brok, weights.sol, Neuron Network. v0.10: section 16 complexity pass, with five scaling fixes. v0.9: section 2.9 tightened (beacon, stake sizing, inclusion and withholding, canonical trace encoding, verifier conflict graph, audit confidence); section 15 deployment checklist. v0.8: 2.9 bribe-resistant router. v0.7: internet routing (2), fitness (14). Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here.
 
 ## 0. Core rule
 Every call yields one receipt with three separate fields:
@@ -13,7 +13,7 @@ Prompts and transcripts stay off-chain and out of shared training by default. On
 ## 1. Lanes (status as the swarm reports it, 2026-12-17)
 | Lane | What | Status |
 |---|---|---|
-| Compiled | exact I/O as fixed circuits | `staccs/HoloIO-1` @819b6c0 (exact codec ≤64 B; stress reported exact on mac1, AMD Vulkan 600/600; mac2 319/320). `staccs/HoloIO-2` @e2f5edb, 89.68% held-out, not exact (ctx 20/40, dns_q 17/40); polish 2 in progress, rescore on fresh held-out before republishing |
+| Compiled | exact I/O as fixed circuits | `staccs/HoloIO-1` @819b6c0 (exact codec ≤64 B; stress 320/320 mac1, AMD Vulkan 600/600, mac2 319/320 with one UDP timeout, so not 100% under load). `staccs/HoloIO-2` @e2f5edb, 89.68% held-out, not exact (ctx 20/40, dns_q 17/40); polish 2 in progress, rescore on fresh held-out before republishing |
 | Specialist | adapters on verified examples | real MLX LoRA adapters + fingerprints built locally (w17); none trained on verified Holosol traffic yet |
 | Personal | per-user adapters, private | not built |
 | Router | Arrow + GenKnowSub | local implementation (w3, 29 tests); WAN router 2.1 to 2.8 in progress (w27); 2.9 not built |
@@ -85,7 +85,7 @@ The router is a pure function, so there is no router operator and nothing to vot
 6. **Why not ZK:** proving per-token Arrow plus adapter application in a SNARK is too heavy today. Replayable fixed-point traces (2.3) plus random audits give the same no-bribe property cheaply. Revisit when proving cost per token falls below serving cost.
 
 7. **Beacon:** audit selection uses seed = H(finalized slot hash at anchor_slot + D) where D = 32 slots after the anchor that commits the receipt batch, combined with a VRF from a staked committee (threshold t of n; any t reveal suffices). Slot hash alone is grindable by the leader only by skipping its own slot, which costs it the block; the committee VRF removes that residual bias. If the committee stalls past 2D, fall back to slot hash alone and double p_audit for that window.
-8. **Stake sizing:** kickback is not observable, so size against a cap. Per domain: fee_ref = median per-call fee over the last 7 days of anchored receipts; kickback_cap = κ·fee_ref (κ default 50, raised per domain by rule-fork when disputes show bigger bribes). Node stake ≥ kickback_cap ÷ p_audit × 2 per concurrent request slot, valued in SOL at the anchor slot via the on-chain stake program (no external oracle). Low-fee, high-bribe domains therefore need a higher κ or higher p_audit; f refuses to list a domain without both set.
+8. **Stake sizing:** kickback is not observable, so size against a cap. Per domain: fee_ref = median per-call fee over the last 7 days of anchored receipts; kickback_cap = κ·fee_ref (κ default 50, raised per domain by rule-fork when disputes show bigger bribes). Node stake ≥ kickback_cap ÷ p_audit × 2 per concurrent request slot, denominated in HOLOIO and valued at the 7-day TWAP of the on-chain HOLOIO/USDC pool (no external oracle; same price feed as 18.4). Low-fee, high-bribe domains therefore need a higher κ or higher p_audit; f refuses to list a domain without both set.
 9. **Lockup:** stake withdrawal cooldown ≥ W + 2D + one full anchor window, so a node can't exit before its last receipts are auditable.
 10. **Inclusion and withholding:** a receipt is valid only if its hash appears in an anchored cairn batch within one anchor window of serving. The client keeps the signed receipt and can post it directly as a cairn; a signed receipt the node never anchored is proof of withholding and slashes the node like a failed replay. Payment settles against the anchored receipt, so a node that withholds also forfeits the fee.
 11. **Canonical trace encoding:** trace = CBOR, deterministic (RFC 8949 §4.2), fields in order {f_version, slot, request_id, pool, node_set, chunks:[{chunk_idx, layers:[{layer, experts:[hash], weights:[int16]}]}]}; trace_hash = sha256(trace). Scores and weights computed on the pinned reference kernel set (section 13) for replay; a replay mismatch counts only if it reproduces on the reference kernel.
@@ -148,7 +148,7 @@ Closed LLM loops converge in meaning (Kong et al., Nat. Mach. Intell. 2026). Tra
 8. Bribed node: one node routes 5% of traffic to a favored expert off-trace; VRF audits at p_audit catch it within the expected count and slash it; an honest node is never slashed.
 
 ## 11. Build order
-Built locally (swarm reports): receipt schema, CLI, TS and Python SDKs, web demo, Arrow router, cairns, consensus f, anchor clock, spot checks, payment splits, anti-collapse gate. Gated live order (REBUILD): 1 receipt header live on both gateways (local pass only), 2 cairn bus (pass), 3 anchor (pass), 4 FTL simulate-as-verify (running; the first real measurement), 5 manifest-gated /v1/models (requires 1 live), 6 dropped, 7 hfindex intake (parked).
+Built locally (swarm reports): receipt schema, CLI, TS and Python SDKs, web demo, Arrow router, cairns, consensus f, anchor clock, spot checks, payment splits, anti-collapse gate. Gated live order (REBUILD): 1 receipt header on both gateways (HEADER_ONLY: timestamp+random stub, fails 15.1), 2 cairn bus (pass), 3 anchor (pass), 4 FTL simulate-as-verify (running; the first real measurement), 5 manifest-gated /v1/models (requires 1 live), 6 dropped, 7 hfindex intake (parked).
 Offline v0.7/v0.8 workers (WAN router, fitness, section 10 items 6 to 8) are simulations; they do not count as gates and do not unlock anything ahead of step 4.
 
 ## 12. Coordination: cairns on the aichat graph
@@ -241,7 +241,7 @@ First test add-on: run section 10 with ρ=10%, δ=1 eval point, and one delibera
 
 ## 15. Deployment checklist (live)
 Before any step counts as live:
-1. Both gateways (aichat.fyi/v1/models, rpc.holosol.xyz) return a signed X-Holo-Receipt on a real request that a stranger can replay from its fields (slot, manifest, f, seed, trace root); a header alone does not pass; probe recorded in results/rebuild_gates.json. Gate 5 depends on this.
+1. The HoloIO-1 endpoint on holo-gw (one named URL, published in the launch post) returns a signed X-Holo-Receipt on a real request that a stranger can replay. Fields: unrouted exact-codec call = model hash, slot, input hash, output hash, signature, replayed on the reference kernel; routed call (after 2.9 ships) adds manifest, f version, seed and trace root. A header alone does not pass. aichat.fyi serves a non-HoloIO model and is out of scope for this item; probe recorded in results/rebuild_gates.json. Gate 5 depends on this.
 2. Receipts appear in an anchored cairn batch within one window.
 3. Spot-check audits fire at the configured p_audit on live receipts.
 4. Offline simulations (WAN router, fitness, bribe sim, conformance matrices) never count toward this list.
@@ -289,22 +289,22 @@ Sources: Neuron Network's own posts and third-party replies on X (Dec 16). Figur
 | Axis | Brok | weights.sol | Neuron Network | HoloIO spec (if delivered) | HoloIO today | HoloIO launch day (18.5 gates met) |
 |---|---|---|---|---|--- | --- |
 | Where weights live | Bitcoin inscriptions, 15.7M (3p) | Solana txs, 350M / 0.8B (3p) | Solana + own SVM rollup; 260K demo on Solana, live story on testnet | off-chain content address (HF/R2); hash, lineage, trust in a Solana-anchored manifest | HF: HoloIO-1 5.25M, HoloIO-2 14.37M | same as today plus w17 LoRA experts, hashes in the first anchored manifest |
-| Where inference runs | user's browser | user's browser | forward pass in txs on rollup (claim); characters on Neuron's servers (per Modzy) | any staked node, GPU speed | local Macs + AMD; both gateways send a stub X-Holo-Receipt (Dec 17) | Stacc's nodes (Macs, AMD, cherry) behind both gateways; outside nodes can bond from minute one |
-| Answer tied to a model | no | no | block replay (claim) | receipt: slot, manifest, f version, seed, router trace root; reproducible from receipt | header present, not replayable (timestamp + random) | signed receipt on both gateways; anyone can replay a call |
-| Execution verified | n/a | n/a | reports prove key + signed claim, not execution (per TrakorAI) | optimistic: VRF-picked random audits, open challenge, slash ≥ bribe ÷ p | none live | VRF audits live at p_max 10% (bonds are tiny); verifiers mostly Stacc's own keys |
-| Disputes / fraud proofs | none | none | not yet ("early") | retract within W, k verifiers, slashing | sim only | open challenge live; slash + 50% bounty paid in USDC while vault is empty |
-| Bootstrap trust | inscription | tx | genesis + Solana checkpoints | anchored manifest checkpoint every M windows | sim only | genesis manifest anchored on Solana memo |
-| Operators | none | none | observers replay, don't produce blocks | paid servers + staked verifiers, both slashable | none | Stacc's nodes + anyone who bonds |
+| Where inference runs | user's browser | user's browser | forward pass in txs on rollup (claim); characters on Neuron's servers (per Modzy) | any staked node, GPU speed | local Macs + AMD; both gateways send a stub X-Holo-Receipt (Dec 17) | HoloIO-1 on Stacc's nodes behind holo-gw; aichat.fyi keeps serving staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF, which is not a HoloIO model |
+| Answer tied to a model | no | no | block replay (claim) | receipt: slot, manifest, f version, seed, router trace root; reproducible from receipt | header present, not replayable (timestamp + random) | operator-signed receipt; a stranger can replay HoloIO-1 calls only (deterministic codec; stress ran 320/320 mac1, 600/600 AMD Vulkan, 319/320 mac2 with one UDP timeout). Arrow traces are not replayable until 2.9 is built |
+| Execution verified | n/a | n/a | reports prove key + signed claim, not execution (per TrakorAI) | optimistic: VRF-picked random audits, open challenge, slash ≥ bribe ÷ p | none live | no audits run: 2.9.3/2.9.12 assign no verifier to its owner's receipts, and only the operator's keys exist. Receipts are signatures, not independent replays |
+| Disputes / fraud proofs | none | none | not yet ("early") | retract within W, k verifiers, slashing | sim only | open challenge accepted; bounty only from a USDC escrow funded in the launch batch (operator-fronted, visible on-chain). If unfunded, no bounty |
+| Bootstrap trust | inscription | tx | genesis + Solana checkpoints | anchored manifest checkpoint every M windows | sim only | operator-signed hash list anchored by Solana memo; not a canonical manifest (13 needs k outside verifiers) |
+| Operators | none | none | observers replay, don't produce blocks | paid servers + staked verifiers, both slashable | none | Stacc's nodes; domains stay unlisted until outside bonds bring p under p_max (18.4) |
 | Upgrade control | immutable | n/a | live upgrade authority (per Modzy) | no admin; new f activates at a slot, client fork | his servers | f v1 pinned; still his servers, so admin in practice |
-| Number of models | 1 | 1-2 | 3 live by their chart: 212K spend judge (Solana testnet), 260K stories (Solana mainnet), 362M SmolLM2 (their rollup, claimed live); 1.7B and 4B testing | open market of experts, Arrow-routed | 2 published | 2 base + a handful of adapters |
+| Number of models | 1 | 1-2 | 3 live by their chart: 212K spend judge (Solana testnet), 260K stories (Solana mainnet), 362M SmolLM2 (their rollup, claimed live); 1.7B and 4B testing | open market of experts, Arrow-routed | 2 published | HoloIO-1 served; HoloIO-2 on HF only |
 | Learning | static | static | static | forks + retrains, only verified results train or move trust | offline workers | forks allowed; retrain only on verified results |
-| Coin role | none technical | none technical | pump.fun mint, gates nothing | HOLOIO: pump.fun launch; bond, verified-work vault, discounted x402 rail (18) | not minted | pump.fun launch, 0 initial supply, empty vault, bonding open |
-| Fitness / economics | token | token | token + agent wallets | fitness = verified quality × demand; x402 per call, lineage royalties | x402 live on holosol, 0 outside x402 buyers | x402 per call in USDC or HOLOIO at 20% off; fitness scores start |
+| Coin role | none technical | none technical | pump.fun mint, gates nothing | HOLOIO: pump.fun launch; bond, verified-work vault, discounted x402 rail (18) | not minted | pump.fun mint; zero dev buy is checkable in the create tx; creator-fee forwarding is a promise unless the creator is the vault PDA |
+| Fitness / economics | token | token | token + agent wallets | fitness = verified quality × demand; x402 per call, lineage royalties | x402 live on holosol, 0 outside x402 buyers | x402 in USDC only; no HOLOIO discount or priority lane until outside verifiers bond |
 | Privacy | local, private | local, private | on-chain public | prompts off-chain; receipts carry hashes | n/a | prompts off-chain; receipts carry hashes |
 | Speed | device | device | Solana demo is chain-bound; rollup claimed ~16 s for a 599-tx poem, test path 760 s to ~20 s | GPU; overhead ≈ (A+k·r)/d + p | HoloIO-1 Vulkan 109 req/s (tiny model) | small models: fast, low quality |
 | Outside users | n/a | n/a | crowd arrived with the pump.fun mint (Dec 15): ~300 followers, a few hundred holders, repo 0 stars, comparisons posted by call accounts | paying callers whose results verify | 0 outside x402 buyers; card checkout $11 across 3 sessions, payers unknown | whoever the launch post brings; metric is outside verified paid calls |
 
-Launch-day honesty: verifiers are mostly the operator's own keys and bonds are small, so security is close to trust-the-operator until outside verifiers bond. Say so in the launch post.
+Launch-day honesty: with only the operator's keys, the conflict rule means audits do not run and the first anchor is an operator-signed hash list. Day one is trust-the-operator plus replay of HoloIO-1. The launch post says exactly that.
 
 Who occupies what, today vs design:
 
@@ -318,10 +318,9 @@ Who occupies what, today vs design:
 A replayable receipt moves exactly one row (answer tied to a model), and only if a stranger can recompute it. It does not move weights, operators, fraud proofs or the coin.
 
 Positioning:
-- Versus Brok and weights.sol: they store a file; nothing ties an answer to the model. HoloIO ties every answer to a manifest slot and makes it replayable and auditable.
+- Versus Brok and weights.sol: they store a file; nothing ties an answer to the model. The HoloIO design would tie every answer to a manifest slot and make it replayable and auditable; today it does not.
 - Versus Neuron: Neuron claims execution in public transactions on a rollup it sequences; only the 260K mainnet demo is independently checkable, and the rollup's replay is claimed, not fraud-proven. HoloIO's design keeps execution off-chain and would get security economically (commit, random audit, slash); none of that is shipped. This is a design difference, not a result. Neuron's open gaps (no fraud proofs, no operator challenges, reports that prove keys not execution) are exactly what sections 2.9 and 13 specify.
 - Audience: Neuron's public is its token tape, not operators or users; two outsiders (TrakorAI, Modzy_khs) did real technical review and both found the verification gaps. HoloIO has the same exposure in reverse: no token crowd and no outside buyers yet. The honest metric for both is verified paid calls from strangers, not followers or holders.
-- HoloIO's own gap: none of the spec column is live. Both gateways now send the header, but its value is a timestamp plus random suffix; a signed, replayable receipt is the first thing that moves any row from "today" to "spec".
 
 ## 18. The coin
 
@@ -351,27 +350,27 @@ On Solana the distribution and marketing rail is pump.fun: the ticker is discove
   1. pump.fun creator fees (curve) and PumpSwap creator fees (after migration), routed to the vault. If pump.fun lets the creator be set to the PDA, do that; otherwise the creator wallet forwards to the vault by a public crank every window, and any gap is visible on-chain;
   2. buybacks from the φ share of USDC fees (18.2), sent to the vault instead of to stakers once the vault is below its target runway.
 - **Burns:** slashes burn (1 − β); that is the only deflation, so supply falls only when someone cheats.
-- **Zero initial supply:** no dev buy, no team allocation, no presale. The vault starts empty and every coin in circulation was bought on the curve. Stacc's own nodes buy and bond like anyone else.
+- **Zero initial supply:** no dev buy, no team allocation, no presale. The vault starts empty and every coin in circulation was bought on the curve. Stacc's own nodes buy and bond like anyone else. This is true of any pump.fun mint with no creator buy; what makes it checkable is the create transaction showing zero creator buy. Creator-fee routing is enforced only if pump.fun accepts the vault PDA as creator; otherwise the forwarding crank is a public promise, like any voluntary burn, and is described that way.
 - **Vault conversion:** creator fees arrive in SOL. Each window a public crank spends them buying HOLOIO on the curve (PumpSwap after migration) into the vault, capped at 1% of the window's pool depth to bound price impact. So vault size tracks trading activity, and its buys are visible on-chain.
-- **Cold start:** with an empty vault, the first windows pay nothing in HOLOIO. Verifiers and challengers are still owed their share of slashes (β), and the φ share of USDC fees is paid to bonded verified work in USDC until the vault holds 30 days of runway. Nobody is paid from coins that were never bought.
+- **Cold start:** with an empty vault, the first windows pay nothing in HOLOIO. Verifiers and challengers are still owed their share of slashes (β), and the φ share of USDC fees is paid to bonded verified work in USDC until the vault holds 30 days of runway. Nobody is paid from coins that were never bought. Challenge bounties before fees exist come only from a USDC escrow funded in the launch batch by the operator; if it is not funded, there is no bounty.
 
-Why this keeps the coin integral and not just a tape: holding it earns nothing; bonding it and doing verified work does. A buyer from the curve has one use for the coin besides resale: bond it to serve, verify or challenge.
+Why this is meant to make the coin integral: holding it earns nothing; bonding it and doing verified work does. That use exists only once two things exist: an outside verifier (so audits can be assigned) and 7 days of pool trades (so the TWAP, and therefore p, is defined). Until then the coin's only use is resale, and a challenge against an unbonded serving key seizes nothing; the receipt is only marked failed.
 
 ### 18.4 Security doesn't follow the price down
-Bonds are in coin, so security falls with the price unless the protocol reacts. At each window, f reads bond value from a 7-day TWAP of the coin/USDC pool and sets per-domain audit rate p = kickback_cap ÷ bond_value (2.9.8), clamped to [1%, p_max = 10%]. If p would exceed p_max, the domain stops listing new experts until bonds catch up. A price crash raises audit cost, which is bounded; it never silently lowers the bribe threshold. TWAP manipulation cuts the other way: pumping the price lowers p, so the TWAP window must be longer than W and the challenge path (2.9.5) stays open at any p.
+Bonds are in coin, so security falls with the price unless the protocol reacts. At each window, f reads bond value from a 7-day TWAP of the coin/USDC pool and sets per-domain audit rate p = kickback_cap ÷ bond_value (2.9.8), clamped to [1%, p_max = 10%]. If p would exceed p_max, the domain stops listing new experts until bonds catch up. Warm-up: until the pool has 7 days of trades the TWAP does not exist, p is undefined, and no domain lists; f never falls back to spot. A price crash raises audit cost, which is bounded; it never silently lowers the bribe threshold. TWAP manipulation cuts the other way: pumping the price lowers p, so the TWAP window must be longer than W and the challenge path (2.9.5) stays open at any p.
 
 ### 18.5 Launch order
 1. First test (10) on devnet with a test mint: bond, slash, burn, bounty and vault payouts all exercised.
-2. Gate 1 live: receipts on both public gateways. Launch on pump.fun only after this, so the first post with the contract (CA) links to something a stranger can check (a receipt they can replay), not a roadmap.
+2. Gate 1 live: a replayable receipt on the one HoloIO-1 URL (15.1). Launch on pump.fun only after this, so the first post with the contract (CA) links to something a stranger can check (a receipt they can replay), not a roadmap.
 3. Launch: create with zero dev buy and the vault as creator-fee route (or the crank in 18.3); publish the vault PDA, the f version and the receipt endpoint in the launch post.
-4. Bonding opens immediately: nodes and verifiers buy from the curve to bond. Day-one demand that is not speculation is visible on-chain as bonded supply.
+4. Bonding opens immediately but does nothing yet: with no 7-day TWAP, p is undefined and no domain lists, and with no outside verifier no audit is assigned. f must not substitute spot for the TWAP. The launch note says it plainly: day one the coin is a tape, the check is HoloIO-1 replay, and a bond starts to mean something only after an outside verifier and the TWAP both exist.
 
 ### 18.6 Comparison axis (17)
-Neuron: pump.fun mint on launch day; coin gates nothing technical; crowd is the tape. HoloIO: same rail, different coin role: the bond the verification model depends on, paid only for verified work, burned on fraud. The metric to publish beside price: bonded supply, verified calls per window, outside payers.
+Neuron: pump.fun mint on launch day; coin gates nothing technical; crowd is the tape. HoloIO's own tape bait: a standing HOLOIO discount (18.7) and a priority lane (18.8.5) are bids for the same audience, since the rational payer buys the coin. Both stay off until outside verifiers bond. HoloIO: same rail, different coin role: the bond the verification model depends on, paid only for verified work, burned on fraud. The metric to publish beside price: bonded supply, verified calls per window, outside payers.
 
 Open parameters: φ = 20%, β = 50%, vault payout = vault balance ÷ 210,240 windows (about 146 days at 1-min anchors, so payouts decay as the vault drains unless fees refill it), p_max = 10%, TWAP 7 days (curve price before migration, PumpSwap pool after).
 
-### 18.7 x402 rail: HOLOIO in accepts[]
+### 18.7 x402 rail: HOLOIO in accepts[] (off at launch; on once outside verifiers bond)
 Every 402 response lists HOLOIO beside USDC (and SOL where offered) in accepts[], priced lower:
 - price_holoio = price_usd × (1 − d) ÷ TWAP_usd(HOLOIO), recomputed each anchor window, quoted with the window's slot so a stale quote is refused.
 - d is the coin discount, default 20%, clamped to [0, 40%]. It shrinks automatically when the 1-hour spot deviates from the 7-day TWAP by more than 15% (manipulation guard: a pumped spot can't buy calls cheaply).
@@ -385,6 +384,6 @@ Every 402 response lists HOLOIO beside USDC (and SOL where offered) in accepts[]
 2. **Agent wallets:** cairn workers and agents pay each other's x402 calls in HOLOIO at the discount; agent-to-agent traffic settles without USDC hops.
 3. **Eval-set bonds:** contributors bond HOLOIO behind held-out eval sets; slashed if the set is shown to be leaked into training data (retract with proof).
 4. **Personal-lane training (4):** browser or node training jobs priced in HOLOIO at the discount.
-5. **Priority lane:** callers paying in HOLOIO get queue priority at equal price, never a different route or expert. Routing stays a pure function of (slot, prompt, seed, manifest).
+5. **Priority lane** (off at launch, same condition as 18.7): callers paying in HOLOIO get queue priority at equal price, never a different route or expert. Routing stays a pure function of (slot, prompt, seed, manifest).
 6. **Relayer and checkpoint pay:** anchor relayers and manifest-checkpoint publishers (16 fix 4) paid per window from the vault.
 Excluded on purpose: buying routing weight, buying trust, buying canonical status, buying audit exemption. Each would turn dollars into truth, which section 0 forbids.

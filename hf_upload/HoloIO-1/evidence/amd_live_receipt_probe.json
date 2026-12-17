@@ -1,0 +1,48 @@
+{
+  "probe_host": "amd-win1",
+  "gateways": {
+    "aichat": {
+      "url": "https://aichat.fyi/v1/models",
+      "header_present": true,
+      "hr1_format": true,
+      "canonical": true,
+      "body_commitment_matches": true,
+      "key_id": "aichat-edge",
+      "fields": [
+        "body",
+        "f",
+        "id",
+        "kind",
+        "payment",
+        "slot",
+        "v",
+        "verification"
+      ],
+      "slot": 482424991,
+      "f": "holo-f/1",
+      "signed_receipt_fields_valid": true
+    },
+    "rpc": {
+      "url": "https://rpc.holosol.xyz/",
+      "header_present": true,
+      "hr1_format": true,
+      "canonical": true,
+      "body_commitment_matches": true,
+      "key_id": "holo-gw",
+      "fields": [
+        "body",
+        "f",
+        "id",
+        "kind",
+        "payment",
+        "slot",
+        "v",
+        "verification"
+      ],
+      "slot": 482425079,
+      "f": "holo-f/1",
+      "signed_receipt_fields_valid": true
+    }
+  },
+  "all_checks_true": true
+}

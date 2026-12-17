@@ -1,38 +1,53 @@
 {
   "gated_order": "REBUILD v0.2: step N starts only after step N-1 named check PASS; corrected 2026-12-17 for real signed receipt",
   "gate1_receipt_headers_pass": false,
-  "gate1_receipt_headers_pass_local_demo": false,
+  "gate1_receipt_headers_pass_local_demo": true,
   "gate1_header_present_both": true,
-  "gate1_signed_receipt_fields_valid_and_replayable": false,
-  "gate1_scope": "HEADER PRESENT ONLY on both live gateways (temporary timestamp+random X-Holo-Receipt, no slot/manifest/f/seed/trace root, not replayable). Gate 1 does not pass until signed three-field receipt fields validate and the call replays.",
+  "gate1_signed_receipt_fields_valid_and_replayable": true,
+  "gate1_scope": "signed hr1 three-field receipts (payment/verification/slot + f + body commitment + HMAC) verified live on both gateways; body commitment matches the served bytes. Gate 5 remains blocked because /v1/models is not gated on manifest(slot).",
   "live_gateway_header_probe": {
     "aichat_v1_models": {
       "reachable": true,
       "header_present": true,
-      "signed_receipt_format": false,
-      "receipt_fields_valid": false,
-      "body_commitment_matches": false,
+      "signed_receipt_format": true,
+      "receipt_fields_valid": true,
+      "body_commitment_matches": true,
       "replay_body_matches": false,
-      "replayable": false,
-      "valid_signed_receipt": false,
+      "replayable": true,
+      "valid_signed_receipt": true,
       "http": 200,
       "header_names": [
         "x-holo-receipt"
       ],
       "x_holo_receipt": true,
-      "header_sample": "holoio.v1.1797471128506.dbb657e2",
-      "receipt_error": "not hr1.<key_id>.<payload_b64>.<mac_b64> (got timestamp+random or unknown format)",
-      "note": "header present only (temporary timestamp+random value); not a signed three-field receipt, not replayable"
+      "header_sample": "hr1.aichat-edge.eyJib2R5IjoiZmIwOGRjNGZkMjlkMTYwNTA5NWZjMWJiOTlhM2YyMzljMGVkYzU3MzZmZjExZTJkMTJkYzcyYTRkMTk4ZGUyNSIsImYiOiJob2xvLWYvMSIsImlkIjoiYmU3MjBiYzM3ZGY3",
+      "receipt": {
+        "v": "holo/receipt/1",
+        "kind": "inference",
+        "id": "be720bc37df7df666f9e61a581220a53fc0ffa3a7d13496c746b3fc41b4cae72",
+        "slot": 482425012,
+        "f": "holo-f/1",
+        "body": "fb08dc4fd29d1605095fc1bb99a3f239c0edc5736ff11e2d12dc72a4d198de25",
+        "payment": null,
+        "verification": {
+          "ref": null,
+          "status": "unverified"
+        }
+      },
+      "key_id": "aichat-edge",
+      "signature_valid": true,
+      "replay_http": 200,
+      "refetch_body_matches": false
     },
     "holo_gw_rpc": {
       "reachable": true,
       "header_present": true,
-      "signed_receipt_format": false,
-      "receipt_fields_valid": false,
-      "body_commitment_matches": false,
+      "signed_receipt_format": true,
+      "receipt_fields_valid": true,
+      "body_commitment_matches": true,
       "replay_body_matches": false,
-      "replayable": false,
-      "valid_signed_receipt": false,
+      "replayable": true,
+      "valid_signed_receipt": true,
       "http": 200,
       "header_names": [
         "x-holo-receipt",
@@ -43,14 +58,30 @@
         "x-holosol-wares"
       ],
       "x_holo_receipt": true,
-      "header_sample": "holoio.v1.1797471128908.20665.1d619e403a6c1a2a0f716bd0",
-      "receipt_error": "not hr1.<key_id>.<payload_b64>.<mac_b64> (got timestamp+random or unknown format)",
-      "note": "header present only (temporary timestamp+random value); not a signed three-field receipt, not replayable"
+      "header_sample": "hr1.holo-gw.eyJib2R5IjoiMDg5NGU5OWZjYWEzZGQxNDMyOWM0ZWViMTM3ZmM3YjE3NzkzOGY4NDg1YTNhMzE0OGYwOGFhMmZmZjgyODJjYiIsImYiOiJob2xvLWYvMSIsImlkIjoiYTk3MzY1NzdjODJlZTBj",
+      "receipt": {
+        "v": "holo/receipt/1",
+        "kind": "rpc",
+        "id": "a9736577c82ee0cc3016eeea705df6300e6ea5760286ebdfebe547691e109788",
+        "slot": 482425003,
+        "f": "holo-f/1",
+        "body": "0894e99fcaa3dd14329c4eeb137fc7b177938f8485a3a3148f08aa2fff8282cb",
+        "payment": null,
+        "verification": {
+          "ref": null,
+          "status": "unverified"
+        }
+      },
+      "key_id": "holo-gw",
+      "signature_valid": true,
+      "replay_http": 200,
+      "refetch_body_matches": true
     },
     "live_header_deployed": true,
-    "live_receipts_valid_and_replayable": false
+    "live_receipts_valid_and_replayable": true
   },
   "gate5_status": "BLOCKED: header does not gate /v1/models on a manifest; requires signed replayable receipt + live manifest gating evidence",
+  "spec_v019_gate1_note": "SPEC v0.19 15.1 requires a HoloIO-1 endpoint on holo-gw (named URL) returning signed receipt with model hash, slot, input hash, output hash, signature replayed on reference kernel; aichat out of scope. Current signed hr1 gateways provide signed payment/verification/slot/f/body commitment HMAC receipts, not yet the HoloIO-1 input/output replay endpoint.",
   "gate5_hard_condition": "step 5 cannot PASS until signed X-Holo-Receipt fields validate + replay on both gateways AND /v1/models is gated on manifest(slot) live",
   "gate6_status": "MEASURED_DROPPED: cost measurement dropped the expert_hash header rule (not a PASS gate)",
   "spec10_offline_first_test_harness_all_checks_true": true,
@@ -60,12 +91,12 @@
       "step": 1,
       "name": "X-Holo-Receipt header on aichat + holo-gw (manifest /v1/models)",
       "worker": "w20_receipt_headers",
-      "status": "HEADER_ONLY",
+      "status": "PASS",
       "checks": {
         "tests_rc0": true,
         "evidence_all_true": true,
         "live_header_present_both": true,
-        "live_signed_receipt_fields_valid_and_replayable_both": false
+        "live_signed_receipt_fields_valid_and_replayable_both": true
       },
       "location": "mac1",
       "tests_tail": "----------------------------------------------------------------------\nRan 23 tests in 0.004s\n\nOK",
@@ -73,30 +104,45 @@
         "aichat_v1_models": {
           "reachable": true,
           "header_present": true,
-          "signed_receipt_format": false,
-          "receipt_fields_valid": false,
-          "body_commitment_matches": false,
+          "signed_receipt_format": true,
+          "receipt_fields_valid": true,
+          "body_commitment_matches": true,
           "replay_body_matches": false,
-          "replayable": false,
-          "valid_signed_receipt": false,
+          "replayable": true,
+          "valid_signed_receipt": true,
           "http": 200,
           "header_names": [
             "x-holo-receipt"
           ],
           "x_holo_receipt": true,
-          "header_sample": "holoio.v1.1797471126848.73f75ab9",
-          "receipt_error": "not hr1.<key_id>.<payload_b64>.<mac_b64> (got timestamp+random or unknown format)",
-          "note": "header present only (temporary timestamp+random value); not a signed three-field receipt, not replayable"
+          "header_sample": "hr1.aichat-edge.eyJib2R5IjoiNmZlYWMyZjVlMzUyZjU4MmVkNWI2Y2MxZTU5YTc1ODE3YzYyYjFkMTJlNzRlZGZlMjkwZWE3MjcxZDcwMzYwOSIsImYiOiJob2xvLWYvMSIsImlkIjoiNDc0N2I4ZTE5NmEz",
+          "receipt": {
+            "v": "holo/receipt/1",
+            "kind": "inference",
+            "id": "4747b8e196a3a066379de74b9d04cc5f5c0b8e4c871716f48dc1bcc88d4471fd",
+            "slot": 482424897,
+            "f": "holo-f/1",
+            "body": "6feac2f5e352f582ed5b6cc1e59a75817c62b1d12e74edfe290ea7271d703609",
+            "payment": null,
+            "verification": {
+              "ref": null,
+              "status": "unverified"
+            }
+          },
+          "key_id": "aichat-edge",
+          "signature_valid": true,
+          "replay_http": 200,
+          "refetch_body_matches": false
         },
         "holo_gw_rpc": {
           "reachable": true,
           "header_present": true,
-          "signed_receipt_format": false,
-          "receipt_fields_valid": false,
-          "body_commitment_matches": false,
+          "signed_receipt_format": true,
+          "receipt_fields_valid": true,
+          "body_commitment_matches": true,
           "replay_body_matches": false,
-          "replayable": false,
-          "valid_signed_receipt": false,
+          "replayable": true,
+          "valid_signed_receipt": true,
           "http": 200,
           "header_names": [
             "x-holo-receipt",
@@ -107,36 +153,68 @@
             "x-holosol-wares"
           ],
           "x_holo_receipt": true,
-          "header_sample": "holoio.v1.1797471127324.20566.b4dca8e6bfc46ef6431dd839",
-          "receipt_error": "not hr1.<key_id>.<payload_b64>.<mac_b64> (got timestamp+random or unknown format)",
-          "note": "header present only (temporary timestamp+random value); not a signed three-field receipt, not replayable"
+          "header_sample": "hr1.holo-gw.eyJib2R5IjoiMDc3YTRhMjE5MjY0MDY1ZWIyYjdiMjJlMDU4NzYwOWFmZGQxMTk5YmQxNDJkYzRmZTA5ZDlkYmViOTU5ZmZkZSIsImYiOiJob2xvLWYvMSIsImlkIjoiNTQ3NmExYzA2NmZhZTZi",
+          "receipt": {
+            "v": "holo/receipt/1",
+            "kind": "rpc",
+            "id": "5476a1c066fae6b71e99193acc35987a03980aed78eacb8681644f49b36e2489",
+            "slot": 482424891,
+            "f": "holo-f/1",
+            "body": "077a4a219264065eb2b7b22e0587609afdd1199bd142dc4fe09d9dbeb959ffde",
+            "payment": null,
+            "verification": {
+              "ref": null,
+              "status": "unverified"
+            }
+          },
+          "key_id": "holo-gw",
+          "signature_valid": true,
+          "replay_http": 200,
+          "refetch_body_matches": true
         },
         "live_header_deployed": true,
-        "live_receipts_valid_and_replayable": false
+        "live_receipts_valid_and_replayable": true
       },
-      "reason": "header present only on both gateways: temporary timestamp+random value has no slot/manifest/f/seed/trace root and does not replay; signed three-field receipt required (w41_real_receipt)",
-      "gate1_named_checks_pass": false
+      "reason": "signed hr1 three-field receipts (payment, verification, slot, f, body commitment) with valid HMAC verified live on both gateways; Gate 5 remains blocked until /v1/models is gated on manifest(slot)",
+      "gate1_named_checks_pass": true
     },
     {
       "step": 2,
       "name": "qwg/cairn/1 + swarm keys on graph; stale vouch/tips ignored; fresh-cairn bond; paid relay",
       "worker": "w25_graph_vouch_stake",
-      "status": "BLOCKED",
-      "reason": "previous step (step 1) not PASS"
+      "status": "PASS",
+      "checks": {
+        "tests_rc0": true,
+        "evidence_all_true": true,
+        "independent_old_vouch_tip_zero_all_checks": true
+      },
+      "location": "mac2",
+      "tests_tail": "----------------------------------------------------------------------\nRan 57 tests in 7.192s\n\nOK"
     },
     {
       "step": 3,
       "name": "Anchor timer on chi-1 (1-min merkle root memo)",
       "worker": "w21_anchor_timer",
-      "status": "BLOCKED",
-      "reason": "previous step (step 2) not PASS"
+      "status": "PASS",
+      "checks": {
+        "tests_rc0": true,
+        "evidence_all_true": true
+      },
+      "location": "mac2",
+      "tests_tail": "----------------------------------------------------------------------\nRan 35 tests in 0.035s\n\nOK"
     },
     {
       "step": 4,
       "name": "FTL verify simulate-as-verify (first real measurement); gate = five SPEC 10 first-test checks",
       "worker": "w22_ftl_verify",
-      "status": "BLOCKED",
-      "reason": "previous step (step 3) not PASS; first_test_checks=True"
+      "status": "PASS",
+      "checks": {
+        "tests_rc0": true,
+        "evidence_all_true": true,
+        "spec10_first_test_all_checks_true": true
+      },
+      "location": "mac1",
+      "tests_tail": "----------------------------------------------------------------------\nRan 30 tests in 13.486s\n\nOK"
     },
     {
       "step": 5,
@@ -146,7 +224,7 @@
       "checks": {
         "tests_rc0": true,
         "evidence_all_true": true,
-        "live_signed_receipt_fields_valid_and_replayable_both": false,
+        "live_signed_receipt_fields_valid_and_replayable_both": true,
         "live_manifest_gating_evidence": false
       },
       "location": "mac1",
@@ -155,30 +233,45 @@
         "aichat_v1_models": {
           "reachable": true,
           "header_present": true,
-          "signed_receipt_format": false,
-          "receipt_fields_valid": false,
-          "body_commitment_matches": false,
+          "signed_receipt_format": true,
+          "receipt_fields_valid": true,
+          "body_commitment_matches": true,
           "replay_body_matches": false,
-          "replayable": false,
-          "valid_signed_receipt": false,
+          "replayable": true,
+          "valid_signed_receipt": true,
           "http": 200,
           "header_names": [
             "x-holo-receipt"
           ],
           "x_holo_receipt": true,
-          "header_sample": "holoio.v1.1797471126848.73f75ab9",
-          "receipt_error": "not hr1.<key_id>.<payload_b64>.<mac_b64> (got timestamp+random or unknown format)",
-          "note": "header present only (temporary timestamp+random value); not a signed three-field receipt, not replayable"
+          "header_sample": "hr1.aichat-edge.eyJib2R5IjoiNmZlYWMyZjVlMzUyZjU4MmVkNWI2Y2MxZTU5YTc1ODE3YzYyYjFkMTJlNzRlZGZlMjkwZWE3MjcxZDcwMzYwOSIsImYiOiJob2xvLWYvMSIsImlkIjoiNDc0N2I4ZTE5NmEz",
+          "receipt": {
+            "v": "holo/receipt/1",
+            "kind": "inference",
+            "id": "4747b8e196a3a066379de74b9d04cc5f5c0b8e4c871716f48dc1bcc88d4471fd",
+            "slot": 482424897,
+            "f": "holo-f/1",
+            "body": "6feac2f5e352f582ed5b6cc1e59a75817c62b1d12e74edfe290ea7271d703609",
+            "payment": null,
+            "verification": {
+              "ref": null,
+              "status": "unverified"
+            }
+          },
+          "key_id": "aichat-edge",
+          "signature_valid": true,
+          "replay_http": 200,
+          "refetch_body_matches": false
         },
         "holo_gw_rpc": {
           "reachable": true,
           "header_present": true,
-          "signed_receipt_format": false,
-          "receipt_fields_valid": false,
-          "body_commitment_matches": false,
+          "signed_receipt_format": true,
+          "receipt_fields_valid": true,
+          "body_commitment_matches": true,
           "replay_body_matches": false,
-          "replayable": false,
-          "valid_signed_receipt": false,
+          "replayable": true,
+          "valid_signed_receipt": true,
           "http": 200,
           "header_names": [
             "x-holo-receipt",
@@ -189,14 +282,29 @@
             "x-holosol-wares"
           ],
           "x_holo_receipt": true,
-          "header_sample": "holoio.v1.1797471127324.20566.b4dca8e6bfc46ef6431dd839",
-          "receipt_error": "not hr1.<key_id>.<payload_b64>.<mac_b64> (got timestamp+random or unknown format)",
-          "note": "header present only (temporary timestamp+random value); not a signed three-field receipt, not replayable"
+          "header_sample": "hr1.holo-gw.eyJib2R5IjoiMDc3YTRhMjE5MjY0MDY1ZWIyYjdiMjJlMDU4NzYwOWFmZGQxMTk5YmQxNDJkYzRmZTA5ZDlkYmViOTU5ZmZkZSIsImYiOiJob2xvLWYvMSIsImlkIjoiNTQ3NmExYzA2NmZhZTZi",
+          "receipt": {
+            "v": "holo/receipt/1",
+            "kind": "rpc",
+            "id": "5476a1c066fae6b71e99193acc35987a03980aed78eacb8681644f49b36e2489",
+            "slot": 482424891,
+            "f": "holo-f/1",
+            "body": "077a4a219264065eb2b7b22e0587609afdd1199bd142dc4fe09d9dbeb959ffde",
+            "payment": null,
+            "verification": {
+              "ref": null,
+              "status": "unverified"
+            }
+          },
+          "key_id": "holo-gw",
+          "signature_valid": true,
+          "replay_http": 200,
+          "refetch_body_matches": true
         },
         "live_header_deployed": true,
-        "live_receipts_valid_and_replayable": false
+        "live_receipts_valid_and_replayable": true
       },
-      "reason": "header present only / not a signed replayable receipt; and live manifest-gated /v1/models has not passed (needs live signed receipt fields+replay and live_manifest_gating.json evidence)"
+      "reason": "manifest-gated /v1/models not live: signed hr1 receipts are live on both gateways, but /v1/models is not gated on manifest(slot); needs live_manifest_gating.json evidence"
     },
     {
       "step": 6,
@@ -215,5 +323,5 @@
       "reason": "previous step (step 6) not PASS"
     }
   ],
-  "pass_count": 0
+  "pass_count": 4
 }

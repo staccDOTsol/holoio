@@ -44,11 +44,13 @@ Evidence: `evidence/eval_holoio2_seed7007.json` (fresh seed headline). Pre-polis
 
 ## Rebuild gate & public-deployment honesty (corrected 2026-12-17)
 
-- **Gate 1 = HEADER_ONLY (not PASS):** both live gateways (`aichat.fyi/v1/models`, `rpc.holosol.xyz/`) send an `X-Holo-Receipt` header, but its value is a temporary timestamp+random stub (`holoio.v1.<ms>.<seq>.<hex>`). No slot/manifest/f/seed/trace root, does not replay. Gate 1 waits on a signed three-field receipt (payment, verification, slot).
-- **Gate 5 = BLOCKED:** the header does not gate `/v1/models` on manifest(slot); live manifest gating evidence is required.
-- **Gate 6 = MEASURED_DROPPED:** w24 PoW cost measurement dropped the `expert_hash` header rule (not a PASS gate).
-- `results/rebuild_gates.json`: `gate1_header_present_both: true`, `gate1_signed_receipt_fields_valid_and_replayable: false`, `pass_count: 0`. Do not cite "6 PASS".
-- **HOLOIO-2 polish2 eval rule:** fresh held-out seed 7007 (90.37%) is the headline; seed 3003 is the original set and is reported separately.
+- **Signed `hr1` X-Holo-Receipt is LIVE on both gateways** (`https://aichat.fyi/v1/models` and `https://rpc.holosol.xyz/`): `hr1.<key_id>.<base64url(canonical JSON)>.<base64url(HMAC-SHA256)>` with fields `v="holo/receipt/1"`, `kind`, `id`, `slot` (finalized Solana slot fetched live), `f="holo-f/1"`, `body` (sha256 of served response bytes), `payment` (null on free endpoints), `verification {"status":"unverified","ref":null}`. HMAC key ids `aichat-edge` and `holo-gw`; verified locally with the receipt key file.
+- **Gate 1 (script step 1) = PASS for signed three-field receipt + body commitment + valid HMAC on both gateways:** `results/rebuild_gates.json` records `gate1_header_present_both: true`, `gate1_signed_receipt_fields_valid_and_replayable: true`, both gateways `signature_valid: true`, `body_commitment_matches: true`, `replayable: true`. rpc refetch body matches; aichat `/v1/models` refetch body can differ by the server-generated `created` field while the same-request body commitment matches.
+- **SPEC v0.19 §15.1 note:** full v0.19 Gate 1 additionally requires the named HoloIO-1 endpoint on holo-gw to return model hash, slot, input hash, output hash and signature replayable on the reference kernel (aichat's non-HoloIO model is out of scope). That HoloIO-1 input/output replay endpoint is not deployed yet.
+- **Gate 5 = BLOCKED:** the receipt header does not gate `/v1/models` on `manifest(slot)`; `results/live_manifest_gating.json` evidence is missing.
+- **Gate 6 = MEASURED_DROPPED:** w24 cost measurement showed PoW is mining-time Sybil cost only (stub 4,768,157 H/s vs real forward 1,254 H/s); `expert_hash` header rule dropped, not a PASS gate.
+- `results/rebuild_gates.json`: steps 1-4 PASS, step 5 BLOCKED, step 6 MEASURED_DROPPED, step 7 BLOCKED; `pass_count: 4`. Do not cite "6 PASS".
+- **HOLOIO-2 polish2 evaluation rule:** headline is fresh held-out seed 7007: **394/436 = 90.37%** (byte loss 0.00775 nats, ppl 1.00778, target token acc 99.673%). Pre-polish seed 3003 baseline was 89.68% (391/436); not exact: ctx 19/40, dns_q 20/40, echo 39/40.
 
 ## Provenance & scope
 

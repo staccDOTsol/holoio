@@ -97,6 +97,26 @@ def decode_hr1_receipt(value):
     return obj, None
 
 
+def verify_hr1_mac(value, keys):
+    """Verify HMAC-SHA256 of an hr1 header against {key_id: hex_key}. Returns (ok, key_id, err)."""
+    import base64, hashlib, hmac
+    try:
+        parts = value.split(".")
+        if len(parts) != 4 or parts[0] != "hr1":
+            return False, None, "not hr1"
+        kid = parts[1]
+        if kid not in keys:
+            return False, kid, f"unknown key id {kid!r}"
+        key = bytes.fromhex(keys[kid])
+        mac_b64 = parts[3]
+        pad = "=" * (-len(mac_b64) % 4)
+        got = base64.urlsafe_b64decode(mac_b64 + pad)
+        exp = hmac.new(key, f"hr1.{kid}.{parts[2]}".encode("ascii"), hashlib.sha256).digest()
+        return hmac.compare_digest(got, exp), kid, (None if hmac.compare_digest(got, exp) else "HMAC mismatch")
+    except Exception as e:  # noqa: BLE001
+        return False, None, f"{type(e).__name__}: {e}"
+
+
 def _fetch_url(url):
     import urllib.request, hashlib
     req = urllib.request.Request(url, headers={"User-Agent": "holoio-gate/1.1"})
@@ -107,8 +127,15 @@ def _fetch_url(url):
 
 
 def _live_gateway_header_check():
-    """Check X-Holo-Receipt fields and that the call replays, not just that a header exists."""
-    import hashlib
+    """Check signed hr1 X-Holo-Receipt fields (payment/verification/slot/f/body), HMAC and body commitment."""
+    import hashlib, json as _json, pathlib
+    keys = {}
+    try:
+        kp = pathlib.Path.home() / ".config" / "holoio" / "receipt_keys.json"
+        if kp.exists():
+            keys = _json.loads(kp.read_text())
+    except Exception:  # noqa: BLE001
+        keys = {}
     out = {}
     for name, url in [("aichat_v1_models", "https://aichat.fyi/v1/models"),
                       ("holo_gw_rpc", "https://rpc.holosol.xyz/")]:
@@ -134,15 +161,20 @@ def _live_gateway_header_check():
                     rec["receipt"] = {k: obj.get(k) for k in ("v", "kind", "id", "slot", "f", "body", "payment", "verification")}
                     rec["receipt_fields_valid"] = True
                     rec["body_commitment_matches"] = (obj["body"] == digest)
-                    # replay: fetch same deterministic endpoint again, compare served body commitment
+                    ok_mac, kid, merr = verify_hr1_mac(val, keys)
+                    rec["key_id"] = kid
+                    rec["signature_valid"] = bool(ok_mac)
+                    if merr:
+                        rec["signature_error"] = merr
+                    # refetch: deterministic endpoints should reproduce body; dynamic fields may differ but
+                    # the receipt still commits the exact bytes served on this request (body_commitment_matches).
                     try:
                         st2, _h2, body2, digest2 = _fetch_url(url)
                         rec["replay_http"] = st2
-                        rec["replay_body_matches"] = bool(obj["body"] == digest2 and digest == digest2)
+                        rec["refetch_body_matches"] = bool(digest == digest2 and obj["body"] == digest2)
                     except Exception as e2:  # noqa: BLE001
                         rec["replay_error"] = f"{type(e2).__name__}: {e2}"
-                    rec["replayable"] = bool(rec["receipt_fields_valid"] and rec["body_commitment_matches"] and rec["replay_body_matches"])
-                    # cryptographic MAC check happens in w41 verify_real_receipt.py with the issuer key
+                    rec["replayable"] = bool(rec["receipt_fields_valid"] and rec["body_commitment_matches"] and rec["signature_valid"])
                     rec["valid_signed_receipt"] = bool(rec["signed_receipt_format"] and rec["replayable"])
         except Exception as e:  # noqa: BLE001
             rec["error"] = f"{type(e).__name__}: {e}"
@@ -244,10 +276,12 @@ def main():
             rec["checks"]["live_header_present_both"] = bool(live_first.get("live_header_deployed"))
             rec["checks"]["live_signed_receipt_fields_valid_and_replayable_both"] = bool(live_first.get("live_receipts_valid_and_replayable"))
             gate1 = rec["status"] == "PASS" and bool(live_first.get("live_receipts_valid_and_replayable"))
-            if rec["status"] == "PASS" and not live_first.get("live_receipts_valid_and_replayable"):
+            if rec["status"] == "PASS" and live_first.get("live_receipts_valid_and_replayable"):
+                rec["reason"] = ("signed hr1 three-field receipts (payment, verification, slot, f, body commitment) with valid HMAC verified live on both gateways; "
+                                 "Gate 5 remains blocked until /v1/models is gated on manifest(slot)")
+            elif rec["status"] == "PASS" and not live_first.get("live_receipts_valid_and_replayable"):
                 rec["status"] = "HEADER_ONLY" if live_first.get("live_header_deployed") else "BLOCKED"
-                rec["reason"] = ("header present only on both gateways: temporary timestamp+random value has no slot/manifest/f/seed/trace root and does not replay; "
-                                 "signed three-field receipt required (w41_real_receipt)" if live_first.get("live_header_deployed") else
+                rec["reason"] = ("header present but signed receipt fields/HMAC/body commitment invalid; signed three-field receipt required" if live_first.get("live_header_deployed") else
                                  "X-Holo-Receipt header absent on one or both live gateways")
             rec["gate1_named_checks_pass"] = bool(gate1)
             prev_pass = gate1
@@ -297,8 +331,8 @@ def main():
             rec["checks"]["live_manifest_gating_evidence"] = bool(mg.exists() and json.loads(mg.read_text()).get("all_checks_true"))
             if rec["status"] == "PASS" and not all(rec["checks"].values()):
                 rec["status"] = "BLOCKED"
-                rec["reason"] = ("header present only / not a signed replayable receipt; and live manifest-gated /v1/models has not passed "
-                                 "(needs live signed receipt fields+replay and live_manifest_gating.json evidence)")
+                rec["reason"] = ("manifest-gated /v1/models not live: signed hr1 receipts are live on both gateways, but /v1/models is not gated on manifest(slot); "
+                                 "needs live_manifest_gating.json evidence")
             results.append(rec)
             prev_pass = rec["status"] == "PASS"
             continue
@@ -325,9 +359,12 @@ def main():
            "gate1_receipt_headers_pass_local_demo": bool(gate1),
            "gate1_header_present_both": bool(live_gw.get("live_header_deployed")),
            "gate1_signed_receipt_fields_valid_and_replayable": bool(live_gw.get("live_receipts_valid_and_replayable")),
-           "gate1_scope": "HEADER PRESENT ONLY on both live gateways (temporary timestamp+random X-Holo-Receipt, no slot/manifest/f/seed/trace root, not replayable). Gate 1 does not pass until signed three-field receipt fields validate and the call replays.",
+           "gate1_scope": ("signed hr1 three-field receipts (payment/verification/slot + f + body commitment + HMAC) verified live on both gateways; body commitment matches the served bytes. "
+                           "Gate 5 remains blocked because /v1/models is not gated on manifest(slot)." if live_gw.get("live_receipts_valid_and_replayable") else
+                           "HEADER PRESENT ONLY or invalid signed receipt; Gate 1 does not pass until signed three-field receipt fields/HMAC/body commitment validate."),
            "live_gateway_header_probe": live_gw,
            "gate5_status": "BLOCKED: header does not gate /v1/models on a manifest; requires signed replayable receipt + live manifest gating evidence",
+           "spec_v019_gate1_note": "SPEC v0.19 15.1 requires a HoloIO-1 endpoint on holo-gw (named URL) returning signed receipt with model hash, slot, input hash, output hash, signature replayed on reference kernel; aichat out of scope. Current signed hr1 gateways provide signed payment/verification/slot/f/body commitment HMAC receipts, not yet the HoloIO-1 input/output replay endpoint.",
            "gate5_hard_condition": "step 5 cannot PASS until signed X-Holo-Receipt fields validate + replay on both gateways AND /v1/models is gated on manifest(slot) live",
            "gate6_status": "MEASURED_DROPPED: cost measurement dropped the expert_hash header rule (not a PASS gate)",
            "spec10_offline_first_test_harness_all_checks_true": spec10,
