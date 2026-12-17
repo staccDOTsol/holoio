@@ -246,8 +246,13 @@ class TestChecklistHonesty(unittest.TestCase):
             root = pathlib.Path(td) / "workers" / "w34_deployment_checklist"
             (root / "results").mkdir(parents=True)
             fetch = fake_fetch_factory([("X-Holo-Receipt", "a")], [("X-Holo-Receipt", "b")])
-            rep = DC.build_report(root=root, fetcher=fetch, hf_state=self._empty_hf(),
-                                  git_override={"git_repo_present": False})
+            old_fallback = DC.REPO_FALLBACK
+            DC.REPO_FALLBACK = root
+            try:
+                rep = DC.build_report(root=root, fetcher=fetch, hf_state=self._empty_hf(),
+                                      git_override={"git_repo_present": False})
+            finally:
+                DC.REPO_FALLBACK = old_fallback
             self.assertTrue(rep["items"]["1_gateways_x_holo_receipt_live"]["status"])
             self.assertFalse(rep["items"]["2_receipts_in_anchored_cairn_batch_one_window"]["status"])
             self.assertFalse(rep["items"]["3_spotcheck_audits_live_at_p_audit"]["status"])
