@@ -173,6 +173,10 @@
       overflow-wrap: anywhere;
     }
 
+    .bench-table tbody tr.bench-row td:empty {
+      display: none;
+    }
+
     .bench-table tbody tr.bench-row td::before {
       content: attr(data-label);
       flex: 0 0 auto;

@@ -48,47 +48,81 @@ const DEFAULT_MODELS = {
   ],
 };
 
-const BENCH_CYCLE = [
-  {
-    suite: "gsm8k",
-    date: "2026-12-17",
-    model: "holoio-1",
-    score: 0.42,
-    usd_per_item: 0.00012,
-    tokens: { in: 120, out: 8 },
-    time: { p50: 1.2, p95: 2.4 },
-    harness: { name: "lm-evaluation-harness", commit: "abc1234" },
-    other_side: { score: 0.95, model: "GPT-4o", date: "2025-05-01" },
-    note: "5-shot vs 0-shot",
+const BENCH_CYCLE = {
+  schema: "holoio/bench_cycle/1",
+  status: "finished",
+  cycle_id: "20261217T031244Z",
+  model: "HoloIO-1",
+  seed: 8501,
+  self_run: true,
+  not_a_win: true,
+  harness_box: "holosol-chi-1",
+  summary: { protocol_ok: 396, protocol_n: 436 },
+  caveats: ["First cycle proves the loop. HoloIO-1 scores near chance on general suites."],
+  rows: {
+    echo: {
+      suite: "echo",
+      score: 1.0,
+      passed: 40,
+      items: 40,
+      usd_per_item: 0.0,
+      tokens_in_per_item: 32.0,
+      tokens_out_per_item: 32.0,
+      time_p50_ms: 0.23,
+      time_p95_ms: 0.31,
+      harness: "HoloIO protocol exact-eval (byte compare)",
+      harness_commit: "local",
+      other_side: "unmatched",
+      other_side_note: "no published frontier protocol score",
+      partial: false,
+    },
+    ctx: {
+      suite: "ctx",
+      score: 0.0,
+      passed: 0,
+      items: 40,
+      usd_per_item: 0.0,
+      tokens_in_per_item: 11.0,
+      tokens_out_per_item: 4.0,
+      time_p50_ms: 0.16,
+      time_p95_ms: 0.23,
+      harness: "HoloIO protocol exact-eval (byte compare)",
+      harness_commit: "local",
+      other_side: "unmatched",
+      partial: false,
+    },
+    paid_suite: {
+      suite: "paid_suite",
+      passed: 18,
+      items: 20,
+      usd_per_item: 0.00012,
+      tokens_in_per_item: 10.5,
+      tokens_out_per_item: 20.25,
+      time_p50_ms: 12.5,
+      time_p95_ms: 30.0,
+      time_basis: "end-to-end wall-clock at caller (chi-1) to public URL, including DNS/TLS/HTTP",
+      harness: { name: "inspect", commit: "abc1234" },
+      other_side: { score: 0.95, model: "GPT-4o", date: "2025-05-01" },
+      overlap_13gram: 3,
+      partial: false,
+    },
+    gsm8k_lm_eval_smoke: {
+      suite: "gsm8k",
+      score: 0.0,
+      passed: null,
+      items: 10,
+      usd_per_item: 0.0,
+      tokens_in_per_item: 64.0,
+      tokens_out_per_item: 64.0,
+      time_p50_ms: 0.27,
+      time_p95_ms: 0.52,
+      harness: "lm-evaluation-harness 0.4.13",
+      harness_commit: "pip lm-eval==0.4.13",
+      other_side: "unmatched",
+      partial: true,
+    },
   },
-  {
-    suite: { name: "human_eval", date: "2026-12-17" },
-    model: { name: "holoio-1" },
-    score: 0.3,
-    cost_usd_per_item: 0.0002,
-    tokens_in: 80,
-    tokens_out: 12,
-    p50_ms: 250,
-    p95_ms: 400,
-    harness_name: "evalplus",
-    harness_commit: "def5678",
-    other_side: { citation: "90.0, 2025-04-01", date: "2025-04-01" },
-    saturated: true,
-    shot_count_diff: true,
-  },
-  {
-    suite: "arc",
-    date: "2026-12-17",
-    model: "holoio-1",
-    score: 0.1,
-    usd_per_item: 0.00001,
-    tokens_in: 10,
-    tokens_out: 2,
-    time_p50: 0.5,
-    time_p95: 0.9,
-    other_side: "99.0 (2026-01-01)",
-  },
-];
+};
 
 const isLiveBase = !/^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?(?:\/|$)/i.test(base);
 
@@ -185,7 +219,7 @@ const PAGES = {
       "On Hugging Face",
       "Not served. Not exact. 394/436 on seed 7007.",
       "/v1/models",
-      "holoio-1 listed, canonical false.",
+      "holoio-1, canonical false.",
       "Bench",
       "Not yet",
       "Second verifier",
@@ -298,6 +332,12 @@ const FORBIDDEN = [
   ["old stale slot note", /stale slot returns 409/i],
   ["weights on a chain old copy", /weights on a chain|theirs are|the weights are not on a chain/i],
   ["not a bigger model old copy", /not a bigger model/i],
+  ["box name", /holosol-chi-1|chi-1/i],
+  ["upstream caveat near chance", /near chance/i],
+  ["upstream caveat proves loop", /proves the loop/i],
+  ["upstream other side note", /no published frontier/i],
+  ["0.0 printed", /\b0\.0\b/],
+  ["harness_box key", /harness_box/i],
 ];
 
 const NAV = [
@@ -320,7 +360,7 @@ async function newPage(viewport, initScript, options = {}) {
   if (options.interceptApis !== false) {
     const api = options.api ?? {};
     const benchStatus = api.benchStatus ?? 200;
-    const benchBody = typeof api.benchBody === "string" ? api.benchBody : JSON.stringify(api.bench ?? []);
+    const benchBody = typeof api.benchBody === "string" ? api.benchBody : JSON.stringify(api.bench ?? {});
     const modelsStatus = api.modelsStatus ?? 200;
     const modelsBody = typeof api.modelsBody === "string" ? api.modelsBody : JSON.stringify(api.models ?? DEFAULT_MODELS);
     await context.route("**/api/bench", (route) =>
@@ -540,8 +580,8 @@ const mobile = { width: 375, height: 812 };
     JSON.stringify(table.rows[3]),
   );
   record(
-    "/status: /v1/models row from proxy lists holoio-1 canonical false",
-    norm(table.rows[4].value) === "holoio-1 listed, canonical false." && table.rows[4].badges.length === 0,
+    "/status: /v1/models row from proxy is holoio-1, canonical false",
+    norm(table.rows[4].value) === "holoio-1, canonical false." && table.rows[4].badges.length === 0,
     JSON.stringify(table.rows[4]),
   );
   record("/status: Bench row is Not yet", expectedLabels[5] === "Bench" && table.rows[5].badges.join("|") === "Not yet" && norm(table.rows[5].value) === "Not yet", JSON.stringify(table.rows[5]));
@@ -1159,11 +1199,13 @@ const mobile = { width: 375, height: 812 };
 
   const readBench = (page) =>
     page.evaluate(() => {
-      const table = document.querySelector("table.bench-table");
       const main = document.querySelector("main");
-      if (!table) return { hasTable: false, headers: [], rows: [], notes: [], main: main?.innerText ?? "" };
+      const table = document.querySelector("table.bench-table");
+      if (!table) return { hasTable: false, headerLines: [], headers: [], rows: [], notes: [], main: main?.innerText ?? "" };
+      const headerEl = table.parentElement?.previousElementSibling;
       return {
         hasTable: true,
+        headerLines: headerEl ? headerEl.innerText.split("\n").map((s) => s.trim()).filter(Boolean) : [],
         headers: [...table.querySelectorAll("thead th")].map((th) => th.textContent.trim()),
         rows: [...table.querySelectorAll("tbody tr.bench-row")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.innerText.trim())),
         notes: [...table.querySelectorAll("tbody tr.bench-notes")].map((tr) => tr.innerText.replace(/\s+/g, " ").trim()),
@@ -1171,50 +1213,63 @@ const mobile = { width: 375, height: 812 };
       };
     });
 
-  // Valid cycle from /api/bench renders exactly those rows.
+  // Valid cycle from /api/bench renders the header, blanks, harnesses and Partial.
   {
     const { context, page, rpcRequests } = await newPage(desktop, null, { api: { bench: BENCH_CYCLE, models: DEFAULT_MODELS } });
     await page.goto(`${base}/bench`, { waitUntil: "load" });
     await page.waitForSelector("table.bench-table tbody tr.bench-row", { timeout: 5000 });
     const bench = await readBench(page);
-    const expectedHeaders = ["Suite", "Model", "Score", "USD / item", "Tokens in, out", "Time p50, p95", "Other side"];
-    record("Bench cycle: one table with seven headers", bench.hasTable && JSON.stringify(bench.headers) === JSON.stringify(expectedHeaders), JSON.stringify(bench.headers));
+    const expectedHeaderLines = ["20261217T031244Z", "HoloIO-1", "seed 8501", "Self-run. Not a check.", "396/436"];
+    record("Bench cycle: header lines (cycle, model, seed, self-run, score)", JSON.stringify(bench.headerLines) === JSON.stringify(expectedHeaderLines), JSON.stringify(bench.headerLines));
+    const expectedHeaders = ["Suite", "Passed", "USD / item", "Tokens in, out", "Time p50, p95", "Other side"];
+    record("Bench cycle: one table with six headers", bench.hasTable && JSON.stringify(bench.headers) === JSON.stringify(expectedHeaders), JSON.stringify(bench.headers));
     const expectedRows = [
-      ["gsm8k, 2026-12-17", "holoio-1", "0.42", "0.00012", "120, 8", "1.2, 2.4", "0.95 (GPT-4o, 2025-05-01)"],
-      ["human_eval, 2026-12-17", "holoio-1", "0.3", "0.0002", "80, 12", "250, 400", "90.0, 2025-04-01"],
-      ["arc, 2026-12-17", "holoio-1", "0.1", "0.00001", "10, 2", "0.5, 0.9", "Unmatched"],
+      ["echo", "40/40", "", "32, 32", "", "Unmatched"],
+      ["ctx", "0/40", "", "11, 4", "", "Unmatched"],
+      ["paid_suite", "18/20 (13-gram overlap 3)", "0.00012", "10.5, 20.25", "12.5, 30", "0.95 (GPT-4o, 2025-05-01)"],
+      ["gsm8k", "", "", "64, 64", "", "Unmatched"],
     ];
-    record("Bench cycle: rows only from proxy, exact own-side numbers", JSON.stringify(bench.rows) === JSON.stringify(expectedRows), JSON.stringify(bench.rows));
+    record("Bench cycle: rows only from proxy; USD/time blanks, overlap, Partial, order preserved (ctx 0/40 second)", JSON.stringify(bench.rows) === JSON.stringify(expectedRows), JSON.stringify(bench.rows));
     record(
-      "Bench cycle: harness + note muted under rows; unmatched row has no harness line",
-      bench.notes.length === 2 &&
-        bench.notes[0].includes("lm-evaluation-harness @ abc1234") &&
-        bench.notes[0].includes("5-shot vs 0-shot") &&
-        bench.notes[1].includes("evalplus @ def5678") &&
-        bench.notes[1].includes("Different shot count.") &&
-        bench.notes[1].includes("Saturated") &&
-        bench.notes.every((n) => !n.includes("arc")),
+      "Bench cycle: harness names under rows; non-git commits omitted; Partial stays Partial",
+      bench.notes.length === 4 &&
+        bench.notes[0] === "HoloIO protocol exact-eval (byte compare)" &&
+        bench.notes[1] === "HoloIO protocol exact-eval (byte compare)" &&
+        bench.notes[2] === "inspect @ abc1234" &&
+        bench.notes[3] === "lm-evaluation-harness 0.4.13 Partial" &&
+        bench.notes.every((n) => !/local|pip lm-eval/i.test(n)),
       JSON.stringify(bench.notes),
     );
-    record("Bench cycle: no beat/win/frontier wording", !/\b(?:beat|beats|win|wins|winner|frontier)\b/i.test(bench.main), bench.main.slice(0, 200));
-    record("Bench cycle: no percent sign invented", !bench.main.includes("%"));
+    const benchMain = norm(bench.main);
+    record(
+      "Bench cycle: no caveat paragraph, no box name, no upstream notes, no chance sentence, no 0.0",
+      !/proves the loop|near chance|no published frontier|holosol-chi-1|chi-1|other_side_note|harness_box|caveats/i.test(benchMain) &&
+        !/\b0\.0\b/.test(benchMain) &&
+        !benchMain.includes("0.23") &&
+        !benchMain.includes("0.31") &&
+        !benchMain.includes("0.16"),
+      benchMain.slice(0, 300),
+    );
+    record(
+      "Bench cycle: no HoloIO-2/seed-7007 cross-seed comparison, no beat/win/frontier wording",
+      !/HoloIO-2|394\/436|seed 7007|\b(?:beat|beats|win|wins|winner|frontier)\b/i.test(benchMain),
+      benchMain.slice(0, 300),
+    );
+    record("Bench cycle: no percent sign invented", !benchMain.includes("%"));
     const benchStyle = await page.evaluate(() => {
       const table = document.querySelector("table.bench-table");
       const cells = [...table.querySelectorAll("th, td")];
-      const colors = [...new Set(cells.map((el) => getComputedStyle(el).color))];
-      const badges = table.querySelectorAll(".rounded-pill").length;
-      const weights = [...new Set(cells.map((el) => getComputedStyle(el).fontWeight))];
       return {
-        colors,
-        badges,
-        weights,
+        colors: [...new Set(cells.map((el) => getComputedStyle(el).color))],
+        badges: document.querySelectorAll("main .rounded-pill").length,
+        statusColored: [...document.querySelectorAll("main *")].filter((el) => ["rgb(130, 199, 157)", "rgb(216, 179, 108)", "rgb(220, 143, 143)"].includes(getComputedStyle(el).color)).length,
         mono: /mono/i.test(getComputedStyle(table).fontFamily),
         tabular: getComputedStyle(table).fontVariantNumeric.includes("tabular-nums"),
-        statusColored: [...document.querySelectorAll("main *")].filter((el) => ["rgb(130, 199, 157)", "rgb(216, 179, 108)", "rgb(220, 143, 143)"].includes(getComputedStyle(el).color)).length,
+        weights: [...new Set(cells.map((el) => getComputedStyle(el).fontWeight))],
       };
     });
     record(
-      "Bench cycle: no winner colours, no badges, mono tabular table",
+      "Bench cycle: no winner colours or badges, mono tabular table",
       benchStyle.badges === 0 &&
         benchStyle.statusColored === 0 &&
         benchStyle.colors.every((c) => c === "rgb(244, 244, 245)" || c === "rgb(161, 161, 170)") &&
@@ -1286,7 +1341,7 @@ const mobile = { width: 375, height: 812 };
     );
 
   {
-    const { context, page } = await newPage(desktop, null, { api: { bench: [], models: { data: [] } } });
+    const { context, page } = await newPage(desktop, null, { api: { bench: {}, models: { data: [] } } });
     await page.goto(`${base}/status`, { waitUntil: "load" });
     await page.waitForTimeout(180);
     const rows = await readStatusRows(page);
@@ -1302,22 +1357,28 @@ const mobile = { width: 375, height: 812 };
     await page.goto(`${base}/status`, { waitUntil: "load" });
     await page.waitForTimeout(180);
     const rows = await readStatusRows(page);
+    const statusText = norm(await page.locator("main").innerText());
     record(
-      "Status mock populated: /v1/models row says holoio-1 listed, canonical false",
-      rows[4]?.label === "/v1/models" && rows[4].badges.length === 0 && rows[4].value === "holoio-1 listed, canonical false.",
+      "Status mock populated: /v1/models row says holoio-1, canonical false",
+      rows[4]?.label === "/v1/models" && rows[4].badges.length === 0 && rows[4].value === "holoio-1, canonical false.",
       JSON.stringify(rows[4]),
     );
     record(
-      "Status mock populated: Bench row reflects cached cycle (On, 3 suites)",
-      rows[5]?.label === "Bench" && rows[5].badges.join("|") === "On" && rows[5].value.includes("3 suites."),
+      "Status mock populated: Bench row shows cycle id + Self-run",
+      rows[5]?.label === "Bench" && rows[5].badges.length === 0 && rows[5].value === "20261217T031244Z. Self-run.",
       JSON.stringify(rows[5]),
+    );
+    record(
+      "Status mock populated: no bench score from seed 8501 next to HoloIO-2 seed 7007",
+      !/396\/436|seed 8501/i.test(statusText) && statusText.includes("394/436 on seed 7007"),
+      statusText.slice(0, 300),
     );
     await context.close();
   }
 
   {
     const { context, page } = await newPage(desktop, null, {
-      api: { bench: [], models: { data: [{ id: "holoio-1", listed: true, canonical: true }] } },
+      api: { bench: {}, models: { data: [{ id: "holoio-1", listed: true, canonical: true }] } },
     });
     await page.goto(`${base}/status`, { waitUntil: "load" });
     await page.waitForTimeout(180);
@@ -1326,12 +1387,17 @@ const mobile = { width: 375, height: 812 };
     await context.close();
   }
 
-  {
-    const { context, page } = await newPage(desktop, null, { api: { bench: [{ suite: "gsm8k", model: "holoio-1" }], models: {} } });
+  for (const [name, invalidBench] of [
+    ["array rows", [{ suite: "echo", passed: 1, items: 1 }]],
+    ["wrong schema", { schema: "holoio/bench_cycle/0", rows: { echo: { suite: "echo" } } }],
+    ["rows is array", { schema: "holoio/bench_cycle/1", rows: [] }],
+    ["empty object", {}],
+  ]) {
+    const { context, page } = await newPage(desktop, null, { api: { bench: invalidBench, models: DEFAULT_MODELS } });
     await page.goto(`${base}/bench`, { waitUntil: "load" });
     await page.waitForTimeout(180);
     const bench = await readBench(page);
-    record("Invalid bench payload (missing four numbers) stays Not yet", !bench.hasTable && norm(bench.main).includes("Not yet"), JSON.stringify(bench).slice(0, 300));
+    record(`Invalid bench payload (${name}) stays Not yet`, !bench.hasTable && norm(bench.main).includes("Not yet"), JSON.stringify(bench).slice(0, 240));
     await context.close();
   }
 
@@ -1365,10 +1431,25 @@ if (isLiveBase) {
   const before = failures;
   group("Live proxy & browser network");
   const { context, page, rpcRequests } = await newPage(desktop, null, { interceptApis: false });
+  const readBench = (target) =>
+    target.evaluate(() => {
+      const main = document.querySelector("main");
+      const table = document.querySelector("table.bench-table");
+      if (!table) return { hasTable: false, headerLines: [], headers: [], rows: [], notes: [], main: main?.innerText ?? "" };
+      const headerEl = table.parentElement?.previousElementSibling;
+      return {
+        hasTable: true,
+        headerLines: headerEl ? headerEl.innerText.split("\n").map((s) => s.trim()).filter(Boolean) : [],
+        headers: [...table.querySelectorAll("thead th")].map((th) => th.textContent.trim()),
+        rows: [...table.querySelectorAll("tbody tr.bench-row")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.innerText.trim())),
+        notes: [...table.querySelectorAll("tbody tr.bench-notes")].map((tr) => tr.innerText.replace(/\s+/g, " ").trim()),
+        main: main?.innerText ?? "",
+      };
+    });
 
   for (const route of ["/", "/run", "/specialize", "/receipt", "/status", "/bench"]) {
     await page.goto(`${base}${route}`, { waitUntil: "load" });
-    if (route === "/status" || route === "/bench") await page.waitForTimeout(600);
+    if (route === "/status" || route === "/bench") await page.waitForTimeout(700);
   }
 
   const apis = await page.evaluate(async () => {
@@ -1391,11 +1472,21 @@ if (isLiveBase) {
     };
   });
 
-  const benchRows = Array.isArray(apis.bench.body) ? apis.bench.body : null;
+  const benchBody = apis.bench.body;
+  const liveCycle =
+    benchBody &&
+    typeof benchBody === "object" &&
+    !Array.isArray(benchBody) &&
+    benchBody.schema === "holoio/bench_cycle/1" &&
+    benchBody.rows &&
+    typeof benchBody.rows === "object" &&
+    !Array.isArray(benchBody.rows)
+      ? benchBody
+      : null;
   record(
-    "Live /api/bench 200 JSON array (never 404 wares body)",
-    apis.bench.status === 200 && benchRows !== null && !/wares|zeroSdkClaim|activeGames|discovery/i.test(apis.bench.text),
-    `status=${apis.bench.status} body=${apis.bench.text.slice(0, 160)}`,
+    "Live /api/bench 200 cycle schema holoio/bench_cycle/1 with rows object (never 404 wares)",
+    apis.bench.status === 200 && liveCycle !== null && !/wares|zeroSdkClaim|activeGames|discovery/i.test(apis.bench.text),
+    `status=${apis.bench.status} body=${apis.bench.text.slice(0, 200)}`,
   );
   record("Live /api/bench cache-control public, max-age=30, no stale-while-revalidate", apis.bench.cacheControl === "public, max-age=30", apis.bench.cacheControl);
   record(
@@ -1413,23 +1504,111 @@ if (isLiveBase) {
   record("Live unknown API -> 404 no-store JSON", apis.unknown.status === 404 && /no-store/i.test(apis.unknown.cacheControl), JSON.stringify(apis.unknown));
   record("Live POST /api/bench -> 405 no-store", apis.postBench.status === 405 && /no-store/i.test(apis.postBench.cacheControl), JSON.stringify(apis.postBench));
 
-  // Live Bench page reflects whatever /api/bench cached.
+  // Live Bench page reflects the live cached cycle.
   await page.goto(`${base}/bench`, { waitUntil: "load" });
-  await page.waitForTimeout(600);
-  const liveBench = await page.evaluate(() => ({
-    text: document.querySelector("main")?.innerText ?? "",
-    rows: document.querySelectorAll("table.bench-row").length,
-    headers: [...document.querySelectorAll("table.bench-table thead th")].map((th) => th.textContent.trim()),
-  }));
-  if (benchRows && benchRows.length === 0) {
-    record("Live Bench: empty proxy renders Not yet, no table rows", norm(liveBench.text).includes("Not yet") && liveBench.rows === 0, JSON.stringify(liveBench));
+  await page.waitForTimeout(700);
+  const liveBench = await readBench(page);
+  const liveMain = norm(liveBench.main);
+  if (liveCycle) {
+    const rowKeys = Object.keys(liveCycle.rows);
+    const rowSuites = rowKeys.map((k) => liveCycle.rows[k]?.suite ?? k);
+    record(
+      "Live Bench: cycle header (id, model, seed, Self-run. Not a check., 396/436)",
+      liveBench.headerLines.includes(String(liveCycle.cycle_id)) &&
+        liveBench.headerLines.includes(String(liveCycle.model)) &&
+        liveBench.headerLines.includes(`seed ${liveCycle.seed}`) &&
+        liveBench.headerLines.includes("Self-run. Not a check.") &&
+        liveBench.headerLines.includes(`${liveCycle.summary.protocol_ok}/${liveCycle.summary.protocol_n}`),
+      JSON.stringify(liveBench.headerLines),
+    );
+    record("Live Bench: six columns, one row per payload row in upstream order", JSON.stringify(liveBench.headers) === JSON.stringify(["Suite", "Passed", "USD / item", "Tokens in, out", "Time p50, p95", "Other side"]) && JSON.stringify(liveBench.rows.map((r) => r[0])) === JSON.stringify(rowSuites), JSON.stringify({ headers: liveBench.headers, suites: liveBench.rows.map((r) => r[0]) }));
+
+    const liveTimeEndToEnd = (row) => {
+      const text = Object.entries(row)
+        .filter(([k, v]) => typeof v === "string" && /time|clock|timing|basis|scope|source|mode|path|window|caller|end.?to.?end|public/i.test(k))
+        .map(([, v]) => v)
+        .join(" ")
+        .toLowerCase();
+      return /caller/.test(text) && /public/.test(text) && /(url|uri|endpoint|http)/.test(text) && /end[-\s_]*to[-\s_]*end|\be2e\b/.test(text);
+    };
+    const expectedUsd = (row) => {
+      const raw = row.usd_per_item;
+      const num = typeof raw === "number" ? raw : typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN;
+      return Number.isFinite(num) && num !== 0 ? String(num) : "";
+    };
+    const expectedTime = (row) => {
+      if (!liveTimeEndToEnd(row)) return "";
+      return typeof row.time_p50_ms === "number" && typeof row.time_p95_ms === "number" ? `${row.time_p50_ms}, ${row.time_p95_ms}` : "";
+    };
+    const expectedPassed = (row) => {
+      if (typeof row.passed !== "number" || typeof row.items !== "number") return "";
+      const overlap = typeof row.overlap_13gram === "number" ? row.overlap_13gram : typeof row.overlap_count === "number" ? row.overlap_count : null;
+      const base = `${row.passed}/${row.items}`;
+      return overlap !== null ? `${base} (13-gram overlap ${overlap})` : base;
+    };
+    const expectedTokens = (row) =>
+      typeof row.tokens_in_per_item === "number" && typeof row.tokens_out_per_item === "number" ? `${row.tokens_in_per_item}, ${row.tokens_out_per_item}` : "";
+    const expectedOther = (row) => {
+      const raw = row.other_side;
+      if (typeof raw === "string" && raw.trim() && !/^unmatched$/i.test(raw.trim())) return raw.trim();
+      if (typeof raw === "number") return String(raw);
+      return "Unmatched";
+    };
+    const cellMismatches = liveBench.rows
+      .map((cells, index) => ({ cells, row: liveCycle.rows[rowKeys[index]] ?? {} }))
+      .filter(({ cells, row }) => {
+        if (cells[1] !== expectedPassed(row)) return true;
+        if (cells[2] !== expectedUsd(row) || cells[2] === "0" || cells[2] === "0.0") return true;
+        if (cells[3] !== expectedTokens(row)) return true;
+        if (cells[4] !== expectedTime(row)) return true;
+        if (cells[5] !== expectedOther(row)) return true;
+        return false;
+      })
+      .map(({ cells }) => cells);
+    record(
+      "Live Bench: cells follow row data — Passed, USD blank iff 0 (never 0.0), Tokens, Time only when caller/public-URL/end-to-end, Other side",
+      cellMismatches.length === 0 && !/\b0\.0\b/.test(liveMain),
+      JSON.stringify(cellMismatches),
+    );
+    const ctxRow = liveBench.rows.find((r) => r[0] === "ctx");
+    const ctxIndex = rowSuites.indexOf("ctx");
+    record("Live Bench: ctx prints 0/40 and stays at its upstream position (not sorted down)", ctxRow?.[1] === "0/40" && liveBench.rows[ctxIndex]?.[0] === "ctx", JSON.stringify({ ctxRow, ctxIndex, order: liveBench.rows.map((r) => r[0]) }));
+    const gsmIndex = rowSuites.indexOf("gsm8k");
+    record(
+      "Live Bench: gsm8k row is Partial with harness; non-git commits omitted",
+      gsmIndex >= 0 &&
+        liveBench.rows[gsmIndex]?.[1] === "" &&
+        liveMain.includes("lm-evaluation-harness 0.4.13 Partial") &&
+        !/@ local|pip lm-eval/.test(liveMain),
+      JSON.stringify({ gsmIndex, row: liveBench.rows[gsmIndex], notes: liveBench.notes.slice(-2) }),
+    );
+    record(
+      "Live Bench: every other side Unmatched; no caveat paragraph, box name, or upstream note",
+      liveBench.rows.every((r) => r[5] === "Unmatched") &&
+        !/proves the loop|near chance|no published frontier|holosol-chi-1|chi-1|harness_box|caveats/i.test(liveMain) &&
+        liveBench.notes.length === rowKeys.length,
+      liveMain.slice(0, 300),
+    );
+    record(
+      "Live Bench: no HoloIO-2 seed 7007 comparison, no percent, no HoloIO-3/box text",
+      !/HoloIO-2|394\/436|seed 7007|%|HoloIO-3/i.test(liveMain),
+      liveMain.slice(0, 200),
+    );
+    record(
+      "Live Bench: no winner colors or badges",
+      await page.evaluate(() => {
+        const main = document.querySelector("main");
+        const colored = [...main.querySelectorAll("*")].filter((el) => ["rgb(130, 199, 157)", "rgb(216, 179, 108)", "rgb(220, 143, 143)"].includes(getComputedStyle(el).color)).length;
+        return main.querySelectorAll(".rounded-pill").length === 0 && colored === 0;
+      }),
+    );
   } else {
-    record("Live Bench: renders cached cycle rows only", benchRows !== null && liveBench.rows === benchRows.length && liveBench.headers.length === 7, JSON.stringify(liveBench));
+    record("Live Bench: empty/invalid proxy renders Not yet, no table rows", norm(liveBench.main).includes("Not yet") && liveBench.rows.length === 0, JSON.stringify(liveBench).slice(0, 240));
   }
 
   // Live Status reflects /api/models and /api/bench.
   await page.goto(`${base}/status`, { waitUntil: "load" });
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(800);
   const liveRows = await page.evaluate(() =>
     [...document.querySelectorAll("table tbody tr")].map((tr) => ({
       label: tr.querySelector("th")?.textContent?.trim(),
@@ -1438,19 +1617,22 @@ if (isLiveBase) {
     })),
   );
   record(
-    "Live Status /v1/models row reflects /api/models",
-    modelsListed ? liveRows[4]?.value === "holoio-1 listed, canonical false." : liveRows[4]?.value === "Not yet",
+    "Live Status /v1/models row reflects /api/models (holoio-1, canonical false)",
+    modelsListed ? liveRows[4]?.value === "holoio-1, canonical false." : liveRows[4]?.value === "Not yet",
     JSON.stringify(liveRows[4]),
   );
-  const benchEmpty = !benchRows || benchRows.length === 0;
   record(
-    "Live Status Bench row reflects /api/bench",
-    benchEmpty ? liveRows[5]?.value === "Not yet" : liveRows[5]?.badges.includes("On"),
+    "Live Status Bench row reflects /api/bench cycle id + Self-run",
+    liveCycle ? liveRows[5]?.value === `${liveCycle.cycle_id}. Self-run.` && liveRows[5]?.badges.length === 0 : liveRows[5]?.value === "Not yet",
     JSON.stringify(liveRows[5]),
   );
+  const liveStatusMain = norm(await page.locator("main").innerText());
   record(
-    "Live Status note keeps 409 + memo sentence",
-    /a stale manifest slot returns 409\. Memo 2XQFMZ7b… is a hash list, not a manifest\./.test(norm(await page.locator("main p").innerText())),
+    "Live Status keeps 409 + memo, and does not put seed-8501 bench score beside HoloIO-2 seed 7007",
+    /a stale manifest slot returns 409\. Memo 2XQFMZ7b… is a hash list, not a manifest\./.test(liveStatusMain) &&
+      !/396\/436|seed 8501/i.test(liveStatusMain) &&
+      liveStatusMain.includes("394/436 on seed 7007"),
+    liveStatusMain.slice(0, 320),
   );
   record("Live browser made zero requests to rpc.holosol.xyz", rpcRequests.length === 0, rpcRequests.join(" | "));
 

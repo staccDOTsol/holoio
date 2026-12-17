@@ -20,20 +20,31 @@ function check(name, ok, detail = "") {
   }
 }
 
-const CYCLE_ROW = {
-  suite: "gsm8k",
-  date: "2026-12-17",
-  model: "holoio-1",
-  score: 0.42,
-  usd_per_item: 0.00012,
-  tokens_in: 120,
-  tokens_out: 8,
-  p50_ms: 1200,
-  p95_ms: 2400,
-  harness: { name: "lm-evaluation-harness", commit: "abc1234" },
-  other_side: { score: 0.95, model: "GPT-4o", date: "2025-05-01" },
+const VALID_CYCLE = {
+  schema: "holoio/bench_cycle/1",
+  cycle_id: "20261217T031244Z",
+  model: "HoloIO-1",
+  seed: 8501,
+  self_run: true,
+  not_a_win: true,
+  summary: { protocol_ok: 396, protocol_n: 436 },
+  rows: {
+    echo: {
+      suite: "echo",
+      passed: 40,
+      items: 40,
+      usd_per_item: 0.0,
+      tokens_in_per_item: 32.0,
+      tokens_out_per_item: 32.0,
+      time_p50_ms: 0.23,
+      time_p95_ms: 0.31,
+      harness: "HoloIO protocol exact-eval (byte compare)",
+      harness_commit: "local",
+      other_side: "unmatched",
+      partial: false,
+    },
+  },
 };
-const VALID_CYCLE = [CYCLE_ROW];
 const WARES_404 = {
   discovery: "https://holosol.xyz/.well-known/x402.json",
   error: "not found",
@@ -41,29 +52,15 @@ const WARES_404 = {
 };
 
 // --- Pure validation rules -------------------------------------------------
-check("validateBenchPayload accepts a valid cycle array", validateBenchPayload(VALID_CYCLE) === true);
-check(
-  "validateBenchPayload accepts array with flat key aliases",
-  validateBenchPayload([
-    {
-      suite: { name: "human_eval", date: "2026-12-17" },
-      model: { name: "holoio-1" },
-      score: 0,
-      cost_usd_per_item: 0,
-      tokens: { in: 0, out: 0 },
-      time: { p50: 0, p95: 0 },
-    },
-  ]) === true,
-);
-check("validateBenchPayload accepts empty cycle []", validateBenchPayload([]) === true);
+check("validateBenchPayload accepts holoio/bench_cycle/1 with rows object", validateBenchPayload(VALID_CYCLE) === true);
+check("validateBenchPayload accepts cycle with empty rows object", validateBenchPayload({ schema: "holoio/bench_cycle/1", rows: {} }) === true);
+check("validateBenchPayload rejects old array-of-rows body", validateBenchPayload([{ suite: "echo", model: "holoio-1" }]) === false);
 check("validateBenchPayload rejects 404 wares object", validateBenchPayload(WARES_404) === false, JSON.stringify(WARES_404).slice(0, 80));
-check("validateBenchPayload rejects row missing numbers", validateBenchPayload([{ suite: "gsm8k", model: "holoio-1" }]) === false);
-check(
-  "validateBenchPayload rejects row missing one of four number groups",
-  validateBenchPayload([{ ...CYCLE_ROW, tokens_in: undefined, tokens_out: undefined, tokens: undefined }]) === false,
-);
-check("validateBenchPayload rejects row missing model", validateBenchPayload([{ ...CYCLE_ROW, model: undefined }]) === false);
-check("validateBenchPayload rejects non-array wrapper", validateBenchPayload({ rows: VALID_CYCLE }) === false);
+check("validateBenchPayload rejects missing schema", validateBenchPayload({ rows: {} }) === false);
+check("validateBenchPayload rejects wrong schema", validateBenchPayload({ schema: "holoio/bench_cycle/0", rows: {} }) === false);
+check("validateBenchPayload rejects rows as array", validateBenchPayload({ schema: "holoio/bench_cycle/1", rows: [] }) === false);
+check("validateBenchPayload rejects rows null/missing", validateBenchPayload({ schema: "holoio/bench_cycle/1" }) === false && validateBenchPayload({ schema: "holoio/bench_cycle/1", rows: null }) === false);
+check("validateBenchPayload rejects empty object", validateBenchPayload({}) === false);
 check("validateModelsPayload accepts data list", validateModelsPayload({ data: [] }) === true);
 check("validateModelsPayload rejects wares object", validateModelsPayload(WARES_404) === false);
 check("validateModelsPayload rejects null", validateModelsPayload(null) === false);
@@ -171,13 +168,13 @@ async function getJson(path) {
   return { status: res.status, cacheControl: res.headers.get("cache-control") ?? "", text, json };
 }
 
-// Phase 1: bench 404 wares -> empty; models 200 -> passed through.
+// Phase 1: bench 404 wares -> empty {}; models 200 -> passed through.
 const b1 = await getJson("/api/bench");
-check("Phase 1: /api/bench 404 wares becomes 200 []", b1.status === 200 && JSON.stringify(b1.json) === "[]" && !/wares|activeGames|discovery/i.test(b1.text), JSON.stringify(b1));
+check("Phase 1: /api/bench 404 wares becomes 200 empty {}", b1.status === 200 && JSON.stringify(b1.json) === "{}" && !/wares|activeGames|discovery/i.test(b1.text), JSON.stringify(b1));
 check("Phase 1: /api/bench Cache-Control public, max-age=30 (no stale)", b1.cacheControl === "public, max-age=30" && !/stale/i.test(b1.cacheControl), b1.cacheControl);
 check("Phase 1: upstream bench fetched once", hits.bench === 1, `hits=${hits.bench}`);
 const b1b = await getJson("/api/bench");
-check("Phase 1: second /api/bench is a cache hit (upstream hits unchanged)", b1b.status === 200 && JSON.stringify(b1b.json) === "[]" && hits.bench === 1, `hits=${hits.bench}`);
+check("Phase 1: second /api/bench is a cache hit (upstream hits unchanged)", b1b.status === 200 && JSON.stringify(b1b.json) === "{}" && hits.bench === 1, `hits=${hits.bench}`);
 
 const m1 = await getJson("/api/models");
 check("Phase 1: /api/models passes through valid data list", m1.status === 200 && m1.json?.data?.[0]?.id === "holoio-1" && m1.json.data[0].canonical === false, JSON.stringify(m1.json).slice(0, 200));
@@ -198,13 +195,22 @@ check("Unknown /api path -> 404 no-store", unknown.status === 404 && /no-store/i
 const post = await fetch(`${workerBase}/api/bench`, { method: "POST" });
 check("POST /api/bench -> 405 no-store", post.status === 405 && /no-store/i.test(post.headers.get("cache-control") ?? ""), `${post.status} ${post.headers.get("cache-control")}`);
 
-// Phase 2: wait for 30s cache expiry, flip upstream: bench valid, models 404 wares.
+// Phase 2: wait for 30s cache expiry, flip upstream: bench valid cycle, models 404 wares.
 console.log("Waiting 31s for the 30s proxy cache entries to expire...");
 await sleep(31_000);
 mode = "second";
 
 const b2 = await getJson("/api/bench");
-check("Phase 2: after TTL, valid cycle passes through", b2.status === 200 && Array.isArray(b2.json) && b2.json[0]?.suite === "gsm8k" && b2.json[0]?.model === "holoio-1", JSON.stringify(b2.json).slice(0, 240));
+check(
+  "Phase 2: after TTL, holoio/bench_cycle/1 object passes through",
+  b2.status === 200 &&
+    b2.json?.schema === "holoio/bench_cycle/1" &&
+    b2.json?.cycle_id === "20261217T031244Z" &&
+    b2.json?.rows &&
+    typeof b2.json.rows === "object" &&
+    !Array.isArray(b2.json.rows),
+  JSON.stringify(b2.json).slice(0, 240),
+);
 check("Phase 2: /api/bench Cache-Control public, max-age=30", b2.cacheControl === "public, max-age=30" && !/stale/i.test(b2.cacheControl), b2.cacheControl);
 check("Phase 2: upstream bench refetched after TTL (hits=2)", hits.bench === 2, `hits=${hits.bench}`);
 const b2b = await getJson("/api/bench");

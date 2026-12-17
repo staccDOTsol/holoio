@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
-import { fetchBenchRows, fetchModelsPayload, modelsListsHoloio1 } from "@/lib/api";
+import { fetchBenchCycle, fetchModelsPayload, modelsListsHoloio1 } from "@/lib/api";
+import type { BenchCycle } from "@/lib/bench";
 
 type StatusRow = {
   label: string;
@@ -10,15 +11,15 @@ type StatusRow = {
 
 export function StatusPage() {
   const [modelsListed, setModelsListed] = useState(false);
-  const [benchCount, setBenchCount] = useState(0);
+  const [benchCycle, setBenchCycle] = useState<BenchCycle | null>(null);
 
   useEffect(() => {
     let active = true;
     fetchModelsPayload().then((payload) => {
       if (active) setModelsListed(modelsListsHoloio1(payload));
     });
-    fetchBenchRows().then((rows) => {
-      if (active) setBenchCount(rows.length);
+    fetchBenchCycle().then((cycle) => {
+      if (active) setBenchCycle(cycle);
     });
     return () => {
       active = false;
@@ -65,24 +66,18 @@ export function StatusPage() {
     {
       label: "/v1/models",
       value: modelsListed ? (
-        <span className="text-muted">holoio-1 listed, canonical false.</span>
+        <span className="text-muted">holoio-1, canonical false.</span>
       ) : (
         <Badge tone="neutral">Not yet</Badge>
       ),
     },
     {
       label: "Bench",
-      value:
-        benchCount > 0 ? (
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <Badge tone="ok">On</Badge>
-            <span className="text-muted">
-              {benchCount} {benchCount === 1 ? "suite" : "suites"}.
-            </span>
-          </div>
-        ) : (
-          <Badge tone="neutral">Not yet</Badge>
-        ),
+      value: benchCycle ? (
+        <span className="text-muted">{benchCycle.cycleId ? `${benchCycle.cycleId}. Self-run.` : "Self-run."}</span>
+      ) : (
+        <Badge tone="neutral">Not yet</Badge>
+      ),
     },
     {
       label: "Second verifier",

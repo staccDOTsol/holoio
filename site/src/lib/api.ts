@@ -1,12 +1,12 @@
-import { normalizeBenchRows, type BenchRow } from "./bench";
+import { normalizeBenchCycle, type BenchCycle } from "./bench";
 
-export async function fetchBenchRows(): Promise<BenchRow[]> {
+export async function fetchBenchCycle(): Promise<BenchCycle | null> {
   try {
     const response = await fetch("/api/bench", { headers: { accept: "application/json" } });
-    if (!response.ok) return [];
-    return normalizeBenchRows(await response.json()) ?? [];
+    if (!response.ok) return null;
+    return normalizeBenchCycle(await response.json());
   } catch {
-    return [];
+    return null;
   }
 }
 
