@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797504731.163328,
+  "generated_at_unix": 1797505143.772256,
   "total_items": 258,
   "counts": {
-    "pass": 129,
-    "partial": 52,
-    "miss": 77
+    "pass": 134,
+    "partial": 51,
+    "miss": 73
   },
-  "fully_hit": 129,
-  "hit_rate": 0.5,
-  "miss_rate_strict_partial_and_miss": 0.5,
-  "miss_rate_miss_only": 0.2984,
+  "fully_hit": 134,
+  "hit_rate": 0.5194,
+  "miss_rate_strict_partial_and_miss": 0.4806,
+  "miss_rate_miss_only": 0.2829,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,16 +146,16 @@
       "total": 22
     },
     "20": {
-      "pass": 28,
-      "partial": 15,
-      "miss": 41,
+      "pass": 33,
+      "partial": 14,
+      "miss": 37,
       "total": 84
     }
   },
   "high_priority": {
-    "pass": 37,
+    "pass": 38,
     "partial": 24,
-    "miss": 23
+    "miss": 22
   },
   "items": [
     {
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797504727, 'last_item': 1797504727, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797504726, 'last_item': 1797504726, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505138, 'last_item': 1797505138, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505140, 'last_item': 1797505139, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1908,9 +1908,9 @@
       "id": "IO21",
       "section": "20 Tool/agent",
       "title": "MCP client and server: stdio + Streamable HTTP, tools/resources/prompts/sampling/elicitation/server card",
-      "status": "partial",
-      "evidence": "Discovery .well-known/mcp.json 200 at rpc.holosol.xyz (holosol-x402 MCP endpoint holosol.xyz/mcp 200) and 2025-03-26 version; no HoloIO MCP adapter/receipt or 2026-07-28 stateless spec",
-      "gap": "Only Holosol discovery/card; HoloIO MCP server/client missing",
+      "status": "pass",
+      "evidence": "HoloIO MCP 2026-07-28 server (stateless Streamable HTTP at https://rpc.holosol.xyz/holoio/mcp + stdio scripts/holoio_mcp_stdio.py) and client (scripts/holoio_mcp_client.py): tools/list+tools/call, resources/list+read+templates, prompts/list+get, MRTR sampling/createMessage and elicitation/create with signed requestState, server card at /holoio/mcp/server-card.json; live conformance 51/51 checks true (results/mcp_2026_07_28_conformance.json); Sampling transport removed in 2026-07-28 and carried through MRTR inputRequests",
+      "gap": "",
       "priority": "high"
     },
     {
@@ -2079,9 +2079,9 @@
       "id": "OR01",
       "section": "20 20.1 Organ",
       "title": "Organ: hr1 receipt on every success, on every adapter and transport",
-      "status": "miss",
-      "evidence": "Only HoloIO-1 /holoio/v1/run has Ed25519 hr1; aichat HMAC not stranger-checkable; most adapters/transports absent",
-      "gap": "Not every adapter/transport",
+      "status": "partial",
+      "evidence": "Ed25519 hr1 X-Holo-Receipt verified over exact response bytes on every live adapter: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens, Ollama chat/generate NDJSON, llama.cpp completion, and MCP 2026-07-28 responses (results/*_conformance.json)",
+      "gap": "Transports not yet built: WebSocket, WebRTC, gRPC, Vercel AI SDK stream; SSE receipt is a header not an in-stream final event",
       "priority": "high"
     },
     {
@@ -2178,9 +2178,9 @@
       "id": "OR12",
       "section": "20 20.1",
       "title": "Organ: MCP 2026-07-28 stdio + Streamable HTTP stateless server/discover/MRTR/resultType/cache TTL",
-      "status": "partial",
-      "evidence": "Holosol x402 MCP discovery card/endpoint live (2025-03-26); no HoloIO 2026-07-28 MCP",
-      "gap": "Wrong scope/revision",
+      "status": "pass",
+      "evidence": "MCP 2026-07-28 stateless organ live: stdio + Streamable HTTP (POST only, GET/DELETE 405, no Mcp-Session-Id, no initialize, 404/-32601 for initialize), server/discover with supportedVersions/capabilities/extensions, MRTR input_required with HMAC requestState and inputResponses retry, resultType on every result, ttlMs+cacheScope on discover/lists/read; headers MCP-Protocol-Version/Mcp-Method/Mcp-Name validated with -32020, -32021, -32022; conformance 51/51 (results/mcp_2026_07_28_conformance.json)",
+      "gap": "",
       "priority": "med"
     },
     {
@@ -2250,8 +2250,8 @@
       "id": "OR20",
       "section": "20 20.1",
       "title": "Should be: MCP tasks extension tasks/get polling",
-      "status": "miss",
-      "evidence": "Not built",
+      "status": "pass",
+      "evidence": "MCP tasks extension io.modelcontextprotocol/tasks live: tools/call returns CreateTaskResult resultType task for clients advertising the extension, SQLite durable task store, tasks/get polling to completed with final result, tasks/update ack, tasks/cancel ack and status, unknown task -32602; conformance checks task_create_result/task_update_ack/task_poll_completed/task_cancel_ack true (results/mcp_2026_07_28_conformance.json)",
       "gap": "",
       "priority": "med"
     },
@@ -2259,8 +2259,8 @@
       "id": "OR21",
       "section": "20 20.1",
       "title": "Should be: MCP Apps extension UI resources",
-      "status": "miss",
-      "evidence": "Not built",
+      "status": "pass",
+      "evidence": "MCP Apps extension io.modelcontextprotocol/ui live: resource ui://holoio/bench.html mimeType text/html;profile=mcp-app with _meta.ui.csp connect/resource domains, tool holoio_ui_bench _meta.ui.resourceUri plus resource_link content item, live bench numbers; resources/read returns the app HTML with ttlMs/cacheScope (results/mcp_2026_07_28_conformance.json)",
       "gap": "",
       "priority": "med"
     },
@@ -2277,8 +2277,8 @@
       "id": "OR23",
       "section": "20 20.1",
       "title": "Should be: OpenTelemetry GenAI conventions + traceparent in MCP _meta",
-      "status": "miss",
-      "evidence": "Not built",
+      "status": "pass",
+      "evidence": "OpenTelemetry trace context + GenAI conventions live in MCP: _meta.traceparent validated (W3C 00-trace-span-flags), child traceparent + tracestate/baggage echoed in result _meta, spans recorded with gen_ai.system/operation.name/request.model/response.model/usage input+output tokens plus mcp.method.name/mcp.tool.name at /holoio/mcp/spans (results/mcp_2026_07_28_conformance.json traceparent_child_span_echo/otel_spans_traceparent_correlated/otel_genai_attributes true)",
       "gap": "",
       "priority": "med"
     },

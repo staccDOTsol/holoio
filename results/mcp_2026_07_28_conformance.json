@@ -1,0 +1,391 @@
+{
+  "schema": "holoio/mcp-2026-07-28-conformance/1",
+  "generated_unix": 1797505084,
+  "endpoint": "https://rpc.holosol.xyz/holoio/mcp",
+  "checks": {
+    "server_card_2026_07_28": true,
+    "get_delete_405_no_session": true,
+    "header_missing_returns_32020": true,
+    "method_mismatch_returns_32020": true,
+    "unsupported_version_returns_32022": true,
+    "missing_meta_returns_32602": true,
+    "origin_validation": true,
+    "mcp_hr1_receipt_verified": true,
+    "discover_ok": true,
+    "discover_capabilities_extensions": true,
+    "discover_server_info": true,
+    "discover_stateless_no_session": true,
+    "traceparent_child_span_echo": true,
+    "bad_traceparent_rejected": true,
+    "no_initialize_handshake_404_32601": true,
+    "tools_list_cache_fields": true,
+    "tools_list_deterministic": true,
+    "tools_list_expected": true,
+    "tools_list_apps_resource_uri": true,
+    "name_mismatch_returns_32020": true,
+    "tool_models_ok": true,
+    "tool_pricing_ok": true,
+    "tool_bench_ok": true,
+    "unknown_tool_32602": true,
+    "resources_list_ok": true,
+    "resource_app_ui_metadata": true,
+    "resource_read_app_ok": true,
+    "resource_not_found_32602": true,
+    "resource_templates_cache_fields": true,
+    "prompts_list_ok": true,
+    "prompts_get_ok": true,
+    "mrtr_missing_elicitation_capability_32021": true,
+    "mrtr_initial_input_required": true,
+    "mrtr_tampered_state_rejected": true,
+    "mrtr_retry_complete": true,
+    "sampling_missing_capability_32021": true,
+    "sampling_initial_input_required": true,
+    "sampling_retry_complete": true,
+    "long_job_sync_without_tasks_cap": true,
+    "task_create_result": true,
+    "task_update_ack": true,
+    "task_poll_completed": true,
+    "unknown_task_32602": true,
+    "task_cancel_ack": true,
+    "otel_spans_traceparent_correlated": true,
+    "otel_genai_attributes": true,
+    "ui_bench_tool_resource_link": true,
+    "client_library_mrtr_sampling": true,
+    "client_library_task_polling": true,
+    "stdio_discover_and_tools": true,
+    "stdio_mrtr_input_required": true
+  },
+  "details": {
+    "server_card": {
+      "status": 200,
+      "protocolVersion": "2026-07-28",
+      "endpoint": "https://rpc.holosol.xyz/holoio/mcp"
+    },
+    "get_delete": {
+      "get": 405,
+      "delete": 405,
+      "session_header_present": false
+    },
+    "missing_version_header": {
+      "status": 400,
+      "error": {
+        "code": -32020,
+        "message": "Header mismatch: missing MCP-Protocol-Version header"
+      }
+    },
+    "method_mismatch": {
+      "status": 400,
+      "error": {
+        "code": -32020,
+        "message": "Header mismatch: Mcp-Method header 'tools/list' does not match body value 'server/discover'"
+      }
+    },
+    "unsupported_version": {
+      "status": 400,
+      "error": {
+        "code": -32022,
+        "message": "Unsupported protocol version",
+        "data": {
+          "supported": [
+            "2026-07-28"
+          ],
+          "requested": "1900-01-01"
+        }
+      }
+    },
+    "missing_meta": {
+      "status": 400,
+      "error": {
+        "code": -32602,
+        "message": "Invalid params: _meta is required"
+      }
+    },
+    "origin": {
+      "bad": 403,
+      "good": 200
+    },
+    "mcp_hr1_receipt": {
+      "ok": true,
+      "slot": 482580411,
+      "kid": "holo-gw"
+    },
+    "discover": {
+      "status": 200,
+      "result": {
+        "supportedVersions": [
+          "2026-07-28"
+        ],
+        "capabilities": {
+          "tools": {
+            "listChanged": false
+          },
+          "resources": {
+            "subscribe": false,
+            "listChanged": false
+          },
+          "prompts": {
+            "listChanged": false
+          },
+          "extensions": {
+            "io.modelcontextprotocol/tasks": {},
+            "io.modelcontextprotocol/ui": {}
+          }
+        },
+        "instructions": "HoloIO stateless MCP server: tools, resources, prompts, MRTR elicitation, tasks extension, MCP Apps UI resource, OpenTelemetry traceparent in _meta.",
+        "ttlMs": 3600000,
+        "cacheScope": "public",
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "holoio",
+            "title": "HoloIO Gateway",
+            "version": "0.50.0"
+          },
+          "traceparent": "00-0af7651916cd43dd8448eb211c80319c-9dd36b2f2bfe424e-01",
+          "tracestate": "holoio=test",
+          "baggage": "env=conformance"
+        }
+      },
+      "child_traceparent": "00-0af7651916cd43dd8448eb211c80319c-9dd36b2f2bfe424e-01",
+      "session_header_present": false
+    },
+    "bad_traceparent": {
+      "status": 400,
+      "error": {
+        "code": -32602,
+        "message": "Invalid traceparent format in _meta"
+      }
+    },
+    "initialize": {
+      "status": 404,
+      "error": {
+        "code": -32601,
+        "message": "Method not found: initialize"
+      }
+    },
+    "tools_list": {
+      "status": 200,
+      "ttlMs": 60000,
+      "cacheScope": "public",
+      "names": [
+        "holoio_bench",
+        "holoio_chat",
+        "holoio_confirm",
+        "holoio_draft",
+        "holoio_long_job",
+        "holoio_models",
+        "holoio_pricing",
+        "holoio_ui_bench"
+      ]
+    },
+    "name_mismatch": {
+      "status": 400,
+      "error": {
+        "code": -32020,
+        "message": "Header mismatch: Mcp-Name header value 'wrong_tool' does not match body value 'holoio_models'"
+      }
+    },
+    "models_tool": {
+      "status": 200,
+      "resultType": "complete",
+      "count": 37,
+      "isError": false
+    },
+    "pricing_tool": {
+      "status": 200,
+      "model_count": 37,
+      "base_micro_usd": 100
+    },
+    "bench_tool": {
+      "status": 200,
+      "cycle_id": "20261217T040000Z",
+      "row_count": 71,
+      "row_names": [
+        "ack",
+        "agents_on_rails",
+        "aider_polyglot",
+        "aime",
+        "appworld"
+      ]
+    },
+    "unknown_tool": {
+      "status": 400,
+      "error": {
+        "code": -32602,
+        "message": "Unknown tool: no_such_tool"
+      }
+    },
+    "resources_list": {
+      "status": 200,
+      "uris": [
+        "holoio://openapi.json",
+        "holoio://pricing",
+        "ui://holoio/bench.html"
+      ],
+      "ttlMs": 60000,
+      "cacheScope": "public"
+    },
+    "resource_read_app": {
+      "status": 200,
+      "mimeType": "text/html;profile=mcp-app",
+      "bytes": 3039,
+      "ttlMs": 60000,
+      "cacheScope": "public"
+    },
+    "resource_not_found": {
+      "status": 400,
+      "error": {
+        "code": -32602,
+        "message": "Resource not found: holoio://does-not-exist"
+      }
+    },
+    "mrtr_no_capability": {
+      "status": 400,
+      "error": {
+        "code": -32021,
+        "message": "Missing required client capability: elicitation",
+        "data": {
+          "requiredCapabilities": [
+            "elicitation"
+          ]
+        }
+      }
+    },
+    "mrtr_initial": {
+      "status": 200,
+      "resultType": "input_required",
+      "inputRequests_keys": [
+        "confirm_action"
+      ],
+      "has_state": true
+    },
+    "mrtr_tampered_state": {
+      "status": 400,
+      "error": {
+        "code": -32602,
+        "message": "Invalid or expired requestState"
+      }
+    },
+    "mrtr_retry": {
+      "status": 200,
+      "resultType": "complete",
+      "structuredContent": {
+        "confirmed": true,
+        "action": "deploy bench"
+      }
+    },
+    "sampling_no_capability": {
+      "status": 400,
+      "error": {
+        "code": -32021,
+        "message": "Missing required client capability: sampling",
+        "data": {
+          "requiredCapabilities": [
+            "sampling"
+          ]
+        }
+      }
+    },
+    "sampling_initial": {
+      "status": 200,
+      "resultType": "input_required",
+      "inputRequests_keys": [
+        "draft"
+      ],
+      "method": "sampling/createMessage"
+    },
+    "sampling_retry": {
+      "status": 200,
+      "resultType": "complete",
+      "structuredContent": {
+        "draft": "HoloIO serves exact replay across every caller shape.",
+        "method": "sampling/createMessage",
+        "model": "holowire-qwen3.5-9b"
+      }
+    },
+    "sync_long_job": {
+      "status": 200,
+      "resultType": "complete",
+      "has_structured": true
+    },
+    "task_create": {
+      "status": 200,
+      "result": {
+        "resultType": "task",
+        "taskId": "task_b5da87bcae9643fe896b04988cb00188",
+        "status": "working",
+        "statusMessage": "queued",
+        "createdAt": "2026-12-17T10:58:36.314Z",
+        "lastUpdatedAt": "2026-12-17T10:58:36.314Z",
+        "ttlMs": 300000,
+        "pollIntervalMs": 250,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "holoio",
+            "title": "HoloIO Gateway",
+            "version": "0.50.0"
+          }
+        }
+      }
+    },
+    "task_final": {
+      "polls": 1,
+      "status": "completed",
+      "has_result": true
+    },
+    "task_cancel": {
+      "cancel_status": 200,
+      "cancel_result": "complete",
+      "task_status_after": "cancelled"
+    },
+    "spans": {
+      "status": 200,
+      "count": 44,
+      "trace_match": 2,
+      "chat_spans": 6,
+      "sample_attrs": {
+        "gen_ai.system": "holoio",
+        "gen_ai.operation.name": "chat",
+        "gen_ai.request.model": "holowire-qwen3.5-9b",
+        "gen_ai.response.model": "holowire-qwen3.5-9b",
+        "gen_ai.usage.input_tokens": 7,
+        "gen_ai.usage.output_tokens": 2,
+        "gen_ai.response.finish_reasons": [
+          "stop"
+        ],
+        "holoio.credits_charged": 3,
+        "holoio.quote_micro_usd": 144,
+        "mcp.method.name": "tools/call",
+        "mcp.tool.name": "holoio_long_job",
+        "mcp.task.id": "task_b5da87bcae9643fe896b04988cb00188",
+        "mcp.protocol.version": "2026-07-28"
+      }
+    },
+    "ui_bench_tool": {
+      "status": 200,
+      "resultType": "complete",
+      "cycle_id": "20261217T040000Z",
+      "has_resource_link": true
+    },
+    "client_e2e": {
+      "discover_versions": [
+        "2026-07-28"
+      ],
+      "draft": "Client MRTR OK",
+      "task_status": "completed",
+      "task_reply": "Hello"
+    },
+    "stdio": {
+      "returncode": 0,
+      "responses": 4,
+      "stderr": "",
+      "ids": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  },
+  "all_checks_true": true
+}

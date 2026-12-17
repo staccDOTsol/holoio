@@ -27,6 +27,11 @@ import urllib.request
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+try:
+    import holoio_mcp
+except Exception:
+    holoio_mcp = None
+
 PUBLIC = "https://rpc.holosol.xyz"
 AICHAT = "https://aichat.fyi/v1/chat/completions"
 KEYFILE = pathlib.Path(os.environ.get("HOLOIO_ADAPTER_KEYFILE", "/etc/holoio/keys/holoio1_ed25519.json"))
@@ -183,6 +188,17 @@ def upstream_chat(session: str, model: str, messages: list, max_tokens: int | No
         except Exception:
             parsed = {"error": {"message": raw.decode("utf-8", "replace")[:400], "type": "upstream_error"}}
         return {"status": e.code, "json": parsed, "headers": {k.lower(): v for k, v in e.headers.items()}, "raw": raw}
+
+
+_MCP = {"server": None}
+
+
+def mcp_server():
+    if holoio_mcp is None:
+        return None
+    if _MCP["server"] is None:
+        _MCP["server"] = holoio_mcp.McpServer(chat_fn=upstream_chat)
+    return _MCP["server"]
 
 
 _BATCHES: dict[str, dict] = {}
@@ -494,11 +510,34 @@ class Handler(BaseHTTPRequestHandler):
         extra["X-Holo-Receipt"] = hdr
         return self._send(200, body, extra_headers=extra)
 
+    def do_DELETE(self):
+        path = self.path.split("?", 1)[0]
+        if path.startswith("/holoio/mcp"):
+            return self._send(405, json.dumps({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Method not allowed: use POST on the MCP endpoint"}}).encode(), extra_headers={"Allow": "POST"})
+        return self._error(404, "Not found", "not_found")
+
     def do_OPTIONS(self):
         self._send(204, b"")
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
+        if path in ("/holoio/mcp", "/holoio/mcp/server-card.json", "/holoio/mcp/spans"):
+            srv = mcp_server()
+            if srv is None:
+                return self._error(404, "MCP not available", "not_found")
+            status, hdrs, body = srv.handle_http("GET", path, {k.lower(): v for k, v in self.headers.items()}, b"")
+            hdrs = dict(hdrs)
+            ct = hdrs.pop("Content-Type", "application/json; charset=utf-8")
+            if body and status == 200 and path != "/holoio/mcp/spans":
+                try:
+                    slot = finalized_slot()
+                    if slot > 0:
+                        hdr, _ = make_receipt_header(body, sha256_hex(path), sha256_hex(body), "mcp:2026-07-28", "holoio-mcp", slot)
+                        hdrs["X-Holo-Receipt"] = hdr
+                        hdrs["X-Holoio-Adapter"] = "mcp-2026-07-28"
+                except Exception:
+                    pass
+            return self._send(status, body, content_type=ct, extra_headers=hdrs)
         if path == "/health":
             return self._send(200, json.dumps({"ok": True, "service": "holoio-openai-adapter/1", "kid": load_key()[1]}).encode())
         if path == "/v1/messages/batches" or path.startswith("/v1/messages/batches/"):
@@ -720,6 +759,28 @@ class Handler(BaseHTTPRequestHandler):
         raw_path = self.path
         path = self.path.split("?", 1)[0]
         query = self.path.split("?", 1)[1] if "?" in self.path else ""
+        if path.startswith("/holoio/mcp"):
+            srv = mcp_server()
+            if srv is None:
+                return self._error(404, "MCP not available", "not_found")
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                raw = self.rfile.read(min(max(n, 0), 2_000_000)) if n > 0 else b""
+            except Exception:
+                raw = b""
+            status, hdrs, body = srv.handle_http("POST", path, {k.lower(): v for k, v in self.headers.items()}, raw)
+            hdrs = dict(hdrs)
+            ct = hdrs.pop("Content-Type", "application/json; charset=utf-8")
+            if body and status == 200:
+                try:
+                    slot = finalized_slot()
+                    if slot > 0:
+                        hdr, _ = make_receipt_header(body, sha256_hex(raw), sha256_hex(body), "mcp:2026-07-28", "holoio-mcp", slot)
+                        hdrs["X-Holo-Receipt"] = hdr
+                        hdrs["X-Holoio-Adapter"] = "mcp-2026-07-28"
+                except Exception:
+                    pass
+            return self._send(status, body if body else b"", content_type=ct, extra_headers=hdrs)
         is_gemini = path.startswith("/v1beta/models/")
         if path not in ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches", "/api/chat", "/api/generate", "/completion", "/v1/responses") and not is_gemini:
             return self._error(404, "Not found", "not_found")
