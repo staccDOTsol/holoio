@@ -37,6 +37,16 @@ Bump is a multiplier in bps (not a flat USD add); repeated uses compound.
 - Routing value: `arrow_score * trust / effective_price_micro_usd` (ties break by id). Buying
   routing weight is not a field in the pricing model.
 
+## Sub-credit quotes and rounding
+
+- 1 credit = 50 micro-USD ($0.00005); $1 = 20,000 credits = 1,000,000 micro-USD.
+- Quotes are rounded half-up to the nearest whole micro-USD and debited **exactly** in
+  micro-USD (`debit_micro_usd`). Sub-1-credit quotes (e.g. 12 micro-USD = 0.24 credits)
+  are allowed and not rounded up to a whole credit; that would overcharge up to 49
+  micro-USD per call. Balances/top-ups stay in integer credits -> exact micro-USD.
+- Optional per-domain `min_charge_micro_usd` / `max_charge_micro_usd` bounds apply before
+  debit; default min is 0.
+
 ## CLI
 
 ```bash

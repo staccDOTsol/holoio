@@ -931,10 +931,13 @@ a { color: var(--accent-2); }
     });
     var modelWrap = $("modelOptions");
     modelWrap.replaceChildren();
-    var ordered = holoModels.slice().sort(function (a, b) { return (isGraphChat(b) ? 1 : 0) - (isGraphChat(a) ? 1 : 0); });
+    var ordered = holoModels.slice().sort(function (a, b) { return ((isGraphChat(b) || isGraphSpecialist(b)) ? 1 : 0) - ((isGraphChat(a) || isGraphSpecialist(a)) ? 1 : 0); });
     ordered.forEach(function (m) {
       if (isGraphChat(m)) {
         modelWrap.appendChild(modelOption("model:" + m.id, m.id, "Graph-discovered chat model - 2 credits per reply", "Chat", "green"));
+      } else if (isGraphSpecialist(m)) {
+        var cat = String(m.domain || "").split(":").slice(1).join(":") || "specialist";
+        modelWrap.appendChild(modelOption("model:" + m.id, m.id, "Specialist - " + cat + " - " + String(m.model || m.id) + " - 2 credits per reply", "Specialist", "green"));
       } else {
         modelWrap.appendChild(modelOption("model:" + m.id, m.id, (m.domain || "HoloIO") + " - byte task model with signed receipt", String(m.domain || "HoloIO").slice(0, 12), "green"));
       }
@@ -1073,6 +1076,11 @@ a { color: var(--accent-2); }
     if (meta.helper) {
       var hh = String(meta.helper);
       var base = hh.split(" (")[0];
+      if (base.indexOf("specialist:") === 0) {
+        var sp = base.slice("specialist:".length);
+        var modelPart = hh.indexOf("(") >= 0 ? hh.slice(hh.indexOf("(") + 1).replace(/\)$/, "") : "";
+        return "HoloIO specialist - " + sp + (modelPart ? " (" + modelPart + ")" : "");
+      }
       if (base === "holoio-chat" || base === "holoio-vision") return "HoloIO graph - " + base;
       if (hh.indexOf("vision") >= 0) return "HoloIO graph - holoio-vision";
       if (hh.indexOf("cloudflare") === 0) return "HoloIO graph - holoio-chat";
@@ -1364,15 +1372,20 @@ a { color: var(--accent-2); }
   function isGraphChat(m) {
     return Boolean(m && (m.domain === "chat" || m.chat === true || /\/v1\/chat\/completions\/?$/.test(String(m.endpoint || "")) || m.helper === true || m.id === "holoio-chat" || m.id === "holoio-vision"));
   }
+  function isGraphSpecialist(m) {
+    return Boolean(m && (/^specialist:/.test(String(m.domain || "")) || /\/specialist\/?$/.test(String(m.endpoint || ""))));
+  }
   function pickRequestSpec(conv, regen) {
     if (!chatKey) return { kind: "need_key" };
     if (credits !== null && credits < 2) return { kind: "no_credits" };
     var chats = holoModels.filter(isGraphChat);
+    var specs = holoModels.filter(isGraphSpecialist);
+    if (mode.indexOf("model:") === 0) {
+      var mid0 = mode.slice(6);
+      if (specs.some(function (m) { return m.id === mid0 || m.holoio_id === mid0; })) return { kind: "chat-paid", model: mid0 };
+      if (chats.some(function (m) { return m.id === mid0 || m.holoio_id === mid0; })) return { kind: "chat-paid", model: mid0 };
+    }
     if (chats.length) {
-      if (mode.indexOf("model:") === 0) {
-        var mid0 = mode.slice(6);
-        if (chats.some(function (m) { return m.id === mid0 || m.holoio_id === mid0; })) return { kind: "chat-paid", model: mid0 };
-      }
       var preferred = chats.find(function (m) { return /qwen4/i.test(String(m.id || "")) || /qwen4/i.test(String(m.model || "")); }) || chats[0];
       return { kind: "chat-paid", model: preferred.id };
     }

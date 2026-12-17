@@ -323,13 +323,13 @@ def arrow_route(prompt: str, top_k: int = 1) -> dict:
             hop1 = {"method": "ridge-text-hash", "error": str(e)[:160], "candidates": cand_ids}
     cand_idx = [router._index[c] for c in cand_ids]
     cap = {}
-    prev = store.get("capture"); store["capture"] = cap
-    try:
-        with LOCK:
+    with LOCK:
+        prev = store.get("capture"); store["capture"] = cap
+        try:
             with torch.inference_mode():
                 model(**enc)
-    finally:
-        store["capture"] = prev
+        finally:
+            store["capture"] = prev
     mods = STATE.get("arrow_modules", {})
     votes = {c: 0 for c in cand_ids}
     z_sum = {c: 0.0 for c in cand_ids}

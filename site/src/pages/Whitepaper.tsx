@@ -84,6 +84,19 @@ export function WhitepaperPage() {
         </p>
       </div>
 
+      <div className="mt-6 border border-border bg-elevated p-4" style={{ borderLeft: "3px solid #34d399" }}>
+        <h2 className="text-meta font-medium text-text">Live layers that got here (2026-12-17)</h2>
+        <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-meta text-muted">
+          <li><span className="text-text">Availability registry:</span> rpc.holosol.xyz/v1/models probes live sources; nothing listed unless its probe passes.</li>
+          <li><span className="text-text">Graph-discovered chat:</span> holowire-qwen4-35b-a3b + holowire-qwen3.5-9b served live; aichat routes plain chat to these registry entries only (no outside fallback).</li>
+          <li><span className="text-text">aichat bridge:</span> 2 credits ($0.0001) per reply against server-side HoloSol billing; paid calls create obligations attributed by model/node/operator.</li>
+          <li><span className="text-text">Top-ups:</span> same-site Stripe card + multichain x402 (EVM upto / Solana USDC claim), custom amounts; top-up grants now also record paid obligations for burn.</li>
+          <li><span className="text-text">Buy-and-burn:</span> backfilled $6 Solana + $1 Base top-ups; verified burn $1.40 total, 196,432.05 WIRE burned (burn tx 2YpSr4..., buy tx 4oPzJL...); pending burn 0.</li>
+          <li><span className="text-text">Arrow on serve-b:</span> Ridge two-hop classifier + GenKnowSub + token-max Arrow (top-2 z-score) live; 56/60 fresh self-run category prompts (all 56 non-gated; legal gated).</li>
+          <li><span className="text-text">Realtime pricing:</span> scoped global/base/variant/node compounding multiplier curves with exponential decay, floor/ceiling clamps and sub-credit micro-USD debit; implemented/tested, not yet wired into live billing.</li>
+        </ul>
+      </div>
+
       <section className="mt-8 border border-border bg-elevated p-4">
         <h2 className="text-meta font-medium text-muted">The elevator pitch</h2>
         <p className="mt-3 text-body text-text">
@@ -270,10 +283,11 @@ export function WhitepaperPage() {
           </li>
           <li>
             <span className="text-text">Live two-hop routing:</span> hop 1 is a Ridge classifier over hashed prompt
-            word/bigram features that narrows to the top 2-3 verified experts; hop 2 scores those candidates with Arrow
-            <code className="font-mono text-meta"> |x·v|</code> over token-level activations (max over tokens, per-module
-            top-3 votes). On 60 fresh self-run category prompts the live endpoint routed 56/60; all 56 non-gated prompts
-            were correct, and legal is gated out because its v2 eval did not improve.
+            word/bigram features; confident prompts (margin >= 0.35) narrow to a singleton verified bucket, ambiguous
+            prompts narrow to top-2 and Arrow decides inside the bucket with per-module z-scored
+            <code className="font-mono text-meta"> |x·v|</code> token-max scores. On 60 fresh self-run category prompts the
+            live endpoint routed 56/60; all 56 non-gated prompts were correct, and legal is gated out because its v2 eval
+            did not improve.
           </li>
           <li>
             <span className="text-text">Replayable traces:</span> client-signed global hops, fixed-point CBOR trace roots,

@@ -158,6 +158,10 @@ def build():
     manifest = {"f": "holo-f/1", "schema": "holo/manifest/1", "slot": SLOT, "sha256": sha,
                 "served_models": served, "canonical": False, "dynamic": True,
                 "generated_unix": int(time.time()), "probes": probes,
+                "specialists": [{"id": e["holoio_id"], "category": e.get("category"), "base": e.get("model"),
+                                 "model_sha": e.get("model_sha"), "endpoint": e.get("endpoint"),
+                                 "domain": e.get("domain"), "improved": e.get("improved"), "replicas": e.get("replicas", [])}
+                                for e in ordered if e.get("category")],
                 "counts": {"total": len(ordered), "specialists": sum(1 for e in ordered if e.get("category")),
                            "by_domain": {}}}
     for e in ordered:
