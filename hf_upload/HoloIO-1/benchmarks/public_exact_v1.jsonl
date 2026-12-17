@@ -1,0 +1,10 @@
+{"family":"citation_grounding","prompt":"Answer with only the source path: which file records HoloIO-2 seed 8008 score?","answer":"results/eval_holoio2_seed8008.json"}
+{"family":"citation_grounding","prompt":"Answer with only the source path: which file pins the HoloIO-1 public key memo tx?","answer":"docs/HOLOIO1_PUBKEY.json"}
+{"family":"citation_grounding","prompt":"Answer with only the source path: which file has the live manifest pin?","answer":"docs/HOLOIO_MANIFEST_PIN.json"}
+{"family":"structured_output","prompt":"Return compact JSON with keys ok (true) and schema holo/cairn/1.","answer":"{\"ok\":true,\"schema\":\"holo/cairn/1\"}"}
+{"family":"structured_output","prompt":"Return compact JSON with keys listed (true) and canonical (false).","answer":"{\"canonical\":false,\"listed\":true}"}
+{"family":"structured_output","prompt":"Return compact JSON with keys seed (8008) and ok (false).","answer":"{\"ok\":false,\"seed\":8008}"}
+{"family":"short_math","prompt":"Compute 482428532 - 482428531. Answer with the integer only.","answer":"1"}
+{"family":"short_math","prompt":"Compute 394 + 42. Answer with the integer only.","answer":"436"}
+{"family":"short_math","prompt":"Compute 48 * 1. Answer with the integer only.","answer":"48"}
+{"family":"short_math","prompt":"Compute 9008 - 1000. Answer with the integer only.","answer":"8008"}

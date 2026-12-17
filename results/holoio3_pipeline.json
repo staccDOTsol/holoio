@@ -61,7 +61,7 @@
     "model_sha and serving key pinned in Solana memo read through two RPC witnesses",
     "HF card (eval table, replay evidence, lineage) and GitHub pushed before rung called published"
   ],
-  "status": "runpod_training_active_amd_free_for_replay_specialist",
+  "status": "runpod_terminated_step2500_under_baseline_needs_data",
   "training": {
     "status": "runpod_4090_training_healthy_amd_killed",
     "runpod_pod_id": "jqa3cnepcz8p7c",
@@ -87,5 +87,77 @@
     "steps_bounded": 10,
     "script": "scripts/train_specialist_lora.py",
     "deps": "uv pip install transformers peft accelerate safetensors into .venv-gpu"
+  },
+  "step2500_eval_seed8008": {
+    "overall": 0.7683,
+    "ok": 335,
+    "n": 436,
+    "per_task": {
+      "ack": {
+        "ok": 4,
+        "n": 40,
+        "acc": 0.1
+      },
+      "bt_ext": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_hs": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_msg": {
+        "ok": 35,
+        "n": 36,
+        "acc": 0.9722
+      },
+      "ctx": {
+        "ok": 8,
+        "n": 40,
+        "acc": 0.2
+      },
+      "dns_q": {
+        "ok": 16,
+        "n": 40,
+        "acc": 0.4
+      },
+      "echo": {
+        "ok": 38,
+        "n": 40,
+        "acc": 0.95
+      },
+      "frame": {
+        "ok": 37,
+        "n": 40,
+        "acc": 0.925
+      },
+      "http_req": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "http_resp": {
+        "ok": 37,
+        "n": 40,
+        "acc": 0.925
+      },
+      "tracker": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      }
+    },
+    "baseline_holoio2_seed8008": {
+      "ok": 394,
+      "n": 436,
+      "overall": 0.9037
+    },
+    "publish_bar_met": false,
+    "decision": "run under bar and loss ~0.03 at step 2600 indicates memorizing; stop RunPod pod, needs more/harder/held-out-clean data not more steps",
+    "pod": "jqa3cnepcz8p7c terminated",
+    "checkpoint_saved": "results/holoio3_step2500.safetensors",
+    "train_log": "results/holoio3_runpod_train.jsonl"
   }
 }

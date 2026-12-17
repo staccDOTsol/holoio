@@ -1,0 +1,15 @@
+{
+  "schema": "holoio/seed_set_diff/1",
+  "seed7007": {
+    "n": 436,
+    "sha256": "8acde1f1974a26a6a2a3c3f70fd5667c458035dea3cafbee9149d9b927376f87"
+  },
+  "seed8008": {
+    "n": 436,
+    "sha256": "7ed7f35bd90c2b7e79e66fc618317b233681651a605829f78f5d045683e3efde"
+  },
+  "sets_equal": false,
+  "overlap_items": 1,
+  "different_items": 860,
+  "note": "score 394/436 coincidentally equal on two distinct seeds; sets hash-different and only 1 item overlaps"
+}

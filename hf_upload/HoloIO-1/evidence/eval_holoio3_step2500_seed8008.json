@@ -1,0 +1,278 @@
+{
+  "checkpoint": "results/holoio3_step2500.safetensors",
+  "meta": {
+    "params": "48103488",
+    "config": "{\"vocab_size\": 272, \"dim\": 576, \"n_layers\": 12, \"n_heads\": 9, \"n_kv_heads\": 9, \"ff_dim\": 1536, \"max_len\": 176, \"rope_base\": 10000.0}",
+    "rung": "holoio-3",
+    "corpus": "v2",
+    "seed": "1101",
+    "format": "holoio-1",
+    "step": "2500"
+  },
+  "params": 48103488,
+  "heldout_exact": {
+    "overall": 0.7683,
+    "ok": 335,
+    "n": 436,
+    "per_task": {
+      "ack": {
+        "ok": 4,
+        "n": 40,
+        "acc": 0.1
+      },
+      "bt_ext": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_hs": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_msg": {
+        "ok": 35,
+        "n": 36,
+        "acc": 0.9722
+      },
+      "ctx": {
+        "ok": 8,
+        "n": 40,
+        "acc": 0.2
+      },
+      "dns_q": {
+        "ok": 16,
+        "n": 40,
+        "acc": 0.4
+      },
+      "echo": {
+        "ok": 38,
+        "n": 40,
+        "acc": 0.95
+      },
+      "frame": {
+        "ok": 37,
+        "n": 40,
+        "acc": 0.925
+      },
+      "http_req": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "http_resp": {
+        "ok": 37,
+        "n": 40,
+        "acc": 0.925
+      },
+      "tracker": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      }
+    },
+    "sample_misses": [
+      {
+        "task": "echo",
+        "src": "5191bac1db706e2a1b467b82b04dbf34992d33bc1a85a3c92eeeac55cad91a46",
+        "want": "5191bac1db706e2a1b467b82b04dbf34992d33bc1a85a3c92eeeac55cad91a46",
+        "got": "5191c1c1db706e2a1b467b82b04dbf34992d33bc1a85a3c92eeeac55cad91a46"
+      },
+      {
+        "task": "echo",
+        "src": "8c7dd51747589ad114135454adb06ae5beab0fcd07cb5a0c7471716c75d17cba",
+        "want": "8c7dd51747589ad114135454adb06ae5beab0fcd07cb5a0c7471716c75d17cba",
+        "got": "8c7dd51747589ad114135454adb06ae5beab0fcd07cb5a0c7471716c71d17cba"
+      },
+      {
+        "task": "frame",
+        "src": "a20001eb8c6210ebcf5ae2cfe635d2a0",
+        "want": "10a20001eb8c6210ebcf5ae2cfe635d2a0",
+        "got": "10a20001eb8c6210ebcf5a5ae2e635d2a0"
+      },
+      {
+        "task": "frame",
+        "src": "13209ef51caa5f552b3874dcd6afa8a0",
+        "want": "1013209ef51caa5f552b3874dcd6afa8a0",
+        "got": "1013209ef51caa5f55553874dcd6afa8a0"
+      },
+      {
+        "task": "frame",
+        "src": "0e0b9f2467b469a8f97bbadbff0281e8",
+        "want": "100e0b9f2467b469a8f97bbadbff0281e8",
+        "got": "100e0b9f2467b469a8a87b7bbadbff0281e8"
+      },
+      {
+        "task": "bt_msg",
+        "src": "0586fdf900b8e24602",
+        "want": "000000090586fdf900b8e24602",
+        "got": "000009050586fdf900b8e24602"
+      },
+      {
+        "task": "ctx",
+        "src": "7924e8ad5ea48dcab3bba4",
+        "want": "8dcab3bb",
+        "got": "24cab3bb"
+      },
+      {
+        "task": "ctx",
+        "src": "bb702adcd1fe1b069b57fe",
+        "want": "1b069b57",
+        "got": "70069b57"
+      },
+      {
+        "task": "ctx",
+        "src": "90de4def1b030bae30d690",
+        "want": "de4def1b",
+        "got": "0baeef1b"
+      },
+      {
+        "task": "ctx",
+        "src": "3138c932a6856a95e30831",
+        "want": "38c932a6",
+        "got": "6ac932a6"
+      },
+      {
+        "task": "ctx",
+        "src": "319c2e39862b7858a7af31",
+        "want": "9c2e3986",
+        "got": "7858a786"
+      },
+      {
+        "task": "ctx",
+        "src": "1886d13ffaeb9782a56018",
+        "want": "86d13ffa",
+        "got": "9782a5fa"
+      },
+      {
+        "task": "ctx",
+        "src": "e61af1ffb7dc01b598addc",
+        "want": "01b598ad",
+        "got": "1ab598ad"
+      },
+      {
+        "task": "ctx",
+        "src": "e7c3d0672528209b2a40e7",
+        "want": "c3d06725",
+        "got": "209b6740"
+      },
+      {
+        "task": "ctx",
+        "src": "5026d873486361b3183050",
+        "want": "26d87348",
+        "got": "26b37348"
+      },
+      {
+        "task": "ctx",
+        "src": "3845ef2c118fc7743d1d8f",
+        "want": "c7743d1d",
+        "got": "c7743d11"
+      },
+      {
+        "task": "ctx",
+        "src": "0440bb7cb1e36d908a9904",
+        "want": "40bb7cb1",
+        "got": "40908ab1"
+      },
+      {
+        "task": "ctx",
+        "src": "12c078f595cdbc6f326ecd",
+        "want": "bc6f326e",
+        "got": "c06f326e"
+      },
+      {
+        "task": "ctx",
+        "src": "301c6ffd68b104d5995ab1",
+        "want": "04d5995a",
+        "got": "04d5fd68"
+      },
+      {
+        "task": "ctx",
+        "src": "6030ecbc462e5f69c0ad60",
+        "want": "30ecbc46",
+        "got": "5f69c0ad"
+      },
+      {
+        "task": "ctx",
+        "src": "48c42961c87a0280515448",
+        "want": "c42961c8",
+        "got": "028051c8"
+      },
+      {
+        "task": "ctx",
+        "src": "de830fefd4cae296c11cde",
+        "want": "830fefd4",
+        "got": "e296c11c"
+      },
+      {
+        "task": "ctx",
+        "src": "88f83913b98e79c3aad288",
+        "want": "f83913b9",
+        "got": "79c3aad2"
+      },
+      {
+        "task": "ctx",
+        "src": "d276c9c98829adce746129",
+        "want": "adce7461",
+        "got": "adcec961"
+      },
+      {
+        "task": "ctx",
+        "src": "b2727bb11a8b1d289694b2",
+        "want": "727bb11a",
+        "got": "1d28b11a"
+      },
+      {
+        "task": "ctx",
+        "src": "6a6f9bbfabd9238948f6d9",
+        "want": "238948f6",
+        "got": "238948ab"
+      },
+      {
+        "task": "ctx",
+        "src": "cb7fd304ff21be66dcd7cb",
+        "want": "7fd304ff",
+        "got": "be66dcd7"
+      },
+      {
+        "task": "ctx",
+        "src": "524df86eaddb6e513eca52",
+        "want": "4df86ead",
+        "got": "4d513ead"
+      },
+      {
+        "task": "ctx",
+        "src": "056f888dd70c0e12e49905",
+        "want": "6f888dd7",
+        "got": "0e12e499"
+      },
+      {
+        "task": "ctx",
+        "src": "252a86593dc87d15a66b25",
+        "want": "2a86593d",
+        "got": "7d15a66b"
+      }
+    ]
+  },
+  "heldout_byte_loss": {
+    "target_tokens": 12607,
+    "target_loss_nats": 0.04067,
+    "target_perplexity": 1.04151,
+    "target_token_accuracy": 0.98866
+  },
+  "heldout_seed": 8008,
+  "ablations": {
+    "circuit_ablations": {
+      "skipped": "checkpoint has no circ.* tensors"
+    },
+    "delta_ram_ablation": {
+      "key": 7,
+      "value_hex": "696e2d7765696768742d7365637265742d303030302d30303030303030303030",
+      "read_before": "696e2d7765696768742d7365637265742d303030302d30303030303030303030",
+      "read_when_weights_zeroed": "0000000000000000000000000000000000000000000000000000000000000000",
+      "value_matches": true,
+      "ablation_zeroes_read": true
+    }
+  },
+  "elapsed_s": 64.7
+}

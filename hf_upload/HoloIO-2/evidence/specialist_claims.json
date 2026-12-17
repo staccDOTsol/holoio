@@ -62,5 +62,8 @@
     "base_fits_amd_box_and_present_in_hfindex_bases": true
   },
   "all_checks_true": true,
-  "note": "AMD fitting base Qwen/Qwen3.5-0.8B; weakest family knowledge-citation (2) from hfindex counts; previous Qwen/Qwen3.5-9B claim superseded for AMD (9B fits 4090 after HoloIO-3). /new counts crawls not new repos: rank by /bases specialized counts or repo created/downloads."
+  "note": "AMD fitting base Qwen/Qwen3.5-0.8B; weakest family knowledge-citation (2) from hfindex counts; previous Qwen/Qwen3.5-9B claim superseded for AMD (9B fits 4090 after HoloIO-3). /new counts crawls not new repos: rank by /bases specialized counts or repo created/downloads.",
+  "status": "withdrawn_methodology_error",
+  "withdrawn_reason": "knowledge-citation was least covered (2 hfindex repos), not where the base scores worst; SPEC requires picking by public-benchmark score; score Qwen3.5-0.8B base on a few families first, then pick and post a new claim",
+  "training_status": "failed_dependency_import_peft_transformers_BloomPreTrainedModel; no adapter saved"
 }

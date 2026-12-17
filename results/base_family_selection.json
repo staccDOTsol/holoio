@@ -1,0 +1,15 @@
+{
+  "schema": "holoio/family_selection/1",
+  "base": "Qwen/Qwen3.5-0.8B",
+  "benchmark": "benchmarks/public_exact_v1.jsonl",
+  "benchmark_families": [
+    "citation_grounding",
+    "short_math",
+    "structured_output"
+  ],
+  "scores": {},
+  "picked_family": null,
+  "method": "pick lowest base accuracy on a public exact benchmark; never pick by hfindex coverage",
+  "status": "blocked_no_base_scores",
+  "note": "HoloIO specialist claim withdrawn until base is scored on >=2 public benchmark families; Qwen3.5-0.8B training deps failed (transformers 5.27.1/peft 0.22 import error)"
+}
