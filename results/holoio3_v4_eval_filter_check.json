@@ -1,0 +1,115 @@
+{
+  "schema": "holoio/eval_filter/1",
+  "filter": "fixed protocol template positions masked; variable bytes strict 13-gram clean",
+  "protected_seeds": [
+    3003,
+    7007,
+    8008,
+    8501,
+    8601,
+    9109
+  ],
+  "n": 13,
+  "protected_items": 2616,
+  "protected_13grams": 24070,
+  "exact_items": 2581,
+  "fixed_template_tasks": [],
+  "fixed_template_task_ids": [
+    261,
+    263,
+    268,
+    269,
+    270
+  ],
+  "sampled": 4000,
+  "kept": 3958,
+  "rejected": 42,
+  "rejection_rate": 0.0105,
+  "per_task_accept": {
+    "270": {
+      "kept": 352,
+      "n": 352,
+      "rate": 1.0
+    },
+    "269": {
+      "kept": 353,
+      "n": 353,
+      "rate": 1.0
+    },
+    "261": {
+      "kept": 352,
+      "n": 352,
+      "rate": 1.0
+    },
+    "268": {
+      "kept": 365,
+      "n": 365,
+      "rate": 1.0
+    },
+    "265": {
+      "kept": 366,
+      "n": 366,
+      "rate": 1.0
+    },
+    "262": {
+      "kept": 293,
+      "n": 335,
+      "rate": 0.875
+    },
+    "263": {
+      "kept": 380,
+      "n": 380,
+      "rate": 1.0
+    },
+    "264": {
+      "kept": 363,
+      "n": 363,
+      "rate": 1.0
+    },
+    "260": {
+      "kept": 383,
+      "n": 383,
+      "rate": 1.0
+    },
+    "267": {
+      "kept": 368,
+      "n": 368,
+      "rate": 1.0
+    },
+    "259": {
+      "kept": 383,
+      "n": 383,
+      "rate": 1.0
+    }
+  },
+  "overlap_by_seed": {
+    "3003": {
+      "exact": 0,
+      "variable_13gram_items": 0
+    },
+    "7007": {
+      "exact": 0,
+      "variable_13gram_items": 0
+    },
+    "8008": {
+      "exact": 0,
+      "variable_13gram_items": 0
+    },
+    "8501": {
+      "exact": 0,
+      "variable_13gram_items": 0
+    },
+    "8601": {
+      "exact": 0,
+      "variable_13gram_items": 0
+    },
+    "9109": {
+      "exact": 0,
+      "variable_13gram_items": 0
+    }
+  },
+  "all_tasks_trainable": true,
+  "all_zero_variable_overlap": true,
+  "elapsed_s": 0.27,
+  "all_zero": true
+}
