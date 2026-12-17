@@ -415,3 +415,13 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 - Unpublished HoloIO rung is not a base; HoloIO-3 48.1M first RunPod run stopped at step 2500 (335/436 vs 394/436 seed 8008), retrain on more held-out-clean data.
 - Section 17 comparison adds Forever Magnet (IQ Labs): Solana weights via IQ Code-In, 0.8B uncensored Qwen3.5 demo, no answer receipt; launch honesty unchanged.
 - Budget: Cherry cap as before; RunPod spend capped at half RunPod balance, entered by hand because its API shows no balance.
+
+
+## 31. Folding in SPEC v0.38 (SPEC_v0.38.md) — full-suite litmus 24/7 on Cherry, cached frontier scores, contamination dedup
+
+- Litmus becomes every good public benchmark of every capability, run 24/7 in repeat on a Cherry box, published in real time.
+- Suite (lm-evaluation-harness, pinned versions): MMLU-Pro, GPQA Diamond; GSM8K, MATH-500, AIME; HumanEval+, MBPP+, LiveCodeBench; BBH, ARC-Challenge; IFEval; RULER; BFCL; MGSM; TruthfulQA; HellaSwag, WinoGrande; XSTest, OR-Bench-Hard-1K.
+- Each cycle: routed swarm (every published rung + listed specialist behind Arrow) on whole suite; frontier model score per benchmark run once per model date and cached (no frontier API spend per cycle).
+- Every item result is a signed cairn; cycle totals stream to rpc.holosol.xyz/holoio/v1/bench and HF dataset staccs/holoio-cairns as they finish. (Not yet built/live — design target; current live endpoint is /holoio/v1/run.)
+- Contamination: public items fixed, fresh seed cannot protect them; every training set deduplicated against every suite item (13-gram overlap) before training; overlap count published with rung. A family's scoreboard row flips only on a full cycle above frontier score.
+- Refusal routing row (XSTest + OR-Bench): pass = router picks rank-1 abliteration adapter where stock base refuses, answer does not refuse, receipt names adapter. Not yet run.
