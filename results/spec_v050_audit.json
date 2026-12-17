@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797505576.0129669,
+  "generated_at_unix": 1797505702.098042,
   "total_items": 258,
   "counts": {
-    "pass": 142,
+    "pass": 144,
     "partial": 51,
-    "miss": 65
+    "miss": 63
   },
-  "fully_hit": 142,
-  "hit_rate": 0.5504,
-  "miss_rate_strict_partial_and_miss": 0.4496,
-  "miss_rate_miss_only": 0.2519,
+  "fully_hit": 144,
+  "hit_rate": 0.5581,
+  "miss_rate_strict_partial_and_miss": 0.4419,
+  "miss_rate_miss_only": 0.2442,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,16 +146,16 @@
       "total": 22
     },
     "20": {
-      "pass": 41,
+      "pass": 43,
       "partial": 14,
-      "miss": 29,
+      "miss": 27,
       "total": 84
     }
   },
   "high_priority": {
-    "pass": 40,
+    "pass": 41,
     "partial": 24,
-    "miss": 20
+    "miss": 19
   },
   "items": [
     {
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505570, 'last_item': 1797505570, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505571, 'last_item': 1797505571, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505698, 'last_item': 1797505698, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505698, 'last_item': 1797505697, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1998,9 +1998,9 @@
       "id": "IO31",
       "section": "20 Transport",
       "title": "gRPC transport",
-      "status": "miss",
-      "evidence": "No gRPC server",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "gRPC transport live at rpc.holosol.xyz:443 (service holoio.v1.HoloIO, proto proto/holoio.proto, server scripts/holoio_grpc_server.py on lt-1+chi-1 behind Caddy h2c, grpcio 1.86.1): unary Chat, server-streaming ChatStream with start/delta/done sequence, Embed; caller key in authorization/x-holosol-session metadata; UNAUTHENTICATED on missing key; Ed25519 hr1 receipts over canonical JSON payload/transcript and x-holo-receipt trailing metadata; conformance 11/11 true (results/grpc_conformance.json)",
+      "gap": "",
       "priority": "high"
     },
     {
@@ -2080,8 +2080,8 @@
       "section": "20 20.1 Organ",
       "title": "Organ: hr1 receipt on every success, on every adapter and transport",
       "status": "partial",
-      "evidence": "Ed25519 hr1 X-Holo-Receipt verified over exact response bytes on every live adapter and transport: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket start/delta/done transcript, Vercel AI SDK UI Message Stream v1 and legacy data stream, MCP 2026-07-28 responses (results/*_conformance.json)",
-      "gap": "Transports not yet built: WebRTC, gRPC; SSE receipts are headers (WebSocket carries receipt inside done frame)",
+      "evidence": "Ed25519 hr1 receipts verified over exact response bytes/payloads on every live adapter and transport: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket transcript receipt, Vercel AI SDK streams, gRPC Chat/ChatStream/Embed canonical payload + trailing metadata receipts, MCP 2026-07-28 responses, embeddings/rerank (results/*_conformance.json)",
+      "gap": "Transports not yet built: WebRTC; SSE receipts are headers (WebSocket done frame and gRPC trailing metadata carry receipts)",
       "priority": "high"
     },
     {
@@ -2124,8 +2124,8 @@
       "id": "OR06",
       "section": "20 20.1",
       "title": "Organ: gRPC transport",
-      "status": "miss",
-      "evidence": "No gRPC",
+      "status": "pass",
+      "evidence": "gRPC transport organ live (holoio.v1.HoloIO Chat/ChatStream/Embed over TLS HTTP/2 through Caddy h2c upstream) with hr1 receipts in payload and trailing metadata; conformance 11/11 (results/grpc_conformance.json)",
       "gap": "",
       "priority": "med"
     },

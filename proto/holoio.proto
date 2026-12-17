@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package holoio.v1;
+
+// HoloIO gRPC transport (2026): unary Chat, server-streaming ChatStream, and Embed.
+// Paid calls carry the caller HoloSol prepaid key in metadata:
+//   authorization: Bearer hs_...
+// or x-holosol-session: hs_...
+service HoloIO {
+  rpc Chat(ChatRequest) returns (ChatReply);
+  rpc ChatStream(ChatRequest) returns (stream ChatChunk);
+  rpc Embed(EmbedRequest) returns (EmbedReply);
+}
+
+message ChatMessage {
+  string role = 1;
+  string content = 2;
+}
+
+message ChatRequest {
+  string model = 1;
+  repeated ChatMessage messages = 2;
+  int32 max_tokens = 3;
+  string prompt = 4;
+}
+
+message Usage {
+  int32 prompt_tokens = 1;
+  int32 completion_tokens = 2;
+  int32 total_tokens = 3;
+}
+
+message ChatReply {
+  string id = 1;
+  string model = 2;
+  string resolved_model = 3;
+  string content = 4;
+  string finish_reason = 5;
+  Usage usage = 6;
+  string content_sha256 = 7;
+  string receipt = 8;
+  int32 credits_charged = 9;
+  int32 quote_micro_usd = 10;
+}
+
+message ChatChunk {
+  string id = 1;
+  string model = 2;
+  int32 sequence_number = 3;
+  string delta = 4;
+  bool done = 5;
+  string finish_reason = 6;
+  Usage usage = 7;
+  string receipt = 8;
+  string content_sha256 = 9;
+  string transcript_sha256 = 10;
+}
+
+message EmbedRequest {
+  string model = 1;
+  repeated string inputs = 2;
+  int32 dimensions = 3;
+}
+
+message Embedding {
+  repeated double values = 1;
+  int32 index = 2;
+}
+
+message EmbedReply {
+  string model = 1;
+  repeated Embedding embeddings = 2;
+  int32 prompt_tokens = 3;
+  string receipt = 4;
+}

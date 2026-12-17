@@ -1,0 +1,73 @@
+{
+  "schema": "holoio/grpc-conformance/1",
+  "generated_unix": 1797505677,
+  "target": "rpc.holosol.xyz:443",
+  "checks": {
+    "grpc_chat_ok": true,
+    "grpc_chat_usage_and_billing": true,
+    "grpc_chat_receipt": true,
+    "grpc_chat_trailing_metadata": true,
+    "grpc_stream_sequence": true,
+    "grpc_stream_content_assembled": true,
+    "grpc_stream_transcript_and_receipt": true,
+    "grpc_stream_usage": true,
+    "grpc_embed_shape": true,
+    "grpc_embed_receipt": true,
+    "grpc_missing_auth_unauthenticated": true
+  },
+  "details": {
+    "chat": {
+      "id": "grpc-7da24c2a6ae1402d8df7",
+      "model": "holowire-qwen3.5-9b",
+      "resolved_model": "holowire-qwen3.5-9b",
+      "content": "Hello",
+      "usage": {
+        "prompt_tokens": 7,
+        "completion_tokens": 2,
+        "total_tokens": 9
+      },
+      "credits": 2,
+      "quote_micro_usd": 112,
+      "receipt": {
+        "ok": true,
+        "body_ok": true,
+        "slot": 482583150,
+        "kid": "holo-gw"
+      },
+      "trailing_has_receipt": true
+    },
+    "chat_stream": {
+      "chunks": 3,
+      "seqs": [
+        0,
+        1
+      ],
+      "content": "Hello",
+      "done_seq": 2,
+      "transcript_sha_match": true,
+      "done_receipt": {
+        "ok": true,
+        "body_ok": true,
+        "slot": 482583185,
+        "kid": "holo-gw"
+      },
+      "trailing_metadata": null
+    },
+    "embed": {
+      "count": 2,
+      "dims": 32,
+      "prompt_tokens": 11,
+      "receipt": {
+        "ok": true,
+        "body_ok": true,
+        "slot": 482583208,
+        "kid": "holo-gw"
+      }
+    },
+    "missing_auth": {
+      "code": "StatusCode.UNAUTHENTICATED",
+      "details": "missing HoloSol prepaid key: metadata authorization: Bearer hs_... or x-holosol-session"
+    }
+  },
+  "all_checks_true": true
+}

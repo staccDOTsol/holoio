@@ -1,13 +1,13 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T11:06:16Z
+Generated: 2026-12-17T11:08:22Z
 
 - Total items: **258**
-- Fully hit (pass): **142** (55.0%)
+- Fully hit (pass): **144** (55.8%)
 - Partial: **51**
-- Miss: **65**
-- Miss rate (partial + miss): **45.0%** (116/258)
-- High-priority items: 40 pass / 24 partial / 20 miss
+- Miss: **63**
+- Miss rate (partial + miss): **44.2%** (114/258)
+- High-priority items: 41 pass / 24 partial / 19 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
 ## By section
@@ -28,7 +28,7 @@ Generated: 2026-12-17T11:06:16Z
 | 18 | 1 | 2 | 10 | 13 |
 | 19 | 5 | 9 | 8 | 22 |
 | 2 | 24 | 0 | 2 | 26 |
-| 20 | 41 | 14 | 29 | 84 |
+| 20 | 43 | 14 | 27 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
 | 4 | 1 | 0 | 2 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T11:06:16Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=71, rows=71, counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505570, 'last_item': 1797505570, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505571, 'last_item': 1797505571, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505698, 'last_item': 1797505698, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505698, 'last_item': 1797505697, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -246,7 +246,7 @@ Generated: 2026-12-17T11:06:16Z
 | IO28 | 20 Transport | pass | WebSocket transport | WebSocket transport live at wss://rpc.holosol.xyz/holoio/ws via holoio-openai-adapter (RFC6455 upgrade through Caddy): JSON start/delta/done frames with monotonic sequence_number, ping/pong, connection reuse, session field fallback, invalid JSON and missing key error frames, HTTP 426 without upgrade; Ed25519 hr1 receipt over canonical transcript bytes in done frame; official websocket-client 1.9.2 client conformance 11/11 true (results/websocket_conformance.json) |
 | IO29 | 20 Transport | miss | WebRTC transport | No WebRTC adapter / GAP: Not built |
 | IO30 | 20 Transport | pass | NDJSON framing | NDJSON framing live on Ollama /api/chat and /api/generate streams (application/x-ndjson, two NDJSON lines with done=false then done=true, prompt_eval_count/eval_count) with Ed25519 hr1 receipts over the exact stream bytes (results/gemini_ollama_adapter_conformance.json raw_ollama_stream_ndjson + raw_ollama_stream_receipt true) |
-| IO31 | 20 Transport | miss | gRPC transport | No gRPC server / GAP: Not built |
+| IO31 | 20 Transport | pass | gRPC transport | gRPC transport live at rpc.holosol.xyz:443 (service holoio.v1.HoloIO, proto proto/holoio.proto, server scripts/holoio_grpc_server.py on lt-1+chi-1 behind Caddy h2c, grpcio 1.86.1): unary Chat, server-streaming ChatStream with start/delta/done sequence, Embed; caller key in authorization/x-holosol-session metadata; UNAUTHENTICATED on missing key; Ed25519 hr1 receipts over canonical JSON payload/transcript and x-holo-receipt trailing metadata; conformance 11/11 true (results/grpc_conformance.json) |
 | IO32 | 20 Transport | partial | HTTP/2 chunked transport | Public HTTPS via Cloudflare/RPC likely H2; no explicit chunked streaming contract with receipt / GAP: Not evidenced |
 | IO33 | 20 Transport | pass | Vercel AI SDK data stream protocol | Vercel AI SDK data stream protocol live at https://rpc.holosol.xyz/holoio/v1/stream: UI Message Stream v1 SSE (x-vercel-ai-ui-message-stream: v1) with start/message-metadata/start-step/text-start/text-delta/text-end/data-holoio-usage/finish-step/finish/[DONE], plus legacy x-vercel-ai-data-stream: v1 lines 0:... and d:{finishReason,usage}; hr1 receipts over exact body bytes; conformance 9/9 true (results/vercel_ai_stream_conformance.json) |
 | IO34 | 20 Formats | pass | safetensors served/imported | HoloIO-1/2/3/4 safetensors on HF and local results; served /holoio/v1/run |
@@ -255,12 +255,12 @@ Generated: 2026-12-17T11:06:16Z
 | IO37 | 20 Formats | partial | Chat templates: base repo Jinja applied exactly as tokenizer_config ships | HF cards/repos use base templates; no exact-template conformance receipt/test evidence / GAP: Not explicitly verified |
 | IO38 | 20 Formats | pass | LoRA and rank-1 adapters as safetensors | results/adapters_lora + Qwen specialist adapters safetensors + abliteration rank-1 adapter artifacts |
 | IO39 | 20 Bench tie-in | miss | Every protocol adapter has its own bench conformance row (official SDK request/response round trip, streaming order, tool round trip, errors) | Live bench rows are suites only; no adapter conformance rows / GAP: Not built |
-| OR01 | 20 20.1 Organ | partial | Organ: hr1 receipt on every success, on every adapter and transport | Ed25519 hr1 X-Holo-Receipt verified over exact response bytes on every live adapter and transport: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket start/delta/done transcript, Vercel AI SDK UI Message Stream v1 and legacy data stream, MCP 2026-07-28 responses (results/*_conformance.json) / GAP: Transports not yet built: WebRTC, gRPC; SSE receipts are headers (WebSocket carries receipt inside done frame) |
+| OR01 | 20 20.1 Organ | partial | Organ: hr1 receipt on every success, on every adapter and transport | Ed25519 hr1 receipts verified over exact response bytes/payloads on every live adapter and transport: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket transcript receipt, Vercel AI SDK streams, gRPC Chat/ChatStream/Embed canonical payload + trailing metadata receipts, MCP 2026-07-28 responses, embeddings/rerank (results/*_conformance.json) / GAP: Transports not yet built: WebRTC; SSE receipts are headers (WebSocket done frame and gRPC trailing metadata carry receipts) |
 | OR02 | 20 20.1 | pass | Organ: SSE transport | SSE transport live on OpenAI adapter (chat/completions and completions streaming) and Anthropic adapter (full event set) with hr1 Ed25519 receipts; aichat SSE also live (results/openai_adapter_conformance.json, results/anthropic_adapter_conformance.json) |
 | OR03 | 20 20.1 | pass | Organ: WebSocket transport | WebSocket transport organ live at wss://rpc.holosol.xyz/holoio/ws with streaming delta frames and signed hr1 receipt in the done frame; 11/11 conformance checks true (results/websocket_conformance.json) |
 | OR04 | 20 20.1 | miss | Organ: WebRTC transport | No WebRTC |
 | OR05 | 20 20.1 | pass | Organ: NDJSON framing | NDJSON framing organ live via Ollama /api/chat and /api/generate stream responses with Ed25519 hr1 receipts, verified 2-line NDJSON frame order and official ollama SDK streaming compatibility (results/gemini_ollama_adapter_conformance.json 19/19) |
-| OR06 | 20 20.1 | miss | Organ: gRPC transport | No gRPC |
+| OR06 | 20 20.1 | pass | Organ: gRPC transport | gRPC transport organ live (holoio.v1.HoloIO Chat/ChatStream/Embed over TLS HTTP/2 through Caddy h2c upstream) with hr1 receipts in payload and trailing metadata; conformance 11/11 (results/grpc_conformance.json) |
 | OR07 | 20 20.1 | pass | Organ: Vercel AI SDK data stream | Vercel AI SDK data stream organ live (UI Message Stream v1 + legacy data stream) with usage metadata and hr1 Ed25519 receipts; conformance 9/9 (results/vercel_ai_stream_conformance.json) |
 | OR08 | 20 20.1 | pass | Organ: OpenAI Chat Completions shape | Organ OpenAI Chat Completions shape live via holoio_openai_adapter.service on lt-1 (port 17430, Caddy /v1/chat/completions + /v1/completions), official OpenAI SDK conformance and hr1 Ed25519 receipt verified (results/openai_adapter_conformance.json) |
 | OR09 | 20 20.1 | pass | Organ: Open Responses spec adapter | Open Responses (openresponses.org) shape live through the OpenAI Responses adapter: same typed event stream and item/result shapes, official openai 3.72.0 SDK conformance and hr1 Ed25519 receipts (results/responses_adapter_conformance.json 11/11 checks true) |

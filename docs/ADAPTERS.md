@@ -53,3 +53,15 @@ Evidence: results/embeddings_rerank_conformance.json, scripts/conformance_embedd
 - Rerank: Cohere `/v2/rerank` and Jina `/v1/rerank` return `results[{index,relevance_score,document}]` sorted descending with top_n and usage/billed units.
 - Every response carries a verified Ed25519 hr1 receipt over exact body bytes.
 - Implementation is deterministic lexical hashing embeddings: blake2b hashed token unigrams + bigrams into 256 dims (configurable), L2 normalized. This is exact and replayable but NOT a neural semantic embedding model; document as an honest limit.
+
+## gRPC transport (11/11 conformance)
+
+Proto: `proto/holoio.proto` (package `holoio.v1`, service `HoloIO`: `Chat`, `ChatStream`, `Embed`).
+Server: `scripts/holoio_grpc_server.py` on 127.0.0.1:17440 (lt-1 + chi-1), reached via Caddy `reverse_proxy h2c://127.0.0.1:17440` for path `/holoio.v1.HoloIO/*` at `rpc.holosol.xyz:443` over TLS HTTP/2.
+Evidence: results/grpc_conformance.json, scripts/conformance_grpc.py (grpcio 1.86.1).
+
+- Caller key in gRPC metadata `authorization: Bearer hs_...` or `x-holosol-session`; missing key returns UNAUTHENTICATED.
+- Chat returns id, model, resolved_model, content, finish_reason, usage, content_sha256, credits_charged, quote_micro_usd, receipt.
+- ChatStream yields start chunk (sequence 0), delta chunks, then done chunk with usage, content_sha256, transcript_sha256, receipt.
+- Embed returns deterministic hashing embeddings per input with receipt.
+- hr1 Ed25519 receipt is over canonical JSON payload (or stream transcript), verified against pinned pubkey, and mirrored in trailing metadata `x-holo-receipt`.
