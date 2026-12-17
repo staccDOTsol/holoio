@@ -283,7 +283,7 @@ export function WhitepaperPage() {
           </li>
           <li>
             <span className="text-text">Live two-hop routing:</span> hop 1 is a Ridge classifier over hashed prompt
-            word/bigram features; confident prompts (margin >= 0.35) narrow to a singleton verified bucket, ambiguous
+            word/bigram features; confident prompts (margin &gt;= 0.35) narrow to a singleton verified bucket, ambiguous
             prompts narrow to top-2 and Arrow decides inside the bucket with per-module z-scored
             <code className="font-mono text-meta"> |x·v|</code> token-max scores. On 60 fresh self-run category prompts the
             live endpoint routed 56/60; all 56 non-gated prompts were correct, and legal is gated out because its v2 eval
@@ -539,7 +539,7 @@ export function WhitepaperPage() {
         </p>
         <p>
           Top-ups are same-site: Stripe card checkout (suggested packs + custom amount, $0.50 min) and x402 crypto
-          (EVM upto Permit2 via browser wallets across Base/Ethereum/Optimism/Polygon/Arbitrum/BNB, plus Solana USDC
+          (EVM upto Permit2 via browser wallets across Base, Ethereum, Optimism, Polygon, Arbitrum and BNB, plus Solana USDC
           direct-transfer claim; custom amounts). WalletConnect and injected EVM/Solana wallets are supported. The live
           settlement ledger shows paid obligations, verified work pool and lineage pool by operator/node/model.
         </p>
