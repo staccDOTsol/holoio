@@ -1,0 +1,72 @@
+{
+  "canonical": false,
+  "epoch_unix": 1797497863,
+  "holoio1_checkpoint": {
+    "bytes": 26417386,
+    "path": "hf_upload/HoloIO-1/model.safetensors",
+    "sha256": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f"
+  },
+  "market_tape": {
+    "bytes": 22234,
+    "exchanges": [
+      "binance",
+      "bitfinex",
+      "bitstamp",
+      "bybit",
+      "coinbase",
+      "deribit",
+      "hyperliquid",
+      "kraken",
+      "okx"
+    ],
+    "in_weight_sha256_leaves": 51,
+    "in_weight_sha256_matches_reference": true,
+    "merkle_root": "3ac2244d34c754c1ff7fd6afb9c15fbe282647a79a80896a9336ceccb29e1e03",
+    "merkle_root_matches_reference": true,
+    "messages": 51,
+    "prices": {
+      "binance": "45101.97000000",
+      "bybit": "45100.2",
+      "coinbase": "45045.87",
+      "hyperliquid": "45080.0",
+      "kraken": "45041.6",
+      "okx": "45100.9"
+    }
+  },
+  "note": "market tape -> in-weight SHA-256 Merkle root -> in-weight Ed25519/Tor v3 onion; self-run, no trading or price prediction claim",
+  "onion": "dlbwj6dxx3uswbxm24apge4fqp73fuqk43jlmbwvdwu3ibmda24etzyd.onion",
+  "onion_derived_in_weights": true,
+  "onion_matches_reference": true,
+  "onion_pubkey_hex": "1ac364f877bee92b06ecd700f3138583ffb2d20ae6d2b606d51da9b4058306b8",
+  "qwen4_brief": {
+    "elapsed_s": 9.02,
+    "endpoint": "https://aichat.fyi/v1/chat/completions",
+    "model": "holowire-qwen4-35b-a3b",
+    "ok": true,
+    "parsed": {
+      "highest_price": 45101.97,
+      "highest_price_venue": "binance",
+      "lowest_price": 45041.6,
+      "lowest_price_venue": "kraken",
+      "note": "Spread of ~$60.37 (0.134%) between highest (Binance) and lowest (Kraken). Coinbase and Kraken are notably lower than the Binance/Bybit/OKX cluster, which are tightly grouped within ~$2.",
+      "spread_pct": 0.134
+    },
+    "prompt": "Raw trade prices: binance 45101.97000000, bybit 45100.2, coinbase 45045.87, hyperliquid 45080.0, kraken 45041.6, okx 45100.9. Return compact JSON with keys highest_price_venue, lowest_price_venue, spread_pct (number), note. Only JSON.",
+    "raw_content": "```json\n{\n  \"highest_price_venue\": \"binance\",\n  \"highest_price\": 45101.97,\n  \"lowest_price_venue\": \"kraken\",\n  \"lowest_price\": 45041.6,\n  \"spread_pct\": 0.134,\n  \"note\": \"Spread of ~$60.37 (0.134%) between highest (Binance) and lowest (Kraken). Coinbase and Kraken are notably lower than the Binance/Bybit/OKX cluster, which are tightly grouped within ~$2.\"\n}\n```",
+    "receipt": {
+      "checks": {
+        "body_hash_matches": true,
+        "f_ok": true,
+        "header_decodes": true,
+        "kind_ok": true,
+        "mac_valid": true,
+        "slot_ok": true
+      },
+      "header_sha256": "355478508b40343093e289cb0a8f90cb97502a54777d06a6c81a471f4efc18f6",
+      "slot": 482546633,
+      "verified": true
+    }
+  },
+  "replay": "HoloIO-1 in-weight circuits over capture.jsonl reproduce merkle_root and .onion; Qwen brief receipt replayable against aichat-edge key",
+  "schema": "holoio/oracle_onion_attestation/1"
+}
