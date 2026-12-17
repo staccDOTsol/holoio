@@ -288,6 +288,110 @@ def gemini_response(content: str, resolved: str, usage: dict, finish: str | None
     }
 
 
+_RESPONSES: dict[str, dict] = {}
+
+
+def responses_to_openai(body: dict):
+    sys_msgs = []
+    msgs = []
+    instr = body.get("instructions")
+    if isinstance(instr, str) and instr.strip():
+        sys_msgs.append({"role": "system", "content": instr})
+    inp = body.get("input")
+    if isinstance(inp, str):
+        msgs.append({"role": "user", "content": inp})
+    elif isinstance(inp, list):
+        for item in inp:
+            if not isinstance(item, dict):
+                continue
+            typ = item.get("type")
+            if typ == "function_call_output":
+                msgs.append({"role": "user", "content": f"Tool output for call {item.get('call_id')}: {item.get('output')}"})
+                continue
+            role = str(item.get("role") or "user")
+            if role == "developer":
+                role = "system"
+            if role not in ("user", "assistant", "system"):
+                role = "user"
+            c = item.get("content")
+            if isinstance(c, list):
+                parts = []
+                for blk in c:
+                    if isinstance(blk, dict):
+                        if isinstance(blk.get("text"), str):
+                            parts.append(blk["text"])
+                    elif isinstance(blk, str):
+                        parts.append(blk)
+                c = " ".join(parts)
+            if not isinstance(c, str):
+                c = str(c or "")
+            if c.strip():
+                msgs.append({"role": role, "content": c})
+    tools = body.get("tools")
+    if isinstance(tools, list) and tools:
+        names = []
+        for t in tools:
+            if isinstance(t, dict):
+                nm = t.get("name") or (t.get("function") or {}).get("name")
+                if nm:
+                    names.append(str(nm))
+        if names:
+            sys_msgs.append({"role": "system", "content": "Available tools for this response: " + ", ".join(names) + ". If a tool call is required, state the tool and arguments clearly."})
+    max_tokens = int(body.get("max_output_tokens") or body.get("max_tokens") or 512)
+    if sys_msgs:
+        merged = "\n".join(str(x.get("content") or "").strip() for x in sys_msgs if str(x.get("content") or "").strip())
+        msgs = ([{"role": "system", "content": merged}] if merged else []) + [m for m in msgs if m.get("role") != "system"]
+    return msgs, max_tokens
+
+
+def responses_object(resp_id: str, model: str, resolved: str, content: str, usage: dict, created_at: int, instructions=None, max_output_tokens=None, tools=None, reasoning=None, background=False) -> dict:
+    in_tok = int(usage.get("prompt_tokens", 0) or 0)
+    out_tok = int(usage.get("completion_tokens", 0) or 0)
+    mid = "msg_" + uuid.uuid4().hex[:24]
+    msg_item = {"id": mid, "type": "message", "status": "completed", "role": "assistant",
+                "content": [{"type": "output_text", "text": content, "annotations": []}]}
+    return {
+        "id": resp_id, "object": "response", "created_at": created_at, "status": "completed", "error": None, "incomplete_details": None,
+        "instructions": instructions, "max_output_tokens": max_output_tokens, "model": resolved,
+        "output": [msg_item], "parallel_tool_calls": True, "previous_response_id": None,
+        "reasoning": {"effort": (reasoning or {}).get("effort") if isinstance(reasoning, dict) else None, "summary": None},
+        "store": True, "temperature": 1.0, "text": {"format": {"type": "text"}}, "tool_choice": "auto", "tools": tools or [],
+        "top_p": 1.0, "truncation": "disabled",
+        "usage": {"input_tokens": in_tok, "output_tokens": out_tok, "total_tokens": in_tok + out_tok,
+                  "input_tokens_details": {"cached_tokens": 0}, "output_tokens_details": {"reasoning_tokens": 0}},
+        "user": None, "metadata": {}, "background": bool(background),
+    }
+
+
+def responses_sse(resp_id: str, created_at: int, model: str, resolved: str, content: str, usage: dict, instructions=None, max_output_tokens=None, tools=None, reasoning=None, background=False):
+    in_tok = int(usage.get("prompt_tokens", 0) or 0)
+    out_tok = int(usage.get("completion_tokens", 0) or 0)
+    mid = "msg_" + uuid.uuid4().hex[:24]
+    seq = 0
+    def ev(name, obj):
+        nonlocal seq
+        obj = dict(obj); obj["sequence_number"] = seq; seq += 1
+        return f"event: {name}\ndata: " + json.dumps(obj, separators=(",", ":")) + "\n\n"
+    base_resp = responses_object(resp_id, model, resolved, content, usage, created_at, instructions, max_output_tokens, tools, reasoning, background)
+    inprog = dict(base_resp, status="in_progress", output=[])
+    out = []
+    out.append(ev("response.created", {"type": "response.created", "response": inprog}))
+    out.append(ev("response.in_progress", {"type": "response.in_progress", "response": inprog}))
+    out.append(ev("response.output_item.added", {"type": "response.output_item.added", "output_index": 0,
+                                                "item": {"id": mid, "type": "message", "status": "in_progress", "role": "assistant", "content": []}}))
+    out.append(ev("response.content_part.added", {"type": "response.content_part.added", "item_id": mid, "output_index": 0, "content_index": 0,
+                                                  "part": {"type": "output_text", "text": "", "annotations": []}}))
+    out.append(ev("response.output_text.delta", {"type": "response.output_text.delta", "item_id": mid, "output_index": 0, "content_index": 0, "delta": content}))
+    out.append(ev("response.output_text.done", {"type": "response.output_text.done", "item_id": mid, "output_index": 0, "content_index": 0, "text": content}))
+    part = {"type": "output_text", "text": content, "annotations": []}
+    out.append(ev("response.content_part.done", {"type": "response.content_part.done", "item_id": mid, "output_index": 0, "content_index": 0, "part": part}))
+    item = {"id": mid, "type": "message", "status": "completed", "role": "assistant", "content": [part]}
+    out.append(ev("response.output_item.done", {"type": "response.output_item.done", "output_index": 0, "item": item}))
+    done_resp = dict(base_resp, output=[item])
+    out.append(ev("response.completed", {"type": "response.completed", "response": done_resp}))
+    return "".join(out).encode(), done_resp
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -414,6 +518,12 @@ class Handler(BaseHTTPRequestHandler):
             if not b:
                 return self._anthropic_error(404, "Batch not found", "not_found_error")
             return self._send(200, json.dumps(b["meta"]).encode())
+        if path.startswith("/v1/responses/"):
+            rid = path[len("/v1/responses/"):].strip("/")
+            r = _RESPONSES.get(rid)
+            if not r:
+                return self._error(404, "Response not found", "not_found")
+            return self._send(200, json.dumps(r).encode())
         if path == "/api/tags":
             cat = model_catalog()
             models = []
@@ -568,12 +678,50 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, body, extra_headers=extra)
         return self._error(404, "Not found", "not_found")
 
+    def _handle_responses_post(self, req: dict, session: str):
+        msgs, max_tokens = responses_to_openai(req)
+        if not msgs:
+            return self._error(400, "input required", "invalid_input")
+        model = str(req.get("model") or DEFAULT_MODEL)
+        stream = bool(req.get("stream"))
+        background = bool(req.get("background"))
+        instructions = req.get("instructions")
+        tools = req.get("tools") if isinstance(req.get("tools"), list) else []
+        reasoning = req.get("reasoning") if isinstance(req.get("reasoning"), dict) else None
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._error(503, "Finalized Solana slot unavailable", "receipt_slot_unavailable", "service_unavailable_error")
+        up = upstream_chat(session, model, msgs, max_tokens, req)
+        if up["status"] != 200:
+            err = up["json"]
+            body = json.dumps(err).encode()
+            return self._send(up["status"], body)
+        uj = up["json"]; content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+        resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+        usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+        rid = "resp_" + uuid.uuid4().hex[:24]
+        created = int(time.time())
+        in_sha = sha256_hex(canonical_json({"model": model, "messages": msgs})); out_sha = sha256_hex(content)
+        extra = {"X-Holoio-Adapter": "openai-responses", "X-Aichat-Resolved-Model": resolved}
+        if stream:
+            body, final_resp = responses_sse(rid, created, model, resolved, content, usage, instructions, req.get("max_output_tokens"), tools, reasoning, background)
+            _RESPONSES[rid] = final_resp
+            hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+            extra["X-Holo-Receipt"] = hdr
+            return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
+        obj = responses_object(rid, model, resolved, content, usage, created, instructions, req.get("max_output_tokens"), tools, reasoning, background)
+        _RESPONSES[rid] = obj
+        body = json.dumps(obj, separators=(",", ":")).encode()
+        hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+        extra["X-Holo-Receipt"] = hdr
+        return self._send(200, body, extra_headers=extra)
+
     def do_POST(self):
         raw_path = self.path
         path = self.path.split("?", 1)[0]
         query = self.path.split("?", 1)[1] if "?" in self.path else ""
         is_gemini = path.startswith("/v1beta/models/")
-        if path not in ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches", "/api/chat", "/api/generate", "/completion") and not is_gemini:
+        if path not in ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches", "/api/chat", "/api/generate", "/completion", "/v1/responses") and not is_gemini:
             return self._error(404, "Not found", "not_found")
         try:
             n = int(self.headers.get("Content-Length") or 0)
@@ -588,6 +736,10 @@ class Handler(BaseHTTPRequestHandler):
             qk = (parse_qs(query).get("key") or [""])[0].strip()
             if SESSION_RE.match(qk):
                 session = qk
+        if path == "/v1/responses":
+            if not session:
+                return self._error(401, "Provide Authorization: Bearer hs_... or X-Holosol-Session", "missing_api_key")
+            return self._handle_responses_post(req, session)
         if is_gemini and not session:
             return self._error(401, "Provide key query or x-goog-api-key", "missing_api_key")
         if is_gemini:

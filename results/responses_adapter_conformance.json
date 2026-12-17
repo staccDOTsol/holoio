@@ -1,0 +1,105 @@
+{
+  "schema": "holoio/responses-adapter-conformance/1",
+  "generated_unix": 1797504594,
+  "checks": {
+    "raw_responses_200": true,
+    "raw_responses_receipt": true,
+    "raw_responses_input_items_tools_reasoning": true,
+    "raw_responses_retrieve_ok": true,
+    "raw_responses_stream_typed_events": true,
+    "raw_responses_stream_sequence": true,
+    "raw_responses_stream_receipt": true,
+    "sdk_responses_create_ok": true,
+    "sdk_responses_stream_ok": true,
+    "sdk_responses_tools_reasoning_ok": true,
+    "sdk_responses_background_ok": true
+  },
+  "raw_responses": {
+    "status": 200,
+    "object": "response",
+    "id": "resp_4af4713ec66d4215b0115364",
+    "status_field": "completed",
+    "text": "hello",
+    "output_types": [
+      "message"
+    ],
+    "usage": {
+      "input_tokens": 40,
+      "output_tokens": 2,
+      "total_tokens": 42,
+      "input_tokens_details": {
+        "cached_tokens": 0
+      },
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "receipt": {
+      "ok": true,
+      "sig": true,
+      "slot": 482578113
+    },
+    "error": null
+  },
+  "raw_responses_retrieve": {
+    "status": 200,
+    "id": "resp_4af4713ec66d4215b0115364"
+  },
+  "raw_responses_stream": {
+    "status": 200,
+    "ct": "text/event-stream; charset=utf-8",
+    "events": [
+      "response.created",
+      "response.in_progress",
+      "response.output_item.added",
+      "response.content_part.added",
+      "response.output_text.delta",
+      "response.output_text.done",
+      "response.content_part.done",
+      "response.output_item.done",
+      "response.completed"
+    ],
+    "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "receipt": {
+      "ok": true,
+      "sig": true,
+      "slot": 482578149
+    },
+    "done_text": "Hello"
+  },
+  "sdk_responses": {
+    "id": "resp_9e9d5c41c63a46ffad7be515",
+    "status": "completed",
+    "model": "holowire-qwen3.5-9b",
+    "output_text": "hello",
+    "output_types": [
+      "message"
+    ]
+  },
+  "sdk_responses_stream": {
+    "deltas": "Hello",
+    "final_status": "completed",
+    "final_text": "Hello"
+  },
+  "sdk_responses_tools": {
+    "status": "completed",
+    "tools": 1,
+    "text": "hello"
+  },
+  "sdk_responses_background": {
+    "id": "resp_bc1e1abfb33c4905991a7876",
+    "background": true,
+    "status": "completed"
+  },
+  "all_checks_true": true
+}

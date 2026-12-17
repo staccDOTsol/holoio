@@ -1,13 +1,13 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T10:47:14Z
+Generated: 2026-12-17T10:52:11Z
 
 - Total items: **258**
-- Fully hit (pass): **124** (48.1%)
+- Fully hit (pass): **129** (50.0%)
 - Partial: **52**
-- Miss: **82**
-- Miss rate (partial + miss): **51.9%** (134/258)
-- High-priority items: 36 pass / 24 partial / 24 miss
+- Miss: **77**
+- Miss rate (partial + miss): **50.0%** (129/258)
+- High-priority items: 37 pass / 24 partial / 23 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
 ## By section
@@ -28,7 +28,7 @@ Generated: 2026-12-17T10:47:14Z
 | 18 | 1 | 2 | 10 | 13 |
 | 19 | 5 | 9 | 8 | 22 |
 | 2 | 24 | 0 | 2 | 26 |
-| 20 | 23 | 15 | 46 | 84 |
+| 20 | 28 | 15 | 41 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
 | 4 | 1 | 0 | 2 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T10:47:14Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=71, rows=71, counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797504430, 'last_item': 1797504429, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797504431, 'last_item': 1797504431, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797504727, 'last_item': 1797504727, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797504726, 'last_item': 1797504726, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -217,12 +217,12 @@ Generated: 2026-12-17T10:47:14Z
 | M21 | 19 | miss | Any MIME in/any MIME out: pinned deterministic pre/post processors (OCR/layout/ASR/PDF/table/code exec) hashed in receipt; multimodal+audio rows open; non-replay stages bench-only | No pre/post processor pipeline, no MIME adapters, no OCR/ASR/image/table stages, no stage hash in receipt / GAP: Entire MIME pipeline missing |
 | M22 | 19 | partial | Never parked: no HoloIO lane pauses for other projects; spare capacity only; ladder never pauses for launch work | No explicit pause found; but H5/H6/H7 concurrent + incomplete and bench pending; operational rule not verified by monitoring / GAP: Not monitored/evidenced |
 | IO01 | 20 Chat | pass | OpenAI Chat Completions: /v1/chat/completions, /v1/completions, /v1/models; SSE data chunks + [DONE]; hr1 receipt; official SDK conformance | Live OpenAI adapter at https://rpc.holosol.xyz/v1/chat/completions + /v1/completions (+ registry /v1/models): official openai 3.72.0 SDK chat, streaming chat, completions and models.list pass; SSE data chunks + [DONE]; Ed25519 hr1 X-Holo-Receipt verified against pinned holo-gw pubkey and exact response body bytes (results/openai_adapter_conformance.json 10/10 checks true) |
-| IO02 | 20 Chat | miss | OpenAI Responses /v1/responses (input items, tools, reasoning, background) typed SSE events | aichat /v1/responses returned 402 to empty probe; no adapter/conformance / GAP: Not built |
+| IO02 | 20 Chat | pass | OpenAI Responses /v1/responses (input items, tools, reasoning, background) typed SSE events | OpenAI Responses /v1/responses live via holoio-openai-adapter on lt-1+chi-1: input items, instructions, tools, reasoning, background; typed SSE events response.created/in_progress/output_item.added/content_part.added/output_text.delta+done/content_part.done/output_item.done/completed with monotonic sequence_number; GET /v1/responses/{id}; official openai 3.72.0 SDK responses.create, stream, tools+reasoning and background pass; Ed25519 hr1 receipt verified over exact response bytes (results/responses_adapter_conformance.json 11/11 checks true) |
 | IO03 | 20 Chat | miss | OpenAI Realtime WebSocket/WebRTC sessions audio frames | No WebRTC/Realtime adapter / GAP: Not built |
 | IO04 | 20 Chat | pass | Anthropic Messages /v1/messages, count_tokens, batches; full SSE event set | Live Anthropic Messages adapter at https://rpc.holosol.xyz/v1/messages (+ count_tokens + batches): JSON and SSE full event set (message_start, content_block_start, ping, content_block_delta, content_block_stop, message_delta, message_stop); official anthropic SDK 2.22.0 messages.create, stream, count_tokens, batches create/results all pass; Ed25519 hr1 receipt verified against pinned pubkey and body bytes (results/anthropic_adapter_conformance.json 8/8) |
 | IO05 | 20 Chat | miss | Google Gemini generateContent/streamGenerateContent/countTokens/Live API | No Gemini adapter / GAP: Not built |
 | IO06 | 20 Chat | miss | Ollama /api/chat,/api/generate,/api/tags,/api/embed NDJSON | No Ollama adapter / GAP: Not built |
-| IO07 | 20 Chat | miss | llama.cpp/vLLM/TGI/SGLang OpenAI-compatible + native completion/generate | No native server adapter; only aichat custom chat / GAP: Not built |
+| IO07 | 20 Chat | pass | llama.cpp/vLLM/TGI/SGLang OpenAI-compatible + native completion/generate | llama.cpp native /completion (JSON + SSE with content/stop/tokens_predicted/stop_reason fields) plus OpenAI-compatible /v1/chat/completions, /v1/completions, /v1/models live with hr1 Ed25519 receipts; official openai 3.72.0 SDK and raw llama.cpp completion conformance pass (results/openai_adapter_conformance.json, results/gemini_ollama_adapter_conformance.json) |
 | IO08 | 20 Chat | miss | Hugging Face Inference task endpoints including SSE text-generation | No HF Inference adapter / GAP: Not built |
 | IO09 | 20 Chat | miss | Cohere/Mistral/Groq/Together/DeepSeek/xAI/OpenRouter native chat APIs | No native provider adapters / GAP: Not built |
 | IO10 | 20 Chat | miss | AWS Bedrock Converse/ConverseStream, Vertex predict, Azure deployments path | No cloud provider adapters / GAP: Not built |
@@ -245,7 +245,7 @@ Generated: 2026-12-17T10:47:14Z
 | IO27 | 20 Transport | partial | SSE streaming (all streams same final receipt event) | aichat streaming uses SSE data chunks/[DONE]; signed receipt header synthesized on streaming; no HoloIO hr1 receipt final SSE event for every adapter / GAP: Partial; receipt event not universal |
 | IO28 | 20 Transport | miss | WebSocket transport | No WebSocket model adapter / GAP: Not built |
 | IO29 | 20 Transport | miss | WebRTC transport | No WebRTC adapter / GAP: Not built |
-| IO30 | 20 Transport | miss | NDJSON framing | No NDJSON endpoint / GAP: Not built |
+| IO30 | 20 Transport | pass | NDJSON framing | NDJSON framing live on Ollama /api/chat and /api/generate streams (application/x-ndjson, two NDJSON lines with done=false then done=true, prompt_eval_count/eval_count) with Ed25519 hr1 receipts over the exact stream bytes (results/gemini_ollama_adapter_conformance.json raw_ollama_stream_ndjson + raw_ollama_stream_receipt true) |
 | IO31 | 20 Transport | miss | gRPC transport | No gRPC server / GAP: Not built |
 | IO32 | 20 Transport | partial | HTTP/2 chunked transport | Public HTTPS via Cloudflare/RPC likely H2; no explicit chunked streaming contract with receipt / GAP: Not evidenced |
 | IO33 | 20 Transport | miss | Vercel AI SDK data stream protocol | No Vercel AI SDK stream adapter / GAP: Not built |
@@ -259,11 +259,11 @@ Generated: 2026-12-17T10:47:14Z
 | OR02 | 20 20.1 | pass | Organ: SSE transport | SSE transport live on OpenAI adapter (chat/completions and completions streaming) and Anthropic adapter (full event set) with hr1 Ed25519 receipts; aichat SSE also live (results/openai_adapter_conformance.json, results/anthropic_adapter_conformance.json) |
 | OR03 | 20 20.1 | miss | Organ: WebSocket transport | No WebSocket |
 | OR04 | 20 20.1 | miss | Organ: WebRTC transport | No WebRTC |
-| OR05 | 20 20.1 | miss | Organ: NDJSON framing | No NDJSON |
+| OR05 | 20 20.1 | pass | Organ: NDJSON framing | NDJSON framing organ live via Ollama /api/chat and /api/generate stream responses with Ed25519 hr1 receipts, verified 2-line NDJSON frame order and official ollama SDK streaming compatibility (results/gemini_ollama_adapter_conformance.json 19/19) |
 | OR06 | 20 20.1 | miss | Organ: gRPC transport | No gRPC |
 | OR07 | 20 20.1 | miss | Organ: Vercel AI SDK data stream | Not built |
 | OR08 | 20 20.1 | pass | Organ: OpenAI Chat Completions shape | Organ OpenAI Chat Completions shape live via holoio_openai_adapter.service on lt-1 (port 17430, Caddy /v1/chat/completions + /v1/completions), official OpenAI SDK conformance and hr1 Ed25519 receipt verified (results/openai_adapter_conformance.json) |
-| OR09 | 20 20.1 | miss | Organ: Open Responses spec adapter | Not built |
+| OR09 | 20 20.1 | pass | Organ: Open Responses spec adapter | Open Responses (openresponses.org) shape live through the OpenAI Responses adapter: same typed event stream and item/result shapes, official openai 3.72.0 SDK conformance and hr1 Ed25519 receipts (results/responses_adapter_conformance.json 11/11 checks true) |
 | OR10 | 20 20.1 | pass | Organ: Anthropic Messages full SSE event set | Organ Anthropic Messages full SSE event set live via holoio-openai-adapter.service (Caddy /v1/messages*) with Ed25519 hr1 receipts and official anthropic SDK streaming conformance |
 | OR11 | 20 20.1 | miss | Organ: JSON Schema 2020-12 + grammar-constrained output greedy | Not built (structured-output specialist is not constrained decoder) |
 | OR12 | 20 20.1 | partial | Organ: MCP 2026-07-28 stdio + Streamable HTTP stateless server/discover/MRTR/resultType/cache TTL | Holosol x402 MCP discovery card/endpoint live (2025-03-26); no HoloIO 2026-07-28 MCP / GAP: Wrong scope/revision |

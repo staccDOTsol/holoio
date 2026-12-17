@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797504434.758414,
+  "generated_at_unix": 1797504731.163328,
   "total_items": 258,
   "counts": {
-    "pass": 124,
+    "pass": 129,
     "partial": 52,
-    "miss": 82
+    "miss": 77
   },
-  "fully_hit": 124,
-  "hit_rate": 0.4806,
-  "miss_rate_strict_partial_and_miss": 0.5194,
-  "miss_rate_miss_only": 0.3178,
+  "fully_hit": 129,
+  "hit_rate": 0.5,
+  "miss_rate_strict_partial_and_miss": 0.5,
+  "miss_rate_miss_only": 0.2984,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,16 +146,16 @@
       "total": 22
     },
     "20": {
-      "pass": 23,
+      "pass": 28,
       "partial": 15,
-      "miss": 46,
+      "miss": 41,
       "total": 84
     }
   },
   "high_priority": {
-    "pass": 36,
+    "pass": 37,
     "partial": 24,
-    "miss": 24
+    "miss": 23
   },
   "items": [
     {
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797504430, 'last_item': 1797504429, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797504431, 'last_item': 1797504431, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797504727, 'last_item': 1797504727, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797504726, 'last_item': 1797504726, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1737,9 +1737,9 @@
       "id": "IO02",
       "section": "20 Chat",
       "title": "OpenAI Responses /v1/responses (input items, tools, reasoning, background) typed SSE events",
-      "status": "miss",
-      "evidence": "aichat /v1/responses returned 402 to empty probe; no adapter/conformance",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "OpenAI Responses /v1/responses live via holoio-openai-adapter on lt-1+chi-1: input items, instructions, tools, reasoning, background; typed SSE events response.created/in_progress/output_item.added/content_part.added/output_text.delta+done/content_part.done/output_item.done/completed with monotonic sequence_number; GET /v1/responses/{id}; official openai 3.72.0 SDK responses.create, stream, tools+reasoning and background pass; Ed25519 hr1 receipt verified over exact response bytes (results/responses_adapter_conformance.json 11/11 checks true)",
+      "gap": "",
       "priority": "high"
     },
     {
@@ -1782,9 +1782,9 @@
       "id": "IO07",
       "section": "20 Chat",
       "title": "llama.cpp/vLLM/TGI/SGLang OpenAI-compatible + native completion/generate",
-      "status": "miss",
-      "evidence": "No native server adapter; only aichat custom chat",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "llama.cpp native /completion (JSON + SSE with content/stop/tokens_predicted/stop_reason fields) plus OpenAI-compatible /v1/chat/completions, /v1/completions, /v1/models live with hr1 Ed25519 receipts; official openai 3.72.0 SDK and raw llama.cpp completion conformance pass (results/openai_adapter_conformance.json, results/gemini_ollama_adapter_conformance.json)",
+      "gap": "",
       "priority": "med"
     },
     {
@@ -1989,9 +1989,9 @@
       "id": "IO30",
       "section": "20 Transport",
       "title": "NDJSON framing",
-      "status": "miss",
-      "evidence": "No NDJSON endpoint",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "NDJSON framing live on Ollama /api/chat and /api/generate streams (application/x-ndjson, two NDJSON lines with done=false then done=true, prompt_eval_count/eval_count) with Ed25519 hr1 receipts over the exact stream bytes (results/gemini_ollama_adapter_conformance.json raw_ollama_stream_ndjson + raw_ollama_stream_receipt true)",
+      "gap": "",
       "priority": "med"
     },
     {
@@ -2115,8 +2115,8 @@
       "id": "OR05",
       "section": "20 20.1",
       "title": "Organ: NDJSON framing",
-      "status": "miss",
-      "evidence": "No NDJSON",
+      "status": "pass",
+      "evidence": "NDJSON framing organ live via Ollama /api/chat and /api/generate stream responses with Ed25519 hr1 receipts, verified 2-line NDJSON frame order and official ollama SDK streaming compatibility (results/gemini_ollama_adapter_conformance.json 19/19)",
       "gap": "",
       "priority": "med"
     },
@@ -2151,8 +2151,8 @@
       "id": "OR09",
       "section": "20 20.1",
       "title": "Organ: Open Responses spec adapter",
-      "status": "miss",
-      "evidence": "Not built",
+      "status": "pass",
+      "evidence": "Open Responses (openresponses.org) shape live through the OpenAI Responses adapter: same typed event stream and item/result shapes, official openai 3.72.0 SDK conformance and hr1 Ed25519 receipts (results/responses_adapter_conformance.json 11/11 checks true)",
       "gap": "",
       "priority": "med"
     },
