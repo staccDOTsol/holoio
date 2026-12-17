@@ -158,8 +158,12 @@ def subtract_general_update(
         raise ValueError("factor ranks mismatch")
     if A.shape[1] != A_gen.shape[1] or B.shape[0] != B_gen.shape[0]:
         raise ValueError("factor model dimensions mismatch")
-    W = B @ A - float(alpha) * (B_gen @ A_gen)
-    return refactor_matrix(W)
+    # Exact low-rank difference without forming/SVD-ing the d_out x d_in matrix:
+    #   B @ A - alpha * B_gen @ A_gen == [B, -alpha * B_gen] @ [A; A_gen]
+    # fingerprint() then runs reduced QR/SVD on rank (r + r_gen) only.
+    A_sub = np.vstack([A, A_gen])
+    B_sub = np.hstack([B, (-float(alpha)) * B_gen])
+    return A_sub, B_sub
 
 
 def fingerprint_genknowsub(
