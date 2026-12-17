@@ -7404,8 +7404,13 @@ async function __holoioFetchJson(url, timeoutMs = 3500) {
 async function __holoioGetManifest() {
   const now = Date.now();
   if (__holoioBridgeCache.manifest && now - __holoioBridgeCache.manifestTs < 60000) return __holoioBridgeCache.manifest;
-  const j = await __holoioFetchJson("https://rpc.holosol.xyz/v1/models");
-  __holoioBridgeCache.manifest = j; __holoioBridgeCache.manifestTs = now; return j;
+  try {
+    const j = await __holoioFetchJson("https://rpc.holosol.xyz/v1/models", 9000);
+    __holoioBridgeCache.manifest = j; __holoioBridgeCache.manifestTs = now; return j;
+  } catch (e) {
+    if (__holoioBridgeCache.manifest) return __holoioBridgeCache.manifest;
+    throw e;
+  }
 }
 function __holoioFallbackPricing() {
   return {

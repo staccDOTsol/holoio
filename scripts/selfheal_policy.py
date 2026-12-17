@@ -24,7 +24,7 @@ CHERRY_SERVER_ID = 1091393
 CRITICAL = [
     "caddy", "holowire-registry", "holowire-compute-registry",
     "cairn-server", "cairn-keeper", "holo-gw", "holoio-openai-adapter",
-    "holoio-local-chat-abliterated", "holoio-local-chat", "holoio-local-ladder", "holoio-chat-failover",
+    "holoio-local-chat-abliterated", "holoio-local-chat", "holoio-local-ladder", "holoio-chat-failover", "holoio-base-chat-failover",
 ]
 LOCAL_UNITS = ["caddy", "holowire-registry", "holowire-compute-registry", "cairn-server"]
 STATE_PATH = pathlib.Path(os.environ.get("HOLOIO_SELFHEAL_STATE", "/var/lib/holoio-selfheal/state.json"))
