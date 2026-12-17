@@ -77,15 +77,13 @@ export function WhitepaperPage() {
         <p className="mt-3 text-body text-text">
           If the Air Force could turn ~1,700 PlayStations + 156 Tesla GPUs into a ~500-TFLOPS supercomputer for about $2M,
           and we can get the Arrow routing paper doing things like sending guardrailed calls to an abliterated adapter, then
-          the endstate is not one company's frontier model. It is a decentralized network where anyone can train, serve,
-          route, verify, and get paid, and the whole swarm competes with frontier AI. Just use HoloIO.
+          the endstate is decentralized: anyone can train, serve, route, verify, and get paid, competing with frontier AI.
+          Just use HoloIO.
         </p>
         <p className="mt-3 text-meta text-muted">
           That is the bet, not a proven result yet: Arrow refusal routing has not passed its litmus, abliteration v2 failed
-          its refusal gate, and all current benchmark/replay results are self-run. The Condor comparison is the compute bet:
-          AFRL's ~1,716 consumer consoles + 156 GPUs reached ~500 TFLOPS peak (~271.6 TFLOPS sustained) for about $2M.
-          HoloIO's bet is that a decentralized swarm of small models on hardware anyone can bring (Macs, AMD, NVIDIA, rented
-          GPUs) competes with frontier AI.
+          its refusal gate, and all current benchmark/replay results are self-run. Condor reference: AFRL's ~1,716 PS3s + 156
+          GPUs reached ~500 TFLOPS peak (~271.6 TFLOPS sustained) for about $2M.
         </p>
       </section>
 
