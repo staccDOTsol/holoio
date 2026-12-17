@@ -88,7 +88,10 @@ def main():
     tok = AutoTokenizer.from_pretrained(a.model, trust_remote_code=True)
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
-    base = AutoModelForImageTextToText.from_pretrained(a.model, trust_remote_code=True, device_map="balanced", dtype=torch.bfloat16)
+    _maxmem = {i: "88GiB" for i in range(torch.cuda.device_count())}
+    _maxmem["cpu"] = "0GiB"
+    base = AutoModelForImageTextToText.from_pretrained(a.model, trust_remote_code=True, device_map="auto", max_memory=_maxmem, dtype=torch.bfloat16)
+    print(json.dumps({"phase": "device_map", "gpus": torch.cuda.device_count(), "map_tail": str(getattr(base, "hf_device_map", {}))[-300:]}), flush=True)
     print(json.dumps({"phase": "loaded", "elapsed_s": round(time.time() - t0, 1)}), flush=True)
 
     target_names = []
