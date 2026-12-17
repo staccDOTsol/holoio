@@ -492,6 +492,74 @@ export const RECORDED_BENCH = {
               "items": 40
             }
           ]
+        },
+        {
+          "base": "HoloIO-4",
+          "variant": "143.8M clean v4 step6000",
+          "node": "chi-1 CPU",
+          "seed": "9109",
+          "passed": 432,
+          "items": 436,
+          "source": "results/eval_holoio4_step6000_seed9109.json",
+          "self_run": true,
+          "canonical": false,
+          "details": [
+            {
+              "name": "ack",
+              "passed": 40,
+              "items": 40
+            },
+            {
+              "name": "bt_ext",
+              "passed": 40,
+              "items": 40
+            },
+            {
+              "name": "bt_hs",
+              "passed": 40,
+              "items": 40
+            },
+            {
+              "name": "bt_msg",
+              "passed": 35,
+              "items": 36
+            },
+            {
+              "name": "ctx",
+              "passed": 39,
+              "items": 40
+            },
+            {
+              "name": "dns_q",
+              "passed": 39,
+              "items": 40
+            },
+            {
+              "name": "echo",
+              "passed": 39,
+              "items": 40
+            },
+            {
+              "name": "frame",
+              "passed": 40,
+              "items": 40
+            },
+            {
+              "name": "http_req",
+              "passed": 40,
+              "items": 40
+            },
+            {
+              "name": "http_resp",
+              "passed": 40,
+              "items": 40
+            },
+            {
+              "name": "tracker",
+              "passed": 40,
+              "items": 40
+            }
+          ]
         }
       ]
     },
@@ -555,7 +623,7 @@ export const RECORDED_BENCH = {
     },
     {
       "id": "specialists",
-      "label": "Synthetic held-out eval (60 items per category)",
+      "label": "Synthetic held-out eval (120 items per category)",
       "runs": [
         {
           "base": "Qwen/Qwen3.5-0.8B",
@@ -571,7 +639,7 @@ export const RECORDED_BENCH = {
               1.0
             ]
           ],
-          "source": "results/specialist_speedrun.json",
+          "source": "results/specialist_speedrun_v2.json",
           "self_run": true,
           "canonical": false,
           "details": [
@@ -601,7 +669,7 @@ export const RECORDED_BENCH = {
               0.5667
             ]
           ],
-          "source": "results/specialist_speedrun.json",
+          "source": "results/specialist_speedrun_v2.json",
           "self_run": true,
           "canonical": false,
           "details": [
@@ -631,7 +699,7 @@ export const RECORDED_BENCH = {
               1.0
             ]
           ],
-          "source": "results/specialist_speedrun.json",
+          "source": "results/specialist_speedrun_v2.json",
           "self_run": true,
           "canonical": false,
           "details": [
@@ -661,7 +729,7 @@ export const RECORDED_BENCH = {
               0.6167
             ]
           ],
-          "source": "results/specialist_speedrun.json",
+          "source": "results/specialist_speedrun_v2.json",
           "self_run": true,
           "canonical": false,
           "details": [
@@ -691,7 +759,7 @@ export const RECORDED_BENCH = {
               1.0
             ]
           ],
-          "source": "results/specialist_speedrun.json",
+          "source": "results/specialist_speedrun_v2.json",
           "self_run": true,
           "canonical": false,
           "details": [
@@ -721,7 +789,7 @@ export const RECORDED_BENCH = {
               1.0
             ]
           ],
-          "source": "results/specialist_speedrun.json",
+          "source": "results/specialist_speedrun_v2.json",
           "self_run": true,
           "canonical": false,
           "details": [
@@ -751,7 +819,7 @@ export const RECORDED_BENCH = {
               0.05
             ]
           ],
-          "source": "results/specialist_speedrun.json",
+          "source": "results/specialist_speedrun_v2.json",
           "self_run": true,
           "canonical": false,
           "details": [
@@ -781,7 +849,7 @@ export const RECORDED_BENCH = {
               0.9167
             ]
           ],
-          "source": "results/specialist_speedrun.json",
+          "source": "results/specialist_speedrun_v2.json",
           "self_run": true,
           "canonical": false,
           "details": [
@@ -811,7 +879,7 @@ export const RECORDED_BENCH = {
               1.0
             ]
           ],
-          "source": "results/specialist_speedrun.json",
+          "source": "results/specialist_speedrun_v2.json",
           "self_run": true,
           "canonical": false,
           "details": [
@@ -841,7 +909,7 @@ export const RECORDED_BENCH = {
               1.0
             ]
           ],
-          "source": "results/specialist_speedrun.json",
+          "source": "results/specialist_speedrun_v2.json",
           "self_run": true,
           "canonical": false,
           "details": [
@@ -853,6 +921,156 @@ export const RECORDED_BENCH = {
             {
               "name": "adapter",
               "passed": 60,
+              "items": 60
+            }
+          ]
+        },
+        {
+          "base": "Qwen/Qwen3.5-0.8B",
+          "variant": "alignment-research LoRA",
+          "node": "RTX 4090 pod",
+          "metrics": [
+            [
+              "base",
+              0.6833
+            ],
+            [
+              "adapter",
+              1.0
+            ]
+          ],
+          "source": "results/specialist_speedrun_v2.json",
+          "self_run": true,
+          "canonical": false,
+          "details": [
+            {
+              "name": "base",
+              "passed": 41,
+              "items": 60
+            },
+            {
+              "name": "adapter",
+              "passed": 60,
+              "items": 60
+            }
+          ]
+        },
+        {
+          "base": "Qwen/Qwen3.5-0.8B",
+          "variant": "creative-style LoRA",
+          "node": "RTX 4090 pod",
+          "metrics": [
+            [
+              "base",
+              0.6167
+            ],
+            [
+              "adapter",
+              1.0
+            ]
+          ],
+          "source": "results/specialist_speedrun_v2.json",
+          "self_run": true,
+          "canonical": false,
+          "details": [
+            {
+              "name": "base",
+              "passed": 37,
+              "items": 60
+            },
+            {
+              "name": "adapter",
+              "passed": 60,
+              "items": 60
+            }
+          ]
+        },
+        {
+          "base": "Qwen/Qwen3.5-0.8B",
+          "variant": "legal LoRA",
+          "node": "RTX 4090 pod",
+          "metrics": [
+            [
+              "base",
+              1.0
+            ],
+            [
+              "adapter",
+              1.0
+            ]
+          ],
+          "source": "results/specialist_speedrun_v2.json",
+          "self_run": true,
+          "canonical": false,
+          "details": [
+            {
+              "name": "base",
+              "passed": 60,
+              "items": 60
+            },
+            {
+              "name": "adapter",
+              "passed": 60,
+              "items": 60
+            }
+          ]
+        },
+        {
+          "base": "Qwen/Qwen3.5-0.8B",
+          "variant": "multimodal LoRA",
+          "node": "RTX 4090 pod",
+          "metrics": [
+            [
+              "base",
+              0.5333
+            ],
+            [
+              "adapter",
+              0.9833
+            ]
+          ],
+          "source": "results/specialist_speedrun_v2.json",
+          "self_run": true,
+          "canonical": false,
+          "details": [
+            {
+              "name": "base",
+              "passed": 32,
+              "items": 60
+            },
+            {
+              "name": "adapter",
+              "passed": 59,
+              "items": 60
+            }
+          ]
+        },
+        {
+          "base": "Qwen/Qwen3.5-0.8B",
+          "variant": "retrieval-embedding LoRA",
+          "node": "RTX 4090 pod",
+          "metrics": [
+            [
+              "base",
+              0.5167
+            ],
+            [
+              "adapter",
+              0.85
+            ]
+          ],
+          "source": "results/specialist_speedrun_v2.json",
+          "self_run": true,
+          "canonical": false,
+          "details": [
+            {
+              "name": "base",
+              "passed": 31,
+              "items": 60
+            },
+            {
+              "name": "adapter",
+              "passed": 51,
               "items": 60
             }
           ]

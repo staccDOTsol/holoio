@@ -67,8 +67,8 @@ export function WhitepaperPage() {
         </p>
         <p className="mt-2">
           Status: HoloIO-1 and HoloIO-2 are served with signed receipts; HoloIO-3 v4 clean retrain scores 432/436 on seed 9109
-          (beating HoloIO-2 390/436, self-run chi-1 CPU eval) and is not yet published/canonically verified. HoloIO-4 143.8M is
-          training. Two RunPod serving pods are live serving HoloIO-3 + 10 hfindex specialists from release
+          (beating HoloIO-2 390/436, self-run chi-1 CPU eval) and is not yet published/canonically verified. HoloIO-4 143.8M step-6000 ties 432/436 and is still
+          training; HoloIO-5 430.7M is training on A100 80GB. Two RunPod serving pods are live serving HoloIO-3 + 15 hfindex specialists from release
           holoio-ladder-20261217 (HoloIO-4 late-load pending). Abliteration v3 lowers refusal 0.865 → 0.065 with small general-eval drops (ARC-Easy
           acc_norm 0.615 → 0.606; GSM8K flexible 0.343 → 0.318, within ~1.4 stderr). HoloWire is live; payment index is a
           live draft; checkout and automated buy-and-burn are not live yet. No outside verifier has checked any result yet.
@@ -122,7 +122,7 @@ export function WhitepaperPage() {
           </li>
           <li>
             <span className="text-text">Honest limits:</span> no outside verifier, no canonical manifest, no audits running,
-            HoloIO-3 v4 self-run 432/436 not yet published, HoloIO-4 training, payments checkout/buy-and-burn automation not live, benchmark results self-run.
+            HoloIO-3 v4 self-run 432/436 not yet published, HoloIO-4/HoloIO-5 training, payments checkout/buy-and-burn automation not live, benchmark results self-run.
           </li>
         </ul>
       </Section>
@@ -180,8 +180,14 @@ export function WhitepaperPage() {
             [
               "HoloIO-4",
               "143.8M · dim 864 · 16 layers · ff 2304",
-              "Training; not published",
-              "Next rung ~3x HoloIO-3; clean eval-filter fresh data, prefetch workers; RTX 4090 pod; seed-9109 eval against 432/436 pending; 6000-step snapshot held for early eval.",
+              "Training; step-6000 snapshot ties 432/436; not published",
+              "Next rung ~3x HoloIO-3; clean eval-filter fresh data, prefetch workers; RTX 4090 pod; step-6000 seed 9109 scored 432/436 (0.9908), tying HoloIO-3 v4; final 20k training continues.",
+            ],
+            [
+              "HoloIO-5",
+              "430.7M · dim 1152 · 27 layers · ff 3072",
+              "Training on A100 80GB; not published",
+              "Next rung ~3x HoloIO-4; clean eval-filter fresh data, prefetch workers; seed 9401, 20k steps; no seed-9109 eval yet.",
             ],
             [
               "Qwen3.5-0.8B abliteration v3",
@@ -191,9 +197,9 @@ export function WhitepaperPage() {
             ],
             [
               "Qwen3.5-0.8B hfindex specialists",
-              "10 category LoRA adapters (rank 8, seed 8401)",
-              "Trained + served on RunPod",
-              "reasoning-decision, coding, structured-output, science-medical, security, language, crypto, finance, agent-harness, knowledge-citation (hfindex counts 2-615). Held-out exact eval improved 10/10, aggregate 0.217 → 0.815; synthetic exact tasks, self-run, not canonical.",
+              "15 category LoRA adapters (rank 8, seed 8401)",
+              "Trained + served on RunPod (v2)",
+              "All 15 hfindex categories: reasoning-decision, coding, structured-output, science-medical, security, language, crypto, finance, agent-harness, knowledge-citation, alignment-research, creative-style, legal, multimodal, retrieval-embedding. Held-out eval improved 14/15, one tie (legal base 1.0 -> 1.0); aggregate 0.368 -> 0.866; 120 items per category; self-run, not canonical; v2 adapters on release holoio-ladder-20261217.",
             ],
           ]}
         />
@@ -503,7 +509,7 @@ export function WhitepaperPage() {
       <Section title="13. Roadmap / next">
         <ul className="flex list-disc flex-col gap-2 pl-5">
           <li>Publish HoloIO-3 v4 (432/436 seed 9109 self-run) with HF card, independent replay, manifest pin and serving receipts; update /v1/models and /holoio endpoints.</li>
-          <li>Evaluate HoloIO-4 143.8M on seed 9109 against 432/436; keep clean filter and review serving late-load on both RunPod pods.</li>
+          <li>Evaluate HoloIO-4 143.8M final 20k on seed 9109 against 432/436; evaluate HoloIO-5 430.7M; review serving late-load on both RunPod pods.</li>
           <li>Run the Arrow refusal-routing litmus using abliteration v3; keep the full lm-eval deltas visible; get an outside verifier.</li>
           <li>Complete the lm-eval bench cycle with per-item signed publishes; keep protocol results separate and self-run flagged.</li>
           <li>Wire payment checkout and automated burn obligations to the payment index; publish receipts with burn proofs.</li>
