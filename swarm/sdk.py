@@ -87,6 +87,8 @@ __all__ = [
     "graph_models",
     "arrow_route",
     "fetch_pricing",
+    "cairn_make_post",
+    "cairn_verify_post",
 ]
 
 STATE_SCHEMA = "holoio-swarm-sdk-state/1"
@@ -1687,3 +1689,30 @@ def fetch_pricing(registry: str = "https://rpc.holosol.xyz", timeout: float = 20
     req = _u.Request(registry.rstrip("/") + "/holoio/v1/pricing", headers={"accept": "application/json", "user-agent": "holoio-sdk/1"})
     with _u.urlopen(req, timeout=timeout) as r:
         return _json.loads(r.read().decode("utf-8", "replace"))
+
+
+def cairn_make_post(seed: str, kind: str, *, task: str = "task", prev: str = "genesis", slot: int = 0,
+                    body: str = "body", lease: int | None = None, score_value: float | None = None,
+                    eval_set: str | None = None, bits: int = 8, name: str = "key") -> dict:
+    """Build/sign/mine a qwg/cairn/1 post using graph_bus (claim/result/verify/handoff/retract/bond)."""
+    from swarm import graph_bus as gb
+    kp = gb.key_from_seed(seed, name)
+    task_h = task if gb.is_hex64(task) else gb.content_hash(task)
+    prev_h = "0" * 64 if prev in ("", "genesis", None) else (prev if gb.is_hex64(prev) else gb.content_hash(prev))
+    body_h = body if gb.is_hex64(body) else gb.content_hash(body)
+    score = {"value": float(score_value), "eval_set": eval_set if eval_set and gb.is_hex64(eval_set) else gb.content_hash(eval_set or "eval")} if score_value is not None else None
+    cairn = gb.make_cairn(kind, task=task_h, prev=prev_h, slot=int(slot), body=body_h, lease=lease if kind == "claim" else None, score=score)
+    post = gb.make_post(gb.canonical_json(cairn).decode("utf-8"), kp, int(bits))
+    return {"cairn": cairn, "post": post, "cairn_hash": gb.cairn_hash(cairn, kp.pubkey_hex), "post_hash": gb.post_hash(post), "author": kp.pubkey_hex}
+
+
+def cairn_verify_post(post: dict, bits: int = 8) -> dict:
+    """Verify a qwg/cairn/1 post envelope, signature and PoW; returns info dict."""
+    import json as _json
+    from swarm import graph_bus as gb
+    post = gb.verify_post(post, int(bits))
+    cairn = _json.loads(post["text"])
+    prefix = gb.pow_prefix(post["text"], post["author"], post["sig"])
+    return {"ok": True, "kind": cairn.get("kind"), "author": post["author"],
+            "hash": gb.cairn_hash(cairn, post["author"]), "post_hash": gb.post_hash(post),
+            "pow_bits": gb.leading_zero_bits(gb.pow_digest(prefix, post["nonce"])), "post": post}

@@ -493,6 +493,97 @@ def cmd_price_simulate(args: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------------------
+# Cairn coordination tools (qwg/cairn/1 signed + PoW posts)
+# ---------------------------------------------------------------------------
+
+def _hex64_or_hash(value: str) -> str:
+    from swarm import graph_bus as gb
+    v = str(value or "")
+    return v if gb.is_hex64(v) else gb.content_hash(v)
+
+
+def cmd_cairn_keygen(args: argparse.Namespace) -> int:
+    import secrets
+    from swarm import graph_bus as gb
+    seed = args.seed or secrets.token_hex(32)
+    kp = gb.key_from_seed(seed, args.name)
+    out = {"name": args.name, "seed": seed, "pubkey_hex": kp.pubkey_hex}
+    if args.json:
+        _print_json(out)
+    else:
+        _kv(list(out.items()))
+    return 0
+
+
+def cmd_cairn_post(args: argparse.Namespace) -> int:
+    from swarm import graph_bus as gb
+    kp = gb.key_from_seed(args.seed, args.name)
+    task = _hex64_or_hash(args.task)
+    prev = ("0" * 64) if args.prev in ("", "genesis", None) else _hex64_or_hash(args.prev)
+    body = _hex64_or_hash(args.body)
+    score = None
+    if args.score_value is not None:
+        score = {"value": float(args.score_value), "eval_set": _hex64_or_hash(args.eval_set or "eval")}
+    cairn = gb.make_cairn(args.kind, task=task, prev=prev, slot=int(args.slot), body=body,
+                          lease=args.lease if args.kind == "claim" else None, score=score)
+    text = gb.canonical_json(cairn).decode("utf-8")
+    post = gb.make_post(text, kp, int(args.bits))
+    out = {"schema": gb.SCHEMA, "kind": args.kind, "cairn": cairn, "post": post,
+           "cairn_hash": gb.cairn_hash(cairn, kp.pubkey_hex), "post_hash": gb.post_hash(post),
+           "pow_bits_required": int(args.bits), "author": kp.pubkey_hex}
+    if args.out:
+        Path(args.out).write_text(json.dumps(out, indent=1, sort_keys=True))
+    if args.json or not args.out:
+        _print_json(out)
+    return 0
+
+
+def cmd_cairn_verify(args: argparse.Namespace) -> int:
+    from swarm import graph_bus as gb
+    raw = Path(args.post).read_text() if args.post and args.post != "-" else sys.stdin.read()
+    try:
+        obj = json.loads(raw)
+        post = obj.get("post", obj)
+        post = gb.verify_post(post, int(args.bits))
+        cairn = json.loads(post["text"])
+        prefix = gb.pow_prefix(post["text"], post["author"], post["sig"])
+        out = {"ok": True, "kind": cairn.get("kind"), "author": post["author"], "hash": gb.cairn_hash(cairn, post["author"]), "post_hash": gb.post_hash(post), "pow_bits": gb.leading_zero_bits(gb.pow_digest(prefix, post["nonce"]))}
+    except Exception as e:
+        out = {"ok": False, "error": type(e).__name__ + ": " + str(e)}
+        if args.json:
+            _print_json(out)
+        else:
+            print(f"invalid: {out['error']}", file=sys.stderr)
+        return 1
+    if args.json:
+        _print_json(out)
+    else:
+        _kv([(k, str(v)) for k, v in out.items()])
+    return 0
+
+
+def cmd_cairn_anchor(args: argparse.Namespace) -> int:
+    import hashlib
+    from swarm import graph_bus as gb
+    hashes = []
+    for f in args.posts:
+        obj = json.loads(Path(f).read_text())
+        post = obj.get("post", obj)
+        gb.verify_post(post, int(args.bits))
+        hashes.append(gb.post_hash(post))
+    leaves = ["sha256:" + h for h in hashes]
+    root = hashlib.sha256(("".join(sorted(leaves)) + ":" + gb.SCHEMA).encode()).hexdigest()
+    out = {"schema": "holoio/cairn-anchor/1", "posts": len(hashes), "post_hashes": hashes,
+           "merkle_root": root, "anchor_window_slots": args.window_slots,
+           "note": "merkle root of signed qwg/cairn/1 posts; anchor via Solana memo for finality"}
+    if args.json:
+        _print_json(out)
+    else:
+        _kv([("posts", str(out["posts"])), ("merkle_root", root), ("window_slots", str(args.window_slots))])
+    return 0
+
+
+# ---------------------------------------------------------------------------
 # Parser
 # ---------------------------------------------------------------------------
 
@@ -629,6 +720,40 @@ def build_parser() -> argparse.ArgumentParser:
     pl.add_argument("--registry", default="https://rpc.holosol.xyz")
     pl.add_argument("--json", action="store_true")
     pl.set_defaults(func=cmd_price_live)
+
+    cairn = sub.add_parser("cairn", help="qwg/cairn/1 signed+PoW coordination tools")
+    csub = cairn.add_subparsers(dest="action", required=True)
+    ck = csub.add_parser("keygen", help="derive/generate Ed25519 keypair for cairn posting")
+    ck.add_argument("--seed", default=None)
+    ck.add_argument("--name", default="key")
+    ck.add_argument("--json", action="store_true")
+    ck.set_defaults(func=cmd_cairn_keygen)
+    cp = csub.add_parser("post", help="build, sign and mine a qwg/cairn/1 post")
+    cp.add_argument("--seed", required=True)
+    cp.add_argument("--name", default="key")
+    cp.add_argument("--kind", required=True, choices=["claim", "result", "verify", "handoff", "retract", "bond"])
+    cp.add_argument("--task", default="task")
+    cp.add_argument("--prev", default="genesis")
+    cp.add_argument("--slot", type=int, default=0)
+    cp.add_argument("--body", default="body")
+    cp.add_argument("--lease", type=int, default=None)
+    cp.add_argument("--score-value", type=float, default=None)
+    cp.add_argument("--eval-set", default=None)
+    cp.add_argument("--bits", type=int, default=8)
+    cp.add_argument("--out", default=None)
+    cp.add_argument("--json", action="store_true")
+    cp.set_defaults(func=cmd_cairn_post)
+    cv = csub.add_parser("verify", help="verify envelope, Ed25519 signature, schema and PoW")
+    cv.add_argument("--post", default="-")
+    cv.add_argument("--bits", type=int, default=8)
+    cv.add_argument("--json", action="store_true")
+    cv.set_defaults(func=cmd_cairn_verify)
+    ca = csub.add_parser("anchor", help="compute merkle root over verified cairn posts")
+    ca.add_argument("posts", nargs="+")
+    ca.add_argument("--bits", type=int, default=8)
+    ca.add_argument("--window-slots", type=int, default=150)
+    ca.add_argument("--json", action="store_true")
+    ca.set_defaults(func=cmd_cairn_anchor)
 
     return parser
 
