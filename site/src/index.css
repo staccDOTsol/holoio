@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0a0a0b;
+  --elevated: #121214;
+  --subtle: #1a1a1e;
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --faint: #71717a;
+  --border: rgba(244, 244, 245, 0.12);
+  --border-strong: rgba(244, 244, 245, 0.22);
+  --accent: #c8ccd4;
+  --ink: #0a0a0b;
+  --ok: #82c79d;
+  --warn: #d8b36c;
+  --bad: #dc8f8f;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    font-weight: 400;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--ink);
+  }
+}
+
+@layer components {
+  .status-table {
+    width: 100%;
+  }
+
+  .status-table th,
+  .status-table td {
+    padding-top: 16px;
+    padding-bottom: 16px;
+    vertical-align: middle;
+  }
+
+  .status-table th {
+    padding-right: 16px;
+    text-align: left;
+  }
+
+  .status-table td {
+    padding-left: 16px;
+    text-align: right;
+  }
+
+  @media (max-width: 639px) {
+    .status-table,
+    .status-table tbody {
+      display: block;
+      width: 100%;
+    }
+
+    .status-table tr {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      column-gap: 12px;
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+
+    .status-table th,
+    .status-table td {
+      display: block;
+      padding: 0;
+    }
+
+    .status-table th {
+      white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .status-table tr {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 8px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

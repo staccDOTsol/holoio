@@ -1,0 +1,52 @@
+import { useEffect } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
+
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
+import { PAGE_META } from "@/lib/meta";
+import { HomePage } from "@/pages/Home";
+import { ReceiptPage } from "@/pages/Receipt";
+import { RunPage } from "@/pages/Run";
+import { SpecializePage } from "@/pages/Specialize";
+import { StatusPage } from "@/pages/Status";
+
+function RouteEffects() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  useEffect(() => {
+    const meta = PAGE_META[pathname] ?? PAGE_META["/"];
+    document.title = meta.title;
+    const description = document.querySelector('meta[name="description"]');
+    if (description) {
+      description.setAttribute("content", meta.description);
+    }
+  }, [pathname]);
+
+  return null;
+}
+
+export function App() {
+  return (
+    <div className="flex min-h-screen flex-col bg-bg text-text">
+      <RouteEffects />
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 pt-6 sm:px-6 sm:pt-12">
+        <div className="w-full max-w-[68ch]">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/run" element={<RunPage />} />
+            <Route path="/specialize" element={<SpecializePage />} />
+            <Route path="/receipt" element={<ReceiptPage />} />
+            <Route path="/status" element={<StatusPage />} />
+            <Route path="*" element={<HomePage />} />
+          </Routes>
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

@@ -1,0 +1,886 @@
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+
+const base = (process.env.BASE_URL ?? "http://127.0.0.1:4173").replace(/\/$/, "");
+const shotDir = process.env.SHOT_DIR ?? "/tmp/holo-uat";
+const chromePath = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const hostResolve = process.env.HOST_RESOLVE;
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const axeSource = readFileSync(resolve(root, "node_modules/axe-core/axe.min.js"), "utf8");
+
+mkdirSync(shotDir, { recursive: true });
+
+const results = [];
+let failures = 0;
+let checks = 0;
+
+function record(id, ok, detail = "") {
+  checks += 1;
+  results.push({ id, ok: Boolean(ok), detail });
+  if (!ok) {
+    failures += 1;
+    console.log(`FAIL  ${id}${detail ? ` :: ${detail}` : ""}`);
+  }
+}
+
+function group(name) {
+  console.log(`\n== ${name}`);
+}
+
+function finishGroup(name, before) {
+  const failed = failures - before;
+  console.log(`${failed === 0 ? "PASS" : "FAIL"}  ${name} (${checks - before} checks${failed ? `, ${failed} failed` : ""})`);
+}
+
+const norm = (value) => value.replace(/\s+/g, " ").trim();
+
+const PAGES = {
+  "/": {
+    title: "Holo",
+    h1: "Holo",
+    required: [
+      "Run it. Specialize it.",
+      "Replay the answer. Train the expert yourself.",
+      "Stub",
+      "The header on the public gateways is a clock and noise.",
+      "A receipt is a thing someone else can rerun.",
+      "Not a chat box you trust.",
+      "Not a file parked on a chain.",
+      "Not live audits.",
+    ],
+    absent: ["aichat", "coin", "holoio.v1", "HoloIO-2", "HoloIO-1"],
+  },
+  "/run": {
+    title: "Run - Holo",
+    h1: "Run a node",
+    required: [
+      "One machine. It serves HoloIO-1.",
+      "Later it can serve experts. Later is not today.",
+      "Not shipped",
+      "(until the binary is public)",
+      "Mac or AMD. The model is small.",
+      "You get",
+      "a process that answers",
+      "a signature in the log",
+      "You do not get",
+      "paid calls",
+      "a listing",
+      "a check that is not you",
+      "Your signature is not a check.",
+    ],
+    absent: ["aichat", "coin", "holoio.v1", "HoloIO-2", "Stub"],
+  },
+  "/specialize": {
+    title: "Specialize - Holo",
+    h1: "Specialize",
+    required: [
+      "Examples in. An expert out. The base does not change.",
+      "Same verbs in Python and TypeScript: add, status, pull.",
+      "Will not take",
+      "a quant",
+      "the wrong base",
+      "a paid answer that failed the check",
+      "a check you signed yourself",
+      "Local only",
+      "No retrain ships until a verifier is assigned.",
+      "Until then it stays on your machine.",
+    ],
+    absent: ["aichat", "coin", "holoio.v1", "HoloIO-2", "Not shipped", "Stub"],
+  },
+  "/receipt": {
+    title: "Receipt - Holo",
+    h1: "Receipt",
+    required: [
+      "A real one has three separate fields.",
+      "Paid",
+      "what they wanted. Not a truth label.",
+      "Check",
+      "someone else reran it.",
+      "Slot",
+      "which expert list was allowed.",
+      "Today",
+      "holoio.v1.<time>.<random>",
+      "Stub",
+      "Do not post it.",
+      "When the HoloIO-1 URL is up",
+      "model hash, slot, input hash, output hash, signature",
+      "320/320 mac. 600/600 AMD. 319/320 mac2, one UDP timeout.",
+      "Not yet for anything routed. No trace until the router ships.",
+    ],
+    absent: ["aichat", "coin", "HoloIO-2", "exact"],
+  },
+  "/status": {
+    title: "Status - Holo",
+    h1: "Status",
+    required: [
+      "HoloIO-1 on HF",
+      "HoloIO-2 on HF",
+      "On",
+      "Not exact (89.68%)",
+      "Replayable receipt",
+      "Audits",
+      "Retrain",
+      "Listing and paid traffic",
+      "Not yet",
+      "Coin",
+      "Tape",
+      "until a verifier and 7 days of trades",
+      "aichat.fyi",
+      "A different model.",
+      "Not this",
+    ],
+    absent: ["holoio.v1", "qwen"],
+  },
+};
+
+const ROUTES = Object.keys(PAGES);
+
+const FORBIDDEN = [
+  ["qwencoin", /\bqwencoin\b/i],
+  ["qwen", /\bqwen\b/i],
+  ["brok", /\bbrok\b/i],
+  ["weights.sol", /weights\.sol/i],
+  ["neuron", /\bneuron\b/i],
+  ["on-chain", /on-chain/i],
+  ["every token", /every token/i],
+  ["fraud", /fraud/i],
+  ["audited", /\baudited\b/i],
+  ["decentralized", /\bdecentralized\b/i],
+  ["earn", /\bearn(?:s|ed|ing)?\b/i],
+  ["discount", /\bdiscount/i],
+  ["priority", /\bpriority\b/i],
+  ["pay in the coin", /pay in the coin/i],
+  ["curl", /\bcurl\b/i],
+  ["trace root", /trace root/i],
+  ["http(s) link", /https?:\/\//i],
+];
+
+const NAV = [
+  ["/run", "Run"],
+  ["/specialize", "Specialize"],
+  ["/receipt", "Receipt"],
+  ["/status", "Status"],
+];
+
+const browser = await chromium.launch({
+  executablePath: chromePath,
+  headless: true,
+  args: hostResolve ? [`--host-resolver-rules=MAP holoio.app ${hostResolve}`] : [],
+});
+
+async function newPage(viewport, initScript) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+  if (initScript) await context.addInitScript(initScript);
+  const page = await context.newPage();
+  const errors = [];
+  const badResponses = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  page.on("pageerror", (err) => errors.push(String(err)));
+  page.on("response", (res) => {
+    if (res.status() >= 400) badResponses.push(`${res.status()} ${res.url()}`);
+  });
+  return { context, page, errors, badResponses };
+}
+
+const desktop = { width: 1440, height: 900 };
+const mobile = { width: 375, height: 812 };
+
+// ---------------------------------------------------------------------------
+// 1. Content, invariants, static SSR, metadata
+// ---------------------------------------------------------------------------
+{
+  const before = failures;
+  group("Content & invariants (SSR + hydrated)");
+  const { context, page, errors } = await newPage(desktop);
+
+  const nojsContext = await browser.newContext({ viewport: desktop, javaScriptEnabled: false });
+  const staticPage = await nojsContext.newPage();
+
+  for (const route of ROUTES) {
+    const spec = PAGES[route];
+    await page.goto(`${base}${route}`, { waitUntil: "load" });
+
+    const data = await page.evaluate(() => {
+      const main = document.querySelector("main");
+      const navLinks = [...document.querySelectorAll('nav[aria-label="Primary"] a')].map((a) => ({
+        href: a.getAttribute("href"),
+        text: a.textContent.trim(),
+        current: a.getAttribute("aria-current") === "page",
+        color: getComputedStyle(a).color,
+      }));
+      const anchors = [...document.querySelectorAll("a")].map((a) => ({
+        href: a.getAttribute("href"),
+        text: a.textContent.trim(),
+        target: a.getAttribute("target"),
+      }));
+      const h1s = [...document.querySelectorAll("h1")].map((el) => el.textContent.trim());
+      return {
+        title: document.title,
+        description: document.querySelector('meta[name="description"]')?.getAttribute("content"),
+        lang: document.documentElement.lang,
+        h1s,
+        mainText: main ? main.innerText : "",
+        bodyText: document.body.innerText,
+        navLinks,
+        anchors,
+        bodyBg: getComputedStyle(document.body).backgroundColor,
+        bodyColor: getComputedStyle(document.body).color,
+      };
+    });
+
+    const mainNorm = norm(data.mainText);
+    const bodyNorm = norm(data.bodyText);
+
+    record(`${route}: title`, data.title === spec.title, `${data.title} != ${spec.title}`);
+    record(`${route}: single h1 = "${spec.h1}"`, data.h1s.length === 1 && data.h1s[0] === spec.h1, JSON.stringify(data.h1s));
+    record(`${route}: html lang`, data.lang === "en", data.lang);
+    record(`${route}: body background #0a0a0b`, data.bodyBg === "rgb(10, 10, 11)", data.bodyBg);
+    record(`${route}: body text #f4f4f5`, data.bodyColor === "rgb(244, 244, 245)", data.bodyColor);
+
+    for (const phrase of spec.required) {
+      record(`${route}: copy "${phrase}"`, mainNorm.includes(phrase), "missing from <main>");
+    }
+    for (const phrase of spec.absent) {
+      record(`${route}: absent "${phrase}"`, !bodyNorm.toLowerCase().includes(phrase.toLowerCase()), "unexpected in page");
+    }
+
+    for (const [name, regex] of FORBIDDEN) {
+      const match = bodyNorm.match(regex);
+      record(`${route}: forbidden "${name}" absent`, !match, match ? `found "${match[0]}"` : "");
+    }
+
+    // "exact" may only occur inside "Not exact (89.68%)".
+    const exactMatches = [...bodyNorm.matchAll(/\bexact\b/gi)];
+    const badExact = exactMatches.filter((m) => {
+      const start = Math.max(0, m.index - 10);
+      const end = Math.min(bodyNorm.length, m.index + 30);
+      return !bodyNorm.slice(start, end).includes("Not exact (89.68%)");
+    });
+    record(
+      `${route}: "exact" never standalone`,
+      badExact.length === 0 && (route !== "/status" ? exactMatches.length === 0 : exactMatches.length === 1),
+      `occurrences=${exactMatches.length}`,
+    );
+
+    // Nav is exactly the four text links, no brand/logo mark.
+    record(
+      `${route}: nav links exact`,
+      JSON.stringify(data.navLinks.map((l) => [l.href, l.text])) === JSON.stringify(NAV),
+      JSON.stringify(data.navLinks),
+    );
+    const current = data.navLinks.find((l) => l.current);
+    const currentCount = data.navLinks.filter((l) => l.current).length;
+    if (route === "/") {
+      record(
+        "/: nav has no current link, all muted",
+        currentCount === 0 && data.navLinks.every((l) => l.color === "rgb(161, 161, 170)"),
+        JSON.stringify(data.navLinks.map((l) => [l.text, l.current, l.color])),
+      );
+    } else {
+      record(`${route}: exactly one current nav link`, currentCount === 1, JSON.stringify(data.navLinks.filter((l) => l.current)));
+      record(
+        `${route}: current nav full text, others muted`,
+        current?.href === route &&
+          current?.color === "rgb(244, 244, 245)" &&
+          data.navLinks.filter((l) => !l.current).every((l) => l.color === "rgb(161, 161, 170)"),
+        JSON.stringify(data.navLinks.map((l) => [l.text, l.current, l.color])),
+      );
+    }
+
+    // All links internal and safe.
+    record(
+      `${route}: no external or aichat links`,
+      data.anchors.every((a) => a.href && a.href.startsWith("/") && !/aichat/i.test(a.href) && !a.target),
+      JSON.stringify(data.anchors.filter((a) => !a.href || !a.href.startsWith("/"))),
+    );
+
+    // Static, no-JS render contains content (status fallback stays).
+    const res = await staticPage.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
+    const staticText = norm(await staticPage.evaluate(() => document.body.innerText));
+    const staticH1 = await staticPage.evaluate(() => document.querySelector("h1")?.textContent?.trim());
+    record(`${route}: static SSR html 200`, res?.status() === 200, `status=${res?.status()}`);
+    record(`${route}: static SSR has content (no JS)`, staticH1 === spec.h1 && spec.required.every((p) => staticText.includes(p)));
+  }
+
+  // Page-specific structural invariants.
+  await page.goto(`${base}/status`, { waitUntil: "load" });
+  const table = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll("table tbody tr")].map((tr) => ({
+      label: tr.querySelector("th")?.textContent?.trim(),
+      value: tr.querySelector("td")?.innerText ?? "",
+      badges: [...tr.querySelectorAll("td span.rounded-pill")].map((b) => b.textContent.trim()),
+      text: tr.innerText,
+    }));
+    const cell = [...document.querySelectorAll("table tbody tr")].find((tr) => tr.querySelector("th")?.textContent?.trim() === "aichat.fyi");
+    return {
+      rows,
+      tableCount: document.querySelectorAll("table").length,
+      aichatLink: cell ? Boolean(cell.querySelector("a")) : null,
+      ff: getComputedStyle(document.querySelector("table")).fontVariantNumeric,
+      tableFont: getComputedStyle(document.querySelector("table")).fontFamily,
+    };
+  });
+  const expectedLabels = [
+    "HoloIO-1 on HF",
+    "HoloIO-2 on HF",
+    "Replayable receipt",
+    "Audits",
+    "Retrain",
+    "Listing and paid traffic",
+    "Coin",
+    "aichat.fyi",
+  ];
+  record("/status: exactly one table", table.tableCount === 1, `tables=${table.tableCount}`);
+  record("/status: row labels and order", JSON.stringify(table.rows.map((r) => r.label)) === JSON.stringify(expectedLabels), JSON.stringify(table.rows.map((r) => r.label)));
+  record("/status: HoloIO-1 On", table.rows[0].badges.join("|") === "On", JSON.stringify(table.rows[0]));
+  record("/status: HoloIO-2 On + Not exact (89.68%)", table.rows[1].badges.includes("On") && table.rows[1].badges.includes("Not exact (89.68%)"), JSON.stringify(table.rows[1]));
+  for (const i of [2, 3, 4, 5]) {
+    record(`/status: ${expectedLabels[i]} Not yet`, table.rows[i].badges.join("|") === "Not yet", JSON.stringify(table.rows[i].badges));
+  }
+  record("/status: Coin Not yet + Tape + condition", table.rows[6].badges.includes("Not yet") && table.rows[6].badges.includes("Tape") && norm(table.rows[6].value).includes("until a verifier and 7 days of trades"), JSON.stringify(table.rows[6]));
+  record("/status: aichat different model, not a link", norm(table.rows[7].value).includes("A different model.") && table.rows[7].badges.includes("Not this") && table.aichatLink === false, JSON.stringify(table.rows[7]));
+  record("/status: tabular numbers + mono table", table.ff.includes("tabular-nums") && /mono/i.test(table.tableFont), `${table.ff} / ${table.tableFont}`);
+
+  // Home: two doors, primary filled Run + ghost Specialize; no other primary fills site-wide.
+  await page.goto(`${base}/`, { waitUntil: "load" });
+  const homeDoors = await page.evaluate(() => {
+    const main = document.querySelector("main");
+    return [...main.querySelectorAll("a, button")].map((el) => {
+      const cs = getComputedStyle(el);
+      return { text: el.textContent.trim(), bg: cs.backgroundColor, color: cs.color, border: cs.borderTopColor, radius: cs.borderRadius, height: el.getBoundingClientRect().height };
+    });
+  });
+  record("/: two doors Run + Specialize", homeDoors.length === 2 && homeDoors[0].text === "Run" && homeDoors[1].text === "Specialize", JSON.stringify(homeDoors));
+  record("/: Run is filled primary (near-white/ink)", homeDoors[0].bg === "rgb(244, 244, 245)" && homeDoors[0].color === "rgb(10, 10, 11)", JSON.stringify(homeDoors[0]));
+  record("/: Specialize is ghost (transparent, text)", homeDoors[1].bg === "rgba(0, 0, 0, 0)" && homeDoors[1].color === "rgb(244, 244, 245)" && homeDoors[1].border === "rgba(244, 244, 245, 0.22)", JSON.stringify(homeDoors[1]));
+  record("/: buttons 44px+, radius 8px", homeDoors.every((d) => d.height >= 44 && d.radius === "8px"), JSON.stringify(homeDoors));
+
+  for (const route of ROUTES) {
+    await page.goto(`${base}${route}`, { waitUntil: "load" });
+    const fills = await page.evaluate(() =>
+      [...document.querySelectorAll("a, button")]
+        .map((el) => ({ text: el.textContent.trim(), bg: getComputedStyle(el).backgroundColor, tag: el.tagName }))
+        .filter((el) => el.bg === "rgb(244, 244, 245)" || el.bg === "rgb(255, 255, 255)" || el.bg === "rgb(248, 248, 248)"),
+    );
+    const expected = route === "/" ? 1 : 0;
+    record(`${route}: filled primary actions = ${expected}`, fills.length === expected, JSON.stringify(fills));
+  }
+
+  // Specialize: real commands, no fake curl; Run: holo run only, no HoloIO-2.
+  await page.goto(`${base}/specialize`, { waitUntil: "load" });
+  const commands = await page.evaluate(() =>
+    [...document.querySelectorAll("main .font-mono")].map((el) => el.textContent.replace(/\s+/g, " ").trim()),
+  );
+  record(
+    "/specialize: exact real binaries in command block",
+    commands.length >= 2 && commands[0] === "$ holo expert add ./data.jsonl --base <hash> --domain <name>" && commands[1] === "$ holo expert status <id>",
+    JSON.stringify(commands),
+  );
+  record("/specialize: no curl", !(await page.locator("main").innerText()).includes("curl"));
+
+  await page.goto(`${base}/run`, { waitUntil: "load" });
+  const runCommand = await page.evaluate(() => document.querySelector("main .font-mono")?.textContent.replace(/\s+/g, " ").trim());
+  record("/run: command is exactly `$ holo run`", runCommand === "$ holo run", runCommand);
+
+  // Receipt: stress numbers attached, stub header labeled Stub, no coin/aichat.
+  await page.goto(`${base}/receipt`, { waitUntil: "load" });
+  const receipt = await page.evaluate(() => {
+    const main = document.querySelector("main");
+    const sections = [...main.querySelectorAll("section")].map((s) => ({ heading: s.querySelector("h2")?.textContent.trim(), text: s.innerText }));
+    return { sections, html: main.innerText };
+  });
+  const stress = receipt.sections.find((s) => s.heading === "When the HoloIO-1 URL is up");
+  record(
+    "/receipt: stress numbers attached in one sentence",
+    stress?.text.includes("320/320 mac. 600/600 AMD. 319/320 mac2, one UDP timeout.") && !/\bexact\b/i.test(receipt.html),
+    JSON.stringify(stress),
+  );
+  const today = receipt.sections.find((s) => s.heading === "Today");
+  record(
+    "/receipt: public header labeled Stub, not a receipt",
+    today?.text.includes("holoio.v1.<time>.<random>") && today?.text.includes("Stub") && today?.text.includes("Do not post it."),
+    JSON.stringify(today),
+  );
+  record("/receipt: no trace promise", !/trace root/i.test(receipt.html) && receipt.html.includes("No trace until the router ships."));
+
+  // Cross-page checks for coin and aichat.
+  for (const route of ["/", "/run", "/specialize", "/receipt"]) {
+    await page.goto(`${base}${route}`, { waitUntil: "load" });
+    const text = norm(await page.locator("body").innerText());
+    record(`${route}: coin not mentioned`, !/\bcoin\b/i.test(text));
+  }
+  for (const route of ["/run", "/receipt"]) {
+    await page.goto(`${base}${route}`, { waitUntil: "load" });
+    const text = norm(await page.locator("body").innerText());
+    record(`${route}: aichat not mentioned`, !/aichat/i.test(text));
+  }
+
+  record("no console errors across content pass", errors.length === 0, errors.join(" | "));
+  finishGroup("Content & invariants (SSR + hydrated)", before);
+  await context.close();
+  await nojsContext.close();
+}
+
+// ---------------------------------------------------------------------------
+// 2. Navigation, history, keyboard
+// ---------------------------------------------------------------------------
+{
+  const before = failures;
+  group("Navigation, history & keyboard");
+  const { context, page, errors, badResponses } = await newPage(desktop);
+
+  await page.goto(`${base}/`, { waitUntil: "load" });
+  await page.getByRole("link", { name: "Run", exact: true }).last().click();
+  await page.waitForURL("**/run");
+  record("Home Run button -> /run", (await page.locator("h1").innerText()) === "Run a node" && (await page.title()) === "Run - Holo", `${page.url()} ${await page.title()}`);
+  record("Run nav link current", (await page.locator('nav a[aria-current="page"]').innerText()) === "Run");
+
+  for (const [href, label, h1] of [
+    ["/specialize", "Specialize", "Specialize"],
+    ["/receipt", "Receipt", "Receipt"],
+    ["/status", "Status", "Status"],
+  ]) {
+    await page.locator(`nav a[href="${href}"]`).click();
+    await page.waitForURL(`**${href}`);
+    record(`Nav ${label} -> ${href}`, (await page.locator("h1").innerText()) === h1 && (await page.locator('nav a[aria-current="page"]').innerText()) === label, `${page.url()} / ${await page.locator("h1").innerText()}`);
+  }
+
+  await page.locator('footer a[href="/"]').click();
+  await page.waitForURL(`${base}/`);
+  record("Footer Holo -> Home", (await page.locator("h1").innerText()) === "Holo" && (await page.locator("nav a[aria-current]").count()) === 0 && (await page.title()) === "Holo");
+
+  await page.goBack();
+  await page.waitForURL("**/status");
+  await page.goForward();
+  await page.waitForURL(`${base}/`);
+  record("Browser back/forward", (await page.locator("h1").innerText()) === "Holo");
+
+  await page.reload({ waitUntil: "load" });
+  record("Reload home keeps content & styles", (await page.locator("h1").innerText()) === "Holo" && (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)) === "rgb(10, 10, 11)");
+
+  // Deep links load hydrated and match route.
+  for (const route of ["/run", "/specialize", "/receipt", "/status"]) {
+    await page.goto(`${base}${route}`, { waitUntil: "load" });
+    record(`Deep link ${route}`, (await page.locator("h1").innerText()) === PAGES[route].h1 && (await page.locator('nav a[aria-current="page"]').count()) === 1);
+  }
+
+  // Trailing slash.
+  await page.goto(`${base}/status/`, { waitUntil: "load" });
+  record("Trailing slash /status/ works", (await page.locator("h1").innerText()) === "Status");
+
+  // Unknown path falls back to Holo home content (not a blank/500).
+  const unknown = await page.goto(`${base}/definitely-not-a-page`, { waitUntil: "load" });
+  record("Unknown path returns home content", unknown?.status() === 200 && (await page.locator("h1").innerText()) === "Holo", `status=${unknown?.status()}`);
+
+  // Keyboard: Tab to main Run button on home and press Enter.
+  await page.goto(`${base}/`, { waitUntil: "load" });
+  await page.keyboard.press("Tab");
+  const firstFocus = await page.evaluate(() => document.activeElement?.textContent?.trim());
+  record("Keyboard: first Tab lands on Run nav link", firstFocus === "Run", firstFocus);
+  for (let i = 0; i < 4; i += 1) await page.keyboard.press("Tab");
+  const focused = await page.evaluate(() => ({ text: document.activeElement?.textContent?.trim(), tag: document.activeElement?.tagName }));
+  record("Keyboard: fifth Tab lands on primary Run button", focused.text === "Run" && focused.tag === "A", JSON.stringify(focused));
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/run");
+  record("Keyboard: Enter activates Run", (await page.locator("h1").innerText()) === "Run a node");
+
+  record("no console errors across navigation", errors.length === 0, errors.join(" | "));
+  record("no failed network responses across navigation", badResponses.length === 0, badResponses.join(" | "));
+  finishGroup("Navigation, history & keyboard", before);
+  await context.close();
+}
+
+// ---------------------------------------------------------------------------
+// 3. Copy button states (Specialize success/failure, Run disabled)
+// ---------------------------------------------------------------------------
+{
+  const before = failures;
+  group("Copy behavior (success, failure, disabled)");
+
+  const successStub = () => {
+    window.__copied = [];
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          window.__copied.push(text);
+        },
+      },
+    });
+  };
+  const { context, page } = await newPage(desktop, successStub);
+  await page.goto(`${base}/specialize`, { waitUntil: "load" });
+  const buttons = page.locator("main button");
+  record("Specialize has two copy buttons", (await buttons.count()) === 2, `count=${await buttons.count()}`);
+
+  await buttons.nth(0).click();
+  record("Copy add: label changes to Copied", (await buttons.nth(0).innerText()) === "Copied", await buttons.nth(0).innerText());
+  record(
+    "Copy add: exact command on clipboard",
+    (await page.evaluate(() => window.__copied))[0] === "holo expert add ./data.jsonl --base <hash> --domain <name>",
+    JSON.stringify(await page.evaluate(() => window.__copied)),
+  );
+  await page.waitForTimeout(1650);
+  record("Copy add: label returns to Copy after 1.5s", (await buttons.nth(0).innerText()) === "Copy", await buttons.nth(0).innerText());
+
+  await buttons.nth(1).click();
+  record("Copy status: label changes to Copied", (await buttons.nth(1).innerText()) === "Copied", await buttons.nth(1).innerText());
+  record(
+    "Copy status: exact command on clipboard",
+    (await page.evaluate(() => window.__copied))[1] === "holo expert status <id>",
+    JSON.stringify(await page.evaluate(() => window.__copied)),
+  );
+  await page.waitForTimeout(1650);
+  record("Copy status: label returns to Copy after 1.5s", (await buttons.nth(1).innerText()) === "Copy", await buttons.nth(1).innerText());
+
+  // Keyboard activation of copy button (Space).
+  await buttons.nth(0).focus();
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(100);
+  record("Copy button works via keyboard", (await buttons.nth(0).innerText()) === "Copied" && (await page.evaluate(() => window.__copied.length)) === 3, await buttons.nth(0).innerText());
+
+  // Run page: disabled copy, card stays, Not shipped.
+  await page.goto(`${base}/run`, { waitUntil: "load" });
+  const runCopy = page.locator("main button");
+  const runCard = page.locator("main .rounded-card");
+  record("Run: copy button visible & disabled", (await runCopy.count()) === 1 && (await runCopy.isDisabled()), `count=${await runCopy.count()} disabled=${await runCopy.isDisabled()}`);
+  record("Run: copy label is Copy, aria-label mentions Not shipped", (await runCopy.innerText()) === "Copy" && /Not shipped/.test((await runCopy.getAttribute("aria-label")) ?? ""), `${await runCopy.innerText()} / ${await runCopy.getAttribute("aria-label")}`);
+  record("Run: card stays, status reads Not shipped + helper", (await runCard.count()) === 1 && (await runCard.innerText()).includes("Not shipped") && (await runCard.innerText()).includes("(until the binary is public)"));
+  const copiedBefore = await page.evaluate(() => window.__copied.length);
+  await runCopy.click({ force: true });
+  const copiedAfter = await page.evaluate(() => window.__copied.length);
+  record("Run: disabled copy writes nothing", copiedBefore === 0 && copiedAfter === 0, `before=${copiedBefore} after=${copiedAfter}`);
+  await context.close();
+
+  // Failure state.
+  const failStub = () => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async () => {
+          throw new Error("denied");
+        },
+      },
+    });
+  };
+  const { context: failContext, page: failPage } = await newPage(desktop, failStub);
+  await failPage.goto(`${base}/specialize`, { waitUntil: "load" });
+  const failButton = failPage.locator("main button").nth(0);
+  await failButton.click();
+  record("Copy fails: label becomes Copy failed", (await failButton.innerText()) === "Copy failed", await failButton.innerText());
+  const toasts = await failPage.evaluate(() =>
+    [...document.querySelectorAll('[role="status"], [role="alert"], .toast, [data-toast]')].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 2 || r.height > 2;
+    }).length,
+  );
+  record("Copy fails: no visible toast stack", toasts === 0, `visible status elements=${toasts}`);
+  await failPage.waitForTimeout(1650);
+  record("Copy fails: label returns to Copy after 1.5s", (await failButton.innerText()) === "Copy", await failButton.innerText());
+  await failContext.close();
+
+  finishGroup("Copy behavior (success, failure, disabled)", before);
+}
+
+// ---------------------------------------------------------------------------
+// 4. Design tokens, typography, radii, motion
+// ---------------------------------------------------------------------------
+{
+  const before = failures;
+  group("Design tokens, typography, radii & motion");
+  const { context, page } = await newPage(desktop);
+  const cssFile = readdirSync(resolve(root, "dist/assets")).find((f) => f.endsWith(".css"));
+  const builtCss = readFileSync(resolve(root, "dist/assets", cssFile), "utf8");
+
+  record("CSS: no gradients", !/gradient\(/i.test(builtCss));
+  record("CSS: no backdrop-filter", !/backdrop-filter/i.test(builtCss));
+  record("CSS: no transition-all", !/transition(?:-property)?:\s*all/i.test(builtCss));
+  record("CSS: transitions only transform/opacity", !/transition-property:\s*(?!transform,\s*opacity|transform|opacity)[a-z-]+/i.test(builtCss.replace(/transition-property:\s*transform,\s*opacity/g, "transition-property: transform, opacity")));
+  record("CSS: reduced-motion rule present", /prefers-reduced-motion:\s*reduce/.test(builtCss));
+  record("CSS: no animation/keyframes/blink", !/@keyframes|animation-name:|animation:\s*(?!none)/i.test(builtCss));
+  record("CSS: no transition: all", !/transition:\s*all/.test(builtCss));
+
+  // Token values from CSS custom properties.
+  await page.goto(`${base}/`, { waitUntil: "load" });
+  const vars = await page.evaluate(() => {
+    const cs = getComputedStyle(document.documentElement);
+    return {
+      bg: cs.getPropertyValue("--bg").trim(),
+      elevated: cs.getPropertyValue("--elevated").trim(),
+      subtle: cs.getPropertyValue("--subtle").trim(),
+      text: cs.getPropertyValue("--text").trim(),
+      muted: cs.getPropertyValue("--muted").trim(),
+      faint: cs.getPropertyValue("--faint").trim(),
+      border: cs.getPropertyValue("--border").trim().replace("0.", "."),
+      borderStrong: cs.getPropertyValue("--border-strong").trim().replace("0.", "."),
+      accent: cs.getPropertyValue("--accent").trim(),
+    };
+  });
+  record(
+    "Tokens match spec",
+    vars.bg === "#0a0a0b" && vars.elevated === "#121214" && vars.subtle === "#1a1a1e" && vars.text === "#f4f4f5" && vars.muted === "#a1a1aa" && vars.faint === "#71717a" && vars.border === "rgba(244, 244, 245, .12)" && vars.borderStrong === "rgba(244, 244, 245, .22)" && vars.accent === "#c8ccd4",
+    JSON.stringify(vars),
+  );
+
+  for (const route of ROUTES) {
+    await page.goto(`${base}${route}`, { waitUntil: "load" });
+    const audit = await page.evaluate(() => {
+      const visible = (el) => {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 0 && r.height > 0 && !el.closest(".sr-only");
+      };
+      const directText = [...document.querySelectorAll("body *")].filter((el) => visible(el) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+      const sizes = [...new Set(directText.map((el) => getComputedStyle(el).fontSize))].sort((a, b) => parseFloat(a) - parseFloat(b));
+      const monoText = directText.filter((el) => /mono/i.test(getComputedStyle(el).fontFamily));
+      const sansText = directText.filter((el) => !/mono/i.test(getComputedStyle(el).fontFamily));
+      const badMono = monoText.filter((el) => !(el.closest("table") || el.closest(".font-mono") || el.tagName === "CODE"));
+      const monoInProse = sansText.filter((el) => ["P", "H1", "H2", "DT", "DD", "LI", "BUTTON", "A"].includes(el.tagName) && /mono/i.test(getComputedStyle(el).fontFamily));
+      const gradients = [...document.querySelectorAll("body *")].filter((el) => visible(el) && getComputedStyle(el).backgroundImage !== "none");
+      const shadows = [...document.querySelectorAll("body *")].filter((el) => visible(el) && getComputedStyle(el).boxShadow !== "none");
+      const blurs = [...document.querySelectorAll("body *")].filter((el) => visible(el) && getComputedStyle(el).backdropFilter && getComputedStyle(el).backdropFilter !== "none");
+      const weights = [...new Set(directText.map((el) => getComputedStyle(el).fontWeight))].sort();
+      const h1 = document.querySelector("h1");
+      const h1cs = getComputedStyle(h1);
+      const bodyCs = getComputedStyle(document.body);
+      const bodyP = document.querySelector("main p");
+      const pcs = bodyP ? getComputedStyle(bodyP) : bodyCs;
+      return {
+        sizes,
+        badMono: badMono.map((el) => el.textContent.trim().slice(0, 40)),
+        monoInProse: monoInProse.map((el) => el.textContent.trim().slice(0, 40)),
+        gradients: gradients.map((el) => el.tagName),
+        shadows: shadows.map((el) => el.tagName),
+        blurs: blurs.map((el) => el.tagName),
+        weights,
+        hero: { size: h1cs.fontSize, letterSpacing: h1cs.letterSpacing, lineHeight: h1cs.lineHeight, weight: h1cs.fontWeight },
+        body: { size: bodyCs.fontSize, lineHeight: bodyCs.lineHeight, weight: bodyCs.fontWeight, family: bodyCs.fontFamily },
+        pLineHeight: pcs.lineHeight,
+        pSize: pcs.fontSize,
+      };
+    });
+
+    record(`${route}: at most three type sizes (${audit.sizes.join(", ")})`, audit.sizes.length <= 3, JSON.stringify(audit.sizes));
+    record(`${route}: hero tracking ~ -0.03em, tight leading`, parseFloat(audit.hero.letterSpacing) < 0 && parseFloat(audit.hero.lineHeight) / parseFloat(audit.hero.size) < 1.12, JSON.stringify(audit.hero));
+    const bodyRatio = parseFloat(audit.body.lineHeight) / parseFloat(audit.body.size);
+    record(`${route}: body 17px / 1.5 / 400`, audit.body.size === "17px" && Math.abs(bodyRatio - 1.5) < 0.01 && audit.body.weight === "400" && (audit.hero.weight === "600" || audit.hero.weight === "500"), `${JSON.stringify(audit.body)} hero=${audit.hero.weight}`);
+    record(`${route}: only weights 400/500/600`, audit.weights.every((w) => ["400", "500", "600"].includes(w)), JSON.stringify(audit.weights));
+    record(`${route}: mono limited to command/hash/table`, audit.badMono.length === 0 && audit.monoInProse.length === 0, JSON.stringify({ badMono: audit.badMono, monoInProse: audit.monoInProse }));
+    record(`${route}: no gradients/shadows/blur`, audit.gradients.length === 0 && audit.shadows.length === 0 && audit.blurs.length === 0, JSON.stringify({ gradients: audit.gradients, shadows: audit.shadows, blurs: audit.blurs }));
+  }
+
+  // Concentric radii and card surface.
+  await page.goto(`${base}/specialize`, { waitUntil: "load" });
+  const radii = await page.evaluate(() => {
+    const card = document.querySelector("main .rounded-card");
+    const btn = card.querySelector("button");
+    const cs = getComputedStyle(card);
+    const bs = getComputedStyle(btn);
+    return {
+      cardRadius: cs.borderRadius,
+      cardPad: cs.paddingTop,
+      cardBg: cs.backgroundColor,
+      cardBorder: cs.borderTopColor,
+      btnRadius: bs.borderRadius,
+      btnHeight: btn.getBoundingClientRect().height,
+    };
+  });
+  record("Concentric card: 16px padding + 8px control = 24px radius", radii.cardRadius === "24px" && radii.cardPad === "16px" && radii.btnRadius === "8px", JSON.stringify(radii));
+  record("Card surface #121214, border text 12%", radii.cardBg === "rgb(18, 18, 20)" && radii.cardBorder === "rgba(244, 244, 245, 0.12)", `${radii.cardBg} ${radii.cardBorder}`);
+  await page.goto(`${base}/`, { waitUntil: "load" });
+  const pillAudit = await page.evaluate(() => {
+    const pills = [...document.querySelectorAll("body *")].filter((el) => getComputedStyle(el).borderRadius === "9999px");
+    return pills.map((el) => ({ tag: el.tagName, text: el.textContent.trim(), radius: getComputedStyle(el).borderRadius, height: el.getBoundingClientRect().height }));
+  });
+  record(
+    "Pills only for small badges (Stub pill, height < 32px)",
+    pillAudit.length === 1 && pillAudit[0].tag === "SPAN" && pillAudit[0].text === "Stub" && pillAudit[0].height < 32,
+    JSON.stringify(pillAudit),
+  );
+
+  // Status badges: colour only on small badges, quiet surfaces.
+  await page.goto(`${base}/status`, { waitUntil: "load" });
+  const statusColors = await page.evaluate(() => {
+    const allowed = new Set(["rgb(244, 244, 245)", "rgb(161, 161, 170)", "rgb(130, 199, 157)", "rgb(216, 179, 108)", "rgb(220, 143, 143)"]);
+    const els = [...document.querySelectorAll("main *")].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+    const textColors = [...new Set(els.map((el) => getComputedStyle(el).color).filter((c) => c !== "rgba(0, 0, 0, 0)"))];
+    const bgColors = [...new Set(els.map((el) => getComputedStyle(el).backgroundColor).filter((c) => c !== "rgba(0, 0, 0, 0)"))];
+    const coloredBadgesOnly = els
+      .filter((el) => ["rgb(130, 199, 157)", "rgb(216, 179, 108)", "rgb(220, 143, 143)"].includes(getComputedStyle(el).color))
+      .every((el) => el.classList.contains("rounded-pill"));
+    return { textColors, bgColors, coloredBadgesOnly, unknown: textColors.filter((c) => !allowed.has(c)) };
+  });
+  record("Status: status colours only on small badges", statusColors.coloredBadgesOnly, JSON.stringify(statusColors));
+  record("Status: no unexpected text colours", statusColors.unknown.length === 0, JSON.stringify(statusColors.unknown));
+
+  finishGroup("Design tokens, typography, radii & motion", before);
+  await context.close();
+}
+
+// ---------------------------------------------------------------------------
+// 5. Responsive: widths 320..1920, overflow, tap targets, screenshots
+// ---------------------------------------------------------------------------
+{
+  const before = failures;
+  group("Responsive mobile/tablet/desktop sweep");
+  const widths = [320, 360, 375, 390, 414, 768, 1024, 1440, 1920];
+  const { context, page, errors } = await newPage(desktop);
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: width < 640 ? 760 : 900 });
+    for (const route of ROUTES) {
+      await page.goto(`${base}${route}`, { waitUntil: "load" });
+      const layout = await page.evaluate(() => {
+        const vw = window.innerWidth;
+        const de = document.documentElement;
+        const targets = [...document.querySelectorAll("a, button")].map((el) => {
+          const r = el.getBoundingClientRect();
+          return { text: (el.textContent ?? "").trim().slice(0, 24), w: r.width, h: r.height };
+        });
+        const small = targets.filter((t) => t.w < 43.5 || t.h < 43.5);
+        const overflowing = [...document.querySelectorAll("body *")]
+          .filter((el) => {
+            const cs = getComputedStyle(el);
+            if (cs.position === "absolute" && el.classList.contains("sr-only")) return false;
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && (r.right > vw + 0.5 || r.left < -0.5);
+          })
+          .map((el) => `${el.tagName}.${String(el.className).slice(0, 40)}[${Math.round(el.getBoundingClientRect().right)}]`);
+        return {
+          scrollW: de.scrollWidth,
+          bodyScrollW: document.body.scrollWidth,
+          vw,
+          small,
+          overflowing: overflowing.slice(0, 5),
+        };
+      });
+      record(`${width}px ${route}: no horizontal scroll`, layout.scrollW <= layout.vw && layout.bodyScrollW <= layout.vw, `scrollW=${layout.scrollW}/${layout.bodyScrollW} vw=${layout.vw}`);
+      record(`${width}px ${route}: nothing clipped past viewport`, layout.overflowing.length === 0, layout.overflowing.join(", "));
+      record(`${width}px ${route}: tap targets >= 44px`, layout.small.length === 0, JSON.stringify(layout.small));
+    }
+  }
+  record("responsive sweep: no console errors", errors.length === 0, errors.join(" | "));
+
+  // Full-page screenshots for visual UAT (desktop, tablet, mobile, small).
+  const shotViewports = [
+    ["desktop", 1440, 900, 2],
+    ["tablet", 768, 1024, 1],
+    ["mobile", 375, 812, 2],
+    ["small", 320, 700, 2],
+  ];
+  for (const [name, width, height, dpr] of shotViewports) {
+    const shotContext = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr });
+    const shotPage = await shotContext.newPage();
+    await shotPage.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => {} } });
+    });
+    for (const route of ROUTES) {
+      await shotPage.goto(`${base}${route}`, { waitUntil: "load" });
+      const file = `${shotDir}/${name}-${route === "/" ? "home" : route.slice(1)}.png`;
+      await shotPage.screenshot({ path: file, fullPage: true });
+    }
+    await shotContext.close();
+  }
+  finishGroup("Responsive mobile/tablet/desktop sweep", before);
+  await context.close();
+}
+
+// ---------------------------------------------------------------------------
+// 6. Accessibility (axe-core WCAG 2.0/2.1 A & AA) desktop + mobile
+// ---------------------------------------------------------------------------
+{
+  const before = failures;
+  group("Accessibility (axe-core WCAG A/AA)");
+  for (const [vpName, viewport] of [
+    ["desktop", desktop],
+    ["mobile", mobile],
+  ]) {
+    const { context, page } = await newPage(viewport);
+    for (const route of ROUTES) {
+      await page.goto(`${base}${route}`, { waitUntil: "load" });
+      await page.addScriptTag({ content: axeSource });
+      const axe = await page.evaluate(async () => {
+        const result = await window.axe.run(document, {
+          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+        });
+        return {
+          violations: result.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help, targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")) })),
+          passes: result.passes.length,
+          incomplete: result.incomplete.map((v) => v.id),
+        };
+      });
+      record(`${vpName} ${route}: axe violations = 0`, axe.violations.length === 0, JSON.stringify(axe.violations));
+    }
+    await context.close();
+  }
+  finishGroup("Accessibility (axe-core WCAG A/AA)", before);
+}
+
+// ---------------------------------------------------------------------------
+// 7. HTTP endpoints & assets (live/local)
+// ---------------------------------------------------------------------------
+{
+  const before = failures;
+  group("HTTP endpoints & assets");
+  const { context, page } = await newPage(desktop);
+  await page.goto(`${base}/`, { waitUntil: "load" });
+  const paths = ["/", "/run", "/specialize", "/receipt", "/status", "/status/", "/robots.txt", "/favicon.svg"];
+  const httpResults = await page.evaluate(async (urls) => {
+    const out = {};
+    for (const path of urls) {
+      const res = await fetch(path, { cache: "no-store" });
+      out[path] = { status: res.status, type: res.headers.get("content-type") ?? "", text: await res.text() };
+    }
+    return out;
+  }, paths);
+  for (const path of paths) {
+    const res = httpResults[path];
+    record(`GET ${path} -> 200`, res.status === 200, `status=${res.status}`);
+    if (path === "/status" || path === "/") {
+      record(`GET ${path} content-type text/html`, res.type.includes("text/html"), res.type);
+    }
+  }
+  const assetPaths = await page.evaluate(() =>
+    [...new Set([...document.querySelectorAll('script[src^="/assets/"], link[rel="stylesheet"][href^="/assets/"]')].map((el) => el.getAttribute("src") ?? el.getAttribute("href")))],
+  );
+  record("Home HTML references hashed JS + CSS assets", assetPaths.some((a) => a.endsWith(".js")) && assetPaths.some((a) => a.endsWith(".css")), JSON.stringify(assetPaths));
+  const assetResults = await page.evaluate(async (urls) => {
+    const out = {};
+    for (const path of urls) {
+      const res = await fetch(path, { cache: "no-store" });
+      out[path] = { status: res.status, bytes: (await res.text()).length };
+    }
+    return out;
+  }, assetPaths);
+  for (const asset of assetPaths) {
+    record(`Asset ${asset} -> 200`, assetResults[asset].status === 200 && assetResults[asset].bytes > 1000, JSON.stringify(assetResults[asset]));
+  }
+  await context.close();
+  finishGroup("HTTP endpoints & assets", before);
+}
+
+await browser.close();
+
+const summary = {
+  base,
+  when: new Date().toISOString(),
+  checks,
+  passed: checks - failures,
+  failed: failures,
+  failures: results.filter((r) => !r.ok),
+  results,
+};
+writeFileSync(resolve(shotDir, "uat-report.json"), JSON.stringify(summary, null, 2));
+
+console.log(`\n${failures === 0 ? "UAT PASS" : "UAT FAIL"} — ${checks - failures}/${checks} checks passed against ${base}`);
+if (failures > 0) {
+  console.log("Failed checks:");
+  for (const f of summary.failures) console.log(` - ${f.id}${f.detail ? ` :: ${f.detail}` : ""}`);
+  process.exitCode = 1;
+}
