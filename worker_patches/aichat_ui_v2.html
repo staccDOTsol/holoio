@@ -1691,8 +1691,8 @@ a { color: var(--accent-2); }
     else if (walletConnected && walletConnected.id === w.id) { hint.textContent = "Connected: " + walletConnected.address.slice(0, 6) + "..." + walletConnected.address.slice(-4) + " on " + chainShortLabel(walletNetworkFor(w)); }
     else if (w.kind === "multi") { hint.textContent = w.name + " supports EVM and Solana. Selected: " + chainShortLabel(walletNetworkFor(w)) + (walletNetworkFor(w) === SOL_NETWORK ? " (x402 exact USDC)." : " (x402 upto USDC)."); }
     else if (w.kind === "walletconnect-evm") { hint.textContent = "WalletConnect opens a QR / deep link for any WalletConnect wallet on " + chainShortLabel(walletNetworkFor(w)) + "."; }
-    else if (w.kind === "walletconnect-solana") { hint.textContent = "WalletConnect Solana opens a QR / deep link for Solana wallets. Pays USDC on Solana."; }
-    else if (w.kind === "solana") { hint.textContent = "Pays USDC on Solana via " + w.name + " with an x402 exact transaction."; }
+    else if (w.kind === "walletconnect-solana") { hint.textContent = "WalletConnect Solana opens a QR / deep link for Solana wallets. Sends USDC on Solana and auto-claims credits."; }
+    else if (w.kind === "solana") { hint.textContent = "Sends USDC on Solana via " + w.name + "; wallet pays network fee; credits auto-claim."; }
     else { hint.textContent = "Pays USDC on " + chainShortLabel(walletNetworkFor(w)) + " via " + w.name + " with x402 upto (one Permit2 signature)."; }
   }
   function renderTopup() {
@@ -1731,7 +1731,7 @@ a { color: var(--accent-2); }
     $("topupCta").disabled = topupBusy || (payMethod === "wallet" && !w) || customBad;
     $("topupNote").textContent = payMethod === "card"
       ? "Stripe opens in a new window; credits appear here automatically after payment."
-      : "Pick a browser wallet and chain. EVM uses x402 upto Permit2 on USDC. Solana uses x402 exact USDC. WalletConnect supported for both.";
+      : "Pick a browser wallet and chain. EVM uses x402 upto Permit2 on USDC. Solana sends USDC from your wallet and auto-claims credits. WalletConnect supported for both.";
   }
   function extractKeyFrom(obj) {
     if (!obj || typeof obj !== "object") return "";
@@ -1957,44 +1957,43 @@ a { color: var(--accent-2); }
       var ownerPub = provider.publicKey ? provider.publicKey.toString() : "";
       if (!ownerPub) throw new Error("No Solana account selected");
       walletConnected = { id: wallet.id, address: ownerPub };
-      setTopupMsg("Preparing x402 exact payment on Solana...", "");
+      setTopupMsg("Preparing Solana USDC top-up...", "");
       var pr = await fetch("/api/v1/topup/x402-upto/prepare", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ packId: pack.id, network: SOL_NETWORK }, pack.id === "custom" ? { amount_usd: pack.usd } : {})) });
       var j = await pr.json();
-      if (!j || !j.ok || !j.requirement) throw new Error((j && j.error) || "Could not prepare Solana x402 payment");
+      if (!j || !j.ok || !j.requirement) throw new Error((j && j.error) || "Could not prepare Solana payment");
       var req = j.requirement;
+      var bhResp = await fetch("/api/v1/topup/solana/blockhash", { cache: "no-store" });
+      var bhJson = bhResp.ok ? await bhResp.json() : null;
+      var blockhash = bhJson && bhJson.blockhash ? bhJson.blockhash : (req.extra && req.extra.recentBlockhash);
+      if (!blockhash) throw new Error("No recent Solana blockhash from server");
       setTopupMsg("Loading Solana transaction builder...", "");
       var sol = await import("https://esm.sh/@solana/web3.js@1.95.8");
-      var blockhash = req.extra && req.extra.recentBlockhash;
-      try {
-        var bhResp = await fetch("/api/v1/topup/solana/blockhash", { cache: "no-store" });
-        var bhJson = bhResp.ok ? await bhResp.json() : null;
-        if (bhJson && bhJson.blockhash) blockhash = bhJson.blockhash;
-      } catch (e) {}
-      if (!blockhash) throw new Error("No recent Solana blockhash from server");
       var TOKEN_PROGRAM = new sol.PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
       var ATA_PROGRAM = new sol.PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+      var MEMO_PROGRAM = new sol.PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
       var owner = new sol.PublicKey(ownerPub);
       var mint = new sol.PublicKey(req.asset);
       var payTo = new sol.PublicKey(req.payTo);
-      var feePayer = new sol.PublicKey(req.extra.feePayer);
       var sourceAta = sol.PublicKey.findProgramAddressSync([owner.toBuffer(), TOKEN_PROGRAM.toBuffer(), mint.toBuffer()], ATA_PROGRAM)[0];
       var destAta = sol.PublicKey.findProgramAddressSync([payTo.toBuffer(), TOKEN_PROGRAM.toBuffer(), mint.toBuffer()], ATA_PROGRAM)[0];
-      var COMPUTE_BUDGET = new sol.PublicKey("ComputeBudget111111111111111111111111111111");
-      var MEMO_PROGRAM = new sol.PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
-      var cuLimit = new Uint8Array(5);
-      cuLimit[0] = 2;
-      new DataView(cuLimit.buffer).setUint32(1, 200000, true);
-      var cuPrice = new Uint8Array(9);
-      cuPrice[0] = 3;
-      new DataView(cuPrice.buffer).setBigUint64(1, 1000n, true);
       var tdata = new Uint8Array(10);
       tdata[0] = 12;
       new DataView(tdata.buffer).setBigUint64(1, BigInt(req.amount), true);
       tdata[9] = 6;
       var memoBytes = new TextEncoder().encode(randomNonceHex().slice(2, 34));
       var ixs = [
-        new sol.TransactionInstruction({ programId: COMPUTE_BUDGET, keys: [], data: cuLimit }),
-        new sol.TransactionInstruction({ programId: COMPUTE_BUDGET, keys: [], data: cuPrice }),
+        new sol.TransactionInstruction({
+          programId: ATA_PROGRAM,
+          keys: [
+            { pubkey: owner, isSigner: true, isWritable: true },
+            { pubkey: destAta, isSigner: false, isWritable: true },
+            { pubkey: payTo, isSigner: false, isWritable: false },
+            { pubkey: mint, isSigner: false, isWritable: false },
+            { pubkey: sol.SystemProgram.programId, isSigner: false, isWritable: false },
+            { pubkey: TOKEN_PROGRAM, isSigner: false, isWritable: false }
+          ],
+          data: new Uint8Array([1])
+        }),
         new sol.TransactionInstruction({
           programId: TOKEN_PROGRAM,
           keys: [
@@ -2007,37 +2006,56 @@ a { color: var(--accent-2); }
         }),
         new sol.TransactionInstruction({ programId: MEMO_PROGRAM, keys: [], data: memoBytes })
       ];
-      var msgV0 = new sol.TransactionMessage({ payerKey: feePayer, recentBlockhash: blockhash, instructions: ixs }).compileToV0Message();
+      // User's Phantom/Backpack wallet pays the small Solana fee and signs; Phantom may add Lighthouse assertions safely.
+      var msgV0 = new sol.TransactionMessage({ payerKey: owner, recentBlockhash: blockhash, instructions: ixs }).compileToV0Message();
       var tx = new sol.VersionedTransaction(msgV0);
-      setTopupMsg("Sign the Solana payment in " + wallet.name + "...", "");
-      var signed = await provider.signTransaction(tx);
-      var raw = signed.serialize ? signed.serialize() : signed;
-      var b64 = bytesToBase64(raw);
-      setTopupMsg("Submitting Solana x402 payment...", "");
-      var body = Object.assign({ packId: pack.id, network: SOL_NETWORK, paymentPayload: { x402Version: 2, accepted: req, payload: { transaction: b64 } } }, pack.id === "custom" ? { amount_usd: pack.usd } : {});
-      if (chatKey) body.topUpToken = chatKey;
-      var sr = await fetch("/api/v1/topup/x402-upto/settle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      var sj = await sr.json();
-      topupBusy = false; renderTopup();
-      if (!sr.ok || !sj.ok) {
-        var err = sj.error || "Solana x402 settle failed";
-        if (sj.facilitator && (sj.facilitator.invalidReason || sj.facilitator.errorReason)) err += " (" + (sj.facilitator.invalidReason || sj.facilitator.errorReason) + ")";
-        setTopupMsg("Solana payment failed at " + (sj.stage || "settle") + ": " + err, "err");
-        return;
+      setTopupMsg("Approve and send the USDC transfer in " + wallet.name + "...", "");
+      var sig = "";
+      if (typeof provider.signAndSendTransaction === "function") {
+        var sent = await provider.signAndSendTransaction(tx);
+        if (typeof sent === "string") sig = sent;
+        else if (sent && sent.signature) sig = typeof sent.signature === "string" ? sent.signature : sent.signature.toString();
+        else if (sent && typeof sent.serialize === "function") {
+          var rawSent = sent.serialize ? sent.serialize() : sent;
+          var sr2 = await fetch("/api/v1/topup/solana/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ transaction: bytesToBase64(rawSent) }) });
+          var sj2 = await sr2.json(); if (!sr2.ok || !sj2.ok) throw new Error(sj2.error || "send failed"); sig = sj2.signature;
+        } else sig = String(sent || "");
+      } else {
+        var signed = await provider.signTransaction(tx);
+        var raw = signed.serialize ? signed.serialize() : signed;
+        var sr = await fetch("/api/v1/topup/solana/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ transaction: bytesToBase64(raw) }) });
+        var sj = await sr.json(); if (!sr.ok || !sj.ok) throw new Error(sj.error || "send failed"); sig = sj.signature;
       }
-      var key = extractKeyFrom(sj) || extractKeyFrom(sj.claim);
-      if (key) { adoptKey(key, extractCreditsFrom(sj, pack.credits), "Solana " + pack.label); return; }
-      setTopupMsg("Settled on Solana (tx " + String(sj.tx).slice(0, 12) + "...). Claiming credits...", "");
-      var cbody = Object.assign({ chain: "solana", txSig: sj.tx }, chatKey ? { topUpToken: chatKey } : {});
-      var cr = await fetch("/api/x402/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cbody) });
-      var cj = await cr.json();
-      var k2 = extractKeyFrom(cj);
-      if (k2) adoptKey(k2, extractCreditsFrom(cj, pack.credits), "Solana " + pack.label);
-      else setTopupMsg("Solana payment settled (tx " + String(sj.tx).slice(0, 12) + "...). Paste tx in Claim payment below if credits do not appear.", "err");
+      if (!sig) throw new Error("Wallet did not return a Solana transaction signature");
+      setTopupMsg("Sent " + sig.slice(0, 10) + "... on Solana. Claiming credits...", "");
+      var claimed = null;
+      for (var ci = 0; ci < 10; ci++) {
+        try {
+          var cbody = { chain: "solana", txSig: sig };
+          if (chatKey) cbody.topUpToken = chatKey;
+          var cr = await fetch("/api/x402/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cbody) });
+          var cj = await cr.json().catch(() => null);
+          var k = extractKeyFrom(cj);
+          if (cr.ok && cj && cj.ok !== false && k) { claimed = { key: k, credits: extractCreditsFrom(cj, pack.credits) }; break; }
+        } catch (e) {}
+        await new Promise(function (r2) { setTimeout(r2, 2000); });
+      }
+      topupBusy = false; renderTopup();
+      if (claimed) {
+        adoptKey(claimed.key, claimed.credits, "Solana " + pack.label);
+      } else {
+        var cbody2 = { chain: "solana", txSig: sig };
+        if (chatKey) cbody2.topUpToken = chatKey;
+        var cr3 = await fetch("/api/x402/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cbody2) });
+        var cj3 = await cr3.json().catch(() => null);
+        var k3 = extractKeyFrom(cj3);
+        if (k3) adoptKey(k3, extractCreditsFrom(cj3, pack.credits), "Solana " + pack.label);
+        else setTopupMsg("Sent on Solana (tx " + sig.slice(0, 12) + "...). Claim pending: paste tx in Pay from another wallet or chain to claim.", "err");
+      }
     } catch (e) {
       topupBusy = false; renderTopup();
       var msg = e && e.message ? e.message : String(e);
-      if (e && (e.code === 4001 || /user rejected|rejected/i.test(msg))) msg = "Wallet request canceled.";
+      if (e && (e.code === 4001 || /user rejected|rejected|canceled/i.test(msg))) msg = "Wallet request canceled.";
       setTopupMsg("Solana payment failed: " + msg, "err");
     }
   }
