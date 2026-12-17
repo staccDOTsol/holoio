@@ -22,6 +22,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import urllib.request
+import urllib.error
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -361,6 +363,123 @@ def cmd_capture_verify(args: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------------------
+# Live graph / chat / Arrow route / realtime pricing verbs
+# ---------------------------------------------------------------------------
+
+def _http_json(url: str, body: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None, timeout: float = 30.0) -> Any:
+    h = {"User-Agent": "holo-cli/1", "Accept": "application/json"}
+    if headers:
+        h.update(headers)
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode()
+        h["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=h)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8", "replace"))
+
+
+def cmd_graph_models(args: argparse.Namespace) -> int:
+    url = args.registry.rstrip("/") + "/v1/models"
+    try:
+        d = _http_json(url)
+    except Exception as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    data = d.get("data") or []
+    if args.json:
+        _print_json(d)
+        return 0
+    man = d.get("manifest") or {}
+    counts: Dict[str, int] = {}
+    for m in data:
+        dom = str(m.get("domain") or "unknown")
+        counts[dom] = counts.get(dom, 0) + 1
+    _kv([("registry", args.registry), ("models", str(len(data))), ("dynamic", str(man.get("dynamic"))),
+         ("manifest_sha256", str(man.get("sha256") or "")[:16]), ("specialists", str(sum(v for k, v in counts.items() if k.startswith("specialist:")))),
+         ("domains", ", ".join(f"{k}={v}" for k, v in sorted(counts.items())[:12]))])
+    for m in data[: args.limit]:
+        print(f"  {m.get('id')}  domain={m.get('domain')}  endpoint={m.get('endpoint')}")
+    return 0
+
+
+def cmd_graph_route(args: argparse.Namespace) -> int:
+    url = args.pod.rstrip("/") + "/route"
+    try:
+        d = _http_json(url, {"prompt": args.prompt, "top_k": args.top_k})
+    except Exception as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    if args.json:
+        _print_json(d)
+        return 0
+    _kv([("chosen", str(d.get("chosen"))), ("method", str(d.get("method"))), ("gks", str(d.get("gks"))),
+         ("modules_used", str(d.get("modules_used"))), ("gated", ", ".join(d.get("gated") or []))])
+    for eid, sc in list((d.get("scores") or {}).items())[: args.top_k]:
+        print(f"  {eid}: {sc}")
+    return 0
+
+
+def cmd_graph_chat(args: argparse.Namespace) -> int:
+    endpoint = args.endpoint or "https://aichat.fyi/v1/chat/completions"
+    headers = {}
+    if args.key:
+        headers["X-Holosol-Session"] = args.key
+    body = {"model": args.model, "messages": [{"role": "user", "content": args.prompt}], "stream": False}
+    if args.max_tokens:
+        body["max_tokens"] = args.max_tokens
+    try:
+        d = _http_json(endpoint, body, headers=headers, timeout=args.timeout)
+    except urllib.error.HTTPError as e:
+        print(f"http {e.code}: {e.read().decode('utf-8', 'replace')[:400]}", file=sys.stderr)
+        return 1
+    except Exception as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    if args.json:
+        _print_json(d)
+        return 0
+    msg = (((d.get("choices") or [{}])[0]).get("message") or {})
+    print(msg.get("content") or msg.get("reasoning_content") or "")
+    return 0
+
+
+def cmd_price_quote(args: argparse.Namespace) -> int:
+    from swarm.realtime_pricing import RateScope, ScopedPricingProfile, pricing_trace, scoped_use
+    profile = ScopedPricingProfile(
+        floor_micro_usd=args.floor_micro_usd, base_micro_usd=args.base_micro_usd,
+        ceiling_micro_usd=args.ceiling_micro_usd,
+        scopes={
+            "global": RateScope(args.global_bump_bps, args.global_half_life),
+            "base": RateScope(args.base_bump_bps, args.base_half_life),
+            "variant": RateScope(args.variant_bump_bps, args.variant_half_life),
+            "node": RateScope(args.node_bump_bps, args.node_half_life),
+        },
+    )
+    ev: Dict[str, Any] = {}
+    scopes_used = ["global", "base", "variant", "node"]
+    for i in range(args.uses):
+        ev = scoped_use(ev, scopes_used, 0)
+    tr = pricing_trace(profile, args.base_micro_usd, ev, args.age)
+    if args.json:
+        _print_json(tr)
+    else:
+        _kv([("price_micro_usd", str(tr["price_micro_usd"])), ("raw_micro_usd", str(tr["raw_price_micro_usd"])),
+             ("base_micro_usd", str(tr["base_micro_usd"])), ("age_s", str(args.age)), ("uses", str(args.uses)),
+             ("surges_bps", ", ".join(f"{k}={v['surge_bps']}" for k, v in tr["scopes"].items()))])
+    return 0
+
+
+def cmd_price_simulate(args: argparse.Namespace) -> int:
+    import subprocess
+    script = Path(__file__).resolve().parent.parent / "scripts" / "realtime_pricing_sim.py"
+    if script.exists():
+        return subprocess.call([sys.executable, str(script)])
+    print("script not found", file=sys.stderr)
+    return 1
+
+
+# ---------------------------------------------------------------------------
 # Parser
 # ---------------------------------------------------------------------------
 
@@ -449,6 +568,50 @@ def build_parser() -> argparse.ArgumentParser:
     cver.add_argument("--json", action="store_true")
     _add_home(cver)
     cver.set_defaults(func=cmd_capture_verify)
+
+    graph = sub.add_parser("graph", help="live HoloWire graph models, Arrow route, chat")
+    gsub = graph.add_subparsers(dest="action", required=True)
+    gm = gsub.add_parser("models", help="list live graph-discovered models")
+    gm.add_argument("--registry", default="https://rpc.holosol.xyz")
+    gm.add_argument("--limit", type=int, default=40)
+    gm.add_argument("--json", action="store_true")
+    gm.set_defaults(func=cmd_graph_models)
+    gr = gsub.add_parser("route", help="Arrow route a prompt on a live serve worker")
+    gr.add_argument("--pod", default="https://n3vx92vid6irhx-19123.proxy.runpod.net")
+    gr.add_argument("--prompt", required=True)
+    gr.add_argument("--top-k", type=int, default=3)
+    gr.add_argument("--json", action="store_true")
+    gr.set_defaults(func=cmd_graph_route)
+    gc = gsub.add_parser("chat", help="chat with a graph-discovered chat model through aichat.fyi")
+    gc.add_argument("--prompt", required=True)
+    gc.add_argument("--model", default="holowire-qwen4-35b-a3b")
+    gc.add_argument("--key", default=None, help="Holosol prepaid key (2 credits per reply)")
+    gc.add_argument("--endpoint", default=None)
+    gc.add_argument("--max-tokens", type=int, default=None)
+    gc.add_argument("--timeout", type=float, default=60.0)
+    gc.add_argument("--json", action="store_true")
+    gc.set_defaults(func=cmd_graph_chat)
+
+    price = sub.add_parser("price", help="realtime bonding-curve charges (global/base/variant/node)")
+    psub = price.add_subparsers(dest="action", required=True)
+    pq = psub.add_parser("quote", help="quote effective price from scoped surge curves")
+    pq.add_argument("--base-micro-usd", type=int, default=1000)
+    pq.add_argument("--floor-micro-usd", type=int, default=100)
+    pq.add_argument("--ceiling-micro-usd", type=int, default=50000)
+    pq.add_argument("--global-bump-bps", type=int, default=50)
+    pq.add_argument("--base-bump-bps", type=int, default=100)
+    pq.add_argument("--variant-bump-bps", type=int, default=300)
+    pq.add_argument("--node-bump-bps", type=int, default=700)
+    pq.add_argument("--global-half-life", type=int, default=180)
+    pq.add_argument("--base-half-life", type=int, default=120)
+    pq.add_argument("--variant-half-life", type=int, default=60)
+    pq.add_argument("--node-half-life", type=int, default=30)
+    pq.add_argument("--uses", type=int, default=1)
+    pq.add_argument("--age", type=int, default=0)
+    pq.add_argument("--json", action="store_true")
+    pq.set_defaults(func=cmd_price_quote)
+    ps = psub.add_parser("simulate", help="run scoped realtime pricing simulation")
+    ps.set_defaults(func=cmd_price_simulate)
 
     return parser
 

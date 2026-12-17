@@ -1,0 +1,403 @@
+"""Realtime bonding-curve style charges (deterministic integer micro-USD).
+
+Mechanic
+--------
+Each domain / expert has a price curve:
+
+    price(t) = clamp(base + decayed_bumps(t), floor, ceiling)
+    decayed_bumps(t) = sum_i bump * units_i * 0.5 ** ((t - ts_i) / half_life)
+
+- On every paid use at time ts_i the curve bumps by ``bump_micro_usd * units``.
+- Between uses the bump decays smoothly (exponential half-life).
+- The result is clamped to [floor_micro_usd, ceiling_micro_usd].
+- All arithmetic is deterministic fixed-point Q32 integer math, so every node
+  computes the exact same price at a given timestamp from the same event list.
+
+Routing value (never buys routing weight, only exposes price to selection):
+
+    value(expert) = arrow_score * trust / effective_price_micro_usd
+
+The lowest-cost / highest-trust / best Arrow-fit provider wins ties by id.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Dict, Iterable, List, Sequence, Tuple
+
+Q = 1 << 32  # fixed-point denominator (Q32)
+
+__all__ = [
+    "Q",
+    "PriceCurve",
+    "decay_factor_q32",
+    "decayed_bump_micro_usd",
+    "price_micro_usd",
+    "add_use",
+    "best_value_choice",
+    "simulate_curve",
+]
+
+
+def decay_factor_q32(half_life_seconds: int) -> int:
+    """Per-second multiplicative decay in Q32 fixed point for a half-life.
+
+    ``factor ** half_life_seconds == 0.5`` (within fixed-point rounding).
+    """
+    if not isinstance(half_life_seconds, int) or half_life_seconds < 1:
+        raise ValueError("half_life_seconds must be an int >= 1")
+    return int(round((0.5 ** (1.0 / float(half_life_seconds))) * Q))
+
+
+def _fmul(a: int, b: int) -> int:
+    return (a * b) >> 32
+
+
+def _fpow(base_q: int, exponent: int) -> int:
+    """Fixed-point Q32 exponentiation by squaring."""
+    if exponent < 0:
+        raise ValueError("exponent must be >= 0")
+    result = Q
+    b = base_q
+    e = exponent
+    while e:
+        if e & 1:
+            result = _fmul(result, b)
+        e >>= 1
+        if e:
+            b = _fmul(b, b)
+    return result
+
+
+@dataclass(frozen=True)
+class PriceCurve:
+    floor_micro_usd: int
+    base_micro_usd: int
+    ceiling_micro_usd: int
+    bump_micro_usd: int
+    half_life_seconds: int = 60
+
+    def __post_init__(self) -> None:
+        for name in ("floor_micro_usd", "base_micro_usd", "ceiling_micro_usd", "bump_micro_usd"):
+            v = getattr(self, name)
+            if not isinstance(v, int) or isinstance(v, bool):
+                raise ValueError(f"{name} must be an int")
+        if self.floor_micro_usd < 0:
+            raise ValueError("floor_micro_usd must be >= 0")
+        if self.bump_micro_usd < 0:
+            raise ValueError("bump_micro_usd must be >= 0")
+        if self.base_micro_usd < 0 or self.base_micro_usd > self.ceiling_micro_usd:
+            raise ValueError("require 0 <= base <= ceiling")
+        if not isinstance(self.half_life_seconds, int) or self.half_life_seconds < 1:
+            raise ValueError("half_life_seconds must be an int >= 1")
+        object.__setattr__(self, "decay_q32", decay_factor_q32(self.half_life_seconds))
+
+
+def _normalize_events(events: Iterable[Tuple[int, int]], now: int) -> List[Tuple[int, int]]:
+    if not isinstance(now, int) or isinstance(now, bool) or now < 0:
+        raise ValueError("now must be a non-negative int timestamp")
+    out: List[Tuple[int, int]] = []
+    for ev in events:
+        if len(ev) != 2:
+            raise ValueError("event must be (timestamp_s, units)")
+        ts, units = ev
+        if not isinstance(ts, int) or isinstance(ts, bool) or ts < 0:
+            raise ValueError("event timestamp must be a non-negative int")
+        if ts > now:
+            raise ValueError("event timestamp is in the future")
+        if not isinstance(units, int) or isinstance(units, bool) or units < 0:
+            raise ValueError("event units must be a non-negative int")
+        if units:
+            out.append((ts, units))
+    return out
+
+
+def decayed_bump_micro_usd(
+    curve: PriceCurve,
+    events: Iterable[Tuple[int, int]],
+    now: int,
+) -> int:
+    """Total decayed bump in integer micro-USD at timestamp ``now``."""
+    if not isinstance(curve, PriceCurve):
+        raise TypeError("curve must be a PriceCurve")
+    evs = _normalize_events(events, now)
+    if not evs or curve.bump_micro_usd == 0:
+        return 0
+    total_q = 0  # sum of bump * units * decay_q32(age)  (units: micro_usd * Q)
+    for ts, units in evs:
+        remaining_q = _fpow(curve.decay_q32, now - ts)
+        total_q += curve.bump_micro_usd * units * remaining_q
+    return total_q >> 32
+
+
+def price_micro_usd(
+    curve: PriceCurve,
+    events: Iterable[Tuple[int, int]],
+    now: int,
+) -> int:
+    """Effective price in micro-USD at ``now`` (floor..ceiling clamped)."""
+    bump = decayed_bump_micro_usd(curve, events, now)
+    raw = curve.base_micro_usd + bump
+    if raw < curve.floor_micro_usd:
+        return curve.floor_micro_usd
+    if raw > curve.ceiling_micro_usd:
+        return curve.ceiling_micro_usd
+    return raw
+
+
+def add_use(events: Iterable[Tuple[int, int]], timestamp_s: int, units: int = 1) -> Tuple[Tuple[int, int], ...]:
+    """Return a new event tuple with a use bump appended."""
+    evs = list(events)
+    if not isinstance(timestamp_s, int) or isinstance(timestamp_s, bool) or timestamp_s < 0:
+        raise ValueError("timestamp_s must be a non-negative int")
+    if not isinstance(units, int) or isinstance(units, bool) or units < 0:
+        raise ValueError("units must be a non-negative int")
+    if units:
+        evs.append((timestamp_s, units))
+    return tuple(sorted(evs))
+
+
+def best_value_choice(
+    candidates: Sequence[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """Pick best value = arrow_score * trust / price_usd.
+
+    Each candidate dict must contain id, arrow_score, trust, price_micro_usd.
+    Ties break deterministically by lowest id. Buying routing weight is not a
+    field here on purpose.
+    """
+    if not candidates:
+        raise ValueError("no candidates")
+    best = None
+    best_key = None
+    for c in candidates:
+        cid = str(c["id"])
+        score = float(c["arrow_score"])
+        trust = float(c["trust"])
+        price = int(c["price_micro_usd"])
+        if price <= 0:
+            raise ValueError("price_micro_usd must be > 0")
+        if score < 0 or trust < 0:
+            raise ValueError("arrow_score and trust must be >= 0")
+        # Compare exactly with cross-multiplication? Use float value with
+        # deterministic id tie-break; values are small and finite.
+        value = (score * trust) / float(price)
+        key = (-value, cid)
+        if best_key is None or key < best_key:
+            best = c
+            best_key = key
+    assert best is not None
+    return dict(best)
+
+
+def simulate_curve(curve: PriceCurve, use_times: Sequence[int], horizon_s: int) -> List[Dict[str, int]]:
+    """Sample the curve at each event time and every ``horizon_s`` step."""
+    events: Tuple[Tuple[int, int], ...] = ()
+    out: List[Dict[str, int]] = []
+    for ts in sorted(use_times):
+        events = add_use(events, ts)
+        out.append({"t": ts, "event": 1, "price_micro_usd": price_micro_usd(curve, events, ts)})
+    if use_times:
+        last = max(use_times)
+        for t in range(last + horizon_s, last + 5 * curve.half_life_seconds + 1, horizon_s):
+            out.append({"t": t, "event": 0, "price_micro_usd": price_micro_usd(curve, events, t)})
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Scoped realtime rates: global, base-model, variant (category/adapter), node
+# ---------------------------------------------------------------------------
+
+BPS = 10_000
+
+
+@dataclass(frozen=True)
+class RateScope:
+    """One independent surge curve (e.g. global, base, variant, node).
+
+    Each scope has its own bump size in bps, its own half-life, and its own
+    ceiling. Effective surge for the scope is 10000 + decayed_bump_bps,
+    clamped to ceiling_bps (default 50000 = up to 5x).
+    """
+
+    bump_bps: int
+    half_life_seconds: int = 60
+    ceiling_bps: int = 50_000
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.bump_bps, int) or isinstance(self.bump_bps, bool) or self.bump_bps < 0:
+            raise ValueError("bump_bps must be an int >= 0")
+        if not isinstance(self.ceiling_bps, int) or isinstance(self.ceiling_bps, bool) or self.ceiling_bps < BPS:
+            raise ValueError("ceiling_bps must be an int >= 10000")
+        if not isinstance(self.half_life_seconds, int) or isinstance(self.half_life_seconds, bool) or self.half_life_seconds < 1:
+            raise ValueError("half_life_seconds must be an int >= 1")
+        object.__setattr__(self, "decay_q32", decay_factor_q32(self.half_life_seconds))
+
+
+@dataclass(frozen=True)
+class ScopedPricingProfile:
+    """Domain price bounds plus independent surge curves per scope."""
+
+    floor_micro_usd: int
+    base_micro_usd: int
+    ceiling_micro_usd: int
+    scopes: Dict[str, RateScope]
+    scope_order: Tuple[str, ...] = ("global", "base", "variant", "node")
+
+    def __post_init__(self) -> None:
+        if not (isinstance(self.floor_micro_usd, int) and self.floor_micro_usd >= 0):
+            raise ValueError("floor_micro_usd must be an int >= 0")
+        if not (isinstance(self.ceiling_micro_usd, int) and self.ceiling_micro_usd >= self.floor_micro_usd):
+            raise ValueError("ceiling_micro_usd must be >= floor_micro_usd")
+        if not (isinstance(self.base_micro_usd, int) and 0 <= self.base_micro_usd <= self.ceiling_micro_usd):
+            raise ValueError("require 0 <= base <= ceiling")
+        if not isinstance(self.scopes, dict) or not self.scopes:
+            raise ValueError("scopes must be a non-empty dict")
+        for name, scope in self.scopes.items():
+            if not isinstance(name, str) or not name:
+                raise ValueError("scope names must be non-empty strings")
+            if not isinstance(scope, RateScope):
+                raise TypeError(f"scope {name!r} must be a RateScope")
+        for name in self.scope_order:
+            if name not in self.scopes:
+                raise ValueError(f"profile missing scope {name!r}")
+
+
+def _normalize_scoped_events(
+    events_by_scope: Dict[str, Iterable[Tuple[int, int]]],
+    now: int,
+) -> Dict[str, Tuple[Tuple[int, int], ...]]:
+    if not isinstance(events_by_scope, dict):
+        raise TypeError("events_by_scope must be a dict")
+    out: Dict[str, Tuple[Tuple[int, int], ...]] = {}
+    for scope, evs in events_by_scope.items():
+        norm = _normalize_events(evs, now)
+        out[scope] = tuple(sorted(norm))
+    return out
+
+
+def scoped_use(
+    events_by_scope: Dict[str, Iterable[Tuple[int, int]]],
+    scopes: Iterable[str],
+    timestamp_s: int,
+    units: int = 1,
+) -> Dict[str, Tuple[Tuple[int, int], ...]]:
+    """Return a new event map with a bump appended to every listed scope."""
+    if not isinstance(timestamp_s, int) or isinstance(timestamp_s, bool) or timestamp_s < 0:
+        raise ValueError("timestamp_s must be a non-negative int")
+    if not isinstance(units, int) or isinstance(units, bool) or units < 0:
+        raise ValueError("units must be a non-negative int")
+    out: Dict[str, Tuple[Tuple[int, int], ...]] = {
+        k: tuple(v) for k, v in (events_by_scope or {}).items()
+    }
+    for scope in scopes:
+        cur = list(out.get(scope, ()))
+        if units:
+            cur.append((timestamp_s, units))
+            cur.sort()
+        out[scope] = tuple(cur)
+    return out
+
+
+def decayed_bump_bps(scope: RateScope, events: Iterable[Tuple[int, int]], now: int) -> int:
+    """Decayed bump for one scope in integer bps."""
+    if not isinstance(scope, RateScope):
+        raise TypeError("scope must be a RateScope")
+    evs = _normalize_events(events, now)
+    if not evs or scope.bump_bps == 0:
+        return 0
+    total_q = 0
+    for ts, units in evs:
+        remaining_q = _fpow(scope.decay_q32, now - ts)
+        total_q += scope.bump_bps * units * remaining_q
+    return total_q >> 32
+
+
+def scope_surge_bps(scope: RateScope, events: Iterable[Tuple[int, int]], now: int) -> int:
+    """Surge multiplier in bps for one scope at ``now`` (>= 10000)."""
+    val = BPS + decayed_bump_bps(scope, events, now)
+    if val > scope.ceiling_bps:
+        return scope.ceiling_bps
+    if val < BPS:
+        return BPS
+    return val
+
+
+def _effective_price_trace(
+    profile: ScopedPricingProfile,
+    base_micro_usd: int,
+    events_by_scope: Dict[str, Iterable[Tuple[int, int]]],
+    now: int,
+    scopes: Sequence[str] = (),
+) -> Dict[str, Any]:
+    if not isinstance(profile, ScopedPricingProfile):
+        raise TypeError("profile must be a ScopedPricingProfile")
+    if not isinstance(base_micro_usd, int) or isinstance(base_micro_usd, bool) or base_micro_usd < 0:
+        raise ValueError("base_micro_usd must be an int >= 0")
+    norm = _normalize_scoped_events(events_by_scope, now)
+    order = tuple(scopes) if scopes else profile.scope_order
+    per_scope: Dict[str, Dict[str, Any]] = {}
+    numer = base_micro_usd
+    denom = 1
+    for name in order:
+        if name not in profile.scopes:
+            continue
+        sc = profile.scopes[name]
+        bump = decayed_bump_bps(sc, norm.get(name, ()), now)
+        surge = scope_surge_bps(sc, norm.get(name, ()), now)
+        per_scope[name] = {
+            "surge_bps": surge,
+            "decayed_bump_bps": bump,
+            "bump_bps": sc.bump_bps,
+            "half_life_seconds": sc.half_life_seconds,
+            "ceiling_bps": sc.ceiling_bps,
+        }
+        numer *= surge
+        denom *= BPS
+    raw = (numer + denom // 2) // denom
+    clamped = profile.floor_micro_usd if raw < profile.floor_micro_usd else (
+        profile.ceiling_micro_usd if raw > profile.ceiling_micro_usd else raw
+    )
+    # Operator base within global bounds itself; if out of bounds expose clamp.
+    return {
+        "base_micro_usd": base_micro_usd,
+        "raw_price_micro_usd": raw,
+        "price_micro_usd": clamped,
+        "clamped_floor": clamped == profile.floor_micro_usd and raw < profile.floor_micro_usd,
+        "clamped_ceiling": clamped == profile.ceiling_micro_usd and raw > profile.ceiling_micro_usd,
+        "scopes": per_scope,
+    }
+
+
+def effective_price_micro_usd(
+    profile: ScopedPricingProfile,
+    base_micro_usd: int,
+    events_by_scope: Dict[str, Iterable[Tuple[int, int]]],
+    now: int,
+    scopes: Sequence[str] = (),
+) -> int:
+    """Final clamped price combining all independent scope surge curves."""
+    return int(_effective_price_trace(profile, base_micro_usd, events_by_scope, now, scopes)["price_micro_usd"])
+
+
+def pricing_trace(
+    profile: ScopedPricingProfile,
+    base_micro_usd: int,
+    events_by_scope: Dict[str, Iterable[Tuple[int, int]]],
+    now: int,
+    scopes: Sequence[str] = (),
+) -> Dict[str, Any]:
+    """Full per-scope trace for receipts/verification."""
+    return _effective_price_trace(profile, base_micro_usd, events_by_scope, now, scopes)
+
+
+__all__.extend([
+    "BPS",
+    "RateScope",
+    "ScopedPricingProfile",
+    "scoped_use",
+    "decayed_bump_bps",
+    "scope_surge_bps",
+    "effective_price_micro_usd",
+    "pricing_trace",
+])

@@ -114,7 +114,7 @@ class MultiLoRALinear(torch.nn.Module):
         if cap is not None:
             try:
                 with torch.no_grad():
-                    cap[self.module_name] = x.detach().float().reshape(-1, x.shape[-1]).mean(0).cpu().numpy()
+                    cap[self.module_name] = x.detach().float().reshape(-1, x.shape[-1]).cpu().numpy()
             except Exception:
                 pass
         y = torch.nn.functional.linear(x, self.weight, self.bias)
@@ -220,8 +220,7 @@ def load_specialists(base_id: str, adapter_root: str, device: torch.device, gene
                 if n in midx: layers[midx[n]] = (A, B)
             if not layers: continue
             verified = bool(man.get("verified", man.get("improved", True)))
-            ev = man.get("eval_after") or {}
-            trust = float(ev.get("acc", 1.0)) if isinstance(ev, dict) else 1.0
+            trust = float(man.get("trust", 1.0))
             exps.append(Expert(id=cat, layers=layers, verified=verified, trust=max(0.0, trust), domain=cat))
         router = ArrowRouter(exps, general_layers=gen_layers if used_gks else None, gks=used_gks, top_k=1, temperature=0.25, use_trust=True)
         STATE["arrow_router"] = router
@@ -230,6 +229,34 @@ def load_specialists(base_id: str, adapter_root: str, device: torch.device, gene
                                "gks": used_gks, "experts": list(router.active_ids), "gated": list(router.gated_ids),
                                "modules": len(modules), "general_root": general_root}
         print(json.dumps({"event": "arrow_router_ready", **STATE["arrow_info"]}), flush=True)
+        # Two-hop hop-1 request classifier: Ridge over hashed prompt word/bigram features.
+        try:
+            import hashlib as _hl, random as _rnd, re as _re
+            from swarm.router import RidgeClassifier
+            import train_hfindex_specialists as _TH
+            _DIM = 512
+            def _pf(text):
+                v = np.zeros(_DIM)
+                toks = _re.findall(r"[a-z0-9]+", str(text).lower())
+                for w in toks:
+                    v[int(_hl.sha256(w.encode()).hexdigest()[:8], 16) % _DIM] += 1.0
+                for a, b in zip(toks, toks[1:]):
+                    v[int(_hl.sha256((a + "_" + b).encode()).hexdigest()[:8], 16) % _DIM] += 1.0
+                nn = float(np.linalg.norm(v))
+                return v / nn if nn > 0 else v
+            _X = []; _y = []
+            for _c in manifests:
+                _r = _rnd.Random(8401 + sum(map(ord, _c)) * 1009)
+                for _ in range(120):
+                    _p, _a = _TH.gen_example(_r, _c)
+                    _X.append(_pf(_p)); _y.append(_c)
+            STATE["arrow_clf"] = RidgeClassifier(alpha=1.0).fit(np.asarray(_X), _y)
+            STATE["arrow_pf"] = _pf
+            STATE["arrow_info"]["two_hop"] = {"classifier": "ridge-text-hash", "features": _DIM, "train_n": len(_X)}
+            print(json.dumps({"event": "arrow_two_hop_ready", "train_n": len(_X)}), flush=True)
+        except Exception as _e:
+            STATE["arrow_clf"] = None
+            print(json.dumps({"event": "arrow_two_hop_err", "err": type(_e).__name__ + ": " + str(_e)[:200]}), flush=True)
     except Exception as e:
         STATE["arrow_info"] = {"ready": False, "error": type(e).__name__ + ": " + str(e)[:240]}
         print(json.dumps({"event": "arrow_router_err", **STATE["arrow_info"]}), flush=True)
@@ -273,44 +300,77 @@ def arrow_route(prompt: str, top_k: int = 1) -> dict:
         text = prompt + "\n"
     device = next(model.parameters()).device
     enc = tok(text, return_tensors="pt", truncation=True, max_length=1024).to(device)
+    # Hop 1: request classifier narrows to top verified candidates.
+    cand_ids = list(router.active_ids)
+    hop1 = None
+    clf = STATE.get("arrow_clf"); pf = STATE.get("arrow_pf")
+    if clf is not None and pf is not None:
+        try:
+            scores = clf.decision_function(pf(prompt))
+            classes = np.array(clf.classes_)
+            order = [str(c) for c in classes[np.argsort(-np.asarray(scores, dtype=np.float64))]]
+            ranked = [c for c in order if c in router.active_ids]
+            if ranked:
+                cand_ids = ranked[: max(1, min(3, len(ranked)))]
+                hop1 = {"method": "ridge-text-hash", "candidates": cand_ids,
+                        "top": [{"id": c, "score": round(float(scores[list(classes).index(c)]), 6)} for c in order[:5]]}
+        except Exception as e:
+            hop1 = {"method": "ridge-text-hash", "error": str(e)[:160], "candidates": cand_ids}
+    cand_idx = [router._index[c] for c in cand_ids]
     cap = {}
     prev = store.get("capture"); store["capture"] = cap
     try:
-        with torch.inference_mode():
-            model(**enc)
+        with LOCK:
+            with torch.inference_mode():
+                model(**enc)
     finally:
         store["capture"] = prev
     mods = STATE.get("arrow_modules", {})
-    acc = {eid: [] for eid in router.active_ids}
+    votes = {c: 0 for c in cand_ids}
+    score_sum = {c: 0.0 for c in cand_ids}
+    modules_used = 0
     layer_decisions = {}
     for name, layer_idx in mods.items():
         x = cap.get(name)
         if x is None:
             continue
-        scores = router.score_layer(x, layer_idx)
-        dec = router.route_layer(x, layer_idx)
-        layer_decisions[name] = {"expert": dec.expert_ids[0], "weight": float(dec.weights[0])}
-        for eid, s in scores.items():
-            acc[eid].append(float(s))
-    raw_scores = {eid: (float(np.mean(v)) if v else 0.0) for eid, v in acc.items()}
-    eff = {eid: raw_scores[eid] * float(router.trust_vector[router._index[eid]]) for eid in router.active_ids}
-    ordered = sorted(eff.items(), key=lambda kv: (-kv[1], kv[0]))
+        modules_used += 1
+        P = router.prototypes[layer_idx]
+        Pc = P[cand_idx]  # candidates x d_in
+        S = np.abs(np.asarray(x, dtype=np.float64) @ Pc.T)  # tokens x candidates
+        tok_sc = S.max(axis=0)  # Arrow score per candidate: max over tokens |x.v|
+        vk = min(3, len(cand_ids))
+        top_local = np.argsort(-tok_sc, kind="stable")[:vk]
+        for j in top_local:
+            votes[cand_ids[int(j)]] += 1
+        for c, sc in zip(cand_ids, tok_sc):
+            score_sum[c] += float(sc)
+        layer_decisions[name] = {"expert": cand_ids[int(top_local[0])]}
+    raw_scores = {c: (score_sum[c] / modules_used if modules_used else 0.0) for c in cand_ids}
+    trust = {c: float(router.trust_vector[router._index[c]]) for c in cand_ids}
+    # Final selection: module votes (Arrow inside bucket), tie-break by mean Arrow score * trust.
+    ordered = sorted(cand_ids, key=lambda c: (-votes[c], -(raw_scores[c] * trust[c]), c))
     k = max(1, min(int(top_k), len(ordered)))
     sel = ordered[:k]
-    mx = max(v for _, v in sel) if sel else 0.0
-    exps = [float(np.exp((v - mx) / router.temperature)) for _, v in sel]
-    tot = sum(exps) or 1.0
-    weights = {sel[i][0]: exps[i] / tot for i in range(len(sel))}
+    tot_votes = sum(votes.values()) or 1
+    weights = {sel[0]: 1.0} if k == 1 else {c: votes[c] / float(tot_votes) for c in sel}
+    if sum(weights.values()) == 0:
+        weights = {sel[0]: 1.0}
+    all_scores = {c: round(raw_scores[c] * trust[c], 8) for c in ordered}
     return {
-        "chosen": sel[0][0] if sel else None,
+        "chosen": ordered[0],
         "weights": weights,
-        "scores": {eid: round(v, 8) for eid, v in ordered},
-        "raw_arrow_scores": {eid: round(v, 8) for eid, v in raw_scores.items()},
-        "trust": {eid: float(router.trust_vector[router._index[eid]]) for eid in router.active_ids},
+        "votes": {c: votes[c] for c in ordered},
+        "scores": all_scores,
+        "raw_arrow_scores": {c: round(raw_scores[c], 8) for c in cand_ids},
+        "trust": trust,
         "gated": list(router.gated_ids),
-        "modules_used": len([n for n in mods if n in cap]),
-        "method": "arrow+genknowsub+trust" if router.gks else "arrow+trust",
+        "modules_used": modules_used,
+        "method": ("arrow+genknowsub+trust" if router.gks else "arrow+trust") + "+two-hop",
         "gks": bool(router.gks),
+        "two_hop": hop1,
+        "token_agg": "max",
+        "module_vote_k": 3,
         "base": STATE.get("specialist_base_id"),
         "layer_choices": layer_decisions,
     }
