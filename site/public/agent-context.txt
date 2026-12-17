@@ -5,7 +5,7 @@ Purpose: paste this into Grok or any agent so it has current state without askin
 LIVE SYSTEM
 - Repo/spec: github.com/staccDOTsol/holoio (SPEC.md v0.53)
 - Site: holoio.app ; Tor mirror: ngdvblcxyxatwwm453lijliu6kt5lekfieoil6qx6a45kakoncshczid.onion
-- Userland: github.com/staccDOTsol/holoio-userland (v0.1.0 release live; v0.2.0 built, final E2E/release in progress)
+- Userland: github.com/staccDOTsol/holoio-userland (v0.2.0 release live with 17 assets: ISO, initramfs, vmlinuz, rootfs.tar.gz, HoloIO v3 Q4_K_M GGUF, SHA256SUMS, E2E logs/JSON; Q4_0/Q5_K_M/Q8_0 variant ISOs built and releasing as separate tags)
 - Live APIs: https://rpc.holosol.xyz/v1/models , /holoio/v1/run , /holoio/v2/run , /holoio/v1/bench , /holoio/local-chat-abliterated ; https://aichat.fyi
 - Audit snapshot: results/spec_v050_audit.json = 258 items: 210 pass (81.4%), 23 partial, 25 miss (48/258 = 18.6% strict miss). High priority 54 pass / 17 partial / 13 miss.
 
@@ -40,8 +40,7 @@ HOLOIO USERLAND (Qubes + Omarchy userland for HoloIO)
 - Compartments: agent/signer uid 1000 (key/receipts mode 700), tool compartment uid 1002 over /run/holoio/tool.sock (verified), Bubblewrap when namespaces allow, separate model subprocess.
 - Timed optional 10s human-enter boot window; never a gate; autonomous self-steering loop with own output fed back.
 - Model: HoloIO Qwen3.5-0.8B abliterated v3 Q4_K_M, 534,707,328 bytes, sha256 98329d119591b3932b8f7095e28be423690fd2c5e3c7a225d6a208747fc0e99b, upstream Qwen/Qwen3.5-0.8B, abliterated by HoloIO (scripts/abliteration_v3.py commit ebca7491...).
-- v0.1.0 verification (live release): direct KVM boot 15/15, GRUB ISO KVM 15/15, offline podman container 15/15, hr1 receipts verified, uid-compartment sandbox.
-- v0.2.0 build: includes HoloIO v3 model, 13-tool seed/invention, context self-heal, 1.5GiB ESP installer + GRUB install menu entry; final E2E/install E2E running at time of this line; v0.1.0 release is already live.
+- v0.2.0 verification (live): direct KVM boot 15/15, GRUB ISO KVM 15/15, offline podman container --network none 15/15, installed-disk UEFI boot 15/15 after INSTALL_E2E_OK on blank 6GiB qcow2, HOLOIO_DATA persistence; HoloIO v3 Q4_K_M model; 13-tool seed/invention; context compaction/self-heal; 1.5GiB ESP installer + non-default GRUB install entry. Variant ISOs Q4_0 / Q5_K_M / Q8_0 each built from HoloIO v3 weights and direct-boot E2E 15/15. Q5/Q8 live boot needs 4GB+ RAM.
 - GPU: CPU baseline ISO only verified. CUDA/ROCm/Vulkan llama.cpp bundle pipeline exists (.github/workflows/gpu.yml, scripts/build_gpu_backend.sh); GPU ISOs still need baked drivers/firmware + real GPU hardware validation. Do not claim GPU ISO validated.
 - Disk installer: holoio.install=/dev/nvme0n1 or /dev/sda (or =1 first disk; non-default GRUB install entry) creates GPT 1.5GiB ESP + ext4 HOLOIO_DATA, copies kernel/initramfs, GRUB x86_64-efi; persists /var/lib/holoio + workspace; tested via scripts/e2e_install_test.sh.
 - Chat latency: aichat-edge-compat worker deployed 2026-12-17 with manifest cache 60s, pricing 120s, parallel slot RPC 1.5s timeout cached 60s; lt-1 abliterated local chat server 8 threads + torch.inference_mode. True streaming still not implemented; local CPU ~8 tok/s dominates.
