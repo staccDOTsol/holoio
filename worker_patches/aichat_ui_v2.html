@@ -496,7 +496,7 @@ a { color: var(--accent-2); }
         <div class="empty" id="empty">
           <div class="empty-orb"></div>
           <h1>What can I help with?</h1>
-          <p>HoloIO graph chat, vision, voice. 2 credits per reply.</p>
+          <p>HoloIO byte-protocol models. No outside AI. 2 credits per reply.</p>
           <div class="suggestions" id="suggestions">
             <button class="suggestion" data-prompt="Explain how something works in simple terms: "><span class="dot"></span>Explain something simply</button>
             <button class="suggestion" data-prompt="Write a clean function that "><span class="dot"></span>Write or fix code</button>
@@ -534,7 +534,7 @@ a { color: var(--accent-2); }
             </div>
           </div>
         </div>
-        <div class="hint" id="hint">HoloIO graph chat. 2 credits per reply.</div>
+        <div class="hint" id="hint">HoloIO byte-protocol models. No outside AI. 2 credits per reply.</div>
       </div>
     </div>
   </main>
@@ -626,7 +626,7 @@ a { color: var(--accent-2); }
   var $ = function (id) { return document.getElementById(id); };
   var STORE_CONV = "aichat.conversations.v2";
   var STORE_ACTIVE = "aichat.active.v2";
-  var STORE_MODE = "aichat.mode.v4";
+  var STORE_MODE = "aichat.mode.v5";
   var STORE_KEY = "aichat.key.v2";
   var STORE_SIDEBAR = "aichat.sidebar.v2";
 
@@ -909,12 +909,7 @@ a { color: var(--accent-2); }
   function renderModelSheet() {
     var modeWrap = $("modeOptions");
     modeWrap.replaceChildren();
-    var modes = [
-      { id: "auto", icon: "A", title: "Auto", desc: "HoloIO graph chat helper. 2 credits per reply.", tag: "Recommended" },
-      { id: "fast", icon: "F", title: "Fast", desc: "HoloIO graph chat helper. 2 credits per reply.", tag: "2 credits" },
-      { id: "cheap", icon: "$", title: "Cheap", desc: "2 credits per reply.", tag: "2 credits" },
-      { id: "model:holoio-vision", icon: "V", title: "Vision helper", desc: "Image chat with holoio-vision. 2 credits per reply.", tag: "2 credits" }
-    ];
+    var modes = [];
     modes.forEach(function (m) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "opt" + (mode === m.id ? " selected" : "");
@@ -1363,12 +1358,11 @@ a { color: var(--accent-2); }
   function pickRequestSpec(conv, regen) {
     if (!chatKey) return { kind: "need_key" };
     if (credits !== null && credits < 2) return { kind: "no_credits" };
-    if (mode.indexOf("model:") === 0) {
-      var mid = mode.slice(6);
-      if (mid === "holoio-chat" || mid === "holoio-vision") return { kind: "chat-paid", model: mid };
-      if (/^holoio/i.test(mid) && holoModels.some(function (m) { return m.id === mid; })) return { kind: "holoio", model: mid };
-    }
-    return { kind: "chat-paid", model: "holoio-chat" };
+    var proto = holoModels.filter(function (m) { return !m.helper && m.id !== "holoio-chat" && m.id !== "holoio-vision"; });
+    var mid = mode.indexOf("model:") === 0 ? mode.slice(6) : "";
+    if (mid && proto.some(function (m) { return m.id === mid; })) return { kind: "holoio", model: mid };
+    if (proto.length) return { kind: "holoio", model: proto[0].id };
+    return { kind: "holoio", model: "holoio-2" };
   }
 
   function doRequest(spec, conv, msg, msgIndex, triedFallback) {
