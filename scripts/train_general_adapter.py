@@ -12,7 +12,7 @@ def main():
     ap.add_argument("--out-dir", default="/workspace/general/qwen3.5-0.8b")
     ap.add_argument("--seed", type=int, default=9301)
     ap.add_argument("--steps", type=int, default=300)
-    ap.add_argument("--batch", type=int, default=4)
+    ap.add_argument("--batch", type=int, default=1)
     ap.add_argument("--lr", type=float, default=5e-5)
     ap.add_argument("--rank", type=int, default=8)
     ap.add_argument("--alpha", type=float, default=16.0)
