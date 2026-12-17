@@ -101,6 +101,27 @@
       "usd_per_item_example": 3.887e-05,
       "cost_basis": "chi-1 machine hours at 0.2958 EUR/hr x EURUSD 1.0704; not 0.0",
       "note": "Supersedes measurement columns of cycle 20261217T031244Z (local compute time, 0 cost). Same fresh seed 8601 used for HoloIO-1 and HoloIO-2 comparison; seeds 8501/8008 not compared."
+    },
+    {
+      "date": "2026-12-17",
+      "action": "live_cycle_snapshot",
+      "cycle_id": "20261217T040000Z",
+      "model": "HoloIO-1",
+      "seed": 8601,
+      "harness_box": "chi-1+lt-1",
+      "index_suites": 71,
+      "suites_done": 19,
+      "items_scored": 29497,
+      "counts": {
+        "harness_pending": 43,
+        "holoio_only": 11,
+        "not_matched": 17,
+        "outside": 0
+      },
+      "status": "running",
+      "self_run": true,
+      "canonical": false,
+      "note": "Live bench endpoint snapshot appended while full-index cycle is running; harness pending rows remain marked; outside frontier comparisons still 0."
     }
   ]
 }

@@ -1,0 +1,50 @@
+{
+  "schema": "holoio/bench-index-cairn/1",
+  "generated_unix": 1797503299,
+  "bench_index_path": "docs/bench_index.json",
+  "bench_index_sha256": "4fb23795ba57fe2a1f921515093eeee649170d72de5cff1174e8ef5378005f74",
+  "entries": 4,
+  "cairn": {
+    "schema": "holo/cairn/1",
+    "kind": "result",
+    "task": "8effaa7fdbb27bd08c068fef89ba4de18da1887bdd8e9e4a72389cee17b0a34e",
+    "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+    "slot": 482563930,
+    "body": "4fb23795ba57fe2a1f921515093eeee649170d72de5cff1174e8ef5378005f74",
+    "score": 1.0,
+    "eval_set": "00498d3284f3dd2d89d401e45291ef288130146598c0a65a3758e3306ad259a3",
+    "key": "bbac8beb457d3691f0a110fc0b5b7024ef6316eb4583206ec7dabe8c2b893299",
+    "sig": "76b1abaa1d9d26c3ed925d69fccdea44359945fc84d4dd3270c1df9687ee7d0486c99d171578ea05ec0893c1a72e1831080836a710def30c34b23ac633f0ce0e"
+  },
+  "submit_response": {
+    "ok": true,
+    "verified": true,
+    "schema": "holo/cairn/1",
+    "post_hash": "acb01b25aeab9644a77b586bd8cbc4a4858931f9867c1aa136245cadc3e78b90",
+    "cairn_hash": "acb01b25aeab9644a77b586bd8cbc4a4858931f9867c1aa136245cadc3e78b90",
+    "kind": "result",
+    "author": "bbac8beb457d3691f0a110fc0b5b7024ef6316eb4583206ec7dabe8c2b893299",
+    "pow_bits_required": 0,
+    "post_count": 267
+  },
+  "task_state": {
+    "authors": [
+      "bbac8beb457d3691f0a110fc0b5b7024ef6316eb4583206ec7dabe8c2b893299"
+    ],
+    "bonds": 0,
+    "canonical": false,
+    "claims": 0,
+    "handoffs": 0,
+    "latest_slot": 482563930,
+    "note": "API-derived from signed cairn posts (holo/cairn/1 spec + legacy qwg/cairn/1); canonical requires k distinct staked verifiers (not yet configured)",
+    "posts": [
+      "acb01b25aeab9644a77b586bd8cbc4a4858931f9867c1aa136245cadc3e78b90"
+    ],
+    "results": 1,
+    "retracts": 0,
+    "status": "result_submitted",
+    "task": "8effaa7fdbb27bd08c068fef89ba4de18da1887bdd8e9e4a72389cee17b0a34e",
+    "verifiers": [],
+    "verifies": 0
+  }
+}

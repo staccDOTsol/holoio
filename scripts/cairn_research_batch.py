@@ -56,10 +56,15 @@ VERIFIER_PUB = VK.public_key().public_bytes_raw().hex()
 
 
 def post_holo_cairn(cairn: dict) -> dict:
-    st, resp = http_json("POST", PUBLIC + "/holoio/v1/cairns", cairn, timeout=30)
-    if st != 200 or not isinstance(resp, dict) or not resp.get("ok"):
-        raise RuntimeError(f"holo cairn submit failed HTTP {st}: {str(resp)[:300]}")
-    return resp
+    last = None
+    st, resp = 0, {}
+    for attempt in range(5):
+        st, resp = http_json("POST", PUBLIC + "/holoio/v1/cairns", cairn, timeout=30)
+        if st == 200 and isinstance(resp, dict) and resp.get("ok"):
+            return resp
+        last = (st, resp)
+        time.sleep(1.5 * (attempt + 1))
+    raise RuntimeError(f"holo cairn submit failed HTTP {st}: {str(resp)[:300]}")
 
 
 CSS_EXTRA = """
@@ -660,7 +665,12 @@ class ResearchBatch:
                 status = cur["run"]["status"]
                 if status == "completed":
                     print(f"finalizing {iid} {rid} ...", flush=True)
-                    rec = self.finalize_item(item, rid, cur)
+                    try:
+                        rec = self.finalize_item(item, rid, cur)
+                    except Exception as e:
+                        print(f"  finalize error {iid}: {type(e).__name__}: {str(e)[:200]}", flush=True)
+                        time.sleep(1.0)
+                        continue
                     cum = self.cumulative()
                     payload = {
                         "item_id": iid, "title": item["title"], "category": item["category"], "answer": rec["answer"][:1200],
