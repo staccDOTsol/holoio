@@ -1,0 +1,10 @@
+{
+  "schema": "holoio/vault/1",
+  "address": "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD",
+  "role": "creator-fee/work vault + buy-and-burn crank destination",
+  "chain": "solana",
+  "created": "new",
+  "created_unix": 1797481536,
+  "key_storage": "local only ~/.config/holoio/vault.json mode 600; not synced to servers",
+  "status": "generated; token not launched; no funds"
+}

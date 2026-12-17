@@ -1,0 +1,108 @@
+{
+  "schema": "holoio/aichat_migration/1",
+  "generated_at_unix": 1797481793,
+  "checks": {
+    "v1_models_keeps_existing_qwen": true,
+    "v1_models_merges_holoio1_holoio2": true,
+    "v1_models_manifest_matches_live_manifest": true,
+    "holoio_manifest_route_matches": true,
+    "payment_index_exposed": true,
+    "quote_split_20_15_50_15": true,
+    "holoio_v2_run_proxied_with_signed_receipt": true,
+    "x402_discovery_includes_holoio": true
+  },
+  "models": {
+    "ids": [
+      "staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF",
+      "holoio-1",
+      "holoio-2"
+    ],
+    "holoio_manifest": {
+      "url": "https://rpc.holosol.xyz/v1/models",
+      "slot": 482468394,
+      "sha256": "29d91c5deeb62022f67cb521ebc154e97370dfa5e84eb61c461222d1aefb11ce",
+      "f": "holo-f/1",
+      "served_models": [
+        "holoio-1",
+        "holoio-2"
+      ],
+      "canonical": false
+    }
+  },
+  "payments": {
+    "service": "holoio-payments/1",
+    "version": "v0.51-draft",
+    "split_bps": {
+      "buy_and_burn": 2000,
+      "experts_lineage": 5000,
+      "operator_treasury": 1500,
+      "verified_work": 1500
+    },
+    "rails": [
+      "x402_exact",
+      "x402_upto",
+      "prepay_credits",
+      "stripe_card",
+      "stripe_crypto",
+      "wallet_adapter",
+      "issuer_stable"
+    ],
+    "plans": [
+      "payg",
+      "prepay",
+      "pro_monthly",
+      "annual",
+      "enterprise"
+    ],
+    "vault": "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD"
+  },
+  "quote_49": {
+    "amount_usd": 49.0,
+    "burn_bps": 2000,
+    "burn_obligation": "buy TOKEN on pump.fun curve -> PumpSwap and burn",
+    "burn_usd": 9.8,
+    "discount_usd": 0.0,
+    "experts_bps": 5000,
+    "experts_usd": 24.5,
+    "operator_bps": 1500,
+    "operator_usd": 7.35,
+    "paid_usd": 49.0,
+    "verified_bps": 1500,
+    "verified_usd": 7.35
+  },
+  "v2_probe": {
+    "status": 200,
+    "output_hex": "000102030405060708090a0b0c0d0e0f",
+    "model_sha": "a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890",
+    "receipt_present": true,
+    "receipt_sig_valid": true,
+    "receipt_model_sha": "a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890"
+  },
+  "discovery": {
+    "accepts_n": 3,
+    "holoio_manifest_models": [
+      {
+        "id": "holoio-1",
+        "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+        "endpoint": "/holoio/v1/run",
+        "domain": "exact-codec",
+        "canonical": false
+      },
+      {
+        "id": "holoio-2",
+        "model_sha": "a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890",
+        "endpoint": "/holoio/v2/run",
+        "domain": "byte-v2",
+        "canonical": false
+      }
+    ],
+    "holoio_payment_plans": [
+      "payg",
+      "prepay",
+      "pro_monthly",
+      "annual",
+      "enterprise"
+    ]
+  },
+  "all_checks_true": true
+}

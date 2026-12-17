@@ -5,23 +5,25 @@ from swarm import payment_plans as pp
 class PaymentPlansTest(unittest.TestCase):
     def test_split_20_20_60(self):
         s = pp.compute_split(1.0)
-        self.assertEqual((s.paid_usd, s.burn_usd, s.verified_usd, s.experts_usd), (1.0, 0.2, 0.2, 0.6))
+        self.assertEqual((s.paid_usd, s.burn_usd, s.verified_usd, s.experts_usd, s.operator_usd), (1.0, 0.2, 0.15, 0.5, 0.15))
         self.assertEqual(s.burn_bps, 2000)
 
     def test_holoio_discount_scales_collected_split(self):
         s = pp.compute_split(1.0, pay_with_holoio=True)
         self.assertEqual((s.paid_usd, s.discount_usd), (0.8, 0.2))
         self.assertAlmostEqual(s.burn_usd, 0.16)
-        self.assertAlmostEqual(s.verified_usd, 0.16)
-        self.assertAlmostEqual(s.experts_usd, 0.48)
+        self.assertAlmostEqual(s.verified_usd, 0.12)
+        self.assertAlmostEqual(s.experts_usd, 0.4)
+        self.assertAlmostEqual(s.operator_usd, 0.12)
 
     def test_every_plan_and_rail_triggers_burn(self):
         for plan in pp.PLANS:
             for rail in pp.RAILS:
                 q = pp.quote(plan["id"], rail["id"], 0.01)
                 self.assertEqual(q["split"]["burn_usd"], 0.002)
-                self.assertEqual(q["split"]["verified_usd"], 0.002)
-                self.assertEqual(q["split"]["experts_usd"], 0.006)
+                self.assertEqual(q["split"]["verified_usd"], 0.0015)
+                self.assertEqual(q["split"]["experts_usd"], 0.005)
+                self.assertEqual(q["split"]["operator_usd"], 0.0015)
                 self.assertIn(pp.BURN_ASSET, q["burn_asset"])
                 self.assertIn("never equals trust", q["verification_effect"])
 

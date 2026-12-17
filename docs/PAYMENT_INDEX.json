@@ -4,13 +4,14 @@
   "unit": "USD",
   "split_bps": {
     "buy_and_burn": 2000,
-    "verified_work": 2000,
-    "experts_lineage": 6000
+    "verified_work": 1500,
+    "experts_lineage": 5000,
+    "operator_treasury": 1500
   },
   "holoio_discount_bps": 2000,
-  "burn_asset": "HOLOIO",
+  "burn_asset": "TOKEN",
   "burn_venue": "pump.fun curve -> PumpSwap",
-  "burn_rule": "every payment on every rail buys and burns HOLOIO; direct HOLOIO payment burns directly",
+  "burn_rule": "every payment on every rail buys and burns the network token; direct network-token payment burns directly",
   "burn_cap_window_pct_pool_depth": 1.0,
   "rails": [
     {
@@ -178,5 +179,5 @@
       "burn_timing": "each invoiced payment collection"
     }
   ],
-  "live_status": "draft target; HOLOIO token not launched, buy-and-burn not live, Stripe not live on holosol; HoloIO-1/HoloIO-2 serving is separate"
+  "live_status": "draft target; network token not launched, buy-and-burn not live, Stripe not live on holosol; HoloIO-1/HoloIO-2 serving is separate"
 }

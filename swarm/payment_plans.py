@@ -1,11 +1,11 @@
 """HoloIO revised payment economics (v0.51 draft): all rails, all plans.
 
 Every payment collected on every rail and every plan carries a mandatory
-buy-and-burn slice of HOLOIO (pump.fun curve / PumpSwap). This module is pure
+buy-and-burn slice of the network token (pump.fun curve / PumpSwap). This module is pure
 billing math and catalog metadata (no network calls, no fabricated live status).
 
 Split of actually collected USD (`paid_usd`):
-  20% buy-and-burn HOLOIO
+  20% buy-and-burn the network token
   20% verified-work vault (bonded nodes/verifiers, pro-rata to verified work)
   60% serving experts + lineage royalties
 """
@@ -18,13 +18,14 @@ VERSION = "v0.51-draft"
 
 DEFAULT_SPLIT_BPS = {
     "buy_and_burn": 2000,
-    "verified_work": 2000,
-    "experts_lineage": 6000,
+    "verified_work": 1500,
+    "experts_lineage": 5000,
+    "operator_treasury": 1500,
 }
 DEFAULT_HOLOIO_DISCOUNT_BPS = 2000  # 20%
-BURN_ASSET = "HOLOIO"
+BURN_ASSET = "TOKEN"
 BURN_VENUE = "pump.fun curve -> PumpSwap"
-BURN_RULE = "every payment on every rail buys and burns HOLOIO; direct HOLOIO payment burns directly"
+BURN_RULE = "every payment on every rail buys and burns the network token; direct network-token payment burns directly"
 
 # Every rail is normalized to USD, then settled into the same split + burn proof.
 RAILS: list[dict[str, Any]] = [
@@ -119,9 +120,11 @@ class Split:
     burn_usd: float
     verified_usd: float
     experts_usd: float
+    operator_usd: float
     burn_bps: int
     verified_bps: int
     experts_bps: int
+    operator_bps: int
     burn_obligation: str
 
     def to_dict(self) -> dict[str, Any]:
@@ -137,7 +140,7 @@ def compute_split(amount_usd: float, *, pay_with_holoio: bool = False,
                   split_bps: dict[str, int] | None = None) -> Split:
     """Split a payment into mandatory buy-and-burn, verified work, experts/lineage.
 
-    `amount_usd` is the list USD price. Paying in HOLOIO applies the configured
+    `amount_usd` is the list USD price. Paying in the network token applies the configured
     discount; the levy is computed on the actually collected USD (`paid_usd`).
     """
     if amount_usd < 0:
@@ -152,6 +155,7 @@ def compute_split(amount_usd: float, *, pay_with_holoio: bool = False,
     burn = paid * bps["buy_and_burn"] / 10000.0
     verified = paid * bps["verified_work"] / 10000.0
     experts = paid * bps["experts_lineage"] / 10000.0
+    operator = paid * bps.get("operator_treasury", 0) / 10000.0
     return Split(
         amount_usd=_round(amount_usd),
         paid_usd=_round(paid),
@@ -159,9 +163,11 @@ def compute_split(amount_usd: float, *, pay_with_holoio: bool = False,
         burn_usd=_round(burn),
         verified_usd=_round(verified),
         experts_usd=_round(experts),
+        operator_usd=_round(operator),
         burn_bps=bps["buy_and_burn"],
         verified_bps=bps["verified_work"],
         experts_bps=bps["experts_lineage"],
+        operator_bps=bps.get("operator_treasury", 0),
         burn_obligation=f"buy {BURN_ASSET} on {BURN_VENUE} and burn" if not pay_with_holoio else f"burn {BURN_ASSET} directly",
     )
 
@@ -224,7 +230,7 @@ def catalog() -> dict[str, Any]:
         "rails": RAILS,
         "settlement_adapters": SETTLEMENT_ADAPTERS,
         "plans": PLANS,
-        "live_status": "draft target; HOLOIO token not launched, buy-and-burn not live, Stripe not live on holosol; HoloIO-1/HoloIO-2 serving is separate",
+        "live_status": "draft target; network token not launched, buy-and-burn not live, Stripe not live on holosol; HoloIO-1/HoloIO-2 serving is separate",
     }
 
 

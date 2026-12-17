@@ -1,111 +1,213 @@
-# HoloIO Economics — v0.51 draft
+# Network Token Economics — v0.51 draft
 
-Status: revised design target. $HOLOIO is **not launched**, buy-and-burn is **not live**, Stripe is **not live on holosol**. Current live serving: HoloIO-1 and HoloIO-2 on holo-gw (chi-1 + lt-1).
+Status: revised design target. The network token is **not launched**. Buy-and-burn is **not live**. Stripe is **not live on the RPC gateway**. Existing model serving is separate from this draft payment design.
+
+The token is referred to below as **the token** / `TOKEN`. No planned token name or branding is used here.
 
 ## 1. Principles
 
-1. **USD is the unit of account.** Every call, credit pack, subscription, and invoice is priced in USD. Other assets are settlement wrappers converted at the receipt's slot/TWAP.
-2. **Payment is never truth.** A paid call is demand. It never increases trust, buys routing weight, grants canonical status, or exempts an audit.
-3. **Every payment carries a mandatory $HOLOIO buy-and-burn.** All rails, all plans, all chains. No rail or plan is exempt.
-4. **Token is not required to call.** USDC/cards/stables always work. The token is the bonded security asset and the mandatory burn sink.
-5. **No single payment middleman.** We use every viable x402 facilitator/settler/swap/bridge we can find, keyless preferred, multiple per chain, redundant, automatic fallback. PayAI is one option, never exclusive.
-6. **No admin cut.** No operator discretion over splits, routing, trust, or burn destination.
+1. **USD is the unit of account.** Every call, credit pack, subscription, and invoice is priced in USD. Crypto assets are settlement wrappers converted at the receipt's slot/TWAP.
+2. **Payment is never truth.** A paid call is demand. It never raises trust, buys routing weight, grants canonical status, or exempts an audit.
+3. **Every payment carries a mandatory token buy-and-burn.** Every rail, every plan, every chain. No exemptions.
+4. **The token is never required to call.** USDC, cards, stables, and other rails always work. The token is the bonded security asset and mandatory burn sink.
+5. **No single payment middleman.** Use every viable x402 facilitator, settler, swap, bridge, and checkout available. Keyless preferred, multiple providers per chain, redundant, automatic fallback. No provider is exclusive.
+6. **No admin cut or discretion.** No operator role picks winners, changes splits, decides trust, or redirects burn proceeds.
 
-## 2. Actors and flows
+## 2. Actors and money flows
 
-| Actor | Pays | Earns |
+| Actor | Pays / bonds | Earns |
 |---|---|---|
-| Caller | USD price per call, credit pack, subscription, or annual contract via any rail | Served work + signed receipt |
-| Expert owner | Bond, training cost | Routed-weight share + lineage royalties |
-| Serving node | HOLOIO bond, machine cost | Serving share (market-set within expert/lineage slice) |
-| Verifier | HOLOIO bond, audit cost | Verified-work pool share, pro-rata to verified work |
-| Challenger | HOLOIO bond | Bounty β if upheld; bond burned if frivolous |
+| Caller | USD price per call, prepay pack, subscription, annual/enterprise contract via any rail | Served output + signed receipt |
+| Expert owner | Bond/training cost | Routed share + lineage royalties |
+| Serving node | `TOKEN` bond + machine cost | Market-set serving share inside the expert/lineage slice |
+| Verifier | `TOKEN` bond + audit cost | Verified-work pool, pro-rata to verified work |
+| Challenger | `TOKEN` bond | Bounty beta if upheld; bond burned if frivolous |
 | Anchorer / relayer / checkpoint publisher | Gas/memo cost | Vault-paid per-window relay pay |
-| Protocol | — | Mandatory buy-and-burn (deflation) |
-| Verified-work vault | — | Receives 20% of net fees + creator fees; pays verified work/audits/challenges/exploration |
+| Verified-work vault | — | Receives 20% of net fees + launch/creator fees; pays verified work, audits, challenges, exploration |
+| Burn sink | — | Receives every mandatory buy-and-burn |
 
 ## 3. Fee waterfall
 
-For any payment:
+For every payment:
 
-1. **Gross collection** = listed USD price `F`, less any $HOLOIO discount `d` if paid in $HOLOIO → actually collected `P` (USD value at TWAP/slot).
-2. **Settlement costs at actual cost** are deducted first: Stripe processing, x402 facilitator fee, chain gas, bridge/swap slippage, FX conversion. Receipt shows gross, costs, and net fee `N`.
-3. **Net distributable fee `N` splits 20 / 20 / 60:**
+1. **Gross price** `F` in USD.
+2. If paid in the token, apply discount `d`:
+   - default `d = 20%`, clamped `[0, 40%]`
+   - `price_token = F * (1 - d) / TWAP_usd(TOKEN)`
+   - quote is slot-stamped; stale quote refused
+   - discount shrinks to 0 if 1-hour spot deviates more than 15% from 7-day TWAP
+3. **Collected value** `P` in USD at receipt slot/TWAP.
+4. **Settlement costs at actual cost** are deducted first:
+   - Stripe processing
+   - x402 facilitator fee
+   - chain gas
+   - bridge/swap slippage
+   - FX conversion
+   - **Net distributable fee** `N = P - actual settlement costs`
+5. **Split `N` 20/15/50/15:**
 
 | Slice | Default | Destination |
 |---|---:|---|
-| Buy-and-burn `b` | **20% of N** | Buy $HOLOIO on pump.fun curve/PumpSwap and burn; direct $HOLOIO payment burns directly |
-| Verified-work vault `φ` | **20% of N** | Bonded nodes/verifiers pro-rata to **verified** work, plus audits/challenges/exploration |
-| Experts + lineage | **60% of N** | Routed-weight split to serving experts, royalties up lineage, market-set node share |
+| Buy-and-burn | 20% of N | Market-buy token on Solana curve/PumpSwap and burn; direct token payment burns directly |
+| Verified-work vault | 15% of N | Bonded nodes and verifiers pro-rata to verified work; audits; challenges; exploration |
+| Experts + lineage | 50% of N | Routed-weight split to serving experts; royalties up lineage; market-set node share |
+| Operator/network treasury | 15% of N | Fixed published infrastructure/dev/support fee paid to the operator treasury wallet; not discretionary |
 
-Parameters: `b=20%`, `φ=20%`, `β=50%` slash bounty, `d=20%` default HOLOIO discount (clamp `[0,40%]`), 7-day TWAP, pump depth cap 1%/window.
+Default parameters: burn 20%, verified-work 15%, experts/lineage 50%, operator treasury 15%, slash bounty beta 50%, token discount `d` 20%, TWAP 7 days, per-window buy cap 1% of pool depth.
 
-If paid in $HOLOIO, discount reduces `P`; levy is computed on collected `P`. Alternative parameter: compute `b` on list price `F` so discount never shrinks burn — one switch, default above uses actual collected.
+All splits are percentages of net fee `N`, not gross, so settlement costs never silently dilute the burn or expert payout. Receipts show every line.
 
-### Worked examples
+## 4. Worked examples
 
-| Event | Collected P | Settlement cost | N | Burn | Vault | Experts |
-|---|---:|---:|---:|---:|---:|---:|
-| $0.01 x402 call in USDC | $0.01 | actual (shown) | N | 20% | 20% | 60% |
-| $0.01 call, paid in $HOLOIO | $0.008 | actual | N | 20% | 20% | 60% |
-| $49 Pro monthly, card | $49.00 | Stripe fee | rest | 20% | 20% | 60% |
-| $490 annual, card/crypto | $490.00 | processor | rest | 20% | 20% | 60% |
-| $25 prepay pack | $25.00 | processor | rest | 20% | 20% | 60% |
+| Payment | Gross F | Discount | Collected P | Settlement cost | Net N | Burn | Vault | Experts |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| $0.01 call, USDC | $0.01 | $0 | $0.01 | actual, shown | N | 20% | 15% | 50% | 15% |
+| $0.01 call, paid in token | $0.01 | 20% | $0.008 | actual | N | 20% | 15% | 50% | 15% |
+| $49 monthly plan, card | $49.00 | $0 | $49.00 | Stripe fee | N | 20% | 15% | 50% | 15% |
+| $490 annual plan | $490.00 | $0 | $490.00 | processor | N | 20% | 15% | 50% | 15% |
+| $25 prepay pack | $25.00 | $0 | $25.00 | processor | N | 20% | 15% | 50% | 15% |
 
-Exact dollar cents are always receipted; no rounding ambiguity left unstated.
+Settlement costs are explicit and never reported as $0.
 
-## 4. Payment rails (all normalized to USD)
+## 5. Payment rails — all normalized to USD
 
-| Rail | Settlement | Burn timing |
-|---|---|---|
-| x402 exact | Any healthy keyless facilitator | Per call settlement |
-| x402 `upto` | Any healthy keyless facilitator; authorize max, settle actual | On actual metered usage |
-| Prepay credits | Internal ledger funded by any rail | At top-up collection |
-| Stripe card | Stripe Payment Element / hosted checkout | At payment collection |
-| Stripe crypto | Stripe crypto payments in same index | At payment collection |
-| Wallet adapter | Any connected wallet/chain; auto-route via best settler | At payment collection |
-| Issuer stable | Any working issuer stable; price in USD until settlement | At payment collection |
-| Cross-chain conversion | Relay.link / deBridge or compatible swap/bridge when asset not on Solana/USDC/SOL | At settlement into Solana buy-burn |
+Every rail triggers the same burn and split:
 
-Settlement provider index: all keyless x402 facilitators per chain we can discover; redundancy; health/cost/latency routing; automatic fallback; parity checks across providers. PayAI, ultravioletadao, holosol-native, Relay.link, deBridge, Stripe are entries in an open index — not exclusive.
+- **x402 exact** — per-call settlement; burn at settlement.
+- **x402 upto** — authorize a max, meter actual usage; burn on actual; unused released.
+- **Prepaid credits** — fee recognized at top-up collection; 20% burn executed at top-up; credits spent net of fee.
+- **Stripe cards** — Stripe Payment Element or hosted checkout; fiat on-ramp / prepay only; never trust or routing.
+- **Stripe crypto payments** — in the same payment index; same normalization and burn.
+- **Wallet adapters** — any connected wallet/chain; automatic route selection.
+- **Issuer stables** — any stable with working settlement; USD priced until settlement.
+- **Cross-chain swaps/bridges** — Relay.link, deBridge, or compatible routes when payment asset is not already on Solana/USDC/SOL; settle into the Solana buy-and-burn.
 
-## 5. Plans
+Settlement provider index: all keyless x402 facilitators/settlers discoverable, multiple per chain, no exclusive provider. Route by health, cost, and latency; automatic fallback; provider parity checks. PayAI, ultravioletadao, holosol-native, Relay.link, deBridge, and Stripe are entries in an open index, never a silo.
 
-Prices are gateway/operator config; catalog defines billing mechanics. All plans pay the same burn/vault/experts split on every collected payment.
+## 6. Plans — PAYG, prepay, MRR, ARR
 
-- **Pay-as-you-go (PAYG):** x402 exact or `upto`, per call, no commitment. Default for low/unknown usage.
-- **Prepay credits:** fixed packs; fee recognized at top-up; 20% buy-burn immediately; credits spent net of fee; no recurring charge; card/crypto/wallet funded.
-- **Pro monthly (MRR):** recurring monthly subscription; invoice collected upfront; 20% buy-burn on each invoice; included usage credits; overage via x402; counts as MRR. Stripe billing portal for manage/cancel.
-- **Annual (ARR):** annual upfront subscription; invoice collected upfront; counts as ARR; discount relative to monthly allowed but burn always on collected cash.
-- **Enterprise (ARR):** invoice/PO/committed use; annual or multi-year; support; each invoice collection carries burn obligation and split; no exemptions.
-- **Expert bounties / personal-lane training / agent-to-agent calls:** priced in USD, paid in any rail, same waterfall.
+Prices are gateway/operator config; plan mechanics are fixed. Every collected payment carries the same burn/split.
 
-## 6. Buy-and-burn engine
+1. **Pay-as-you-go (PAYG)**
+   - per call via x402 exact or upto
+   - no commitment
+   - default for unknown or low usage
 
-- **Launch rail:** pump.fun → PumpSwap on Solana. Fixed 1B supply, mint authority revoked, no freeze, zero dev buy, no team allocation, no presale. Vault starts empty.
-- **Creator fees:** pump.fun/PumpSwap creator fees routed to vault (PDA if supported; else public crank every window). Vault buys $HOLOIO into vault or burns per configured policy; visible on-chain.
-- **Every payment obligation:** receipt records `burn_obligation` hash + USD value at collection. Public crank buys $HOLOIO and burns; receipt updated with burn tx/instruction. No finalized settlement without burn proof.
-- **Direct $HOLOIO payment:** burn slice sent directly to burn instruction; no swap.
-- **Batching:** obligations batched per anchor window; cap 1% of pool depth per window; FIFO queue never expires; public cranks; gaps visible on-chain.
-- **Cross-chain:** Relay.link/deBridge/issuer path settles to SOL/USDC on Solana, then buy-and-burn. Single visible Solana burn tx per obligation.
+2. **Prepay credits**
+   - fixed credit packs
+   - fee recognized at top-up; 20% burn immediately
+   - no recurring charge
+   - funded by card, Stripe crypto, wallet adapter, x402, or stablecoin
 
-## 7. $HOLOIO token role and security
+3. **Monthly subscription (MRR)**
+   - recurring monthly invoice collected upfront
+   - 20% burn on each invoice
+   - included usage credits; overage via x402
+   - counts toward MRR
+   - Stripe billing portal for manage/cancel
 
-- **Bonds:** serving nodes bond $HOLOIO; verifiers bond to be assigned audits; challengers bond; eval-set contributors bond; stake floor sized by `kickback_cap/page` at 7-day TWAP.
-- **Slashing:** every slash burns `1 − β` of bond; β paid to challenger/verifier. Cheating reduces supply.
-- **Vault payouts:** vault balance paid per window to verified routed work, upheld audits/challenges, exploration budget ρ, relayers/checkpoint publishers; payout rate configurable (e.g., vault balance ÷ 210,240 windows).
-- **Discount:** paying in $HOLOIO gets `d=20%` default discount; `price_holoio = price_usd × (1−d) ÷ TWAP_usd(HOLOIO)`, slot-stamped, stale refused; shrinks when 1h spot deviates >15% from 7-day TWAP.
-- **No yield for holding:** only bonded verified work earns. Token is not a routing/trust purchase.
-- **Cold start:** coin not launched; until launched and 7-day TWAP exists, bonds/audit rates don't activate domains; day-one is tape + HoloIO-1 replay only.
+4. **Annual subscription (ARR)**
+   - annual invoice collected upfront
+   - counts toward ARR
+   - annual discount allowed, but burn is always on collected cash
+   - same 20/15/50/15 waterfall
 
-## 8. Accounting and receipts
+5. **Enterprise (ARR)**
+   - invoice/PO, committed use, annual or multi-year
+   - each invoice payment carries mandatory burn obligation and split
+   - support/SLA can be priced in the fee; never exempt from burn
 
-Every receipt/invoice records: rail, chain, asset, provider/facilitator, gross USD, discount, settlement cost, collected USD, net fee, burn USD + $HOLOIO amount + burn tx, verified-work USD, expert/lineage USD, plan/period, TWAP slot, verification status (`unverified` until verify cairn).
+6. **Other paid paths**
+   - expert bounties
+   - personal-lane training
+   - agent-to-agent calls
+   - priority lane when enabled
+   - all priced in USD, payable through the same rails, same waterfall
 
-Public metrics: gross paid USD by rail/plan, net fees, burn USD/HOLOIO/tx, vault runway, expert and lineage payouts, MRR/ARR, bonded supply, verified-work payouts, outside verified paid calls, burn vs circulating supply.
+Credits, refunds, chargebacks:
+- Unused prepay credits remain a service liability; no second burn on redemption.
+- Burn already executed is non-refundable.
+- Refunds/chargebacks only affect unspent/unburned balances; chargebacks reduce credits and future payouts.
+- Taxes/merchant-of-record handled per jurisdiction, separate from protocol fee.
 
-Refunds/chargebacks: burn already executed is non-refundable; refunds/chargebacks only from unspent/unburned balances; unpaid chargebacks reduce credits and future payouts. Unused prepay credits remain service liability, no second burn at redemption.
+## 7. Buy-and-burn engine
 
-## 9. UI/UX needs
+- **Launch venue:** Solana curve -> pump swap after migration.
+- **Supply:** fixed 1B; mint authority revoked; no freeze.
+- **Allocation:** zero dev buy, no team allocation, no presale; vault starts empty.
+- **Creator fees:** curve and pump-swap creator fees route to the work vault; vault buys token on the curve/pump swap or burns per policy, capped at 1% of window pool depth; visible on-chain.
+- **Every payment creates a burn obligation:**
+  - receipt records obligation ID/hash and USD value
+  - permissionless crank batches obligations per anchor window
+  - FIFO queue never expires
+  - executed buy -> burn instruction on Solana
+  - receipt updated with burn tx/amount
+  - no burn proof -> final settlement is not marked complete; signed answer receipt still exists with `settlement_state: pending_burn`
+  - slow rails (card/Stripe/invoice/prepay) can be authorized/captured before the burn runs; the burn obligation is held against settlement and split payouts are not released until burn proof lands, so Stripe never has to settle in real time
+- **Direct token payments:** burn slice sent directly to burn instruction; no swap.
+- **Settlement states:** `authorized -> paid -> burn_pending -> burned -> finalized`. Signed answer receipt is issued at service time; payment/settlement receipt becomes final only after burn proof. Card/Stripe payouts settle on Stripe's normal schedule; x402 crypto settles same window.
+- **Cross-chain:** Relay.link/deBridge/issuer path settles into SOL/USDC, then buys and burns on Solana; one visible Solana burn per obligation.
+- **Price impact guard:** max 1% of pool depth per window; queue drains automatically.
+- **No operator key control:** route and burn destination protocol-fixed/PDA where possible; cranks permissionless; gaps visible.
 
-One payment drawer: preselected recommended plan from live usage; plan cards PAYG / Prepay / Monthly / Annual / Enterprise with real live prices; primary CTA "Pay / Start / Subscribe"; wallet adapter detection + compact chain/asset chips; expandable all rails including card/Stripe crypto; visible burn/split disclosure directly beside CTA; quote expiry; live status steps (submitted → settling via provider → buying/burning → active) with burn tx link; receipt drawer; credit balance pill; manage billing portal link. No prose walls, no hidden fees, one obvious CTA per screen.
+## 8. Token role and security loop
+
+- **Bonds:** serving nodes bond token; verifiers bond to receive audits; challengers bond; eval-set contributors bond.
+- **Slashing:** every slash burns `1 - beta` of bond; `beta` goes to challenger/verifier.
+- **Vault payouts:** pays verified routed work, upheld audits/challenges, exploration budget, relayers, and checkpoint publishers; payout rate configurable (e.g. vault / 210,240 windows).
+- **Discount:** 20% default for paying in token via 7-day TWAP; slot-stamped; manipulation guard; discount may never reduce mandatory burn if configured on list price.
+- **No holding yield:** only bonded verified work earns. Holding does nothing. Token cannot buy trust, routing weight, canonical status, or audit exemption.
+- **Audit/bond sizing:** `p = kickback_cap / bond_value`, clamped `[1%, 10%]`; if `p` exceeds 10%, domain stops listing new experts until bonds recover. No 7-day TWAP -> no domain lists; spot price never used.
+- **Cold start:** token not launched; launch only after replayable receipts live. Day one token is a tape; bonds/audits activate only with outside verifiers and TWAP.
+
+## 9. Receipts and accounting
+
+Every receipt/invoice records:
+
+- rail, chain, asset
+- provider/facilitator/bridge used
+- plan and billing period (if MRR/ARR)
+- gross USD, discount, settlement cost, collected USD, net fee
+- burn USD, token amount, burn tx/instruction
+- verified-work USD
+- expert and lineage USD
+- TWAP/slot of quote
+- verification status: `unverified` until an independent verify cairn exists
+
+Public metrics to publish:
+- gross paid USD by rail and plan
+- settlement costs
+- net fees
+- burn USD, token burned, burn tx count
+- vault balance and runway
+- expert/lineage payouts
+- MRR and ARR
+- bonded supply
+- verified-work payouts
+- outside verified paid calls
+- burn vs circulating supply
+
+## 10. UI/UX requirements
+
+One payment drawer, fast, preselected, one primary CTA:
+
+- **Preselect best plan** from live usage: PAYG if low/unknown; Prepay if cap wanted; Monthly if steady; Annual if heavy; Enterprise if invoice/PO.
+- **Plan cards:** PAYG, Prepay, Monthly, Annual, Enterprise; show live price, included credits, real savings; no fake numbers.
+- **Billing toggle:** Monthly/Annual with savings badge; Enterprise "Contact".
+- **Rails row:** connected wallet detected + chain/asset chips; card and Stripe crypto visible; expandable "all payment options"; auto-route via best healthy settler/bridge; no per-chain provider picker wall.
+- **One primary button:** "Pay $X", "Start Monthly", "Subscribe Annual", or "Contact Enterprise".
+- **Compact disclosure beside CTA:** "20% of net fee buys and burns the token. 15% funds verified-work pool. 50% experts/lineage. 15% operator treasury. Payment never changes verification or trust. Receipt + burn tx on settlement."
+- **Quote info:** asset, chain, provider, amount, fees, expiry; stale quote forces refresh.
+- **Live status steps:** Submitted -> Settling via X -> Buying/burning -> Active -> receipt and burn tx link.
+- **Credit balance pill** top-right; auto-topup optional; billing portal link for recurring plans.
+- **Errors:** insufficient funds, bridge delay, burn queued, expired quote; one retry CTA each.
+- **Receipt drawer:** plan, period, rail, splits, burn proof, verification `unverified`.
+- **Accessibility/mobile:** 44px targets, numeric hierarchy first, no prose walls, no hidden fees.
+
+## 11. Hard constraints and non-claims
+
+- Payment never equals verification, trust, routing weight, or canonical status.
+- Every rail and plan has the mandatory burn slice.
+- No exclusive payment provider; keyless, redundant settlement providers.
+- Token not launched; buy-and-burn and Stripe/card rails not live yet.
+- Existing live serving endpoints are separate from this draft payment economics.
