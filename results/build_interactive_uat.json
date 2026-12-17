@@ -1,0 +1,115 @@
+{
+  "all_checks_true": true,
+  "cairn_board": {
+    "board_id": "lease-c0d5fef9fa64",
+    "compute_lane": {
+      "charged_credits": 6,
+      "duration": "day",
+      "lease_id": "lease-c0d5fef9fa64",
+      "offer_id": "holoio-build-isolate",
+      "provider": "holoio-local",
+      "reused": true
+    },
+    "coordination": "multi-inference (planner + builder) + per-user compute lease + client E2E verifier + optional cairn provenance",
+    "created_unix": 1797542271,
+    "goal": "",
+    "inference_lanes": [
+      {
+        "chars": 550,
+        "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+        "role": "planner",
+        "status": "done"
+      },
+      {
+        "chars": 6145,
+        "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+        "role": "builder",
+        "status": "done"
+      }
+    ],
+    "iterations": 1,
+    "plan_chars": 550,
+    "schema": "holo/cairn-board/1",
+    "tasks": [
+      {
+        "kind": "inference",
+        "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+        "role": "planner",
+        "status": "done"
+      },
+      {
+        "kind": "inference",
+        "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+        "output_chars": 6145,
+        "role": "builder",
+        "status": "done"
+      },
+      {
+        "charged_credits": 6,
+        "kind": "compute",
+        "lease_id": "lease-c0d5fef9fa64",
+        "offer_id": "holoio-build-isolate",
+        "provider": "holoio-local",
+        "reused": true,
+        "role": "compute",
+        "status": "done"
+      },
+      {
+        "e2e_static_all_true": true,
+        "kind": "e2e",
+        "role": "verifier",
+        "status": "client_pending"
+      },
+      {
+        "kind": "provenance",
+        "role": "cairn",
+        "status": "optional"
+      }
+    ],
+    "updated_unix": 1797542271
+  },
+  "charged_credits": 6,
+  "checks": {
+    "build_ok": true,
+    "cairn_board_present": true,
+    "e2e_all_true": true,
+    "has_click_handler": true,
+    "multi_infer_lanes": true,
+    "no_dead_hash_links": true,
+    "no_google_brand": true
+  },
+  "e2e": {
+    "all_checks_true": true,
+    "external_script_blocked": true,
+    "has_body": true,
+    "has_script": true,
+    "has_title": true,
+    "html_nonempty": true
+  },
+  "error": null,
+  "html_checks": {
+    "has_cards": false,
+    "has_click_listener": true,
+    "has_dead_hash_link": false,
+    "has_external_img": false,
+    "has_google": false,
+    "has_onclick": false,
+    "has_start_btn": true,
+    "uses_localstorage": false
+  },
+  "html_len": 6145,
+  "lease_id": "lease-c0d5fef9fa64",
+  "live_build_bytes": 189043,
+  "live_markers": {
+    "board": true,
+    "click_test": true,
+    "localStorage_shim": true
+  },
+  "message": null,
+  "ok": true,
+  "reused_existing": true,
+  "schema": "holoio/build-interactive-uat/2",
+  "status": 200,
+  "time_unix": 1797542271,
+  "used_ai": true
+}

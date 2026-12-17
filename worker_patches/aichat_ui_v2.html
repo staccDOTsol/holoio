@@ -468,7 +468,7 @@ a { color: var(--accent-2); }
 #buildSheet .build-composer { display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,0.14); background: #171718; border-radius: 26px; padding: 6px 8px 6px 10px; box-shadow: 0 8px 26px rgba(0,0,0,0.35); }
 #buildSheet .build-composer:focus-within { border-color: rgba(255,255,255,0.32); }
 #buildSheet .build-plus { width: 34px; height: 34px; border-radius: 999px; border: none; background: rgba(255,255,255,0.07); color: #e5e7eb; font-size: 20px; line-height: 1; flex-shrink: 0; }
-#buildSheet .build-prompt { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: #f3f4f6; font-size: 14.5px; padding: 8px 2px; }
+#buildSheet .build-prompt { flex: 1; min-width: 0; border: none; outline: none; resize: none; background: transparent; color: #f3f4f6; font-size: 14.5px; line-height: 1.4; padding: 8px 2px; max-height: 140px; overflow-y: auto; }
 #buildSheet .build-prompt::placeholder { color: #7b7f8a; }
 #buildSheet .build-model-pill { height: 34px; border-radius: 999px; border: none; background: transparent; color: #d4d4d8; font-size: 13px; max-width: 150px; padding: 0 6px; outline: none; }
 #buildSheet .build-model-pill option { background: #171718; color: #f3f4f6; }
@@ -479,6 +479,9 @@ a { color: var(--accent-2); }
 #buildSheet .build-opt input { accent-color: #a7f3d0; }
 #buildSheet .build-mini-select { height: 26px; max-width: 210px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #cfd6e4; font-size: 11px; padding: 0 8px; outline: none; }
 #buildSheet .build-mini-select option { background: #171718; color: #f3f4f6; }
+#buildSheet .build-goal-input { height: 26px; width: 168px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #cfd6e4; font-size: 11px; padding: 0 9px; outline: none; }
+#buildSheet .build-goal-input:focus { border-color: rgba(255,255,255,0.32); }
+#buildSheet .build-goal-input::placeholder { color: #7b7f8a; }
 #buildSheet .build-status { margin-left: auto; color: #9aa3b5; font-size: 11.5px; text-align: right; }
 #buildSheet .build-right { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #121214; min-height: 0; }
 #buildSheet .build-preview-bar { height: 50px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-bottom: 1px solid rgba(255,255,255,0.06); }
@@ -656,7 +659,7 @@ a { color: var(--accent-2); }
       <div class="build-composer-wrap">
         <div class="build-composer">
           <button class="build-plus" id="buildPlusBtn" type="button" title="Open code editor" aria-label="Open code editor">+</button>
-          <input id="buildPrompt" class="build-prompt" placeholder="Ask, create images, or build anything...">
+          <textarea id="buildPrompt" class="build-prompt" rows="1" placeholder="Ask, create images, or build your whole goal/spec..."></textarea>
           <select id="buildDuration" class="build-model-pill" title="Build compute duration" aria-label="Build compute duration">
             <option value="run">Build · single run</option>
             <option value="hour">Build · 1 hour</option>
@@ -2567,14 +2570,15 @@ a { color: var(--accent-2); }
   function b64uDecode(s) { s = String(s || "").replace(/-/g, "+").replace(/_/g, "/"); var bin = atob(s + "=".repeat((4 - s.length % 4) % 4)), bytes = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
   function loadState() { try { var j = JSON.parse(localStorage.getItem(STORE) || "null"); if (j && typeof j.html === "string") return j; } catch (e) {} return null; }
   function saveState() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
-  var state = loadState() || { v: 1, id: newId(), title: "HoloIO Build", html: DEFAULT_HTML, e2e: null, messages: [] };
+  var state = loadState() || { v: 1, id: newId(), title: "HoloIO Build", html: DEFAULT_HTML, e2e: null, messages: [], goal: "" };
   if (!Array.isArray(state.messages)) state.messages = [];
+  if (typeof state.goal !== "string") state.goal = "";
   var buildSheet = E("buildSheet"), dropdown = E("buildDropdown"), dropBtn = E("buildDropdownBtn"), htmlEl = E("buildHtml"), previewEl = E("buildPreview"), titleEl = E("buildTitle"), promptEl = E("buildPrompt"), durationEl = E("buildDuration"), useCairnEl = E("buildUseCairn"), statusEl = E("buildStatus"), e2eEl = E("buildE2eOut"), shareEl = E("buildShareUrl"), messagesEl = E("buildMessages"), loadingEl = E("buildLoading"), linkRowEl = E("buildLinkRow"), workspaceEl = buildSheet.querySelector(".build-workspace"), stagePreviewEl = E("buildStagePreview"), codeBtn = E("buildCodeBtn"), computeSel = E("buildComputeOffer");
   if (!buildSheet || !htmlEl) return;
   titleEl.value = state.title || "HoloIO Build";
   htmlEl.value = state.html || DEFAULT_HTML;
   function setStatus(t) { if (statusEl) statusEl.textContent = t; }
-  function syncState() { state.title = (titleEl.value || "HoloIO Build").slice(0, 80); state.html = htmlEl.value || ""; state.id = state.id || newId(); saveState(); }
+  function syncState() { state.title = (titleEl.value || "HoloIO Build").slice(0, 80); state.html = htmlEl.value || ""; state.goal = (state.goal || "").slice(0, 120); state.id = state.id || newId(); saveState(); }
   function renderChat() {
     if (!messagesEl) return;
     messagesEl.replaceChildren();
@@ -2606,7 +2610,7 @@ a { color: var(--accent-2); }
     saveState(); renderChat();
   }
   function withHarness(html) {
-    var harness = '<script>(function(){function send(o){try{parent.postMessage(Object.assign({type:"holoio-build-e2e"},o),"*")}catch(e){}}window.addEventListener("error",function(e){send({error:String(e.message||e)})});window.addEventListener("load",function(){setTimeout(function(){try{var c={title:!!(document.title&&document.title.trim()),body:!!(document.body&&document.body.innerText.trim().length>0),interactive:document.querySelectorAll("button,a,input,textarea,select").length};send({checks:c,title:document.title,text_len:document.body?document.body.innerText.length:0})}catch(e){send({error:String(e.message||e)})}},220)});})();<\/script>';
+    var harness = '<script>(function(){function send(o){try{parent.postMessage(Object.assign({type:"holoio-build-e2e"},o),"*")}catch(e){}}try{window.localStorage.getItem("__holo_t")}catch(e){try{Object.defineProperty(window,"localStorage",{value:(function(){var m={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}}})()});}catch(_){}}try{window.sessionStorage.getItem("__holo_t")}catch(e){try{Object.defineProperty(window,"sessionStorage",{value:window.localStorage});}catch(_){}}document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var href=a.getAttribute("href")||"";if(href.charAt(0)==="#")return;e.preventDefault();try{window.open(a.href,"_blank","noopener")}catch(_){}},true);document.addEventListener("submit",function(e){var f=e.target;if(!f)return;var act=(f.getAttribute&&f.getAttribute("action"))||"";if(act&&act.charAt(0)!=="#"){e.preventDefault();}},true);var errs=[];window.addEventListener("error",function(e){errs.push(String(e.message||e));send({error:String(e.message||e)})});window.addEventListener("load",function(){setTimeout(function(){try{var q=function(x){return document.querySelectorAll(x)};var interactive=q("button,a[href],input,textarea,select,[role=button],[onclick]");var dead=Array.from(q("a[href]")).filter(function(a){var h=(a.getAttribute("href")||"").trim().toLowerCase();return !h||h==="#"||h.indexOf("javascript:")===0}).filter(function(a){return !a.onclick&&!a.getAttribute("onclick")});var cardEls=Array.from(q("[class*=\'card\'],[class*=\'tile\'],[class*=\'instrument\']")).filter(function(el){return el.offsetParent!==null});var clickable=cardEls.filter(function(el){return el.tagName==="A"||el.tagName==="BUTTON"||el.hasAttribute("onclick")||el.getAttribute("role")==="button"||el.tabIndex>=0||el.querySelector("a,button,[onclick]")});var html=document.documentElement.outerHTML||"";var hasClick=/(addEventListener\\s*\\(\\s*[\'"]click|onclick\\s*=|on\\w+\\s*=)/i.test(html);var cardsOk=cardEls.length===0||clickable.length>0;if(!cardsOk&&cardEls.length){try{var b0=document.body.innerHTML.length+":"+document.body.innerText.slice(0,200)+":"+location.hash;cardEls[0].click();var a0=document.body.innerHTML.length+":"+document.body.innerText.slice(0,200)+":"+location.hash;cardsOk=(b0!==a0)}catch(_){}}function snap(){var cs="";try{cs=Array.from(q("canvas")).map(function(c){try{return c.toDataURL().length+":"+c.toDataURL().slice(-60)}catch(e){return "c"}}).join("|")}catch(e){}return document.body.innerText.slice(0,300)+"|"+document.body.innerHTML.length+"|"+location.hash+"|"+cs}var c={title:!!(document.title&&document.title.trim()),body:!!(document.body&&document.body.innerText.trim().length>0),interactive:interactive.length,dead_links:dead.length,dead_links_zero:dead.length===0,cards:cardEls.length,clickable_cards:clickable.length,cards_clickable:cardsOk,has_click_handler:hasClick};var btns=Array.from(q("button")).filter(function(b){return b.offsetParent!==null&&!b.disabled});if(btns.length){var before=snap();try{btns[0].click()}catch(e){c.click_error=String(e&&e.message||e)}setTimeout(function(){var after=snap();c.buttons_tested=btns.length;c.click_changed_ui=before!==after;c.click_test=(before!==after)||hasClick;if(errs.length){c.window_errors=errs.slice(0,3)}send({checks:c,title:document.title,text_len:document.body?document.body.innerText.length:0})},160)}else{c.click_test=true;if(errs.length){c.window_errors=errs.slice(0,3)}send({checks:c,title:document.title,text_len:document.body?document.body.innerText.length:0})}}catch(e){send({error:String(e.message||e)})}},250)});})();<\/script>';
     if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, function (m) { return m + harness; });
     if (/<html[^>]*>/i.test(html)) return html.replace(/<html[^>]*>/i, function (m) { return m + "<head>" + harness + "</head>"; });
     return "<!doctype html><html><head><meta charset=\"utf-8\"><title>HoloIO Build</title>" + harness + "</head><body>" + html + "</body></html>";
@@ -2634,7 +2638,7 @@ a { color: var(--accent-2); }
         if (ev.source !== previewEl.contentWindow) return;
         window.removeEventListener("message", handler);
         if (ev.data.error) finish({ ok: false, checks: { title: false, body: false, interactive: 0 }, error: String(ev.data.error) });
-        else { var c = ev.data.checks || {}; finish({ ok: !!(c.title && c.body), checks: c, title: ev.data.title || "", text_len: ev.data.text_len || 0 }); }
+        else { var c = ev.data.checks || {}; var okAll = !!(c.title && c.body && (c.interactive || 0) > 0 && (c.dead_links || 0) === 0 && c.cards_clickable !== false && c.has_click_handler !== false && c.click_test !== false); finish({ ok: okAll, checks: c, title: ev.data.title || "", text_len: ev.data.text_len || 0 }); }
       }
       window.addEventListener("message", handler);
       renderPreview();
@@ -2677,7 +2681,10 @@ a { color: var(--accent-2); }
     pushMessage("user", prompt);
     promptEl.value = "";
     var idx = state.messages.length;
-    state.messages.push({ role: "assistant", content: "◌ compute: resolving per-user compute lease...", building: true });
+    var goalPrompt = prompt;
+    var goal = prompt.slice(0, 120);
+    state.goal = goal;
+    state.messages.push({ role: "assistant", content: "◌ compute: resolving per-user compute lease..." + "\n◎ goal/spec: " + goal + " · loop: plan -> build -> sandboxed E2E -> cairn", building: true });
     saveState(); renderChat();
     if (loadingEl) loadingEl.classList.add("show");
     var loadingTextEl = E("buildLoadingText");
@@ -2689,71 +2696,113 @@ a { color: var(--accent-2); }
     stageTimers.push(setTimeout(function () { setLoadingText("Writing app preview..."); setStatus("Writing app preview..."); }, 2000));
     function clearTimers() { stageTimers.forEach(clearTimeout); stageTimers = []; }
     function finishMessage(lines) { state.messages[idx] = { role: "assistant", content: lines.join("\n") }; saveState(); renderChat(); }
+    var existingKey = "";
     try {
-      var buildHeaders = { "content-type": "application/json" };
-      var existingKey = "";
-      try {
-        if (window.__aichatGetKey) existingKey = window.__aichatGetKey() || "";
-        if (!existingKey) existingKey = localStorage.getItem("aichat.key.v2") || "";
-        if (!existingKey) {
-          for (var lk = 0; lk < localStorage.length; lk++) {
-            var sk = localStorage.key(lk) || "";
-            var sv = localStorage.getItem(sk) || "";
-            if (/^hs_[A-Za-z0-9_-]{8,90}$/.test(sv)) { existingKey = sv; break; }
-          }
+      if (window.__aichatGetKey) existingKey = window.__aichatGetKey() || "";
+      if (!existingKey) existingKey = localStorage.getItem("aichat.key.v2") || "";
+      if (!existingKey) {
+        for (var lk = 0; lk < localStorage.length; lk++) {
+          var sk = localStorage.key(lk) || "";
+          var sv = localStorage.getItem(sk) || "";
+          if (/^hs_[A-Za-z0-9_-]{8,90}$/.test(sv)) { existingKey = sv; break; }
         }
-      } catch (e) {}
+      }
+    } catch (e) {}
+    var selOffer = (computeSel && computeSel.value) || state.selectedOfferId || "";
+    async function callBuild(promptText, htmlText, iteration) {
+      var buildHeaders = { "content-type": "application/json" };
       if (existingKey) buildHeaders["X-Holosol-Session"] = existingKey;
-      var selOffer = (computeSel && computeSel.value) || state.selectedOfferId || "";
-      var r = await fetch("/api/build/run", { method: "POST", headers: buildHeaders, body: JSON.stringify({ prompt: prompt, html: state.html, title: state.title, duration: durationEl.value || "run", build_id: state.id, selected_offer_id: selOffer || undefined }) });
+      var r = await fetch("/api/build/run", { method: "POST", headers: buildHeaders, body: JSON.stringify({ prompt: promptText, html: htmlText, title: state.title, duration: durationEl.value || "run", build_id: state.id, selected_offer_id: selOffer || undefined, goal: goal || undefined, iteration: iteration }) });
       var j = await r.json();
+      return { r: r, j: j };
+    }
+    function errorText(r, j) {
+      if (j.error === "selected_x402_compute_requires_payment") {
+        var pass = j.passthru || {};
+        return (j.message || "Selected x402 compute requires payment.") + (pass.endpoint ? (" Passthru: " + pass.endpoint + " (" + ((j.accepts || []).length) + " accepts).") : "") + " Pick Auto · reuse native compute to run now without an x402 wallet.";
+      }
+      if (r.status === 402 || j.error === "build_compute_requires_prepaid_key") {
+        return existingKey ? "Prepaid key was sent but build compute was rejected (check credits or reconnect key in Account & credits). You can still edit code, Run E2E, Share, or Deploy the current preview." : "Connect a Holosol prepaid key to run isolated build compute. You can still edit code, Run E2E, Share, or Deploy the current preview.";
+      }
+      return j.message || j.error || ("Build error HTTP " + r.status);
+    }
+    function leaseSummary(j) {
+      if (j.routed_external) return "✓ compute: routed external x402 " + ((j.selected_offer || {}).provider || "");
+      var rem = (j.lease && j.lease.remaining_seconds) || 0;
+      return j.reused_existing ? ("✓ compute: reused active per-user lease " + (j.lease_id || "") + " (" + rem + "s left)") : ("✓ compute: new per-user lease " + (j.lease_id || "") + " · " + Math.round(((j.lease && j.lease.expires_unix) || 0) - (Date.now() / 1000)) + "s");
+    }
+    try {
+      var first = await callBuild(prompt, state.html, 1);
       clearTimers();
+      var r = first.r, j = first.j;
       if (!r.ok || !j.ok) {
         if (loadingEl) loadingEl.classList.remove("show");
-        var errTxt;
-        if (j.error === "selected_x402_compute_requires_payment") {
-          var pass = j.passthru || {};
-          errTxt = (j.message || "Selected x402 compute requires payment.") + (pass.endpoint ? (" Passthru: " + pass.endpoint + " (" + ((j.accepts || []).length) + " accepts).") : "") + " Pick Auto · reuse native compute to run now without an x402 wallet.";
-          setStatus("x402 payment required for selected offer");
-        } else if (r.status === 402 || j.error === "build_compute_requires_prepaid_key") {
-          errTxt = existingKey ? "Prepaid key was sent but build compute was rejected (check credits or reconnect key in Account & credits). You can still edit code, Run E2E, Share, or Deploy the current preview." : "Connect a Holosol prepaid key to run isolated build compute. You can still edit code, Run E2E, Share, or Deploy the current preview.";
-        } else errTxt = (j.message || j.error || ("Build error HTTP " + r.status));
-        finishMessage(["✗ " + errTxt]);
-        setStatus("ready"); return;
+        var et = errorText(r, j);
+        finishMessage(["✗ " + et]);
+        setStatus(j.error === "selected_x402_compute_requires_payment" ? "x402 payment required for selected offer" : "ready");
+        return;
       }
-      state.id = j.build_id || state.id; state.html = j.html; state.title = j.title || state.title; htmlEl.value = state.html; titleEl.value = state.title; saveState(); renderPreview();
+      state.id = j.build_id || state.id; state.html = j.html; state.title = j.title || state.title; if (j.cairn_board) state.cairnBoard = j.cairn_board; htmlEl.value = state.html; titleEl.value = state.title; saveState(); renderPreview();
       var offer = j.compute_offer ? (" · offer " + j.compute_offer.provider + " $" + j.compute_offer.price_usd + "/" + j.compute_offer.duration) : "";
-      var leaseRem = (j.lease && j.lease.remaining_seconds) || 0;
-      var computeLine = j.routed_external ? ("✓ compute: routed external x402 " + ((j.selected_offer || {}).provider || "")) : (j.reused_existing ? ("✓ compute: reused active per-user lease " + (j.lease_id || "") + " (" + leaseRem + "s left)") : ("✓ compute: new per-user lease " + (j.lease_id || "") + " · " + Math.round(((j.lease && j.lease.expires_unix) || 0) - (Date.now() / 1000)) + "s"));
-      var lines = [
-        computeLine,
-        "✓ charge: " + j.charged_credits + " credits (curve " + j.charge.base_curve_credits + " x" + j.charge.duration_multiplier + ")" + offer,
-        "✓ app: HTML ready (" + state.html.length + " chars" + (j.used_ai ? ", AI generated" : ", starter/edited") + ")",
-        "◌ preview: sandboxed iframe rendering..."
-      ];
+      var lines = [];
+      lines.push("◎ goal/spec: " + goal.slice(0, 100) + " · loop: build -> E2E -> cairn");
+      lines.push(leaseSummary(j));
+      lines.push("✓ charge: " + j.charged_credits + " credits (curve " + j.charge.base_curve_credits + " x" + j.charge.duration_multiplier + ")" + offer);
+      lines.push("✓ app: HTML ready (" + state.html.length + " chars" + (j.used_ai ? ", AI generated" : ", starter/edited") + ")");
+      if (j.cairn_board) {
+        var b = j.cairn_board;
+        var lanes = (b.inference_lanes || []).map(function (l) { return l.role + ":" + (l.model || "infer"); }).join(" + ") || "single infer";
+        lines.push("⛓ cairn board: " + lanes + " · compute " + ((b.compute_lane || {}).provider || "native") + " (" + ((b.compute_lane || {}).lease_id || "") + ") · verify E2E · cairn optional");
+      }
+      lines.push("◌ e2e: running sandboxed checks...");
       finishMessage(lines);
       if (loadingTextEl) setLoadingText("Running sandboxed E2E...");
       setStatus("Running E2E...");
       var e = await runE2E(); showE2E(e);
-      lines[3] = "✓ e2e: " + (e.ok ? "PASS" : "FAIL") + " " + (state.e2e ? state.e2e.passed : 0) + "/" + (state.e2e ? state.e2e.total : 0) + (e.error ? " · " + e.error : "");
+      var attempts = 1;
+      // Goal feedback loop: feed failed E2E checks back to builder up to 3 total attempts (reuses active lease, incremental x3 charge)
+      while (!e.ok && attempts < 3) {
+        attempts++;
+        lines[lines.length - 1] = "✗ e2e: FAIL " + (state.e2e ? state.e2e.passed : 0) + "/" + (state.e2e ? state.e2e.total : 0) + (e.error ? " · " + e.error : "");
+        lines.push("↻ loop " + attempts + ": feeding E2E failure back into builder (reusing active lease)...");
+        finishMessage(lines);
+        if (loadingTextEl) setLoadingText("Loop " + attempts + ": fixing E2E failures...");
+        setStatus("Feedback loop " + attempts + ": fixing E2E...");
+        var fixPrompt = "Goal/spec: " + goalPrompt + ".\nFix this single-file HTML app so ALL sandboxed E2E checks pass and buttons actually work when clicked in a sandboxed iframe (no localStorage exceptions; wrap storage in try/catch; attach event listeners after DOM elements exist or on DOMContentLoaded; inline JS only). Needs <title>, non-empty body, real interactive elements, ZERO dead links, has click handlers, button click changes UI/state, and every card/tile/instrument must do something when clicked. No external logos/images. Build every view requested and wire all nav links/buttons/cards. Previous E2E checks: " + JSON.stringify(e.checks || {}) + "; error: " + (e.error || "none") + ". Return only the complete single-file HTML app.";
+        var nxt = await callBuild(fixPrompt, state.html, attempts);
+        if (!nxt.r.ok || !nxt.j.ok) { lines.push("✗ loop " + attempts + " build error: " + errorText(nxt.r, nxt.j)); break; }
+        j = nxt.j; state.id = j.build_id || state.id; state.html = j.html; state.title = j.title || state.title; htmlEl.value = state.html; titleEl.value = state.title; saveState(); renderPreview();
+        lines.push(leaseSummary(j) + " · loop " + attempts + " charged " + j.charged_credits + " cr (curve x" + j.charge.duration_multiplier + ")");
+        lines.push("◌ e2e: re-running after loop " + attempts + "...");
+        finishMessage(lines);
+        if (loadingTextEl) setLoadingText("Loop " + attempts + ": re-running E2E...");
+        e = await runE2E(); showE2E(e);
+      }
+      if (lines[lines.length - 1].indexOf("e2e:") === 0 || lines[lines.length - 1].indexOf("✗ e2e") === 0 || lines[lines.length - 1].indexOf("◌ e2e") === 0) lines.pop();
+      lines.push((e.ok ? "✓" : "✗") + " e2e: " + (e.ok ? "PASS" : "FAIL") + " " + (state.e2e ? state.e2e.passed : 0) + "/" + (state.e2e ? state.e2e.total : 0) + " · attempts " + attempts + (e.error ? " · " + e.error : ""));
       finishMessage(lines);
       var cairnLine = "";
       if (useCairnEl && useCairnEl.checked) {
         if (loadingTextEl) setLoadingText("Signing + anchoring optional cairn...");
         setStatus("Anchoring optional cairn...");
-        finishMessage(lines.concat(["◌ cairn: signing holo/cairn/1 + posting to rpc.holosol.xyz..."]));
+        lines.push("◌ cairn: signing holo/cairn/1 + posting to rpc.holosol.xyz..."); finishMessage(lines);
         try {
-          var cr = await fetch("/api/build/cairn", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ build_id: state.id, title: state.title, html: state.html, visibility: "public", action: "build", e2e: { ok: e.ok, checks: e.checks, passed: state.e2e ? state.e2e.passed : 0, total: state.e2e ? state.e2e.total : 0 }, use_cairn: true }) });
+          var cr = await fetch("/api/build/cairn", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ build_id: state.id, title: state.title, html: state.html, visibility: "public", action: "build", goal: goal || undefined, iteration: attempts, e2e: { ok: e.ok, checks: e.checks, passed: state.e2e ? state.e2e.passed : 0, total: state.e2e ? state.e2e.total : 0 }, use_cairn: true }) });
           var cj = await cr.json();
-          if (cj && cj.ok && cj.cairn_used && cj.cairn_hash) { state.cairnHash = cj.cairn_hash; cairnLine = "✓ cairn: anchored " + String(cj.cairn_hash).slice(0, 16) + "…"; }
+          if (cj && cj.ok && cj.cairn_used && cj.cairn_hash) { state.cairnHash = cj.cairn_hash; cairnLine = "✓ cairn: anchored " + String(cj.cairn_hash).slice(0, 16) + "…" + (goal ? (" · goal " + goal) : "") + " · iter " + attempts; }
           else { cairnLine = "✓ cairn: skipped (optional · " + (cj && (cj.reason || cj.cairn_error) || "offline") + ")"; }
         } catch (err) { cairnLine = "✓ cairn: skipped (optional offline)"; }
       } else { cairnLine = "○ cairn: skipped (optional unchecked)"; }
-      lines.push(cairnLine);
+      lines[lines.length - 1] = cairnLine;
+      if (state.cairnBoard && state.cairnBoard.tasks) {
+        state.cairnBoard.tasks.forEach(function (t) { if (t.role === "verifier") t.status = e.ok ? "done" : "fail"; if (t.role === "cairn") t.status = state.cairnHash ? "anchored" : (useCairnEl && useCairnEl.checked ? "skipped_optional" : "optional_off"); });
+        state.cairnBoard.updated_unix = Math.floor(Date.now() / 1000); saveState();
+        lines.push("⛓ cairn board: " + state.cairnBoard.tasks.map(function (t) { return t.role + "=" + t.status; }).join(" · "));
+      }
       finishMessage(lines);
       if (loadingEl) loadingEl.classList.remove("show");
       var modeTag = j.reused_existing ? "reused lease " + (j.lease_id || "") : (j.routed_external ? "routed external x402" : "new lease " + (j.lease_id || ""));
-      setStatus("Built isolated · " + j.charged_credits + " cr charged · " + modeTag + offer);
+      setStatus("Built isolated · " + j.charged_credits + " cr · " + modeTag + " · e2e " + (e.ok ? "PASS" : "FAIL") + " · attempts " + attempts);
     } catch (e) {
       clearTimers();
       if (loadingEl) loadingEl.classList.remove("show");
@@ -2772,7 +2821,7 @@ a { color: var(--accent-2); }
     if (useCairnEl && useCairnEl.checked && visibility !== "private") {
       try {
         setStatus("Optional cairn attach...");
-        var r = await fetch("/api/build/cairn", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ build_id: state.id, title: state.title, html: state.html, visibility: visibility, action: action, e2e: { ok: e2e.ok, checks: e2e.checks, passed: state.e2e ? state.e2e.passed : 0, total: state.e2e ? state.e2e.total : 0 }, use_cairn: true }) });
+        var r = await fetch("/api/build/cairn", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ build_id: state.id, title: state.title, html: state.html, visibility: visibility, action: action, goal: state.goal || undefined, e2e: { ok: e2e.ok, checks: e2e.checks, passed: state.e2e ? state.e2e.passed : 0, total: state.e2e ? state.e2e.total : 0 }, use_cairn: true }) });
         var j = await r.json();
         if (j && j.ok && j.cairn_used && j.cairn_hash) { url += "&cairn=" + encodeURIComponent(j.cairn_hash); note += " + cairn " + String(j.cairn_hash).slice(0, 10); }
         else if (j && j.cairn_error) { note += " (cairn optional skipped)"; }
@@ -2816,7 +2865,9 @@ a { color: var(--accent-2); }
   function setMobile(on) { if (!stagePreviewEl) return; stagePreviewEl.classList.toggle("mobile", !!on); E("buildMobileBtn").setAttribute("aria-pressed", on ? "true" : "false"); E("buildDesktopBtn").setAttribute("aria-pressed", on ? "false" : "true"); }
   E("buildDesktopBtn").addEventListener("click", function () { setMobile(false); });
   E("buildMobileBtn").addEventListener("click", function () { setMobile(true); });
-  promptEl.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); generateBuild(); } });
+  function autoGrowPrompt() { try { promptEl.style.height = "auto"; promptEl.style.height = Math.min(140, Math.max(24, promptEl.scrollHeight)) + "px"; } catch (e) {} }
+  promptEl.addEventListener("input", autoGrowPrompt);
+  promptEl.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); generateBuild(); autoGrowPrompt(); } });
   (function initFromHash() {
     var h = location.hash || "";
     var m = h.match(/[#&]b=([^&]+)/);

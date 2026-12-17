@@ -1,0 +1,38 @@
+{
+  "all_checks_true": true,
+  "charge": {
+    "base_curve_credits": 2,
+    "charged_credits": 6,
+    "duration_multiplier": 3,
+    "pricing_fallback": false,
+    "pricing_mode": "scoped_bonding_curve_fallback",
+    "quote_credits": 2,
+    "quote_micro_usd": 100,
+    "quote_source": "global_fallback"
+  },
+  "charged_credits": 6,
+  "checks": {
+    "build_succeeds_without_rpc_pricing": true,
+    "charged_positive": true,
+    "fallback_flag_present": true
+  },
+  "e2e": {
+    "all_checks_true": true,
+    "external_script_blocked": true,
+    "has_body": true,
+    "has_script": false,
+    "has_title": true,
+    "html_nonempty": true
+  },
+  "error": null,
+  "lease_id": "lease-c0d5fef9fa64",
+  "message": null,
+  "ok": true,
+  "price_mode_header": "scoped_bonding_curve_build_x3_fallback",
+  "reused_existing": true,
+  "reused_header": "1",
+  "schema": "holoio/build-pricing-fallback-uat/2",
+  "status": 200,
+  "time_unix": 1797542048,
+  "used_ai": true
+}
