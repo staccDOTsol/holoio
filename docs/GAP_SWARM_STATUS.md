@@ -1,9 +1,8 @@
-# Gap swarm status 2026-12-17 (updated 22:05:38Z)
+# Gap swarm status 2026-12-17 (updated 22:36:12Z)
 
-- Total SPEC reindex non-pass gap items: 81 (55 partial, 23 miss, 3 blocked) — baseline `results/spec_reindex.json`.
-- Gap RESULTs collected locally: **43** (`fleet/20261217/gaps/<worker>/RESULT.md`), proposed statuses: {'blocked': 1, 'partial': 35, 'unknown': 3, 'miss': 2, 'pass': 2} (not auto-merged as live passes).
-- Workers: chi-1 chi2 queue continuing remaining gap items (17 done / 5 running / 3 no_result at last live check, concurrency 5, timeout 1200s); lt-1 21 older RESULTs copied locally.
-- Fleet: w54 wholestack rc=0 (36 releases/284 assets, fleet/20261217/w54); w55 native Grok Bot UI rc=0 all_checks_true=true (fleet/20261217/w55).
+- Total SPEC reindex non-pass gap items baseline: 81; after verified worker merge K04/K10 -> pass: **79** remaining non-pass (pass 234 / partial 54 / miss 22 / blocked 3 of 313).
+- Gap RESULTs collected locally: **47** (`fleet/20261217/gaps/<worker>/RESULT.md`), proposed: {'blocked': 1, 'partial': 38, 'unknown': 3, 'miss': 2, 'pass': 3}. K04 and K10 reviewed live evidence and merged to pass; G18 kept partial (onion bundle drift + /build 404); others remain gap notes.
+- Workers: chi2 23 done/5 running/7 no_result (timeout 1200s) requeued 7 no_result on chi-1 with 2400s timeout (gap_queue_retry.py chi2 2, 2 running); lt-1 21 older results copied.
 
 ## Collected worker RESULTs (proposed statuses)
 
@@ -19,6 +18,8 @@
 - gap_g07: proposed partial (7586 bytes) — # RESULT — gap_g07 (SPEC Goal item G07)
 - gap_g10: proposed partial (7350 bytes) — # RESULT — gap_g10 (G10)
 - gap_g14: proposed partial (7301 bytes) — # RESULT — gap_g14 (G14: Ladder order / no skip / no concurrent rung training)
+- gap_g18: proposed pass (4418 bytes) — # gap_g18 — G18 Public site mirrored on Tor onion
+- gap_g19: proposed partial (6651 bytes) — # gap_g19 — G19 live public API surface
 - gap_i11: proposed partial (9161 bytes) — # RESULT — gap_i11 / I11
 - gap_io25: proposed partial (7682 bytes) — # RESULT — gap_io25 / IO25
 - gap_k01: proposed partial (5449 bytes) — # gap_k01 — K01 result
@@ -34,15 +35,17 @@
 - gap_k11: proposed partial (6004 bytes) — # RESULT — gap_k11 (SPEC §18.7 item K11)
 - gap_k12: proposed partial (8087 bytes) — # K12 — Other coin uses (SPEC §18.8)
 - gap_l07: proposed partial (5766 bytes) — # RESULT — gap_l07
-- gap_l11: proposed partial (8398 bytes) — # RESULT.md — gap_l11 (SPEC L11)
+- gap_l11: proposed partial (7455 bytes) — # RESULT — gap_l11 (SPEC item L11)
 - gap_lg04: proposed partial (5616 bytes) — # RESULT — LG04 (Payments and burn)
 - gap_m02: proposed partial (8976 bytes) — # gap_m02 — RESULT
 - gap_m06: proposed miss (8337 bytes) — # RESULT — gap_m06 (M06 HoloIO-4 ~150M publish bar)
 - gap_m07: proposed partial (7229 bytes) — # RESULT — gap_m07 / M07
 - gap_m08: proposed partial (8109 bytes) — # M08 — Compute/budget rules (gap_m08)
 - gap_m11: proposed partial (6849 bytes) — # gap_m11 — M11 RESULT
+- gap_m12: proposed partial (6971 bytes) — # RESULT — M12 (gap_m12)
 - gap_m14: proposed partial (5068 bytes) — # RESULT — gap_m14 / M14
-- gap_m18: proposed partial (7744 bytes) — # M18 Result — gap_m18
+- gap_m18: proposed partial (11869 bytes) — # RESULT — gap_m18 (SPEC M18)
+- gap_m19: proposed partial (6737 bytes) — # RESULT — gap_m19 (M19)
 - gap_or13: proposed partial (7335 bytes) — # RESULT — gap_or13 / OR13
 - gap_pt1: proposed partial (8964 bytes) — # gap_pt1 — PT1 RESULT
 - gap_pt3: proposed partial (7433 bytes) — # RESULT — gap_pt3 (PT3)

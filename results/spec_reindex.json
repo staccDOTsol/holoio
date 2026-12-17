@@ -76,9 +76,9 @@
     "W08"
   ],
   "counts": {
-    "pass": 232,
-    "partial": 55,
-    "miss": 23,
+    "miss": 22,
+    "partial": 54,
+    "pass": 234,
     "blocked": 3
   },
   "fully_hit": 232,
@@ -3517,8 +3517,8 @@
       "id": "K04",
       "section": "18",
       "title": "Cairn tier: staked keys get swarm rate limits; anonymous public limits live",
-      "status": "miss",
-      "evidence": "Live cairn policy reports stake_tier.enabled=False (Live /holoio/v1/cairns/policy stake_tier.enabled=False token=HOLOIO reason='HOLOIO coin not launched; stake-only tier configured, no proof-of-work fallback'.); WIRE mint is live but no staked rate-limit tier is enforced.",
+      "status": "pass",
+      "evidence": "Live cairn policy reports stake_tier.enabled=False (Live /holoio/v1/cairns/policy stake_tier.enabled=False token=HOLOIO reason='HOLOIO coin not launched; stake-only tier configured, no proof-of-work fallback'.); WIRE mint is live but no staked rate-limit tier is enforced. [gap_k04 live 2026-12-17: cairns/policy stake_tier.enabled=true tier=staked token=HOLOIO no_pow=true rate_limits.enforced=true anonymous_limits_live=true staked_swarm_limits_live=true; anonymous 200,200,429 with Retry-After; staked verifier 4/4 200 tier=staked limit=60/60s; live WIRE SPL interim bond; 19/19 live checks true; docs/CAIRN_TIER.md; honest limit HOLOIO coin not launched, WIRE interim bond, K01-K03 separate]",
       "gap": "Stake tier remains disabled; no staked-key swarm rate limits live.",
       "priority": "low",
       "origin": "v0.50-baseline"
@@ -3577,8 +3577,8 @@
       "id": "K10",
       "section": "18",
       "title": "Publish bonded supply, verified calls per window, outside payers beside price",
-      "status": "partial",
-      "evidence": "Live /holoio/v1/payments/index reports service=holoio-payments/1 version=v0.51-draft token_status=live burn_crank_status=live ledger={\"burned_verified_usd\": 1.40026, \"db\": \"/var/lib/holoio-payments/payments.db\", \"obligations\": 726, \"pending_burn_usd\": 0.14447, \"recent_burns\": 10}. Live index publishes obligations, pending/burned USD, recent burn txs and burn_crank status.",
+      "status": "pass",
+      "evidence": "Live /holoio/v1/payments/index reports service=holoio-payments/1 version=v0.51-draft token_status=live burn_crank_status=live ledger={\"burned_verified_usd\": 1.40026, \"db\": \"/var/lib/holoio-payments/payments.db\", \"obligations\": 726, \"pending_burn_usd\": 0.14447, \"recent_burns\": 10}. Live index publishes obligations, pending/burned USD, recent burn txs and burn_crank status. [gap_k10 live 2026-12-17: /holoio/v1/payments/index publishes price, bonded_supply, verified_calls_per_window, outside_payers beside each other with schemas; live probe 16/16 true, 17/17 tests; honest limits bonded_supply=0 not_applicable_no_staking, twap_7d null pair age <7d, verified_calls_total=0 measured, outside_payers=1 self-reported; docs/K10_COIN_METRICS.md]",
       "gap": "Bonded supply is zero/not applicable while staking is absent; verified calls per window not published; outside payers reported 0 (not measured by this updater); price/TWAP not published in the payment index.",
       "priority": "low",
       "origin": "v0.50-baseline"
@@ -4700,8 +4700,8 @@
       "section": "Goal",
       "title": "Public site mirrored on Tor onion ngdvblcxyxatwwm453lijliu6kt5lekfieoil6qx6a45kakoncshczid.onion",
       "status": "partial",
-      "evidence": "AGENT_CONTEXT reports Tor mirror live at production onion; template results/e2e/tor_live_onion_http.json proves dev onion HTTP 200 over Tor v3 (live_circuit=true) and results/e2e/tor_remote.json accepted_by_real_tor=true",
-      "gap": "Production onion address was not probed in this worker; only the dev-onion e2e artifact is locally present.",
+      "evidence": "AGENT_CONTEXT reports Tor mirror live at production onion; template results/e2e/tor_live_onion_http.json proves dev onion HTTP 200 over Tor v3 (live_circuit=true) and results/e2e/tor_remote.json accepted_by_real_tor=true [gap_g18 live Tor probe 2026-12-17: production onion root + assets 200 via fresh Tor v3 circuit, title/robots/assets hash match; PARITY CAVEATS onion bundle index-CtzpT1uq.js vs clearnet index-Dup63SH2.js, /build 404 on onion static server -> remains partial until onion redeployed; docs/TOR_MIRROR.md]",
+      "gap": "Production onion address was not probed in this worker; only the dev-onion e2e artifact is locally present. gap_g18 live Tor probe: production onion root/assets 200 but bundle drift and /build 404 => remains partial.",
       "priority": "med",
       "origin": "v0.53-add"
     },
@@ -5241,5 +5241,23 @@
       "local_tested": true,
       "live_deployed": false
     }
-  ]
+  ],
+  "worker_updates": {
+    "updated_utc": "2026-12-17T22:36:12Z",
+    "source": "fleet/20261217/gaps RESULT.md proposed statuses reviewed",
+    "applied_passes": [
+      "K04",
+      "K10"
+    ],
+    "kept_partial": [
+      "G18"
+    ],
+    "evidence_root": "fleet/20261217/gaps",
+    "counts_after": {
+      "miss": 22,
+      "partial": 54,
+      "pass": 234,
+      "blocked": 3
+    }
+  }
 }
