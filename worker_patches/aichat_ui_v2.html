@@ -1605,21 +1605,10 @@ a { color: var(--accent-2); }
     return list;
   }
   function getWalletCatalog() {
-    var evm = detectEvmProviders();
-    var sol = detectSolanaProviders();
-    var result = [];
-    evm.forEach(function (e) {
-      var sm = sol.find(function (s) { return s.name.toLowerCase().replace(/ wallet$/, "") === e.name.toLowerCase().replace(/ wallet$/, ""); });
-      if (sm) {
-        result.push({ id: "multi:" + e.name, name: e.name, kind: "multi", provider: e.provider, solanaProvider: sm.provider, icon: e.icon, tag: "EVM + Solana" });
-      } else result.push(e);
-    });
-    sol.forEach(function (s) {
-      if (!result.some(function (r) { return r.name.toLowerCase() === s.name.toLowerCase(); })) result.push(s);
-    });
-    result.push({ id: "walletconnect:evm", name: "WalletConnect", kind: "walletconnect-evm", provider: null, icon: "", tag: "EVM" });
-    result.push({ id: "walletconnect:solana", name: "WalletConnect Solana", kind: "walletconnect-solana", provider: null, icon: "", tag: "Solana" });
-    return result;
+    var list = detectEvmProviders().concat(detectSolanaProviders());
+    list.push({ id: "walletconnect:evm", name: "WalletConnect", kind: "walletconnect-evm", provider: null, icon: "", tag: "EVM" });
+    list.push({ id: "walletconnect:solana", name: "WalletConnect Solana", kind: "walletconnect-solana", provider: null, icon: "", tag: "Solana" });
+    return list;
   }
   function selectedWalletObj() {
     var list = getWalletCatalog();
@@ -1657,7 +1646,8 @@ a { color: var(--accent-2); }
       } else {
         var ic = document.createElement("span"); ic.className = "wallet-ico"; ic.textContent = item.name.slice(0, 1); b.appendChild(ic);
       }
-      var nm = document.createElement("span"); nm.className = "wname"; nm.textContent = item.name; b.appendChild(nm);
+      var dup = list.filter(function (x) { return x.name === item.name; }).length > 1;
+      var nm = document.createElement("span"); nm.className = "wname"; nm.textContent = dup ? item.name + " " + item.tag : item.name; b.appendChild(nm);
       var tg = document.createElement("span"); tg.className = "wtag"; tg.textContent = item.tag; b.appendChild(tg);
       b.onclick = function () { selectedWalletId = item.id; walletConnected = null; renderTopup(); };
       grid.appendChild(b);
