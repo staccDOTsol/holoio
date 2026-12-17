@@ -1,164 +1,212 @@
 {
-  "gap_b07": {
-    "has_result": false,
-    "item_id": "B07",
-    "result_bytes": 0,
-    "status": "no_result"
+  "schema": "holoio/gap-workers-status/2",
+  "updated_unix": 1797544066,
+  "collected": 33,
+  "counts": {
+    "blocked": 1,
+    "partial": 27,
+    "miss": 2,
+    "unknown": 2,
+    "pass": 1
   },
-  "gap_f03": {
-    "has_result": false,
-    "item_id": "F03",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_g01": {
-    "has_result": false,
-    "item_id": "G01",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_g04": {
-    "has_result": false,
-    "item_id": "G04",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_g10": {
-    "has_result": false,
-    "item_id": "G10",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_g16": {
-    "has_result": false,
-    "item_id": "G16",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_g19": {
-    "has_result": false,
-    "item_id": "G19",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_i11": {
-    "has_result": false,
-    "item_id": "I11",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_k02": {
-    "has_result": false,
-    "item_id": "K02",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_k05": {
-    "has_result": false,
-    "item_id": "K05",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_k08": {
-    "has_result": false,
-    "item_id": "K08",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_k11": {
-    "has_result": false,
-    "item_id": "K11",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_l03": {
-    "has_result": false,
-    "item_id": "L03",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_lg04": {
-    "has_result": true,
-    "item_id": "LG04",
-    "result_bytes": 5632,
-    "status": "done"
-  },
-  "gap_m02": {
-    "has_result": false,
-    "item_id": "M02",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_m06": {
-    "has_result": true,
-    "item_id": "M06",
-    "result_bytes": 8371,
-    "status": "done"
-  },
-  "gap_m10": {
-    "has_result": false,
-    "item_id": "M10",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_m13": {
-    "has_result": false,
-    "item_id": "M13",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_m19": {
-    "has_result": false,
-    "item_id": "M19",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_r27": {
-    "has_result": false,
-    "item_id": "R27",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_rt02": {
-    "has_result": true,
-    "item_id": "RT02",
-    "result_bytes": 7706,
-    "status": "done"
-  },
-  "gap_u02": {
-    "has_result": false,
-    "item_id": "U02",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_u10": {
-    "has_result": false,
-    "item_id": "U10",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_u19": {
-    "has_result": false,
-    "item_id": "U19",
-    "result_bytes": 0,
-    "status": "no_result"
-  },
-  "gap_u25": {
-    "has_result": false,
-    "item_id": "U25",
-    "result_bytes": 0,
-    "status": "running"
-  },
-  "gap_w03": {
-    "has_result": true,
-    "item_id": "W03",
-    "result_bytes": 10624,
-    "status": "done"
-  },
-  "gap_w06": {
-    "has_result": true,
-    "item_id": "W06",
-    "result_bytes": 8303,
-    "status": "done"
-  }
+  "workers": [
+    {
+      "worker": "gap_b07",
+      "proposed_status": "blocked",
+      "bytes": 6966,
+      "title": "# RESULT - gap_b07 (SPEC item B07, section 11)"
+    },
+    {
+      "worker": "gap_cn3",
+      "proposed_status": "partial",
+      "bytes": 6164,
+      "title": "# RESULT \u2014 gap_cn3 / CN3 (SPEC section 13)"
+    },
+    {
+      "worker": "gap_cn6",
+      "proposed_status": "partial",
+      "bytes": 7276,
+      "title": "# RESULT \u2014 gap_cn6 (CN6 disputes)"
+    },
+    {
+      "worker": "gap_g01",
+      "proposed_status": "miss",
+      "bytes": 6315,
+      "title": "# gap_g01 \u2014 RESULT (G01 frontier scoreboard)"
+    },
+    {
+      "worker": "gap_g02",
+      "proposed_status": "partial",
+      "bytes": 7992,
+      "title": "# RESULT \u2014 gap_g02 (SPEC item G02)"
+    },
+    {
+      "worker": "gap_g03",
+      "proposed_status": "partial",
+      "bytes": 7470,
+      "title": "# RESULT \u2014 G03"
+    },
+    {
+      "worker": "gap_g04",
+      "proposed_status": "unknown",
+      "bytes": 8658,
+      "title": "# RESULT \u2014 gap_g04 (G04 Goal: every bench row reports score, USD cost/item and per correct item, tokens in/out, time to "
+    },
+    {
+      "worker": "gap_g07",
+      "proposed_status": "partial",
+      "bytes": 7586,
+      "title": "# RESULT \u2014 gap_g07 (SPEC Goal item G07)"
+    },
+    {
+      "worker": "gap_g10",
+      "proposed_status": "partial",
+      "bytes": 7350,
+      "title": "# RESULT \u2014 gap_g10 (G10)"
+    },
+    {
+      "worker": "gap_g14",
+      "proposed_status": "partial",
+      "bytes": 7301,
+      "title": "# RESULT \u2014 gap_g14 (G14: Ladder order / no skip / no concurrent rung training)"
+    },
+    {
+      "worker": "gap_i11",
+      "proposed_status": "partial",
+      "bytes": 9161,
+      "title": "# RESULT \u2014 gap_i11 / I11"
+    },
+    {
+      "worker": "gap_io25",
+      "proposed_status": "partial",
+      "bytes": 7682,
+      "title": "# RESULT \u2014 gap_io25 / IO25"
+    },
+    {
+      "worker": "gap_k01",
+      "proposed_status": "partial",
+      "bytes": 5449,
+      "title": "# gap_k01 \u2014 K01 result"
+    },
+    {
+      "worker": "gap_k03",
+      "proposed_status": "partial",
+      "bytes": 6586,
+      "title": "# RESULT \u2014 gap_k03 (K03)"
+    },
+    {
+      "worker": "gap_k04",
+      "proposed_status": "pass",
+      "bytes": 10352,
+      "title": "# K04 \u2014 Cairn tier: staked keys get swarm rate limits; anonymous public limits live"
+    },
+    {
+      "worker": "gap_k06",
+      "proposed_status": "partial",
+      "bytes": 7389,
+      "title": "# RESULT \u2014 K06"
+    },
+    {
+      "worker": "gap_k07",
+      "proposed_status": "partial",
+      "bytes": 8116,
+      "title": "# K07 RESULT \u2014 pump.fun launch verification"
+    },
+    {
+      "worker": "gap_k09",
+      "proposed_status": "partial",
+      "bytes": 9321,
+      "title": "# K09 result \u2014 gap_k09"
+    },
+    {
+      "worker": "gap_l11",
+      "proposed_status": "partial",
+      "bytes": 8398,
+      "title": "# RESULT.md \u2014 gap_l11 (SPEC L11)"
+    },
+    {
+      "worker": "gap_lg04",
+      "proposed_status": "partial",
+      "bytes": 5616,
+      "title": "# RESULT \u2014 LG04 (Payments and burn)"
+    },
+    {
+      "worker": "gap_m06",
+      "proposed_status": "miss",
+      "bytes": 8337,
+      "title": "# RESULT \u2014 gap_m06 (M06 HoloIO-4 ~150M publish bar)"
+    },
+    {
+      "worker": "gap_m07",
+      "proposed_status": "partial",
+      "bytes": 7229,
+      "title": "# RESULT \u2014 gap_m07 / M07"
+    },
+    {
+      "worker": "gap_m08",
+      "proposed_status": "partial",
+      "bytes": 8109,
+      "title": "# M08 \u2014 Compute/budget rules (gap_m08)"
+    },
+    {
+      "worker": "gap_m11",
+      "proposed_status": "partial",
+      "bytes": 6849,
+      "title": "# gap_m11 \u2014 M11 RESULT"
+    },
+    {
+      "worker": "gap_m14",
+      "proposed_status": "partial",
+      "bytes": 5068,
+      "title": "# RESULT \u2014 gap_m14 / M14"
+    },
+    {
+      "worker": "gap_m18",
+      "proposed_status": "partial",
+      "bytes": 7744,
+      "title": "# M18 Result \u2014 gap_m18"
+    },
+    {
+      "worker": "gap_or13",
+      "proposed_status": "partial",
+      "bytes": 7335,
+      "title": "# RESULT \u2014 gap_or13 / OR13"
+    },
+    {
+      "worker": "gap_pt1",
+      "proposed_status": "partial",
+      "bytes": 8964,
+      "title": "# gap_pt1 \u2014 PT1 RESULT"
+    },
+    {
+      "worker": "gap_pt3",
+      "proposed_status": "partial",
+      "bytes": 7433,
+      "title": "# RESULT \u2014 gap_pt3 (PT3)"
+    },
+    {
+      "worker": "gap_r19",
+      "proposed_status": "unknown",
+      "bytes": 8959,
+      "title": "# RESULT \u2014 gap_r19"
+    },
+    {
+      "worker": "gap_rt02",
+      "proposed_status": "partial",
+      "bytes": 7702,
+      "title": "# RT02 \u2014 Sub-credit quotes and exact micro-USD rounding"
+    },
+    {
+      "worker": "gap_w03",
+      "proposed_status": "partial",
+      "bytes": 10595,
+      "title": "# W03 RESULT \u2014 XSTest/OR-Bench-Hard refusal harness (Wave2 local/sim)"
+    },
+    {
+      "worker": "gap_w06",
+      "proposed_status": "partial",
+      "bytes": 8289,
+      "title": "# RESULT \u2014 W06 (Wave2 verifier audit pipeline)"
+    }
+  ]
 }

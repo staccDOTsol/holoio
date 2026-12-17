@@ -1,0 +1,65 @@
+{
+  "all_checks_true": false,
+  "checks": {
+    "build_ok": false,
+    "build_used_holoio_model": false,
+    "cairn_published": true,
+    "models_200_nonempty": true,
+    "pricing_200": true
+  },
+  "probes": {
+    "build_run": {
+      "charge": null,
+      "charged_credits": 0,
+      "e2e": null,
+      "error": "holoio_model_unavailable",
+      "html_len": 0,
+      "inference_error": "holoio_gateway_http_422: {\"error\": {\"type\": \"invalid_request_error\", \"code\": \"no_holoio_chat_model\", \"param\": \"model\", \"message\": \"Model is not a graph-listed chat helper. Send task hex or JSON {task, src_hex}. No hidden fall",
+      "lanes": [
+        [
+          "planner",
+          "holoio-2",
+          "error",
+          "holoio"
+        ],
+        [
+          "builder",
+          "holoio-2",
+          "error",
+          "holoio"
+        ]
+      ],
+      "lease_id": null,
+      "message": "HoloIO model unavailable; no credits charged. holoio_gateway_http_422: {\"error\": {\"type\": \"invalid_request_error\", \"code\": \"no_holoio_chat_model\", \"param\": \"model\", \"message\": \"Model is not a graph-listed chat helper. Send task hex or JSON {task, src_hex}. No hidden fall",
+      "ok": false,
+      "reused_existing": null,
+      "sec": 4.6,
+      "status": 502,
+      "used_ai": null
+    },
+    "cairn": {
+      "cairn_error": null,
+      "cairn_hash": "0980cbb5736efa2fc313fdc1627e52ecff392290676c404a40d38c9ce9d75683",
+      "cairn_used": true,
+      "goal": "post-reboot",
+      "iteration": 1,
+      "ok": true,
+      "sec": 1.1,
+      "status": 200
+    },
+    "rpc_models": {
+      "bytes": 304941,
+      "count": 159,
+      "sec": 1.2,
+      "status": 200
+    },
+    "rpc_pricing": {
+      "bytes": 44036,
+      "mode": "scoped_bonding_curve",
+      "sec": 0.9,
+      "status": 200
+    }
+  },
+  "schema": "holoio/post-reboot-e2e/1",
+  "time_unix": 1797543053
+}

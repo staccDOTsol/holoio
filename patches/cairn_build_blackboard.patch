@@ -1,0 +1,122 @@
+--- /tmp/runs.py.orig	2026-12-17 17:44:47
++++ /tmp/runs.py.new	2026-12-17 17:44:51
+@@ -184,6 +184,9 @@
+     purpose: Optional[str] = None
+     tools: list[dict[str, Any]] = Field(default_factory=list)
+     use_model_output: bool = False
++    system: Optional[str] = None
++    max_tokens: Optional[int] = None
++    feed_forward: bool = False
+ 
+     model_config = {"populate_by_name": True}
+ 
+@@ -503,15 +506,15 @@
+     return "\n\n".join(parts)
+ 
+ 
+-def do_paid_call(session_token: str, model: str, prompt: str, system: str = "You are a concise Cairn worker. Reply with one short useful finding.") -> dict:
++def do_paid_call(session_token: str, model: str, prompt: str, system: str = "You are a concise Cairn worker. Reply with one short useful finding.", max_tokens: int = 140) -> dict:
+     """Call aichat.fyi with the caller's HoloSol session so the caller is charged."""
+     body = {
+         "model": model or DEFAULT_MODEL,
+         "messages": [
+             {"role": "system", "content": system},
+-            {"role": "user", "content": prompt[:4000]},
++            {"role": "user", "content": prompt[:12000]},
+         ],
+-        "max_tokens": 140,
++        "max_tokens": max(16, min(4096, int(max_tokens or 140))),
+         "stream": False,
+     }
+     data = json.dumps(body).encode()
+@@ -526,7 +529,7 @@
+     for attempt in range(3):
+         req = urllib.request.Request(AICHAT_URL, data=data, method="POST", headers=hdrs)
+         try:
+-            with urllib.request.urlopen(req, timeout=75) as r:
++            with urllib.request.urlopen(req, timeout=240) as r:
+                 status = r.status
+                 headers = {k.lower(): v for k, v in r.headers.items()}
+                 raw = r.read()
+@@ -724,10 +727,15 @@
+         conn.execute("UPDATE runs SET status = ?, last_error = ?, last_event = ?, updated_at = ? WHERE id = ?",
+                      (status, error[:500], f"Step blocked: {error[:180]}", _now(), rid))
+ 
+-    def paid(purpose: str, model: str, prompt: str) -> Optional[dict]:
++    def paid(purpose: str, model: str, prompt: str, system: Optional[str] = None, max_tokens: Optional[int] = None) -> Optional[dict]:
+         # No artificial credit budget cap: HoloSol balance/payment is the only limit
+         # (aichat returns 401/402 -> payment_blocked).
+-        call = do_paid_call(session_token, model, prompt)
++        kw = {}
++        if system:
++            kw["system"] = system
++        if max_tokens:
++            kw["max_tokens"] = int(max_tokens)
++        call = do_paid_call(session_token, model, prompt, **kw)
+         if not call.get("ok"):
+             err = call.get("error") or f"HTTP {call.get('http_status')}"
+             st = "payment_blocked" if call.get("http_status") in (401, 402) else "failed"
+@@ -769,7 +777,7 @@
+ 
+     def conclude_intent(agent: str, iid: str, description: str) -> str:
+         fid = next_fact_id(conn, pid)
+-        conn.execute("INSERT INTO facts (id, project_id, description) VALUES (?, ?, ?)", (fid, pid, description[:8000]))
++        conn.execute("INSERT INTO facts (id, project_id, description) VALUES (?, ?, ?)", (fid, pid, description[:60000]))
+         conn.execute("UPDATE intents SET to_fact_id = ?, worker = ?, last_heartbeat_at = ?, concluded_at = ? WHERE id = ? AND project_id = ?",
+                      (fid, agent, now, now, iid, pid))
+         return fid
+@@ -885,7 +893,8 @@
+                 if ctx:
+                     prompt += "\n\nLIVE PRIMARY SOURCES FETCHED:\n" + ctx + "\nCite source URLs and sha256 in the final answer."
+                 call = paid({"agent": agent, "purpose": entry.get("purpose") or "final synthesis"},
+-                            entry.get("model") or plan.get("model") or DEFAULT_MODEL, prompt)
++                            entry.get("model") or plan.get("model") or DEFAULT_MODEL, prompt,
++                            entry.get("system"), entry.get("max_tokens"))
+                 if call is None:
+                     return
+             desc = entry.get("description") or "Goal reached."
+@@ -926,13 +935,33 @@
+             prompt = entry.get("prompt") or f"Task: {row['title']}\n{entry.get('intent', '')}"
+             if ctx:
+                 prompt += "\n\nLIVE PRIMARY SOURCES FETCHED:\n" + ctx + "\nUse these live sources and cite their URLs and sha256 in your finding."
++            if entry.get("feed_forward") and from_ids:
++                try:
++                    ff_parts = []
++                    budget = 14000
++                    for fid in from_ids:
++                        rowf = conn.execute("SELECT description FROM facts WHERE project_id = ? AND id = ?", (pid, fid)).fetchone()
++                        if rowf is None:
++                            continue
++                        desc = str(rowf["description"] or "")
++                        if len(desc) > budget:
++                            desc = desc[:budget] + " ...[truncated]"
++                        ff_parts.append(fid + ": " + desc)
++                        budget -= len(desc)
++                        if budget <= 0:
++                            break
++                    if ff_parts:
++                        prompt += "\n\nFEED-FORWARD FROM PREVIOUS CAIRN BOARD FACTS (build on them; use prior outputs/lanes):\n" + "\n\n".join(ff_parts)
++                except Exception:
++                    pass
+             call = paid({"agent": agent, "purpose": entry.get("purpose") or entry.get("intent", "")[:60]},
+-                        entry.get("model") or plan.get("model") or DEFAULT_MODEL, prompt)
++                        entry.get("model") or plan.get("model") or DEFAULT_MODEL, prompt,
++                        entry.get("system"), entry.get("max_tokens"))
+             if call is None:
+                 return
+         fact_text = entry.get("fact") or ""
+         if entry.get("use_model_output") and call:
+-            fact_text = (call.get("output") or "").strip()[:4000] or fact_text
++            fact_text = (call.get("output") or "").strip()[:60000] or fact_text
+         if src_line and fact_text:
+             fact_text = fact_text + src_line
+         if not fact_text.strip():
+@@ -1096,7 +1125,7 @@
+                 raise HTTPException(422, "complete step requires description or use_model_output=true")
+             steps_json.append({
+                 "kind": st.kind, "agent": st.agent.strip(), "role": st.role or st.agent.strip(),
+-                "from": list(st.from_), "intent": st.intent, "fact": st.fact, "description": st.description,
++                "from": list(st.from_), "intent": st.intent, "fact": st.fact, "description": st.description, "system": st.system, "max_tokens": st.max_tokens, "feed_forward": bool(st.feed_forward),
+                 "paid_call": bool(st.paid_call), "model": st.model or body.model or DEFAULT_MODEL,
+                 "prompt": st.prompt or "", "purpose": st.purpose or "",
+                 "tools": tools, "use_model_output": bool(st.use_model_output),

@@ -2709,12 +2709,62 @@ a { color: var(--accent-2); }
       }
     } catch (e) {}
     var selOffer = (computeSel && computeSel.value) || state.selectedOfferId || "";
+    function liveBoard(text) {
+      state.messages[idx] = { role: "assistant", content: text };
+      saveState(); renderChat();
+    }
+    function boardLine(b, pj) {
+      if (!b) return "⛓ cairn board " + ((pj && pj.run_id) || "") + ": pushed · waiting for keeper pull...";
+      var facts = (b.facts || []).map(function (f) { return f.id + (f.is_html ? "(html " + f.chars + "c)" : "(" + f.chars + "c)"); }).join(",");
+      var intentsDone = (b.intents || []).filter(function (i) { return i.status === "concluded"; }).length;
+      var workers = (b.workers || []).map(function (w) { return w.name + ":" + w.status; }).join(",") || "-";
+      return "⛓ cairn board " + b.run_id + " [" + b.status + "]: facts " + (facts || "-") + " · intents " + intentsDone + "/" + (b.intents || []).length + " · workers " + workers + " · paid calls " + ((b.paid_calls || []).length) + " · model spend " + (((b.spend || {}).credits_charged) || 0) + " cr · receipts " + (b.receipt_count || 0);
+    }
+    async function callBuildViaBoard(promptText, htmlText, iteration) {
+      var pushHeaders = { "content-type": "application/json" };
+      if (existingKey) { pushHeaders["X-Holosol-Session"] = existingKey; pushHeaders["Authorization"] = "Bearer " + existingKey; }
+      var pr = await fetch("/api/build/board/push", { method: "POST", headers: pushHeaders, body: JSON.stringify({ prompt: promptText, html: htmlText, title: state.title, duration: durationEl.value || "run", build_id: state.id, goal: goal || undefined, iteration: iteration }) });
+      var pj = await pr.json().catch(function () { return {}; });
+      if (!pr.ok || !pj.ok || !pj.run_id) {
+        if (pj && pj.error === "cairn_board_unavailable") {
+          liveBoard("⚠ Cairn blackboard unreachable (" + String(pj.message || "").slice(0, 120) + ") · falling back to direct HoloIO-only lane path");
+          var fb = await fetch("/api/build/run", { method: "POST", headers: pushHeaders, body: JSON.stringify({ prompt: promptText, html: htmlText, title: state.title, duration: durationEl.value || "run", build_id: state.id, selected_offer_id: undefined, goal: goal || undefined, iteration: iteration }) });
+          var fj = await fb.json().catch(function () { return {}; });
+          return { r: fb, j: fj };
+        }
+        return { r: pr, j: pj };
+      }
+      liveBoard("⛓ Cairn blackboard pushed: " + pj.run_id + " · project " + (pj.project_id || "") + " · lanes " + (pj.plan_lanes || []).map(function (l) { return l.agent; }).join("+") + " · model " + pj.model + "\n" + boardLine(null, pj) + "\n◌ no CF worker wait: UI pulls board status every 1.5s");
+      setStatus("Cairn board pushed · " + pj.run_id + " · waiting for lanes...");
+      if (loadingTextEl) loadingTextEl.textContent = "Cairn board " + pj.run_id + " · planner+builder lanes running...";
+      var deadline = Date.now() + 12 * 60 * 1000;
+      var lastLine = "";
+      while (Date.now() < deadline) {
+        await new Promise(function (res) { setTimeout(res, 1500); });
+        var q = "/api/build/board/pull?run_id=" + encodeURIComponent(pj.run_id) + "&title=" + encodeURIComponent(state.title || "HoloIO Build") + "&duration=" + encodeURIComponent(durationEl.value || "run") + "&build_id=" + encodeURIComponent(state.id) + "&goal=" + encodeURIComponent(goal || "") + "&iteration=" + iteration + "&charge=1";
+        var ur = await fetch(q, { headers: existingKey ? { "X-Holosol-Session": existingKey, "Authorization": "Bearer " + existingKey } : {} });
+        var uj = await ur.json().catch(function () { return {}; });
+        if (!uj.ok) return { r: ur, j: uj, push: pj };
+        if (uj.ready) {
+          liveBoard(boardLine(uj.board, pj) + "\n✓ board completed; compute lease charged " + uj.charged_credits + " cr · finalizing preview...");
+          return { r: ur, j: uj, push: pj };
+        }
+        lastLine = boardLine(uj.board, pj);
+        liveBoard(lastLine + "\n◌ Cairn keeper pulling next_calls · UI pull-polls board (no CF worker wait)");
+        setStatus("Cairn board " + pj.run_id + " · " + (uj.status || "running") + " · " + (((uj.board || {}).facts_count) || 0) + " facts");
+      }
+      return { r: { ok: false, status: 504 }, j: { ok: false, error: "cairn_board_timeout", message: "Cairn blackboard run still running after 12m; open " + pj.board_url } };
+    }
     async function callBuild(promptText, htmlText, iteration) {
       var buildHeaders = { "content-type": "application/json" };
       if (existingKey) buildHeaders["X-Holosol-Session"] = existingKey;
-      var r = await fetch("/api/build/run", { method: "POST", headers: buildHeaders, body: JSON.stringify({ prompt: promptText, html: htmlText, title: state.title, duration: durationEl.value || "run", build_id: state.id, selected_offer_id: selOffer || undefined, goal: goal || undefined, iteration: iteration }) });
-      var j = await r.json();
-      return { r: r, j: j };
+      if (selOffer) {
+        var r = await fetch("/api/build/run", { method: "POST", headers: buildHeaders, body: JSON.stringify({ prompt: promptText, html: htmlText, title: state.title, duration: durationEl.value || "run", build_id: state.id, selected_offer_id: selOffer || undefined, goal: goal || undefined, iteration: iteration }) });
+        var j = await r.json();
+        return { r: r, j: j };
+      }
+      var br = await callBuildViaBoard(promptText, htmlText, iteration);
+      return { r: br.r, j: br.j };
     }
     function errorText(r, j) {
       if (j.error === "selected_x402_compute_requires_payment") {
@@ -2727,7 +2777,7 @@ a { color: var(--accent-2); }
       return j.message || j.error || ("Build error HTTP " + r.status);
     }
     function leaseSummary(j) {
-      if (j.routed_external) return "✓ compute: routed external x402 " + ((j.selected_offer || {}).provider || "");
+      if (j.routed_external) return "✓ compute: routed external x402 " + ((j.selected_offer || {}).provider || "") + " + charged " + (j.charged_credits || 0) + " cr lease fee";
       var rem = (j.lease && j.lease.remaining_seconds) || 0;
       return j.reused_existing ? ("✓ compute: reused active per-user lease " + (j.lease_id || "") + " (" + rem + "s left)") : ("✓ compute: new per-user lease " + (j.lease_id || "") + " · " + Math.round(((j.lease && j.lease.expires_unix) || 0) - (Date.now() / 1000)) + "s");
     }
@@ -2747,13 +2797,15 @@ a { color: var(--accent-2); }
       var lines = [];
       lines.push("◎ goal/spec: " + goal.slice(0, 100) + " · loop: build -> E2E -> cairn");
       lines.push(leaseSummary(j));
-      lines.push("✓ charge: " + j.charged_credits + " credits (curve " + j.charge.base_curve_credits + " x" + j.charge.duration_multiplier + ")" + offer);
+      var cairnModelCr = (j.cairn_board && j.cairn_board.spend && j.cairn_board.spend.credits_charged) || 0;
+      lines.push("✓ charge: " + j.charged_credits + " credits (curve " + j.charge.base_curve_credits + " x" + j.charge.duration_multiplier + ")" + offer + (j.cairn_board ? " · Cairn model paid calls " + cairnModelCr + " cr" : ""));
       lines.push("✓ app: HTML ready (" + state.html.length + " chars" + (j.used_ai ? ", HoloIO model generated" : ", starter/edited") + ")");
       if (!j.used_ai && j.inference_error) lines.push("⚠ HoloIO model unavailable: " + String(j.inference_error).slice(0, 160) + " · returned starter/edited HTML");
       if (j.cairn_board) {
         var b = j.cairn_board;
         var lanes = (b.inference_lanes || []).map(function (l) { return l.role + ":" + (l.model || "infer") + (l.status === "error" ? "(error)" : ""); }).join(" + ") || "HoloIO single infer";
         lines.push("⛓ cairn board: " + lanes + " · compute " + ((b.compute_lane || {}).provider || "native") + " (" + ((b.compute_lane || {}).lease_id || "") + ") · verify E2E · cairn optional");
+        if (b.actual_blackboard) lines.push("⛓ cairn blackboard " + b.run_id + " · project " + (b.project_id || "") + ": " + (b.facts_count || 0) + " facts · " + (b.intents_count || 0) + " intents · " + ((b.workers || []).length) + " workers · model paid calls " + ((b.paid_calls || []).length) + " (" + (((b.spend || {}).credits_charged) || 0) + " cr) · receipts " + (b.receipt_count || 0));
       }
       lines.push("◌ e2e: running sandboxed checks...");
       finishMessage(lines);
@@ -2772,7 +2824,7 @@ a { color: var(--accent-2); }
         var fixPrompt = "Goal/spec: " + goalPrompt + ".\nFix this single-file HTML app so ALL sandboxed E2E checks pass and buttons actually work when clicked in a sandboxed iframe (no localStorage exceptions; wrap storage in try/catch; attach event listeners after DOM elements exist or on DOMContentLoaded; define every function used by inline onclick/onchange BEFORE use (e.g. function navigateTo(){...}); inline JS only; no undefined globals). Needs <title>, non-empty body, real interactive elements, ZERO dead links, has click handlers, button click changes UI/state, and every card/tile/instrument must do something when clicked. No external logos/images. Build every view requested and wire all nav links/buttons/cards. Previous E2E checks: " + JSON.stringify(e.checks || {}) + "; error: " + (e.error || "none") + ". Return only the complete single-file HTML app.";
         var nxt = await callBuild(fixPrompt, state.html, attempts);
         if (!nxt.r.ok || !nxt.j.ok) { lines.push("✗ loop " + attempts + " build error: " + errorText(nxt.r, nxt.j)); break; }
-        j = nxt.j; state.id = j.build_id || state.id; state.html = j.html; state.title = j.title || state.title; htmlEl.value = state.html; titleEl.value = state.title; saveState(); renderPreview();
+        j = nxt.j; state.id = j.build_id || state.id; state.html = j.html; state.title = j.title || state.title; if (j.cairn_board) state.cairnBoard = j.cairn_board; htmlEl.value = state.html; titleEl.value = state.title; saveState(); renderPreview();
         lines.push(leaseSummary(j) + " · loop " + attempts + " charged " + j.charged_credits + " cr (curve x" + j.charge.duration_multiplier + ")");
         lines.push("◌ e2e: re-running after loop " + attempts + "...");
         finishMessage(lines);
@@ -2799,6 +2851,11 @@ a { color: var(--accent-2); }
         state.cairnBoard.tasks.forEach(function (t) { if (t.role === "verifier") t.status = e.ok ? "done" : "fail"; if (t.role === "cairn") t.status = state.cairnHash ? "anchored" : (useCairnEl && useCairnEl.checked ? "skipped_optional" : "optional_off"); });
         state.cairnBoard.updated_unix = Math.floor(Date.now() / 1000); saveState();
         lines.push("⛓ cairn board: " + state.cairnBoard.tasks.map(function (t) { return t.role + "=" + t.status; }).join(" · "));
+      } else if (state.cairnBoard && state.cairnBoard.actual_blackboard) {
+        state.cairnBoard.verifier_lane = { role: "verifier", status: e.ok ? "done" : "fail", passed: state.e2e ? state.e2e.passed : 0, total: state.e2e ? state.e2e.total : 0 };
+        state.cairnBoard.optional_anchor = state.cairnHash ? ("anchored:" + String(state.cairnHash).slice(0, 16)) : (useCairnEl && useCairnEl.checked ? "optional_skipped" : "optional_off");
+        state.cairnBoard.updated_unix = Math.floor(Date.now() / 1000); saveState();
+        lines.push("⛓ cairn blackboard " + state.cairnBoard.run_id + ": " + (state.cairnBoard.facts_count || 0) + " facts · " + (state.cairnBoard.intents_count || 0) + " intents · model spend " + (((state.cairnBoard.spend || {}).credits_charged) || 0) + " cr · lease " + (((state.cairnBoard.compute_lane || {}).lease_id) || "") + " · E2E " + (e.ok ? "PASS" : "FAIL") + " · optional cairn " + (state.cairnHash ? "anchored" : (useCairnEl && useCairnEl.checked ? "skipped" : "off")));
       }
       finishMessage(lines);
       if (loadingEl) loadingEl.classList.remove("show");

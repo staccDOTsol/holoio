@@ -1,0 +1,26 @@
+{
+  "schema": "holoio/build-x402-passthru-charge-uat/1",
+  "time_unix": 1797543860,
+  "checks": {
+    "selected_offer_requires_payment_no_charge": true,
+    "passthru_fee_disclosed": true,
+    "fake_payment_rejected_not_charged": true,
+    "requires_prepaid_key_for_charge": true
+  },
+  "quote_probe": {
+    "status": 402,
+    "error": "selected_x402_compute_requires_payment",
+    "selected_offer_id": "x402-8fb5801d023f",
+    "passthru_fee_note": "HoloIO also charges a per-user compute lease fee in prepaid credits on x402 passthru success.",
+    "message": "Selected x402 compute offer exec.speccy.cloud (per_call $0.02) requires x402 payment. Pay accepts[] at the provider passthru endpoint and retry with PAYMENT-SIGNATURE/X-PAYMENT, or choose Auto native compute.",
+    "passthru_endpoint": "https://exec.speccy.cloud/v1/exec"
+  },
+  "fake_payment_probe": {
+    "status": 402,
+    "error": "x402_provider_payment_rejected",
+    "provider_status": 402,
+    "charged_credits": 0,
+    "message": "{'_speccy_cross_sell': {'msg': '\ud83d\udc4b Speccy here \u2014 this call costs $0.02 (sandbox run). Other tools:', 'also_try': [{'path': '/v1/predictions/polymarket', 'price': '$0.01', 'why': 'live prediction market data', 'host': 'api.speccy.cloud', 'url"
+  },
+  "all_checks_true": true
+}
