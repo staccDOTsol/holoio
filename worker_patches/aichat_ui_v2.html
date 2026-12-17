@@ -395,6 +395,45 @@ a { color: var(--accent-2); }
   .hint { font-size: 11px; }
   .msg-user .bubble { max-width: 92%; }
 }
+
+@media (max-width: 860px) {
+  .topbar { height: 60px; padding: 0 8px; gap: 4px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .topbar-title { font-size: 14px; padding-left: 0; }
+  .pill { height: 40px; padding: 0 11px; font-size: 13px; max-width: 132px; }
+  .topbar-actions { gap: 5px; }
+  .thread { padding: 16px 12px 8px; }
+  #prompt { font-size: 16px; }
+  .composer { padding: 12px 10px 9px 13px; border-radius: 18px; }
+  .attach-btn { width: 42px; height: 42px; }
+  .mode-btn { height: 42px; padding: 0 11px; }
+  .send-btn { width: 44px; height: 44px; }
+  .chip { height: 36px; padding: 0 10px; }
+  .chip.badge { height: 30px; }
+  .chain-chip { height: 40px; padding: 0 12px; }
+  .pill .label { max-width: 88px; }
+  .hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; padding: 0 8px; }
+  .scroll-bottom { bottom: 146px; width: 42px; height: 42px; }
+  .sheet { max-height: 88dvh; border-radius: 18px 18px 0 0; }
+  .sheet-head .icon-btn { width: 44px; height: 44px; }
+  .pack-btn { min-height: 60px; }
+  .wallet-btn { min-height: 48px; }
+  .small-select, .small-input { height: 44px; font-size: 16px; }
+  .key-input { font-size: 16px; }
+  .conv-open { min-height: 44px; }
+  .conv-del { width: 40px; height: 40px; opacity: 1; color: var(--muted); }
+  .msg-edit { bottom: 0; position: static; margin-top: 4px; align-self: flex-end; }
+  .msg-user-wrap { max-width: 92%; }
+  .assistant-avatar { width: 26px; height: 26px; }
+}
+@media (max-width: 380px) {
+  .topbar-title { font-size: 12.5px; }
+  .pill { max-width: 104px; padding: 0 9px; font-size: 12px; }
+  #exportBtn { display: none; }
+  .composer-left { gap: 5px; }
+  .mode-btn { max-width: 96px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
@@ -863,7 +902,7 @@ a { color: var(--accent-2); }
     else if (mode === "free") hintEl.textContent = "Free: HoloIO router chat helper. No account needed.";
     else if (mode.indexOf("model:") === 0) {
       var id = mode.slice(6);
-      hintEl.textContent = "HoloIO " + id + ": byte task model with signed receipt (task hex or JSON). Plain chat routes to the HoloIO chat helper.";
+      hintEl.textContent = "HoloIO " + id + ": byte task model with signed receipt (task hex or JSON). Plain chat routes to the HoloIO chat helper." + (chatKey ? " Paid key: 2 credits per reply." : " Free.");
     }
   }
   function renderModelSheet() {
@@ -1337,9 +1376,10 @@ a { color: var(--accent-2); }
   function doRequest(spec, conv, msg, msgIndex, triedFallback) {
     var history = historyForApi(conv);
     var headers = { "Content-Type": "application/json", "Accept": "text/event-stream" };
-    if (spec.kind === "chat-paid") { headers["X-Holosol-Session"] = chatKey; headers["X-Aichat-Require-Text"] = "1"; }
+    var sentKey = spec.kind === "chat-paid" || (spec.kind === "holoio" && !!chatKey);
+    if (sentKey) { headers["X-Holosol-Session"] = chatKey; headers["X-Aichat-Require-Text"] = "1"; }
     var body = { model: spec.model, messages: history, stream: true };
-    if (spec.kind === "chat-paid") body.max_tokens = 2048;
+    if (sentKey) body.max_tokens = 2048;
     abortController = new AbortController();
     msg.statusText = "Thinking";
     updateMessageDom(conv, msgIndex, true);
@@ -1355,7 +1395,7 @@ a { color: var(--accent-2); }
           throw err;
         });
       }
-      if (spec.kind === "chat-paid") {
+      if (sentKey) {
         var rem = Number(resp.headers.get("X-Holosol-Credits-Remaining"));
         if (Number.isFinite(rem)) credits = rem; else if (credits !== null) credits = Math.max(0, credits - 2);
         updatePills(); refreshAccountUI();
