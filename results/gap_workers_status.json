@@ -1,13 +1,13 @@
 {
   "schema": "holoio/gap-workers-status/2",
-  "updated_unix": 1797544410,
-  "collected": 36,
+  "updated_unix": 1797545138,
+  "collected": 43,
   "counts": {
     "blocked": 1,
-    "partial": 30,
+    "partial": 35,
+    "unknown": 3,
     "miss": 2,
-    "unknown": 2,
-    "pass": 1
+    "pass": 2
   },
   "workers": [
     {
@@ -27,6 +27,18 @@
       "proposed_status": "partial",
       "bytes": 7276,
       "title": "# RESULT \u2014 gap_cn6 (CN6 disputes)"
+    },
+    {
+      "worker": "gap_d06",
+      "proposed_status": "partial",
+      "bytes": 7166,
+      "title": "# RESULT \u2014 gap_d06 (D06, SPEC \u00a715.6)"
+    },
+    {
+      "worker": "gap_f03",
+      "proposed_status": "unknown",
+      "bytes": 8044,
+      "title": "# RESULT \u2014 gap_f03 / F03"
     },
     {
       "worker": "gap_g01",
@@ -125,10 +137,34 @@
       "title": "# K07 RESULT \u2014 pump.fun launch verification"
     },
     {
+      "worker": "gap_k08",
+      "proposed_status": "partial",
+      "bytes": 6179,
+      "title": "# K08 Result \u2014 per-domain p from 7-day TWAP"
+    },
+    {
       "worker": "gap_k09",
       "proposed_status": "partial",
       "bytes": 9321,
       "title": "# K09 result \u2014 gap_k09"
+    },
+    {
+      "worker": "gap_k10",
+      "proposed_status": "pass",
+      "bytes": 6419,
+      "title": "# RESULT \u2014 gap_k10 / K10"
+    },
+    {
+      "worker": "gap_k11",
+      "proposed_status": "partial",
+      "bytes": 6004,
+      "title": "# RESULT \u2014 gap_k11 (SPEC \u00a718.7 item K11)"
+    },
+    {
+      "worker": "gap_k12",
+      "proposed_status": "partial",
+      "bytes": 8087,
+      "title": "# K12 \u2014 Other coin uses (SPEC \u00a718.8)"
     },
     {
       "worker": "gap_l07",
@@ -147,6 +183,12 @@
       "proposed_status": "partial",
       "bytes": 5616,
       "title": "# RESULT \u2014 LG04 (Payments and burn)"
+    },
+    {
+      "worker": "gap_m02",
+      "proposed_status": "partial",
+      "bytes": 8976,
+      "title": "# gap_m02 \u2014 RESULT"
     },
     {
       "worker": "gap_m06",

@@ -1,0 +1,38 @@
+{
+  "schema": "holoio/build-cairn-gpu-uat/3",
+  "time_unix": 1797545112,
+  "run_id": "run_152",
+  "gpu_route": "runpod-rtx4090-hxlef2epufoq2s",
+  "gpu_proxy": "https://hxlef2epufoq2s-19123.proxy.runpod.net",
+  "finalize": {
+    "ok": true,
+    "ready": true,
+    "charged_credits": 48,
+    "reused_existing": true,
+    "lease_id": "lease-c0d5fef9fa64",
+    "model_rail": "holoio_only",
+    "board_mode": "cairn_blackboard",
+    "credits_remaining": 4036
+  },
+  "second_pull": {
+    "already_charged": true,
+    "charged_credits": 0
+  },
+  "html_len": 10332,
+  "charges_count": 8,
+  "all_charges_have_receipts": true,
+  "handlers": [
+    "closeModal",
+    "nextMember"
+  ],
+  "checks": {
+    "completed": true,
+    "complete_html": true,
+    "handlers_defined": true,
+    "lease_charged": true,
+    "idempotent_second_pull": true,
+    "all_paid_calls_receipts": true,
+    "model_rail_holoio_only": true
+  },
+  "all_checks_true": true
+}

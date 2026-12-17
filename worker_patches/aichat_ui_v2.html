@@ -545,6 +545,32 @@ a { color: var(--accent-2); }
 .bbv-arrow { flex: 0 0 auto; align-self: center; color: var(--dim); font-size: 12px; padding: 0 3px; }
 .bbv-empty { color: var(--muted); font-size: 11px; padding: 4px 2px; }
 
+
+/* Build canvas history/search */
+.build-history-bar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--border); background: rgba(17,21,30,0.7); flex-shrink: 0; }
+.build-history-search { flex: 1; min-width: 0; height: 30px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 0 9px; font-size: 12px; outline: none; }
+.build-history-search:focus { border-color: var(--accent); }
+.build-history-count { font-size: 10.5px; color: var(--dim); font-family: var(--mono); white-space: nowrap; }
+.build-history-list { display: flex; flex-direction: column; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--border); max-height: 138px; overflow-y: auto; background: rgba(11,13,18,0.5); flex-shrink: 0; }
+.build-history-list[hidden] { display: none; }
+.build-history-item { display: flex; align-items: center; gap: 7px; width: 100%; text-align: left; border: 1px solid var(--border); background: var(--panel); border-radius: 9px; padding: 5px 8px; color: var(--text); min-height: 34px; }
+.build-history-item:hover { border-color: var(--border-hi); background: var(--elevated); }
+.build-history-item .bhi-main { flex: 1; min-width: 0; }
+.build-history-item .bhi-title { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.build-history-item .bhi-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); }
+.build-history-item .bhi-pill { font-size: 9.5px; font-family: var(--mono); border: 1px solid var(--border-hi); border-radius: 999px; padding: 1px 6px; color: var(--muted); white-space: nowrap; }
+.build-history-item .bhi-pill.done { color: #c7f9e2; border-color: rgba(52,211,153,0.4); }
+.build-history-item .bhi-pill.running { color: #bfdbfe; border-color: rgba(103,232,249,0.45); }
+
+
+/* Standalone deployed artifact view (fork optional) */
+#artifactView { position: fixed; inset: 0; z-index: 200; background: #000; display: flex; flex-direction: column; }
+#artifactView .artifact-frame { flex: 1; width: 100%; border: 0; background: #000; }
+#artifactView .artifact-bar { position: fixed; top: 10px; right: 12px; z-index: 210; display: flex; gap: 6px; align-items: center; }
+#artifactView .artifact-bar span { font-size: 11px; color: #cbd5e1; background: rgba(11,13,18,0.78); border: 1px solid #334155; border-radius: 999px; padding: 5px 9px; backdrop-filter: blur(8px); }
+#artifactView .artifact-bar button { font: inherit; font-size: 12px; font-weight: 650; color: #0b0d12; background: #7c9cff; border: 0; border-radius: 999px; padding: 7px 12px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+#artifactView .artifact-bar button:hover { background: #9bb2ff; }
+
 </style>
 </head>
 <body>
@@ -686,6 +712,11 @@ a { color: var(--accent-2); }
         <input id="buildTitle" class="build-title-pill" placeholder="Project title" value="HoloIO Build" aria-label="Project title">
         <button class="icon-btn build-close" id="buildCloseBtn" aria-label="Close build canvas">✕</button>
       </div>
+      <div class="build-history-bar">
+        <input id="buildHistorySearch" class="build-history-search" placeholder="Search build canvases (title, prompt, run id)..." aria-label="Search build canvases">
+        <span id="buildHistoryCount" class="build-history-count">0 builds</span>
+      </div>
+      <div id="buildHistoryList" class="build-history-list" hidden></div>
       <div class="build-chat" id="buildMessages"></div>
       <div class="build-composer-wrap">
         <div class="build-composer">
@@ -2606,6 +2637,169 @@ a { color: var(--accent-2); }
   function b64uDecode(s) { s = String(s || "").replace(/-/g, "+").replace(/_/g, "/"); var bin = atob(s + "=".repeat((4 - s.length % 4) % 4)), bytes = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
   function loadState() { try { var j = JSON.parse(localStorage.getItem(STORE) || "null"); if (j && typeof j.html === "string") return j; } catch (e) {} return null; }
   function saveState() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+  var BUILD_HISTORY_KEY = "holoio_build_history_v1";
+  function loadBuildHistory() {
+    try {
+      var a = JSON.parse(localStorage.getItem(BUILD_HISTORY_KEY) || "[]");
+      if (!Array.isArray(a)) return [];
+      a = a.filter(function (x) { return x && (x.run_id || x.html || x.draft_html || x.title); });
+      var byRun = {}, order = [];
+      a.sort(function (x, y) { return (y.updated_unix || 0) - (x.updated_unix || 0); }).forEach(function (x) {
+        var k = x.run_id ? ("run:" + x.run_id) : ("key:" + (x.key || x.build_id || x.title));
+        if (byRun[k]) {
+          // merge missing fields from older duplicate, prefer newer record for status/html/draft/board
+          var cur = byRun[k];
+          if (!cur.html && x.html) cur.html = x.html;
+          if (!cur.draft_html && x.draft_html) cur.draft_html = x.draft_html;
+          if (!cur.board && x.board) cur.board = x.board;
+          if (!cur.prompt && x.prompt) cur.prompt = x.prompt;
+          if (!cur.charged_credits && x.charged_credits) cur.charged_credits = x.charged_credits;
+          return;
+        }
+        byRun[k] = x; order.push(k);
+      });
+      var out = order.map(function (k) { return byRun[k]; });
+      if (out.length !== a.length) { try { localStorage.setItem(BUILD_HISTORY_KEY, JSON.stringify(out.slice(0, 40))); } catch (e) {} }
+      return out;
+    } catch (e) { return []; }
+  }
+  function saveBuildHistory(arr) { try { localStorage.setItem(BUILD_HISTORY_KEY, JSON.stringify((arr || []).slice(0, 40))); } catch (e) {} }
+  function upsertBuildHistory(patch) {
+    if (!patch) return;
+    var arr = loadBuildHistory();
+    var key = patch.key || patch.run_id || patch.build_id || patch.id || "";
+    if (!key) return;
+    var matches = arr.filter(function (x) { return x && (x.key === key || (patch.run_id && x.run_id === patch.run_id) || (!patch.run_id && patch.build_id && x.build_id === patch.build_id)); });
+    var prev = {};
+    matches.forEach(function (x) { prev = Object.assign({}, prev, x); });
+    if (!matches.length) prev = { key: key, created_unix: Math.floor(Date.now() / 1000) };
+    var next = Object.assign({}, prev, patch, { key: key, updated_unix: Math.floor(Date.now() / 1000) });
+    if (patch.status === "running") { next.html = ""; }
+    if (patch.board) next.board = patch.board;
+    arr = arr.filter(function (x) { return x && !(x.key === key || (patch.run_id && x.run_id === patch.run_id) || (!patch.run_id && patch.build_id && x.build_id === patch.build_id)); });
+    arr.unshift(next);
+    saveBuildHistory(arr);
+    renderBuildHistory();
+  }
+  function expandBoardHistory(board) {
+    if (!board) return null;
+    try {
+      var b = Object.assign({}, board);
+      if (Array.isArray(b.facts)) b.facts = b.facts.slice(-12).map(function (f) { return { id: f.id, chars: f.chars, preview: String(f.preview || "").slice(0, 90), worker: f.worker, is_html: f.is_html }; });
+      if (Array.isArray(b.paid_calls)) b.paid_calls = b.paid_calls.slice(-12).map(function (c) { return { agent: c.agent, credits_charged: c.credits_charged, receipt_present: c.receipt_present }; });
+      if (Array.isArray(b.recent_steps)) b.recent_steps = b.recent_steps.slice(0, 4);
+      return b;
+    } catch (e) { return null; }
+  }
+  function getStoredKey() {
+    try {
+      if (window.__aichatGetKey) { var wk = window.__aichatGetKey(); if (wk) return wk; }
+      var k = localStorage.getItem("aichat.key.v2"); if (k) return k;
+      for (var i = 0; i < localStorage.length; i++) {
+        var sk = localStorage.key(i) || ""; var sv = localStorage.getItem(sk) || "";
+        if (/^hs_[A-Za-z0-9_-]{8,90}$/.test(sv)) return sv;
+      }
+    } catch (e) {}
+    return "";
+  }
+  function loadHistoryEntry(entry) {
+    if (!entry) return;
+    state.id = entry.build_id || entry.id || newId();
+    state.title = entry.title || "HoloIO Build";
+    var entryRunning = (entry.status === "running" || entry.status === "queued");
+    state.html = entryRunning ? (entry.draft_html || DEFAULT_HTML) : (entry.html || entry.draft_html || DEFAULT_HTML);
+    state.goal = entry.goal || entry.prompt || "";
+    state.messages = [{ role: "assistant", content: "Loaded build canvas: " + state.title + (entry.run_id ? " · " + entry.run_id : "") + " · " + (entry.status || "saved") + (entry.charged_credits ? " · charged " + entry.charged_credits + " cr" : "") + (entry.model_spend ? " · model spend " + entry.model_spend + " cr" : "") }];
+    state.cairnBoard = entry.board || null;
+    state.cairnHash = entry.cairnHash || null;
+    if (entry.board || entry.run_id) { state.activeRunId = entry.run_id || ""; }
+    titleEl.value = state.title; htmlEl.value = state.html; saveState(); renderPreview(); renderChat();
+    try {
+      if (entry.board && entry.board.run_id) renderBoardViz(entry.board, null);
+      else if (entry.run_id) renderBoardViz(Object.assign({ run_id: entry.run_id, status: entry.status || "saved", facts: [], intents: [], workers: [], paid_calls: [], spend: { credits_charged: entry.model_spend || 0 }, facts_count: entry.facts_count || 0, receipt_count: entry.receipt_count || 0, actual_blackboard: true }, entry.board || {}), null);
+      else if (entry.board) renderBoardViz(entry.board, null);
+    } catch (e) {}
+    if (entryRunning && entry.run_id) {
+      setStatus("loaded " + entry.run_id + " · resuming live board...");
+      resumeBoardRun(entry);
+    } else {
+      setStatus("loaded " + (entry.run_id || state.title));
+    }
+    try { var sl = E("buildHtml"); if (sl) sl.scrollTop = 0; } catch (e) {}
+  }
+  async function resumeBoardRun(entry) {
+    var runId = entry && entry.run_id; if (!runId) return;
+    var key = getStoredKey(); var lastDraftKey = "";
+    for (var i = 0; i < 600; i++) {
+      await new Promise(function (res) { setTimeout(res, 1500); });
+      var q = "/api/build/board/pull?run_id=" + encodeURIComponent(runId) + "&charge=1&title=" + encodeURIComponent(entry.title || state.title || "HoloIO Build") + "&duration=" + encodeURIComponent(durationEl.value || "run") + "&goal=" + encodeURIComponent(entry.goal || "") + "&iteration=1";
+      var ur, uj;
+      try {
+        ur = await fetch(q, { headers: key ? { "X-Holosol-Session": key, "Authorization": "Bearer " + key } : {} });
+        uj = await ur.json();
+      } catch (e) { continue; }
+      if (!uj || (!uj.ok && !uj.pending)) {
+        var emsg = (uj && (uj.error || uj.message)) || "unknown";
+        setStatus("run " + runId + " ended: " + emsg);
+        try { if (uj && uj.draft_html) { previewEl.srcdoc = withHarness(uj.draft_html); htmlEl.value = uj.draft_html; state.html = uj.draft_html; saveState(); } } catch (e) {}
+        upsertBuildHistory({ key: runId, run_id: runId, title: entry.title || state.title || "HoloIO Build", prompt: entry.prompt || "", goal: entry.goal || "", status: (uj && uj.error === "cairn_board_incomplete_html") ? "incomplete" : "failed", draft_html: (uj && uj.draft_html) || entry.draft_html || "", model_spend: (((uj && uj.board) || {}).spend || {}).credits_charged || entry.model_spend || 0, facts_count: ((uj && uj.board) || {}).facts_count || entry.facts_count || 0, board: expandBoardHistory(uj && uj.board) });
+        pushMessage("assistant", "✗ " + runId + " ended: " + emsg + (uj && uj.draft_html ? " · partial draft rendered in preview (no lease charge)" : ""));
+        return;
+      }
+      if (uj.board) { try { renderBoardViz(uj.board, null); } catch (e) {} }
+      if (uj.pending) {
+        setStatus("Cairn board " + runId + " · " + (uj.status || "running") + " · " + (((uj.board || {}).facts_count) || 0) + " facts");
+        if (uj.draft_html) {
+          var dk = String(uj.draft_fact_id || "") + ":" + String(uj.draft_chars || uj.draft_html.length);
+          if (dk !== lastDraftKey) { lastDraftKey = dk; try { previewEl.srcdoc = withHarness(uj.draft_html); htmlEl.value = uj.draft_html; state.html = uj.draft_html; saveState(); } catch (e) {} }
+        }
+        upsertBuildHistory({ key: runId, run_id: runId, title: entry.title || state.title || "HoloIO Build", prompt: entry.prompt || "", goal: entry.goal || "", status: uj.status || "running", draft_html: uj.draft_html || entry.draft_html || "", draft_fact_id: uj.draft_fact_id || null, model_spend: (((uj.board || {}).spend || {}).credits_charged) || 0, facts_count: ((uj.board || {}).facts_count) || 0, receipt_count: ((uj.board || {}).receipt_count) || 0, board: expandBoardHistory(uj.board) });
+        continue;
+      }
+      if (uj.ready) {
+        state.html = uj.html; state.title = uj.title || state.title; state.cairnBoard = uj.cairn_board || null; htmlEl.value = state.html; titleEl.value = state.title; saveState(); renderPreview();
+        try { renderBoardViz(uj.cairn_board, null); } catch (e) {}
+        upsertBuildHistory({ key: runId, run_id: runId, build_id: uj.build_id || state.id, title: state.title, prompt: entry.prompt || "", goal: entry.goal || "", status: "completed", html: uj.html, draft_html: uj.html, charged_credits: uj.charged_credits || 0, model_spend: (((uj.board || {}).spend || {}).credits_charged) || 0, facts_count: ((uj.board || {}).facts_count) || 0, receipt_count: ((uj.board || {}).receipt_count) || 0, lease_id: uj.lease_id || "", board: expandBoardHistory(uj.cairn_board) });
+        pushMessage("assistant", "✓ resumed " + runId + " · charged " + (uj.charged_credits || 0) + " cr · " + state.html.length + " chars");
+        var e = await runE2E(); showE2E(e); setStatus("resumed " + runId + " · e2e " + (e.ok ? "PASS" : "FAIL"));
+        return;
+      }
+    }
+  }
+  function renderBuildHistory() {
+    var listEl = E("buildHistoryList"), searchEl = E("buildHistorySearch"), countEl = E("buildHistoryCount");
+    if (!listEl) return;
+    var arr = loadBuildHistory();
+    var q = String((searchEl && searchEl.value) || "").trim().toLowerCase();
+    if (countEl) countEl.textContent = arr.length + " build" + (arr.length === 1 ? "" : "s");
+    if (!arr.length) { listEl.hidden = true; listEl.replaceChildren(); return; }
+    var filtered = arr.filter(function (e) {
+      if (!q) return true;
+      return [e.title, e.prompt, e.goal, e.run_id, e.project_id, e.status, e.key].some(function (v) { return String(v || "").toLowerCase().indexOf(q) >= 0; });
+    });
+    if (!filtered.length) {
+      listEl.hidden = false;
+      listEl.innerHTML = '<div style="color:var(--muted);font-size:11px;padding:4px 2px">No builds match "' + q.replace(/[<>&]/g, "") + '"</div>';
+      return;
+    }
+    listEl.hidden = false;
+    listEl.replaceChildren();
+    filtered.slice(0, 30).forEach(function (e) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "build-history-item";
+      var main = document.createElement("div"); main.className = "bhi-main";
+      var t = document.createElement("div"); t.className = "bhi-title"; t.textContent = e.title || "HoloIO Build";
+      var sub = document.createElement("div"); sub.className = "bhi-sub";
+      var when = "";
+      try { when = new Date((e.updated_unix || 0) * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } catch (er) {}
+      sub.textContent = [e.run_id || "", e.status || "saved", e.charged_credits ? (e.charged_credits + " cr") : (e.model_spend ? (e.model_spend + " cr model") : ""), e.facts_count ? (e.facts_count + " facts") : "", when, String(e.prompt || "").slice(0, 48)].filter(Boolean).join(" · ");
+      main.appendChild(t); main.appendChild(sub);
+      var pill = document.createElement("span"); pill.className = "bhi-pill" + (e.status === "completed" || e.status === "ready" ? " done" : (e.status === "running" || e.status === "queued" ? " running" : "")); pill.textContent = e.status === "completed" ? "done" : (e.status || "saved");
+      b.appendChild(main); b.appendChild(pill);
+      b.onclick = function () { loadHistoryEntry(e); };
+      listEl.appendChild(b);
+    });
+  }
+
   var state = loadState() || { v: 1, id: newId(), title: "HoloIO Build", html: DEFAULT_HTML, e2e: null, messages: [], goal: "" };
   if (!Array.isArray(state.messages)) state.messages = [];
   if (typeof state.goal !== "string") state.goal = "";
@@ -2737,8 +2931,9 @@ a { color: var(--accent-2); }
       var name = l.agent || l.role || ("lane-" + (i + 1));
       var w = workers.find(function (x) { return x && x.name === name; }) || null;
       var stt = "pending";
-      if (l.fact_id || l.pending === false || paidAgents[name] || factWorkers[name]) stt = "done";
       if (l.status === "error") stt = "error";
+      else if (l.status === "working" || l.active) stt = "working";
+      else if (l.status === "done" || l.fact_id || l.pending === false || paidAgents[name] || factWorkers[name]) stt = "done";
       if (w && w.status === "working") stt = "working";
       else if (status === "running" && stt === "pending" && !w && board && board.recent_steps && board.recent_steps.length) {
         // first pending lane is likely next/working after last completed step
@@ -2829,9 +3024,11 @@ a { color: var(--accent-2); }
       var facts = (b.facts || []).map(function (f) { return f.id + (f.is_html ? "(html " + f.chars + "c)" : "(" + f.chars + "c)"); }).join(",");
       var intentsDone = (b.intents || []).filter(function (i) { return i.status === "concluded"; }).length;
       var workers = (b.workers || []).map(function (w) { return w.name + ":" + w.status; }).join(",") || "-";
-      return "⛓ cairn board " + b.run_id + " [" + b.status + "]: facts " + (facts || "-") + " · intents " + intentsDone + "/" + (b.intents || []).length + " · workers " + workers + " · paid calls " + ((b.paid_calls || []).length) + " · model spend " + (((b.spend || {}).credits_charged) || 0) + " cr · receipts " + (b.receipt_count || 0);
+      var active = b.active_lane ? (" · ⚡ active " + b.active_lane.agent + (b.active_lane.lane ? " (" + b.active_lane.lane + ")" : "")) : "";
+      return "⛓ cairn board " + b.run_id + " [" + b.status + "]" + active + ": facts " + (facts || "-") + " · intents " + intentsDone + "/" + (b.intents || []).length + " · workers " + workers + " · paid calls " + ((b.paid_calls || []).length) + " · model spend " + (((b.spend || {}).credits_charged) || 0) + " cr · receipts " + (b.receipt_count || 0);
     }
     async function callBuildViaBoard(promptText, htmlText, iteration) {
+      var lastDraftKey = "";
       var pushHeaders = { "content-type": "application/json" };
       if (existingKey) { pushHeaders["X-Holosol-Session"] = existingKey; pushHeaders["Authorization"] = "Bearer " + existingKey; }
       var pr = await fetch("/api/build/board/push", { method: "POST", headers: pushHeaders, body: JSON.stringify({ prompt: promptText, html: htmlText, title: state.title, duration: durationEl.value || "run", build_id: state.id, goal: goal || undefined, iteration: iteration }) });
@@ -2848,6 +3045,7 @@ a { color: var(--accent-2); }
       liveBoard("⛓ Cairn blackboard pushed: " + pj.run_id + " · project " + (pj.project_id || "") + " · lanes " + (pj.plan_lanes || []).map(function (l) { return l.agent; }).join("+") + " · model " + pj.model + "\n" + boardLine(null, pj) + "\n◌ no CF worker wait: UI pulls board status every 1.5s");
       activeBoardRunId = pj.run_id; buildCancelRequested = false;
       renderBoardViz(null, pj);
+      upsertBuildHistory({ key: pj.run_id, build_id: pj.build_id || state.id, run_id: pj.run_id, project_id: pj.project_id || null, title: state.title || "HoloIO Build", prompt: promptText, goal: goal || "", status: "running", model_spend: 0, facts_count: 0 });
       setStatus("Cairn board pushed · " + pj.run_id + " · waiting for lanes...");
       if (loadingTextEl) loadingTextEl.textContent = "Cairn board " + pj.run_id + " · planner+builder lanes running...";
       var deadline = Date.now() + 12 * 60 * 1000;
@@ -2860,6 +3058,7 @@ a { color: var(--accent-2); }
             var cr = await fetch("/api/build/board/cancel", { method: "POST", headers: cHdr, body: JSON.stringify({ run_id: pj.run_id }) });
             var cj = await cr.json().catch(function () { return {}; });
             liveBoard("✖ cancelled Cairn board " + pj.run_id + " · status " + (cj.status || (cj.ok ? "cancelled" : "cancel failed")) + " · no further lanes will run");
+            upsertBuildHistory({ key: pj.run_id, run_id: pj.run_id, title: state.title || "HoloIO Build", prompt: promptText, status: "cancelled" });
           } catch (ce) { liveBoard("✖ cancel requested for " + pj.run_id + " (request may still settle)"); }
           activeBoardRunId = "";
           return { r: { ok: false, status: 499 }, j: { ok: false, error: "cancelled", message: "Build cancelled by user." }, push: pj };
@@ -2872,12 +3071,18 @@ a { color: var(--accent-2); }
         if (uj.ready) {
           activeBoardRunId = "";
           renderBoardViz(uj.board, pj);
+          upsertBuildHistory({ key: pj.run_id, build_id: uj.build_id || state.id, run_id: pj.run_id, project_id: pj.project_id || null, title: uj.title || state.title || "HoloIO Build", prompt: promptText, goal: goal || "", status: "completed", html: uj.html || "", draft_html: uj.html || "", charged_credits: uj.charged_credits || 0, model_spend: ((uj.cairn_board && uj.cairn_board.spend && uj.cairn_board.spend.credits_charged) || 0), facts_count: ((uj.cairn_board && uj.cairn_board.facts_count) || 0), receipt_count: ((uj.cairn_board && uj.cairn_board.receipt_count) || 0), lease_id: uj.lease_id || "", board: expandBoardHistory(uj.cairn_board) });
           liveBoard(boardLine(uj.board, pj) + "\n✓ board completed; compute lease charged " + uj.charged_credits + " cr · finalizing preview...");
           return { r: ur, j: uj, push: pj };
         }
         lastLine = boardLine(uj.board, pj);
         renderBoardViz(uj.board, pj);
-        liveBoard(lastLine + "\n◌ Cairn keeper pulling next_calls · UI pull-polls board (no CF worker wait)");
+        upsertBuildHistory({ key: pj.run_id, build_id: pj.build_id || state.id, run_id: pj.run_id, project_id: pj.project_id || null, title: state.title || "HoloIO Build", prompt: promptText, goal: goal || "", status: uj.status || "running", draft_html: uj.draft_html || "", draft_fact_id: uj.draft_fact_id || null, model_spend: ((uj.board && uj.board.spend && uj.board.spend.credits_charged) || 0), facts_count: ((uj.board && uj.board.facts_count) || 0), receipt_count: ((uj.board && uj.board.receipt_count) || 0), board: expandBoardHistory(uj.board) });
+        if (uj.draft_html) {
+          var dk = String(uj.draft_fact_id || "") + ":" + String(uj.draft_chars || uj.draft_html.length);
+          if (dk !== lastDraftKey) { lastDraftKey = dk; try { previewEl.srcdoc = withHarness(uj.draft_html); } catch (e) {} }
+        }
+        liveBoard(lastLine + "\n◌ Cairn keeper pulling next_calls · UI pull-polls board (no CF worker wait)" + (uj.draft_html ? ("\n◌ live draft " + (uj.draft_fact_id || "") + " (" + (uj.draft_chars || uj.draft_html.length) + " chars) rendered in preview; final HTML pending") : ""));
         setStatus("Cairn board " + pj.run_id + " · " + (uj.status || "running") + " · " + (((uj.board || {}).facts_count) || 0) + " facts");
       }
       return { r: { ok: false, status: 504 }, j: { ok: false, error: "cairn_board_timeout", message: "Cairn blackboard run still running after 12m; open " + pj.board_url } };
@@ -2910,16 +3115,23 @@ a { color: var(--accent-2); }
     }
     try {
       var first = await callBuild(prompt, state.html, 1);
+      if (first.j && first.j.error === "cairn_board_incomplete_html") {
+        try { if (first.j.draft_html) previewEl.srcdoc = withHarness(first.j.draft_html); } catch (e) {}
+        liveBoard("⚠ app was truncated before closing tags · auto-retrying once with compact complete-app prompt...");
+        first = await callBuild(prompt + "\n\nIMPORTANT: your previous output was truncated before closing tags. Return a COMPLETE compact single-file HTML app (<= 250 lines, inline CSS and JS) that ends with <\/script></body></html>. Define every onclick handler (e.g. startGame, stopGame, resetGame) inside the script before use; no dead buttons.", (first.j.draft_html || state.html), 1);
+      }
       clearTimers();
       var r = first.r, j = first.j;
       if (!r.ok || !j.ok) {
         if (loadingEl) loadingEl.classList.remove("show");
-        var et = errorText(r, j);
+        try { if (j.draft_html) previewEl.srcdoc = withHarness(j.draft_html); } catch (e) {}
+        var et = errorText(r, j) + (j.draft_html ? " · partial draft rendered in preview" : "");
         finishMessage(["✗ " + et]);
         setStatus(j.error === "selected_x402_compute_requires_payment" ? "x402 payment required for selected offer" : "ready");
         return;
       }
       state.id = j.build_id || state.id; state.html = j.html; state.title = j.title || state.title; if (j.cairn_board) state.cairnBoard = j.cairn_board; htmlEl.value = state.html; titleEl.value = state.title; saveState(); renderPreview();
+      try { upsertBuildHistory({ key: j.build_id || (j.run_id || state.id), build_id: j.build_id || state.id, run_id: j.run_id || "", title: state.title || "HoloIO Build", prompt: prompt, goal: goal || "", status: "completed", html: state.html, charged_credits: j.charged_credits || 0, model_spend: ((j.cairn_board && j.cairn_board.spend && j.cairn_board.spend.credits_charged) || 0), facts_count: ((j.cairn_board && j.cairn_board.facts_count) || 0), board: expandBoardHistory(j.cairn_board) }); } catch (e) {}
       var offer = j.compute_offer ? (" · offer " + j.compute_offer.provider + " $" + j.compute_offer.price_usd + "/" + j.compute_offer.duration) : "";
       var lines = [];
       lines.push("◎ goal/spec: " + goal.slice(0, 100) + " · loop: build -> E2E -> cairn");
@@ -3018,7 +3230,7 @@ a { color: var(--accent-2); }
     return url;
   }
   function newBuild() { state = { v: 1, id: newId(), title: "HoloIO Build", html: DEFAULT_HTML, e2e: null, messages: [] }; titleEl.value = state.title; htmlEl.value = state.html; if (shareEl) shareEl.value = ""; if (linkRowEl) linkRowEl.hidden = true; if (e2eEl) e2eEl.textContent = "E2E not run yet"; saveState(); renderPreview(); renderChat(); setStatus("New build ready"); }
-  function openCanvas() { buildSheet.hidden = false; renderChat(); renderPreview(); loadComputeOffers(); setStatus("ready"); setTimeout(function () { try { promptEl.focus(); } catch (e) {} }, 30); }
+  function openCanvas() { buildSheet.hidden = false; renderChat(); renderPreview(); loadComputeOffers(); renderBuildHistory(); setStatus("ready"); setTimeout(function () { try { promptEl.focus(); } catch (e) {} }, 30); }
   window.__holoioOpenBuild = openCanvas;
   function closeCanvas() { buildSheet.hidden = true; }
   function closeMenu() { dropdown.hidden = true; dropBtn.setAttribute("aria-expanded", "false"); }
@@ -3054,6 +3266,9 @@ a { color: var(--accent-2); }
   E("buildDesktopBtn").addEventListener("click", function () { setMobile(false); });
   E("buildMobileBtn").addEventListener("click", function () { setMobile(true); });
   function autoGrowPrompt() { try { promptEl.style.height = "auto"; promptEl.style.height = Math.min(140, Math.max(24, promptEl.scrollHeight)) + "px"; } catch (e) {} }
+  var histSearchEl = E("buildHistorySearch");
+  if (histSearchEl) histSearchEl.addEventListener("input", renderBuildHistory);
+  renderBuildHistory();
   promptEl.addEventListener("input", autoGrowPrompt);
   promptEl.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); generateBuild(); autoGrowPrompt(); } });
   (function initFromHash() {
@@ -3064,9 +3279,23 @@ a { color: var(--accent-2); }
       var data = JSON.parse(b64uDecode(m[1]));
       if (!data || typeof data.html !== "string") return;
       state = { v: 1, id: data.id || newId(), title: data.title || "Shared build", html: data.html, e2e: data.e2e || null, messages: [] };
-      titleEl.value = state.title; htmlEl.value = state.html; saveState(); openCanvas();
-      pushMessage("assistant", "Shared build loaded" + (/[#&]deploy=1/.test(h) ? " · deployed" : "") + (/[#&]cairn=/.test(h) ? " · cairn anchored" : "") + ".");
+      titleEl.value = state.title; htmlEl.value = state.html; saveState();
+      var hashDeploy = /[#&]deploy=1/.test(h), hashPublic = /[#&]v=public/.test(h);
+      pushMessage("assistant", "Shared build loaded" + (hashDeploy ? " · deployed" : "") + (/[#&]cairn=/.test(h) ? " · cairn anchored" : "") + ".");
       if (state.e2e) showE2E(state.e2e);
+      if (hashDeploy || hashPublic) {
+        // Deployed/public artifact: render only the app, no Build UI/UX unless viewer forks.
+        var oldArt = E("artifactView"); if (oldArt) oldArt.remove();
+        var art = document.createElement("div"); art.id = "artifactView";
+        var fr = document.createElement("iframe"); fr.className = "artifact-frame"; fr.title = state.title || "HoloIO artifact"; fr.setAttribute("sandbox", "allow-scripts allow-forms allow-popups allow-modals"); fr.srcdoc = withHarness(state.html);
+        var bar = document.createElement("div"); bar.className = "artifact-bar";
+        var lab = document.createElement("span"); lab.textContent = (hashDeploy ? "deployed" : "shared") + " · standalone artifact";
+        var fork = document.createElement("button"); fork.type = "button"; fork.id = "forkArtifactBtn"; fork.textContent = "Fork in HoloIO Build"; fork.className = "build-chip";
+        fork.onclick = function () { try { art.remove(); } catch (e) {} openCanvas(); setStatus("forked shared artifact · edit / re-run E2E / deploy"); };
+        bar.appendChild(lab); bar.appendChild(fork); art.appendChild(fr); art.appendChild(bar); document.body.appendChild(art);
+      } else {
+        openCanvas();
+      }
     } catch (e) {}
   })();
   renderChat();

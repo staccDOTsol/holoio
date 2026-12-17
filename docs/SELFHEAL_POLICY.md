@@ -49,3 +49,8 @@ Live since 2026-12-17 21:38Z. Root cause of the 522 outage: `rpc.holosol.xyz` A 
 
 - Cloudflare DNS API token in Wrangler config lacks DNS edit scope (403 on dns_records), so DNS failover rpc.holosol.xyz -> chi-1 cannot be automated from here; Cherry API reboot auto-heal covers lt-1 host outage (RTO ~1.5-3 min: ~1 min detection + reboot ~1 min), Wrangler OAuth token refresh requires periodic `wrangler whoami` or login when expired (~1h token).
 - AMD C: wipe requires booting AMD from HoloIO Userland ISO/PXE (physical/KVM); cannot be done from inside running Windows over SSH.
+
+## GPU chat rail failover (2026-12-17 22:0xZ)
+- RunPod RTX 4090 pod `hxlef2epufoq2s` ($0.89/hr) runs llama.cpp CUDA serving HoloIO `Qwen/Qwen3.5-0.8B-abliteration-v3` GGUF on port 19123 (~430 tok/s vs ~30 tok/s lt-1 CPU).
+- lt-1 `holoio-chat-failover.service` (port 19128) routes `/holoio/local-chat-abliterated/*` to RunPod GPU primary, automatic fallback to local 127.0.0.1:19126 llama.cpp if RunPod health/route fails; Caddy -> 19128. Service added to selfheal CRITICAL with Restart=always.
+- Grafana-style route header `X-Holoio-Chat-Route: primary|fallback` on responses.
