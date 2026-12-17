@@ -8,6 +8,8 @@ pretty_name: HoloIO INTERWIRE - model-native wire graph
 
 Two-checkpoint and multi-checkpoint model-to-model transport graph using only bytes generated inside HoloIO checkpoints over direct sockets and Tor. No gateway, no operator daemon, no billing layer, no external network calls.
 
+**Blog post (HF static Space):** https://huggingface.co/spaces/staccs/interwire-testrun
+
 **Result: `all_ok = true`**
 
 ## Checkpoints / model nodes

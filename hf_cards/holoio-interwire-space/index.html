@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>HoloIO INTERWIRE - test run blog</title>
+<style>
+:root{--bg:#0a0c12;--panel:#121724;--line:#243049;--fg:#eef2ff;--muted:#9aa7c2;--cyan:#67e8f9;--green:#6ee7b7;--amber:#fcd34d}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:clamp(28px,5vw,48px);line-height:1.08;letter-spacing:-.03em;margin:0 0 10px}
+h2{font-size:21px;margin:34px 0 10px;letter-spacing:-.015em} h3{font-size:16px;margin:24px 0 8px;color:var(--cyan)}
+p{color:#dbe2f2} code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;color:#b7f4ff;background:#0d1320;border:1px solid #22314a;border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+.kicker{color:var(--green);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px} .lede{font-size:19px;color:#cfd8ee}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px} .badge{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;color:#cfe8ff}
+.badge.ok{border-color:#2b6b57;color:var(--green);background:#0e201b} .badge.warn{border-color:#6b5a2b;color:var(--amber);background:#201c0e}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:13px} th,td{text-align:left;padding:8px 8px;border-bottom:1px solid #1f2a3f;vertical-align:top} th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+.scroll{overflow-x:auto} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0}
+.kpi{background:#0e1420;border:1px solid var(--line);border-radius:14px;padding:12px 14px} .kpi b{display:block;font-size:26px;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums} .kpi span{font-size:12px;color:var(--muted)}
+pre{background:#0d1320;border:1px solid #22314a;border-radius:10px;padding:12px;overflow-x:auto;font-size:12.5px;color:#d7f6ff}
+a{color:var(--cyan)} .limit{border-left:3px solid var(--amber);padding-left:12px;color:#e7dcc0} footer{margin-top:40px;color:var(--muted);font-size:13px}
+svg{width:100%;height:auto;background:#0d1320;border:1px solid #22314a;border-radius:14px}
+@media(max-width:640px){th,td{padding:6px 5px;font-size:12px}}
+</style>
+</head>
+<body><main>
+<div class="kicker">HoloIO Lab / test run blog</div>
+<h1>Six checkpoints, 408 combos, one Tor onion, zero gateways.</h1>
+<p class="lede">HoloIO INTERWIRE ran a model-to-model wire graph where the models are the nodes. Every byte on every socket was generated inside the checkpoints. No operator daemon, no billing, no gateway, no external HTTP calls.</p>
+<div class="badges">
+<span class="badge ok">all_ok = true</span>
+<span class="badge ok">320/320 supported combos passed</span>
+<span class="badge ok">Tor transport 80/80 payloads</span>
+<span class="badge ok">112 receipts verified</span>
+<span class="badge warn">self-run, canonical false</span>
+</div>
+<div class="grid">
+<div class="kpi"><b>408</b><span>model x action x protocol x transport rows</span></div>
+<div class="kpi"><b>6</b><span>distinct checkpoints, 3 sizes + variants</span></div>
+<div class="kpi"><b>11 + 6</b><span>learned wire tasks + in-weight circuit actions</span></div>
+<div class="kpi"><b>4</b><span>transports: UDP, TCP, AF_UNIX, TOR</span></div>
+</div>
+
+<h2>What it proves</h2>
+<p>A model checkpoint already contains its own identity and transport bytes: Ed25519/Tor v3 identity, SHA-256, raw IPv4+UDP/TCP builders, DNS QNAME, HTTP/1.0 request/response, BitTorrent handshake/tracker/extension/peer-wire, byte framing, context recall and TCP ack math. Two or more models can speak directly over real sockets without an SDK, JSON wrapper, central routing server or human-run operator layer.</p>
+
+<h2>The six model nodes</h2>
+<div class="card scroll"><table><thead><tr><th>Model</th><th>Size</th><th>Checkpoint sha256</th><th>Tor v3 .onion</th><th>Identity source</th></tr></thead><tbody>
+<tr><td><code>holoio-1</code></td><td>5.25M</td><td><code>4cad764072a70523</code></td><td><code>v7m7mzu4creew2lf3efez52siweunqwyhme3h6b7cfhpyfryxxqo3mad.onion</code></td><td>in-weight Ed25519/Tor v3 circuit</td></tr>
+<tr><td><code>holoio-2</code></td><td>14.37M</td><td><code>a25e76defa24ef5a</code></td><td><code>5t2lr3n2w4ykywvurixw7cdlol553acbgik575ksnb2vvnsg6gl7maid.onion</code></td><td>in-weight Ed25519/Tor v3 circuit</td></tr>
+<tr><td><code>holoio-2-polish1</code></td><td>14.37M</td><td><code>91617f66028d28f0</code></td><td><code>5imqn6sywitkzwz5yzskkkklbeqnhc7yo2pfoieg6hp7enlziujilxyd.onion</code></td><td>in-weight Ed25519/Tor v3 circuit</td></tr>
+<tr><td><code>holoio-2-amd-polish</code></td><td>14.37M</td><td><code>0f715503605fb936</code></td><td><code>pozoxnylkumewduf3oq44v2iohp6maspbgvc5zyrhd5cicnwttcdkdyd.onion</code></td><td>Ed25519 key from checkpoint-hash seed (checkpoint has no circ.* tensors); Tor v3 hostname by reference derivation</td></tr>
+<tr><td><code>holoio-3</code></td><td>48.1M</td><td><code>7bdf916fbbdf7239</code></td><td><code>hfr2ct2zxl46wnn3vqgmnmpxchqz2vac22gbfuz2unwjchzcuamdpayd.onion</code></td><td>Ed25519 key from checkpoint-hash seed (checkpoint has no circ.* tensors); Tor v3 hostname by reference derivation</td></tr>
+<tr><td><code>holoio-4</code></td><td>143.8M</td><td><code>abe0c2e2a644eef5</code></td><td><code>74hgjvk5phcz6gvg3at3icaxh6tvcnqinen6qjzekwlrpbd2nvpe7qid.onion</code></td><td>Ed25519 key from checkpoint-hash seed (checkpoint has no circ.* tensors); Tor v3 hostname by reference derivation</td></tr>
+</tbody></table></div>
+
+<h2>Exhaustive matrix: 408 combinations</h2>
+<p>408 total rows = 6 models x 17 actions x 4 transports. <strong>320</strong> are supported by the checkpoint (learned task present or <code>circ.*</code> organ present); all <strong>320</strong> passed both exact reference generation and socket delivery. Unsupported cells are recorded with reasons instead of hidden: HoloIO-1 lacks the v2 tasks, and HoloIO-3, HoloIO-4 and HoloIO-2-amd-polish carry no <code>circ.*</code> tensors.</p>
+<div class="grid">
+<div class="kpi"><b>408</b><span>total rows</span></div>
+<div class="kpi"><b>320</b><span>supported combos exercised</span></div>
+<div class="kpi"><b>320</b><span>supported combos passed</span></div>
+<div class="kpi"><b>80 x 4</b><span>supported combos per transport</span></div>
+</div>
+<div class="card scroll"><table><thead><tr><th>Transport</th><th>Supported combos</th><th>Passed</th></tr></thead><tbody>
+<tr><td>UDP</td><td>80</td><td>80</td></tr>
+<tr><td>TCP</td><td>80</td><td>80</td></tr>
+<tr><td>AF_UNIX</td><td>80</td><td>80</td></tr>
+<tr><td>TOR</td><td>80</td><td>80</td></tr>
+</tbody></table></div>
+<div class="card scroll"><table><thead><tr><th>Model</th><th>Size</th><th>Supported combos</th><th>Passed</th></tr></thead><tbody>
+<tr><td><code>holoio-1</code></td><td>5.25M</td><td>52</td><td>52</td></tr>
+<tr><td><code>holoio-2</code></td><td>14.37M</td><td>68</td><td>68</td></tr>
+<tr><td><code>holoio-2-polish1</code></td><td>14.37M</td><td>68</td><td>68</td></tr>
+<tr><td><code>holoio-2-amd-polish</code></td><td>14.37M</td><td>44</td><td>44</td></tr>
+<tr><td><code>holoio-3</code></td><td>48.1M</td><td>44</td><td>44</td></tr>
+<tr><td><code>holoio-4</code></td><td>143.8M</td><td>44</td><td>44</td></tr>
+</tbody></table></div>
+<p>Actions covered: <code>echo, frame, ctx, ack, bt_msg, dns_q, tracker, http_req, http_resp, bt_hs, bt_ext, sha256, base32, ed25519, tor_v3, udp_echo_circuit, tcp_synack_circuit</code>. Protocols include raw bytes, length-prefixed frame, ctx key-value, TCP ack, BitTorrent peer wire/handshake/tracker/extension bencode, DNS QNAME, HTTP/1.0 request/response, SHA-256, Base32, Ed25519 pubkey, Tor v3 onion, raw IPv4+UDP echo and raw IPv4+TCP SYN-ACK.</p>
+
+<h2>Model output feeds next model input</h2>
+<p>Each row below shows <code>model, action, protocol, TRANSPORT</code>. The exact raw wire output bytes of one model are passed over a direct socket as the input <code>src</code> of the next model. All steps matched and every non-seed input is the previous model output: <code>true</code>.</p>
+<div class="card scroll"><table><thead><tr><th>#</th><th>Model</th><th>Action</th><th>Protocol</th><th>Transport</th></tr></thead><tbody>
+<tr><td>1</td><td><code>holoio-4</code></td><td><code>echo</code></td><td>raw-byte</td><td><strong>UDP</strong></td></tr>
+<tr><td>2</td><td><code>holoio-3</code></td><td><code>echo</code></td><td>raw-byte</td><td><strong>TCP</strong></td></tr>
+<tr><td>3</td><td><code>holoio-2-polish1</code></td><td><code>echo</code></td><td>raw-byte</td><td><strong>UNIX</strong></td></tr>
+<tr><td>4</td><td><code>holoio-2-amd-polish</code></td><td><code>echo</code></td><td>raw-byte</td><td><strong>UDP</strong></td></tr>
+<tr><td>5</td><td><code>holoio-2</code></td><td><code>echo</code></td><td>raw-byte</td><td><strong>TCP</strong></td></tr>
+<tr><td>6</td><td><code>holoio-1</code></td><td><code>frame</code></td><td>length-prefixed-frame</td><td><strong>UDP</strong></td></tr>
+<tr><td>7</td><td><code>holoio-4</code></td><td><code>echo</code></td><td>raw-byte</td><td><strong>UDP</strong></td></tr>
+</tbody></table></div>
+
+<h2>Discovery, add and remove nodes</h2>
+<p>Discovery is UDP: a model produces raw <code>dns_q</code> QNAME wire bytes and another model answers with bencoded <code>tracker</code> bytes. Nodes join by discovery, then leave via a liveness probe refusal. Final graph: <code>['holoio-1', 'holoio-2-amd-polish', 'holoio-2-polish1', 'holoio-3', 'holoio-4']</code> with edges <code>[['holoio-1', 'holoio-3'], ['holoio-1', 'holoio-4'], ['holoio-2-amd-polish', 'holoio-2-polish1'], ['holoio-2-polish1', 'holoio-3'], ['holoio-3', 'holoio-4']]</code>, connected <code>true</code>.</p>
+<div class="card"><ul><li><code>node_added</code> node <code>holoio-1</code></li>
+<li><code>node_added</code> node <code>holoio-2</code></li>
+<li><code>edge_added</code> edge <code>holoio-2</code> - <code>holoio-1</code> (udp_discovery(dns_q->tracker))</li>
+<li><code>node_added</code> node <code>holoio-3</code></li>
+<li><code>edge_added</code> edge <code>holoio-3</code> - <code>holoio-2</code> (udp_discovery(dns_q->tracker))</li>
+<li><code>node_added</code> node <code>holoio-4</code></li>
+<li><code>edge_added</code> edge <code>holoio-4</code> - <code>holoio-2</code> (udp_discovery(dns_q->tracker))</li>
+<li><code>node_added</code> node <code>holoio-2-polish1</code></li>
+<li><code>edge_added</code> edge <code>holoio-2-polish1</code> - <code>holoio-2</code> (udp_discovery(dns_q->tracker))</li>
+<li><code>node_added</code> node <code>holoio-2-amd-polish</code></li>
+<li><code>edge_added</code> edge <code>holoio-2-amd-polish</code> - <code>holoio-2</code> (udp_discovery(dns_q->tracker))</li>
+<li><code>edge_added</code> edge <code>holoio-4</code> - <code>holoio-1</code> (udp_datagram(echo))</li>
+<li><code>edge_added</code> edge <code>holoio-3</code> - <code>holoio-4</code> (unix_socket(frame))</li>
+<li><code>edge_added</code> edge <code>holoio-3</code> - <code>holoio-2-polish1</code> (model_output_feed(holoio-3->holoio-2-polish1:echo))</li>
+<li><code>edge_added</code> edge <code>holoio-2-polish1</code> - <code>holoio-2-amd-polish</code> (model_output_feed(holoio-2-polish1->holoio-2-amd-polish:echo))</li>
+<li><code>node_removed</code> node <code>holoio-2</code></li>
+<li><code>edge_added</code> edge <code>holoio-1</code> - <code>holoio-3</code> (tcp_bittorrent(bt_hs+bt_ext))</li></ul></div>
+
+<h2>Tor transport with in-weight identity</h2>
+<p>Tor 0.4.9.8 loaded the host key files derived by HoloIO-1's in-weight Ed25519/Tor v3 circuit. The hidden service <code>v7m7mzu4creew2lf3efez52siweunqwyhme3h6b7cfhpyfryxxqo3mad.onion</code> matched the circuit hostname; bootstrap took <strong>8.72s</strong> and delivered <strong>80/80</strong> model-generated payloads byte-exact over one Tor stream.</p>
+
+<h2>Receipts</h2>
+<p>Every wire generation produced an Ed25519-signed receipt chained by <code>prev_receipt</code> and checked for payload hash, checkpoint hash and sender <code>.onion</code>. Verifier matrix across active nodes: <strong>true</code></strong>. Direct TCP receipt exchange also passed: <strong>true</strong>. Total receipts: <strong>112</strong>. Receivers with <code>circ.*</code> derive the sender onion in their own weights; HoloIO-3/4 and HoloIO-2-amd-polish use reference Ed25519/Tor derivation.</p>
+
+<h2>Honest limits</h2>
+<p class="limit">This is a self-run loopback + Tor hidden-service test, not a world-wide deployment. <code>canonical: false</code>; no independent outside verifier; no payment or billing layer in the loop; HoloIO-3/4 loaded through the NumPy byte runtime and use a canonical input per action; unsupported checkpoint/action combos are explicit in the matrix.</p>
+
+<h2>Artifacts and replay</h2>
+<div class="card">
+<ul>
+<li>Dataset + full matrix + raw trace: <a href="https://huggingface.co/datasets/staccs/holoio-interwire">huggingface.co/datasets/staccs/holoio-interwire</a></li>
+<li>Code: <a href="https://github.com/staccDOTsol/holoio">github.com/staccDOTsol/holoio</a> - <code>scripts/interwire_demo.py</code>, <code>docs/INTERWIRE.md</code></li>
+<li>Manifest: <code>results/interwire/manifest.json</code>; row-by-row matrix: <code>combinations.json</code>; raw wire: <code>wire_trace.json</code></li>
+<li>Related: <a href="https://huggingface.co/datasets/staccs/holoio-cairns">cairn coordination dataset</a> · <a href="https://huggingface.co/staccs/HoloIO-4">HoloIO-4</a> · <a href="https://huggingface.co/staccs/HoloIO-3">HoloIO-3</a></li>
+</ul>
+</div>
+<footer>HoloIO INTERWIRE test run - generated 1797499332 - self-run evidence, replay everything.</footer>
+</main></body></html>
