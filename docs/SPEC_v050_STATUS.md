@@ -1,12 +1,12 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T11:16:32Z
+Generated: 2026-12-17T11:19:19Z
 
 - Total items: **258**
-- Fully hit (pass): **158** (61.2%)
-- Partial: **48**
+- Fully hit (pass): **160** (62.0%)
+- Partial: **46**
 - Miss: **52**
-- Miss rate (partial + miss): **38.8%** (100/258)
+- Miss rate (partial + miss): **38.0%** (98/258)
 - High-priority items: 41 pass / 24 partial / 19 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
@@ -28,7 +28,7 @@ Generated: 2026-12-17T11:16:32Z
 | 18 | 1 | 2 | 10 | 13 |
 | 19 | 5 | 9 | 8 | 22 |
 | 2 | 24 | 0 | 2 | 26 |
-| 20 | 57 | 11 | 16 | 84 |
+| 20 | 59 | 9 | 16 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
 | 4 | 1 | 0 | 2 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T11:16:32Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=71, rows=71, counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797506188, 'last_item': 1797506187, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797506188, 'last_item': 1797506188, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797506356, 'last_item': 1797506356, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797506355, 'last_item': 1797506355, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -252,7 +252,7 @@ Generated: 2026-12-17T11:16:32Z
 | IO34 | 20 Formats | pass | safetensors served/imported | HoloIO-1/2/3/4 safetensors on HF and local results; served /holoio/v1/run |
 | IO35 | 20 Formats | pass | GGUF served/imported (llama.cpp/Ollama users replay locally) | results/holoio-1.gguf + AMD Vulkan/MLX parity evidence (results/e2e, llama_vulkan_bench scripts); GGUF rejected as intake base but supported export |
 | IO36 | 20 Formats | miss | ONNX export/served/imported | No ONNX artifact/export / GAP: Not built |
-| IO37 | 20 Formats | partial | Chat templates: base repo Jinja applied exactly as tokenizer_config ships | HF cards/repos use base templates; no exact-template conformance receipt/test evidence / GAP: Not explicitly verified |
+| IO37 | 20 Formats | pass | Chat templates: base repo Jinja applied exactly as tokenizer_config ships | Chat templates pinned and rendered byte-exact from the base repo tokenizer_config: Qwen/Qwen3.5-0.8B rev 2fc06364715b (chat_template sha256 273d8e0e...), Qwen/Qwen4-35B-A3B rev c93e56b88723 (tokenizer-compat/chat_template.jinja sha256 33d8fe1c...); independent Jinja render matches official transformers 5.27.1 AutoTokenizer.apply_chat_template byte-exact for system+user messages with add_generation_prompt on both bases; specialist repos ship no tokenizer override; results/chat_template_conformance.json 12/12 true / GAP: Bases loaded with trust_remote_code for Qwen4 custom tokenizer; template pinned to fetched HF revisions |
 | IO38 | 20 Formats | pass | LoRA and rank-1 adapters as safetensors | results/adapters_lora + Qwen specialist adapters safetensors + abliteration rank-1 adapter artifacts |
 | IO39 | 20 Bench tie-in | miss | Every protocol adapter has its own bench conformance row (official SDK request/response round trip, streaming order, tool round trip, errors) | Live bench rows are suites only; no adapter conformance rows / GAP: Not built |
 | OR01 | 20 20.1 Organ | partial | Organ: hr1 receipt on every success, on every adapter and transport | Ed25519 hr1 receipts verified over exact response bytes/payloads on every live adapter and transport: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens + Live WS transcript, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket transcript receipt, Vercel AI SDK streams, gRPC Chat/ChatStream/Embed canonical payload + trailing metadata receipts, MCP 2026-07-28 responses, embeddings/rerank, Cohere chat, provider aliases, Azure, Bedrock Converse/ConverseStream, Vertex, Gemini Files, A2A/AG-UI/ACP (results/*_conformance.json) / GAP: Transports not yet built: WebRTC; SSE receipts are headers (WebSocket done frame, Live WS final message, and gRPC trailing metadata carry receipts) |
@@ -269,7 +269,7 @@ Generated: 2026-12-17T11:16:32Z
 | OR12 | 20 20.1 | pass | Organ: MCP 2026-07-28 stdio + Streamable HTTP stateless server/discover/MRTR/resultType/cache TTL | MCP 2026-07-28 stateless organ live: stdio + Streamable HTTP (POST only, GET/DELETE 405, no Mcp-Session-Id, no initialize, 404/-32601 for initialize), server/discover with supportedVersions/capabilities/extensions, MRTR input_required with HMAC requestState and inputResponses retry, resultType on every result, ttlMs+cacheScope on discover/lists/read; headers MCP-Protocol-Version/Mcp-Method/Mcp-Name validated with -32020, -32021, -32022; conformance 51/51 (results/mcp_2026_07_28_conformance.json) |
 | OR13 | 20 20.1 | partial | Organ: x402 through PayAI | x402 v2 live on holosol USDC; PayAI HOLOIO/SPL unconfirmed; not every HoloIO paid call / GAP: Partial |
 | OR14 | 20 20.1 | pass | Organ: Discovery llms.txt, .well-known/x402.json, MCP server card, A2A agent card | All four live 200 at rpc.holosol.xyz; /v1/models live |
-| OR15 | 20 20.1 | partial | Organ: safetensors plus repo Jinja chat template byte-exact | Safetensors live/HF; exact Jinja template replay not evidenced / GAP: Template exactness unverified |
+| OR15 | 20 20.1 | pass | Organ: safetensors plus repo Jinja chat template byte-exact | Safetensors plus repo Jinja chat template byte-exact: specialist repos ship adapter safetensors and no tokenizer_config override; base tokenizer_config/chat_template pinned by revision and sha256, independent Jinja render equals official AutoTokenizer apply_chat_template bytes on Qwen3.5-0.8B and Qwen4-35B-A3B; results/chat_template_conformance.json 12/12 true |
 | OR16 | 20 20.1 | pass | Should be: Gemini generateContent + streaming | Google Gemini generateContent + streamGenerateContent + countTokens live via holoio-openai-adapter (Caddy /v1beta/*) with Ed25519 hr1 receipts; official google-genai 3.11.1 SDK generate_content, stream and count_tokens pass (results/gemini_ollama_adapter_conformance.json) |
 | OR17 | 20 20.1 | pass | Should be: Ollama and llama.cpp server shapes | Ollama shapes /api/chat, /api/generate, /api/tags (JSON + NDJSON streams) and llama.cpp native /completion live with hr1 Ed25519 receipts; official ollama SDK chat, generate and list pass; OpenAI-compatible shapes already live (results/gemini_ollama_adapter_conformance.json 19/19 checks true) |
 | OR18 | 20 20.1 | pass | Should be: Function calling in OpenAI/Anthropic/Gemini shapes | Function calling organ in OpenAI, Anthropic and Gemini shapes live with parallel calls, tool_choice enforcement and tool result round trips; conformance 24/24 including SDK round trips and hr1 receipts (results/function_calling_conformance.json) |

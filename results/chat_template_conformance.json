@@ -1,0 +1,55 @@
+{
+  "schema": "holoio/chat-template-conformance/1",
+  "generated_unix": 1797506346,
+  "checks": {
+    "template_sha256_qwen_qwen3.5-0.8b": true,
+    "independent_jinja_render_qwen_qwen3.5-0.8b": true,
+    "rendered_byte_exact_qwen_qwen3.5-0.8b": true,
+    "no_override_in_specialists_qwen_qwen3.5-0.8b": true,
+    "rendered_contains_user_text_qwen_qwen3.5-0.8b": true,
+    "template_sha256_qwen_qwen4-35b-a3b": true,
+    "independent_jinja_render_qwen_qwen4-35b-a3b": true,
+    "rendered_byte_exact_qwen_qwen4-35b-a3b": true,
+    "no_override_in_specialists_qwen_qwen4-35b-a3b": true,
+    "rendered_contains_user_text_qwen_qwen4-35b-a3b": true,
+    "safetensors_shipped_qwen3.5-0.8b-holoio-specialists": true,
+    "safetensors_shipped_qwen4-35b-a3b-holoio-specialists": true
+  },
+  "details": {
+    "qwen_qwen3.5-0.8b": {
+      "base_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "tokenizer_config_sha256": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
+      "chat_template_sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+      "chat_template_source": "tokenizer_config.json:chat_template",
+      "official_tokenizer_template_matches_file": true,
+      "independent_render_matches_official": true,
+      "independent_render_sha256": "b69ee22206680ff36093fa068a761b5d63983894fbb8de9f577ff5584c39ac3f",
+      "chat_template_chars": 7755,
+      "rendered_sha256": "b69ee22206680ff36093fa068a761b5d63983894fbb8de9f577ff5584c39ac3f",
+      "rendered_text": "<|im_start|>system\nYou are concise.<|im_end|>\n<|im_start|>user\nReply with one word: hello<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "token_ids_count": 27,
+      "token_ids_sha256": "4f2ddfd434b805676ddf833cbf61177c2b6e446e526464505970eabae43093b5",
+      "second_load_identical": true,
+      "specialist_repo": "staccs/Qwen3.5-0.8B-HoloIO-Specialists",
+      "specialist_has_tokenizer_override": false
+    },
+    "qwen_qwen4-35b-a3b": {
+      "base_revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+      "tokenizer_config_sha256": "905ca410d792e6ac350c8b3047f49ea51ab5e9a2e83f054226a68cf458112d15",
+      "chat_template_sha256": "33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0",
+      "chat_template_source": "tokenizer-compat/chat_template.jinja",
+      "official_tokenizer_template_matches_file": false,
+      "independent_render_matches_official": true,
+      "independent_render_sha256": "13114256d602d7716abb5f0975d92e754cc2895087b8affa3daaa040dd6860f3",
+      "chat_template_chars": 11897,
+      "rendered_sha256": "13114256d602d7716abb5f0975d92e754cc2895087b8affa3daaa040dd6860f3",
+      "rendered_text": "<|im_start|>system\nReasoning effort is set to high.<|im_end|>\n<|im_start|>system\nYou are concise.<|im_end|>\n<|im_start|>user\nReply with one word: hello<|im_end|>\n<|im_start|>assistant\n<think>",
+      "token_ids_count": 37,
+      "token_ids_sha256": "766a08d9a982e138eb93d27e5e3792f31f929fa3f2c084f0ea701db3b7849b58",
+      "second_load_identical": true,
+      "specialist_repo": "staccs/Qwen4-35B-A3B-HoloIO-Specialists",
+      "specialist_has_tokenizer_override": false
+    }
+  },
+  "all_checks_true": true
+}

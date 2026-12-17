@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797506192.735026,
+  "generated_at_unix": 1797506359.553306,
   "total_items": 258,
   "counts": {
-    "pass": 158,
-    "partial": 48,
+    "pass": 160,
+    "partial": 46,
     "miss": 52
   },
-  "fully_hit": 158,
-  "hit_rate": 0.6124,
-  "miss_rate_strict_partial_and_miss": 0.3876,
+  "fully_hit": 160,
+  "hit_rate": 0.6202,
+  "miss_rate_strict_partial_and_miss": 0.3798,
   "miss_rate_miss_only": 0.2016,
   "sections": {
     "Goal": {
@@ -146,8 +146,8 @@
       "total": 22
     },
     "20": {
-      "pass": 57,
-      "partial": 11,
+      "pass": 59,
+      "partial": 9,
       "miss": 16,
       "total": 84
     }
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797506188, 'last_item': 1797506187, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797506188, 'last_item': 1797506188, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797506356, 'last_item': 1797506356, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797506355, 'last_item': 1797506355, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -2052,9 +2052,9 @@
       "id": "IO37",
       "section": "20 Formats",
       "title": "Chat templates: base repo Jinja applied exactly as tokenizer_config ships",
-      "status": "partial",
-      "evidence": "HF cards/repos use base templates; no exact-template conformance receipt/test evidence",
-      "gap": "Not explicitly verified",
+      "status": "pass",
+      "evidence": "Chat templates pinned and rendered byte-exact from the base repo tokenizer_config: Qwen/Qwen3.5-0.8B rev 2fc06364715b (chat_template sha256 273d8e0e...), Qwen/Qwen4-35B-A3B rev c93e56b88723 (tokenizer-compat/chat_template.jinja sha256 33d8fe1c...); independent Jinja render matches official transformers 5.27.1 AutoTokenizer.apply_chat_template byte-exact for system+user messages with add_generation_prompt on both bases; specialist repos ship no tokenizer override; results/chat_template_conformance.json 12/12 true",
+      "gap": "Bases loaded with trust_remote_code for Qwen4 custom tokenizer; template pinned to fetched HF revisions",
       "priority": "med"
     },
     {
@@ -2205,9 +2205,9 @@
       "id": "OR15",
       "section": "20 20.1",
       "title": "Organ: safetensors plus repo Jinja chat template byte-exact",
-      "status": "partial",
-      "evidence": "Safetensors live/HF; exact Jinja template replay not evidenced",
-      "gap": "Template exactness unverified",
+      "status": "pass",
+      "evidence": "Safetensors plus repo Jinja chat template byte-exact: specialist repos ship adapter safetensors and no tokenizer_config override; base tokenizer_config/chat_template pinned by revision and sha256, independent Jinja render equals official AutoTokenizer apply_chat_template bytes on Qwen3.5-0.8B and Qwen4-35B-A3B; results/chat_template_conformance.json 12/12 true",
+      "gap": "",
       "priority": "med"
     },
     {
