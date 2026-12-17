@@ -17,15 +17,18 @@ type CommandLineProps = {
   command: string;
   copyLabel: string;
   disabled?: boolean;
+  prompt?: boolean;
 };
 
-export function CommandLine({ command, copyLabel, disabled = false }: CommandLineProps) {
+export function CommandLine({ command, copyLabel, disabled = false, prompt = true }: CommandLineProps) {
   return (
     <div className="flex items-center gap-3">
       <div className="min-w-0 flex-1 font-mono text-meta leading-[1.5] text-text">
-        <span aria-hidden="true" className="select-none text-faint">
-          ${" "}
-        </span>
+        {prompt ? (
+          <span aria-hidden="true" className="select-none text-faint">
+            ${" "}
+          </span>
+        ) : null}
         <span className="[overflow-wrap:anywhere]">{command}</span>
       </div>
       <CopyButton text={command} label={copyLabel} disabled={disabled} />

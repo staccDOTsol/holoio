@@ -48,80 +48,210 @@ const DEFAULT_MODELS = {
   ],
 };
 
+const UAT_NOW = Math.floor(Date.now() / 1000);
+const END_TO_END_BASIS = "end-to-end wall-clock at caller to https://rpc.holosol.xyz/holoio/v1/run including DNS/TLS/HTTP";
+
 const BENCH_CYCLE = {
   schema: "holoio/bench_cycle/1",
   status: "finished",
-  cycle_id: "20261217T031244Z",
+  cycle_id: "20261217T032155Z",
   model: "HoloIO-1",
-  seed: 8501,
+  seed: 8601,
+  harness_box: "holosol-chi-1",
   self_run: true,
   not_a_win: true,
-  harness_box: "holosol-chi-1",
+  index_suites: 70,
+  suites_done: 5,
+  items_scored: 250,
+  items_total: 10000,
+  usd_so_far: 0.1516593,
   summary: { protocol_ok: 396, protocol_n: 436 },
+  counts: { outside: 1, holoio_only: 2, harness_pending: 1, not_matched_yet: 1 },
+  runners: [
+    { box: "holosol-chi-1", last_item: "echo:12", heartbeat_unix: UAT_NOW - 4, last_restart: "2026-12-17T03:10:00Z" },
+    { box: "holosol-lt-1", last_item: "frame:3", heartbeat_unix: UAT_NOW - 900, last_restart: null },
+  ],
   caveats: ["First cycle proves the loop. HoloIO-1 scores near chance on general suites."],
   rows: {
     echo: {
       suite: "echo",
+      category: "HoloIO protocol families",
+      label: "holoio_only",
       score: 1.0,
       passed: 40,
       items: 40,
-      usd_per_item: 0.0,
-      tokens_in_per_item: 32.0,
-      tokens_out_per_item: 32.0,
-      time_p50_ms: 0.23,
-      time_p95_ms: 0.31,
+      usd_per_item: 3.834e-5,
+      tokens_in_per_item: 32,
+      tokens_out_per_item: 32,
+      time_p50_ms: 413.27,
+      time_p95_ms: 471.54,
+      time_basis: END_TO_END_BASIS,
       harness: "HoloIO protocol exact-eval (byte compare)",
-      harness_commit: "local",
+      harness_commit: "abc1234",
+      shots: 5,
+      overlap_13gram: 0,
+      partial: false,
+      replay_mismatches: 2,
+      description: "Replays byte transcripts exactly.",
       other_side: "unmatched",
       other_side_note: "no published frontier protocol score",
-      partial: false,
+      cost_basis: "chi-1 wall-clock machine hours x Cherry price; never 0.0",
+      cairn_root: "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+      sig: "0xsig",
     },
     ctx: {
       suite: "ctx",
+      category: "HoloIO protocol families",
+      label: "holoio_only",
       score: 0.0,
       passed: 0,
       items: 40,
-      usd_per_item: 0.0,
-      tokens_in_per_item: 11.0,
-      tokens_out_per_item: 4.0,
-      time_p50_ms: 0.16,
-      time_p95_ms: 0.23,
+      usd_per_item: 3.831e-5,
+      tokens_in_per_item: 11,
+      tokens_out_per_item: 4,
+      time_p50_ms: 430.39,
+      time_p95_ms: 475.06,
+      time_basis: END_TO_END_BASIS,
       harness: "HoloIO protocol exact-eval (byte compare)",
       harness_commit: "local",
+      overlap_13gram: 2,
+      partial: false,
+      description: "In-context recall over byte sequences.",
       other_side: "unmatched",
-      partial: false,
     },
-    paid_suite: {
-      suite: "paid_suite",
-      passed: 18,
-      items: 20,
-      usd_per_item: 0.00012,
-      tokens_in_per_item: 10.5,
-      tokens_out_per_item: 20.25,
-      time_p50_ms: 12.5,
-      time_p95_ms: 30.0,
-      time_basis: "end-to-end wall-clock at caller (chi-1) to public URL, including DNS/TLS/HTTP",
-      harness: { name: "inspect", commit: "abc1234" },
-      other_side: { score: 0.95, model: "GPT-4o", date: "2025-05-01" },
-      overlap_13gram: 3,
-      partial: false,
+    mmlu_pro: {
+      suite: "mmlu_pro",
+      category: "Knowledge",
+      label: "harness_pending",
+      harness: "lm-evaluation-harness 0.4.13",
+      score: null,
+      passed: null,
+      items: 0,
+      usd_per_item: 0.0,
+      tokens_in_per_item: 0,
+      tokens_out_per_item: 0,
+      harness_pending: true,
+      other_side: "not matched yet",
+      description: "Knowledge benchmark.",
     },
     gsm8k_lm_eval_smoke: {
       suite: "gsm8k",
+      category: "Math",
+      label: "not_matched",
       score: 0.0,
       passed: null,
       items: 10,
-      usd_per_item: 0.0,
-      tokens_in_per_item: 64.0,
-      tokens_out_per_item: 64.0,
-      time_p50_ms: 0.27,
-      time_p95_ms: 0.52,
+      usd_per_item: 0.00013933,
+      tokens_in_per_item: 64,
+      tokens_out_per_item: 64,
+      time_p50_ms: 412.8,
+      time_p95_ms: 478.6,
       harness: "lm-evaluation-harness 0.4.13",
       harness_commit: "pip lm-eval==0.4.13",
-      other_side: "unmatched",
+      shots: 5,
       partial: true,
+      setting_differs_from_source: true,
+      description: "Grade-school math word problems.",
+      other_side: "unmatched",
+    },
+    humaneval_plus: {
+      suite: "humaneval_plus",
+      category: "Code",
+      label: "outside",
+      score: 0.75,
+      passed: 120,
+      items: 160,
+      usd_per_item: 0.00092,
+      tokens_in_per_item: 90,
+      tokens_out_per_item: 35,
+      harness: "evalplus",
+      harness_commit: "def5678",
+      shots: 0,
+      overlap_13gram: 3,
+      description: "Function-level code synthesis checks.",
+      other_side: { score: 0.95, source: "GPT-4o", date: "2025-05-01" },
     },
   },
+};
+
+const BENCH_OLDER_CYCLE = {
+  ...BENCH_CYCLE,
+  cycle_id: "20261217T031244Z",
+  seed: 8501,
+  harness_box: "holosol-lt-1",
+  runners: [
+    { box: "holosol-lt-1", last_item: "echo:1", heartbeat_unix: UAT_NOW - 2, last_restart: null },
+    { box: "holosol-chi-1", last_item: "ctx:2", heartbeat_unix: UAT_NOW - 950, last_restart: "2026-12-17T02:00:00Z" },
+  ],
+  rows: {
+    echo: {
+      ...BENCH_CYCLE.rows.echo,
+      description: "Older cycle echo row.",
+    },
+  },
+};
+
+const BENCH_CYCLES_INDEX = ["20261217T032155Z", "20261217T031244Z"];
+
+const BENCH_DIFF = {
+  left: { cycle_id: "20261217T031244Z", seed: 8501, model: "HoloIO-1", settings: "seed 8501" },
+  right: { cycle_id: "20261217T032155Z", seed: 8601, model: "HoloIO-1", settings: "seed 8601" },
+  sentence: "Seeds differ: 8501 vs 8601. Not a rung result.",
+  rows: [
+    { suite: "echo", left: 40, right: 40 },
+    { suite: "ctx", left: null, right: 0 },
+  ],
+};
+
+const BENCH_SERIES = [
+  {
+    cycle_id: "20261217T031244Z",
+    seed: 8501,
+    passed: 396,
+    items: 436,
+    usd_per_item: 0.0,
+    time_p50_ms: 0.23,
+    time_basis: "compute only",
+    overlap_13gram: 0,
+  },
+  {
+    cycle_id: "20261217T032155Z",
+    seed: 8601,
+    passed: 396,
+    items: 436,
+    usd_per_item: 0.00004079,
+    time_p50_ms: 413.27,
+    time_basis: END_TO_END_BASIS,
+    overlap_13gram: 0,
+  },
+];
+
+const BENCH_ITEMS = {
+  items: [
+    { i: 1, t_unix: 1797477510, suite: "ctx", pass: false, ms: 430.39, usd: 3.831e-5, runner: "holosol-chi-1", replay: true, sig: "0xdeadbeef", cairn: "cairncairncairn" },
+    { i: 0, t_unix: 1797477509, suite: "ctx", pass: false, ms: 415.2, usd: 0.0, runner: "holosol-lt-1", replay: true },
+    { i: 2, t_unix: 1797477508, suite: "ctx", pass: true, ms: 410.0, usd: 0.000038, runner: "holosol-chi-1", replay: true },
+    { i: 0, t_unix: 1797477507, suite: "echo", pass: true, ms: 413.0, usd: 0.000038, runner: "holosol-chi-1", replay: true },
+    { i: 0, t_unix: 1797477506, suite: "echo", pass: false, ms: 411.0, usd: 0.000038, runner: "holosol-chi-1", replay: true },
+  ],
+};
+
+const RUNNING_CYCLE = {
+  ...BENCH_CYCLE,
+  status: "running",
+  cycle_id: "20261217T040000Z",
+  suites_done: 1,
+  items_scored: 40,
+  items_total: 10000,
+  rows: { echo: { ...BENCH_CYCLE.rows.echo, passed: 4, items: 40, score: 0.1 } },
+  summary: { protocol_ok: 4, protocol_n: 40 },
+};
+const FINISHED_POLL_CYCLE = {
+  ...BENCH_CYCLE,
+  status: "finished",
+  cycle_id: "20261217T040000Z",
+  rows: { echo: BENCH_CYCLE.rows.echo },
+  summary: { protocol_ok: 40, protocol_n: 40 },
 };
 
 const isLiveBase = !/^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?(?:\/|$)/i.test(base);
@@ -165,17 +295,28 @@ const PAGES = {
     h1: "Specialize",
     required: [
       "Examples in. An expert out. The base does not change.",
-      "Same verbs in Python and TypeScript: add, status, pull.",
+      "Save jsonl",
+      "The browser form does not train; the file stays in the browser. The SDK trains, evaluates, and serves on your machine.",
+      "pip install holoio-swarm",
+      "cargo install holoio-swarm",
+      "holo expert add ./data.jsonl --base <hash> --domain <name>",
+      "holo expert status <id>",
+      "holo expert pull <id>",
+      "Real local training: a LoRA adapter is trained by gradient descent on verified examples only.",
+      "Evaluation measures held-out, canary, and reference losses on the trained weights.",
+      "Serving decodes completions from the pinned trained adapter. No network.",
+      "holoio-swarm 0.4.0 on PyPI and crates.io.",
+      "Same verbs in Python and Rust: add, status, pull.",
       "Will not take",
       "a quant",
       "the wrong base",
       "a paid answer that failed the check",
       "a check you signed yourself",
       "Local only",
-      "Nothing you train is served until a verifier is assigned.",
-      "Until then it stays on your machine.",
+      "Training, evaluation, and serving run on your machine.",
+      "Verified examples only. Quantized artifacts, wrong base hashes, and failed checks are rejected.",
     ],
-    absent: ["aichat", "coin", "holoio.v1", "HoloIO-2", "Not shipped", "Stub", "Not yet", "Cherry", "ladder"],
+    absent: ["aichat", "coin", "holoio.v1", "HoloIO-2", "Stub", "Not yet", "Cherry", "ladder"],
   },
   "/receipt": {
     title: "Receipt - Holo",
@@ -217,7 +358,14 @@ const PAGES = {
       "Two witnesses.",
       "HoloIO-2",
       "On Hugging Face",
-      "Not served. Not exact. 394/436 on seed 7007.",
+      "Not served. Not exact.",
+      "7007",
+      "394/436",
+      "8601",
+      "397/436, beside HoloIO-1 396/436, self-run",
+      "9109",
+      "390/436",
+      "None of these seeds is a check.",
       "/v1/models",
       "holoio-1, canonical false.",
       "Bench",
@@ -240,7 +388,14 @@ const PAGES = {
       "Two witnesses.",
       "HoloIO-2",
       "On Hugging Face",
-      "Not served. Not exact. 394/436 on seed 7007.",
+      "Not served. Not exact.",
+      "7007",
+      "394/436",
+      "8601",
+      "397/436, beside HoloIO-1 396/436, self-run",
+      "9109",
+      "390/436",
+      "None of these seeds is a check.",
       "/v1/models",
       "Bench",
       "Not yet",
@@ -258,8 +413,9 @@ const PAGES = {
   "/bench": {
     title: "Bench - Holo",
     h1: "Bench",
-    required: ["Not yet"],
-    absent: ["aichat", "coin", "holoio.v1", "wares", "qwen", "HoloIO-1", "HoloIO-2", "Unmatched", "Saturated", "harness"],
+    required: ["Not yet", "/api/bench/events", "/api/bench/diff", "/api/bench/cycles", "/api/bench/series"],
+    staticRequired: ["Not yet"],
+    absent: ["aichat", "coin", "holoio.v1", "wares", "qwen", "HoloIO-1", "HoloIO-2"],
   },
 };
 
@@ -332,12 +488,15 @@ const FORBIDDEN = [
   ["old stale slot note", /stale slot returns 409/i],
   ["weights on a chain old copy", /weights on a chain|theirs are|the weights are not on a chain/i],
   ["not a bigger model old copy", /not a bigger model/i],
-  ["box name", /holosol-chi-1|chi-1/i],
+  ["best word", /\bbest\b/i],
+  ["proves word", /\bproves?\b|\bproved\b/i],
   ["upstream caveat near chance", /near chance/i],
-  ["upstream caveat proves loop", /proves the loop/i],
+  ["upstream caveat proves loop", /proves? the loop/i],
   ["upstream other side note", /no published frontier/i],
   ["0.0 printed", /\b0\.0\b/],
   ["harness_box key", /harness_box/i],
+  ["caveats word", /\bcaveats?\b/i],
+  ["cost_basis leak", /cost_basis|wall-clock machine hours|rental charge/i],
 ];
 
 const NAV = [
@@ -359,26 +518,80 @@ async function newPage(viewport, initScript, options = {}) {
   if (initScript) await context.addInitScript(initScript);
   if (options.interceptApis !== false) {
     const api = options.api ?? {};
-    const benchStatus = api.benchStatus ?? 200;
-    const benchBody = typeof api.benchBody === "string" ? api.benchBody : JSON.stringify(api.bench ?? {});
-    const modelsStatus = api.modelsStatus ?? 200;
-    const modelsBody = typeof api.modelsBody === "string" ? api.modelsBody : JSON.stringify(api.models ?? DEFAULT_MODELS);
-    await context.route("**/api/bench", (route) =>
+    const state = { benchCalls: 0 };
+    const respond = (route, value, status = 200, cacheControl = "public, max-age=5") =>
       route.fulfill({
-        status: benchStatus,
+        status,
         contentType: "application/json; charset=utf-8",
-        headers: { "cache-control": "public, max-age=30" },
-        body: benchBody,
-      }),
-    );
-    await context.route("**/api/models", (route) =>
-      route.fulfill({
-        status: modelsStatus,
-        contentType: "application/json; charset=utf-8",
-        headers: { "cache-control": "public, max-age=30" },
-        body: modelsBody,
-      }),
-    );
+        headers: { "cache-control": cacheControl },
+        body: typeof value === "string" ? value : JSON.stringify(value),
+      });
+    const absent = (route, cacheControl = "public, max-age=5") => respond(route, { error: "not found" }, 200, cacheControl);
+
+    await context.route("**/api/**", async (route) => {
+      const requestUrl = new URL(route.request().url());
+      const p = requestUrl.pathname;
+
+      if (p === "/api/bench") {
+        state.benchCalls += 1;
+        if (api.benchStatus !== undefined) {
+          const body = typeof api.benchBody === "string" ? api.benchBody : JSON.stringify(api.bench ?? {});
+          return route.fulfill({ status: api.benchStatus, contentType: "application/json; charset=utf-8", headers: { "cache-control": "public, max-age=5" }, body });
+        }
+        let benchValue = api.bench;
+        if (api.benchSequence) benchValue = api.benchSequence[Math.min(state.benchCalls - 1, api.benchSequence.length - 1)];
+        if (benchValue === "__absent__") return respond(route, { error: "not found" }, 404, "public, max-age=5");
+        return respond(route, benchValue ?? {}, 200, "public, max-age=5");
+      }
+      if (p === "/api/models") {
+        if (api.modelsStatus !== undefined) {
+          const body = typeof api.modelsBody === "string" ? api.modelsBody : JSON.stringify(api.models ?? DEFAULT_MODELS);
+          return route.fulfill({ status: api.modelsStatus, contentType: "application/json; charset=utf-8", headers: { "cache-control": "public, max-age=30" }, body });
+        }
+        if (api.models === "__absent__") return respond(route, { error: "not found" }, 404, "public, max-age=30");
+        return respond(route, api.models ?? DEFAULT_MODELS, 200, "public, max-age=30");
+      }
+      if (p === "/api/bench/events") {
+        if (api.eventsSse !== undefined) {
+          return route.fulfill({ status: 200, contentType: "text/event-stream; charset=utf-8", headers: { "cache-control": "no-store" }, body: api.eventsSse });
+        }
+        return absent(route, "no-store");
+      }
+      if (p === "/api/bench/cycles") {
+        if (api.cycles === undefined || api.cycles === "__absent__") return absent(route, "public, max-age=5");
+        return respond(route, api.cycles, 200, "public, max-age=5");
+      }
+      if (p === "/api/bench/diff") {
+        if (api.diff === undefined || api.diff === "__absent__") return absent(route, "public, max-age=30");
+        return respond(route, api.diff, 200, "public, max-age=30");
+      }
+      if (p === "/api/bench/series") {
+        const suite = requestUrl.searchParams.get("suite");
+        const value = suite ? api.seriesBySuite?.[suite] : api.series;
+        if (value === undefined || value === "__absent__") return absent(route, "public, max-age=30");
+        return respond(route, value, 200, "public, max-age=30");
+      }
+      let match = p.match(/^\/api\/bench\/cycles\/([^/]+)\/items$/);
+      if (match) {
+        const id = decodeURIComponent(match[1]);
+        const suite = requestUrl.searchParams.get("suite");
+        let value = api.itemsById?.[id];
+        if (typeof value === "object" && value && Array.isArray(value.items) && suite) {
+          value = { ...value, items: value.items.filter((item) => item.suite === suite) };
+        }
+        if (suite && api.itemsBySuite?.[`${id}|${suite}`] !== undefined) value = api.itemsBySuite[`${id}|${suite}`];
+        if (value === undefined || value === "__absent__") return absent(route, "public, max-age=5");
+        return respond(route, value, 200, "public, max-age=5");
+      }
+      match = p.match(/^\/api\/bench\/cycles\/([^/]+)$/);
+      if (match) {
+        const id = decodeURIComponent(match[1]);
+        const value = api.cycleById?.[id];
+        if (value === undefined || value === "__absent__") return absent(route, "public, max-age=5");
+        return respond(route, value, 200, "public, max-age=5");
+      }
+      return respond(route, { error: "not found" }, 404, "no-store");
+    });
   }
   const page = await context.newPage();
   const errors = [];
@@ -392,7 +605,7 @@ async function newPage(viewport, initScript, options = {}) {
     if (/^https:\/\/rpc\.holosol\.xyz(?:\/|$)/i.test(req.url())) rpcRequests.push(req.url());
   });
   page.on("response", (res) => {
-    if (res.status() >= 400) badResponses.push(`${res.status()} ${res.url()}`);
+    if (res.status() >= 400 && !new URL(res.url()).pathname.startsWith("/api/")) badResponses.push(`${res.status()} ${res.url()}`);
   });
   return { context, page, errors, badResponses, rpcRequests };
 }
@@ -536,19 +749,23 @@ const mobile = { width: 375, height: 812 };
   await page.goto(`${base}/status`, { waitUntil: "load" });
   await page.waitForTimeout(160);
   const table = await page.evaluate(() => {
-    const rows = [...document.querySelectorAll("table tbody tr")].map((tr) => ({
+    const statusTable = document.querySelector("table.status-table");
+    const rows = [...statusTable.querySelectorAll("tbody tr")].map((tr) => ({
       label: tr.querySelector("th")?.textContent?.trim(),
       value: tr.querySelector("td")?.innerText ?? "",
       badges: [...tr.querySelectorAll("td span.rounded-pill")].map((b) => b.textContent.trim()),
       text: tr.innerText,
     }));
-    const cell = [...document.querySelectorAll("table tbody tr")].find((tr) => tr.querySelector("th")?.textContent?.trim() === "aichat.fyi");
+    const cell = [...statusTable.querySelectorAll("tbody tr")].find((tr) => tr.querySelector("th")?.textContent?.trim() === "aichat.fyi");
+    const seedTable = [...document.querySelectorAll("table.data-table")].find((t) => t.querySelector("caption")?.textContent?.trim() === "HoloIO-2 seeds");
     return {
       rows,
       tableCount: document.querySelectorAll("table").length,
+      seedHeaders: seedTable ? [...seedTable.querySelectorAll("thead th")].map((th) => th.textContent.trim()) : [],
+      seedRows: seedTable ? [...seedTable.querySelectorAll("tbody tr")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.innerText.trim())) : [],
       aichatLink: cell ? Boolean(cell.querySelector("a")) : null,
-      ff: getComputedStyle(document.querySelector("table")).fontVariantNumeric,
-      tableFont: getComputedStyle(document.querySelector("table")).fontFamily,
+      ff: getComputedStyle(statusTable).fontVariantNumeric,
+      tableFont: getComputedStyle(statusTable).fontFamily,
       note: [...document.querySelectorAll("main p")].map((p) => p.innerText.trim()),
     };
   });
@@ -566,18 +783,29 @@ const mobile = { width: 375, height: 812 };
     "Coin",
     "aichat.fyi",
   ];
-  record("/status: exactly one table", table.tableCount === 1, `tables=${table.tableCount}`);
+  record("/status: main status table + HoloIO-2 seed table", table.tableCount === 2, `tables=${table.tableCount}`);
   record("/status: 12 row labels in order", JSON.stringify(table.rows.map((r) => r.label)) === JSON.stringify(expectedLabels), JSON.stringify(table.rows.map((r) => r.label)));
   record("/status: HoloIO-1 served On + 5.25M + One URL + Exact", table.rows[0].badges.join("|") === "On" && norm(table.rows[0].value).includes("5.25M. One URL. Exact."), JSON.stringify(table.rows[0]));
   record("/status: Receipt on success On + Not a check", table.rows[1].badges.join("|") === "On" && norm(table.rows[1].value).includes("Not a check."), JSON.stringify(table.rows[1]));
   record("/status: Key on Solana On + Two witnesses", table.rows[2].badges.join("|") === "On" && norm(table.rows[2].value).includes("Two witnesses."), JSON.stringify(table.rows[2]));
   record(
-    "/status: HoloIO-2 on HF, not served, not exact, 394/436 on seed 7007 only",
+    "/status: HoloIO-2 on HF, not served, not exact",
     table.rows[3].badges.join("|") === "On Hugging Face" &&
-      norm(table.rows[3].value).includes("Not served. Not exact. 394/436 on seed 7007.") &&
-      !table.rows[3].value.includes("%") &&
-      !/391\/436|3003/.test(table.rows[3].value),
+      norm(table.rows[3].value).includes("Not served. Not exact.") &&
+      !table.rows[3].value.includes("%"),
     JSON.stringify(table.rows[3]),
+  );
+  record(
+    "/status: HoloIO-2 seed table separate lines 7007 / 8601 pair / 9109, no lead",
+    JSON.stringify(table.seedHeaders) === JSON.stringify(["Seed", "Score"]) &&
+      JSON.stringify(table.seedRows) ===
+        JSON.stringify([
+          ["7007", "394/436"],
+          ["8601", "397/436, beside HoloIO-1 396/436, self-run"],
+          ["9109", "390/436"],
+        ]) &&
+      !/\blead\b/i.test(norm(table.note.join(" "))),
+    JSON.stringify({ headers: table.seedHeaders, rows: table.seedRows }),
   );
   record(
     "/status: /v1/models row from proxy is holoio-1, canonical false",
@@ -601,10 +829,10 @@ const mobile = { width: 375, height: 812 };
   const expectedNote = "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.";
   record("/status: muted 409 + memo note under table", table.note.some((p) => p === expectedNote), JSON.stringify(table.note));
   record(
-    "/status: no old Weights/Frontier rows; new note only",
+    "/status: no old Weights/Frontier rows; seed check note + 409 note",
     !table.rows.some((r) => /Weights on a chain|Frontier/i.test(r.label)) &&
-      table.note.length === 1 &&
-      table.note[0] === expectedNote &&
+      table.note.includes(expectedNote) &&
+      table.note.some((p) => p === "None of these seeds is a check.") &&
       !table.note.some((p) => /^Stale /.test(p)),
     JSON.stringify({ labels: table.rows.map((r) => r.label), note: table.note }),
   );
@@ -640,8 +868,15 @@ const mobile = { width: 375, height: 812 };
     [...document.querySelectorAll("main .font-mono")].map((el) => el.textContent.replace(/\s+/g, " ").trim()),
   );
   record(
-    "/specialize: exact real binaries in command block",
-    commands.length >= 2 && commands[0] === "$ holo expert add ./data.jsonl --base <hash> --domain <name>" && commands[1] === "$ holo expert status <id>",
+    "/specialize: exact package install and expert commands",
+    JSON.stringify(commands) ===
+      JSON.stringify([
+        "pip install holoio-swarm",
+        "cargo install holoio-swarm",
+        "$ holo expert add ./data.jsonl --base <hash> --domain <name>",
+        "$ holo expert status <id>",
+        "$ holo expert pull <id>",
+      ]),
     JSON.stringify(commands),
   );
   record("/specialize: no curl", !(await page.locator("main").innerText()).includes("curl"));
@@ -807,34 +1042,42 @@ const mobile = { width: 375, height: 812 };
   };
   const { context, page } = await newPage(desktop, successStub);
   await page.goto(`${base}/specialize`, { waitUntil: "load" });
-  const buttons = page.locator("main button");
-  record("Specialize has two copy buttons", (await buttons.count()) === 2, `count=${await buttons.count()}`);
+  const buttons = page.locator("main button[aria-label^='Copy ']");
+  record("Specialize has five copy buttons", (await buttons.count()) === 5, `count=${await buttons.count()}`);
 
-  await buttons.nth(0).click();
-  record("Copy add: label changes to Copied", (await buttons.nth(0).innerText()) === "Copied", await buttons.nth(0).innerText());
+  await buttons.nth(2).click();
+  record("Copy add: label changes to Copied", (await buttons.nth(2).innerText()) === "Copied", await buttons.nth(2).innerText());
   record(
     "Copy add: exact command on clipboard",
     (await page.evaluate(() => window.__copied))[0] === "holo expert add ./data.jsonl --base <hash> --domain <name>",
     JSON.stringify(await page.evaluate(() => window.__copied)),
   );
   await page.waitForTimeout(1650);
-  record("Copy add: label returns to Copy after 1.5s", (await buttons.nth(0).innerText()) === "Copy", await buttons.nth(0).innerText());
+  record("Copy add: label returns to Copy after 1.5s", (await buttons.nth(2).innerText()) === "Copy", await buttons.nth(2).innerText());
 
-  await buttons.nth(1).click();
-  record("Copy status: label changes to Copied", (await buttons.nth(1).innerText()) === "Copied", await buttons.nth(1).innerText());
+  await buttons.nth(3).click();
+  record("Copy status: label changes to Copied", (await buttons.nth(3).innerText()) === "Copied", await buttons.nth(3).innerText());
   record(
     "Copy status: exact command on clipboard",
     (await page.evaluate(() => window.__copied))[1] === "holo expert status <id>",
     JSON.stringify(await page.evaluate(() => window.__copied)),
   );
   await page.waitForTimeout(1650);
-  record("Copy status: label returns to Copy after 1.5s", (await buttons.nth(1).innerText()) === "Copy", await buttons.nth(1).innerText());
+  record("Copy status: label returns to Copy after 1.5s", (await buttons.nth(3).innerText()) === "Copy", await buttons.nth(3).innerText());
+
+  await buttons.nth(4).click();
+  record(
+    "Copy pull: exact command on clipboard",
+    (await page.evaluate(() => window.__copied))[2] === "holo expert pull <id>",
+    JSON.stringify(await page.evaluate(() => window.__copied)),
+  );
+  await page.waitForTimeout(1650);
 
   // Keyboard activation of copy button (Space).
-  await buttons.nth(0).focus();
+  await buttons.nth(2).focus();
   await page.keyboard.press("Space");
   await page.waitForTimeout(100);
-  record("Copy button works via keyboard", (await buttons.nth(0).innerText()) === "Copied" && (await page.evaluate(() => window.__copied.length)) === 3, await buttons.nth(0).innerText());
+  record("Copy button works via keyboard", (await buttons.nth(2).innerText()) === "Copied" && (await page.evaluate(() => window.__copied.length)) === 4, await buttons.nth(2).innerText());
 
   // Run page: disabled copy, card stays, Not shipped.
   await page.goto(`${base}/run`, { waitUntil: "load" });
@@ -867,7 +1110,7 @@ const mobile = { width: 375, height: 812 };
   };
   const { context: failContext, page: failPage } = await newPage(desktop, failStub);
   await failPage.goto(`${base}/specialize`, { waitUntil: "load" });
-  const failButton = failPage.locator("main button").nth(0);
+  const failButton = failPage.locator("main button[aria-label^='Copy ']").nth(0);
   await failButton.click();
   record("Copy fails: label becomes Copy failed", (await failButton.innerText()) === "Copy failed", await failButton.innerText());
   const toasts = await failPage.evaluate(() =>
@@ -1191,100 +1434,263 @@ const mobile = { width: 375, height: 812 };
 }
 
 // ---------------------------------------------------------------------------
-// 8. Proxy-backed UI states (mocked /api responses, deterministic)
+// 8. Proxy-backed UI states (Bench v3, Status, absent blobs, polling/SSE)
 // ---------------------------------------------------------------------------
 {
   const before = failures;
-  group("Proxy-backed UI states (Bench cycle, Status models/bench, wares isolation)");
+  group("Proxy-backed UI states (Bench digest/runners/diff/time/suites/series/items, Status, absent blobs)");
 
-  const readBench = (page) =>
-    page.evaluate(() => {
+  const readBench = (target) =>
+    target.evaluate(() => {
       const main = document.querySelector("main");
-      const table = document.querySelector("table.bench-table");
-      if (!table) return { hasTable: false, headerLines: [], headers: [], rows: [], notes: [], main: main?.innerText ?? "" };
-      const headerEl = table.parentElement?.previousElementSibling;
-      return {
-        hasTable: true,
-        headerLines: headerEl ? headerEl.innerText.split("\n").map((s) => s.trim()).filter(Boolean) : [],
-        headers: [...table.querySelectorAll("thead th")].map((th) => th.textContent.trim()),
-        rows: [...table.querySelectorAll("tbody tr.bench-row")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.innerText.trim())),
-        notes: [...table.querySelectorAll("tbody tr.bench-notes")].map((tr) => tr.innerText.replace(/\s+/g, " ").trim()),
-        main: main?.innerText ?? "",
-      };
+      const headings = [...document.querySelectorAll("main h2")].map((h) => h.textContent.trim());
+      const timeButtons = [...document.querySelectorAll("main button")]
+        .filter((b) => {
+          const t = b.textContent.trim();
+          return t === "Now" || /^\d{8}T\d{6}Z$/.test(t);
+        })
+        .map((b) => ({ text: b.textContent.trim(), color: getComputedStyle(b).color }));
+      const suiteTable = document.querySelector("table.bench-table");
+      const suite = suiteTable
+        ? {
+            headers: [...suiteTable.querySelectorAll("thead th")].map((th) => th.textContent.trim()),
+            rows: [...suiteTable.querySelectorAll("tbody tr.bench-row")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.innerText.trim())),
+            notes: [...suiteTable.querySelectorAll("tbody tr.bench-notes")].map((tr) => tr.innerText.replace(/\s+/g, " ").trim()),
+          }
+        : { headers: [], rows: [], notes: [] };
+      const dataTables = [...document.querySelectorAll("main table.data-table")].map((t) => ({
+        caption: t.querySelector("caption")?.textContent?.trim() ?? "",
+        headers: [...t.querySelectorAll("thead th")].map((th) => th.textContent.trim()),
+        rows: [...t.querySelectorAll("tbody tr")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.innerText.trim())),
+        colors: [...new Set([...t.querySelectorAll("tbody td")].map((td) => getComputedStyle(td).color))],
+      }));
+      const badges = [...document.querySelectorAll("main .rounded-pill")].map((b) => ({ text: b.textContent.trim(), color: getComputedStyle(b).color }));
+      const anchors = [...document.querySelectorAll("main a")].map((a) => ({ text: a.textContent.trim(), href: a.getAttribute("href") ?? "" }));
+      const dataLabels = [...document.querySelectorAll("main th[data-label], main td[data-label]")].map((el) => el.getAttribute("data-label"));
+      return { main: main?.innerText ?? "", headings, timeButtons, suite, dataTables, badges, anchors, dataLabels };
     });
 
-  // Valid cycle from /api/bench renders the header, blanks, harnesses and Partial.
+  const readStatusRows = (page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("table.status-table tbody tr")].map((tr) => ({
+        label: tr.querySelector("th")?.textContent?.trim(),
+        value: tr.querySelector("td")?.innerText.replace(/\s+/g, " ").trim() ?? "",
+        badges: [...tr.querySelectorAll("td .rounded-pill")].map((b) => b.textContent.trim()),
+      })),
+    );
+
+  const cycleApi = {
+    bench: BENCH_CYCLE,
+    cycles: { cycles: BENCH_CYCLES_INDEX.map((id) => ({ cycle_id: id })) },
+    diff: BENCH_DIFF,
+    series: { series: [] },
+    seriesBySuite: { ctx: { series: BENCH_SERIES }, echo: { series: BENCH_SERIES } },
+    cycleById: { "20261217T031244Z": BENCH_OLDER_CYCLE },
+    itemsById: { "20261217T032155Z": BENCH_ITEMS },
+  };
+
+  // Full cycle page: digest, runners, diff, time control, suite table, failed items, series.
   {
-    const { context, page, rpcRequests } = await newPage(desktop, null, { api: { bench: BENCH_CYCLE, models: DEFAULT_MODELS } });
+    const { context, page, rpcRequests } = await newPage(desktop, null, { api: cycleApi });
     await page.goto(`${base}/bench`, { waitUntil: "load" });
     await page.waitForSelector("table.bench-table tbody tr.bench-row", { timeout: 5000 });
+    await page.waitForTimeout(250);
     const bench = await readBench(page);
-    const expectedHeaderLines = ["20261217T031244Z", "HoloIO-1", "seed 8501", "Self-run. Not a check.", "396/436"];
-    record("Bench cycle: header lines (cycle, model, seed, self-run, score)", JSON.stringify(bench.headerLines) === JSON.stringify(expectedHeaderLines), JSON.stringify(bench.headerLines));
-    const expectedHeaders = ["Suite", "Passed", "USD / item", "Tokens in, out", "Time p50, p95", "Other side"];
-    record("Bench cycle: one table with six headers", bench.hasTable && JSON.stringify(bench.headers) === JSON.stringify(expectedHeaders), JSON.stringify(bench.headers));
-    const expectedRows = [
-      ["echo", "40/40", "", "32, 32", "", "Unmatched"],
-      ["ctx", "0/40", "", "11, 4", "", "Unmatched"],
-      ["paid_suite", "18/20 (13-gram overlap 3)", "0.00012", "10.5, 20.25", "12.5, 30", "0.95 (GPT-4o, 2025-05-01)"],
-      ["gsm8k", "", "", "64, 64", "", "Unmatched"],
+    const main = norm(bench.main);
+
+    const digestLines = [
+      "Cycle 20261217T032155Z. Finished.",
+      "5 of 70 suites. 250 of 10000 items scored.",
+      "HoloIO-1. Seed 8601. Box holosol-chi-1. USD 0.1516593.",
+      "Self-run. Not a check.",
+      "396/436 on the protocol rows in summary.",
+      "Outside 1. HoloIO only 2. Harness pending 1. Not matched yet 1.",
     ];
-    record("Bench cycle: rows only from proxy; USD/time blanks, overlap, Partial, order preserved (ctx 0/40 second)", JSON.stringify(bench.rows) === JSON.stringify(expectedRows), JSON.stringify(bench.rows));
+    record("Bench digest: six plain lines from cycle JSON", digestLines.every((line) => main.includes(line)), main.slice(0, 500));
     record(
-      "Bench cycle: harness names under rows; non-git commits omitted; Partial stays Partial",
-      bench.notes.length === 4 &&
-        bench.notes[0] === "HoloIO protocol exact-eval (byte compare)" &&
-        bench.notes[1] === "HoloIO protocol exact-eval (byte compare)" &&
-        bench.notes[2] === "inspect @ abc1234" &&
-        bench.notes[3] === "lm-evaluation-harness 0.4.13 Partial" &&
-        bench.notes.every((n) => !/local|pip lm-eval/i.test(n)),
-      JSON.stringify(bench.notes),
+      "Bench order: digest -> Runners -> Diff -> time control -> Suites -> Series",
+      JSON.stringify(bench.headings) === JSON.stringify(["Runners", "Diff", "Suites", "Series"]) &&
+        main.indexOf(digestLines[0]) < main.indexOf("Runners") &&
+        main.indexOf("Runners") < main.indexOf("Diff") &&
+        main.indexOf("Diff") < main.indexOf("Now") &&
+        main.indexOf("Now") < main.indexOf("Suites") &&
+        main.indexOf("Suites") < main.indexOf("Series"),
+      JSON.stringify({ headings: bench.headings, main: main.slice(0, 400) }),
     );
-    const benchMain = norm(bench.main);
+
+    // Runners
     record(
-      "Bench cycle: no caveat paragraph, no box name, no upstream notes, no chance sentence, no 0.0",
-      !/proves the loop|near chance|no published frontier|holosol-chi-1|chi-1|other_side_note|harness_box|caveats/i.test(benchMain) &&
-        !/\b0\.0\b/.test(benchMain) &&
-        !benchMain.includes("0.23") &&
-        !benchMain.includes("0.31") &&
-        !benchMain.includes("0.16"),
-      benchMain.slice(0, 300),
+      "Bench runners: one line each with box, last item, seconds since heartbeat, last restart",
+      main.includes("holosol-chi-1") &&
+        main.includes("last item echo:12") &&
+        main.includes("last restart 2026-12-17T03:10:00Z") &&
+        main.includes("holosol-lt-1") &&
+        main.includes("last item frame:3") &&
+        main.includes("last restart none") &&
+        bench.badges.length === 2 &&
+        bench.badges.every((b) => /^\d+s since heartbeat$/.test(b.text)),
+      JSON.stringify(bench.badges),
     );
     record(
-      "Bench cycle: no HoloIO-2/seed-7007 cross-seed comparison, no beat/win/frontier wording",
-      !/HoloIO-2|394\/436|seed 7007|\b(?:beat|beats|win|wins|winner|frontier)\b/i.test(benchMain),
-      benchMain.slice(0, 300),
+      "Bench runners: fresh badge green, heartbeat older than 10 minutes amber",
+      bench.badges[0]?.color === "rgb(130, 199, 157)" && bench.badges[1]?.color === "rgb(216, 179, 108)",
+      JSON.stringify(bench.badges),
     );
-    record("Bench cycle: no percent sign invented", !benchMain.includes("%"));
-    const benchStyle = await page.evaluate(() => {
-      const table = document.querySelector("table.bench-table");
-      const cells = [...table.querySelectorAll("th, td")];
-      return {
-        colors: [...new Set(cells.map((el) => getComputedStyle(el).color))],
-        badges: document.querySelectorAll("main .rounded-pill").length,
-        statusColored: [...document.querySelectorAll("main *")].filter((el) => ["rgb(130, 199, 157)", "rgb(216, 179, 108)", "rgb(220, 143, 143)"].includes(getComputedStyle(el).color)).length,
-        mono: /mono/i.test(getComputedStyle(table).fontFamily),
-        tabular: getComputedStyle(table).fontVariantNumeric.includes("tabular-nums"),
-        weights: [...new Set(cells.map((el) => getComputedStyle(el).fontWeight))],
-      };
-    });
+
+    // Diff
+    const diffTable = bench.dataTables.find((t) => t.caption === "Bench diff");
     record(
-      "Bench cycle: no winner colours or badges, mono tabular table",
-      benchStyle.badges === 0 &&
-        benchStyle.statusColored === 0 &&
-        benchStyle.colors.every((c) => c === "rgb(244, 244, 245)" || c === "rgb(161, 161, 170)") &&
-        benchStyle.mono &&
-        benchStyle.tabular &&
-        benchStyle.weights.every((w) => ["400", "500", "600"].includes(w)),
-      JSON.stringify(benchStyle),
+      "Bench diff: non-comparable sentence above two columns; null side blank; no delta colour",
+      main.includes("Seeds differ: 8501 vs 8601. Not a rung result.") &&
+        main.indexOf("Seeds differ: 8501 vs 8601. Not a rung result.") < main.indexOf("Now") &&
+        diffTable &&
+        JSON.stringify(diffTable.rows) === JSON.stringify([["echo", "40", "40"], ["ctx", "", "0"]]) &&
+        diffTable.headers.slice(1).join("|") === "20261217T031244Z|20261217T032155Z" &&
+        diffTable.colors.every((c) => c === "rgb(244, 244, 245)" || c === "rgb(161, 161, 170)"),
+      JSON.stringify(diffTable),
     );
+
+    // Time control
+    record(
+      "Bench time control: Now selected full text, cycle ids muted",
+      JSON.stringify(bench.timeButtons) ===
+        JSON.stringify([
+          { text: "Now", color: "rgb(244, 244, 245)" },
+          { text: "20261217T031244Z", color: "rgb(161, 161, 170)" },
+        ]),
+      JSON.stringify(bench.timeButtons),
+    );
+
+    // Suite table
+    const expectedHeaders = ["Suite", "Passed", "USD / item", "Tokens in, out", "Time p50, p95", "Other side"];
+    record("Bench suites: six columns in order", JSON.stringify(bench.suite.headers) === JSON.stringify(expectedHeaders), JSON.stringify(bench.suite.headers));
+    const expectedRows = [
+      ["humaneval_plus", "120/160 (75%)", "0.00092", "90, 35", "", "0.95 (GPT-4o, 2025-05-01)"],
+      ["echo", "40/40 (100%)", "0.00003834", "32, 32", "413.27, 471.54", "HoloIO only"],
+      ["ctx", "0/40 (0%)", "0.00003831", "11, 4", "430.39, 475.06", "HoloIO only"],
+      ["gsm8k", "", "0.00013933", "64, 64", "", "Not matched yet"],
+      ["mmlu_pro", "", "", "0, 0", "", "Harness pending"],
+    ];
+    record("Bench suites: richest data rows first (humaneval, echo, ctx), unscored keep payload order, labels/percent/blank cells", JSON.stringify(bench.suite.rows) === JSON.stringify(expectedRows), JSON.stringify(bench.suite.rows));
+    record(
+      "Bench notes: descriptions, harness/shots/sha/overlap/Partial/setting/replay tokens",
+      bench.suite.notes.length === 5 &&
+        bench.suite.notes[0].includes("Function-level code synthesis checks.") &&
+        bench.suite.notes[0].includes("evalplus @ def5678") &&
+        bench.suite.notes[0].includes("shots 0") &&
+        bench.suite.notes[0].includes("overlap 3") &&
+        bench.suite.notes[1].includes("Replays byte transcripts exactly.") &&
+        bench.suite.notes[1].includes("HoloIO protocol exact-eval (byte compare) @ abc1234") &&
+        bench.suite.notes[1].includes("shots 5") &&
+        bench.suite.notes[1].includes("overlap 0") &&
+        bench.suite.notes[1].includes("replay mismatches 2") &&
+        bench.suite.notes[2].includes("In-context recall over byte sequences.") &&
+        bench.suite.notes[2].includes("overlap 2") &&
+        !bench.suite.notes[2].includes("@ local") &&
+        bench.suite.notes[3].includes("Grade-school math word problems.") &&
+        bench.suite.notes[3].includes("lm-evaluation-harness 0.4.13") &&
+        bench.suite.notes[3].includes("shots 5") &&
+        bench.suite.notes[3].includes("overlap unchecked") &&
+        bench.suite.notes[3].includes("Partial") &&
+        bench.suite.notes[3].includes("setting differs from source") &&
+        !bench.suite.notes[3].includes("pip lm-eval") &&
+        bench.suite.notes[4].includes("Knowledge benchmark.") &&
+        bench.suite.notes[4].includes("overlap unchecked"),
+      JSON.stringify(bench.suite.notes),
+    );
+    record(
+      "Bench never renders caveats, cost_basis, cairn/sig, chance sentence, banned words, 0.0",
+      !/proves? the loop|near chance|no published frontier|cost_basis|wall-clock machine hours|rental charge|caveats?|harness_box|deadbeef|0xsig|cairncairncairn|HoloIO-2|394\/436|seed 7007/i.test(main) &&
+        !/\b(?:beat|beats|win|wins|winner|frontier|best|proves?)\b/i.test(main) &&
+        !/\b0\.0\b/.test(main) &&
+        !main.includes("%!") &&
+        bench.anchors.every((a) => !/cairn|sig/i.test(a.href)),
+      main.slice(0, 400),
+    );
+    record("Bench cycle: browser made zero RPC requests", rpcRequests.length === 0, rpcRequests.join(" | "));
     await page.screenshot({ path: `${shotDir}/desktop-bench-cycle.png`, fullPage: true });
 
-    // Responsive cycle table at phone, tablet, desktop widths.
+    // Time control: select older cycle via /api/bench/cycles/:id.
+    await page.getByRole("button", { name: "20261217T031244Z", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector("main")?.innerText.includes("Cycle 20261217T031244Z. Finished."), null, { timeout: 5000 });
+    await page.waitForTimeout(150);
+    const older = await readBench(page);
+    record(
+      "Bench time control: selecting cycle id loads /api/bench/cycles/:id, selected full text, table updates",
+      norm(older.main).includes("Cycle 20261217T031244Z. Finished.") &&
+        older.suite.rows.length === 1 &&
+        older.suite.rows[0][0] === "echo" &&
+        older.suite.notes[0].includes("Older cycle echo row.") &&
+        older.timeButtons[0].color === "rgb(161, 161, 170)" &&
+        older.timeButtons[1]?.color === "rgb(244, 244, 245)",
+      JSON.stringify({ buttons: older.timeButtons, rows: older.suite.rows }),
+    );
+    await page.getByRole("button", { name: "Now", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector("main")?.innerText.includes("Cycle 20261217T032155Z. Finished."), null, { timeout: 5000 });
+    await page.waitForSelector("table.bench-table tbody tr.bench-row", { timeout: 5000 });
+
+    // Failed items: click ctx row.
+    await page.locator("table.bench-table tbody tr.bench-notes").nth(2).getByRole("button", { name: "failed items" }).click();
+    await page.waitForFunction(() => document.querySelector("main")?.innerText.includes("Failed items: ctx") && document.querySelector("main")?.innerText.includes("415.2"), null, { timeout: 5000 });
+    const withItems = await readBench(page);
+    const failedTable = withItems.dataTables.find((t) => t.caption === "Failed items");
+    record(
+      "Bench failed items: opens pass=false for row, sorted by t_unix, six columns, index from item i, no sig/cairn",
+      JSON.stringify(withItems.headings).includes("Failed items: ctx") &&
+        withItems.headings.indexOf("Failed items: ctx") > withItems.headings.indexOf("Suites") &&
+        withItems.headings.some((h) => h === "Series: ctx") &&
+        withItems.headings.indexOf("Failed items: ctx") < withItems.headings.indexOf("Series: ctx") &&
+        failedTable &&
+        JSON.stringify(failedTable.headers) === JSON.stringify(["#", "t", "pass", "ms", "usd", "runner"]) &&
+        JSON.stringify(failedTable.rows) ===
+          JSON.stringify([
+            ["0", "1797477509", "false", "415.2", "", "holosol-lt-1"],
+            ["1", "1797477510", "false", "430.39", "0.00003831", "holosol-chi-1"],
+          ]) &&
+        JSON.stringify(withItems.dataTables.find((t) => t.caption === "Bench series")).includes("20261217T031244Z") &&
+        !/deadbeef|cairncairncairn|cairn/i.test(norm(withItems.main)) &&
+        withItems.anchors.every((a) => !/cairn|sig/i.test(a.href)),
+      JSON.stringify(failedTable),
+    );
+    // Open an item to show its signature (not a column).
+    await page.getByRole("button", { name: "1", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector("main")?.innerText.includes("sig 0xdeadbeef"), null, { timeout: 3000 });
+    record("Bench items: signature is shown on the opened item, not a column", norm(await page.locator("main").innerText()).includes("sig 0xdeadbeef"));
+    await page.screenshot({ path: `${shotDir}/desktop-bench-items.png`, fullPage: true });
+
+    // Series
+    const seriesTable = withItems.dataTables.find((t) => t.caption === "Bench series");
+    record(
+      "Bench series: oldest first, six columns, blank USD/time for null/compute rows",
+      seriesTable &&
+        JSON.stringify(seriesTable.headers) === JSON.stringify(["Cycle", "Seed", "Passed", "USD / item", "Time p50", "Overlap"]) &&
+        JSON.stringify(seriesTable.rows) ===
+          JSON.stringify([
+            ["20261217T031244Z", "8501", "396/436", "", "", "0"],
+            ["20261217T032155Z", "8601", "396/436", "0.00004079", "413.27", "0"],
+          ]),
+      JSON.stringify(seriesTable),
+    );
+
+    // Axe on populated cycle page (with failed items open) desktop.
+    await page.addScriptTag({ content: axeSource });
+    const axe = await page.evaluate(async () => {
+      const result = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } });
+      return result.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")) }));
+    });
+    record("desktop /bench cycle: axe violations = 0", axe.length === 0, JSON.stringify(axe));
+    await context.close();
+  }
+
+  // Cycle page responsive widths + mobile screenshot + axe.
+  {
+    const { context, page, errors } = await newPage(desktop, null, { api: cycleApi });
     for (const width of [320, 375, 768, 900, 1024, 1440]) {
       await page.setViewportSize({ width, height: width < 640 ? 760 : 900 });
       await page.goto(`${base}/bench`, { waitUntil: "load" });
       await page.waitForSelector("table.bench-table tbody tr.bench-row", { timeout: 5000 });
+      await page.waitForTimeout(150);
+      if (width === 375) await page.screenshot({ path: `${shotDir}/mobile-bench-cycle.png`, fullPage: true });
       const layout = await page.evaluate(() => {
         const vw = window.innerWidth;
         const de = document.documentElement;
@@ -1298,48 +1704,69 @@ const mobile = { width: 375, height: 812 };
           .filter((el) => {
             const cs = getComputedStyle(el);
             if (cs.position === "absolute" && el.classList.contains("sr-only")) return false;
+            if (el.closest(".overflow-x-auto")) return false;
             const r = el.getBoundingClientRect();
             return r.width > 0 && (r.right > vw + 0.5 || r.left < -0.5);
           })
           .map((el) => `${el.tagName}.${String(el.className).slice(0, 30)}[${Math.round(el.getBoundingClientRect().right)}]`);
         return { scrollW: de.scrollWidth, bodyScrollW: document.body.scrollWidth, vw, small, overflowing: overflowing.slice(0, 5) };
       });
-      record(`${width}px /bench cycle: no horizontal scroll`, layout.scrollW <= layout.vw && layout.bodyScrollW <= layout.vw, `scrollW=${layout.scrollW}/${layout.bodyScrollW} vw=${layout.vw}`);
-      record(`${width}px /bench cycle: nothing clipped past viewport`, layout.overflowing.length === 0, layout.overflowing.join(", "));
+      record(`${width}px /bench cycle: no horizontal page scroll`, layout.scrollW <= layout.vw && layout.bodyScrollW <= layout.vw, `scrollW=${layout.scrollW}/${layout.bodyScrollW} vw=${layout.vw}`);
+      record(`${width}px /bench cycle: nothing clipped outside scroll containers`, layout.overflowing.length === 0, layout.overflowing.join(", "));
       record(`${width}px /bench cycle: tap targets >= 44px`, layout.small.length === 0, JSON.stringify(layout.small));
     }
-    record("Bench cycle: browser made zero RPC requests", rpcRequests.length === 0, rpcRequests.join(" | "));
+    record("responsive /bench cycle: no console errors", errors.length === 0, errors.join(" | "));
     await context.close();
-  }
 
-  // Axe on the populated Bench table, desktop + mobile.
-  for (const [vpName, viewport] of [
-    ["desktop", desktop],
-    ["mobile", mobile],
-  ]) {
-    const { context, page } = await newPage(viewport, null, { api: { bench: BENCH_CYCLE, models: DEFAULT_MODELS } });
-    await page.goto(`${base}/bench`, { waitUntil: "load" });
-    await page.waitForSelector("table.bench-table tbody tr.bench-row", { timeout: 5000 });
-    if (vpName === "mobile") await page.screenshot({ path: `${shotDir}/mobile-bench-cycle.png`, fullPage: true });
-    await page.addScriptTag({ content: axeSource });
-    const axe = await page.evaluate(async () => {
+    const mobileCtx = await newPage(mobile, null, { api: cycleApi });
+    await mobileCtx.page.goto(`${base}/bench`, { waitUntil: "load" });
+    await mobileCtx.page.waitForSelector("table.bench-table tbody tr.bench-row", { timeout: 5000 });
+    await mobileCtx.page.locator("table.bench-table tbody tr.bench-notes").nth(2).getByRole("button", { name: "failed items" }).click();
+    await mobileCtx.page.waitForFunction(() => document.querySelector("main")?.innerText.includes("415.2"), null, { timeout: 5000 });
+    await mobileCtx.page.addScriptTag({ content: axeSource });
+    const mobileAxe = await mobileCtx.page.evaluate(async () => {
       const result = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } });
       return result.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")) }));
     });
-    record(`${vpName} /bench cycle: axe violations = 0`, axe.length === 0, JSON.stringify(axe));
+    record("mobile /bench cycle: axe violations = 0", mobileAxe.length === 0, JSON.stringify(mobileAxe));
+    await mobileCtx.context.close();
+  }
+
+  // Absent endpoints show their paths in muted text; invalid 200 stays Not yet.
+  {
+    const { context, page } = await newPage(desktop);
+    await page.goto(`${base}/bench`, { waitUntil: "load" });
+    await page.waitForTimeout(250);
+    const paths = ["/api/bench/events", "/api/bench/diff", "/api/bench/cycles", "/api/bench/series"];
+    const state = await page.evaluate((wanted) => {
+      const main = document.querySelector("main");
+      const colors = {};
+      for (const path of wanted) {
+        const el = [...document.querySelectorAll("main p, main span")].find((node) => node.textContent.trim() === path);
+        colors[path] = el ? getComputedStyle(el).color : null;
+      }
+      return { text: main?.innerText ?? "", colors };
+    }, paths);
+    const text = norm(state.text);
+    record("Absent endpoints: paths shown muted, invalid bench body stays Not yet", text.includes("Not yet") && paths.every((p) => text.includes(p) && state.colors[p] === "rgb(161, 161, 170)"), JSON.stringify(state.colors));
     await context.close();
+
+    const absent = await newPage(desktop, null, { api: { bench: "__absent__" } });
+    await absent.page.goto(`${base}/bench`, { waitUntil: "load" });
+    await absent.page.waitForTimeout(250);
+    const absentText = norm(await absent.page.locator("main").innerText());
+    record("Absent /api/bench: digest and suite blocks show /api/bench muted", (absentText.match(/\/api\/bench/g) ?? []).length >= 2 && absentText.includes("/api/bench/events"), absentText.slice(0, 300));
+    await absent.context.close();
+
+    const invalid = await newPage(desktop, null, { api: { bench: [{ suite: "echo", passed: 1, items: 1 }] } });
+    await invalid.page.goto(`${base}/bench`, { waitUntil: "load" });
+    await invalid.page.waitForTimeout(250);
+    const invalidText = norm(await invalid.page.locator("main").innerText());
+    record("Invalid 200 bench body (old array shape) stays Not yet, no rows", (invalidText.match(/Not yet/g) ?? []).length >= 2 && (await invalid.page.locator("table.bench-row").count()) === 0, invalidText.slice(0, 220));
+    await invalid.context.close();
   }
 
   // Status dynamic states.
-  const readStatusRows = (page) =>
-    page.evaluate(() =>
-      [...document.querySelectorAll("table tbody tr")].map((tr) => ({
-        label: tr.querySelector("th")?.textContent?.trim(),
-        value: tr.querySelector("td")?.innerText.replace(/\s+/g, " ").trim() ?? "",
-        badges: [...tr.querySelectorAll("td .rounded-pill")].map((b) => b.textContent.trim()),
-      })),
-    );
-
   {
     const { context, page } = await newPage(desktop, null, { api: { bench: {}, models: { data: [] } } });
     await page.goto(`${base}/status`, { waitUntil: "load" });
@@ -1347,7 +1774,7 @@ const mobile = { width: 375, height: 812 };
     const rows = await readStatusRows(page);
     record("Status mock empty: /v1/models row is Not yet", rows[4]?.label === "/v1/models" && rows[4].badges.join("|") === "Not yet" && rows[4].value === "Not yet", JSON.stringify(rows[4]));
     record("Status mock empty: Bench row is Not yet", rows[5]?.label === "Bench" && rows[5].badges.join("|") === "Not yet" && rows[5].value === "Not yet", JSON.stringify(rows[5]));
-    const note = norm(await page.locator("main p").innerText());
+    const note = norm(await page.locator("main p").filter({ hasText: "a stale manifest slot" }).innerText());
     record("Status mock empty: note keeps 409 + memo sentence", note === "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.", note);
     await context.close();
   }
@@ -1364,14 +1791,19 @@ const mobile = { width: 375, height: 812 };
       JSON.stringify(rows[4]),
     );
     record(
-      "Status mock populated: Bench row shows cycle id + Self-run",
-      rows[5]?.label === "Bench" && rows[5].badges.length === 0 && rows[5].value === "20261217T031244Z. Self-run.",
+      "Status mock populated: Bench row shows cycle id, status, both runner heartbeats, Self-run",
+      rows[5]?.label === "Bench" &&
+        /^20261217T032155Z\. Finished\. holosol-chi-1 \d+s, holosol-lt-1 \d+s\. Self-run\.$/.test(rows[5].value),
       JSON.stringify(rows[5]),
     );
     record(
-      "Status mock populated: no bench score from seed 8501 next to HoloIO-2 seed 7007",
-      !/396\/436|seed 8501/i.test(statusText) && statusText.includes("394/436 on seed 7007"),
-      statusText.slice(0, 300),
+      "Status mock populated: seed table shows 7007 / 8601 pair / 9109 without lead or bench score row",
+      statusText.includes("Not served. Not exact.") &&
+        statusText.includes("7007 394/436") &&
+        statusText.includes("397/436, beside HoloIO-1 396/436, self-run") &&
+        statusText.includes("9109 390/436") &&
+        !/\blead\b/i.test(statusText),
+      statusText.slice(0, 400),
     );
     await context.close();
   }
@@ -1387,20 +1819,7 @@ const mobile = { width: 375, height: 812 };
     await context.close();
   }
 
-  for (const [name, invalidBench] of [
-    ["array rows", [{ suite: "echo", passed: 1, items: 1 }]],
-    ["wrong schema", { schema: "holoio/bench_cycle/0", rows: { echo: { suite: "echo" } } }],
-    ["rows is array", { schema: "holoio/bench_cycle/1", rows: [] }],
-    ["empty object", {}],
-  ]) {
-    const { context, page } = await newPage(desktop, null, { api: { bench: invalidBench, models: DEFAULT_MODELS } });
-    await page.goto(`${base}/bench`, { waitUntil: "load" });
-    await page.waitForTimeout(180);
-    const bench = await readBench(page);
-    record(`Invalid bench payload (${name}) stays Not yet`, !bench.hasTable && norm(bench.main).includes("Not yet"), JSON.stringify(bench).slice(0, 240));
-    await context.close();
-  }
-
+  // 404 wares body must never render.
   {
     const waresBody = JSON.stringify({
       discovery: "https://holosol.xyz/.well-known/x402.json",
@@ -1411,17 +1830,48 @@ const mobile = { width: 375, height: 812 };
       api: { benchStatus: 404, benchBody: waresBody, modelsStatus: 404, modelsBody: waresBody },
     });
     await page.goto(`${base}/bench`, { waitUntil: "load" });
-    await page.waitForTimeout(180);
+    await page.waitForTimeout(250);
     const benchText = norm(await page.locator("body").innerText());
-    record("Mock 404 wares on /api/bench: Bench page stays Not yet, no wares body", benchText.includes("Not yet") && !/wares|activeGames|discovery|https?:\/\//i.test(benchText), benchText.slice(0, 240));
+    record("Mock 404 wares on bench/models: Bench shows absent paths, no wares body", benchText.includes("/api/bench") && !/wares|activeGames|discovery|zeroSdkClaim/i.test(benchText), benchText.slice(0, 240));
     await page.goto(`${base}/status`, { waitUntil: "load" });
     await page.waitForTimeout(180);
     const statusText = norm(await page.locator("body").innerText());
-    record("Mock 404 wares on /api/models: Status rows stay Not yet, no wares body", !/wares|activeGames|discovery|https?:\/\//i.test(statusText) && (await readStatusRows(page))[4].value === "Not yet", statusText.slice(0, 240));
+    record("Mock 404 wares on models: Status rows stay Not yet, no wares body", !/wares|activeGames|discovery|zeroSdkClaim/i.test(statusText) && (await readStatusRows(page))[4].value === "Not yet", statusText.slice(0, 240));
     await context.close();
   }
 
-  finishGroup("Proxy-backed UI states (Bench cycle, Status models/bench, wares isolation)", before);
+  // Polling fallback: events not SSE -> /api/bench every 5s; running digest reads Running.
+  {
+    const { context, page } = await newPage(desktop, null, { api: { benchSequence: [RUNNING_CYCLE, FINISHED_POLL_CYCLE] } });
+    await page.goto(`${base}/bench`, { waitUntil: "load" });
+    await page.waitForFunction(() => document.querySelector("main")?.innerText.includes("Running."), null, { timeout: 5000 });
+    const runningText = norm(await page.locator("main").innerText());
+    record(
+      "Running cycle: first digest line is Running.; counts from cycle JSON",
+      runningText.startsWith("Bench Running. 1 of 70 suites. 40 of 10000 items scored.") || (runningText.includes("Running.") && runningText.includes("1 of 70 suites. 40 of 10000 items scored.")),
+      runningText.slice(0, 220),
+    );
+    await page.waitForFunction(() => document.querySelector("main")?.innerText.includes("Cycle 20261217T040000Z. Finished."), null, { timeout: 7000 });
+    record("Poll fallback: after 5s /api/bench poll, digest updates to finished cycle", norm(await page.locator("main").innerText()).includes("Cycle 20261217T040000Z. Finished."));
+    await context.close();
+  }
+
+  // SSE event stream updates counts while running.
+  {
+    const eventsSse = 'data: {"items_done":7,"items_total":10,"suites_done":2,"index_suites":3,"status":"running"}\n\ndata: {"runners":[{"box":"holosol-chi-1","last_item":"echo:7","heartbeat_unix":' + UAT_NOW + ',"last_restart":null}]}\n\n';
+    const { context, page } = await newPage(desktop, null, { api: { bench: RUNNING_CYCLE, eventsSse } });
+    await page.goto(`${base}/bench`, { waitUntil: "load" });
+    await page.waitForFunction(() => document.querySelector("main")?.innerText.includes("2 of 3 suites. 7 of 10 items scored."), null, { timeout: 4000 });
+    const sseText = norm(await page.locator("main").innerText());
+    record(
+      "SSE event stream: counts tick live, first line stays Running., runner event renders",
+      sseText.includes("Running.") && sseText.includes("2 of 3 suites. 7 of 10 items scored.") && sseText.includes("last item echo:7"),
+      sseText.slice(0, 400),
+    );
+    await context.close();
+  }
+
+  finishGroup("Proxy-backed UI states (Bench digest/runners/diff/time/suites/series/items, Status, absent blobs)", before);
 }
 
 // ---------------------------------------------------------------------------
@@ -1431,27 +1881,28 @@ if (isLiveBase) {
   const before = failures;
   group("Live proxy & browser network");
   const { context, page, rpcRequests } = await newPage(desktop, null, { interceptApis: false });
+
   const readBench = (target) =>
     target.evaluate(() => {
       const main = document.querySelector("main");
-      const table = document.querySelector("table.bench-table");
-      if (!table) return { hasTable: false, headerLines: [], headers: [], rows: [], notes: [], main: main?.innerText ?? "" };
-      const headerEl = table.parentElement?.previousElementSibling;
-      return {
-        hasTable: true,
-        headerLines: headerEl ? headerEl.innerText.split("\n").map((s) => s.trim()).filter(Boolean) : [],
-        headers: [...table.querySelectorAll("thead th")].map((th) => th.textContent.trim()),
-        rows: [...table.querySelectorAll("tbody tr.bench-row")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.innerText.trim())),
-        notes: [...table.querySelectorAll("tbody tr.bench-notes")].map((tr) => tr.innerText.replace(/\s+/g, " ").trim()),
-        main: main?.innerText ?? "",
-      };
+      const headings = [...document.querySelectorAll("main h2")].map((h) => h.textContent.trim());
+      const suiteTable = document.querySelector("table.bench-table");
+      const suite = suiteTable
+        ? {
+            headers: [...suiteTable.querySelectorAll("thead th")].map((th) => th.textContent.trim()),
+            rows: [...suiteTable.querySelectorAll("tbody tr.bench-row")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.innerText.trim())),
+            notes: [...suiteTable.querySelectorAll("tbody tr.bench-notes")].map((tr) => tr.innerText.replace(/\s+/g, " ").trim()),
+          }
+        : { headers: [], rows: [], notes: [] };
+      const dataTables = [...document.querySelectorAll("main table.data-table")].map((t) => ({
+        caption: t.querySelector("caption")?.textContent?.trim() ?? "",
+        headers: [...t.querySelectorAll("thead th")].map((th) => th.textContent.trim()),
+        rows: [...t.querySelectorAll("tbody tr")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.innerText.trim())),
+      }));
+      return { main: main?.innerText ?? "", headings, suite, dataTables };
     });
 
-  for (const route of ["/", "/run", "/specialize", "/receipt", "/status", "/bench"]) {
-    await page.goto(`${base}${route}`, { waitUntil: "load" });
-    if (route === "/status" || route === "/bench") await page.waitForTimeout(700);
-  }
-
+  await page.goto(`${base}/`, { waitUntil: "load" });
   const apis = await page.evaluate(async () => {
     const get = async (url, options) => {
       const res = await fetch(url, { cache: "no-store", ...(options ?? {}) });
@@ -1462,33 +1913,67 @@ if (isLiveBase) {
       } catch {
         body = null;
       }
-      return { status: res.status, cacheControl: res.headers.get("cache-control") ?? "", text, body };
+      return { status: res.status, cacheControl: res.headers.get("cache-control") ?? "", contentType: res.headers.get("content-type") ?? "", text, body };
     };
     return {
       bench: await get("/api/bench"),
       models: await get("/api/models"),
+      cycles: await get("/api/bench/cycles"),
+      series: await get("/api/bench/series"),
+      diff: await get("/api/bench/diff"),
+      events: await (async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+        try {
+          const res = await fetch("/api/bench/events", { cache: "no-store", signal: controller.signal });
+          const out = {
+            status: res.status,
+            cacheControl: res.headers.get("cache-control") ?? "",
+            contentType: res.headers.get("content-type") ?? "",
+            text: "",
+            body: null,
+          };
+          const reader = res.body?.getReader();
+          if (reader) {
+            const first = await Promise.race([
+              reader.read(),
+              new Promise((resolve) => setTimeout(() => resolve({ done: true, value: null }), 1200)),
+            ]);
+            if (first && !first.done && first.value) out.text = new TextDecoder().decode(first.value).slice(0, 400);
+            try {
+              await reader.cancel();
+            } catch {
+              // ignore
+            }
+          }
+          return out;
+        } catch (error) {
+          return { status: 0, cacheControl: "", contentType: "", text: String(error), body: null };
+        } finally {
+          clearTimeout(timer);
+          controller.abort();
+        }
+      })(),
       unknown: await get("/api/unknown"),
       postBench: await get("/api/bench", { method: "POST" }),
     };
   });
 
-  const benchBody = apis.bench.body;
+  const canonicalAbsent = (res) => res.status === 404 && JSON.stringify(res.body) === JSON.stringify({ error: "not found" }) && !/wares|zeroSdkClaim|activeGames|discovery/i.test(res.text);
+  const validOrAbsent = (res, cacheSeconds) =>
+    (res.status === 200 && res.cacheControl === `public, max-age=${cacheSeconds}` && !/wares|zeroSdkClaim|activeGames|discovery/i.test(res.text)) ||
+    (canonicalAbsent(res) && res.cacheControl === `public, max-age=${cacheSeconds}`);
+
   const liveCycle =
-    benchBody &&
-    typeof benchBody === "object" &&
-    !Array.isArray(benchBody) &&
-    benchBody.schema === "holoio/bench_cycle/1" &&
-    benchBody.rows &&
-    typeof benchBody.rows === "object" &&
-    !Array.isArray(benchBody.rows)
-      ? benchBody
+    apis.bench.status === 200 && apis.bench.body && typeof apis.bench.body === "object" && !Array.isArray(apis.bench.body) && apis.bench.body.schema === "holoio/bench_cycle/1" && apis.bench.body.rows && typeof apis.bench.body.rows === "object" && !Array.isArray(apis.bench.body.rows)
+      ? apis.bench.body
       : null;
   record(
     "Live /api/bench 200 cycle schema holoio/bench_cycle/1 with rows object (never 404 wares)",
     apis.bench.status === 200 && liveCycle !== null && !/wares|zeroSdkClaim|activeGames|discovery/i.test(apis.bench.text),
     `status=${apis.bench.status} body=${apis.bench.text.slice(0, 200)}`,
   );
-  record("Live /api/bench cache-control public, max-age=30, no stale-while-revalidate", apis.bench.cacheControl === "public, max-age=30", apis.bench.cacheControl);
+  record("Live /api/bench cache-control public, max-age=5, no stale-while-revalidate", apis.bench.cacheControl === "public, max-age=5", apis.bench.cacheControl);
   record(
     "Live /api/models 200 with data list",
     apis.models.status === 200 && typeof apis.models.body === "object" && apis.models.body !== null && Array.isArray(apis.models.body.data),
@@ -1501,112 +1986,214 @@ if (isLiveBase) {
     Array.isArray(apis.models.body.data) &&
     apis.models.body.data.some((m) => m && (m.id === "holoio-1" || m.holoio_id === "holoio-1") && m.canonical === false && m.listed !== false);
   record("Live /api/models lists holoio-1, canonical false", modelsListed, apis.models.text.slice(0, 240));
+  record("Live /api/bench/cycles is valid 200 or canonical absent 404, max-age=5", validOrAbsent(apis.cycles, 5), JSON.stringify(apis.cycles).slice(0, 240));
+  record("Live /api/bench/series is valid 200 or canonical absent 404, max-age=30", validOrAbsent(apis.series, 30), JSON.stringify(apis.series).slice(0, 240));
+  record("Live /api/bench/diff is valid 200 or canonical absent 404, max-age=30", validOrAbsent(apis.diff, 30), JSON.stringify(apis.diff).slice(0, 240));
+  const eventsOk =
+    (apis.events.status === 200 && apis.events.contentType.toLowerCase().includes("text/event-stream") && /no-store/i.test(apis.events.cacheControl)) ||
+    (canonicalAbsent(apis.events) && /no-store/i.test(apis.events.cacheControl) && !apis.events.contentType.includes("text/event-stream"));
+  record("Live /api/bench/events streams SSE no-store or is canonical absent JSON no-store", eventsOk, JSON.stringify(apis.events).slice(0, 240));
   record("Live unknown API -> 404 no-store JSON", apis.unknown.status === 404 && /no-store/i.test(apis.unknown.cacheControl), JSON.stringify(apis.unknown));
   record("Live POST /api/bench -> 405 no-store", apis.postBench.status === 405 && /no-store/i.test(apis.postBench.cacheControl), JSON.stringify(apis.postBench));
 
-  // Live Bench page reflects the live cached cycle.
+  // Live Bench page with real proxy.
   await page.goto(`${base}/bench`, { waitUntil: "load" });
-  await page.waitForTimeout(700);
-  const liveBench = await readBench(page);
-  const liveMain = norm(liveBench.main);
+  await page.waitForTimeout(900);
+  let liveBench = await readBench(page);
+  let liveMain = norm(liveBench.main);
+  if (liveCycle && Array.isArray(liveCycle.runners) && liveCycle.runners.length > 0) {
+    const runnersSlice = liveMain.slice(liveMain.indexOf("Runners"), liveMain.indexOf("Diff"));
+    if (!liveCycle.runners.every((r) => runnersSlice.includes(String(r.box)))) {
+      await page.reload({ waitUntil: "load" });
+      await page.waitForTimeout(1100);
+      liveBench = await readBench(page);
+      liveMain = norm(liveBench.main);
+    }
+  }
   if (liveCycle) {
     const rowKeys = Object.keys(liveCycle.rows);
     const rowSuites = rowKeys.map((k) => liveCycle.rows[k]?.suite ?? k);
+    const counts = liveCycle.counts ?? {};
+    const notMatched = counts.not_matched_yet ?? counts.not_matched ?? counts.notMatchedYet ?? 0;
+    const modelLabel = String(liveCycle.model ?? "");
+    const seedText = liveCycle.seed !== null && liveCycle.seed !== undefined ? `Seed ${liveCycle.seed}.` : "";
+    const boxText = liveCycle.harness_box ? `Box ${liveCycle.harness_box}.` : "";
+    const statusWord = `${String(liveCycle.status ?? "finished").charAt(0).toUpperCase()}${String(liveCycle.status ?? "finished").slice(1)}.`;
+    const itemsScored = liveCycle.items_scored ?? liveCycle.items_done ?? 0;
+    const itemsTotal = liveCycle.items_total;
+    const itemsText = itemsTotal !== null && itemsTotal !== undefined && itemsTotal !== itemsScored ? `${itemsScored} of ${itemsTotal} items scored.` : `${itemsScored} items scored.`;
+    const suitesDone = liveCycle.suites_done ?? rowKeys.length;
+    const indexSuites = liveCycle.index_suites ?? rowKeys.length;
+    const protocolOk = liveCycle.summary?.protocol_ok ?? liveCycle.protocol_ok;
+    const protocolN = liveCycle.summary?.protocol_n ?? liveCycle.protocol_n;
+    const usdFar = liveCycle.usd_so_far;
+    const usdAbsent = usdFar === null || usdFar === undefined || Number(usdFar) <= 0;
+    const digestPrefix = liveMain.slice(0, liveMain.indexOf("Self-run. Not a check."));
+    const countsLine = `Outside ${counts.outside ?? 0}. HoloIO only ${counts.holoio_only ?? counts.holoioOnly ?? 0}. Harness pending ${counts.harness_pending ?? counts.harnessPending ?? 0}. Not matched yet ${notMatched}.`;
     record(
-      "Live Bench: cycle header (id, model, seed, Self-run. Not a check., 396/436)",
-      liveBench.headerLines.includes(String(liveCycle.cycle_id)) &&
-        liveBench.headerLines.includes(String(liveCycle.model)) &&
-        liveBench.headerLines.includes(`seed ${liveCycle.seed}`) &&
-        liveBench.headerLines.includes("Self-run. Not a check.") &&
-        liveBench.headerLines.includes(`${liveCycle.summary.protocol_ok}/${liveCycle.summary.protocol_n}`),
-      JSON.stringify(liveBench.headerLines),
+      "Live Bench digest: cycle/status, model/seed/box, USD only when usd_so_far set, Self-run. Not a check., protocol line, counts",
+      (liveMain.includes(`Cycle ${liveCycle.cycle_id}. ${statusWord}`) || (liveMain.includes("Running.") && String(liveCycle.status).toLowerCase() === "running")) &&
+        liveMain.includes(modelLabel) &&
+        liveMain.includes(seedText) &&
+        liveMain.includes(boxText) &&
+        (usdAbsent ? !/ USD /.test(digestPrefix) : /USD [0-9.]+\./.test(digestPrefix)) &&
+        liveMain.includes("Self-run. Not a check.") &&
+        /\d+\/\d+ on the protocol rows in summary\./.test(liveMain) &&
+        /\d+ of \d+ suites\. \d+(?: of \d+)? items scored\./.test(liveMain) &&
+        /Outside \d+\. HoloIO only \d+\. Harness pending \d+\. Not matched yet \d+\./.test(liveMain),
+      liveMain.slice(0, 560),
     );
-    record("Live Bench: six columns, one row per payload row in upstream order", JSON.stringify(liveBench.headers) === JSON.stringify(["Suite", "Passed", "USD / item", "Tokens in, out", "Time p50, p95", "Other side"]) && JSON.stringify(liveBench.rows.map((r) => r[0])) === JSON.stringify(rowSuites), JSON.stringify({ headers: liveBench.headers, suites: liveBench.rows.map((r) => r[0]) }));
-
-    const liveTimeEndToEnd = (row) => {
-      const text = Object.entries(row)
-        .filter(([k, v]) => typeof v === "string" && /time|clock|timing|basis|scope|source|mode|path|window|caller|end.?to.?end|public/i.test(k))
-        .map(([, v]) => v)
-        .join(" ")
-        .toLowerCase();
-      return /caller/.test(text) && /public/.test(text) && /(url|uri|endpoint|http)/.test(text) && /end[-\s_]*to[-\s_]*end|\be2e\b/.test(text);
-    };
-    const expectedUsd = (row) => {
-      const raw = row.usd_per_item;
-      const num = typeof raw === "number" ? raw : typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN;
-      return Number.isFinite(num) && num !== 0 ? String(num) : "";
-    };
-    const expectedTime = (row) => {
-      if (!liveTimeEndToEnd(row)) return "";
-      return typeof row.time_p50_ms === "number" && typeof row.time_p95_ms === "number" ? `${row.time_p50_ms}, ${row.time_p95_ms}` : "";
-    };
-    const expectedPassed = (row) => {
-      if (typeof row.passed !== "number" || typeof row.items !== "number") return "";
-      const overlap = typeof row.overlap_13gram === "number" ? row.overlap_13gram : typeof row.overlap_count === "number" ? row.overlap_count : null;
-      const base = `${row.passed}/${row.items}`;
-      return overlap !== null ? `${base} (13-gram overlap ${overlap})` : base;
-    };
-    const expectedTokens = (row) =>
-      typeof row.tokens_in_per_item === "number" && typeof row.tokens_out_per_item === "number" ? `${row.tokens_in_per_item}, ${row.tokens_out_per_item}` : "";
-    const expectedOther = (row) => {
-      const raw = row.other_side;
-      if (typeof raw === "string" && raw.trim() && !/^unmatched$/i.test(raw.trim())) return raw.trim();
-      if (typeof raw === "number") return String(raw);
-      return "Unmatched";
-    };
-    const cellMismatches = liveBench.rows
-      .map((cells, index) => ({ cells, row: liveCycle.rows[rowKeys[index]] ?? {} }))
-      .filter(({ cells, row }) => {
-        if (cells[1] !== expectedPassed(row)) return true;
-        if (cells[2] !== expectedUsd(row) || cells[2] === "0" || cells[2] === "0.0") return true;
-        if (cells[3] !== expectedTokens(row)) return true;
-        if (cells[4] !== expectedTime(row)) return true;
-        if (cells[5] !== expectedOther(row)) return true;
-        return false;
-      })
-      .map(({ cells }) => cells);
+    const liveRunners = Array.isArray(liveCycle.runners) ? liveCycle.runners : [];
+    if (liveRunners.length > 0) {
+      record(
+        "Live Bench runners: each box, heartbeat age badge, last item blank rather than invented",
+        liveRunners.every((r) => liveMain.includes(String(r.box))) &&
+          (liveMain.match(/since heartbeat/g) ?? []).length >= liveRunners.length &&
+          !liveMain.includes("last item none"),
+        liveMain.slice(liveMain.indexOf("Runners"), liveMain.indexOf("Diff")).slice(0, 360),
+      );
+    }
+    const renderedSuites = liveBench.suite.rows.map((r) => r[0]);
+    const dataFirst = (() => {
+      let seenBlank = false;
+      for (const row of liveBench.suite.rows) {
+        const hasData = row[1] !== "" || row[2] !== "" || row[4] !== "";
+        if (!hasData) seenBlank = true;
+        else if (seenBlank) return false;
+      }
+      return true;
+    })();
     record(
-      "Live Bench: cells follow row data — Passed, USD blank iff 0 (never 0.0), Tokens, Time only when caller/public-URL/end-to-end, Other side",
-      cellMismatches.length === 0 && !/\b0\.0\b/.test(liveMain),
-      JSON.stringify(cellMismatches),
+      "Live Bench suites: six columns, every payload row, richest data rows first",
+      JSON.stringify(liveBench.suite.headers) === JSON.stringify(["Suite", "Passed", "USD / item", "Tokens in, out", "Time p50, p95", "Other side"]) &&
+        renderedSuites.length === rowSuites.length &&
+        rowSuites.every((s) => renderedSuites.includes(s)) &&
+        dataFirst &&
+        liveBench.suite.notes.length === rowKeys.length,
+      JSON.stringify({ headers: liveBench.suite.headers, suites: renderedSuites.slice(0, 14) }),
     );
-    const ctxRow = liveBench.rows.find((r) => r[0] === "ctx");
-    const ctxIndex = rowSuites.indexOf("ctx");
-    record("Live Bench: ctx prints 0/40 and stays at its upstream position (not sorted down)", ctxRow?.[1] === "0/40" && liveBench.rows[ctxIndex]?.[0] === "ctx", JSON.stringify({ ctxRow, ctxIndex, order: liveBench.rows.map((r) => r[0]) }));
-    const gsmIndex = rowSuites.indexOf("gsm8k");
+    const ctxIndex = renderedSuites.indexOf("ctx");
+    if (ctxIndex >= 0 && liveCycle.rows[rowKeys[ctxIndex]]?.passed === 0 && liveCycle.rows[rowKeys[ctxIndex]]?.items === 40) {
+      record("Live Bench: ctx prints 0/40 (0%) in place (not sorted down)", liveBench.suite.rows[ctxIndex]?.[1] === "0/40 (0%)", JSON.stringify({ ctxIndex, row: liveBench.suite.rows[ctxIndex] }));
+    }
+    const expectedSide = (row) => {
+      const label = String(row.label ?? "").toLowerCase();
+      if (label === "holoio_only") return "HoloIO only";
+      if (label === "harness_pending") return "Harness pending";
+      if (label.startsWith("not_matched")) return "Not matched yet";
+      return null;
+    };
+    const labelsMatch = rowKeys.every((key) => {
+      const expected = expectedSide(liveCycle.rows[key]);
+      if (expected === null) return true;
+      const index = renderedSuites.indexOf(liveCycle.rows[key]?.suite ?? key);
+      return index >= 0 && liveBench.suite.rows[index]?.[5] === expected;
+    });
+    record("Live Bench: Other side uses server row.label (HoloIO only / Harness pending / Not matched yet)", labelsMatch, JSON.stringify(liveBench.suite.rows.slice(0, 4).map((r) => r[5])));
+    const pendingKey = rowKeys.find((key) => liveCycle.rows[key]?.harness_pending === true);
+    const pendingIndex = pendingKey ? renderedSuites.indexOf(liveCycle.rows[pendingKey]?.suite ?? pendingKey) : -1;
+    if (pendingIndex >= 0 && pendingKey) {
+      const pendingRow = liveCycle.rows[pendingKey];
+      record(
+        "Live Bench: harness-pending row blank passed, shows harness name and overlap token",
+        liveBench.suite.rows[pendingIndex]?.[1] === "" &&
+          liveBench.suite.notes[pendingIndex]?.includes(String(pendingRow.harness ?? "")) &&
+          /overlap (unchecked|\d+)/.test(liveBench.suite.notes[pendingIndex] ?? ""),
+        JSON.stringify({ row: liveBench.suite.rows[pendingIndex], note: liveBench.suite.notes[pendingIndex] }),
+      );
+    }
+    const timeKey = rowKeys.find((key) => {
+      const row = liveCycle.rows[key];
+      return typeof row?.time_p50_ms === "number" && typeof row?.time_p95_ms === "number" && /end[-\s_]*to[-\s_]*end/i.test(String(row?.time_basis ?? "")) && /caller/i.test(String(row?.time_basis ?? ""));
+    });
+    const timeIndex = timeKey ? renderedSuites.indexOf(liveCycle.rows[timeKey]?.suite ?? timeKey) : -1;
+    if (timeIndex >= 0 && timeKey) {
+      const row = liveCycle.rows[timeKey];
+      record(
+        "Live Bench: end-to-end caller time renders p50, p95",
+        liveBench.suite.rows[timeIndex]?.[4] === `${row.time_p50_ms}, ${row.time_p95_ms}`,
+        JSON.stringify({ cell: liveBench.suite.rows[timeIndex]?.[4], basis: row.time_basis }),
+      );
+    }
     record(
-      "Live Bench: gsm8k row is Partial with harness; non-git commits omitted",
-      gsmIndex >= 0 &&
-        liveBench.rows[gsmIndex]?.[1] === "" &&
-        liveMain.includes("lm-evaluation-harness 0.4.13 Partial") &&
-        !/@ local|pip lm-eval/.test(liveMain),
-      JSON.stringify({ gsmIndex, row: liveBench.rows[gsmIndex], notes: liveBench.notes.slice(-2) }),
-    );
-    record(
-      "Live Bench: every other side Unmatched; no caveat paragraph, box name, or upstream note",
-      liveBench.rows.every((r) => r[5] === "Unmatched") &&
-        !/proves the loop|near chance|no published frontier|holosol-chi-1|chi-1|harness_box|caveats/i.test(liveMain) &&
-        liveBench.notes.length === rowKeys.length,
+      "Live Bench: no caveats/cost_basis/chance, no inferred caveat, banned words absent, no 0.0",
+      !/proves? the loop|near chance|no published frontier|cost_basis|wall-clock machine hours|rental charge|caveats?|harness_box|cairn_root|item_cairns_root/i.test(liveMain) &&
+        !/\b(?:beat|beats|win|wins|winner|frontier|best|proves?)\b/i.test(liveMain) &&
+        !/\b0\.0\b/.test(liveMain),
       liveMain.slice(0, 300),
     );
     record(
-      "Live Bench: no HoloIO-2 seed 7007 comparison, no percent, no HoloIO-3/box text",
-      !/HoloIO-2|394\/436|seed 7007|%|HoloIO-3/i.test(liveMain),
+      "Live Bench: no HoloIO-2 seed 7007 comparison, no HoloIO-3",
+      !/HoloIO-2|394\/436|seed 7007|HoloIO-3/i.test(liveMain),
       liveMain.slice(0, 200),
     );
+    // Time control: Now plus earlier cycle ids, or "No earlier cycle." when none.
+    const cyclesBody = apis.cycles.status === 200 ? apis.cycles.body : null;
+    const cycleList = cyclesBody && Array.isArray(cyclesBody.cycles) ? cyclesBody.cycles : null;
+    if (cycleList) {
+      const earlier = cycleList
+        .map((c) => (typeof c === "string" ? c : c?.cycle_id))
+        .filter((id) => typeof id === "string" && id && id !== liveCycle.cycle_id);
+      record(
+        "Live Bench time control: Now + earlier cycles, or No earlier cycle.",
+        liveMain.includes("Now") && (earlier.length === 0 ? liveMain.includes("No earlier cycle.") : earlier.every((id) => liveMain.includes(id))),
+        JSON.stringify(earlier),
+      );
+    }
+    // Endpoints absent -> paths; present -> content. Conditional on live proxy responses.
+    const cyclesAbsent = canonicalAbsent(apis.cycles);
+    const diffAbsent = canonicalAbsent(apis.diff);
+    const seriesAbsent = canonicalAbsent(apis.series);
+    const eventsAbsent = canonicalAbsent(apis.events);
     record(
-      "Live Bench: no winner colors or badges",
-      await page.evaluate(() => {
-        const main = document.querySelector("main");
-        const colored = [...main.querySelectorAll("*")].filter((el) => ["rgb(130, 199, 157)", "rgb(216, 179, 108)", "rgb(220, 143, 143)"].includes(getComputedStyle(el).color)).length;
-        return main.querySelectorAll(".rounded-pill").length === 0 && colored === 0;
-      }),
+      "Live Bench absent blocks show their endpoint paths muted (conditional on live proxy)",
+      (!cyclesAbsent || liveMain.includes("/api/bench/cycles")) &&
+        (!diffAbsent || liveMain.includes("/api/bench/diff")) &&
+        (!seriesAbsent || liveMain.includes("/api/bench/series")) &&
+        (!eventsAbsent || liveRunners.length > 0 || liveMain.includes("/api/bench/events")),
+      JSON.stringify({ cyclesAbsent, diffAbsent, seriesAbsent, eventsAbsent, headings: liveBench.headings }),
     );
+    if (!diffAbsent) {
+      record("Live Bench diff table renders when endpoint is present", liveBench.dataTables.some((t) => t.caption === "Bench diff"));
+    }
+    // Suite opens items, then its series.
+    if (!seriesAbsent) {
+      const targetSuite = rowKeys.includes("ctx") ? "ctx" : rowSuites[0];
+      const targetRow = page.locator("table.bench-table tbody tr.bench-row").filter({ has: page.getByRole("button", { name: targetSuite, exact: true }) }).first();
+      await targetRow.getByRole("button", { name: targetSuite, exact: true }).click();
+      await page.waitForFunction((suite) => document.querySelector("main")?.innerText.includes(`Series: ${suite}`), targetSuite, { timeout: 5000 });
+      await page.waitForTimeout(700);
+      const detailBench = await readBench(page);
+      const detailHeadings = detailBench.headings;
+      const itemsTable = detailBench.dataTables.find((t) => t.caption === "Items" || t.caption === "Failed items");
+      const seriesTable = detailBench.dataTables.find((t) => t.caption === "Bench series");
+      const detailMain = norm(detailBench.main);
+      record(
+        "Live Bench: a suite opens items, then its series; items sorted by t_unix, six columns, no sig column",
+        detailHeadings.includes(`Items: ${targetSuite}`) &&
+          detailHeadings.includes(`Series: ${targetSuite}`) &&
+          detailHeadings.indexOf(`Items: ${targetSuite}`) < detailHeadings.indexOf(`Series: ${targetSuite}`) &&
+          (!itemsTable ||
+            (JSON.stringify(itemsTable.headers) === JSON.stringify(["#", "t", "pass", "ms", "usd", "runner"]) &&
+              itemsTable.rows.every((r, i) => i === 0 || Number(r[1]) >= Number(itemsTable.rows[i - 1][1])))) &&
+          (!seriesAbsent ? Boolean(seriesTable) : detailMain.includes("/api/bench/series")) &&
+          !/cairncairncairn/i.test(detailMain),
+        JSON.stringify({ headings: detailHeadings, itemsHeaders: itemsTable?.headers, series: Boolean(seriesTable) }),
+      );
+      if (seriesTable) {
+        record(
+          "Live Bench series table: Cycle | Seed | Passed | USD / item | Time p50 | Overlap",
+          JSON.stringify(seriesTable.headers) === JSON.stringify(["Cycle", "Seed", "Passed", "USD / item", "Time p50", "Overlap"]),
+          JSON.stringify(seriesTable.headers),
+        );
+      }
+      await page.screenshot({ path: `${shotDir}/live-bench-suite.png`, fullPage: true });
+    }
   } else {
-    record("Live Bench: empty/invalid proxy renders Not yet, no table rows", norm(liveBench.main).includes("Not yet") && liveBench.rows.length === 0, JSON.stringify(liveBench).slice(0, 240));
+    record("Live Bench absent/invalid proxy renders absent paths or Not yet", liveMain.includes("/api/bench"), liveMain.slice(0, 240));
   }
 
-  // Live Status reflects /api/models and /api/bench.
+  // Live Status reflects /api/models and /api/bench, including status + runner heartbeats.
   await page.goto(`${base}/status`, { waitUntil: "load" });
   await page.waitForTimeout(800);
   const liveRows = await page.evaluate(() =>
@@ -1621,18 +2208,31 @@ if (isLiveBase) {
     modelsListed ? liveRows[4]?.value === "holoio-1, canonical false." : liveRows[4]?.value === "Not yet",
     JSON.stringify(liveRows[4]),
   );
-  record(
-    "Live Status Bench row reflects /api/bench cycle id + Self-run",
-    liveCycle ? liveRows[5]?.value === `${liveCycle.cycle_id}. Self-run.` && liveRows[5]?.badges.length === 0 : liveRows[5]?.value === "Not yet",
-    JSON.stringify(liveRows[5]),
-  );
+  if (liveCycle) {
+    const statusText = `${String(liveCycle.status ?? "finished").charAt(0).toUpperCase()}${String(liveCycle.status ?? "finished").slice(1)}`;
+    const benchValue = liveRows[5]?.value ?? "";
+    const liveRunnerBoxes = Array.isArray(liveCycle.runners) ? liveCycle.runners.map((r) => String(r.box)) : [];
+    record(
+      "Live Status Bench row shows cycle id, status, runner heartbeats if present, Self-run.",
+      benchValue.includes(String(liveCycle.cycle_id)) &&
+        benchValue.includes(statusText) &&
+        liveRunnerBoxes.every((box) => benchValue.includes(box)) &&
+        benchValue.includes("Self-run.") &&
+        benchValue.endsWith("Self-run."),
+      JSON.stringify(liveRows[5]),
+    );
+  }
   const liveStatusMain = norm(await page.locator("main").innerText());
   record(
-    "Live Status keeps 409 + memo, and does not put seed-8501 bench score beside HoloIO-2 seed 7007",
+    "Live Status keeps 409 + memo, shows HoloIO-2 seed rows without lead, no bench cycle score row",
     /a stale manifest slot returns 409\. Memo 2XQFMZ7b… is a hash list, not a manifest\./.test(liveStatusMain) &&
-      !/396\/436|seed 8501/i.test(liveStatusMain) &&
-      liveStatusMain.includes("394/436 on seed 7007"),
-    liveStatusMain.slice(0, 320),
+      liveStatusMain.includes("Not served. Not exact.") &&
+      liveStatusMain.includes("394/436") &&
+      liveStatusMain.includes("397/436, beside HoloIO-1 396/436, self-run") &&
+      liveStatusMain.includes("390/436") &&
+      !/\blead\b/i.test(liveStatusMain) &&
+      !/396\/436 on the protocol rows/.test(liveStatusMain),
+    liveStatusMain.slice(0, 420),
   );
   record("Live browser made zero requests to rpc.holosol.xyz", rpcRequests.length === 0, rpcRequests.join(" | "));
 

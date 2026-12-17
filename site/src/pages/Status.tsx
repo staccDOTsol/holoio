@@ -75,35 +75,9 @@ export function StatusPage() {
     {
       label: "HoloIO-2",
       value: (
-        <div className="flex flex-col items-end gap-2">
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <Badge tone="neutral">On Hugging Face</Badge>
-            <span className="text-muted">Not served. Not exact.</span>
-          </div>
-          <table className="text-meta tabular-nums text-muted">
-            <caption className="sr-only">HoloIO-2 held-out scores by seed</caption>
-            <thead>
-              <tr>
-                <th scope="col" className="pr-4 text-left font-normal">Seed</th>
-                <th scope="col" className="text-right font-normal">Score</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="pr-4 text-left">7007</td>
-                <td className="text-right">394/436</td>
-              </tr>
-              <tr>
-                <td className="pr-4 text-left">8601</td>
-                <td className="text-right">397/436, beside HoloIO-1 396/436, self-run</td>
-              </tr>
-              <tr>
-                <td className="pr-4 text-left">9109</td>
-                <td className="text-right">390/436</td>
-              </tr>
-            </tbody>
-          </table>
-          <span className="text-meta text-muted">Self-run. None is a check.</span>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Badge tone="neutral">On Hugging Face</Badge>
+          <span className="text-muted">Not served. Not exact.</span>
         </div>
       ),
     },
@@ -164,6 +138,42 @@ export function StatusPage() {
           </tbody>
         </table>
       </div>
+
+      <div
+        role="region"
+        aria-label="HoloIO-2 seeds"
+        tabIndex={0}
+        className="mt-8 overflow-x-auto border-y border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+      >
+        <table className="data-table wrap-cells border-collapse font-mono text-meta tabular-nums">
+          <caption className="sr-only">HoloIO-2 seeds</caption>
+          <thead>
+            <tr>
+              <th scope="col" className="font-medium text-muted">
+                Seed
+              </th>
+              <th scope="col" className="font-medium text-muted">
+                Score
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td className="text-text">7007</td>
+              <td className="whitespace-normal text-text">394/436</td>
+            </tr>
+            <tr>
+              <td className="text-text">8601</td>
+              <td className="whitespace-normal text-text">397/436, beside HoloIO-1 396/436, self-run</td>
+            </tr>
+            <tr>
+              <td className="text-text">9109</td>
+              <td className="whitespace-normal text-text">390/436</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-meta text-muted">None of these seeds is a check.</p>
 
       <p className="mt-4 text-meta text-muted">
         a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.
