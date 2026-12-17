@@ -1,6 +1,6 @@
 {
   "schema": "holoio/vercel-ai-stream-conformance/1",
-  "generated_unix": 1797505467,
+  "generated_unix": 1797508291,
   "endpoint": "https://rpc.holosol.xyz/holoio/v1/stream",
   "checks": {
     "ui_stream_header_v1": true,
@@ -32,13 +32,13 @@
         "finish-step",
         "finish"
       ],
-      "text": "Hello",
+      "text": "hello",
       "usage": {
         "resolvedModel": "holowire-qwen3.5-9b",
         "promptTokens": 7,
         "completionTokens": 2,
-        "creditsCharged": 3,
-        "quoteMicroUsd": 165
+        "creditsCharged": 9,
+        "quoteMicroUsd": 445
       },
       "finish": {
         "type": "finish",

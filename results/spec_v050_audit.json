@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797508035.440584,
+  "generated_at_unix": 1797508306.539692,
   "total_items": 258,
   "counts": {
-    "pass": 178,
-    "partial": 43,
+    "pass": 179,
+    "partial": 42,
     "miss": 37
   },
-  "fully_hit": 178,
-  "hit_rate": 0.6899,
-  "miss_rate_strict_partial_and_miss": 0.3101,
+  "fully_hit": 179,
+  "hit_rate": 0.6938,
+  "miss_rate_strict_partial_and_miss": 0.3062,
   "miss_rate_miss_only": 0.1434,
   "sections": {
     "Goal": {
@@ -146,15 +146,15 @@
       "total": 22
     },
     "20": {
-      "pass": 72,
-      "partial": 6,
+      "pass": 73,
+      "partial": 5,
       "miss": 6,
       "total": 84
     }
   },
   "high_priority": {
-    "pass": 42,
-    "partial": 24,
+    "pass": 43,
+    "partial": 23,
     "miss": 18
   },
   "items": [
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797508031, 'last_item': 1797508030, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797508031, 'last_item': 1797508031, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797508302, 'last_item': 1797508302, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797508303, 'last_item': 1797508300, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1962,9 +1962,9 @@
       "id": "IO27",
       "section": "20 Transport",
       "title": "SSE streaming (all streams same final receipt event)",
-      "status": "partial",
-      "evidence": "aichat streaming uses SSE data chunks/[DONE]; signed receipt header synthesized on streaming; no HoloIO hr1 receipt final SSE event for every adapter",
-      "gap": "Partial; receipt event not universal",
+      "status": "pass",
+      "evidence": "Uniform final in-stream receipt event live on every SSE stream via adapter _send: appends data: {type:receipt,schema:holoio/sse-receipt/1,receipt,transcript_sha256,slot,kid,model} signing the exact preceding transcript bytes with hr1 Ed25519, and header X-Holo-Receipt re-signed over final body bytes; verified on OpenAI chat/completions SSE, Anthropic Messages SSE, OpenAI Responses SSE, Gemini streamGenerateContent SSE, llama.cpp /completion SSE, HF Inference SSE, Cohere /v2/chat SSE, AG-UI SSE, A2A message/stream SSE, Vercel UI stream SSE and OpenAI structured SSE; official OpenAI, Anthropic, Responses and Gemini SDK streaming still pass; results/sse_receipt_conformance.json 12/12 true",
+      "gap": "Ollama /api/chat and /api/generate NDJSON streams are not SSE and do not carry the final receipt event (they carry X-Holo-Receipt header); WebSocket/WebRTC carry receipt in done frame, gRPC in payload/trailing metadata",
       "priority": "high"
     },
     {
@@ -2081,7 +2081,7 @@
       "title": "Organ: hr1 receipt on every success, on every adapter and transport",
       "status": "partial",
       "evidence": "Every adapter HTTP 200 success is auto-signed with an Ed25519 hr1 X-Holo-Receipt over exact body bytes (_send auto-signer) and every adapter/transport path verified: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens + Live WS transcript, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket transcript receipt, WebRTC DataChannel transcript receipt, Vercel AI SDK streams, gRPC Chat/ChatStream/Embed canonical payload + trailing metadata receipts, MCP 2026-07-28 responses, embeddings/rerank, Cohere chat, provider aliases, Azure, Bedrock Converse/ConverseStream, Vertex, Gemini Files, A2A/AG-UI/ACP, HF Inference, moderation/input, read-only utility routes (health, api/tags, files lists, mcp spans/card, agent cards, ACP initialize/session/new, A2A tasks/get) verified in results/all_success_receipts_conformance.json 11/11 (results/*_conformance.json)",
-      "gap": "Non-adapter infrastructure routes still unsigned: holowire registry /v1/models, /holoio/v1/pricing, cairn-server /cairn/*, holo-gw /holoio/v1/bench, WebRTC /holoio/rtc/health and ping/pong; SSE receipts are headers rather than in-stream final events",
+      "gap": "All SSE streams now also carry the uniform final in-stream receipt event (results/sse_receipt_conformance.json 12/12), but non-adapter infrastructure routes remain unsigned: holowire registry /v1/models and pricing/cairns, cairn-server /cairn/*, holo-gw /holoio/v1/bench, WebRTC /holoio/rtc/health and ping/pong",
       "priority": "high"
     },
     {

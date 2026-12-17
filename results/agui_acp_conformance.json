@@ -1,6 +1,6 @@
 {
   "schema": "holoio/agui-acp-conformance/1",
-  "generated_unix": 1797506135,
+  "generated_unix": 1797508278,
   "checks": {
     "ag_ui_sse_events": true,
     "ag_ui_run_ids_echo": true,
@@ -50,20 +50,20 @@
     },
     "acp_session_new": {
       "status": 200,
-      "sessionId": "sess_470fb1df4bd940e18685"
+      "sessionId": "sess_d195587b861641ba8f01"
     },
     "acp_prompt": {
       "status": 200,
       "ct": "application/x-ndjson",
       "notifications": 1,
-      "text": "Hello",
+      "text": "hello",
       "final": {
         "jsonrpc": "2.0",
         "id": 3,
         "result": {
           "stopReason": "end_turn",
           "model": "holowire-qwen3.5-9b",
-          "contentSha256": "185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969"
+          "contentSha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
         }
       },
       "receipt": true

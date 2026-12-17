@@ -124,3 +124,11 @@ Endpoint: signaling `POST https://rpc.holosol.xyz/holoio/rtc/offer`, health `/ho
 
 - OpenAI response_format json_schema/json_object and Gemini responseSchema/responseMimeType json live via adapter with schema validation header and hr1 receipts.
 - HoloIO-1 ONNX grammar-constrained greedy decoding: /holoio/v1/onnx/constrained (GBNF) and /holoio/v1/onnx/json_schema (JSON Schema subset), deterministic, local replay byte-identical. See docs/CONSTRAINED_OUTPUT.md.
+
+## Uniform final SSE receipt event (IO27)
+
+Every SSE response from the adapter ends with a uniform final data event appended by `Handler._send`:
+
+`data: {"type":"receipt","schema":"holoio/sse-receipt/1","receipt":"hr1....","transcript_sha256":"...","slot":N,"kid":"holo-gw","model":"holoio-stream"}`
+
+The in-stream receipt signs the exact transcript bytes before the final event; the `X-Holo-Receipt` header is re-signed over the full final body bytes. Verified on 12 SSE paths (OpenAI chat/completions, Anthropic Messages, OpenAI Responses, Gemini streamGenerateContent, llama.cpp completion, HF Inference, Cohere chat, AG-UI, A2A message/stream, Vercel UI stream, OpenAI structured stream). Official SDK streaming still works for OpenAI, Anthropic, Responses and Gemini. Evidence: results/sse_receipt_conformance.json 12/12 true. Ollama NDJSON streams are not SSE and use header receipts only.

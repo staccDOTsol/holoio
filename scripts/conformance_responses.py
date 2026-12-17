@@ -90,7 +90,9 @@ def main() -> int:
     for ln in txt.splitlines():
         if ln.startswith("data: "):
             try:
-                datas.append(json.loads(ln[6:]))
+                _d = json.loads(ln[6:])
+                if _d.get("type") != "receipt":
+                    datas.append(_d)
             except Exception:
                 pass
     seq = [d.get("sequence_number") for d in datas]

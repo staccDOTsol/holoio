@@ -73,7 +73,9 @@ def main() -> int:
                 done = True
             elif payload:
                 try:
-                    parts.append(json.loads(payload))
+                    _ev = json.loads(payload)
+                    if _ev.get("type") != "receipt":
+                        parts.append(_ev)
                 except Exception:
                     pass
     types = [p.get("type") for p in parts]

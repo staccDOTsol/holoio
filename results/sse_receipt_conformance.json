@@ -1,0 +1,261 @@
+{
+  "schema": "holoio/sse-receipt-conformance/1",
+  "generated_unix": 1797508184,
+  "checks": {
+    "sse_receipt_openai_chat_sse": true,
+    "sse_receipt_openai_completions_sse": true,
+    "sse_receipt_anthropic_messages_sse": true,
+    "sse_receipt_openai_responses_sse": true,
+    "sse_receipt_gemini_stream_sse": true,
+    "sse_receipt_llamacpp_completion_sse": true,
+    "sse_receipt_hf_inference_sse": true,
+    "sse_receipt_cohere_chat_sse": true,
+    "sse_receipt_ag_ui_sse": true,
+    "sse_receipt_a2a_message_stream_sse": true,
+    "sse_receipt_vercel_ui_stream_sse": true,
+    "sse_receipt_openai_structured_sse": true
+  },
+  "details": {
+    "openai_chat_sse": {
+      "name": "openai_chat_sse",
+      "status": 200,
+      "path": "/v1/chat/completions",
+      "ct": "text/event-stream; charset=utf-8",
+      "prefix_bytes": 499,
+      "receipt_event": {
+        "type": "receipt",
+        "schema": "holoio/sse-receipt/1",
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiMDA2ZmFmNmRkMDEyNDUxN2FhMDA5MThmODMyMTE4Y2UzOThmNjMyYjMxNmFkZGRiZjdjN2M0ODgwOGRkYTRmNSIsImYiOiJob2xvLWYvMSIsImlkIjoiNWU1NTk0NGI1YmVlMGUxMWZhOWNlMmRlYTI1ZjhlY2JkZTY1NTE4ZGRlODJmNmFhYzI4MGVjMmRlNzQ0YzM4YiIsImlucHV0X3NoYSI6IjJlM2I5NmZjMTI5ZDQ5NGIxNzFjNTBjODU1NTFlZTIyYzI3MzQ0OTY1ZDMyMzE3Mjg4NTFlZDIzMmQ5MWM4OTgiLCJraW5kIjoiaW5mZXJlbmNlIiwibW9kZWxfc2hhIjoiN2MwMmU4YzY1MGNjN2U4ODM2OWRmYWI1ZmZkYjgwY2MwYjg5ZjhmOWYwMTA0YmNlODYxYTk4ZTJjYTg3ZmViNyIsIm91dHB1dF9zaGEiOiIwMDZmYWY2ZGQwMTI0NTE3YWEwMDkxOGY4MzIxMThjZTM5OGY2MzJiMzE2YWRkZGJmN2M3YzQ4ODA4ZGRhNGY1IiwicGF5bWVudCI6bnVsbCwic2lnX2FsZyI6ImVkMjU1MTkiLCJzbG90Ijo0ODI1OTQ4MTAsInRzIjoxNzk3NTA4MTkxMTc4LCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.w9GZXXH9061f9mBJwmYSUb9vGiSxypSccBI3FppW1iMANRNcmLzxVB9b3zyPGFvKcNOqZgdvr4v2rYwmDx87Aw",
+        "transcript_sha256": "006faf6dd0124517aa00918f832118ce398f632b316adddbf7c7c48808dda4f5",
+        "slot": 482594810,
+        "kid": "holo-gw",
+        "model": "holoio-stream"
+      },
+      "event_ok": true,
+      "transcript_ok": true,
+      "stream_receipt_ok": true,
+      "header_receipt_ok": true
+    },
+    "openai_completions_sse": {
+      "name": "openai_completions_sse",
+      "status": 200,
+      "path": "/v1/completions",
+      "ct": "text/event-stream; charset=utf-8",
+      "prefix_bytes": 477,
+      "receipt_event": {
+        "type": "receipt",
+        "schema": "holoio/sse-receipt/1",
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiZGM3YzljYmE4NDIxODU3NTU1ZmFjMGU0MjIwOGRmMDNlYzU0OTRkOGE5MjU4MTZiY2Y4NzRmMDFhMGMyZGVjMiIsImYiOiJob2xvLWYvMSIsImlkIjoiZTk0ODYzNTllZWIzZDk0MThjOGMxNDEzZWJhOTFhZTM5ZDEzZGY3MmM4NjY1ZjA5YmNmZTUwYjgxMzM0OTNkMiIsImlucHV0X3NoYSI6IjM0NTk1MTllMWUzOTZlMmM2YmQ0ZTc0MGMwMDE2NGE3ZmM2NThkNjViZDk1NzE5NTc0MmIyZDUzYThjMWIwZjYiLCJraW5kIjoiaW5mZXJlbmNlIiwibW9kZWxfc2hhIjoiN2MwMmU4YzY1MGNjN2U4ODM2OWRmYWI1ZmZkYjgwY2MwYjg5ZjhmOWYwMTA0YmNlODYxYTk4ZTJjYTg3ZmViNyIsIm91dHB1dF9zaGEiOiJkYzdjOWNiYTg0MjE4NTc1NTVmYWMwZTQyMjA4ZGYwM2VjNTQ5NGQ4YTkyNTgxNmJjZjg3NGYwMWEwYzJkZWMyIiwicGF5bWVudCI6bnVsbCwic2lnX2FsZyI6ImVkMjU1MTkiLCJzbG90Ijo0ODI1OTQ4MzMsInRzIjoxNzk3NTA4MTk2MjM3LCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.iAegETCwjzRDwE0uZ0sU8TfSuSjFHi7DKJrKjevDOvASKSReN2hdDDMwKL1J7efM-GV1QPLERArlhdFUs5muDA",
+        "transcript_sha256": "dc7c9cba8421857555fac0e42208df03ec5494d8a925816bcf874f01a0c2dec2",
+        "slot": 482594833,
+        "kid": "holo-gw",
+        "model": "holoio-stream"
+      },
+      "event_ok": true,
+      "transcript_ok": true,
+      "stream_receipt_ok": true,
+      "header_receipt_ok": true
+    },
+    "anthropic_messages_sse": {
+      "name": "anthropic_messages_sse",
+      "status": 200,
+      "path": "/v1/messages",
+      "ct": "text/event-stream; charset=utf-8",
+      "prefix_bytes": 798,
+      "receipt_event": {
+        "type": "receipt",
+        "schema": "holoio/sse-receipt/1",
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiNzBiMWRjZjdiNDUyNWYzYWZkMGVhOGQ4OGZiM2NiYzg1MDEwZDE4ZDY2ZWI0NTAyY2IxMTAxOGFmMzY2OGU1YSIsImYiOiJob2xvLWYvMSIsImlkIjoiNzBkZGVlMzc5NWMyZjNhYjU4ZDAxOGM4ZjkzYTVmMzMyNmZkODgwNWZiYzY0NTFiNzZhYWExZjY5YmQ5MTQyMSIsImlucHV0X3NoYSI6ImM2NGZiOTI1YWE2NDg3OGY5NWMzZjU2MTg0Zjc3ZjJjYWI0NzhkZTQwNWQyZjczYzNhNTdiYzAzNmRkMzc5NzQiLCJraW5kIjoiaW5mZXJlbmNlIiwibW9kZWxfc2hhIjoiN2MwMmU4YzY1MGNjN2U4ODM2OWRmYWI1ZmZkYjgwY2MwYjg5ZjhmOWYwMTA0YmNlODYxYTk4ZTJjYTg3ZmViNyIsIm91dHB1dF9zaGEiOiI3MGIxZGNmN2I0NTI1ZjNhZmQwZWE4ZDg4ZmIzY2JjODUwMTBkMThkNjZlYjQ1MDJjYjExMDE4YWYzNjY4ZTVhIiwicGF5bWVudCI6bnVsbCwic2lnX2FsZyI6ImVkMjU1MTkiLCJzbG90Ijo0ODI1OTQ4NjMsInRzIjoxNzk3NTA4MjAzMDcyLCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.FMfHLaAxM7dj-EhByjUsw7qtR3JFtCW0ypH1Z7-h-nQGqlUnQNWV1ABFPEM60zWB98vbwLbZKl-8e1OCET5JAQ",
+        "transcript_sha256": "70b1dcf7b4525f3afd0ea8d88fb3cbc85010d18d66eb4502cb11018af3668e5a",
+        "slot": 482594863,
+        "kid": "holo-gw",
+        "model": "holoio-stream"
+      },
+      "event_ok": true,
+      "transcript_ok": true,
+      "stream_receipt_ok": true,
+      "header_receipt_ok": true
+    },
+    "openai_responses_sse": {
+      "name": "openai_responses_sse",
+      "status": 200,
+      "path": "/v1/responses",
+      "ct": "text/event-stream; charset=utf-8",
+      "prefix_bytes": 3778,
+      "receipt_event": {
+        "type": "receipt",
+        "schema": "holoio/sse-receipt/1",
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiNjA4ODdiMGViMWRmYTEyN2NlNGFlMzM3ZDIwZTVhMzdmNDczNmNkYTQ2MzhiNjA1MGFmMDFhM2JhODljZTAxZCIsImYiOiJob2xvLWYvMSIsImlkIjoiZjcxNWFmOGRjNjY3NjJiOTIwNmZkYmIwN2MyNTRlZThkYTU3YTQ2NmM2NzI1NGFmN2ZhY2RhZGRkNDM2MTkxNyIsImlucHV0X3NoYSI6ImMzMDdhMDY3MmY0YjUzNjM4MzlkYzk5ZWU3MmFkYjU4YzYwZGFlYTNhODEyY2QxNjEzNDY4MDE5NTc2M2UyNTQiLCJraW5kIjoiaW5mZXJlbmNlIiwibW9kZWxfc2hhIjoiN2MwMmU4YzY1MGNjN2U4ODM2OWRmYWI1ZmZkYjgwY2MwYjg5ZjhmOWYwMTA0YmNlODYxYTk4ZTJjYTg3ZmViNyIsIm91dHB1dF9zaGEiOiI2MDg4N2IwZWIxZGZhMTI3Y2U0YWUzMzdkMjBlNWEzN2Y0NzM2Y2RhNDYzOGI2MDUwYWYwMWEzYmE4OWNlMDFkIiwicGF5bWVudCI6bnVsbCwic2lnX2FsZyI6ImVkMjU1MTkiLCJzbG90Ijo0ODI1OTQ4NjMsInRzIjoxNzk3NTA4MjA2MDg3LCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.ShNRFtvCq8ReJswKrlQSFRHIhn-qyGoFRTHcTD34Kn_d_W1C5lYM8YvPJ83ucF9z6qmbcswctOfY3b5GCX00Ag",
+        "transcript_sha256": "60887b0eb1dfa127ce4ae337d20e5a37f4736cda4638b6050af01a3ba89ce01d",
+        "slot": 482594863,
+        "kid": "holo-gw",
+        "model": "holoio-stream"
+      },
+      "event_ok": true,
+      "transcript_ok": true,
+      "stream_receipt_ok": true,
+      "header_receipt_ok": true
+    },
+    "gemini_stream_sse": {
+      "name": "gemini_stream_sse",
+      "status": 200,
+      "path": "/v1beta/models/holowire-qwen3.5-9b:streamGenerateContent?alt=sse&key=hs_52da5efc5ed7e1ca859a1936519b7ce9",
+      "ct": "text/event-stream; charset=utf-8",
+      "prefix_bytes": 541,
+      "receipt_event": {
+        "type": "receipt",
+        "schema": "holoio/sse-receipt/1",
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiZjRlNmVkZmI1YWVkNzc5YjM0NDhkYjcxN2IzZDU1ZmQyYjhiZDgwZDVjNWUxYmE5NTEyNzQ1ZTM5MmRkNGZjNiIsImYiOiJob2xvLWYvMSIsImlkIjoiNWJlMDZhZmY4ZDI3NTJjNDRlZDk0NDExZjg4YzZkM2UzYjIwYTY4YjI3NjA1OWFjOGVjZjRmNzgxNTY4ZmEwYyIsImlucHV0X3NoYSI6IjRkZTRhZTk5YWZmMGVkZWRkMzY3Y2M4ZDM1ODNmM2U2NDExNmMzMzFhOGU2MTZmMzc2Yzk5OGU3ZjkxZjMzMGYiLCJraW5kIjoiaW5mZXJlbmNlIiwibW9kZWxfc2hhIjoiN2MwMmU4YzY1MGNjN2U4ODM2OWRmYWI1ZmZkYjgwY2MwYjg5ZjhmOWYwMTA0YmNlODYxYTk4ZTJjYTg3ZmViNyIsIm91dHB1dF9zaGEiOiJmNGU2ZWRmYjVhZWQ3NzliMzQ0OGRiNzE3YjNkNTVmZDJiOGJkODBkNWM1ZTFiYTk1MTI3NDVlMzkyZGQ0ZmM2IiwicGF5bWVudCI6bnVsbCwic2lnX2FsZyI6ImVkMjU1MTkiLCJzbG90Ijo0ODI1OTQ4ODIsInRzIjoxNzk3NTA4MjA3MTY5LCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.hj7iauPzdH9H0Fy-038Cjyu3-B-WQ3QjSgmosWuRj1vbJg8iJokOLd_IWXiaVPz5KPUP6DE75MMfGkCo0l8JAg",
+        "transcript_sha256": "f4e6edfb5aed779b3448db717b3d55fd2b8bd80d5c5e1ba9512745e392dd4fc6",
+        "slot": 482594882,
+        "kid": "holo-gw",
+        "model": "holoio-stream"
+      },
+      "event_ok": true,
+      "transcript_ok": true,
+      "stream_receipt_ok": true,
+      "header_receipt_ok": true
+    },
+    "llamacpp_completion_sse": {
+      "name": "llamacpp_completion_sse",
+      "status": 200,
+      "path": "/completion",
+      "ct": "text/event-stream; charset=utf-8",
+      "prefix_bytes": 87,
+      "receipt_event": {
+        "type": "receipt",
+        "schema": "holoio/sse-receipt/1",
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiNDIyNjY0ZWFlZDRjOWY3MGZkMThmOTJlNmI4ZjJkNzEwODM2MGU3NDdlYTRhMThmMzYyOTg1ZTkyMzcwMjAxMCIsImYiOiJob2xvLWYvMSIsImlkIjoiYTZlMjUwNjBlMzlkYjg0Y2YxOGIwZWIzYjg3NmIxMzQ5MTliYWJhMzZkZmU4YzY3YWU4ZjY4ZWY0NjcwNThiNCIsImlucHV0X3NoYSI6ImFjNGM1YjhmMTg2MjNkMTBmYmI2Njc3NTZhYjBlMzM1YjFlOWFjOTFmOTQzNDEwN2U5MTIxODRhYzJkMzlhZDMiLCJraW5kIjoiaW5mZXJlbmNlIiwibW9kZWxfc2hhIjoiN2MwMmU4YzY1MGNjN2U4ODM2OWRmYWI1ZmZkYjgwY2MwYjg5ZjhmOWYwMTA0YmNlODYxYTk4ZTJjYTg3ZmViNyIsIm91dHB1dF9zaGEiOiI0MjI2NjRlYWVkNGM5ZjcwZmQxOGY5MmU2YjhmMmQ3MTA4MzYwZTc0N2VhNGExOGYzNjI5ODVlOTIzNzAyMDEwIiwicGF5bWVudCI6bnVsbCwic2lnX2FsZyI6ImVkMjU1MTkiLCJzbG90Ijo0ODI1OTQ4ODIsInRzIjoxNzk3NTA4MjA4MDkzLCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.iloD9-pkQi8ysEg7hTjiLNB2ZH83fYdHjAYn5WauPEmQ9TKNoJPn82SdDEe2qEtdtWa_D_doKDZZRM4NBZsmDw",
+        "transcript_sha256": "422664eaed4c9f70fd18f92e6b8f2d7108360e747ea4a18f362985e923702010",
+        "slot": 482594882,
+        "kid": "holo-gw",
+        "model": "holoio-stream"
+      },
+      "event_ok": true,
+      "transcript_ok": true,
+      "stream_receipt_ok": true,
+      "header_receipt_ok": true
+    },
+    "hf_inference_sse": {
+      "name": "hf_inference_sse",
+      "status": 200,
+      "path": "/models/holowire-qwen3.5-9b",
+      "ct": "text/event-stream; charset=utf-8",
+      "prefix_bytes": 71,
+      "receipt_event": {
+        "type": "receipt",
+        "schema": "holoio/sse-receipt/1",
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiNTM4ODZhZDNkMmZiNjIwNjUxMzFiNzgxNjljNDU2NGJlYWM1ZDBjYTE3Y2I0ZDMzZGJmMDExNDAyNTg2NWUxNSIsImYiOiJob2xvLWYvMSIsImlkIjoiMjZiMDc1ZjcyMmE1NmM3NTkxNTdiODU5MmQxYzIzYmJhYzljYTk2NzRkOGZjZmZjMDQ4Y2U0YWZmN2YyMGJiMyIsImlucHV0X3NoYSI6ImY5MGMyOWU0M2ZjYjFmM2M0MmM5MTZjZjI3N2YzYjRkNTU0NDExMTJmYjIxODE2ZjU0MTczM2YxMThmMmJlZjUiLCJraW5kIjoiaW5mZXJlbmNlIiwibW9kZWxfc2hhIjoiN2MwMmU4YzY1MGNjN2U4ODM2OWRmYWI1ZmZkYjgwY2MwYjg5ZjhmOWYwMTA0YmNlODYxYTk4ZTJjYTg3ZmViNyIsIm91dHB1dF9zaGEiOiI1Mzg4NmFkM2QyZmI2MjA2NTEzMWI3ODE2OWM0NTY0YmVhYzVkMGNhMTdjYjRkMzNkYmYwMTE0MDI1ODY1ZTE1IiwicGF5bWVudCI6bnVsbCwic2lnX2FsZyI6ImVkMjU1MTkiLCJzbG90Ijo0ODI1OTQ4ODIsInRzIjoxNzk3NTA4MjA5MDE3LCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.KZBtNgI5Un-JB167dElYdhR9DIWKTyQvIBMZIJpit7uoZjVkbd1WTlBG3mLQM3nOcz9wd_4kkX2TapE_uyGxBA",
+        "transcript_sha256": "53886ad3d2fb62065131b78169c4564beac5d0ca17cb4d33dbf0114025865e15",
+        "slot": 482594882,
+        "kid": "holo-gw",
+        "model": "holoio-stream"
+      },
+      "event_ok": true,
+      "transcript_ok": true,
+      "stream_receipt_ok": true,
+      "header_receipt_ok": true
+    },
+    "cohere_chat_sse": {
+      "name": "cohere_chat_sse",
+      "status": 200,
+      "path": "/v2/chat",
+      "ct": "text/event-stream; charset=utf-8",
+      "prefix_bytes": 502,
+      "receipt_event": {
+        "type": "receipt",
+        "schema": "holoio/sse-receipt/1",
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiOGUzMmFkNjdlMDkxZjU4M2ZhZDFjNWRmOWQ0NWJmNTAxNGNiZGQ3MzYxMjE0Y2IzZDgwOGI0ZmUyYWJmZjczNyIsImYiOiJob2xvLWYvMSIsImlkIjoiNjZiOTM3MmRmMDRiZWY3ODFlMjNmNWUyMmMyZDFhNTZlYmY0ZWYwOGE1M2RlYmVjZmIyZTY4Mzg3NDI3MmMxNSIsImlucHV0X3NoYSI6ImZhYjFiYWE2ZjEwMTRiNDdlNzc4MzBjY2E1ZjcwODQ5YzdlOWU3MTJiNzcxOGU5MzhlNjU3YjUzY2VhM2RjZDciLCJraW5kIjoiaW5mZXJlbmNlIiwibW9kZWxfc2hhIjoiN2MwMmU4YzY1MGNjN2U4ODM2OWRmYWI1ZmZkYjgwY2MwYjg5ZjhmOWYwMTA0YmNlODYxYTk4ZTJjYTg3ZmViNyIsIm91dHB1dF9zaGEiOiI4ZTMyYWQ2N2UwOTFmNTgzZmFkMWM1ZGY5ZDQ1YmY1MDE0Y2JkZDczNjEyMTRjYjNkODA4YjRmZTJhYmZmNzM3IiwicGF5bWVudCI6bnVsbCwic2lnX2FsZyI6ImVkMjU1MTkiLCJzbG90Ijo0ODI1OTQ5MTEsInRzIjoxNzk3NTA4MjEzNjk2LCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.T4CD2sk80s-9QFZR1X4ltjVp7_xCu6xhMiru7SP4iF6a4DjrQSTmUxZ2a_Iz7L0B3lRGcJRvCs09_oqRKW7QAQ",
+        "transcript_sha256": "8e32ad67e091f583fad1c5df9d45bf5014cbdd7361214cb3d808b4fe2abff737",
+        "slot": 482594911,
+        "kid": "holo-gw",
+        "model": "holoio-stream"
+      },
+      "event_ok": true,
+      "transcript_ok": true,
+      "stream_receipt_ok": true,
+      "header_receipt_ok": true
+    },
+    "ag_ui_sse": {
+      "name": "ag_ui_sse",
+      "status": 200,
+      "path": "/holoio/ag-ui",
+      "ct": "text/event-stream; charset=utf-8",
+      "prefix_bytes": 506,
+      "receipt_event": {
+        "type": "receipt",
+        "schema": "holoio/sse-receipt/1",
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiMjlmNzUxMThhNjY4NzM1ZjBhMjBmNDUxZTliOGNlOTRhNjI4MDE3ODc0MTNjNDg0M2VkYjI5ZjNiZjI1Zjk0NCIsImYiOiJob2xvLWYvMSIsImlkIjoiMzgxYmFhNmUwODM1MmJiOWIxNTI3ZTVlYTQ2ZjhkZGIxNmRiMWQyZmMxMTRiOTVlYzQyNDZlZGZkMzVkNjYzYyIsImlucHV0X3NoYSI6ImYyOGE0ODJkNTkzY2RmMjE5ZTEyNGQ0NjcwMDJhZjgyOTcxYjM5ZThjYzRmYjJjZTAwNTYwN2NjMjZjZDFmZTciLCJraW5kIjoiaW5mZXJlbmNlIiwibW9kZWxfc2hhIjoiN2MwMmU4YzY1MGNjN2U4ODM2OWRmYWI1ZmZkYjgwY2MwYjg5ZjhmOWYwMTA0YmNlODYxYTk4ZTJjYTg3ZmViNyIsIm91dHB1dF9zaGEiOiIyOWY3NTExOGE2Njg3MzVmMGEyMGY0NTFlOWI4Y2U5NGE2MjgwMTc4NzQxM2M0ODQzZWRiMjlmM2JmMjVmOTQ0IiwicGF5bWVudCI6bnVsbCwic2lnX2FsZyI6ImVkMjU1MTkiLCJzbG90Ijo0ODI1OTQ5MTEsInRzIjoxNzk3NTA4MjE0NjM1LCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.yoDXigBIN8ncBnpOKWUZQwfMe9QGyN8izmCxLztcmA0WJobRRSMwJkt8oxPUhc5PgBrHusUIxfEGoLbBwq7lCA",
+        "transcript_sha256": "29f75118a668735f0a20f451e9b8ce94a62801787413c4843edb29f3bf25f944",
+        "slot": 482594911,
+        "kid": "holo-gw",
+        "model": "holoio-stream"
+      },
+      "event_ok": true,
+      "transcript_ok": true,
+      "stream_receipt_ok": true,
+      "header_receipt_ok": true
+    },
+    "a2a_message_stream_sse": {
+      "name": "a2a_message_stream_sse",
+      "status": 200,
+      "path": "/holoio/a2a",
+      "ct": "text/event-stream; charset=utf-8",
+      "prefix_bytes": 1189,
+      "receipt_event": {
+        "type": "receipt",
+        "schema": "holoio/sse-receipt/1",
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiMTU1MjMxYWViMTUwZWZkZDZmNmJhZWQzMzEyZmI4MjRiMzhkODc2OGY3MjE4ZTg1OGJkNGVmY2FiNzhjNzc3NiIsImYiOiJob2xvLWYvMSIsImlkIjoiMjc1NGQ5OTc3MGM0NDI4YzNkMDYwMjBiNDFkOTAwOWExNWY4Y2JmYzBlZTZiYTk3Y2E4OTQ0YTE1MWJkY2I0OCIsImlucHV0X3NoYSI6IjgzMDZmODJlNTk3ZjAxMmViYWU5ZjA0NDBmMmNhMWMxZDI2MmIyNzZiNDgzOTgyMTBlZDY4YmI1M2Q2MGRkY2IiLCJraW5kIjoiaW5mZXJlbmNlIiwibW9kZWxfc2hhIjoiN2MwMmU4YzY1MGNjN2U4ODM2OWRmYWI1ZmZkYjgwY2MwYjg5ZjhmOWYwMTA0YmNlODYxYTk4ZTJjYTg3ZmViNyIsIm91dHB1dF9zaGEiOiIxNTUyMzFhZWIxNTBlZmRkNmY2YmFlZDMzMTJmYjgyNGIzOGQ4NzY4ZjcyMThlODU4YmQ0ZWZjYWI3OGM3Nzc2IiwicGF5bWVudCI6bnVsbCwic2lnX2FsZyI6ImVkMjU1MTkiLCJzbG90Ijo0ODI1OTQ5MTEsInRzIjoxNzk3NTA4MjE1NjAxLCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.OEPDV2QilNsKADkB5Tx9YG9pcQV13eVQq1zUEsTuuTT2sdljyaP2poz9iKs9_iTCj6uSI68BvyTFFoLYOSbcAw",
+        "transcript_sha256": "155231aeb150efdd6f6baed3312fb824b38d8768f7218e858bd4efcab78c7776",
+        "slot": 482594911,
+        "kid": "holo-gw",
+        "model": "holoio-stream"
+      },
+      "event_ok": true,
+      "transcript_ok": true,
+      "stream_receipt_ok": true,
+      "header_receipt_ok": true
+    },
+    "vercel_ui_stream_sse": {
+      "name": "vercel_ui_stream_sse",
+      "status": 200,
+      "path": "/holoio/v1/stream",
+      "ct": "text/event-stream; charset=utf-8",
+      "prefix_bytes": 746,
+      "receipt_event": {
+        "type": "receipt",
+        "schema": "holoio/sse-receipt/1",
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiNWM1MDM4MTk3YmQ5YzVkM2JhNDQyNzNlZmZjMzY3YWIyMWM1ZjZjZTc3OTQ5MDY3MGEwMWE1ZGRjNjliNzM3NiIsImYiOiJob2xvLWYvMSIsImlkIjoiYjcwMDhhNjVkMmMzMmQwYjNiNWJkZjM0NTEwNDE1NGQ4ZmFmYzg0MjQ4ZjIxYzRiNzVjNDU3NDM4MDQ1NDViYSIsImlucHV0X3NoYSI6ImNmZTBiZmFjZmY4NWQ1MmRmZmIzN2VkNjdkMjU1ZTBmNTg2YjJhMGUzNWU3YzIyZWQ4N2M5ZjkxZjkyYjkzMjkiLCJraW5kIjoiaW5mZXJlbmNlIiwibW9kZWxfc2hhIjoiN2MwMmU4YzY1MGNjN2U4ODM2OWRmYWI1ZmZkYjgwY2MwYjg5ZjhmOWYwMTA0YmNlODYxYTk4ZTJjYTg3ZmViNyIsIm91dHB1dF9zaGEiOiI1YzUwMzgxOTdiZDljNWQzYmE0NDI3M2VmZmMzNjdhYjIxYzVmNmNlNzc5NDkwNjcwYTAxYTVkZGM2OWI3Mzc2IiwicGF5bWVudCI6bnVsbCwic2lnX2FsZyI6ImVkMjU1MTkiLCJzbG90Ijo0ODI1OTQ5MTEsInRzIjoxNzk3NTA4MjE2NTY0LCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.d8R_E6c6cMYAJLMwjtQzL1LNHC-SlmGHCccd1j5e2pzpKFJoLocfkqr5tZVQRa3dkZ85BJ-gFVskqcK3R9ilDg",
+        "transcript_sha256": "5c5038197bd9c5d3ba44273effc367ab21c5f6ce779490670a01a5ddc69b7376",
+        "slot": 482594911,
+        "kid": "holo-gw",
+        "model": "holoio-stream"
+      },
+      "event_ok": true,
+      "transcript_ok": true,
+      "stream_receipt_ok": true,
+      "header_receipt_ok": true
+    },
+    "openai_structured_sse": {
+      "name": "openai_structured_sse",
+      "status": 200,
+      "path": "/v1/chat/completions",
+      "ct": "text/event-stream; charset=utf-8",
+      "prefix_bytes": 509,
+      "receipt_event": {
+        "type": "receipt",
+        "schema": "holoio/sse-receipt/1",
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiYjQ5NzAyNGVjY2E5ZDgxN2Y4ZTFmM2UyZjZjM2U3MTU5MmY2NWE3Zjc5YzYwOTEyNzg2MDdmMjMyMTdkMDAzMyIsImYiOiJob2xvLWYvMSIsImlkIjoiODkzMjhjYzUwZGNhNjI1Y2RkMzkxNmEzYzJjODcyMzMzZmE3OGNlYjZlMzFmODQwNTYxN2NhYWJhMzY2NTlmYSIsImlucHV0X3NoYSI6IjJlM2I5NmZjMTI5ZDQ5NGIxNzFjNTBjODU1NTFlZTIyYzI3MzQ0OTY1ZDMyMzE3Mjg4NTFlZDIzMmQ5MWM4OTgiLCJraW5kIjoiaW5mZXJlbmNlIiwibW9kZWxfc2hhIjoiN2MwMmU4YzY1MGNjN2U4ODM2OWRmYWI1ZmZkYjgwY2MwYjg5ZjhmOWYwMTA0YmNlODYxYTk4ZTJjYTg3ZmViNyIsIm91dHB1dF9zaGEiOiJiNDk3MDI0ZWNjYTlkODE3ZjhlMWYzZTJmNmMzZTcxNTkyZjY1YTdmNzljNjA5MTI3ODYwN2YyMzIxN2QwMDMzIiwicGF5bWVudCI6bnVsbCwic2lnX2FsZyI6ImVkMjU1MTkiLCJzbG90Ijo0ODI1OTQ5MTEsInRzIjoxNzk3NTA4MjE3NDczLCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.uiF0lH6GOveKbQGdHffO97emtdVZZCIJvGbaCk-Sc4sVfHnYCcFtalG646wFMQJ-4SnDaFQTALJBwAt3IsgCCg",
+        "transcript_sha256": "b497024ecca9d817f8e1f3e2f6c3e71592f65a7f79c6091278607f23217d0033",
+        "slot": 482594911,
+        "kid": "holo-gw",
+        "model": "holoio-stream"
+      },
+      "event_ok": true,
+      "transcript_ok": true,
+      "stream_receipt_ok": true,
+      "header_receipt_ok": true
+    }
+  },
+  "all_checks_true": true
+}

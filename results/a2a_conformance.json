@@ -1,6 +1,6 @@
 {
   "schema": "holoio/a2a-conformance/1",
-  "generated_unix": 1797506079,
+  "generated_unix": 1797508258,
   "endpoint": "https://rpc.holosol.xyz/holoio/a2a",
   "checks": {
     "a2a_agent_card": true,
@@ -29,9 +29,9 @@
     },
     "message_send": {
       "status": 200,
-      "task_id": "task_011b2f5347de4a5c9352",
+      "task_id": "task_5349bc6797e84ec38da5",
       "state": "completed",
-      "text": "Hello",
+      "text": "hello",
       "data": {
         "model": "holowire-qwen3.5-9b",
         "requestedModel": "holowire-qwen3.5-9b",
@@ -40,9 +40,9 @@
           "completion_tokens": 2,
           "total_tokens": 9
         },
-        "creditsCharged": 4,
-        "quoteMicroUsd": 178,
-        "contentSha256": "185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969"
+        "creditsCharged": 10,
+        "quoteMicroUsd": 511,
+        "contentSha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
       },
       "kind": "task",
       "history": 2,
@@ -67,7 +67,7 @@
         "working",
         "completed"
       ],
-      "text": "Hello",
+      "text": "hello",
       "final_flags": [
         false,
         null,

@@ -1,6 +1,6 @@
 {
   "schema": "holoio/responses-adapter-conformance/1",
-  "generated_unix": 1797504594,
+  "generated_unix": 1797508233,
   "checks": {
     "raw_responses_200": true,
     "raw_responses_receipt": true,
@@ -17,9 +17,9 @@
   "raw_responses": {
     "status": 200,
     "object": "response",
-    "id": "resp_4af4713ec66d4215b0115364",
+    "id": "resp_944dd1d15971443a8a6ae98f",
     "status_field": "completed",
-    "text": "hello",
+    "text": "Hello",
     "output_types": [
       "message"
     ],
@@ -37,13 +37,13 @@
     "receipt": {
       "ok": true,
       "sig": true,
-      "slot": 482578113
+      "slot": 482595002
     },
     "error": null
   },
   "raw_responses_retrieve": {
     "status": 200,
-    "id": "resp_4af4713ec66d4215b0115364"
+    "id": "resp_944dd1d15971443a8a6ae98f"
   },
   "raw_responses_stream": {
     "status": 200,
@@ -73,15 +73,15 @@
     "receipt": {
       "ok": true,
       "sig": true,
-      "slot": 482578149
+      "slot": 482595033
     },
-    "done_text": "Hello"
+    "done_text": "hello"
   },
   "sdk_responses": {
-    "id": "resp_9e9d5c41c63a46ffad7be515",
+    "id": "resp_f59da2c21ce34f61adececd9",
     "status": "completed",
     "model": "holowire-qwen3.5-9b",
-    "output_text": "hello",
+    "output_text": "Hello",
     "output_types": [
       "message"
     ]
@@ -94,10 +94,10 @@
   "sdk_responses_tools": {
     "status": "completed",
     "tools": 1,
-    "text": "hello"
+    "text": "Hello"
   },
   "sdk_responses_background": {
-    "id": "resp_bc1e1abfb33c4905991a7876",
+    "id": "resp_95b9056857af48cf88d97e83",
     "background": true,
     "status": "completed"
   },

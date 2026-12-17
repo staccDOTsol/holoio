@@ -918,6 +918,22 @@ class Handler(BaseHTTPRequestHandler):
         if isinstance(body, str):
             body = body.encode("utf-8")
         extra = dict(extra_headers or {})
+        # Uniform final SSE receipt event over the exact preceding transcript bytes.
+        if status == 200 and body and "text/event-stream" in (content_type or "").lower() and b"holoio/sse-receipt/1" not in body:
+            try:
+                _slot = finalized_slot()
+                if _slot > 0:
+                    prefix = bytes(body)
+                    shdr, _ = make_receipt_header(prefix, sha256_hex(self.path), sha256_hex(prefix), "holoio-stream", "holoio-stream", _slot)
+                    ev = {"type": "receipt", "schema": "holoio/sse-receipt/1", "receipt": shdr, "transcript_sha256": sha256_hex(prefix),
+                          "slot": _slot, "kid": load_key()[1], "model": "holoio-stream"}
+                    body = prefix + ("data: " + json.dumps(ev, separators=(",", ":")) + "\n\n").encode()
+                    extra = {k: v for k, v in extra.items() if str(k).lower() != "x-holo-receipt"}
+                    hdr, _ = make_receipt_header(body, sha256_hex(self.path), sha256_hex(body), "holoio-stream", "holoio-stream", _slot)
+                    extra["X-Holo-Receipt"] = hdr
+                    extra.setdefault("X-Holoio-Adapter", "holoio-sse")
+            except Exception:
+                pass
         # Every HTTP 200 success carries an Ed25519 hr1 receipt over the exact body bytes.
         if status == 200 and body and "x-holo-receipt" not in {str(k).lower() for k in extra}:
             try:

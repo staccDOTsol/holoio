@@ -59,7 +59,10 @@ def main() -> int:
     for ln in txt.splitlines():
         if ln.startswith("data: "):
             try:
-                events.append(json.loads(ln[6:]))
+                _ev = json.loads(ln[6:])
+                if _ev.get("type") == "receipt":
+                    continue
+                events.append(_ev)
             except Exception:
                 pass
     types = [e.get("type") for e in events]
