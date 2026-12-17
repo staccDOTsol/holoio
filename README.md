@@ -10,6 +10,8 @@ pipeline_tag: text-generation
 > **Models:** [HoloIO-1](https://huggingface.co/staccs/HoloIO-1) · [HoloIO-2](https://huggingface.co/staccs/HoloIO-2) · **Collection:** [HoloIO Lab](https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e) · **Gates:** 1–5 + 7 PASS (self-run), 6 measured/dropped · **No outside verifier yet · Coin not minted**
 <!-- /holoio-bookend-top -->
 
+> **Just use HoloIO.** One endpoint; the router picks the model and specialist, and every answer carries a signed receipt naming the model that gave it. Nobody has to work out what to run or who to pay.
+
 ## Downloads (torrent first, Tor mirror, GitHub fallback)
 
 - Site: https://holoio.app/downloads

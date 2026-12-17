@@ -1,5 +1,7 @@
 # HoloIO Desktop client
 
+**Just use HoloIO.** One endpoint; the router picks the model and specialist, and every answer carries a signed receipt naming the model that gave it. Nobody has to work out what to run or who to pay.
+
 Small Tkinter desktop client and CLI for HoloIO receipt gateway.
 
 - macOS/Linux: run `./HoloIO-Desktop.command` or `python3 holoio_desktop.py`

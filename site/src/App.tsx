@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Badge } from "@/components/ui/badge";
 import { PAGE_META } from "@/lib/meta";
+import { PITCH_BODY, PITCH_HEADLINE } from "@/lib/pitch";
 import { BenchPage } from "@/pages/Bench";
 import { DownloadsPage } from "@/pages/Downloads";
 import { HomePage } from "@/pages/Home";
@@ -47,6 +48,11 @@ export function App() {
           <Badge tone="bad">! Warning</Badge>
           <span className="text-muted">WIP. Most of this is not proven yet.</span>
         </div>
+        <section aria-label="Pitch" className="mb-6 max-w-[68ch] border-b border-border pb-4">
+          <p className="text-meta text-muted">
+            <span className="font-medium text-text">{PITCH_HEADLINE}</span> {PITCH_BODY}
+          </p>
+        </section>
         <div className={wide ? "w-full" : "w-full max-w-[68ch]"}>
           <Routes>
             <Route path="/" element={<HomePage />} />

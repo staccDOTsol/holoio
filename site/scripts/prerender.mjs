@@ -6,43 +6,46 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = resolve(root, "dist");
 const ssrDir = resolve(root, ".ssr");
 
+const PITCH =
+  "Just use HoloIO. One endpoint; the router picks the model and specialist, and every answer carries a signed receipt naming the model that gave it. Nobody has to work out what to run or who to pay.";
+
 const routes = [
-  { path: "/", title: "Holo", description: "Run it. Specialize it." },
-  { path: "/run", title: "Run - Holo", description: "Run it. Two models. Signed receipts." },
+  { path: "/", title: "Holo", description: PITCH },
+  { path: "/run", title: "Run - Holo", description: `${PITCH} Run it. Two models. Signed receipts.` },
   {
     path: "/specialize",
     title: "Specialize - Holo",
-    description: "Examples in. An expert out. The base does not change.",
+    description: `${PITCH} Examples in. An expert out. The base does not change.`,
   },
   {
     path: "/receipt",
     title: "Receipt - Holo",
-    description: "On a successful call: model_sha, input_sha, output_sha, body, slot, signature.",
+    description: `${PITCH} On a successful call: model_sha, input_sha, output_sha, body, slot, signature.`,
   },
   {
     path: "/status",
     title: "Status - Holo",
-    description: "HoloIO-1, HoloIO-2, receipts, models, bench, payments draft, and what is not yet.",
+    description: `${PITCH} HoloIO-1, HoloIO-2, receipts, models, bench, payments, and what is not yet.`,
   },
   {
     path: "/bench",
     title: "Bench - Holo",
-    description: "A finished bench cycle, or Not yet.",
+    description: `${PITCH} A finished bench cycle, or Not yet.`,
   },
   {
     path: "/why",
     title: "Why us - Holo",
-    description: "Comparison by axis, HoloIO now, and HoloIO endgame.",
+    description: `${PITCH} Comparison by axis, HoloIO now, and HoloIO endgame.`,
   },
   {
     path: "/whitepaper",
     title: "Whitepaper - Holo",
-    description: "HoloWire economics: every paid call carries the token buy-and-burn.",
+    description: `${PITCH} HoloWire economics: every paid call carries the token buy-and-burn.`,
   },
   {
     path: "/downloads",
     title: "Downloads - Holo",
-    description: "Torrent first. Tor mirror. GitHub release fallback.",
+    description: `${PITCH} Torrent first. Tor mirror. GitHub release fallback.`,
   },
 ];
 

@@ -1,5 +1,7 @@
 # Downloads, Tor mirror, torrents, desktop clients
 
+**Just use HoloIO.** One endpoint; the router picks the model and specialist, and every answer carries a signed receipt naming the model that gave it. Nobody has to work out what to run or who to pay.
+
 Live page: https://holoio.app/downloads
 
 - Tor hidden service mirror: `http://inx57hht3cakte4ym427ob2d5zwswen72hjahjquthvymonzvgf6lzad.onion/`
@@ -22,6 +24,6 @@ Live page: https://holoio.app/downloads
 ## Verification
 
 - Onion fetch via Tor SOCKS: HTTP 200, 75,158 bytes, 3.77 s.
-- Site UAT: 1482/1482 checks passed before deploy.
-- Site deployed live: holoio.app version `c0b3a664-a766-4286-b0c1-00c609f389dd`.
+- Site UAT: 1509/1509 checks passed before deploy.
+- Site deployed live: holoio.app version `95692027-de0c-4456-8886-8b93af0f7b72`.
 - Tor, download HTTP, and torrent seed services active, tor@default enabled for boot.

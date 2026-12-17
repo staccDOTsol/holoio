@@ -8,7 +8,7 @@ export function HomePage() {
       <h1 className="text-hero">Holo</h1>
 
       <div className="mt-6 flex flex-col gap-1 text-body">
-        <p>Run it. Specialize it.</p>
+        <p className="text-text">Run it. Specialize it.</p>
         <p className="text-muted">HoloIO-1 and HoloIO-2 return signed receipts. The key is on Solana.</p>
       </div>
 

@@ -570,6 +570,9 @@ const PAGES = {
 
 const ROUTES = Object.keys(PAGES);
 
+const PITCH_LINE =
+  "Just use HoloIO. One endpoint; the router picks the model and specialist, and every answer carries a signed receipt naming the model that gave it. Nobody has to work out what to run or who to pay.";
+
 const FORBIDDEN = [
   ["qwencoin", /\bqwencoin\b/i],
   ["qwen", /\bqwen\b/i],
@@ -820,6 +823,8 @@ const mobile = { width: 375, height: 812 };
     const bodyNorm = norm(data.bodyText);
 
     record(`${route}: title`, data.title === spec.title, `${data.title} != ${spec.title}`);
+    record(`${route}: pitch in main`, mainNorm.includes(PITCH_LINE), "pitch missing from <main>");
+    record(`${route}: metadata leads with pitch`, (data.description ?? "").startsWith(PITCH_LINE), data.description ?? "");
     record(`${route}: single h1 = "${spec.h1}"`, data.h1s.length === 1 && data.h1s[0] === spec.h1, JSON.stringify(data.h1s));
     record(`${route}: html lang`, data.lang === "en", data.lang);
     record(`${route}: body background #0a0a0b`, data.bodyBg === "rgb(10, 10, 11)", data.bodyBg);
@@ -947,6 +952,7 @@ const mobile = { width: 375, height: 812 };
     const staticRequired = spec.staticRequired ?? spec.required;
     record(`${route}: static SSR html 200`, res?.status() === 200, `status=${res?.status()}`);
     record(`${route}: static SSR has content (no JS)`, staticH1 === spec.h1 && staticRequired.every((p) => staticText.includes(p)));
+    record(`${route}: static SSR pitch`, staticText.includes(PITCH_LINE), "pitch missing from static html");
   }
 
   // Page-specific structural invariants.
