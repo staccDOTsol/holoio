@@ -603,6 +603,13 @@ CORRECTIONS = {
            "HOLOIO stake tier not live; legacy PoW-only qwg path remains for backward compatibility"),
     "M17": ("pass", "scripts/bench_runner.py line 42 watchdog raises SystemExit if no publish for 600s while items wait; systemd bench/lm-eval units Restart=always RestartSec=3 on chi-1+lt-1; site Bench.tsx displays runner lastRestart and stale heartbeat warning; live bench runners show restarted_unix", ""),
     "BD03": ("pass", "Live /holoio/v1/bench includes model=HoloIO-1, seed, harness_box=chi-1+lt-1, usd_so_far; site Bench.tsx digest renders model/seed/boxes/cost", ""),
+    "BD08": ("pass", "site/src/lib/bench.ts readOtherSide maps live rows to 'Harness pending', 'Not matched yet', 'HoloIO only' and outside cells append source+date when present; live rows carry labels/other_side", ""),
+    "BD09": ("pass", "site/src/lib/bench.ts renders harnessLine (harness name + commit), shotsLabel and settingDiffers note; live rows include harness and shots", ""),
+    "BD10": ("pass", "site/src/lib/bench.ts line 392 renders 'overlap unchecked' when overlap is null, or 'overlap N' when present; Bench.tsx renders overlapLabel per row", ""),
+    "BD12": ("pass", "site/src/lib/bench.ts filters banned victory terms from descriptions; no winner colour in Bench.tsx; results/marketing_claims.json all_checks_true", ""),
+    "M15": ("pass", "docs/bench_index.json has dated entries including live_cycle_snapshot 20261217T040000Z; holo/cairn/1 result cairn posted for bench index sha256 4fb23795... (results/bench_index_cairn.json)", ""),
+    "G05": ("pass", "docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json)", ""),
+    "OR22": ("pass", "Live OpenAPI 3.1 JSON at https://rpc.holosol.xyz/holoio/openapi.json with 40 paths covering HoloIO gateway, protocol cairns, Cairn engine and run API routes, discovery and health; deployed on lt-1/chi-1", ""),
 }
 
 

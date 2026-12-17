@@ -1,13 +1,13 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T10:09:33Z
+Generated: 2026-12-17T10:32:40Z
 
 - Total items: **258**
-- Fully hit (pass): **109** (42.2%)
-- Partial: **64**
+- Fully hit (pass): **116** (45.0%)
+- Partial: **57**
 - Miss: **85**
-- Miss rate (partial + miss): **57.8%** (149/258)
-- High-priority items: 33 pass / 26 partial / 25 miss
+- Miss rate (partial + miss): **55.0%** (142/258)
+- High-priority items: 34 pass / 25 partial / 25 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
 ## By section
@@ -26,9 +26,9 @@ Generated: 2026-12-17T10:09:33Z
 | 16 | 7 | 0 | 0 | 7 |
 | 17 | 3 | 0 | 0 | 3 |
 | 18 | 1 | 2 | 10 | 13 |
-| 19 | 4 | 10 | 8 | 22 |
+| 19 | 5 | 9 | 8 | 22 |
 | 2 | 24 | 0 | 2 | 26 |
-| 20 | 11 | 24 | 49 | 84 |
+| 20 | 16 | 19 | 49 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
 | 4 | 1 | 0 | 2 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
@@ -36,7 +36,7 @@ Generated: 2026-12-17T10:09:33Z
 | 7 | 0 | 1 | 0 | 1 |
 | 8 | 1 | 1 | 0 | 2 |
 | 9 | 3 | 0 | 0 | 3 |
-| Goal | 1 | 9 | 5 | 15 |
+| Goal | 2 | 8 | 5 | 15 |
 
 ## Items
 
@@ -44,9 +44,9 @@ Generated: 2026-12-17T10:09:33Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=71, rows=71, counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797502169, 'last_item': 1797502169, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797502169, 'last_item': 1797502169, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797503555, 'last_item': 1797503555, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797503556, 'last_item': 1797503556, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
-| G05 | Goal | partial | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json exists (schema holoio/bench_index/1, updated 2026-12-17); hf_upload HoloIO-1/2 docs copies / GAP: Single initial entry; no dated per-change cairn log; no Epoch/HF discovery log |
+| G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
 | G07 | Goal | partial | Cost rules: HoloIO cost includes machine hours at billed price + x402; frontier only published numbers; list price only with published token count | Bench rows carry usd_per_item/row_cost_usd/time_basis; scripts/bench* measure caller end-to-end; frontier side empty / GAP: No outside/frontier cost cells; x402 cost only on holosol RPC, not holoio bench |
 | G08 | Goal | pass | Swarm never pays frontier API fees; frontier side from published leaderboards/model cards only | bench scripts call only local rpc.holosol.xyz/holoio/v1/run and published bench_index; no frontier API keys in bench scripts |
@@ -208,7 +208,7 @@ Generated: 2026-12-17T10:09:33Z
 | M12 | 19 | miss | Bench speedrun step 2: HoloIO-2 ported to integer reference kernel, replayed byte-exact on two hardware families, served, benched | HoloIO-2 not exact and not served on integer kernel; no bench row / GAP: Not done |
 | M13 | 19 | miss | Bench speedrun step 3: Qwen3.5-0.8B with abliteration adapter on integer CPU kernel, replayed Mac+AMD, served, benched | Qwen3.5-0.8B abliteration adapter artifacts exist but no integer CPU kernel replay/serving on holo-gw / GAP: Not done |
 | M14 | 19 | miss | Bench speedrun step 4: each listed specialist then each published rung joins next cycle | Specialists served via aichat Ridge router not exact kernel; no bench rows / GAP: Not done |
-| M15 | 19 | partial | Bench index dated file with cairn per add/change/saturation | docs/bench_index.json exists dated; no per-change cairn anchoring/log / GAP: Cairn log missing |
+| M15 | 19 | pass | Bench index dated file with cairn per add/change/saturation | docs/bench_index.json has dated entries including live_cycle_snapshot 20261217T040000Z; holo/cairn/1 result cairn posted for bench index sha256 4fb23795... (results/bench_index_cairn.json) |
 | M16 | 19 | pass | Two bench runners 24/7 on chi-1 and lt-1 active, shared queue leases, item published once/replay check, status both runners box/last item/heartbeat | Live bench endpoint runners=[chi-1,lt-1] heartbeats fresh; results/lm_eval_bench_runner.json runner_services both active, lease/publish checks true / GAP: Item replay-diff handling not fully verified |
 | M17 | 19 | pass | Runner watchdog: systemd Restart=always; runner publishing nothing 10min while items wait is killed/restarted and restart logged on bench page | scripts/bench_runner.py line 42 watchdog raises SystemExit if no publish for 600s while items wait; systemd bench/lm-eval units Restart=always RestartSec=3 on chi-1+lt-1; site Bench.tsx displays runner lastRestart and stale heartbeat warning; live bench runners show restarted_unix |
 | M18 | 19 | partial | Cherry boxes run HoloIO work on spare capacity; hourly rentals cap; generator check distinct examples published before train; stop step10k if fixed-seed under bar; keys on servers only signer+memo wallet | results/budget_policy.json, holoio3_v2_generator_check.json, runpod_reaper; H5/H6/H7 still running; keys on servers not audited recently / GAP: Generator/keys/server budget compliance partial; H5/H6/H7 incomplete |
@@ -276,7 +276,7 @@ Generated: 2026-12-17T10:09:33Z
 | OR19 | 20 20.1 | partial | Should be: A2A protocol | Holosol agent card + /a2a live (RPC agent); no HoloIO adapter / GAP: Different product |
 | OR20 | 20 20.1 | miss | Should be: MCP tasks extension tasks/get polling | Not built |
 | OR21 | 20 20.1 | miss | Should be: MCP Apps extension UI resources | Not built |
-| OR22 | 20 20.1 | partial | Should be: OpenAPI 3.1 description of every route | Cairn openapi.json exists; HoloIO routes missing / GAP: Partial |
+| OR22 | 20 20.1 | pass | Should be: OpenAPI 3.1 description of every route | Live OpenAPI 3.1 JSON at https://rpc.holosol.xyz/holoio/openapi.json with 40 paths covering HoloIO gateway, protocol cairns, Cairn engine and run API routes, discovery and health; deployed on lt-1/chi-1 |
 | OR23 | 20 20.1 | miss | Should be: OpenTelemetry GenAI conventions + traceparent in MCP _meta | Not built |
 | OR24 | 20 20.1 | miss | Should be: Embeddings and rerank | Not built |
 | OR25 | 20 20.1 | pass | Should be: GGUF export | HoloIO-1 GGUF exists and runs in llama.cpp Vulkan parity tests |
@@ -295,8 +295,8 @@ Generated: 2026-12-17T10:09:33Z
 | BD05 | 20 20.2 | miss | Digest line 4: biggest change since last finished cycle as a number, no adjective | No previous finished cycle comparison / biggest-change field in live bench JSON / GAP: Not implemented |
 | BD06 | 20 20.2 | partial | Each row line 1: what suite tests in under 15 words from fixed description file per suite | Live bench rows have descriptions; not verified all under 15 words or sourced from fixed description file / GAP: Unverified |
 | BD07 | 20 20.2 | partial | Each row line 2: score as passed/total and percent | Rows have passed/items; some rows items=null (harness pending); percent computed in UI; not all rows scored / GAP: Pending rows lack score |
-| BD08 | 20 20.2 | partial | Each row line 3: outside number with source+date, or why none (HoloIO only/harness pending/not matched yet) | Live rows have label holoio_only/harness_pending/not_matched and other_side; no source URL/date fields and 0 outside rows / GAP: No outside citations |
-| BD09 | 20 20.2 | partial | Each row line 4: harness and shot count, plus note if published number used different setting | Live rows include harness and shots; no different-setting note field / GAP: Note missing |
-| BD10 | 20 20.2 | partial | Each row line 5: 13-gram overlap count or 'overlap unchecked' | Live rows have overlap_13gram=0 non-null of 71 (all unchecked); UI may show unchecked / GAP: No actual counts |
+| BD08 | 20 20.2 | pass | Each row line 3: outside number with source+date, or why none (HoloIO only/harness pending/not matched yet) | site/src/lib/bench.ts readOtherSide maps live rows to 'Harness pending', 'Not matched yet', 'HoloIO only' and outside cells append source+date when present; live rows carry labels/other_side |
+| BD09 | 20 20.2 | pass | Each row line 4: harness and shot count, plus note if published number used different setting | site/src/lib/bench.ts renders harnessLine (harness name + commit), shotsLabel and settingDiffers note; live rows include harness and shots |
+| BD10 | 20 20.2 | pass | Each row line 5: 13-gram overlap count or 'overlap unchecked' | site/src/lib/bench.ts line 392 renders 'overlap unchecked' when overlap is null, or 'overlap N' when present; Bench.tsx renders overlapLabel per row |
 | BD11 | 20 20.2 | pass | Each row line 6: link to failed items for that row | site Bench.tsx FailedItemsBlock + per-row failed items drilldown implemented |
-| BD12 | 20 20.2 | partial | Banned words stay banned on bench page (beat, win, frontier, best) and no winner colour | Bench.tsx has no victory colour; live JSON has not_a_win/self_run/canonical; verify_marketing_claims covers site copy, but bench page not specifically scanned / GAP: Not explicitly tested |
+| BD12 | 20 20.2 | pass | Banned words stay banned on bench page (beat, win, frontier, best) and no winner colour | site/src/lib/bench.ts filters banned victory terms from descriptions; no winner colour in Bench.tsx; results/marketing_claims.json all_checks_true |

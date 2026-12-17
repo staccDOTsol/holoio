@@ -1,0 +1,21 @@
+{
+  "schema": "holoio/bench-index-source-check/1",
+  "generated_unix": 1797503472,
+  "epoch_ai": {
+    "url": "https://epoch.ai/benchmarks",
+    "http_status": 200,
+    "bytes": 148429,
+    "contains_benchmark": true
+  },
+  "hf_datasets": {
+    "url": "https://huggingface.co/api/datasets?search=benchmark&limit=5",
+    "http_status": 200,
+    "datasets": [
+      "inria-soda/tabular-benchmark",
+      "RoboDojo-Benchmark/RoboDojo",
+      "bop-benchmark/hot3d",
+      "simular-ai/sai-osworld-v2-benchmark-runs",
+      "nebulaanish/quick-canvas-benchmark"
+    ]
+  }
+}

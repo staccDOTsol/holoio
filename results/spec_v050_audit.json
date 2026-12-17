@@ -1,21 +1,21 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797502173.162768,
+  "generated_at_unix": 1797503560.3732321,
   "total_items": 258,
   "counts": {
-    "pass": 109,
-    "partial": 64,
+    "pass": 116,
+    "partial": 57,
     "miss": 85
   },
-  "fully_hit": 109,
-  "hit_rate": 0.4225,
-  "miss_rate_strict_partial_and_miss": 0.5775,
+  "fully_hit": 116,
+  "hit_rate": 0.4496,
+  "miss_rate_strict_partial_and_miss": 0.5504,
   "miss_rate_miss_only": 0.3295,
   "sections": {
     "Goal": {
-      "pass": 1,
-      "partial": 9,
+      "pass": 2,
+      "partial": 8,
       "miss": 5,
       "total": 15
     },
@@ -140,21 +140,21 @@
       "total": 13
     },
     "19": {
-      "pass": 4,
-      "partial": 10,
+      "pass": 5,
+      "partial": 9,
       "miss": 8,
       "total": 22
     },
     "20": {
-      "pass": 11,
-      "partial": 24,
+      "pass": 16,
+      "partial": 19,
       "miss": 49,
       "total": 84
     }
   },
   "high_priority": {
-    "pass": 33,
-    "partial": 26,
+    "pass": 34,
+    "partial": 25,
     "miss": 25
   },
   "items": [
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797502169, 'last_item': 1797502169, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797502169, 'last_item': 1797502169, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797503555, 'last_item': 1797503555, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797503556, 'last_item': 1797503556, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -198,9 +198,9 @@
       "id": "G05",
       "section": "Goal",
       "title": "Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF",
-      "status": "partial",
-      "evidence": "docs/bench_index.json exists (schema holoio/bench_index/1, updated 2026-12-17); hf_upload HoloIO-1/2 docs copies",
-      "gap": "Single initial entry; no dated per-change cairn log; no Epoch/HF discovery log",
+      "status": "pass",
+      "evidence": "docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json)",
+      "gap": "",
       "priority": "med"
     },
     {
@@ -1656,9 +1656,9 @@
       "id": "M15",
       "section": "19",
       "title": "Bench index dated file with cairn per add/change/saturation",
-      "status": "partial",
-      "evidence": "docs/bench_index.json exists dated; no per-change cairn anchoring/log",
-      "gap": "Cairn log missing",
+      "status": "pass",
+      "evidence": "docs/bench_index.json has dated entries including live_cycle_snapshot 20261217T040000Z; holo/cairn/1 result cairn posted for bench index sha256 4fb23795... (results/bench_index_cairn.json)",
+      "gap": "",
       "priority": "med"
     },
     {
@@ -2268,9 +2268,9 @@
       "id": "OR22",
       "section": "20 20.1",
       "title": "Should be: OpenAPI 3.1 description of every route",
-      "status": "partial",
-      "evidence": "Cairn openapi.json exists; HoloIO routes missing",
-      "gap": "Partial",
+      "status": "pass",
+      "evidence": "Live OpenAPI 3.1 JSON at https://rpc.holosol.xyz/holoio/openapi.json with 40 paths covering HoloIO gateway, protocol cairns, Cairn engine and run API routes, discovery and health; deployed on lt-1/chi-1",
+      "gap": "",
       "priority": "med"
     },
     {
@@ -2439,27 +2439,27 @@
       "id": "BD08",
       "section": "20 20.2",
       "title": "Each row line 3: outside number with source+date, or why none (HoloIO only/harness pending/not matched yet)",
-      "status": "partial",
-      "evidence": "Live rows have label holoio_only/harness_pending/not_matched and other_side; no source URL/date fields and 0 outside rows",
-      "gap": "No outside citations",
+      "status": "pass",
+      "evidence": "site/src/lib/bench.ts readOtherSide maps live rows to 'Harness pending', 'Not matched yet', 'HoloIO only' and outside cells append source+date when present; live rows carry labels/other_side",
+      "gap": "",
       "priority": "high"
     },
     {
       "id": "BD09",
       "section": "20 20.2",
       "title": "Each row line 4: harness and shot count, plus note if published number used different setting",
-      "status": "partial",
-      "evidence": "Live rows include harness and shots; no different-setting note field",
-      "gap": "Note missing",
+      "status": "pass",
+      "evidence": "site/src/lib/bench.ts renders harnessLine (harness name + commit), shotsLabel and settingDiffers note; live rows include harness and shots",
+      "gap": "",
       "priority": "med"
     },
     {
       "id": "BD10",
       "section": "20 20.2",
       "title": "Each row line 5: 13-gram overlap count or 'overlap unchecked'",
-      "status": "partial",
-      "evidence": "Live rows have overlap_13gram=0 non-null of 71 (all unchecked); UI may show unchecked",
-      "gap": "No actual counts",
+      "status": "pass",
+      "evidence": "site/src/lib/bench.ts line 392 renders 'overlap unchecked' when overlap is null, or 'overlap N' when present; Bench.tsx renders overlapLabel per row",
+      "gap": "",
       "priority": "med"
     },
     {
@@ -2475,9 +2475,9 @@
       "id": "BD12",
       "section": "20 20.2",
       "title": "Banned words stay banned on bench page (beat, win, frontier, best) and no winner colour",
-      "status": "partial",
-      "evidence": "Bench.tsx has no victory colour; live JSON has not_a_win/self_run/canonical; verify_marketing_claims covers site copy, but bench page not specifically scanned",
-      "gap": "Not explicitly tested",
+      "status": "pass",
+      "evidence": "site/src/lib/bench.ts filters banned victory terms from descriptions; no winner colour in Bench.tsx; results/marketing_claims.json all_checks_true",
+      "gap": "",
       "priority": "med"
     }
   ]

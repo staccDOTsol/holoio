@@ -419,6 +419,19 @@ def _openapi_payload():
         "/cairn/runs/{run_id}/cancel": op("Cancel an active run", "post", False, params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
         "/cairn/runs/{run_id}/hints": op("Inject a hint into a run", "post", True, params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
         "/cairn/settings": op("Cairn engine timeout settings"),
+        "/cairn/projects/{project_id}": op("Get or delete a Cairn project", params=[{"name": "project_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/projects/{project_id}/hints": op("Add hint to Cairn project", "post", True, params=[{"name": "project_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/projects/{project_id}/intents": op("Create Cairn intent", "post", True, params=[{"name": "project_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/projects/{project_id}/complete": op("Complete Cairn project toward goal", "post", True, params=[{"name": "project_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/projects/{project_id}/reopen": op("Reopen completed Cairn project", "post", True, params=[{"name": "project_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/projects/{project_id}/export": op("Export Cairn project YAML/timeline", params=[{"name": "project_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/projects/{project_id}/status": op("Update Cairn project status", "put", True, params=[{"name": "project_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/projects/{project_id}/title": op("Update Cairn project title", "put", True, params=[{"name": "project_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/llms.txt": op("Discovery llms.txt"),
+        "/.well-known/x402.json": op("Discovery x402 resource catalog"),
+        "/.well-known/mcp.json": op("Discovery MCP server card"),
+        "/.well-known/agent-card.json": op("Discovery A2A agent card"),
+        "/health": op("Registry health"),
     }
     paths["/holoio/v1/cairns"]["post"] = {"summary": "Submit signed holo/cairn/1 or legacy qwg/cairn/1 cairn", "requestBody": {"required": True, "content": json_body}, "responses": dict(ok_json)}
     return {
