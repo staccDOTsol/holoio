@@ -26,6 +26,6 @@ Live page: https://holoio.app/downloads
 
 - Onion fetch via Tor SOCKS: HTTP 200, 75,158 bytes, 3.77 s.
 - Site UAT: 1518/1518 checks passed before deploy.
-- Site deployed live: holoio.app version `1b6c7bbe-f5ee-4b54-8b35-52ec57fecb82`; all 9 routes show privacy-first/abliterated-first/no-operator pitch + meta and onion links.
+- Site deployed live: holoio.app version `2d7dad28-252f-4959-862f-a3479a3f817b`; all 9 routes show privacy-first/abliterated-first/no-operator pitch + meta and onion links.
 - Site onion mirror: `holoio-site-http.service` on lt-1 (127.0.0.1:8098) + Tor hidden service `ngdvblcxyxatwwm453lijliu6kt5lekfieoil6qx6a45kakoncshczid.onion`, verified via Tor SOCKS HTTP 200 (home 8880 bytes, run/whitepaper/downloads 200).
 - Tor, download HTTP, and torrent seed services active, tor@default enabled for boot.

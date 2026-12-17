@@ -7366,21 +7366,20 @@ function __holoB64u(bytes) {
   return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 var __holoSlotCache = { slot: 0, ts: 0 };
+async function __holoSlotFromRpc(url) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getSlot", params: [{ commitment: "finalized" }] }), signal: AbortSignal.timeout(1500) });
+  if (!r.ok) throw new Error("slot rpc " + r.status);
+  const j = await r.json();
+  if (j && Number.isInteger(j.result) && j.result > 0) return j.result;
+  throw new Error("bad slot");
+}
 async function __holoFinalizedSlot() {
   const now = Date.now();
-  if (__holoSlotCache.slot > 0 && now - __holoSlotCache.ts < 4000) return __holoSlotCache.slot;
-  for (let attempt = 0; attempt < 4; attempt++) {
-    for (const url of ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com", "https://solana.drpc.org"]) {
-      try {
-        const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getSlot", params: [{ commitment: "finalized" }] }), signal: AbortSignal.timeout(2200) });
-        if (r.ok) {
-          const j = await r.json();
-          if (j && Number.isInteger(j.result) && j.result > 0) { __holoSlotCache = { slot: j.result, ts: now }; return j.result; }
-        }
-      } catch (e) {}
-    }
-    await new Promise((resolve) => setTimeout(resolve, 120));
-  }
+  if (__holoSlotCache.slot > 0 && now - __holoSlotCache.ts < 60000) return __holoSlotCache.slot;
+  try {
+    const slot = await Promise.any(["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com", "https://solana.drpc.org"].map((url) => __holoSlotFromRpc(url)));
+    if (Number.isInteger(slot) && slot > 0) { __holoSlotCache = { slot: slot, ts: now }; return slot; }
+  } catch (e) {}
   return __holoSlotCache.slot || 0;
 }
 function __holoHex(bytes) {
@@ -7431,16 +7430,16 @@ async function __holoioFetchJson(url, timeoutMs = 3500) {
 }
 async function __holoioGetManifest() {
   const now = Date.now();
-  if (__holoioBridgeCache.manifest && now - __holoioBridgeCache.manifestTs < 10000) return __holoioBridgeCache.manifest;
+  if (__holoioBridgeCache.manifest && now - __holoioBridgeCache.manifestTs < 60000) return __holoioBridgeCache.manifest;
   const j = await __holoioFetchJson("https://rpc.holosol.xyz/v1/models");
   __holoioBridgeCache.manifest = j; __holoioBridgeCache.manifestTs = now; return j;
 }
 async function __holoioGetPricing() {
   const now = Date.now();
-  if (__holoioBridgeCache.pricing && now - __holoioBridgeCache.pricingTs < 30000) return __holoioBridgeCache.pricing;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  if (__holoioBridgeCache.pricing && now - __holoioBridgeCache.pricingTs < 120000) return __holoioBridgeCache.pricing;
+  for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const j = await __holoioFetchJson("https://rpc.holosol.xyz/holoio/v1/pricing", 4000);
+      const j = await __holoioFetchJson("https://rpc.holosol.xyz/holoio/v1/pricing", 2500);
       if (j && j.models) { __holoioBridgeCache.pricing = j; __holoioBridgeCache.pricingTs = now; return j; }
     } catch (e) {}
     await new Promise((resolve) => setTimeout(resolve, 150));

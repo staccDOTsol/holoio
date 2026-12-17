@@ -77,7 +77,8 @@ def _generate(messages: list, max_new_tokens: int) -> tuple[str, int, int]:
     except Exception:
         text = "\n".join(f"{m.get('role')}: {m.get('content')}" for m in messages) + "\nassistant:"
     enc = tok(text, return_tensors="pt", truncation=True, max_length=4096)
-    with LOCK:
+    import torch
+    with LOCK, torch.inference_mode():
         out = model.generate(**enc, max_new_tokens=max(1, min(1024, max_new_tokens)), do_sample=False,
                              pad_token_id=tok.eos_token_id)
     gen = out[0][enc["input_ids"].shape[1]:]
