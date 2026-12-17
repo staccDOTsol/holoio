@@ -4,7 +4,7 @@ Live since 2026-12-17 21:38Z. Root cause of the 522 outage: `rpc.holosol.xyz` A 
 
 ## Self-heal watchdog (chi-1 systemd timer)
 
-- Unit: `holoio-selfheal.timer` -> `holoio-selfheal.service` (oneshot) every 60s on chi-1 (`185.8.107.229`).
+- Unit: `holoio-selfheal.timer` -> `holoio-selfheal.service` (oneshot) every 30s on chi-1 (`185.8.107.229`).
 - Script: `/usr/local/bin/holoio_selfheal.py` (source `scripts/selfheal_policy.py`).
 - State/log: `/var/lib/holoio-selfheal/state.json`, `/var/lib/holoio-selfheal/selfheal.log`.
 - Credential: chi-1 root SSH key authorized on lt-1 (`CHI_TO_LT_SSH_OK` verified); Cherry API key at `/root/.cherry.key` (mode 600) for server `1091393` (`holosol-lt-1`).
@@ -15,7 +15,7 @@ Live since 2026-12-17 21:38Z. Root cause of the 522 outage: `rpc.holosol.xyz` A 
 2. SSH probe to lt-1 (`echo LT_OK`).
 3. If lt-1 reachable: start any inactive critical unit (`caddy`, `holowire-registry`, `holowire-compute-registry`, `cairn-server`, `cairn-keeper`, `holo-gw`, `holoio-openai-adapter`, `holoio-local-chat-abliterated`, `holoio-local-chat`, `holoio-local-ladder`); restart `holoio-local-chat-abliterated` if `127.0.0.1:19126/health` != 200. If rpc still unhealthy, reload/restart caddy.
 4. If rpc still unhealthy while SSH works: increments consecutive-fail counter for next tick.
-5. If lt-1 unreachable and rpc unhealthy for 3 consecutive runs (~3 min): calls Cherry Servers API `POST /servers/1091393/actions {"type":"reboot"}` with a 15 min cooldown between reboots, logs the action, resets counter on success.
+5. If lt-1 unreachable and rpc unhealthy for 2 consecutive runs (~1 min at 30s cadence): calls Cherry Servers API `POST /servers/1091393/actions {"type":"reboot"}` with a 15 min cooldown between reboots, logs the action, resets counter on success.
 6. chi-1 local critical units (`caddy`, `holowire-registry`, `holowire-compute-registry`, `cairn-server`) checked and restarted if inactive.
 7. Writes state JSON + appends only actionable/OK lines to log (quiet polling).
 
@@ -47,5 +47,5 @@ Live since 2026-12-17 21:38Z. Root cause of the 522 outage: `rpc.holosol.xyz` A 
 
 ## Remaining manual/external dependencies
 
-- Cloudflare DNS API token in Wrangler config lacks DNS edit scope (403 on dns_records), so DNS failover rpc.holosol.xyz -> chi-1 cannot be automated from here; Cherry API reboot auto-heal covers lt-1 host outage (RTO ~2-4 min: 3 min detection + reboot ~1 min), Wrangler OAuth token refresh requires periodic `wrangler whoami` or login when expired (~1h token).
+- Cloudflare DNS API token in Wrangler config lacks DNS edit scope (403 on dns_records), so DNS failover rpc.holosol.xyz -> chi-1 cannot be automated from here; Cherry API reboot auto-heal covers lt-1 host outage (RTO ~1.5-3 min: ~1 min detection + reboot ~1 min), Wrangler OAuth token refresh requires periodic `wrangler whoami` or login when expired (~1h token).
 - AMD C: wipe requires booting AMD from HoloIO Userland ISO/PXE (physical/KVM); cannot be done from inside running Windows over SSH.

@@ -6,7 +6,7 @@ Runs every 60s on chi-1 (always-on replica). Policy:
   2. If lt-1 is reachable: restart any inactive critical unit (caddy, registries,
      cairn-server, cairn-keeper, holo-gw, holoio-openai-adapter, local chat models).
      If rpc is unhealthy, restart caddy + adapter/gw and re-probe.
-  3. If lt-1 is UNREACHABLE and rpc is unhealthy for 3 consecutive runs (~3 min),
+  3. If lt-1 is UNREACHABLE and rpc is unhealthy for 2 consecutive runs (~1 min at 30s timer),
      call Cherry Servers API reboot for holosol-lt-1 (server 1091393), with a
      15 minute cooldown between reboots. Log and continue.
   4. Ensure chi-1 local critical units are active; restart if not.
@@ -178,7 +178,7 @@ def main() -> int:
         fail_count += 1
     else:
         fail_count += 1
-        if fail_count >= 3 and (t - last_reboot) >= 900:
+        if fail_count >= 2 and (t - last_reboot) >= 900:
             if APPLY:
                 ok, msg = cherry_reboot()
                 actions.append("cherry_reboot:" + ("ok" if ok else msg))

@@ -1,10 +1,10 @@
 {
   "schema": "holoio/gap-workers-status/2",
-  "updated_unix": 1797544066,
-  "collected": 33,
+  "updated_unix": 1797544410,
+  "collected": 36,
   "counts": {
     "blocked": 1,
-    "partial": 27,
+    "partial": 30,
     "miss": 2,
     "unknown": 2,
     "pass": 1
@@ -89,6 +89,12 @@
       "title": "# gap_k01 \u2014 K01 result"
     },
     {
+      "worker": "gap_k02",
+      "proposed_status": "partial",
+      "bytes": 7056,
+      "title": "# K02 \u2014 Verify: verifiers bond coin to be VRF-assigned audits live"
+    },
+    {
       "worker": "gap_k03",
       "proposed_status": "partial",
       "bytes": 6586,
@@ -99,6 +105,12 @@
       "proposed_status": "pass",
       "bytes": 10352,
       "title": "# K04 \u2014 Cairn tier: staked keys get swarm rate limits; anonymous public limits live"
+    },
+    {
+      "worker": "gap_k05",
+      "proposed_status": "partial",
+      "bytes": 6385,
+      "title": "# RESULT \u2014 gap_k05 (K05)"
     },
     {
       "worker": "gap_k06",
@@ -117,6 +129,12 @@
       "proposed_status": "partial",
       "bytes": 9321,
       "title": "# K09 result \u2014 gap_k09"
+    },
+    {
+      "worker": "gap_l07",
+      "proposed_status": "partial",
+      "bytes": 5766,
+      "title": "# RESULT \u2014 gap_l07"
     },
     {
       "worker": "gap_l11",
