@@ -610,6 +610,8 @@ _FILES: dict[str, dict] = {}
 _FILE_CONTENT: dict[str, bytes] = {}
 _BATCHES_OPENAI: dict[str, dict] = {}
 _GEMINI_FILES: dict[str, dict] = {}
+_A2A_TASKS: dict[str, dict] = {}
+_ACP_SESSIONS: dict[str, dict] = {}
 
 
 def parse_multipart(content_type: str, raw: bytes) -> dict:
@@ -664,6 +666,25 @@ def store_file(filename: str, purpose: str, data: bytes) -> dict:
     _FILES[fid] = meta
     _FILE_CONTENT[fid] = data
     return meta
+
+
+def a2a_agent_card() -> dict:
+    return {
+        "name": "HoloIO routed swarm",
+        "description": "HoloIO stateless multi-model routed gateway exposed as an A2A agent: paid routed chat with verified hr1 receipts, task artifacts and SSE streaming updates.",
+        "url": PUBLIC + "/holoio/a2a",
+        "provider": {"organization": "HoloIO", "url": "https://holoio.app"},
+        "version": "0.50.0",
+        "protocolVersion": "0.3.0",
+        "capabilities": {"streaming": True, "pushNotifications": False, "stateTransitionHistory": True, "extendedAgentCard": False},
+        "defaultInputModes": ["text/plain", "application/json"],
+        "defaultOutputModes": ["text/plain", "application/json"],
+        "skills": [{"id": "holoio-chat", "name": "HoloIO routed chat", "description": "Route a text message through the HoloIO model graph and return an answer task with receipt",
+                    "tags": ["chat", "routed-swarm", "holoio"], "examples": ["Reply with one word: hello"], "inputModes": ["text/plain"], "outputModes": ["text/plain", "application/json"]}],
+        "supportedInterfaces": [{"url": PUBLIC + "/holoio/a2a", "protocolBinding": "JSONRPC", "protocolVersion": "0.3.0"}],
+        "securitySchemes": {"holosolPrepaid": {"type": "apiKey", "in": "header", "name": "Authorization"}},
+        "security": [{"holosolPrepaid": []}],
+    }
 
 
 def store_gemini_file(display_name: str, mime_type: str, data: bytes) -> dict:
@@ -1803,6 +1824,208 @@ class Handler(BaseHTTPRequestHandler):
         hdr, _ = make_receipt_header(body, sha256_hex(canonical_json({"model": model, "instances": instances})), sha256_hex(json.dumps(preds, sort_keys=True, separators=(",", ":"))), model, last_resolved, slot)
         return self._send(200, body, extra_headers={"X-Holo-Receipt": hdr, "X-Holoio-Adapter": "vertex-predict"})
 
+    # ---------------- A2A (Agent2Agent) ----------------
+    def _a2a_agent_card_get(self):
+        body = json.dumps(a2a_agent_card(), separators=(",", ":")).encode()
+        try:
+            slot = finalized_slot()
+            if slot > 0:
+                hdr, _ = make_receipt_header(body, sha256_hex("a2a-agent-card"), sha256_hex(body), "a2a-agent-card", "holoio", slot)
+                return self._send(200, body, extra_headers={"X-Holo-Receipt": hdr, "X-Holoio-Adapter": "a2a-agent-card"})
+        except Exception:
+            pass
+        return self._send(200, body)
+
+    def _handle_a2a_post(self, req: dict, session: str):
+        msg_id = req.get("id")
+        if req.get("jsonrpc") != "2.0" or not isinstance(req.get("method"), str):
+            return self._send(200, json.dumps({"jsonrpc": "2.0", "id": msg_id, "error": {"code": -32600, "message": "Invalid Request"}}).encode())
+        method = req["method"]
+        params = req.get("params") if isinstance(req.get("params"), dict) else {}
+        def rpc_err(code, message):
+            return self._send(200, json.dumps({"jsonrpc": "2.0", "id": msg_id, "error": {"code": code, "message": message}}).encode())
+        if method == "tasks/get":
+            tid = params.get("id")
+            if not isinstance(tid, str) or not tid:
+                return rpc_err(-32602, "Invalid params: id required")
+            task = _A2A_TASKS.get(tid)
+            if not task:
+                return rpc_err(-32001, "Task not found: " + tid)
+            return self._send(200, json.dumps({"jsonrpc": "2.0", "id": msg_id, "result": task}).encode())
+        if method == "tasks/cancel":
+            tid = params.get("id")
+            if not isinstance(tid, str) or not tid:
+                return rpc_err(-32602, "Invalid params: id required")
+            task = _A2A_TASKS.get(tid)
+            if not task:
+                return rpc_err(-32001, "Task not found: " + tid)
+            if task["status"]["state"] in ("completed", "canceled", "failed"):
+                return rpc_err(-32002, "Task cannot be canceled in state " + task["status"]["state"])
+            task["status"]["state"] = "canceled"
+            return self._send(200, json.dumps({"jsonrpc": "2.0", "id": msg_id, "result": task}).encode())
+        if method not in ("message/send", "message/stream"):
+            return rpc_err(-32601, "Method not found: " + method)
+        if not session:
+            err = {"jsonrpc": "2.0", "id": msg_id, "error": {"code": -32001, "message": "Unauthorized: missing HoloSol prepaid key"}}
+            return self._send(401, json.dumps(err).encode(), extra_headers={"WWW-Authenticate": "Bearer realm=\"holoio-a2a\""})
+        message = params.get("message") if isinstance(params.get("message"), dict) else {}
+        parts = message.get("parts") if isinstance(message.get("parts"), list) else []
+        text = " ".join(str(p.get("text") or "") for p in parts if isinstance(p, dict) and isinstance(p.get("text"), str)).strip()
+        if not text:
+            return rpc_err(-32602, "Invalid params: message.parts with text required")
+        md_in = params.get("metadata") if isinstance(params.get("metadata"), dict) else {}
+        model = str(md_in.get("model") or params.get("model") or DEFAULT_MODEL)
+        max_tokens = int(md_in.get("maxTokens") or 256)
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._send(503, json.dumps({"jsonrpc": "2.0", "id": msg_id, "error": {"code": -32603, "message": "Finalized Solana slot unavailable"}}).encode())
+        up = upstream_chat(session, model, [{"role": "user", "content": text}], max_tokens, None)
+        if up["status"] != 200:
+            m = ((up.get("json") or {}).get("error") or {}).get("message") if isinstance(up.get("json"), dict) else "upstream error"
+            return self._send(200, json.dumps({"jsonrpc": "2.0", "id": msg_id, "error": {"code": -32603, "message": str(m or "upstream error")[:300]}}).encode())
+        uj = up["json"]
+        content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+        resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+        usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+        tid = "task_" + uuid.uuid4().hex[:20]
+        ctx = str(message.get("contextId") or uuid.uuid4().hex[:16])
+        now = iso_now()
+        user_msg = {"role": "user", "parts": [{"kind": "text", "text": text}], "messageId": str(message.get("messageId") or uuid.uuid4().hex[:16]), "taskId": tid, "contextId": ctx, "kind": "message"}
+        agent_msg = {"role": "agent", "parts": [{"kind": "text", "text": content}], "messageId": "msg_" + uuid.uuid4().hex[:16], "taskId": tid, "contextId": ctx, "kind": "message"}
+        try:
+            credits = int(up["headers"].get("x-holosol-credits-charged") or 0)
+            quote = int(up["headers"].get("x-holoio-price-micro-usd") or 0)
+        except Exception:
+            credits, quote = 0, 0
+        task = {
+            "id": tid, "contextId": ctx, "kind": "task",
+            "status": {"state": "completed", "message": agent_msg, "timestamp": now},
+            "artifacts": [{"artifactId": "art_" + uuid.uuid4().hex[:16], "name": "answer", "description": "HoloIO routed answer",
+                           "parts": [{"kind": "text", "text": content}, {"kind": "data", "data": {"model": resolved, "requestedModel": model, "usage": usage, "creditsCharged": credits, "quoteMicroUsd": quote, "contentSha256": sha256_hex(content)}}]}],
+            "history": [user_msg, agent_msg],
+            "metadata": {"model": resolved, "requestedModel": model, "creditsCharged": credits, "quoteMicroUsd": quote, "contentSha256": sha256_hex(content)},
+        }
+        _A2A_TASKS[tid] = task
+        if method == "message/send":
+            body = json.dumps({"jsonrpc": "2.0", "id": msg_id, "result": task}, separators=(",", ":")).encode()
+            hdr, _ = make_receipt_header(body, sha256_hex(canonical_json({"model": model, "messages": [{"role": "user", "content": text}]})), sha256_hex(content), model, resolved, slot)
+            return self._send(200, body, extra_headers={"X-Holo-Receipt": hdr, "X-Holoio-Adapter": "a2a-message-send"})
+        events = [
+            {"taskId": tid, "contextId": ctx, "kind": "status-update", "status": {"state": "working", "timestamp": now}, "final": False},
+            {"taskId": tid, "contextId": ctx, "kind": "artifact-update", "artifact": task["artifacts"][0], "append": False, "lastChunk": True},
+            {"taskId": tid, "contextId": ctx, "kind": "status-update", "status": {"state": "completed", "message": agent_msg, "timestamp": now}, "final": True},
+        ]
+        body = "".join("data: " + json.dumps({"jsonrpc": "2.0", "id": msg_id, "result": ev}, separators=(",", ":")) + "\n\n" for ev in events).encode()
+        hdr, _ = make_receipt_header(body, sha256_hex(canonical_json({"model": model, "messages": [{"role": "user", "content": text}], "stream": True})), sha256_hex(content), model, resolved, slot)
+        return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers={"X-Holo-Receipt": hdr, "X-Holoio-Adapter": "a2a-message-stream"})
+
+    # ---------------- AG-UI event stream ----------------
+    def _handle_ag_ui_post(self, req: dict, session: str):
+        thread_id = str(req.get("threadId") or uuid.uuid4().hex[:16])
+        run_id = str(req.get("runId") or uuid.uuid4().hex[:16])
+        msgs = req.get("messages") or []
+        text = ""
+        for m in reversed(msgs):
+            if not isinstance(m, dict) or m.get("role") != "user":
+                continue
+            c = m.get("content")
+            if isinstance(c, list):
+                c = " ".join(str(p.get("text") or "") for p in c if isinstance(p, dict))
+            if isinstance(c, str) and c.strip():
+                text = c.strip()
+                break
+        if not text:
+            return self._error(400, "messages must include a user message with text", "invalid_messages")
+        fp = req.get("forwardedProps") if isinstance(req.get("forwardedProps"), dict) else {}
+        model = str(fp.get("model") or req.get("model") or DEFAULT_MODEL)
+        max_tokens = int(fp.get("maxTokens") or 256)
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._error(503, "Finalized Solana slot unavailable", "receipt_slot_unavailable", "service_unavailable_error")
+        up = upstream_chat(session, model, [{"role": "user", "content": text}], max_tokens, None)
+        if up["status"] != 200:
+            return self._send(up["status"], json.dumps(up["json"]).encode())
+        uj = up["json"]
+        content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+        resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+        msg_id = "msg_" + uuid.uuid4().hex[:16]
+        words = content.split(" ")
+        pieces = []
+        for i in range(0, len(words), 6):
+            pieces.append(" ".join(words[i:i + 6]) + (" " if i + 6 < len(words) else ""))
+        if not pieces:
+            pieces = [""]
+        evs = [{"type": "RUN_STARTED", "threadId": thread_id, "runId": run_id},
+               {"type": "TEXT_MESSAGE_START", "messageId": msg_id, "role": "assistant"}]
+        for piece in pieces:
+            evs.append({"type": "TEXT_MESSAGE_CONTENT", "messageId": msg_id, "delta": piece})
+        evs += [{"type": "TEXT_MESSAGE_END", "messageId": msg_id},
+                {"type": "RUN_FINISHED", "threadId": thread_id, "runId": run_id, "result": {"model": resolved, "contentSha256": sha256_hex(content)}}]
+        body = "".join("data: " + json.dumps(ev, separators=(",", ":")) + "\n\n" for ev in evs).encode()
+        hdr, _ = make_receipt_header(body, sha256_hex(canonical_json({"threadId": thread_id, "runId": run_id, "text": text, "model": model})), sha256_hex(content), model, resolved, slot)
+        return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers={"X-Holo-Receipt": hdr, "X-Holoio-Adapter": "ag-ui"})
+
+    # ---------------- Agent Client Protocol (ACP over HTTP NDJSON) ----------------
+    def _handle_acp_post(self, req: dict, session: str):
+        if req.get("jsonrpc") != "2.0" or not isinstance(req.get("method"), str):
+            body = json.dumps({"jsonrpc": "2.0", "id": req.get("id"), "error": {"code": -32600, "message": "Invalid Request"}}).encode()
+            return self._send(200, body)
+        msg_id = req.get("id")
+        method = req["method"]
+        params = req.get("params") if isinstance(req.get("params"), dict) else {}
+        if "id" not in req:
+            return self._send(202, b"")
+        def acp_err(code, message, http=200):
+            return self._send(http, json.dumps({"jsonrpc": "2.0", "id": msg_id, "error": {"code": code, "message": message}}).encode())
+        if method == "initialize":
+            res = {"protocolVersion": 1, "agentCapabilities": {"loadSession": False, "promptCapabilities": {"image": False, "audio": False, "embeddedContext": False}},
+                   "authMethods": [], "agentInfo": {"name": "HoloIO ACP", "version": "0.50.0"}}
+            return self._send(200, json.dumps({"jsonrpc": "2.0", "id": msg_id, "result": res}).encode())
+        if method == "authenticate":
+            return self._send(200, json.dumps({"jsonrpc": "2.0", "id": msg_id, "result": {}}).encode())
+        if method == "session/new":
+            sid = "sess_" + uuid.uuid4().hex[:20]
+            _ACP_SESSIONS[sid] = {"sessionId": sid, "cwd": params.get("cwd"), "created": int(time.time())}
+            return self._send(200, json.dumps({"jsonrpc": "2.0", "id": msg_id, "result": {"sessionId": sid}}).encode())
+        if method == "session/prompt":
+            sid = params.get("sessionId")
+            if not isinstance(sid, str) or sid not in _ACP_SESSIONS:
+                return acp_err(-32602, "Unknown sessionId: " + str(sid))
+            if not session:
+                return acp_err(-32001, "Unauthorized: missing HoloSol prepaid key")
+            prompt = params.get("prompt") if isinstance(params.get("prompt"), list) else []
+            text = " ".join(str(p.get("text") or "") for p in prompt if isinstance(p, dict) and p.get("type") == "text").strip()
+            if not text:
+                return acp_err(-32602, "Invalid params: prompt text required")
+            model = str(params.get("model") or DEFAULT_MODEL)
+            slot = finalized_slot()
+            if slot <= 0:
+                return acp_err(-32603, "Finalized Solana slot unavailable")
+            up = upstream_chat(session, model, [{"role": "user", "content": text}], 256, None)
+            if up["status"] != 200:
+                return acp_err(-32603, "upstream HTTP " + str(up["status"]))
+            uj = up["json"]
+            content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+            resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+            words = content.split(" ")
+            pieces = []
+            for i in range(0, len(words), 6):
+                pieces.append(" ".join(words[i:i + 6]) + (" " if i + 6 < len(words) else ""))
+            if not pieces:
+                pieces = [""]
+            lines = []
+            for piece in pieces:
+                lines.append(json.dumps({"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": sid, "update": {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": piece}}}}, separators=(",", ":")))
+            lines.append(json.dumps({"jsonrpc": "2.0", "id": msg_id, "result": {"stopReason": "end_turn", "model": resolved, "contentSha256": sha256_hex(content)}}, separators=(",", ":")))
+            body = ("\n".join(lines) + "\n").encode()
+            hdr, _ = make_receipt_header(body, sha256_hex(canonical_json({"sessionId": sid, "text": text, "model": model})), sha256_hex(content), model, resolved, slot)
+            return self._send(200, body, content_type="application/x-ndjson", extra_headers={"X-Holo-Receipt": hdr, "X-Holoio-Adapter": "acp"})
+        if method == "session/close":
+            sid = params.get("sessionId")
+            _ACP_SESSIONS.pop(sid, None)
+            return self._send(200, json.dumps({"jsonrpc": "2.0", "id": msg_id, "result": {}}).encode())
+        return acp_err(-32601, "Method not found: " + method)
+
     def do_DELETE(self):
         path = self.path.split("?", 1)[0]
         if path.startswith("/v1/files/"):
@@ -1828,6 +2051,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
+        if path in ("/holoio/.well-known/agent-card.json", "/holoio/a2a/agent-card.json", "/holoio/a2a/.well-known/agent-card.json"):
+            return self._a2a_agent_card_get()
         if path.startswith("/ws/google.ai.generativelanguage"):
             return self._handle_gemini_live_ws()
         if path == "/holoio/ws":
@@ -2121,7 +2346,7 @@ class Handler(BaseHTTPRequestHandler):
         is_gemini = path.startswith("/v1beta/models/")
         is_embed_path = bool(re.match(r"^/v1beta/models/(.+?):(embedContent|batchEmbedContents)$", path))
         _allowed_exact = ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches", "/api/chat", "/api/generate", "/completion", "/v1/responses", "/holoio/v1/stream",
-                          "/v1/embeddings", "/v1/rerank", "/v2/embed", "/v2/rerank", "/api/embed", "/api/embeddings", "/v2/chat", "/v1/files", "/v1/batches", "/v1beta/files", "/upload/v1beta/files")
+                          "/v1/embeddings", "/v1/rerank", "/v2/embed", "/v2/rerank", "/api/embed", "/api/embeddings", "/v2/chat", "/v1/files", "/v1/batches", "/v1beta/files", "/upload/v1beta/files", "/holoio/a2a", "/holoio/ag-ui", "/holoio/acp")
         _allowed_prefix = ("/v1/files/", "/v1/batches/", "/v1beta/files/", "/model/", "/v1/projects/")
         if path not in _allowed_exact and not is_gemini and not path.startswith(_allowed_prefix):
             return self._error(404, "Not found", "not_found")
@@ -2145,6 +2370,14 @@ class Handler(BaseHTTPRequestHandler):
                 session = qk
         if azure_deployment and isinstance(req, dict) and not req.get("model"):
             req["model"] = azure_deployment
+        if path == "/holoio/a2a":
+            return self._handle_a2a_post(req, session if session else "")
+        if path == "/holoio/ag-ui":
+            if not session:
+                return self._error(401, "Provide Authorization: Bearer hs_... or X-Holosol-Session", "missing_api_key")
+            return self._handle_ag_ui_post(req, session)
+        if path == "/holoio/acp":
+            return self._handle_acp_post(req, session if session else "")
         if path in ("/v2/chat", "/v1/files", "/v1/batches", "/v1beta/files") or path.startswith(("/v1/batches/", "/model/", "/v1/projects/")):
             if not session:
                 return self._error(401, "Provide Authorization: Bearer hs_... or X-Holosol-Session", "missing_api_key")

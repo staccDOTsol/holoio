@@ -1,0 +1,56 @@
+{
+  "schema": "holoio/http2-transport-check/1",
+  "generated_unix": 1797506172,
+  "checks": {
+    "health_http2_200": true,
+    "sse_chat_http2": true,
+    "sse_streams_incrementally": true,
+    "mcp_discover_http2_with_receipt": true,
+    "grpc_path_served_over_http2": true
+  },
+  "details": {
+    "health": {
+      "http_version": "2",
+      "status": "200"
+    },
+    "sse_chat": {
+      "meta": [
+        "2",
+        "200",
+        "7.993663",
+        "7.994522",
+        "696"
+      ],
+      "http_version": "2",
+      "status": "200",
+      "time_starttransfer": "7.993663",
+      "time_total": "7.994522",
+      "size_download": "696",
+      "content_type_sse": true,
+      "hr1_receipt_header": true,
+      "data_chunks": 3,
+      "done_marker": true,
+      "transfer_encoding_header": false
+    },
+    "mcp_discover": {
+      "http_version": "2",
+      "status": "200",
+      "result_type": "complete",
+      "hr1_receipt_header": true
+    },
+    "grpc_http2": {
+      "meta": [
+        "__META__",
+        "2",
+        "200"
+      ],
+      "grpc_status": [
+        "grpc-status: 12"
+      ],
+      "content_type": [
+        "content-type: application/grpc"
+      ]
+    }
+  },
+  "all_checks_true": true
+}

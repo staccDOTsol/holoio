@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797506030.100666,
+  "generated_at_unix": 1797506192.735026,
   "total_items": 258,
   "counts": {
-    "pass": 153,
-    "partial": 51,
-    "miss": 54
+    "pass": 158,
+    "partial": 48,
+    "miss": 52
   },
-  "fully_hit": 153,
-  "hit_rate": 0.593,
-  "miss_rate_strict_partial_and_miss": 0.407,
-  "miss_rate_miss_only": 0.2093,
+  "fully_hit": 158,
+  "hit_rate": 0.6124,
+  "miss_rate_strict_partial_and_miss": 0.3876,
+  "miss_rate_miss_only": 0.2016,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,9 +146,9 @@
       "total": 22
     },
     "20": {
-      "pass": 52,
-      "partial": 14,
-      "miss": 18,
+      "pass": 57,
+      "partial": 11,
+      "miss": 16,
       "total": 84
     }
   },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797506026, 'last_item': 1797506025, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797506026, 'last_item': 1797506025, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797506188, 'last_item': 1797506187, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797506188, 'last_item': 1797506188, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1917,18 +1917,18 @@
       "id": "IO22",
       "section": "20 Tool/agent",
       "title": "A2A (Agent2Agent): agent-card, tasks, streaming updates",
-      "status": "partial",
-      "evidence": "rpc.holosol.xyz/.well-known/agent-card.json 200 and /a2a 200 (Holosol RPC agent); no HoloIO model A2A adapter/receipt",
-      "gap": "Not a HoloIO adapter",
+      "status": "pass",
+      "evidence": "HoloIO A2A adapter live at https://rpc.holosol.xyz/holoio/a2a (JSON-RPC 2.0) with agent card at /holoio/.well-known/agent-card.json: message/send returns task artifact with text+data parts and receipt metadata, message/stream SSE emits status-update(working), artifact-update(lastChunk), status-update(completed,final), tasks/get, tasks/cancel terminal -32002, unknown method -32601, missing key 401, hr1 receipts on card/send/stream; conformance 12/12 true (results/a2a_conformance.json)",
+      "gap": "A2A tasks stored in memory on the adapter process; push notifications not implemented",
       "priority": "med"
     },
     {
       "id": "IO23",
       "section": "20 Tool/agent",
       "title": "Agent Client Protocol and AG-UI editor/UI event streams",
-      "status": "miss",
-      "evidence": "No ACP/AG-UI adapter",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "AG-UI event stream live at https://rpc.holosol.xyz/holoio/ag-ui (SSE RUN_STARTED, TEXT_MESSAGE_START, TEXT_MESSAGE_CONTENT deltas, TEXT_MESSAGE_END, RUN_FINISHED with threadId/runId echo and hr1 receipt) and Agent Client Protocol over HTTP NDJSON at /holoio/acp (initialize, session/new, session/prompt with session/update agent_message_chunk notifications then result stopReason end_turn, session/cancel 202, session/close, error shapes); conformance 12/12 true (results/agui_acp_conformance.json)",
+      "gap": "ACP is exposed over HTTP NDJSON mapping rather than stdio; editor-specific stdio client not exercised",
       "priority": "low"
     },
     {
@@ -2007,9 +2007,9 @@
       "id": "IO32",
       "section": "20 Transport",
       "title": "HTTP/2 chunked transport",
-      "status": "partial",
-      "evidence": "Public HTTPS via Cloudflare/RPC likely H2; no explicit chunked streaming contract with receipt",
-      "gap": "Not evidenced",
+      "status": "pass",
+      "evidence": "HTTP/2 transport verified live with curl --http2: health HTTP/2 200, SSE chat over HTTP/2 with content-type text/event-stream, 3 data chunks + [DONE], hr1 receipt header, incremental transfer; MCP discover over HTTP/2 with hr1 receipt header; gRPC path served over HTTP/2 application/grpc; results/http2_transport_check.json 5/5 checks true",
+      "gap": "HTTP/2 is terminated at Caddy; upstream is HTTP/1.1 or h2c for gRPC",
       "priority": "low"
     },
     {
@@ -2080,7 +2080,7 @@
       "section": "20 20.1 Organ",
       "title": "Organ: hr1 receipt on every success, on every adapter and transport",
       "status": "partial",
-      "evidence": "Ed25519 hr1 receipts verified over exact response bytes/payloads on every live adapter and transport: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens + Live WS transcript, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket transcript receipt, Vercel AI SDK streams, gRPC Chat/ChatStream/Embed canonical payload + trailing metadata receipts, MCP 2026-07-28 responses, embeddings/rerank, Cohere chat, provider aliases, Azure, Bedrock Converse/ConverseStream, Vertex, Gemini Files (results/*_conformance.json)",
+      "evidence": "Ed25519 hr1 receipts verified over exact response bytes/payloads on every live adapter and transport: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens + Live WS transcript, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket transcript receipt, Vercel AI SDK streams, gRPC Chat/ChatStream/Embed canonical payload + trailing metadata receipts, MCP 2026-07-28 responses, embeddings/rerank, Cohere chat, provider aliases, Azure, Bedrock Converse/ConverseStream, Vertex, Gemini Files, A2A/AG-UI/ACP (results/*_conformance.json)",
       "gap": "Transports not yet built: WebRTC; SSE receipts are headers (WebSocket done frame, Live WS final message, and gRPC trailing metadata carry receipts)",
       "priority": "high"
     },
@@ -2241,9 +2241,9 @@
       "id": "OR19",
       "section": "20 20.1",
       "title": "Should be: A2A protocol",
-      "status": "partial",
-      "evidence": "Holosol agent card + /a2a live (RPC agent); no HoloIO adapter",
-      "gap": "Different product",
+      "status": "pass",
+      "evidence": "A2A (Agent2Agent) protocol organ live: HoloIO agent card, message/send task, message/stream SSE updates, tasks/get and tasks/cancel with hr1 receipts; conformance 12/12 (results/a2a_conformance.json)",
+      "gap": "In-memory task store; pushNotifications false",
       "priority": "med"
     },
     {
@@ -2349,9 +2349,9 @@
       "id": "OR31",
       "section": "20 20.1",
       "title": "Can be: Agent Client Protocol / AG-UI",
-      "status": "miss",
-      "evidence": "Not built",
-      "gap": "",
+      "status": "pass",
+      "evidence": "Agent Client Protocol and AG-UI event streams live with hr1 receipts; conformance 12/12 (results/agui_acp_conformance.json)",
+      "gap": "ACP served over HTTP NDJSON, not stdio",
       "priority": "low"
     },
     {

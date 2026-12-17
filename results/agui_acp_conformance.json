@@ -1,0 +1,80 @@
+{
+  "schema": "holoio/agui-acp-conformance/1",
+  "generated_unix": 1797506135,
+  "checks": {
+    "ag_ui_sse_events": true,
+    "ag_ui_run_ids_echo": true,
+    "ag_ui_receipt": true,
+    "ag_ui_missing_key_401": true,
+    "acp_initialize": true,
+    "acp_session_new": true,
+    "acp_session_prompt_stream": true,
+    "acp_prompt_receipt": true,
+    "acp_prompt_missing_key_error": true,
+    "acp_unknown_method_32601": true,
+    "acp_notification_202": true,
+    "acp_session_close": true
+  },
+  "details": {
+    "ag_ui": {
+      "status": 200,
+      "ct": "text/event-stream; charset=utf-8",
+      "types": [
+        "RUN_STARTED",
+        "TEXT_MESSAGE_START",
+        "TEXT_MESSAGE_CONTENT",
+        "TEXT_MESSAGE_END",
+        "RUN_FINISHED"
+      ],
+      "text": "Hello",
+      "receipt": true
+    },
+    "acp_initialize": {
+      "status": 200,
+      "result": {
+        "protocolVersion": 1,
+        "agentCapabilities": {
+          "loadSession": false,
+          "promptCapabilities": {
+            "image": false,
+            "audio": false,
+            "embeddedContext": false
+          }
+        },
+        "authMethods": [],
+        "agentInfo": {
+          "name": "HoloIO ACP",
+          "version": "0.50.0"
+        }
+      }
+    },
+    "acp_session_new": {
+      "status": 200,
+      "sessionId": "sess_470fb1df4bd940e18685"
+    },
+    "acp_prompt": {
+      "status": 200,
+      "ct": "application/x-ndjson",
+      "notifications": 1,
+      "text": "Hello",
+      "final": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "stopReason": "end_turn",
+          "model": "holowire-qwen3.5-9b",
+          "contentSha256": "185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969"
+        }
+      },
+      "receipt": true
+    },
+    "acp_missing_key": {
+      "status": 200,
+      "error": {
+        "code": -32001,
+        "message": "Unauthorized: missing HoloSol prepaid key"
+      }
+    }
+  },
+  "all_checks_true": true
+}

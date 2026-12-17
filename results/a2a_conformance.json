@@ -1,0 +1,87 @@
+{
+  "schema": "holoio/a2a-conformance/1",
+  "generated_unix": 1797506079,
+  "endpoint": "https://rpc.holosol.xyz/holoio/a2a",
+  "checks": {
+    "a2a_agent_card": true,
+    "a2a_agent_card_receipt": true,
+    "a2a_message_send_task": true,
+    "a2a_artifact_metadata": true,
+    "a2a_message_send_receipt": true,
+    "a2a_tasks_get": true,
+    "a2a_tasks_get_unknown_error": true,
+    "a2a_tasks_cancel_terminal_error": true,
+    "a2a_message_stream_events": true,
+    "a2a_message_stream_receipt": true,
+    "a2a_unknown_method_32601": true,
+    "a2a_missing_key_401": true
+  },
+  "details": {
+    "agent_card": {
+      "status": 200,
+      "name": "HoloIO routed swarm",
+      "url": "https://rpc.holosol.xyz/holoio/a2a",
+      "protocolVersion": "0.3.0",
+      "skills": [
+        "holoio-chat"
+      ],
+      "receipt": true
+    },
+    "message_send": {
+      "status": 200,
+      "task_id": "task_011b2f5347de4a5c9352",
+      "state": "completed",
+      "text": "Hello",
+      "data": {
+        "model": "holowire-qwen3.5-9b",
+        "requestedModel": "holowire-qwen3.5-9b",
+        "usage": {
+          "prompt_tokens": 7,
+          "completion_tokens": 2,
+          "total_tokens": 9
+        },
+        "creditsCharged": 4,
+        "quoteMicroUsd": 178,
+        "contentSha256": "185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969"
+      },
+      "kind": "task",
+      "history": 2,
+      "receipt": true
+    },
+    "cancel_terminal": {
+      "status": 200,
+      "error": {
+        "code": -32002,
+        "message": "Task cannot be canceled in state completed"
+      }
+    },
+    "message_stream": {
+      "status": 200,
+      "ct": "text/event-stream; charset=utf-8",
+      "kinds": [
+        "status-update",
+        "artifact-update",
+        "status-update"
+      ],
+      "states": [
+        "working",
+        "completed"
+      ],
+      "text": "Hello",
+      "final_flags": [
+        false,
+        null,
+        true
+      ],
+      "receipt": true
+    },
+    "missing_key": {
+      "status": 401,
+      "error": {
+        "code": -32001,
+        "message": "Unauthorized: missing HoloSol prepaid key"
+      }
+    }
+  },
+  "all_checks_true": true
+}
