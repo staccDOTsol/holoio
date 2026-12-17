@@ -79,7 +79,10 @@ export function WhitepaperPage() {
           (no Cloudflare/outside fallback), charges 2 credits per reply against server-side HoloSol billing, and supports
           same-site Stripe + multichain x402 crypto top-ups. Realtime bonding-curve charges (global/base/variant/node bumps
           with exponential decay) are implemented and tested in the swarm spec module, not yet wired into live billing.
-          HoloWire buy-and-burn is live (recorded on-chain burn). No outside verifier has checked any result yet.
+          HoloWire buy-and-burn is live: backfilled $6 Solana + $1 Base top-ups and verified burn $1.40 total (196,432.05 WIRE;
+          burn tx 2YpSr4..., buy tx 4oPzJL...). Realtime bonding-curve quotes (scoped global/base/variant/node compounding
+          multipliers with exponential decay and floor/ceiling clamps) are live at rpc.holosol.xyz/holoio/v1/pricing and in
+          aichat receipts/UI; billing remains flat 2 credits per reply. No outside verifier has checked any result yet.
           Everything here is self-run.
         </p>
       </div>
