@@ -897,9 +897,9 @@ a { color: var(--accent-2); }
     $("sideAccountSub").textContent = chatKey ? ((credits === null ? "Checking..." : credits.toLocaleString("en-US") + " credits left") + " - 2 credits/reply") : "Add credits - 2 credits/reply";
     if (busy) return;
     var paidHint = chatKey ? "2 credits per reply." : "Connect a key or add credits to chat.";
-    if (mode === "auto") hintEl.textContent = "Auto: Graph-discovered chat model. " + paidHint;
-    else if (mode === "fast") hintEl.textContent = "Fast: Graph-discovered chat model. " + paidHint;
-    else if (mode === "cheap") hintEl.textContent = "Cheap: Graph-discovered chat model. " + paidHint;
+    if (mode === "auto") hintEl.textContent = "Auto: Arrow specialist if confident, else graph chat. " + paidHint;
+    else if (mode === "fast") hintEl.textContent = "Fast: Qwen3.5-9B graph chat. " + paidHint;
+    else if (mode === "cheap") hintEl.textContent = "Cheap: Qwen4-35B-A3B graph chat. " + paidHint;
     else if (mode.indexOf("model:") === 0) {
       var id = mode.slice(6);
       var mm = holoModels.find(function (x) { return x.id === id; });
@@ -912,9 +912,9 @@ a { color: var(--accent-2); }
     var modeWrap = $("modeOptions");
     modeWrap.replaceChildren();
     var modes = [
-      { id: "auto", icon: "A", title: "Auto", desc: "Graph-discovered chat model. 2 credits per reply.", tag: "2 credits" },
-      { id: "fast", icon: "F", title: "Fast", desc: "Graph-discovered chat model. 2 credits per reply.", tag: "2 credits" },
-      { id: "cheap", icon: "$", title: "Cheap", desc: "2 credits per reply.", tag: "2 credits" }
+      { id: "auto", icon: "A", title: "Auto", desc: "Arrow specialist when confident, else graph chat.", tag: "2 credits" },
+      { id: "fast", icon: "F", title: "Fast", desc: "Qwen3.5-9B graph chat.", tag: "2 credits" },
+      { id: "cheap", icon: "$", title: "Cheap", desc: "Qwen4-35B-A3B graph chat.", tag: "2 credits" }
     ];
     modes.forEach(function (m) {
       var b = document.createElement("button");
@@ -1200,10 +1200,11 @@ a { color: var(--accent-2); }
       }
       if (meta.routeChosen) {
         var rtBadge = document.createElement("span"); rtBadge.className = "chip badge";
-        var rtText = "route: " + String(meta.routeMethod || "graph").replace("arrow+genknowsub+trust+two-hop", "Arrow+GKS") + " > " + meta.routeChosen;
-        if (meta.routeCandidates && meta.routeCandidates !== meta.routeChosen) rtText += " (bucket " + String(meta.routeCandidates).split("|").join(" / ") + ")";
+        var rtMethod = String(meta.routeMethod || "graph").replace("arrow+genknowsub+trust+two-hop", "Arrow+GKS").replace("arrow-graph-chat:fast", "Arrow > Fast graph-chat").replace("arrow-graph-chat:cheap", "Arrow > Cheap graph-chat").replace("arrow-graph-chat", "Arrow > graph-chat");
+        var rtText = "route: " + rtMethod + " > " + meta.routeChosen;
+        if (meta.arrow && meta.arrow.chosen) rtText += " · Arrow pick " + meta.arrow.chosen + (meta.arrow.margin !== "" ? " (" + meta.arrow.margin + ")" : "");
         rtBadge.textContent = rtText;
-        rtBadge.title = "Graph route trace. Self-run; canonical false.";
+        rtBadge.title = "Arrow graph route trace. Self-run; canonical false.";
         metaRow.appendChild(rtBadge);
       }
       if (meta.layers) {
@@ -1409,6 +1410,9 @@ a { color: var(--accent-2); }
       if (specs.some(function (m) { return m.id === mid0 || m.holoio_id === mid0; })) return { kind: "chat-paid", model: mid0 };
       if (chats.some(function (m) { return m.id === mid0 || m.holoio_id === mid0; })) return { kind: "chat-paid", model: mid0 };
     }
+    if (mode === "fast") return { kind: "chat-paid", model: "auto:fast" };
+    if (mode === "cheap") return { kind: "chat-paid", model: "auto:cheap" };
+    if (chats.length || specs.length) return { kind: "chat-paid", model: "auto" };
     if (chats.length) {
       var preferred = chats.find(function (m) { return /qwen4/i.test(String(m.id || "")) || /qwen4/i.test(String(m.model || "")); }) || chats[0];
       return { kind: "chat-paid", model: preferred.id };
@@ -1464,6 +1468,12 @@ a { color: var(--accent-2); }
       var hRouteMethod = resp.headers.get("X-Holoio-Route-Method") || "";
       var hRouteCands = resp.headers.get("X-Holoio-Route-Candidates") || "";
       var hValueAdd = resp.headers.get("X-Holoio-Value-Add") || "";
+      var hArrowChosen = resp.headers.get("X-Holoio-Arrow-Chosen") || "";
+      var hArrowMargin = resp.headers.get("X-Holoio-Arrow-Margin") || "";
+      var hArrowGks = resp.headers.get("X-Holoio-Arrow-Gks") || "";
+      var hArrowCands = resp.headers.get("X-Holoio-Arrow-Candidates") || "";
+      var hArrowGated = resp.headers.get("X-Holoio-Arrow-Gated") || "";
+      if (hArrowChosen) meta.arrow = { chosen: hArrowChosen, margin: hArrowMargin, gks: hArrowGks, candidates: hArrowCands, gated: hArrowGated };
       if (hSpecs && hSpecs !== "none") meta.specialists = hSpecs;
       if (hLayers) meta.layers = hLayers;
       if (hRouteChosen) meta.routeChosen = hRouteChosen;

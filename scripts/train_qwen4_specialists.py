@@ -15,6 +15,8 @@ class _PropsShim:
     def __getattr__(self, k):
         if k == "memory_clock_rate":
             return 1_500_000
+        if k == "memory_bus_width":
+            return 512
         return getattr(self._p, k)
 
 if os.environ.get("HOLO_QWEN4_SHIM", "1") == "1":
