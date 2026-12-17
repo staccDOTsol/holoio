@@ -1,27 +1,33 @@
 {
   "schema": "holoio/d07-receipt-fields-conformance/1",
-  "generated_unix": 1797528855,
+  "generated_unix": 1797528880,
   "checks": {
-    "chat_receipt_has_manifest_slot": false,
-    "chat_receipt_seed_explicit": false,
-    "chat_receipt_trace_root_recomputes": false,
+    "chat_receipt_has_manifest_slot": true,
+    "chat_receipt_seed_explicit": true,
+    "chat_receipt_trace_root_recomputes": true,
     "embeddings_receipt_fields": true
   },
   "details": {
     "live_manifest_slot": 482468394,
     "chat_receipt": {
-      "status": 404,
+      "status": 200,
       "receipt_fields": {
-        "ok": false,
-        "error": "no rc"
+        "ok": true,
+        "body_ok": true,
+        "manifest_slot": 482468394,
+        "f_version": "holo-f/1",
+        "seed": 8601,
+        "trace_root": "c82dcb71244a571f540ce401ef7b729314aee28fadb28c4e688cbe234a90c532",
+        "trace_root_matches": true,
+        "kid": "holo-gw"
       },
       "raw_fields": {
-        "manifest_slot": null,
-        "f_version": null,
-        "seed": null,
-        "trace_root": null,
-        "slot": null,
-        "kind": null
+        "manifest_slot": 482468394,
+        "f_version": "holo-f/1",
+        "seed": 8601,
+        "trace_root": "c82dcb71244a571f540ce401ef7b729314aee28fadb28c4e688cbe234a90c532",
+        "slot": 482691160,
+        "kind": "inference"
       }
     },
     "embeddings_receipt": {
@@ -32,12 +38,12 @@
         "manifest_slot": 482468394,
         "f_version": "holo-f/1",
         "seed": 3999694977,
-        "trace_root": "ef477e39e8b13f01939945400ca20d0a9841e5631a5d826412d4c69b472646ed",
+        "trace_root": "a093dad03126aebaf55093a5807585491916985ef0d2b1aa279438e496433a2e",
         "trace_root_matches": true,
         "kid": "holo-gw"
       },
       "expected_default_seed": 3999694977
     }
   },
-  "all_checks_true": false
+  "all_checks_true": true
 }

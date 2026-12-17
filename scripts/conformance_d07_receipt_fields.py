@@ -75,7 +75,7 @@ def main() -> int:
     ev["details"]["live_manifest_slot"] = live_slot
 
     # routed chat call with explicit seed
-    body = {"model": "holowire-qwen3.5-9b", "messages": [{"role": "user", "content": "Reply with one word: hello"}], "max_tokens": 8, "seed": 8601}
+    body = {"model": "Qwen/Qwen3.5-0.8B", "messages": [{"role": "user", "content": "Reply with one word: hello"}], "max_tokens": 8, "seed": 8601}
     st, h, rawb = raw("POST", "/v1/chat/completions", body, {"Authorization": "Bearer " + KEY})
     rc, kid = parse_hr1(h.get("x-holo-receipt"))
     vf = verify_fields(rc, kid, rawb)
