@@ -2,7 +2,7 @@
 
 - Total gap items: 81 (55 partial, 23 miss, 3 blocked)
 - Results collected: 24 done (copied to fleet/20261217/gaps)
-- Running at collection: 10
+- Running at collection: 1
 - Failed/timeout requeued on lt-1 dynamically from no_result statuses + chi_failed.json, timeout 1200s, concurrency 6 after main lt queue
 - w54 wholestack: done rc=0; artifacts in fleet/20261217/w54
 - w55 native Grok Bot UI: done rc=0; artifacts in fleet/20261217/w55; all_checks_true=true

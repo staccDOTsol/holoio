@@ -1,0 +1,93 @@
+{
+  "all_checks_true": true,
+  "calls": {
+    "first_day": {
+      "charge": {
+        "base_curve_credits": 2,
+        "charged_credits": 144,
+        "duration_multiplier": 72,
+        "pricing_mode": "scoped_bonding_curve",
+        "quote_credits": "2.24",
+        "quote_micro_usd": 112
+      },
+      "charged_credits": 144,
+      "compute_mode": "new-lease",
+      "credits_remaining": 5548,
+      "e2e": {
+        "all_checks_true": true,
+        "external_script_blocked": true,
+        "has_body": true,
+        "has_script": false,
+        "has_title": true,
+        "html_nonempty": true
+      },
+      "error": null,
+      "lease": {
+        "created_unix": 1797541705,
+        "duration": "day",
+        "expires_unix": 1797628105,
+        "lease_id": "lease-c0d5fef9fa64",
+        "offer_id": "holoio-build-isolate",
+        "provider": "holoio-local",
+        "remaining_seconds": 86400,
+        "uses": 1
+      },
+      "lease_id": "lease-c0d5fef9fa64",
+      "ok": true,
+      "reused_existing": false,
+      "reused_header": "0",
+      "status": 200,
+      "used_ai": true,
+      "user_hash": "5fba2f57ab832182"
+    },
+    "second_day": {
+      "charge": {
+        "base_curve_credits": 2,
+        "charged_credits": 6,
+        "duration_multiplier": 3,
+        "pricing_mode": "scoped_bonding_curve",
+        "quote_credits": "2.24",
+        "quote_micro_usd": 112
+      },
+      "charged_credits": 6,
+      "compute_mode": "reused-active-lease",
+      "credits_remaining": 5542,
+      "e2e": {
+        "all_checks_true": true,
+        "external_script_blocked": true,
+        "has_body": true,
+        "has_script": true,
+        "has_title": true,
+        "html_nonempty": true
+      },
+      "error": null,
+      "lease": {
+        "created_unix": 1797541705,
+        "duration": "day",
+        "expires_unix": 1797628105,
+        "lease_id": "lease-c0d5fef9fa64",
+        "offer_id": "holoio-build-isolate",
+        "provider": "holoio-local",
+        "remaining_seconds": 86394,
+        "uses": 2
+      },
+      "lease_id": "lease-c0d5fef9fa64",
+      "ok": true,
+      "reused_existing": true,
+      "reused_header": "1",
+      "status": 200,
+      "used_ai": true,
+      "user_hash": "5fba2f57ab832182"
+    }
+  },
+  "checks": {
+    "first_ok_new_lease": true,
+    "isolated_lease_store": true,
+    "reuse_charges_incremental_x3": true,
+    "same_user_hash": true,
+    "second_reuses_same_lease": true
+  },
+  "credits_after": 5692,
+  "schema": "holoio/build-lease-reuse-uat/1",
+  "time_unix": 1797541703
+}
