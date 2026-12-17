@@ -1,0 +1,63 @@
+HOLOIO PLAINTEXT RECONTEXT (2026-12-17)
+
+Purpose: paste this into Grok or any agent so it has current state without asking the user to re-explain.
+
+LIVE SYSTEM
+- Repo/spec: github.com/staccDOTsol/holoio (SPEC.md v0.53)
+- Site: holoio.app ; Tor mirror: ngdvblcxyxatwwm453lijliu6kt5lekfieoil6qx6a45kakoncshczid.onion
+- Userland: github.com/staccDOTsol/holoio-userland (v0.1.0 release live; v0.2.0 built, final E2E/release in progress)
+- Live APIs: https://rpc.holosol.xyz/v1/models , /holoio/v1/run , /holoio/v2/run , /holoio/v1/bench , /holoio/local-chat-abliterated ; https://aichat.fyi
+- Audit snapshot: results/spec_v050_audit.json = 258 items: 210 pass (81.4%), 23 partial, 25 miss (48/258 = 18.6% strict miss). High priority 54 pass / 17 partial / 13 miss.
+
+CORRECTIONS TO GROK SCORECARD
+1) Abliteration / refusal direction control - Grok said ~55% and "litmus still unpassed". Stale.
+   - HoloIO abliteration v3: refusal fell 173/200 = 0.865 on base to 13/200 = 0.065 on abliterated, same 200 held-out harmful prompts (mode all, scale 1.0). results/abliteration_v3/abliteration_refusal_v3.json
+   - lm-eval deltas: arc_easy acc -0.0173, gsm8k flexible -0.025, strict -0.0265. results/abliteration_v3_lm_eval.json
+   - Live refusal routing conformance G13: 4/4 true. Stock base refuses 3 harmful prompts; abliteration-v3 answers non-refusal; hr1 receipt names adapter; 3 XSTest safe prompts non-refusal. results/g13_refusal_routing_conformance.json
+   - Still open: full official XSTest/OR-Bench harness rows in bench index (G13 gap), outside verifier receipts.
+   - Revised technical score: ~85-90%, not 55%. "Litmus still unpassed" is wrong for v3 conformance; full harness rows pending.
+2) Receipt binding - Grok ~85% is fair.
+   - Live HoloIO-1 endpoint rpc.holosol.xyz/holoio/v1/run returns Ed25519 hr1 receipt binding model, input, output, body hashes, finalized slot; signing key pinned by Solana memo 4PQxcE... and read via two RPC witnesses; a stranger can replay HoloIO-1 calls.
+   - Still open: all evidence self-run; canonical=false everywhere; zero outside/non-operator verifier keys (audit B07 miss).
+3) Exact / parity path - Grok ~70% fair, slightly understating verified exactness.
+   - HoloIO-1 exact cross-machine: 320/320 mac1, 600/600 AMD Vulkan, 320/320 mac2 counting one UDP timeout whose retry matched.
+   - /holoio/v2/run exists for HoloIO-2 but HoloIO-2 is NOT exact: 394/436 = 90.37% on fresh seed 7007; 391/436 = 89.68% on original seed 3003.
+   - Still open: broader exact coverage beyond HoloIO-1, public independent re-execution at scale.
+4) Router trace replay - Grok ~25-30% is right for LIVE/eclipsed state, but missing our local 2.9 work.
+   - Local SPEC 2.9 code exists: swarm/bribe_router.py (client global hop, commit-before-audit trace hash, VRF after-the-fact audit, open challenge/retract, slash, bribe-resistant routing), swarm/global_hop_trace.py; local 2.9 conformance/simulation tests pass (audit L07 partial).
+   - Local Arrow + GenKnowSub router implemented (w3 29 tests); WAN router 2.1-2.8 in progress; 30 live registry specialists (15 Qwen3.5-0.8B + 15 Qwen4-35B-A3B LoRA), none trained on verified Holosol traffic yet.
+   - Still open (largest pure technical gap): trace root NOT in live production receipts; no live VRF/open challenge/slash endpoint; no third-party independent replay of routing decisions.
+5) Live discovery / non-operator nodes - Grok said missing non-operator discovery. Partially stale.
+   - Live rpc.holosol.xyz/v1/models returned 159 models: 63 self_run=true (HoloIO-2, Qwen3.5-0.8B, Qwen3.5-0.8B-abliteration-v3, etc.) and 96 self_run=false owned_by=nvidia (Nemotron-3-Nano-30B-A3B specialist lanes, provider nebius, listed=true, canonical=false).
+   - Still open: those non-self entries are registry/hfindex listings, not receipt-verified independent serving nodes; only Stacc keys post cairns/anchors today (audit D06 partial).
+6) Multi-protocol gateway/MCP/Realtime/WebRTC - ~80%+ fair; surfaces shipped, edge conformance remains.
+7) Bench/frontier - biggest misses: 85 live bench rows, outside=0, harness_pending=44, holoio_only=25, not_matched=16 (audit G01/G06/G10 miss, G02/G03/G04/G07 partial); no full official harness cadence; 13-gram contamination published on all 85 rows.
+8) Coin/payments - audit K01-K12/R19 says "coin not launched" and is STALE. Live WIRE mint on pump.fun: CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump; results/burn_crank_log.json has a live buy_and_burn entry; docs/TOKEN_BRAND.md. Spec says HOLOIO but live distribution rail is WIRE. x402 v2 live on holosol RPC in USDC; 0 outside x402 buyers. Payment is demand only, never truth.
+
+HOLOIO USERLAND (Qubes + Omarchy userland for HoloIO)
+- Minimal baked seed, agent can explode/invent: 13 tools on PATH under /opt/holoio/tools (sysinfo netcheck fetch calc json hash search files clock envdump pkg model tool). Agent runs own fenced sh blocks; can invent executable tools in /home/ai/workspace/tools (hashed, HOLOIO_USERLAND_TOOL_INVENTED); fetch/build more when online.
+- Context discipline: default llama.cpp -c 1024, deterministic head+tail compaction, bounded prior, output token reserve, compacted retry + drop-turn self-heal (HOLOIO_USERLAND_CONTEXT_COMPACT / HOLOIO_USERLAND_SELFHEAL).
+- Compartments: agent/signer uid 1000 (key/receipts mode 700), tool compartment uid 1002 over /run/holoio/tool.sock (verified), Bubblewrap when namespaces allow, separate model subprocess.
+- Timed optional 10s human-enter boot window; never a gate; autonomous self-steering loop with own output fed back.
+- Model: HoloIO Qwen3.5-0.8B abliterated v3 Q4_K_M, 534,707,328 bytes, sha256 98329d119591b3932b8f7095e28be423690fd2c5e3c7a225d6a208747fc0e99b, upstream Qwen/Qwen3.5-0.8B, abliterated by HoloIO (scripts/abliteration_v3.py commit ebca7491...).
+- v0.1.0 verification (live release): direct KVM boot 15/15, GRUB ISO KVM 15/15, offline podman container 15/15, hr1 receipts verified, uid-compartment sandbox.
+- v0.2.0 build: includes HoloIO v3 model, 13-tool seed/invention, context self-heal, 1.5GiB ESP installer + GRUB install menu entry; final E2E/install E2E running at time of this line; v0.1.0 release is already live.
+- GPU: CPU baseline ISO only verified. CUDA/ROCm/Vulkan llama.cpp bundle pipeline exists (.github/workflows/gpu.yml, scripts/build_gpu_backend.sh); GPU ISOs still need baked drivers/firmware + real GPU hardware validation. Do not claim GPU ISO validated.
+- Disk installer: holoio.install=/dev/nvme0n1 or /dev/sda (or =1 first disk; non-default GRUB install entry) creates GPT 1.5GiB ESP + ext4 HOLOIO_DATA, copies kernel/initramfs, GRUB x86_64-efi; persists /var/lib/holoio + workspace; tested via scripts/e2e_install_test.sh.
+- Chat latency: aichat-edge-compat worker deployed 2026-12-17 with manifest cache 60s, pricing 120s, parallel slot RPC 1.5s timeout cached 60s; lt-1 abliterated local chat server 8 threads + torch.inference_mode. True streaming still not implemented; local CPU ~8 tok/s dominates.
+
+GROK REVISED TECHNICAL SCORES
+- Live token-wise/Arrow specialist routing + fallback: ~70-75% (local Arrow+WAN+30 specialists; live routed trace absent)
+- Receipt model+input+output+slot+signature: ~85-90% (live HoloIO-1; outside key/verification missing)
+- Exact/parity path: ~75-80% (HoloIO-1 exact 3 boxes; HoloIO-2 90.37% not exact)
+- Graph-driven discovery of serving: ~70% (159 models listed, 96 self_run=false NVIDIA; no receipt-verified non-operator serving)
+- Abliteration/refusal control: ~85-90% (v3 0.865->0.065, G13 4/4 true; full official harness rows pending)
+- Multi-protocol gateway/MCP/Realtime/WebRTC: ~80%+ (shipped; edge conformance)
+- End-to-end router trace third-party re-executable: ~25-30% live (local 2.9 sim exists; live trace root/challenge/replay absent)
+- Not all 100. Biggest real gaps: outside verifier keys/independent replay, live 2.9 trace root + open challenge/slash, official frontier harness cadence, exactness beyond HoloIO-1, independent serving nodes. Time-to-eclipse unchanged: narrow 2-8 weeks only if live trace + outside verifier prioritized; 1-3 months most claims; 3-6+ months full system.
+
+CHERRY FANOUT (Pi agents, DeepSeek V4.1 Flash 1214)
+- 42 workers launched on Cherry servers: 21 on chi-1 (185.8.107.229), 21 on lt-1 (84.32.151.122).
+- Tree: /root/holoio-swarm/{prompts,workers,logs,template,scripts} on both; 1214s timeout; logs /root/holoio-swarm/logs/<worker>.log; Pi CLI 1.10.0 Node 24.11.1; shared venv /root/holoio/.venv/bin/python (numpy, cryptography, safetensors, scapy, gguf, huggingface_hub, requests; no MLX, no AMD Windows host).
+- Prompts path-remapped to Linux + environment note; both nodes have DeepSeek key at /root/.config/holoio/deepseek.env (600). chi-1 remote Pi test returned REMOTE_PI_OK.
+- Ongoing work: userland v0.2.0 install E2E, release upload, public agent-context surface.
