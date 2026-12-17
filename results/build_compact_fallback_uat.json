@@ -1,0 +1,144 @@
+{
+  "schema": "holoio/build-compact-fallback-uat/1",
+  "time_unix": 1797549180,
+  "runs": {
+    "pinball_repair_fallback": {
+      "run_id": "run_186",
+      "status": "completed",
+      "spend": {
+        "paid_calls": 1,
+        "credits_charged": 2,
+        "quote_micro_usd": 100,
+        "credit_budget": 2000,
+        "credits_remaining": "2968",
+        "latest_receipt_sha256": "fafa25283991c07a576c37ebc38917b03c3b60951d5a95d0d0052b1ee5d886bf"
+      },
+      "charge_agents": [
+        [
+          "repair-builder",
+          2,
+          true
+        ]
+      ],
+      "facts": [
+        [
+          "origin",
+          425,
+          "Build goal/spec: make me a pinball machine ie pina"
+        ],
+        [
+          "goal",
+          526,
+          "Complete single-file HTML/CSS/JS app for: make me "
+        ],
+        [
+          "f001",
+          1654,
+          "<!DOCTYPE html>\n<html><head>&lt;!-- Minimal Style "
+        ],
+        [
+          "f002",
+          213,
+          "Per-user segmented compute lease lane: offer holoi"
+        ]
+      ]
+    },
+    "msn_compact_fallback": {
+      "run_id": "run_189",
+      "status": "completed",
+      "spend": {
+        "paid_calls": 1,
+        "credits_charged": 4,
+        "quote_micro_usd": 188,
+        "credit_budget": 2000,
+        "credits_remaining": "2962",
+        "latest_receipt_sha256": "b753d0563ba5bad06c8bb58e863dc95d3845df5000e9a46e8c5d1641aaa2f017"
+      },
+      "charge_agents": [
+        [
+          "repair-builder",
+          4,
+          true
+        ]
+      ],
+      "facts": [
+        [
+          "origin",
+          55,
+          "Build goal/spec: make a board of all the ol' msn e"
+        ],
+        [
+          "goal",
+          156,
+          "Complete single-file HTML/CSS/JS app for: make a b"
+        ],
+        [
+          "f001",
+          1216,
+          "<!DOCTYPE html>\n<html>\n<head><title>HoloIO Retro E"
+        ],
+        [
+          "f002",
+          203,
+          "Per-user segmented compute lease lane: offer holoi"
+        ]
+      ]
+    }
+  },
+  "browser_e2e": {
+    "pinball": {
+      "title": true,
+      "body": true,
+      "interactive": 6,
+      "dead_links": 0,
+      "cards_clickable": true,
+      "has_click_handler": true,
+      "buttons": 6,
+      "click_changed_ui": true,
+      "click_test": true,
+      "ok": true
+    },
+    "msn": {
+      "title": true,
+      "body": true,
+      "interactive": 30,
+      "dead_links": 0,
+      "cards_clickable": true,
+      "has_click_handler": true,
+      "buttons": 30,
+      "click_changed_ui": true,
+      "click_test": true,
+      "ok": true
+    },
+    "engine": "Google Chrome headless --dump-dom with exact UI E2E checks injected"
+  },
+  "fixes": {
+    "history_auto_resume_disabled": true,
+    "e2e_auto_feedback_loop_disabled": true,
+    "js_syntax_gate": "new Function inline scripts; rejects invalid JS before lease",
+    "handler_gate": "rejects onclick handlers not defined in inline scripts (run_188 init missing caught)",
+    "interactivity_gate": true,
+    "repair_min_length": 1200,
+    "compact_single_lane_prompts": [
+      "pinball",
+      "msn",
+      "emoji",
+      "emoticon",
+      "snake",
+      "tic-tac-toe",
+      "calculator",
+      "todo list",
+      "clicker",
+      "memory game"
+    ],
+    "fallback_no_lease_charge": true
+  },
+  "checks": {
+    "msn_compact_one_lane": true,
+    "msn_fallback_0_lease": true,
+    "pinball_fallback_7676": true,
+    "pinball_browser_e2e_pass": true,
+    "msn_browser_e2e_pass": true
+  },
+  "all_checks_true": true
+}

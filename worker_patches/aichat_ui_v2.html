@@ -2720,8 +2720,7 @@ a { color: var(--accent-2); }
       else if (entry.board) renderBoardViz(entry.board, null);
     } catch (e) {}
     if (entryRunning && entry.run_id) {
-      setStatus("loaded " + entry.run_id + " · resuming live board...");
-      resumeBoardRun(entry);
+      setStatus("loaded " + entry.run_id + " · saved draft (live resume disabled; no auto-charge)");
     } else {
       setStatus("loaded " + (entry.run_id || state.title));
     }
@@ -3119,13 +3118,13 @@ a { color: var(--accent-2); }
     try {
       var first = await callBuild(prompt, state.html, 1);
       var repairTries = 0;
-      while (first.j && first.j.error === "cairn_board_incomplete_html" && repairTries < 2) {
+      while (first.j && (first.j.error === "cairn_board_incomplete_html" || first.j.error === "cairn_board_invalid_js" || first.j.error === "cairn_board_not_interactive" || first.j.error === "cairn_board_missing_handler") && repairTries < 2) {
         repairTries++;
         try { if (first.j.draft_html) previewEl.srcdoc = withHarness(first.j.draft_html); } catch (e) {}
         liveBoard("⚠ app truncated before closing tags · repair lane " + repairTries + "/2 (single compact builder lane)...");
         setStatus("Repairing truncated app · lane " + repairTries + "/2...");
         var partial = first.j.draft_html || state.html;
-        var repairPrompt = prompt + "\n\nIMPORTANT: previous attempt was truncated. Build the SIMPLEST playable version from scratch: max 140 lines and 6000 characters, no comments, inline CSS/JS, define every onclick handler, and end with <\/script></body></html>.";
+        var repairPrompt = prompt + "\n\nIMPORTANT: previous attempt was truncated. Build ONLY a tiny complete playable core app from scratch: max 140 lines and 4500 characters, no comments, inline CSS/JS, define every onclick handler, and end with <\/script></body></html>.";
         first = await callBuild(repairPrompt, partial, -1);
       }
       clearTimers();
@@ -3147,7 +3146,7 @@ a { color: var(--accent-2); }
       var cairnModelCr = (j.cairn_board && j.cairn_board.spend && j.cairn_board.spend.credits_charged) || 0;
       lines.push("✓ charge: " + j.charged_credits + " credits (curve " + j.charge.base_curve_credits + " x" + j.charge.duration_multiplier + ")" + offer + (j.cairn_board ? " · Cairn model paid calls " + cairnModelCr + " cr" : ""));
       lines.push("✓ app: HTML ready (" + state.html.length + " chars" + (j.used_ai ? ", HoloIO model generated" : ", starter/edited") + ")");
-      if (!j.used_ai && j.inference_error) lines.push("⚠ HoloIO model unavailable: " + String(j.inference_error).slice(0, 160) + " · returned starter/edited HTML");
+      if (!j.used_ai && j.inference_error) lines.push("⚠ HoloIO model output rejected: " + String(j.inference_error).slice(0, 160));
       if (j.cairn_board) {
         var b = j.cairn_board;
         var lanes = (b.inference_lanes || []).map(function (l) { return l.role + ":" + (l.model || "infer") + (l.status === "error" ? "(error)" : ""); }).join(" + ") || "HoloIO single infer";
@@ -3161,7 +3160,7 @@ a { color: var(--accent-2); }
       var e = await runE2E(); showE2E(e);
       var attempts = 1;
       // Goal feedback loop: feed failed E2E checks back to builder up to 3 total attempts (reuses active lease, incremental x3 charge)
-      while (!e.ok && attempts < 3) {
+      while (false && !e.ok && attempts < 3) {
         attempts++;
         lines[lines.length - 1] = "✗ e2e: FAIL " + (state.e2e ? state.e2e.passed : 0) + "/" + (state.e2e ? state.e2e.total : 0) + (e.error ? " · " + e.error : "");
         lines.push("↻ loop " + attempts + ": feeding E2E failure back into builder (reusing active lease)...");
@@ -3227,7 +3226,7 @@ a { color: var(--accent-2); }
       }
       finishMessage(lines);
       if (loadingEl) loadingEl.classList.remove("show");
-      var modeTag = j.reused_existing ? "reused lease " + (j.lease_id || "") : (j.routed_external ? "routed external x402" : "new lease " + (j.lease_id || ""));
+      var modeTag = j.starter_fallback ? "starter fallback · no lease charge" : (j.reused_existing ? "reused lease " + (j.lease_id || "") : (j.routed_external ? "routed external x402" : "new lease " + (j.lease_id || "")));
       setStatus("Built isolated · " + j.charged_credits + " cr · " + modeTag + " · e2e " + (e.ok ? "PASS" : "FAIL") + " · attempts " + attempts);
     } catch (e) {
       clearTimers();

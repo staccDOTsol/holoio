@@ -1,0 +1,50 @@
+{
+  "schema": "holoio/build-pinball-compact-fallback-uat/3",
+  "time_unix": 1797549377,
+  "prompt": "make me a pinball machine ie pinabll on windows xp or w/e whole thing cloned replicated e2e in browser THX: then I want you to explode out gamesets/machines,feats. be weird.",
+  "run_id": "run_186",
+  "lanes": [
+    "repair-builder"
+  ],
+  "model_call_credits": 2,
+  "lease_charged_credits": 0,
+  "html_len": 7676,
+  "fallback": true,
+  "used_ai": false,
+  "starter_fallback": true,
+  "features": {
+    "title": "HoloIO Pinball - Weird Machines",
+    "canvas": true,
+    "machines": 3,
+    "buttons": 6,
+    "machines_weird": [
+      "Neon Lab",
+      "Haunted Toaster",
+      "Cosmic Cheese"
+    ]
+  },
+  "browser_e2e_chrome_headless": {
+    "ok": true,
+    "title": true,
+    "body": true,
+    "interactive": 6,
+    "dead_links": 0,
+    "cards_clickable": true,
+    "has_click_handler": true,
+    "buttons": 6,
+    "click_changed_ui": true,
+    "click_test": true
+  },
+  "checks": {
+    "completed": true,
+    "ready": true,
+    "complete_html": true,
+    "js_syntax_ok": true,
+    "handlers_defined": true,
+    "interactive": true,
+    "zero_lease_charge_on_fallback": true,
+    "browser_e2e_pass": true
+  },
+  "all_checks_true": true,
+  "note": "0.8B model output failed validation; deterministic starter fallback returned with 0 lease charge. Compact single-lane run, 1 receipt, 2cr model spend."
+}

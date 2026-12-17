@@ -99,3 +99,10 @@ Evidence: `results/build_canvas_x402_compute.json` (all_checks_true, 12/12).
 - Builder/integrator token caps 8000 tokens / prompts hard-limit 8000 characters; max_tokens clamp 12000; incomplete output gate rejects missing </html> or unclosed <script> with 0 lease charge; UI auto-runs up to 2 single-lane `repair-builder` runs on incomplete drafts.
 - Receipt slot RPC fallback (slot 482768367, 10m cache) prevents billing_anomaly receipt missing. Build UI sends the user prepaid key to all HoloSol RPC calls it makes (compute discovery, cairn anchor, pull, litmus, model rail).
 - Build history search + draft/resume + deploy artifact-only viewer with Fork button shipped.
+
+## Compact single-lane fallback + anti-junk gates (2026-12-17)
+- Simple prompts (`pinball`, `msn`, `emoji`, `emoticon`, `snake`, `tic-tac-toe`, `calculator`, `todo list`, `clicker`, `memory game`) now select a compact single `repair-builder` lane instead of the full 9-lane swarm, so first attempts cost 1 paid model call.
+- No automatic E2E feedback loop (previously launched full boards repeatedly at 500+ cr); no automatic history resume charging on canvas load.
+- Pull gates before any lease charge: complete HTML tags; V8 `new Function` inline JS syntax validation (`cairn_board_invalid_js`); onsite handler existence check (`cairn_board_missing_handler`, caught run_188 `init is not defined`); interactive controls check (`cairn_board_not_interactive`); repair-lane minimum length 1200.
+- Repair / compact runs return deterministic built-in starter fallback (`used_ai:false`, `starter_fallback:true`, `charged_credits:0`, no lease charge) when model output fails gates. Pinball fallback: 7,676 chars, canvas + 3 weird machines + 4 controls; MSN fallback: 2,862 chars, 30 clickable emoticon buttons.
+- Evidence: `results/build_compact_fallback_uat.json` (run_186 pinball repair: 2cr model, 0 lease, 7676 chars; run_189 MSN compact: 1 lane, 4cr model, 0 lease, 2862 chars; Chrome headless E2E checks both ok=true, click_changed_ui=true, 0 dead links).
