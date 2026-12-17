@@ -110,3 +110,49 @@ export async function cairnState({ api = 'https://rpc.holosol.xyz', fetchImpl = 
   if (!res.ok) throw new Error(`cairn state failed: HTTP ${res.status}`);
   return res.json();
 }
+
+
+/** Call a live HoloIO specialist (base category or variant like "coding@s8403"). */
+export async function specialistCall({ specialist, prompt, endpoint = 'https://rpc.holosol.xyz/holoio/ladder/specialist', maxNewTokens = 32, fetchImpl = fetch } = {}) {
+  if (!specialist || !prompt) throw new Error('specialist and prompt required');
+  const res = await fetchImpl(endpoint, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ specialist, prompt, max_new_tokens: maxNewTokens }) });
+  const json = await res.json();
+  if (!res.ok) { const err = new Error(`specialist failed: HTTP ${res.status}`); err.status = res.status; err.body = json; throw err; }
+  return json;
+}
+
+/** Route a prompt through the live Arrow two-hop router (no pod URL needed). */
+export async function routePromptLive(prompt, { registryUrl = 'https://rpc.holosol.xyz', topK = 1, fetchImpl = fetch } = {}) {
+  if (!prompt) throw new Error('prompt required');
+  const res = await fetchImpl(`${registryUrl.replace(/\/$/, '')}/holoio/ladder/route`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ prompt, top_k: topK }) });
+  if (!res.ok) throw new Error(`route failed: HTTP ${res.status}`);
+  return res.json();
+}
+
+/** NVIDIA-Nemotron-3.5-Decision-8B System One route with signed hr1 receipt. */
+export async function decisionRoute({ state, candidates, instructions = 'Which specialist should handle this request?', key = null, api = 'https://rpc.holosol.xyz', fetchImpl = fetch } = {}) {
+  if (state == null || !candidates || Object.keys(candidates).length < 2) throw new Error('state and 2+ candidates required');
+  const headers = { 'content-type': 'application/json', accept: 'application/json' };
+  if (key) headers.authorization = `Bearer ${key}`;
+  const res = await fetchImpl(`${api.replace(/\/$/, '')}/holoio/v1/decision/route`, { method: 'POST', headers, body: JSON.stringify({ state, candidates, instructions }) });
+  const json = await res.json();
+  if (!res.ok) { const err = new Error(`decision route failed: HTTP ${res.status}`); err.status = res.status; err.body = json; throw err; }
+  return { ...json, receipt: res.headers.get('x-holo-receipt') };
+}
+
+/** Decision-8B System One questions (choice / noul / score) with signed hr1 receipt. */
+export async function decisionAsk({ state, questions, key = null, api = 'https://rpc.holosol.xyz', fetchImpl = fetch } = {}) {
+  if (state == null || !questions) throw new Error('state and questions required');
+  const headers = { 'content-type': 'application/json', accept: 'application/json' };
+  if (key) headers.authorization = `Bearer ${key}`;
+  const res = await fetchImpl(`${api.replace(/\/$/, '')}/holoio/v1/decision`, { method: 'POST', headers, body: JSON.stringify({ state, questions }) });
+  const json = await res.json();
+  if (!res.ok) { const err = new Error(`decision failed: HTTP ${res.status}`); err.status = res.status; err.body = json; throw err; }
+  return { ...json, receipt: res.headers.get('x-holo-receipt') };
+}
+
+/** OpenAI Realtime full-duplex endpoint helpers. */
+export function realtimeUrls(api = 'https://rpc.holosol.xyz') {
+  const base = api.replace(/^http/, 'ws').replace(/\/$/, '');
+  return { websocket: `${base}/v1/realtime`, webrtcCalls: `${api.replace(/\/$/, '')}/v1/realtime/calls` };
+}

@@ -12,6 +12,6 @@ export {
   unsignedManifest,
 } from './crypto.mjs';
 
-export { fetchGraphModels, isGraphChatModel, selectChatModel, chatGraph, routePrompt, bondingPriceMicroUsd, chooseBestValue, fetchPricing } from './graph.mjs';
+export { fetchGraphModels, isGraphChatModel, selectChatModel, chatGraph, routePrompt, routePromptLive, specialistCall, decisionRoute, decisionAsk, realtimeUrls, bondingPriceMicroUsd, chooseBestValue, fetchPricing } from './graph.mjs';
 
 export { cairnSubmit, cairnState } from './graph.mjs';

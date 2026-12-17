@@ -1,9 +1,9 @@
 {
   "name": "holoio-sdk-ts",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": false,
   "type": "module",
-  "description": "HoloIO Swarm TS/ESM SDK: holo expert add, status, pull with real local LoRA training, evaluation and generation; Ed25519 manifests; no external deps",
+  "description": "HoloIO Swarm TS/ESM SDK: local LoRA expert add/status/pull, Ed25519 manifests, live graph models, Arrow routing, specialist + NVIDIA Decision-8B calls, Realtime URLs, no external deps",
   "main": "index.mjs",
   "exports": "./index.mjs",
   "scripts": {

@@ -27,3 +27,17 @@ const quote = await fetchPricing();                 // live scoped bonding-curve
 const r = await routePrompt('https://n3vx92vid6irhx-19123.proxy.runpod.net', 'Convert hex 0xff to decimal. Answer with the integer only.');
 const reply = await chatGraph({ prompt: 'say ok', model: 'holowire-qwen4-35b-a3b', key: process.env.HOLOSOL_KEY });
 ```
+
+
+## Live HoloIO gateway helpers (v0.3.0)
+
+```js
+import { fetchGraphModels, routePromptLive, specialistCall, decisionRoute, decisionAsk, realtimeUrls } from 'holoio-sdk-ts';
+const g = await fetchGraphModels(); // live rpc.holosol.xyz/v1/models (availability-discovered)
+const route = await routePromptLive('Fix the spelling of recieve'); // live Arrow router
+const out = await specialistCall({ specialist: 'language-fix', prompt: 'Fix: recieve' });
+const pick = await decisionRoute({ state: 'send an email to the team', candidates: { 'agent-harness': 'tools', coding: 'code' }, key: process.env.HOLOSOL_KEY });
+const { websocket, webrtcCalls } = realtimeUrls(); // full-duplex OpenAI Realtime WS + WebRTC endpoints
+```
+
+Live: `https://rpc.holosol.xyz` (158 models / 149 specialists as of 2026-12-17), HF `staccs/HoloIO-1-ONNX`, `staccs/Qwen4-35B-A3B-HoloIO-Specialists`, `staccs/Qwen3.5-0.8B-HoloIO-Specialists-v3`/`v4`, bench `https://holoio.app/bench`.
