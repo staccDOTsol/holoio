@@ -72,8 +72,8 @@ export function WhitepaperPage() {
           holowire-qwen3.5-9b and holowire-qwen4-35b-a3b (Qwen4-35B-A3B abliterated GGUF on llama.cpp), and 15 distinct
           Qwen3.5-0.8B specialist LoRA categories served on RunPod. A Qwen4 specialist fleet (15 categories) is not live yet.
           HoloIO-3 v4 scores 432/436 on seed 9109 (self-run); HoloIO-4 final 20k checkpoint (sha256 abe0c2e2...) is uploaded
-          to release holoio-ladder-20261217 and its final seed-9109 eval is still running on chi-1 CPU; HoloIO-5 430.7M,
-          HoloIO-6 1.076B and HoloIO-7 1.24B are training on RunPod. Arrow routing is live on serve-b with GenKnowSub and a
+          to release holoio-ladder-20261217 and its final 20k seed-9109 eval landed at 428/436 (0.9817, self-run chi-1 CPU,
+          slightly below HoloIO-3 v4); HoloIO-5 430.7M, HoloIO-6 1.076B and HoloIO-7 1.24B are training on RunPod. Arrow routing is live on serve-b with GenKnowSub and a
           two-hop prompt classifier (self-run routing check: 56/60 fresh category prompts correct, all 56 non-gated; legal
           is gated because its v2 eval did not improve). aichat.fyi routes plain chat to graph-discovered chat models
           (no Cloudflare/outside fallback), charges 2 credits per reply against server-side HoloSol billing, and supports
@@ -93,7 +93,7 @@ export function WhitepaperPage() {
           <li><span className="text-text">Top-ups:</span> same-site Stripe card + multichain x402 (EVM upto / Solana USDC claim), custom amounts; top-up grants now also record paid obligations for burn.</li>
           <li><span className="text-text">Buy-and-burn:</span> backfilled $6 Solana + $1 Base top-ups; verified burn $1.40 total, 196,432.05 WIRE burned (burn tx 2YpSr4..., buy tx 4oPzJL...); pending burn 0.</li>
           <li><span className="text-text">Arrow on serve-b:</span> Ridge two-hop classifier + GenKnowSub + token-max Arrow (top-2 z-score) live; 56/60 fresh self-run category prompts (all 56 non-gated; legal gated).</li>
-          <li><span className="text-text">Realtime pricing:</span> scoped global/base/variant/node compounding multiplier curves with exponential decay, floor/ceiling clamps and sub-credit micro-USD debit; implemented/tested, not yet wired into live billing.</li>
+          <li><span className="text-text">Realtime pricing:</span> scoped global/base/variant/node compounding multiplier curves with exponential decay, floor/ceiling clamps and sub-credit micro-USD debit; live quote endpoint at rpc.holosol.xyz/holoio/v1/pricing from paid-obligation events, surfaced in aichat receipts/UI; billing remains flat 2 credits/reply.</li>
         </ul>
       </div>
 
@@ -143,7 +143,7 @@ export function WhitepaperPage() {
           </li>
           <li>
             <span className="text-text">Honest limits:</span> no outside verifier, no canonical manifest, no audits running,
-            HoloIO-3 v4 self-run 432/436 not yet published, HoloIO-4/HoloIO-5 training, payments checkout/buy-and-burn automation not live, benchmark results self-run.
+            HoloIO-3 v4 432/436 and HoloIO-4 final 428/436 self-run, HoloIO-5/6/7 training, benchmark results self-run, canonical false everywhere.
           </li>
         </ul>
       </Section>
@@ -201,8 +201,8 @@ export function WhitepaperPage() {
             [
               "HoloIO-4",
               "143.8M · dim 864 · 16 layers · ff 2304",
-              "Training; step-6000 snapshot ties 432/436; not published",
-              "Next rung ~3x HoloIO-3; clean eval-filter fresh data, prefetch workers; RTX 4090 pod; step-6000 seed 9109 scored 432/436 (0.9908), tying HoloIO-3 v4; final 20k training continues.",
+              "Served in live registry; final 20k seed 9109 428/436 (0.9817); self-run",
+              "Final step 20000 eval on chi-1 CPU: 428/436 (0.9817), slightly below step-6000 tie 432/436 and HoloIO-3 v4 432/436; checkpoint + eval JSON on release holoio-ladder-20261217.",
             ],
             [
               "HoloIO-5",
@@ -388,7 +388,7 @@ export function WhitepaperPage() {
           nobody can buy routing weight. Bounds are clamp(floor, ceiling); an operator quote below the domain floor is raised
           to the floor and a congested node surge caps at its ceiling. Implemented and tested in
           <code className="font-mono text-meta">swarm/realtime_pricing.py</code> (9 tests + simulation) and exposed via
-          <code className="font-mono text-meta">holo price quote</code>; not yet wired into live billing.
+          <code className="font-mono text-meta">holo price quote</code> / <code className="font-mono text-meta">holo price live</code>; live quotes come from rpc.holosol.xyz/holoio/v1/pricing and appear in aichat receipts/UI; billing remains flat 2 credits/reply.
         </p>
         <p className="text-muted">
           What this does not claim: market selection does not converge to truth by itself. It converges to what verifiers can
@@ -562,7 +562,7 @@ export function WhitepaperPage() {
       <Section title="12. What is not live / honest limits">
         <ul className="flex list-disc flex-col gap-2 pl-5 text-muted">
           <li>No outside verifier has checked any result; canonical is false everywhere.</li>
-          <li>HoloIO-4 final 20k seed-9109 eval is still running on chi-1 CPU; only the step-6000 tie (432/436) is measured. HoloIO-3 v4 432/436 is self-run; no independent replay yet.</li>
+          <li>HoloIO-4 final 20k seed-9109 eval landed at 428/436 (0.9817) self-run on chi-1 CPU, slightly below HoloIO-3 v4 432/436; no outside replay yet.</li>
           <li>Qwen4-35B-A3B chat is live, but the 15-category Qwen4 specialist adapters are not live yet; only Qwen3.5-0.8B has 15 served category adapters, with legal gated out of Arrow routing because its v2 eval did not improve.</li>
           <li>Arrow routing is live and self-run on serve-b; the 56/60 result is on generated category prompts, not independent traffic, and traces are not yet audit-replayable end-to-end.</li>
           <li>Realtime bonding-curve charges are implemented/tested in the spec module and simulation; live billing still charges flat 2 credits per call. Automated creator fee split remains configured, not enforced by this site.</li>
@@ -573,7 +573,7 @@ export function WhitepaperPage() {
 
       <Section title="13. Roadmap / next">
         <ul className="flex list-disc flex-col gap-2 pl-5">
-          <li>Finish HoloIO-4 final seed-9109 eval, upload results and update bench/site; monitor HoloIO-5/6/7 and keep burning toward the reserve target.</li>
+          <li>HoloIO-4 final eval 428/436 is uploaded to the release and recorded; monitor HoloIO-5/6/7 training and keep burning toward the reserve target.</li>
           <li>Train and serve 15 distinct Qwen4-35B-A3B specialist adapters so each category has Qwen3.5 and Qwen4 coverage; gate on eval improvement.</li>
           <li>Wire realtime bonding-curve charges (global/base/variant/node) into live x402/aichat billing and receipts with per-scope traces.</li>
           <li>Expand Arrow live routing to both serve pods and Qwen4 specialists; add replayable router traces and independent audits.</li>

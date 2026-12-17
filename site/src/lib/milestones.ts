@@ -110,9 +110,9 @@ export const MILESTONES: Milestone[] = [
   {
     id: "holoio4-v1",
     date: "2026-12-17",
-    title: "HoloIO-4 143.8M clean training; step-6000 snapshot ties 432/436",
-    state: "active",
-    detail: "Next rung ~3x HoloIO-3: dim 864, 16 layers, 12 heads, ff 2304, 143,825,760 params; clean eval-filter fresh data. Step-6000 snapshot seed 9109 scored 432/436 (0.9908), tying HoloIO-3 v4; final 20k training continues; not published.",
+    title: "HoloIO-4 143.8M final 20k eval: 428/436 (0.9817) self-run",
+    state: "done",
+    detail: "Final 20k checkpoint (sha256 abe0c2e2...) plus eval JSON on release holoio-ladder-20261217. Seed 9109 held-out: 428/436 (0.9817) on chi-1 CPU, slightly below the step-6000 432/436 and HoloIO-3 v4 432/436. Self-run, canonical false.",
   },
   {
     id: "holoio5-v1",
@@ -127,6 +127,13 @@ export const MILESTONES: Milestone[] = [
     title: "Two RunPod serving pods live and verified",
     state: "done",
     detail: "holoio-serve-a (eeh7waiwnanwy6, EU-RO-1 RTX 4000 Ada) and holoio-serve-b (n3vx92vid6irhx, EU-RO-1 RTX 4090), restarts always, bootstrap from release holoio-ladder-20261217 with 15-category specialist v2. Both verified: /health, /models, holoio-3 /run echo + ctx exact, /specialist structured-output, coding and finance exact. HoloIO-4 late-load pending.",
+  },
+  {
+    id: "live-arrow-burn-pricing",
+    date: "2026-12-17",
+    title: "Arrow-first graph, verified burn and live bonding-curve quotes deployed",
+    state: "done",
+    detail: "Live registry (rpc.holosol.xyz/v1/models) lists 22 models incl. Qwen3.5-0.8B x15 specialists, Qwen3.5-9B and Qwen4-35B-A3B chat. aichat Auto consults Arrow two-hop router (Ridge + GenKnowSub token-max Arrow): 56/60 fresh self-run category prompts (all 56 non-gated; legal gated). Specialist + chat receipts expose specialists, Arrow trace, layers and paid-obligation/burn metadata. Backfilled Solana $6 + Base $1 topups; verified burn $1.40 total (196,432.05 WIRE, burn tx 2YpSr4..., buy tx 4oPzJL...). Live /holoio/v1/pricing computes scoped global/base/variant/node compounding multiplier quotes from paid-obligation events; billing remains flat 2 credits/reply.",
   },
   {
     id: "outside-verifier",

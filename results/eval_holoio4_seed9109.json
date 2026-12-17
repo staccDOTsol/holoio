@@ -1,0 +1,125 @@
+{
+  "checkpoint": "/opt/holoio-bench/results/holoio4_final.safetensors",
+  "backend": "torch-cpu",
+  "meta": {
+    "corpus": "v2",
+    "baseline": "HoloIO-3 v4 pending on same seed 9109",
+    "step": "20000",
+    "data_seed": "9301",
+    "eval_seed_required": "9109",
+    "redesign": "fresh-data-harder-mix-v3-prefetch",
+    "format": "holoio-1",
+    "params": "143825760",
+    "config": "{\"vocab_size\": 272, \"dim\": 864, \"n_layers\": 16, \"n_heads\": 12, \"n_kv_heads\": 12, \"ff_dim\": 2304, \"max_len\": 176, \"rope_base\": 10000.0}",
+    "rung": "holoio-4",
+    "eval_seeds_filtered": "3003,7007,8008,8501,8601,9109",
+    "overlap_scope": "variable bytes strict 13-gram clean; fixed protocol template constants exempt for byte-exact coverage"
+  },
+  "corpus": "v2",
+  "heldout_exact": {
+    "overall": 0.9817,
+    "ok": 428,
+    "n": 436,
+    "per_task": {
+      "ack": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_ext": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_hs": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_msg": {
+        "ok": 35,
+        "n": 36,
+        "acc": 0.9722
+      },
+      "ctx": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "dns_q": {
+        "ok": 36,
+        "n": 40,
+        "acc": 0.9
+      },
+      "echo": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "frame": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "http_req": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "http_resp": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "tracker": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      }
+    },
+    "sample_misses": [
+      {
+        "task": "echo",
+        "want": "693d5fa799b2a53e7dd10fb381522ee2d50ec8aa3185a6a28e811b20ee157fd5",
+        "got": "693d5fa79928a53e7dd10fb381522ee2d50ec8aa3185a6a28e811b20ee157fd5"
+      },
+      {
+        "task": "bt_msg",
+        "want": "000000050448670072",
+        "got": "00000005044867"
+      },
+      {
+        "task": "dns_q",
+        "want": "06707675636671066a74706c736d0673756863736900",
+        "got": "06707675636671066a74706c736d0573756863736900"
+      },
+      {
+        "task": "dns_q",
+        "want": "06656d687961670662706b617a74067a6f616c616c00",
+        "got": "06656d687961670662706b617a74057a6f616c616c00"
+      },
+      {
+        "task": "dns_q",
+        "want": "0667727876696a06786b7865676106767665747879066e7476626b6900",
+        "got": "0667727876696a06786b7865676106767665747879056e7476626b6900"
+      },
+      {
+        "task": "dns_q",
+        "want": "0676776f6f6b6b0674747a7973630675706c636172066f677064746100",
+        "got": "0676776f6f6b6b0674747a7973630675706c636172056f677064746100"
+      },
+      {
+        "task": "http_req",
+        "want": "474554202f706b2e3d6b267a756b2d713d7332726520485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+        "got": "474554202f706b2e7a756b2d713d7332726520485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a"
+      },
+      {
+        "task": "http_resp",
+        "want": "485454502f312e3020323030204f4b0d0a5365727665723a20686f6c6f696f0d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6f637465742d73747265616d0d0a0d0a68a2be50279cd62bf6993d5e75d0b280a1af70d2db0d956d",
+        "got": "485454502f312e3020323030204f4b0d0a5365727665723a20686f6c6f696f0d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6f637465742d73747265616d0d0a0d0a686fbe50279cd62bf6993d5e75d0b280a1af70d2db0d956d"
+      }
+    ]
+  },
+  "heldout_seed": 9109,
+  "elapsed_s": 1051.5
+}

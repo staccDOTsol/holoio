@@ -568,6 +568,74 @@ export const RECORDED_BENCH = {
       "label": "General lm-eval (full splits)",
       "runs": [
         {
+          "base": "HoloIO-4",
+          "variant": "143.8M final 20k",
+          "node": "chi-1 CPU",
+          "seed": "9109",
+          "passed": 428,
+          "items": 436,
+          "source": "results/eval_holoio4_seed9109.json",
+          "self_run": true,
+          "canonical": false,
+          "details": [
+            {
+              "name": "ack",
+              "passed": 40,
+              "items": 40
+            },
+            {
+              "name": "bt_ext",
+              "passed": 40,
+              "items": 40
+            },
+            {
+              "name": "bt_hs",
+              "passed": 40,
+              "items": 40
+            },
+            {
+              "name": "bt_msg",
+              "passed": 35,
+              "items": 36
+            },
+            {
+              "name": "ctx",
+              "passed": 40,
+              "items": 40
+            },
+            {
+              "name": "dns_q",
+              "passed": 36,
+              "items": 40
+            },
+            {
+              "name": "echo",
+              "passed": 39,
+              "items": 40
+            },
+            {
+              "name": "frame",
+              "passed": 40,
+              "items": 40
+            },
+            {
+              "name": "http_req",
+              "passed": 39,
+              "items": 40
+            },
+            {
+              "name": "http_resp",
+              "passed": 39,
+              "items": 40
+            },
+            {
+              "name": "tracker",
+              "passed": 40,
+              "items": 40
+            }
+          ]
+        },
+        {
           "base": "Qwen3.5-0.8B",
           "variant": "base",
           "node": "RTX 4090 pod",
