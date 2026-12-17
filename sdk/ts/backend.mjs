@@ -1,12 +1,30 @@
-// Self-contained deterministic mock ingestion backend for the TS/ESM SDK door.
+// Self-contained local ingestion backend for the TS/ESM SDK door.
 // Stages: validate -> verify -> train -> eval -> fingerprint -> manifest -> serve.
-// No real model training, no network, no external deps. State is persisted JSON.
+// Trains a real LoRA adapter with Adam on a tiny byte LM (model.mjs), measures
+// real held-out/canary/reference losses, and decodes bytes from the adapter.
+// No network, no external deps. State is persisted JSON.
 import fs from 'node:fs';
 import path from 'node:path';
 import { canonicalJson, clone, sha256Canonical, sha256Hex } from './canonical.mjs';
 import { manifestHash, signManifest, signerId, verifyManifest } from './crypto.mjs';
 import { generateSigningKeyPair } from './crypto.mjs';
 import { HoloError, REJECT_CODES } from './errors.mjs';
+import {
+  D_MODEL,
+  FINGERPRINT_METHOD,
+  LORA_LR,
+  LORA_STEPS,
+  MODEL_FORMAT,
+  RANK,
+  VOCAB_SIZE,
+  evaluateAdapter,
+  fingerprintAdapter,
+  fromBaseHash,
+  generateCompletion,
+  serializeAdapter,
+  splitExamples,
+  trainLora,
+} from './model.mjs';
 
 export const STAGES = Object.freeze([
   'validate',
@@ -18,7 +36,7 @@ export const STAGES = Object.freeze([
   'serve',
 ]);
 
-export const F_VERSION = 'holoio-swarm-f-0.5-mock';
+export const F_VERSION = 'holoio-swarm-f-0.6';
 export const MANIFEST_SCHEMA_VERSION = 1;
 export const DEFAULT_SLOT = 1000;
 export const DEFAULT_SLOT_STEP = 150;
@@ -42,12 +60,6 @@ export function stripPII(text) {
     });
   }
   return { text: out, redactions };
-}
-
-/** Deterministic PRNG-free number in [0,1) derived from a hash label. */
-function unitFromHex(hex, offset = 0) {
-  const slice = hex.slice(offset, offset + 8);
-  return parseInt(slice, 16) / 0x100000000;
 }
 
 function reasonForUnverified(ex) {
@@ -104,9 +116,9 @@ export function detectQuant(inputPath, parsedLines, rawText) {
   return { detected: false, reason: null };
 }
 
-export class MockBackend {
+export class LocalBackend {
   constructor({ statePath, owner = 'local-dev', initialSlot = DEFAULT_SLOT, slotStep = DEFAULT_SLOT_STEP }) {
-    if (!statePath) throw new Error('MockBackend requires statePath');
+    if (!statePath) throw new Error('LocalBackend requires statePath');
     this.statePath = path.resolve(statePath);
     this.stateDir = path.dirname(this.statePath);
     this.artifactsDir = path.join(this.stateDir, 'artifacts');
@@ -274,10 +286,14 @@ export class MockBackend {
           adapter_hash: ctx.adapter_hash,
           artifact_uri: ctx.artifact_uri,
           n_examples: ctx.adapter.n_examples,
+          n_train: ctx.adapter.n_train,
+          n_held_out: ctx.adapter.n_held_out,
           trained_example_hashes: ctx.adapter.trained_example_hashes,
           excluded_paid_wrong_hashes: ctx.verifyDetail.paid_wrong_hashes,
-          backprop_used: false,
-          note: 'deterministic mock adapter (no real LoRA weights)',
+          backprop_used: true,
+          initial_train_loss: ctx.adapter.initial_train_loss,
+          final_train_loss: ctx.adapter.final_train_loss,
+          method: 'lora_adam',
         });
       } catch (e) {
         const err = e instanceof HoloError ? e : new HoloError('train_failed', 'train', String(e));
@@ -335,7 +351,7 @@ export class MockBackend {
         throw err;
       }
 
-      // 7. serve (mock finalized-slot promotion; new requests use it, in-flight stay pinned)
+      // 7. serve (local finalized-slot promotion; new requests use it, in-flight stay pinned)
       await yieldTurn();
       try {
         const priorActive = this.state.active[job.domain] || null;
@@ -351,7 +367,8 @@ export class MockBackend {
           adapter_hash: ctx.adapter_hash,
           n_verified_train: ctx.adapter.n_examples,
           paid_wrong_rejected: ctx.verifyDetail.paid_wrong_dropped,
-          eval_score: ctx.eval_report.score,
+          eval_accuracy: ctx.eval_report.held_out_accuracy,
+          eval_passed: ctx.eval_report.passed,
           slot: ctx.manifest.slot,
         };
         emit('serve', 'ok', {
@@ -386,7 +403,7 @@ export class MockBackend {
       throw new HoloError(REJECT_CODES.INVALID_SCHEMA, 'validate', 'empty input');
     }
     if (buf.length > 8 * 1024 * 1024) {
-      throw new HoloError(REJECT_CODES.INVALID_SCHEMA, 'validate', 'input exceeds 8 MiB mock limit');
+      throw new HoloError(REJECT_CODES.INVALID_SCHEMA, 'validate', 'input exceeds 8 MiB limit');
     }
     const raw = buf.toString('utf8');
     const inputSha = sha256Hex(buf);
@@ -578,28 +595,39 @@ export class MockBackend {
   }
 
   _stageTrain(job, ctx) {
-    const verified = ctx.verified;
+    const verified = [...ctx.verified].sort((a, b) => a.example_hash.localeCompare(b.example_hash));
     const datasetHash = sha256Canonical(
       verified.map((e) => ({ prompt: e.prompt, completion: e.completion }))
     );
-    const weights = [];
-    for (let i = 0; i < 16; i++) {
-      const h = sha256Hex(`${datasetHash}:weight:${i}`);
-      const u = unitFromHex(h);
-      weights.push(Number((u * 2 - 1).toFixed(6)));
-    }
+    const [trainEx, heldEx] = splitExamples(verified);
+    const model = fromBaseHash(job.base_hash);
+    const trained = trainLora(model, trainEx);
+    const weights = serializeAdapter(trained);
+    const exampleIds = verified.map((e) => e.example_hash).sort();
     const adapter = {
-      format: 'holoio-sdk-ts-mock-adapter/1',
-      type: 'mock_lora',
-      rank: 4,
+      format: MODEL_FORMAT,
+      type: 'lora',
+      model: 'tiny-byte-lm/1',
+      rank: RANK,
+      d_model: D_MODEL,
+      vocab_size: VOCAB_SIZE,
+      alpha: trained.alpha,
       base_hash: job.base_hash,
       domain: job.domain,
       dataset_hash: datasetHash,
       n_examples: verified.length,
-      trained_example_hashes: verified.map((e) => e.example_hash).sort(),
-      weights,
+      n_train: trainEx.length,
+      n_held_out: heldEx.length,
+      trained_example_hashes: exampleIds,
+      train_example_hashes: trainEx.map((e) => e.example_hash).sort(),
+      held_out_example_hashes: heldEx.map((e) => e.example_hash).sort(),
+      A: weights.A,
+      B: weights.B,
+      train_steps: LORA_STEPS,
+      train_lr: LORA_LR,
+      initial_train_loss: Number(trained.initialLoss.toFixed(6)),
+      final_train_loss: Number(trained.finalLoss.toFixed(6)),
       quantized: false,
-      backprop_used: false,
     };
     const adapterHash = sha256Canonical(adapter);
     const artifactUri = `artifacts/${adapterHash}.json`;
@@ -607,56 +635,62 @@ export class MockBackend {
     fs.mkdirSync(path.dirname(artifactPath), { recursive: true });
     fs.writeFileSync(artifactPath, canonicalJson(adapter) + '\n');
 
-    // Remember adapter summary in job (small hashes/metadata only, no raw prompts).
     job.summary.adapter_hash = adapterHash;
+    job.summary.initial_train_loss = adapter.initial_train_loss;
+    job.summary.final_train_loss = adapter.final_train_loss;
     ctx.adapter = adapter;
     ctx.adapter_hash = adapterHash;
     ctx.artifact_uri = artifactUri;
+    ctx.train_examples = trainEx;
+    ctx.held_out_examples = heldEx;
     return adapter;
   }
 
   _stageEval(job, ctx) {
-    const seed = sha256Hex(
-      `eval:${job.base_hash}:${job.domain}:${ctx.adapter.dataset_hash}:${ctx.adapter_hash}`
-    );
-    const evalSetHash = sha256Hex(`eval-set:${job.domain}:${job.base_hash}:${seed.slice(0, 16)}`);
-    const score = Number((0.7 + unitFromHex(seed, 0) * 0.25).toFixed(4)); // [0.70, 0.95)
-    const drift = Number((unitFromHex(seed, 8) * 0.015).toFixed(4)); // [0, 0.015)
-    const bar = 0.65;
-    const canaryPass = true;
-    const passed = score >= bar && drift < 0.02 && canaryPass;
-    const report = {
-      eval_set_hash: evalSetHash,
-      n_heldout: 4,
-      bar,
-      score,
-      drift,
-      tolerance: 0.02,
-      canary_pass: canaryPass,
-      passed,
-      f_version: F_VERSION,
-    };
-    if (!passed) {
+    const existing = [];
+    for (const exId of Object.keys(this.state.experts).sort()) {
+      const e = this.state.experts[exId];
+      if (e.base_hash !== job.base_hash) continue;
+      const entry = this.state.manifests[e.manifest_id];
+      let artifact = null;
+      try {
+        if (entry && entry.manifest?.artifact_uri) {
+          const p = path.join(this.stateDir, entry.manifest.artifact_uri);
+          if (fs.existsSync(p)) artifact = JSON.parse(fs.readFileSync(p, 'utf8'));
+        }
+      } catch {
+        artifact = null;
+      }
+      existing.push({
+        expert_id: e.expert_id,
+        artifact,
+        evalReport: entry?.manifest?.eval_report || null,
+      });
+    }
+    let parentEval = null;
+    if (job.parent) {
+      const entry = job.parent in this.state.manifests ? this.state.manifests[job.parent] : null;
+      parentEval = entry?.manifest?.eval_report || null;
+    }
+    const examples = ctx.verified.map((e) => ({ prompt: e.prompt, completion: e.completion }));
+    const report = evaluateAdapter({
+      baseHash: job.base_hash,
+      artifact: ctx.adapter,
+      examples,
+      parentEval,
+      existing,
+    });
+    ctx.eval_report = report;
+    if (!report.passed) {
       throw new HoloError(REJECT_CODES.EVAL_FAILED, 'eval', 'eval bar or drift check failed', report);
     }
     return report;
   }
 
   _stageFingerprint(job, ctx) {
-    const seed = sha256Hex(`arrow:${ctx.adapter_hash}:${job.domain}`);
-    const prototype = [];
-    for (let i = 0; i < 8; i++) {
-      const h = sha256Hex(`${seed}:${i}`);
-      prototype.push(Number((unitFromHex(h) * 2 - 1).toFixed(6)));
-    }
-    const protoHash = sha256Canonical(prototype);
-    return {
-      method: 'arrow_genknowsub_mock',
-      dim: prototype.length,
-      prototype,
-      proto_hash: protoHash,
-      genknowsub_general_adapter: 'general-adapter-mock-v1',
-    };
+    const fp = fingerprintAdapter(ctx.adapter, job.base_hash);
+    ctx.fingerprint = fp;
+    return fp;
   }
 
   _stageManifest(job, ctx) {
@@ -811,7 +845,7 @@ export class MockBackend {
    * Start a request: pins the manifest active at start. Later promotions of a
    * new manifest for the same domain do not move this request.
    */
-  startRequest({ domain, expert_id = null } = {}) {
+  startRequest({ domain, expert_id = null, prompt = '' } = {}) {
     let expert;
     if (expert_id) {
       expert = this.state.experts[expert_id];
@@ -832,6 +866,16 @@ export class MockBackend {
     }
     const entry = this.state.manifests[expert.manifest_id];
     const manifest = entry.manifest;
+    const artifactPath = path.join(this.stateDir, manifest.artifact_uri);
+    if (!fs.existsSync(artifactPath)) {
+      throw new HoloError(REJECT_CODES.ARTIFACT_HASH_MISMATCH, 'serve', 'pinned expert artifact missing');
+    }
+    const artifact = JSON.parse(fs.readFileSync(artifactPath, 'utf8'));
+    if (sha256Canonical(artifact) !== manifest.adapter_hash) {
+      throw new HoloError(REJECT_CODES.ARTIFACT_HASH_MISMATCH, 'serve', 'pinned artifact hash mismatch');
+    }
+    // Real inference happens now, on the manifest pinned at request start.
+    const output = generateCompletion(manifest.base_hash, artifact, prompt);
     const reqId = `req_${String(this.state.next_request).padStart(4, '0')}`;
     this.state.next_request += 1;
     const req = {
@@ -846,10 +890,15 @@ export class MockBackend {
       base_hash: manifest.base_hash,
       f_version: manifest.f_version,
       pinned_at_start: true,
+      output,
+      output_hash: null,
+      _pending_output_hash: sha256Hex(output),
     };
     this.state.requests[reqId] = req;
     this._save();
-    return clone(req);
+    const out = clone(req);
+    delete out._pending_output_hash;
+    return out;
   }
 
   /** Finish a request on the manifest it started on (even if active changed). */
@@ -871,10 +920,14 @@ export class MockBackend {
     const activeId = this.state.active[req.domain] || null;
     const active = activeId ? this.state.experts[activeId] : null;
     req.state = 'completed';
+    req.output_hash = req._pending_output_hash || sha256Hex(req.output || '');
+    delete req._pending_output_hash;
     const receipt = {
       request_id: req.request_id,
       state: 'completed',
       domain: req.domain,
+      output: req.output,
+      output_hash: req.output_hash,
       served_by: {
         expert_id: req.expert_id,
         manifest_id: req.manifest_id,

@@ -1,4 +1,4 @@
-use holoio_swarm::{HoloClient, SdkError};
+use holoio_swarm::HoloClient;
 use serde_json::json;
 fn usage() -> ! { eprintln!("usage: holo expert add <data.jsonl> --base <hash> --domain <name> [--root DIR]\n       holo expert status <job_id> [--root DIR]\n       holo expert pull <expert_id> [--root DIR]"); std::process::exit(2); }
 fn main() {

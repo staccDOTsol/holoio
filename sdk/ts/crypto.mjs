@@ -1,6 +1,6 @@
-// Mock ed25519 manifest signing using Node's built-in crypto (no network, no deps).
-// NOTE: this is a *mock* manifest authority: the keypair is local to the SDK state
-// directory. It proves the signature/serialization path, not real Solana wallet custody.
+// Ed25519 manifest signing using Node's built-in crypto (no network, no deps).
+// The keypair is local to the SDK state directory and persists across clients.
+// It signs manifests locally; it is not a Solana wallet.
 import {
   createPrivateKey,
   createPublicKey,
@@ -41,7 +41,7 @@ export function signManifest(manifest, privateKeyPem) {
   const body = unsignedManifest(manifest);
   delete body.sig_alg;
   delete body.signer;
-  body.sig_alg = 'ed25519-mock';
+  body.sig_alg = 'ed25519';
   const pub = createPublicKey(createPrivateKey(privateKeyPem));
   body.signer = signerId(pub.export({ type: 'spki', format: 'pem' }));
   const msg = Buffer.from(canonicalJson(body), 'utf8');
@@ -55,7 +55,7 @@ export function signManifest(manifest, privateKeyPem) {
  */
 export function verifyManifest(manifest, pinnedPublicKeyPem = null) {
   if (!manifest || typeof manifest !== 'object' || typeof manifest.sig !== 'string') return false;
-  if (manifest.sig_alg !== 'ed25519-mock') return false;
+  if (manifest.sig_alg !== 'ed25519') return false;
   const pubPem = pinnedPublicKeyPem || manifest.pubkey;
   if (typeof pubPem !== 'string') return false;
   try {

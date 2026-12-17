@@ -14,8 +14,11 @@ Contract (SPEC section 0 / 3): one artifact in, one gated expert out.
 Stages, in order:
     validate -> verify -> train -> eval -> fingerprint -> manifest -> serve
 
-This module is a *self-contained deterministic mock pipeline*: no real LoRA is
-trained and no network / Solana RPC is touched. Everything else is real:
+This module runs a real local pipeline: every verified example trains a LoRA
+adapter on a deterministic tiny byte language model (numpy gradient descent with
+Adam), evaluation measures actual held-out / canary / reference losses on that
+model, and serving generates completion bytes from the trained adapter. No
+network / Solana RPC is touched.
 
 * rejections: quantized artifacts, base_hash mismatch, schema errors and
   missing verification are rejected and persisted as rejected jobs;
@@ -24,8 +27,8 @@ trained and no network / Solana RPC is touched. Everything else is real:
 * artifacts are content-hashed (adapter_hash == sha256 of the artifact bytes);
 * the manifest body has exactly the SPEC shape
   {adapter_hash, base_hash, parent, owner, domain, eval_report, slot}
-  and is signed with Ed25519 (deterministic dev keys derived from the owner id);
-* a manifest is promoted only at a finalized slot (mock slot counter);
+  and is signed with Ed25519;
+* a manifest is promoted only at a finalized slot (local slot counter);
 * in-flight requests are pinned to the manifest they started on (`begin_request`
   pins, `finish_request` serves the pinned manifest even after a newer one is
   promoted at a later slot);
@@ -104,12 +107,23 @@ MANIFEST_FIELDS = (
 )
 DRIFT_TOLERANCE = 0.02
 INITIAL_FINALIZED_SLOT = 1000
-ARTIFACT_FORMAT = "holoio.lora.mock/1"
-RANK = 2
-D_MODEL = 6
-FINGERPRINT_METHOD = "genknowsub+arrow-mock/1"
-EVAL_VERSION = "mock-eval/1"
-HELD_OUT_LATER_SLOTS = (151, 152, 153)
+ARTIFACT_FORMAT = "holoio.lora.byte-lm/1"
+RANK = 4
+D_MODEL = 48
+VOCAB_SIZE = 272
+FINGERPRINT_METHOD = "arrow.svd_ba/1"
+EVAL_VERSION = "lora-byte-lm-eval/1"
+LORA_STEPS = 25
+LORA_LR = 0.004
+LORA_SEED = 7
+CANARY_PROBES = (
+    ("canary alpha", "the quick brown fox jumps over the lazy dog 0123456789"),
+    ("pool check beta", "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz"),
+    ("schema gamma", '{"a": 1, "b": [2, 3], "ok": true}'),
+    ("zero delta", "\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f"),
+    ("wire check", "GET /v1/health HTTP/1.1\r\nHost: localhost\r\n\r\n"),
+    ("ack packet", "\x45\x00\x00\x28\x00\x01\x00\x00\x40\x06\x00\x00\x7f\x00\x00\x01"),
+)
 
 
 # ---------------------------------------------------------------------------
@@ -318,187 +332,332 @@ def verify_manifest(manifest: dict) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Deterministic mock training / eval / fingerprint
+# Local model training / eval / fingerprint / generation (real math, numpy)
 # ---------------------------------------------------------------------------
 
-
-def _seeded_matrix(seed_hex: str, rows: int, cols: int):
-    rng = random.Random(int(seed_hex[:16], 16))
-    return [
-        [round(rng.uniform(-1.0, 1.0), 6) for _ in range(cols)] for _ in range(rows)
-    ]
+import numpy as np
 
 
-def _general_adapter(base_hash: str) -> dict:
-    """Trained general adapter update for a base pool (GenKnowSub reference)."""
-    seed = sha256_hex(("holoio-sdk-general-adapter|" + base_hash).encode("utf-8"))
-    return {
-        "format": "holoio.general.mock/1",
-        "base_hash": base_hash,
-        "A": _seeded_matrix(seed + "a", RANK, D_MODEL),
-        "B": _seeded_matrix(seed + "b", D_MODEL, RANK),
-    }
+def _ingest():
+    from swarm import ingest
+
+    return ingest
 
 
-def train_mock_adapter(base_hash: str, domain: str, parent, example_ids):
-    """Deterministic mock LoRA training on verified example ids only.
+def _byte_model(base_hash: str):
+    return _ingest().TinyByteLM.from_base_hash(base_hash)
 
-    Returns (artifact_dict, artifact_bytes, adapter_hash). The seed depends only
-    on base/domain/parent and the *verified* example ids, so an unverified or
-    paid-but-wrong receipt cannot change the trained artifact.
-    """
-    ids = sorted(example_ids)
-    seed = sha256_hex(
-        "|".join(["holoio-sdk-mock-train", base_hash, domain, parent or "-"] + ids).encode(
-            "utf-8"
-        )
+
+def _artifact_to_adapter(artifact: dict):
+    ing = _ingest()
+    A = np.asarray(artifact["A"], dtype=np.float32)
+    B = np.asarray(artifact["B"], dtype=np.float32)
+    return ing.Adapter(A=A, B=B, alpha=float(artifact["alpha"]), meta={"kind": "lora"})
+
+
+def _split_verified(records):
+    """Deterministic held-out split by example id; both sides non-empty when n>=2."""
+    recs = sorted(records, key=lambda r: r["example_id"])
+    if len(recs) < 2:
+        return recs, []
+    train, held = [], []
+    for rec in recs:
+        bucket = int(sha256_hex(rec["example_id"])[:8], 16) % 5
+        (held if bucket == 0 else train).append(rec)
+    if not held:
+        held.append(train.pop())
+    if not train:
+        train.append(held.pop())
+    return train, held
+
+
+def _token_accuracy(model, adapter, exs) -> float:
+    ing = _ingest()
+    A = adapter.A.astype(np.float64) if adapter is not None else None
+    B = adapter.B.astype(np.float64) if adapter is not None else None
+    scale = adapter.scale if adapter is not None else 1.0
+    correct = 0
+    total = 0
+    for ex in exs:
+        tok = ing.encode_sequence(ex["prompt"], ex["completion"])
+        H, y = ing.hidden_states(tok, model.E)
+        lg = ing._logits(H, model.W, A, B, scale)
+        pred = lg.argmax(axis=1)
+        correct += int((pred == y).sum())
+        total += int(len(y))
+    return round(correct / total, 6) if total else None
+
+
+def _reference_probes(base_hash: str):
+    seed = int.from_bytes(sha256_hex("refprobes:" + base_hash).encode(), "big") if False else int(
+        sha256_hex("refprobes:" + base_hash)[:16], 16
     )
+    rng = np.random.default_rng(seed)
+    alphabet = np.frombuffer(
+        b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:;{}[]()\"'-_/\\\n\t",
+        dtype=np.uint8,
+    )
+    out = []
+    for i in range(5):
+        p_len = int(rng.integers(8, 20))
+        c_len = int(rng.integers(20, 44))
+        p = bytes(rng.choice(alphabet, size=p_len)).decode("ascii", errors="ignore")
+        c = bytes(rng.choice(alphabet, size=c_len)).decode("ascii", errors="ignore")
+        out.append({"prompt": f"reference {i}: {p}", "completion": c})
+    return out
+
+
+def train_real_adapter(base_hash: str, domain: str, parent, verified_records):
+    """Train a genuine LoRA adapter with numpy/Adam on verified examples only.
+
+    Returns (artifact_dict, artifact_bytes, adapter_hash, train_info).
+    """
+    ing = _ingest()
+    recs = sorted(verified_records, key=lambda r: r["example_id"])
+    train_ex, held_ex = _split_verified(recs)
+    model = _byte_model(base_hash)
+    adapter, info = ing.train_lora(
+        model,
+        [{"prompt": r["prompt"], "completion": r["completion"]} for r in train_ex],
+        rank=RANK,
+        alpha=float(RANK),
+        steps=LORA_STEPS,
+        lr=LORA_LR,
+        seed=LORA_SEED,
+    )
+    A = [[float(v) for v in row] for row in adapter.A.astype(np.float32)]
+    B = [[float(v) for v in row] for row in adapter.B.astype(np.float32)]
+    ids = [r["example_id"] for r in recs]
     artifact = {
         "format": ARTIFACT_FORMAT,
+        "model": "tiny-byte-lm/1",
         "base_hash": base_hash,
         "domain": domain,
         "parent": parent,
         "rank": RANK,
+        "alpha": float(RANK),
         "d_model": D_MODEL,
-        "A": _seeded_matrix(seed + "a", RANK, D_MODEL),
-        "B": _seeded_matrix(seed + "b", D_MODEL, RANK),
+        "vocab_size": VOCAB_SIZE,
+        "A": A,
+        "B": B,
         "n_examples": len(ids),
+        "n_train": len(train_ex),
         "example_ids": ids,
-        "train_seed": seed,
+        "train_example_ids": [r["example_id"] for r in train_ex],
+        "held_out_example_ids": [r["example_id"] for r in held_ex],
+        "train_steps": LORA_STEPS,
+        "train_lr": LORA_LR,
+        "train_seed": LORA_SEED,
+        "quantized": False,
     }
     raw = canonical_json(artifact)
-    return artifact, raw, h256(raw)
+    info = {
+        **info,
+        "method": "lora_adam",
+        "real_gradients": True,
+        "n_train": len(train_ex),
+        "n_held_out": len(held_ex),
+    }
+    return artifact, raw, h256(raw), info
 
 
-def _mat_mul(X, Y):
-    if not X or not Y:
-        return []
-    rows, inner, cols = len(X), len(Y), len(Y[0])
-    return [
-        [sum(X[i][k] * Y[k][j] for k in range(inner)) for j in range(cols)]
-        for i in range(rows)
-    ]
-
-
-def _transpose(M):
-    if not M:
-        return []
-    return [[M[i][j] for i in range(len(M))] for j in range(len(M[0]))]
-
-
-def _top_eigenvector_psd(M, iters=32):
+def _top_eigenvector_psd(M, iters=64):
     n = len(M)
     v = [1.0 / (n ** 0.5)] * n
     for _ in range(iters):
         w = [sum(M[i][j] * v[j] for j in range(n)) for i in range(n)]
         norm = sum(x * x for x in w) ** 0.5
-        if norm < 1e-12:
+        if norm < 1e-15:
             break
         v = [x / norm for x in w]
-    if v[0] < 0:  # fix sign so output is deterministic
+    if v and v[0] < 0:
         v = [-x for x in v]
     return v
 
 
+def _artifact_array(artifact: dict):
+    return (
+        np.asarray(artifact["A"], dtype=np.float32),
+        np.asarray(artifact["B"], dtype=np.float32),
+        float(artifact["alpha"]),
+    )
+
+
 def compute_fingerprint(artifact: dict, base_hash: str) -> dict:
-    """Mock GenKnowSub + Arrow prototype: top right singular vector of (B-Gb)(A-Ga)."""
-    gen = _general_adapter(base_hash)
-    A_sub = [
-        [round(a - ga, 6) for a, ga in zip(row, grow)]
-        for row, grow in zip(artifact["A"], gen["A"])
-    ]
-    B_sub = [
-        [round(b - gb, 6) for b, gb in zip(row, grow)]
-        for row, grow in zip(artifact["B"], gen["B"])
-    ]
-    W = _mat_mul(B_sub, A_sub)  # d x d delta update
-    WtW = _mat_mul(_transpose(W), W)
-    proto = [round(x, 8) for x in _top_eigenvector_psd(WtW)]
+    """Real Arrow prototype: top right singular vector of the trained delta_W."""
+    A, B, alpha = _artifact_array(artifact)
+    M = (alpha / float(A.shape[0])) * (B.astype(np.float64) @ A.astype(np.float64))
+    try:
+        U, S, Vt = np.linalg.svd(M, full_matrices=False)
+        v = Vt[0].astype(np.float64)
+        n = float(np.linalg.norm(v))
+        if n > 0:
+            v = v / n
+    except np.linalg.LinAlgError:
+        v = np.zeros(D_MODEL, dtype=np.float64)
+        S = np.zeros(1, dtype=np.float64)
+    proto = [round(float(x), 8) for x in v]
     return {
         "method": FINGERPRINT_METHOD,
         "base_hash": base_hash,
-        "general_adapter_hash": h256_obj(gen),
+        "adapter_hash": h256_obj(artifact),
         "prototype": proto,
         "prototype_hash": h256_obj(proto),
-        "rank": artifact.get("rank", RANK),
+        "rank": int(A.shape[0]),
         "dim": len(proto),
+        "update_frobenius": round(float(np.linalg.norm(M)), 6),
+        "singular_values_top4": [round(float(x), 6) for x in np.asarray(S)[:4]],
     }
 
 
-def _mock_scores(eval_seed_hash: str, adapter_hash: str, n_examples: int):
-    def unit(tag):
-        d = hashlib.sha256(
-            f"{tag}|{eval_seed_hash}|{adapter_hash}|{n_examples}".encode("utf-8")
-        ).digest()
-        return int.from_bytes(d[:8], "big") / float(1 << 64)
-
-    held_out = round(0.62 + 0.28 * unit("held_out"), 6)
-    canary = round(0.86 + 0.10 * unit("canary"), 6)
-    return held_out, canary
-
-
 def compute_eval(
-    adapter_hash: str,
+    artifact: dict,
     base_hash: str,
     domain: str,
-    example_ids,
+    verified_records,
     *,
     parent_eval=None,
-    existing_evals=None,
+    existing_artifacts=None,
 ) -> dict:
-    """Mock eval: held-out later slots + pool canaries + drift on existing experts."""
-    ids = sorted(example_ids)
-    eval_seed_hash = sha256_hex(
-        ("holoio-sdk-evalset|%s|%s|slots=%s" % (
-            base_hash, domain, ",".join(str(s) for s in HELD_OUT_LATER_SLOTS)
-        )).encode("utf-8")
-    )
-    held_out, canary = _mock_scores(eval_seed_hash, adapter_hash, len(ids))
+    """Measure held-out / canary / reference losses on the trained adapter.
 
-    # Re-score existing experts in the pool; mock training never mutates them,
-    # so drift is measured by replaying their eval seed and must stay < 2%.
+    Gates: held-out adapter loss strictly beats base loss (when held-out exists),
+    canary loss drift < 2%, reference loss drift < 2%, and existing pool experts
+    re-evaluate with < 2% drift against their stored reports.
+    """
+    ing = _ingest()
+    model = _byte_model(base_hash)
+    adapter = _artifact_to_adapter(artifact)
+    recs = sorted(verified_records, key=lambda r: r["example_id"])
+    train_ex, held_ex = _split_verified(recs)
+    train_plain = [{"prompt": r["prompt"], "completion": r["completion"]} for r in train_ex]
+    held_plain = [{"prompt": r["prompt"], "completion": r["completion"]} for r in held_ex]
+
+    gates = {}
+    if held_plain:
+        base_ho = ing.dataset_loss(model, held_plain, None)
+        adp_ho = ing.dataset_loss(model, held_plain, adapter)
+        rel = (adp_ho - base_ho) / base_ho if base_ho > 0 else 0.0
+        held_report = {
+            "n": len(held_plain),
+            "base_loss": round(float(base_ho), 6),
+            "adapter_loss": round(float(adp_ho), 6),
+            "delta_loss": round(float(adp_ho - base_ho), 6),
+            "relative_change": round(float(rel), 6),
+            "improved": bool(adp_ho < base_ho),
+            "passed": bool(adp_ho < base_ho),
+            "accuracy": _token_accuracy(model, adapter, held_plain),
+            "base_accuracy": _token_accuracy(model, None, held_plain),
+        }
+        held_out_accuracy = held_report["accuracy"]
+        held_out_ids = [r["example_id"] for r in held_ex]
+    else:
+        held_report = {"skipped": True, "reason": "single verified example: no held-out split"}
+        held_out_accuracy = None
+        held_out_ids = []
+    gates["held_out"] = bool(held_report.get("passed", True))
+
+    canaries = [{"prompt": p, "completion": c} for p, c in CANARY_PROBES]
+    base_c = ing.dataset_loss(model, canaries, None)
+    adp_c = ing.dataset_loss(model, canaries, adapter)
+    canary_drift = abs((adp_c - base_c) / base_c) if base_c > 0 else 0.0
+    canary_pass = bool(np.isfinite(canary_drift) and canary_drift < DRIFT_TOLERANCE)
+    canary_accuracy = _token_accuracy(model, adapter, canaries)
+    gates["canary"] = canary_pass
+
+    refs = _reference_probes(base_hash)
+    base_r = ing.dataset_loss(model, refs, None)
+    adp_r = ing.dataset_loss(model, refs, adapter)
+    ref_drift = abs((adp_r - base_r) / base_r) if base_r > 0 else 0.0
+    ref_pass = bool(np.isfinite(ref_drift) and ref_drift < DRIFT_TOLERANCE)
+    gates["drift"] = ref_pass
+
     drift = 0.0
     drift_checked = []
-    for ex in existing_evals or []:
-        rep = ex.get("eval_report") or {}
+    for rec in existing_artifacts or []:
+        ex_art = rec.get("artifact")
+        ex_report = rec.get("eval_report") or {}
+        if not ex_art:
+            continue
         try:
-            re_held, _ = _mock_scores(
-                rep["eval_seed_hash"], ex["adapter_hash"], rep["n_eval_examples"]
-            )
-            d = abs(re_held - rep["held_out_accuracy"])
-        except (KeyError, TypeError):
+            ex_adapter = _artifact_to_adapter(ex_art)
+            rerun = ing.dataset_loss(model, refs, ex_adapter)
+            stored = (ex_report.get("reference") or {}).get("adapter_loss")
+            d = abs((rerun - float(stored)) / float(stored)) if stored else abs(rerun)
+        except (KeyError, TypeError, ValueError):
             d = 0.0
-        drift = max(drift, round(d, 6))
-        drift_checked.append({"expert_id": ex.get("expert_id"), "drift": round(d, 6)})
+        d = round(float(d), 6)
+        drift = max(drift, d)
+        drift_checked.append({"expert_id": rec.get("expert_id"), "drift": d})
+    drift_pass = bool(drift < DRIFT_TOLERANCE)
+    gates["pool_drift"] = drift_pass
 
     baseline = None
     if parent_eval:
         parent_acc = parent_eval.get("held_out_accuracy")
         baseline = {
             "parent_held_out_accuracy": parent_acc,
-            "delta": round(held_out - parent_acc, 6) if isinstance(parent_acc, (int, float)) else None,
+            "delta": (
+                round(held_out_accuracy - parent_acc, 6)
+                if isinstance(held_out_accuracy, (int, float))
+                and isinstance(parent_acc, (int, float))
+                else None
+            ),
         }
 
-    passed = bool(
-        canary >= 0.75
-        and held_out >= 0.55
-        and drift < DRIFT_TOLERANCE
-    )
+    eval_ids = sorted(held_out_ids) if held_out_ids else [r["example_id"] for r in recs]
+    passed = bool(all(gates.values()))
     return {
         "eval_version": EVAL_VERSION,
-        "eval_seed_hash": eval_seed_hash,
-        "eval_set_hash": h256(("evalset|" + eval_seed_hash).encode("utf-8")),
-        "held_out_later_slots": list(HELD_OUT_LATER_SLOTS),
-        "n_eval_examples": len(ids),
-        "held_out_accuracy": held_out,
-        "canary_accuracy": canary,
-        "canary_passed": bool(canary >= 0.75),
+        "eval_set_hash": h256_obj({"held_out": eval_ids, "canary_probes": [list(c) for c in CANARY_PROBES]}),
+        "n_eval_examples": len(eval_ids),
+        "held_out_example_ids": eval_ids,
+        "held_out_accuracy": held_out_accuracy,
+        "held_out": held_report,
+        "canary_accuracy": canary_accuracy,
+        "canary_passed": canary_pass,
+        "canary": {
+            "n": len(canaries),
+            "base_loss": round(float(base_c), 6),
+            "adapter_loss": round(float(adp_c), 6),
+            "abs_drift": round(float(canary_drift), 6),
+            "passed": canary_pass,
+        },
+        "reference": {
+            "n": len(refs),
+            "base_loss": round(float(base_r), 6),
+            "adapter_loss": round(float(adp_r), 6),
+            "abs_drift": round(float(ref_drift), 6),
+            "passed": ref_pass,
+        },
         "drift_vs_existing": drift,
         "drift_tolerance": DRIFT_TOLERANCE,
         "drift_checked_experts": drift_checked,
         "baseline": baseline,
+        "gates": gates,
         "passed": passed,
     }
+
+
+def _generate_completion(artifact: dict, base_hash: str, prompt: str, max_new: int = 64) -> str:
+    """Autoregressive greedy decoding from the trained LoRA adapter."""
+    ing = _ingest()
+    model = _byte_model(base_hash)
+    adapter = _artifact_to_adapter(artifact)
+    tokens = list(str(prompt).encode("utf-8")) + [ing.SEP]
+    out = bytearray()
+    for _ in range(max_new):
+        arr = np.asarray(tokens, dtype=np.int64)
+        emb = model.E[arr]
+        h = 0.5 * emb.mean(axis=0) + 0.5 * emb[-1]
+        lg = ing._logits(h[None, :], model.W, adapter.A.astype(np.float64), adapter.B.astype(np.float64), adapter.scale)[0]
+        nxt = int(np.argmax(lg))
+        if nxt == ing.EOS or nxt == ing.SEP:
+            break
+        if nxt < 256:
+            out.append(nxt)
+        tokens.append(nxt)
+    return out.decode("utf-8", errors="replace")
 
 
 # ---------------------------------------------------------------------------
@@ -986,6 +1145,14 @@ class HoloClient:
             if manifest is None or not verify_manifest(manifest):
                 raise ManifestVerificationError("candidate manifest failed verification")
 
+            # Real inference: generate from the artifact of the manifest pinned
+            # at request start, before any later promotion can move the active one.
+            art_path = self.root / chosen.get("artifact_path", "")
+            if not art_path.exists():
+                raise ManifestVerificationError("pinned expert artifact missing on disk")
+            artifact = json.loads(art_path.read_text(encoding="utf-8"))
+            generated = _generate_completion(artifact, chosen["base_hash"], prompt)
+
             state["next_request"] = int(state.get("next_request", 0)) + 1
             request_id = f"req_{state['next_request']:04d}"
             req = {
@@ -1000,13 +1167,17 @@ class HoloClient:
                 "pinned_seq": self._next_seq(state),
                 "completed_seq": None,
                 "output_hash": None,
+                "output": generated,
+                "_pending_output_hash": h256(generated),
                 "latest_pool_manifest_hash": None,
                 "latest_pool_slot": None,
             }
             state["requests"][request_id] = req
             self._save(state)
-            req["_manifest_verified"] = True
-            return copy.deepcopy(req)
+            out = copy.deepcopy(req)
+            out.pop("_pending_output_hash", None)
+            out["_manifest_verified"] = True
+            return out
 
     def finish_request(self, request_id: str) -> dict:
         """Finish a request. Always serves the manifest pinned at begin_request,
@@ -1031,10 +1202,8 @@ class HoloClient:
                 and e.get("served", True)
             ]
             latest = max(pool, key=lambda e: (e["slot"], e["manifest_hash"])) if pool else None
-            output_hash = h256(
-                f"holoio-sdk-mock-serve|{req['manifest_hash']}|{req['prompt_hash']}".encode(
-                    "utf-8"
-                )
+            output_hash = req.pop("_pending_output_hash", None) or h256(
+                str(req.get("output", ""))
             )
             req["status"] = "completed"
             req["completed_seq"] = self._next_seq(state)
@@ -1059,7 +1228,7 @@ class HoloClient:
 
     # -- slots / inspection -------------------------------------------------
     def advance_slot(self, n: int = 1) -> int:
-        """Mock-finalize `n` additional slots (promotions consume the next one)."""
+        """Advance the local finalized slot counter by `n` (promotions consume the next one)."""
         if not isinstance(n, int) or n < 0:
             raise ValueError("n must be a non-negative integer")
         with self._lock:
@@ -1304,9 +1473,9 @@ class HoloClient:
         return ctx
 
     def _stage_train(self, state, job, ctx):
-        """Stage 3: deterministic mock LoRA on verified examples only."""
-        artifact, raw, adapter_hash = train_mock_adapter(
-            ctx["base"], ctx["domain"], ctx["parent_manifest_hash"], ctx["verified_ids"]
+        """Stage 3: real LoRA training (numpy Adam) on verified examples only."""
+        artifact, raw, adapter_hash, info = train_real_adapter(
+            ctx["base"], ctx["domain"], ctx["parent_manifest_hash"], ctx["verified"]
         )
         # Safety assert: the training set is exactly the verified ids.
         assert artifact["example_ids"] == sorted(ctx["verified_ids"])
@@ -1318,9 +1487,14 @@ class HoloClient:
         }
         job["artifact_hash"] = adapter_hash
         detail = {
-            "adapter": "mock-lora",
+            "adapter": "lora_adam",
             "adapter_hash": adapter_hash,
             "n_examples": len(ctx["verified_ids"]),
+            "n_train": info["n_train"],
+            "n_held_out": info["n_held_out"],
+            "initial_train_loss": info["initial_train_loss"],
+            "final_train_loss": info["final_train_loss"],
+            "real_gradients": True,
             "training_example_ids": ctx["verified_ids"],
             "artifact_bytes": len(raw),
             "artifact_path": rel_path,
@@ -1333,15 +1507,23 @@ class HoloClient:
         return ctx
 
     def _stage_eval(self, state, job, ctx):
-        """Stage 4: held-out later slots + pool canaries + drift < 2%."""
+        """Stage 4: real held-out loss improvement + canary/pool drift < 2%."""
         existing = []
         for e in state["experts"].values():
             if e["base_hash"] == ctx["base"]:
+                art = None
+                p = self.root / e.get("artifact_path", "")
+                if e.get("artifact_path") and p.exists():
+                    try:
+                        art = json.loads(p.read_text(encoding="utf-8"))
+                    except (OSError, json.JSONDecodeError):
+                        art = None
                 existing.append(
                     {
                         "expert_id": e["expert_id"],
                         "adapter_hash": e["adapter_hash"],
                         "eval_report": e["eval_report"],
+                        "artifact": art,
                     }
                 )
         parent_eval = None
@@ -1350,8 +1532,8 @@ class HoloClient:
             if pm:
                 parent_eval = pm.get("eval_report")
         report = compute_eval(
-            ctx["adapter_hash"], ctx["base"], ctx["domain"], ctx["verified_ids"],
-            parent_eval=parent_eval, existing_evals=existing,
+            ctx["artifact"], ctx["base"], ctx["domain"], ctx["verified"],
+            parent_eval=parent_eval, existing_artifacts=existing,
         )
         job["eval_report"] = report
         if not report["passed"]:
@@ -1365,7 +1547,7 @@ class HoloClient:
         return ctx
 
     def _stage_fingerprint(self, state, job, ctx):
-        """Stage 5: GenKnowSub + Arrow prototype fingerprint."""
+        """Stage 5: real Arrow prototype fingerprint from trained delta_W."""
         fp = compute_fingerprint(ctx["artifact"], ctx["base"])
         job["fingerprint"] = fp
         self._append_event(state, job, "fingerprint", "ok", fp)

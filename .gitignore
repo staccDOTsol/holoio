@@ -12,3 +12,5 @@ results/e2e/*.err
 results/e2e/*.pid
 *.tmp
 .DS_Store
+
+sdk/rs/target/

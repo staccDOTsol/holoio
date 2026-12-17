@@ -1,7 +1,7 @@
 // Public HoloClient + JobHandle surface (mirrors CLI verbs add/status/pull).
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
-import { MockBackend, STAGES } from './backend.mjs';
+import { LocalBackend, STAGES } from './backend.mjs';
 import { HoloError, REJECT_CODES } from './errors.mjs';
 import { clone } from './canonical.mjs';
 
@@ -79,14 +79,14 @@ export class HoloClient {
    * @param {object|string} [opts] options object or state path string.
    *   statePath  persisted JSON state (default: ./.holo_sdk_ts/state.json)
    *   owner      manifest owner label (default: 'local-dev')
-   *   initialSlot mock finalized slot to start from (default 1000)
+   *   initialSlot local finalized slot to start from (default 1000)
    *   slotStep   slot increment per promotion (default 150, matches W=150)
    */
   constructor(opts = {}) {
     const o = typeof opts === 'string' ? { statePath: opts } : opts;
     this.statePath = path.resolve(o.statePath || path.join(process.cwd(), '.holo_sdk_ts', 'state.json'));
     this.owner = o.owner || 'local-dev';
-    this.backend = new MockBackend({
+    this.backend = new LocalBackend({
       statePath: this.statePath,
       owner: this.owner,
       initialSlot: o.initialSlot ?? 1000,

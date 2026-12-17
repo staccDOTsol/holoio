@@ -69,7 +69,7 @@ const HAPPY_LINES = [
     prompt: 'summarize idl account owner bob@example.com for slot 42',
     completion: 'account owner=bob [REDACTED] slot=42',
     paid: true,
-    payment: { amount_usdc: 1, network: 'mock-x402' },
+    payment: { amount_usdc: 1, network: 'x402' },
     verification: { passed: false, result: 'fail', method: 'schema', checker: 'schema-v1' },
   },
   {
@@ -189,13 +189,20 @@ await test('happy path: ordered stage events validate->verify->train->eval->fing
   assert.equal(pulled.owner, 'stacc-test');
   assert.equal(pulled.f_version, F_VERSION);
   assert.equal(pulled.manifest.parent, null);
-  assert.equal(pulled.manifest.sig_alg, 'ed25519-mock');
+  assert.equal(pulled.manifest.sig_alg, 'ed25519');
   assert.equal(typeof pulled.manifest.sig, 'string');
   assert.ok(pulled.manifest.sig.length > 40);
-  assert.equal(pulled.manifest.eval_report.passed, true);
-  assert.ok(pulled.manifest.eval_report.score >= pulled.manifest.eval_report.bar);
-  assert.ok(pulled.manifest.eval_report.drift < 0.02);
-  assert.ok(typeof pulled.manifest.eval_report.eval_set_hash === 'string');
+  const evRep = pulled.manifest.eval_report;
+  assert.equal(evRep.passed, true);
+  assert.deepEqual(evRep.gates, { held_out: true, canary: true, drift: true, pool_drift: true });
+  assert.ok(evRep.held_out.adapter_loss < evRep.held_out.base_loss);
+  assert.equal(evRep.canary_passed, true);
+  assert.ok(evRep.drift_vs_existing < 0.02);
+  assert.ok(typeof evRep.eval_set_hash === 'string');
+  assert.equal(pulled.adapter.format, 'holoio.lora.byte-lm/1');
+  assert.equal(pulled.adapter.A.length, 4 * 48);
+  assert.equal(pulled.adapter.B.length, 272 * 4);
+  assert.ok(pulled.adapter.final_train_loss < pulled.adapter.initial_train_loss);
   assert.ok(pulled.manifest.slot >= 1000);
   for (const key of ['adapter_hash', 'base_hash', 'parent', 'owner', 'domain', 'eval_report', 'slot']) {
     assert.ok(key in pulled.manifest, `manifest missing ${key}`);
@@ -308,13 +315,13 @@ await test('ed25519 manifest: tampered manifest fails signature verification and
   const snap = await job.wait();
   const pulled = client.pull(snap.expert_id);
   const tampered = JSON.parse(JSON.stringify(pulled.manifest));
-  tampered.eval_report.score = 0.9999;
+  tampered.eval_report.canary.adapter_loss += 0.5;
   assert.equal(verifyManifest(tampered), false);
   assert.equal(verifyManifest(pulled.manifest), true);
 
   // Tamper persisted manifest and reload from disk: pull must refuse.
   const state = JSON.parse(fs.readFileSync(client.statePath, 'utf8'));
-  state.manifests[pulled.manifest_id].manifest.eval_report.score = 0.9999;
+  state.manifests[pulled.manifest_id].manifest.eval_report.canary.adapter_loss += 0.5;
   fs.writeFileSync(client.statePath, JSON.stringify(state, null, 2));
   const reloaded = new HoloClient({ statePath: client.statePath });
   assert.throws(() => reloaded.pull(snap.expert_id), (e) => e.code === REJECT_CODES.MANIFEST_INVALID);
@@ -407,17 +414,17 @@ await test('deterministic pipeline: same dataset -> same adapter_hash/eval/finge
   const p2 = c2.pull(s2.expert_id);
   assert.equal(p1.adapter_hash, p2.adapter_hash);
   assert.deepEqual(p1.adapter, p2.adapter);
-  assert.equal(p1.manifest.eval_report.score, p2.manifest.eval_report.score);
+  assert.equal(p1.manifest.eval_report.held_out.adapter_loss, p2.manifest.eval_report.held_out.adapter_loss);
   assert.equal(p1.manifest.eval_report.eval_set_hash, p2.manifest.eval_report.eval_set_hash);
   assert.equal(p1.manifest.fingerprint.proto_hash, p2.manifest.fingerprint.proto_hash);
   assert.notEqual(p1.manifest_hash, p2.manifest_hash, 'fresh signing keys differ, so signed manifests differ');
   demo.determinism = {
     adapter_hash: p1.adapter_hash,
-    eval_score: p1.manifest.eval_report.score,
+    eval_held_out_adapter_loss: p1.manifest.eval_report.held_out.adapter_loss,
     eval_set_hash: p1.manifest.eval_report.eval_set_hash,
     fingerprint_proto_hash: p1.manifest.fingerprint.proto_hash,
     same_adapter_hash: p1.adapter_hash === p2.adapter_hash,
-    same_eval: p1.manifest.eval_report.score === p2.manifest.eval_report.score,
+    same_eval: p1.manifest.eval_report.held_out.adapter_loss === p2.manifest.eval_report.held_out.adapter_loss,
   };
 });
 
@@ -469,10 +476,10 @@ demo.paid_wrong_isolation = {
 };
 
 demo.honest_limits = [
-  'Mock deterministic pipeline: train stage produces a hash-derived 16-float mock adapter, not real LoRA/SFT weights.',
-  'Ed25519 signing uses a local mock keypair generated per SDK state directory (node:crypto); not a Solana wallet.',
-  'Mock finalized slots start at 1000 and step by 150; no chain/Solana RPC is contacted.',
-  'Eval score/drift are deterministic hash-derived mock values, not measurements on held-out model outputs.',
+  'Real local training: LoRA A/B weights on a tiny 272-vocab byte LM are updated by Adam gradient descent over verified examples only.',
+  'Ed25519 signing uses a real keypair generated per SDK state directory (node:crypto); not a Solana wallet.',
+  'Finalized slots are a local counter starting at 1000 and stepping by 150; no chain/Solana RPC is contacted.',
+  'Eval losses and accuracies are measured on actual held-out, canary and reference probes against the trained weights.',
   'Single-process local JSON state; no concurrency lock or daemon/network transport.',
 ];
 

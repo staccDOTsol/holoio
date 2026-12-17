@@ -1,12 +1,13 @@
 [package]
 name = "holoio-swarm"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 license = "MIT"
-description = "HoloIO Swarm expert SDK: holo expert add/status/pull (local deterministic mock pipeline)"
+description = "HoloIO Swarm expert SDK: holo expert add/status/pull with real local LoRA training, evaluation and generation"
 repository = "https://github.com/staccDOTsol/holoio"
 keywords = ["holoio", "expert", "lora", "swarm"]
 categories = ["command-line-utilities"]
+exclude = ["target/**"]
 
 [lib]
 name = "holoio_swarm"

@@ -1,9 +1,9 @@
 {
   "name": "holoio-sdk-ts",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": false,
   "type": "module",
-  "description": "HoloIO Swarm TS/ESM SDK: holo expert add, status, pull; ordered stage events; Ed25519 manifests; no external deps",
+  "description": "HoloIO Swarm TS/ESM SDK: holo expert add, status, pull with real local LoRA training, evaluation and generation; Ed25519 manifests; no external deps",
   "main": "index.mjs",
   "exports": "./index.mjs",
   "scripts": {
