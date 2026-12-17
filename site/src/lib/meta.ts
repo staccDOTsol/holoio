@@ -10,7 +10,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   },
   "/run": {
     title: "Run - Holo",
-    description: "Run a node. One machine. It serves HoloIO-1.",
+    description: "Run it. Two models. Signed receipts.",
   },
   "/specialize": {
     title: "Specialize - Holo",
@@ -18,11 +18,11 @@ export const PAGE_META: Record<string, PageMeta> = {
   },
   "/receipt": {
     title: "Receipt - Holo",
-    description: "On a successful HoloIO-1 call: model hash, input hash, output hash, body hash, finalized slot, Ed25519 signature, scheme hr1.",
+    description: "On a successful call: model_sha, input_sha, output_sha, body, slot, signature.",
   },
   "/status": {
     title: "Status - Holo",
-    description: "HoloIO-1 served, receipt on success, key on Solana, HoloIO-2, and what is not yet.",
+    description: "HoloIO-1, HoloIO-2, receipts, models, bench, payments draft, and what is not yet.",
   },
   "/bench": {
     title: "Bench - Holo",

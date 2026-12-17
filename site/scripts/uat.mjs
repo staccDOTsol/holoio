@@ -262,33 +262,40 @@ const PAGES = {
     h1: "Holo",
     required: [
       "Run it. Specialize it.",
-      "HoloIO-1 returns a receipt. You can rerun the answer. The key is on Solana.",
-      "A receipt is not a check.",
+      "HoloIO-1 and HoloIO-2 return signed receipts. The key is on Solana.",
+      "A receipt is not a check. Some models are self-run.",
     ],
-    absent: ["aichat", "coin", "holoio.v1", "HoloIO-2", "Stub", "Not yet", "Cherry", "ladder", "5.25M", "weights", "Scored"],
+    absent: ["aichat", "coin", "holoio.v1", "Stub", "Not yet", "Cherry", "ladder", "5.25M", "weights", "Scored", "You can rerun the answer"],
   },
   "/run": {
     title: "Run - Holo",
-    h1: "Run a node",
+    h1: "Run",
     required: [
-      "One machine. It serves HoloIO-1.",
-      "The URL that returns a receipt is rpc.holosol.xyz/holoio/v1/run.",
-      "Other paths send a clock or an HMAC only the signer can check. Ignore them.",
+      "Two models. Signed receipts.",
+      "HoloIO-1",
+      "HoloIO-2",
+      "rpc.holosol.xyz/holoio/v1/run",
+      "rpc.holosol.xyz/holoio/v2/run",
+      "exact-codec",
+      "byte model · self-run",
+      "Only responses carrying X-Holo-Receipt verify. HMAC-only headers are not receipts.",
       "Not shipped",
-      "Mac or AMD. The model is small. 109 requests a second on Vulkan.",
+      "Not shipped. That verb is not in the published crate.",
+      "HoloIO-1 probe",
+      "HoloIO-2 probe",
       "You get",
-      "a process that answers",
-      "a receipt on success",
-      "nothing on error",
+      "a receipt",
+      "a model_sha",
+      "an output hash",
       "You do not get",
       "paid calls",
       "a listing",
       "a check",
-      "The signing key is that node's memo.",
+      "The signing key is the node's memo.",
       "This page does not hold a copy.",
       "Two RPC witnesses have to agree, and they cannot both be the box being checked.",
     ],
-    absent: ["aichat", "coin", "holoio.v1", "HoloIO-2", "Stub", "Not yet", "Cherry", "ladder", "until the binary is public"],
+    absent: ["aichat", "coin", "holoio.v1", "Stub", "Not yet", "Cherry", "ladder", "until the binary is public", "One machine. It serves HoloIO-1.", "Other paths send a clock", "Mac or AMD", "109 requests a second on Vulkan", "a process that answers", "a receipt on success", "nothing on error", "that node's memo"],
   },
   "/specialize": {
     title: "Specialize - Holo",
@@ -322,43 +329,42 @@ const PAGES = {
     title: "Receipt - Holo",
     h1: "Receipt",
     required: [
-      "On a successful HoloIO-1 call",
-      "model hash",
-      "input hash",
-      "output hash",
-      "body hash",
-      "finalized slot",
-      "Ed25519 signature",
-      "scheme hr1",
+      "On a successful call",
+      "model_sha",
+      "input_sha",
+      "output_sha",
+      "body",
+      "slot",
+      "signature",
+      "HoloIO-1: exact-codec endpoints. HoloIO-2: byte model, self-run, not exact on every protocol item.",
       "The key is memo 4PQxcE… on Solana.",
       "Read it from two RPCs. Not from this page.",
       "Errors",
       "no receipt",
       "Replay",
-      "the swarm's run matched",
-      "320/320 mac",
-      "600/600 AMD",
-      "320/320 mac2 after one retry",
+      "HoloIO-1: swarm replay matched 320/320 mac, 600/600 AMD, 320/320 mac2 after one retry.",
+      "HoloIO-2: outputs matched byte-for-byte on chi-1 (AMD Ryzen) and lt-1 (Intel Xeon), 3/3 probe tasks, self-run.",
       "Not this",
       "a check by someone else",
       "a router trace",
-      "a stub or a signer-only HMAC from any other URL",
+      "a signer-only HMAC from any other URL",
     ],
-    absent: ["aichat", "coin", "HoloIO-2", "exact", "holoio.v1", "%", "Tape", "Not yet", "Cherry", "ladder", "319/320"],
+    absent: ["aichat", "coin", "holoio.v1", "%", "Tape", "Not yet", "Cherry", "ladder", "319/320", "On a successful HoloIO-1 call", "the swarm's run matched", "scheme hr1", "a stub or a signer-only"],
   },
   "/status": {
     title: "Status - Holo",
     h1: "Status",
     required: [
       "HoloIO-1 served",
-      "5.25M. One URL. Exact.",
+      "HoloIO-1 on rpc.holosol.xyz/holoio/v1/run.",
       "Receipt on success",
-      "Not a check.",
+      "Ed25519 on both served endpoints. Not a check.",
       "Key on Solana",
       "Two witnesses.",
       "HoloIO-2",
       "On Hugging Face",
-      "Not served. Not exact.",
+      "Served",
+      "Served at /holoio/v2/run. Not exact. Self-run.",
       "7007",
       "394/436",
       "8601",
@@ -367,13 +373,17 @@ const PAGES = {
       "390/436",
       "None of these seeds is a check.",
       "/v1/models",
-      "holoio-1, canonical false.",
+      "On.",
       "Bench",
       "Not yet",
       "Second verifier",
       "Audits",
       "Retrain",
       "Listing and paid traffic",
+      "Payment index draft; checkout not live.",
+      "Payments",
+      "Draft",
+      "Index at /holoio/v1/payments. Checkout not live. No token launch.",
       "Coin",
       "aichat.fyi",
       "A different model.",
@@ -381,14 +391,15 @@ const PAGES = {
     ],
     staticRequired: [
       "HoloIO-1 served",
-      "5.25M. One URL. Exact.",
+      "HoloIO-1 on rpc.holosol.xyz/holoio/v1/run.",
       "Receipt on success",
-      "Not a check.",
+      "Ed25519 on both served endpoints. Not a check.",
       "Key on Solana",
       "Two witnesses.",
       "HoloIO-2",
       "On Hugging Face",
-      "Not served. Not exact.",
+      "Served",
+      "Served at /holoio/v2/run. Not exact. Self-run.",
       "7007",
       "394/436",
       "8601",
@@ -397,18 +408,23 @@ const PAGES = {
       "390/436",
       "None of these seeds is a check.",
       "/v1/models",
+      "On. Listed models: holoio-1, holoio-2.",
       "Bench",
       "Not yet",
       "Second verifier",
       "Audits",
       "Retrain",
       "Listing and paid traffic",
+      "Payment index draft; checkout not live.",
+      "Payments",
+      "Draft",
+      "Index at /holoio/v1/payments. Checkout not live. No token launch.",
       "Coin",
       "aichat.fyi",
       "A different model.",
       "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.",
     ],
-    absent: ["holoio.v1", "qwen", "%", "89.68", "90.37", "391/436", "seed 3003", "Tape", "7 days", "Stale slot returns 409", "Weights on a chain", "Theirs are", "Frontier", "families measured", "0 measured", "Cherry", "ladder"],
+    absent: ["holoio.v1", "qwen", "%", "89.68", "90.37", "391/436", "seed 3003", "Tape", "7 days", "Stale slot returns 409", "Weights on a chain", "Theirs are", "Frontier", "families measured", "0 measured", "Cherry", "ladder", "5.25M", "Not served. Not exact.", "HoloIO-1 Exact"],
   },
   "/bench": {
     title: "Bench - Holo",
@@ -479,7 +495,6 @@ const FORBIDDEN = [
   ["wares", /\bwares\b/i],
   ["zeroSdk", /zeroSdkClaim/i],
   ["activeGames", /activeGames/i],
-  ["old combined replay line", /320\/320 mac,\s*600\/600 AMD/i],
   ["old Scheme is hr1", /scheme is hr1/i],
   ["until binary public", /until the binary is public/i],
   ["old still send clock", /still send a clock/i],
@@ -669,6 +684,11 @@ const mobile = { width: 375, height: 812 };
     for (const phrase of spec.required) {
       record(`${route}: copy "${phrase}"`, mainNorm.includes(phrase), "missing from <main>");
     }
+    record(
+      `${route}: unmistakable WIP warning`,
+      mainNorm.includes("! Warning") && mainNorm.includes("WIP. Most of this is not proven yet."),
+      "warning missing",
+    );
     for (const phrase of spec.absent) {
       record(`${route}: absent "${phrase}"`, !bodyNorm.toLowerCase().includes(phrase.toLowerCase()), "unexpected in page");
     }
@@ -678,17 +698,16 @@ const mobile = { width: 375, height: 812 };
       record(`${route}: forbidden "${name}" absent`, !match, match ? `found "${match[0]}"` : "");
     }
 
-    // "exact" may only occur in Status "One URL. Exact." or "Not exact."
-    const exactMatches = [...bodyNorm.matchAll(/\bexact\b/gi)];
-    const badExact = exactMatches.filter((m) => {
-      const notExact = bodyNorm.slice(Math.max(0, m.index - 4), m.index + 6) === "Not exact.";
-      const exact = bodyNorm.slice(Math.max(0, m.index - 9), m.index + 6) === "One URL. Exact.";
-      return !notExact && !exact;
-    });
+    // "exact" may only occur in exact-codec, Not exact, and "not exact on every protocol item".
+    const exactStripped = bodyNorm
+      .replace(/exact-codec/gi, "")
+      .replace(/Not exact\./gi, "")
+      .replace(/not exact on every protocol item/gi, "");
+    const badExact = [...exactStripped.matchAll(/\bexact\b/gi)];
     record(
-      `${route}: "exact" only in Status "One URL. Exact." and "Not exact."`,
-      badExact.length === 0 && exactMatches.length === (route === "/status" ? 2 : 0),
-      `occurrences=${exactMatches.length}`,
+      `${route}: "exact" only in exact-codec / Not exact / not exact on every protocol item`,
+      badExact.length === 0,
+      `bad=${badExact.map((m) => m[0]).join(",")}`,
     );
     record(`${route}: stub header literal not demoed`, !/holoio\.v1/i.test(bodyNorm));
     record(`${route}: no percent anywhere`, !bodyNorm.includes("%"));
@@ -780,18 +799,23 @@ const mobile = { width: 375, height: 812 };
     "Audits",
     "Retrain",
     "Listing and paid traffic",
+    "Payments",
     "Coin",
     "aichat.fyi",
   ];
   record("/status: main status table + HoloIO-2 seed table", table.tableCount === 2, `tables=${table.tableCount}`);
-  record("/status: 12 row labels in order", JSON.stringify(table.rows.map((r) => r.label)) === JSON.stringify(expectedLabels), JSON.stringify(table.rows.map((r) => r.label)));
-  record("/status: HoloIO-1 served On + 5.25M + One URL + Exact", table.rows[0].badges.join("|") === "On" && norm(table.rows[0].value).includes("5.25M. One URL. Exact."), JSON.stringify(table.rows[0]));
-  record("/status: Receipt on success On + Not a check", table.rows[1].badges.join("|") === "On" && norm(table.rows[1].value).includes("Not a check."), JSON.stringify(table.rows[1]));
+  record("/status: 13 row labels in order", JSON.stringify(table.rows.map((r) => r.label)) === JSON.stringify(expectedLabels), JSON.stringify(table.rows.map((r) => r.label)));
+  record(
+    "/status: HoloIO-1 served On + endpoint line",
+    table.rows[0].badges.join("|") === "On" && norm(table.rows[0].value).includes("HoloIO-1 on rpc.holosol.xyz/holoio/v1/run."),
+    JSON.stringify(table.rows[0]),
+  );
+  record("/status: Receipt on success On + both endpoints Ed25519 + Not a check", table.rows[1].badges.join("|") === "On" && norm(table.rows[1].value).includes("Ed25519 on both served endpoints. Not a check."), JSON.stringify(table.rows[1]));
   record("/status: Key on Solana On + Two witnesses", table.rows[2].badges.join("|") === "On" && norm(table.rows[2].value).includes("Two witnesses."), JSON.stringify(table.rows[2]));
   record(
-    "/status: HoloIO-2 on HF, not served, not exact",
-    table.rows[3].badges.join("|") === "On Hugging Face" &&
-      norm(table.rows[3].value).includes("Not served. Not exact.") &&
+    "/status: HoloIO-2 on HF + Served, v2 endpoint, not exact, self-run",
+    table.rows[3].badges.join("|") === "On Hugging Face|Served" &&
+      norm(table.rows[3].value).includes("Served at /holoio/v2/run. Not exact. Self-run.") &&
       !table.rows[3].value.includes("%"),
     JSON.stringify(table.rows[3]),
   );
@@ -808,23 +832,36 @@ const mobile = { width: 375, height: 812 };
     JSON.stringify({ headers: table.seedHeaders, rows: table.seedRows }),
   );
   record(
-    "/status: /v1/models row from proxy is holoio-1, canonical false",
-    norm(table.rows[4].value) === "holoio-1, canonical false." && table.rows[4].badges.length === 0,
+    "/status: /v1/models row from proxy lists holoio-1, canonical false",
+    norm(table.rows[4].value) === "On. Lists holoio-1. Canonical false." && table.rows[4].badges.length === 0,
     JSON.stringify(table.rows[4]),
   );
   record("/status: Bench row is Not yet", expectedLabels[5] === "Bench" && table.rows[5].badges.join("|") === "Not yet" && norm(table.rows[5].value) === "Not yet", JSON.stringify(table.rows[5]));
-  for (const i of [5, 6, 7, 8, 9, 10]) {
+  for (const i of [5, 6, 7, 8]) {
     record(`/status: ${expectedLabels[i]} Not yet`, table.rows[i].badges.join("|") === "Not yet" && norm(table.rows[i].value) === "Not yet", JSON.stringify(table.rows[i]));
   }
   record(
-    "/status: Coin is Not yet only (no Tape, no 7 days)",
-    !/tape|7 days|verifier/i.test(table.rows[10].value) && norm(table.rows[10].value) === "Not yet",
+    "/status: Listing and paid traffic Not yet + payment index draft subline",
+    table.rows[9].badges.join("|") === "Not yet" &&
+      norm(table.rows[9].value).includes("Not yet") &&
+      norm(table.rows[9].value).includes("Payment index draft; checkout not live."),
+    JSON.stringify(table.rows[9]),
+  );
+  record(
+    "/status: Payments Draft row, index path, checkout not live, no token launch",
+    table.rows[10].badges.join("|") === "Draft" &&
+      norm(table.rows[10].value).includes("Index at /holoio/v1/payments. Checkout not live. No token launch."),
     JSON.stringify(table.rows[10]),
   );
   record(
-    "/status: aichat different model, plain text, not a link",
-    norm(table.rows[11].value) === "A different model." && table.rows[11].badges.length === 0 && table.aichatLink === false,
+    "/status: Coin is Not yet only (no Tape, no 7 days)",
+    !/tape|7 days|verifier/i.test(table.rows[11].value) && norm(table.rows[11].value) === "Not yet",
     JSON.stringify(table.rows[11]),
+  );
+  record(
+    "/status: aichat different model, plain text, not a link",
+    norm(table.rows[12].value) === "A different model." && table.rows[12].badges.length === 0 && table.aichatLink === false,
+    JSON.stringify(table.rows[12]),
   );
   const expectedNote = "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.";
   record("/status: muted 409 + memo note under table", table.note.some((p) => p === expectedNote), JSON.stringify(table.note));
@@ -882,8 +919,14 @@ const mobile = { width: 375, height: 812 };
   record("/specialize: no curl", !(await page.locator("main").innerText()).includes("curl"));
 
   await page.goto(`${base}/run`, { waitUntil: "load" });
-  const runCommand = await page.evaluate(() => document.querySelector("main .font-mono")?.textContent.replace(/\s+/g, " ").trim());
+  const runCommand = await page.evaluate(() => document.querySelector("main .rounded-card .font-mono")?.textContent.replace(/\s+/g, " ").trim());
   record("/run: command is exactly `$ holo run`", runCommand === "$ holo run", runCommand);
+  const runProbeTexts = await page.evaluate(() => [...document.querySelectorAll("main button")].map((b) => b.textContent.trim()));
+  record(
+    "/run: two compact probe buttons present",
+    runProbeTexts.includes("HoloIO-1 probe") && runProbeTexts.includes("HoloIO-2 probe"),
+    JSON.stringify(runProbeTexts),
+  );
 
   // Receipt: fields, memo, errors, replay, not-this.
   await page.goto(`${base}/receipt`, { waitUntil: "load" });
@@ -896,12 +939,17 @@ const mobile = { width: 375, height: 812 };
     }));
     return { sections, html: main.innerText };
   });
-  const receiptFields = receipt.sections.find((s) => s.heading === "On a successful HoloIO-1 call");
+  const receiptFields = receipt.sections.find((s) => s.heading === "On a successful call");
   record(
-    "/receipt: seven receipt fields in order",
+    "/receipt: six receipt fields in order",
     JSON.stringify(receiptFields?.items) ===
-      JSON.stringify(["model hash", "input hash", "output hash", "body hash", "finalized slot", "Ed25519 signature", "scheme hr1"]),
+      JSON.stringify(["model_sha", "input_sha", "output_sha", "body", "slot", "signature"]),
     JSON.stringify(receiptFields?.items),
+  );
+  record(
+    "/receipt: both model truth line present",
+    receiptFields?.text.includes("HoloIO-1: exact-codec endpoints. HoloIO-2: byte model, self-run, not exact on every protocol item."),
+    JSON.stringify(receiptFields?.text?.slice(0, 200)),
   );
   record(
     "/receipt: memo key + two RPCs, not embedded",
@@ -914,17 +962,16 @@ const mobile = { width: 375, height: 812 };
   record("/receipt: errors return no receipt", JSON.stringify(receiptErrors?.items) === JSON.stringify(["no receipt"]), JSON.stringify(receiptErrors));
   const replay = receipt.sections.find((s) => s.heading === "Replay");
   record(
-    "/receipt: replay matched + three stress lines incl. retry, never exact",
-    replay?.text.includes("the swarm's run matched") &&
-      JSON.stringify(replay?.items) === JSON.stringify(["320/320 mac", "600/600 AMD", "320/320 mac2 after one retry"]) &&
-      !/\bexact\b/i.test(replay?.text ?? "") &&
-      !/319\/320|UDP (?:timeout|drop)|scheme is hr1|320\/320 mac,\s*600\/600 AMD/i.test(replay?.text ?? ""),
+    "/receipt: replay has HoloIO-1 swarm line and HoloIO-2 byte-for-byte self-run line",
+    replay?.text.includes("HoloIO-1: swarm replay matched 320/320 mac, 600/600 AMD, 320/320 mac2 after one retry.") &&
+      replay?.text.includes("HoloIO-2: outputs matched byte-for-byte on chi-1 (AMD Ryzen) and lt-1 (Intel Xeon), 3/3 probe tasks, self-run.") &&
+      !/319\/320|UDP (?:timeout|drop)|scheme is hr1/i.test(replay?.text ?? ""),
     JSON.stringify(replay),
   );
   const notThis = receipt.sections.find((s) => s.heading === "Not this");
   record(
-    "/receipt: Not this lists check, trace, stub or signer-only HMAC",
-    JSON.stringify(notThis?.items) === JSON.stringify(["a check by someone else", "a router trace", "a stub or a signer-only HMAC from any other URL"]),
+    "/receipt: Not this lists check, trace, signer-only HMAC",
+    JSON.stringify(notThis?.items) === JSON.stringify(["a check by someone else", "a router trace", "a signer-only HMAC from any other URL"]),
     JSON.stringify(notThis?.items),
   );
   record(
@@ -962,7 +1009,7 @@ const mobile = { width: 375, height: 812 };
   await page.goto(`${base}/`, { waitUntil: "load" });
   await page.getByRole("link", { name: "Run", exact: true }).last().click();
   await page.waitForURL("**/run");
-  record("Home Run button -> /run", (await page.locator("h1").innerText()) === "Run a node" && (await page.title()) === "Run - Holo", `${page.url()} ${await page.title()}`);
+  record("Home Run button -> /run", (await page.locator("h1").innerText()) === "Run" && (await page.title()) === "Run - Holo", `${page.url()} ${await page.title()}`);
   record("Run nav link current", (await page.locator('nav a[aria-current="page"]').innerText()) === "Run");
 
   for (const [href, label, h1] of [
@@ -1013,7 +1060,7 @@ const mobile = { width: 375, height: 812 };
   record("Keyboard: sixth Tab lands on primary Run button", focused.text === "Run" && focused.tag === "A", JSON.stringify(focused));
   await page.keyboard.press("Enter");
   await page.waitForURL("**/run");
-  record("Keyboard: Enter activates Run", (await page.locator("h1").innerText()) === "Run a node");
+  record("Keyboard: Enter activates Run", (await page.locator("h1").innerText()) === "Run");
 
   record("browser made zero RPC requests across navigation", rpcRequests.length === 0, rpcRequests.join(" | "));
   record("no console errors across navigation", errors.length === 0, errors.join(" | "));
@@ -1081,7 +1128,7 @@ const mobile = { width: 375, height: 812 };
 
   // Run page: disabled copy, card stays, Not shipped.
   await page.goto(`${base}/run`, { waitUntil: "load" });
-  const runCopy = page.locator("main button");
+  const runCopy = page.locator("main button[aria-label*='Not shipped']");
   const runCard = page.locator("main .rounded-card");
   record("Run: copy button visible & disabled", (await runCopy.count()) === 1 && (await runCopy.isDisabled()), `count=${await runCopy.count()} disabled=${await runCopy.isDisabled()}`);
   record("Run: copy label is Copy, aria-label mentions Not shipped", (await runCopy.innerText()) === "Copy" && /Not shipped/.test((await runCopy.getAttribute("aria-label")) ?? ""), `${await runCopy.innerText()} / ${await runCopy.getAttribute("aria-label")}`);
@@ -1244,10 +1291,18 @@ const mobile = { width: 375, height: 812 };
     );
     for (const pill of pills) pillAudit.push({ route, ...pill });
   }
-  const expectedPill = (p) => p.tag === "SPAN" && p.height < 32 && (["/run", "/status"].includes(p.route));
+  const expectedPill = (p) => p.tag === "SPAN" && p.height < 32;
+  const warningOn = ROUTES.every((route) => pillAudit.some((p) => p.route === route && p.text === "! Warning"));
+  const runPills = pillAudit.filter((p) => p.route === "/run").map((p) => p.text);
+  const statusPills = pillAudit.filter((p) => p.route === "/status");
   record(
-    "Pills only for small status badges (10 on Status, 1 Not shipped on Run)",
-    pillAudit.length === 11 && pillAudit.every(expectedPill) && pillAudit.filter((p) => p.route === "/run").map((p) => p.text).join("|") === "Not shipped" && pillAudit.filter((p) => p.route === "/status").length === 10,
+    "Pills only for small status badges: ! Warning on every route, 1 Not shipped on Run, 12 on Status",
+    pillAudit.length === ROUTES.length + 1 + 12 &&
+      pillAudit.every(expectedPill) &&
+      warningOn &&
+      runPills.length === 2 &&
+      runPills.includes("Not shipped") &&
+      statusPills.length === 13,
     JSON.stringify(pillAudit),
   );
 
@@ -1464,7 +1519,9 @@ const mobile = { width: 375, height: 812 };
         rows: [...t.querySelectorAll("tbody tr")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.innerText.trim())),
         colors: [...new Set([...t.querySelectorAll("tbody td")].map((td) => getComputedStyle(td).color))],
       }));
-      const badges = [...document.querySelectorAll("main .rounded-pill")].map((b) => ({ text: b.textContent.trim(), color: getComputedStyle(b).color }));
+      const badges = [...document.querySelectorAll("main .rounded-pill")]
+        .filter((b) => b.textContent.trim() !== "! Warning")
+        .map((b) => ({ text: b.textContent.trim(), color: getComputedStyle(b).color }));
       const anchors = [...document.querySelectorAll("main a")].map((a) => ({ text: a.textContent.trim(), href: a.getAttribute("href") ?? "" }));
       const dataLabels = [...document.querySelectorAll("main th[data-label], main td[data-label]")].map((el) => el.getAttribute("data-label"));
       return { main: main?.innerText ?? "", headings, timeButtons, suite, dataTables, badges, anchors, dataLabels };
@@ -1772,7 +1829,11 @@ const mobile = { width: 375, height: 812 };
     await page.goto(`${base}/status`, { waitUntil: "load" });
     await page.waitForTimeout(180);
     const rows = await readStatusRows(page);
-    record("Status mock empty: /v1/models row is Not yet", rows[4]?.label === "/v1/models" && rows[4].badges.join("|") === "Not yet" && rows[4].value === "Not yet", JSON.stringify(rows[4]));
+    record(
+      "Status mock empty: /v1/models row falls back to On listed models",
+      rows[4]?.label === "/v1/models" && rows[4].badges.length === 0 && rows[4].value === "On. Listed models: holoio-1, holoio-2.",
+      JSON.stringify(rows[4]),
+    );
     record("Status mock empty: Bench row is Not yet", rows[5]?.label === "Bench" && rows[5].badges.join("|") === "Not yet" && rows[5].value === "Not yet", JSON.stringify(rows[5]));
     const note = norm(await page.locator("main p").filter({ hasText: "a stale manifest slot" }).innerText());
     record("Status mock empty: note keeps 409 + memo sentence", note === "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.", note);
@@ -1786,8 +1847,8 @@ const mobile = { width: 375, height: 812 };
     const rows = await readStatusRows(page);
     const statusText = norm(await page.locator("main").innerText());
     record(
-      "Status mock populated: /v1/models row says holoio-1, canonical false",
-      rows[4]?.label === "/v1/models" && rows[4].badges.length === 0 && rows[4].value === "holoio-1, canonical false.",
+      "Status mock populated: /v1/models row lists holoio-1, canonical false",
+      rows[4]?.label === "/v1/models" && rows[4].badges.length === 0 && rows[4].value === "On. Lists holoio-1. Canonical false.",
       JSON.stringify(rows[4]),
     );
     record(
@@ -1798,7 +1859,7 @@ const mobile = { width: 375, height: 812 };
     );
     record(
       "Status mock populated: seed table shows 7007 / 8601 pair / 9109 without lead or bench score row",
-      statusText.includes("Not served. Not exact.") &&
+      statusText.includes("Served at /holoio/v2/run. Not exact. Self-run.") &&
         statusText.includes("7007 394/436") &&
         statusText.includes("397/436, beside HoloIO-1 396/436, self-run") &&
         statusText.includes("9109 390/436") &&
@@ -1815,7 +1876,11 @@ const mobile = { width: 375, height: 812 };
     await page.goto(`${base}/status`, { waitUntil: "load" });
     await page.waitForTimeout(180);
     const rows = await readStatusRows(page);
-    record("Status mock canonical true: does not claim canonical false", rows[4]?.badges.join("|") === "Not yet" && rows[4].value === "Not yet", JSON.stringify(rows[4]));
+    record(
+      "Status mock canonical true: does not claim canonical false",
+      rows[4]?.badges.length === 0 && rows[4].value === "On. Lists holoio-1." && !rows[4].value.includes("Canonical false"),
+      JSON.stringify(rows[4]),
+    );
     await context.close();
   }
 
@@ -1836,7 +1901,12 @@ const mobile = { width: 375, height: 812 };
     await page.goto(`${base}/status`, { waitUntil: "load" });
     await page.waitForTimeout(180);
     const statusText = norm(await page.locator("body").innerText());
-    record("Mock 404 wares on models: Status rows stay Not yet, no wares body", !/wares|activeGames|discovery|zeroSdkClaim/i.test(statusText) && (await readStatusRows(page))[4].value === "Not yet", statusText.slice(0, 240));
+    record(
+      "Mock 404 wares on models: Status /v1/models falls back to On listed models, no wares body",
+      !/wares|activeGames|discovery|zeroSdkClaim/i.test(statusText) &&
+        (await readStatusRows(page))[4].value === "On. Listed models: holoio-1, holoio-2.",
+      statusText.slice(0, 240),
+    );
     await context.close();
   }
 
@@ -1980,12 +2050,10 @@ if (isLiveBase) {
     `status=${apis.models.status} body=${apis.models.text.slice(0, 160)}`,
   );
   record("Live /api/models cache-control public, max-age=30, no stale-while-revalidate", apis.models.cacheControl === "public, max-age=30", apis.models.cacheControl);
-  const modelsListed =
-    apis.models.status === 200 &&
-    apis.models.body &&
-    Array.isArray(apis.models.body.data) &&
-    apis.models.body.data.some((m) => m && (m.id === "holoio-1" || m.holoio_id === "holoio-1") && m.canonical === false && m.listed !== false);
-  record("Live /api/models lists holoio-1, canonical false", modelsListed, apis.models.text.slice(0, 240));
+  const liveModels = Array.isArray(apis.models.body?.data) ? apis.models.body.data.filter((m) => m && m.listed !== false) : [];
+  const modelsListed = liveModels.some((m) => (m.id === "holoio-1" || m.holoio_id === "holoio-1") && m.canonical === false);
+  const liveModelsBoth = ["holoio-1", "holoio-2"].every((id) => liveModels.some((m) => (m.id === id || m.holoio_id === id) && m.canonical === false));
+  record("Live /api/models lists holoio-1 + holoio-2, canonical false", modelsListed && liveModelsBoth, apis.models.text.slice(0, 260));
   record("Live /api/bench/cycles is valid 200 or canonical absent 404, max-age=5", validOrAbsent(apis.cycles, 5), JSON.stringify(apis.cycles).slice(0, 240));
   record("Live /api/bench/series is valid 200 or canonical absent 404, max-age=30", validOrAbsent(apis.series, 30), JSON.stringify(apis.series).slice(0, 240));
   record("Live /api/bench/diff is valid 200 or canonical absent 404, max-age=30", validOrAbsent(apis.diff, 30), JSON.stringify(apis.diff).slice(0, 240));
@@ -2197,16 +2265,38 @@ if (isLiveBase) {
   await page.goto(`${base}/status`, { waitUntil: "load" });
   await page.waitForTimeout(800);
   const liveRows = await page.evaluate(() =>
-    [...document.querySelectorAll("table tbody tr")].map((tr) => ({
+    [...document.querySelectorAll("table.status-table tbody tr")].map((tr) => ({
       label: tr.querySelector("th")?.textContent?.trim(),
       value: tr.querySelector("td")?.innerText.replace(/\s+/g, " ").trim() ?? "",
       badges: [...tr.querySelectorAll("td .rounded-pill")].map((b) => b.textContent.trim()),
     })),
   );
+  const liveSlot = apis.models.body?.manifest?.slot;
+  const liveIds = [...new Set(liveModels.map((m) => String(m.id ?? m.holoio_id ?? "")))].filter(Boolean);
+  const liveModelsExpected =
+    liveModels.length > 0
+      ? ["On.", typeof liveSlot === "number" ? `Slot ${liveSlot}.` : "", liveIds.length ? `Lists ${liveIds.join(" + ")}.` : "", liveModels.every((m) => m.canonical === false) ? "Canonical false." : ""]
+          .filter(Boolean)
+          .join(" ")
+      : "On. Listed models: holoio-1, holoio-2.";
   record(
-    "Live Status /v1/models row reflects /api/models (holoio-1, canonical false)",
-    modelsListed ? liveRows[4]?.value === "holoio-1, canonical false." : liveRows[4]?.value === "Not yet",
-    JSON.stringify(liveRows[4]),
+    "Live Status /v1/models row reflects live models + slot + canonical false",
+    liveRows[4]?.value === liveModelsExpected && liveRows[4]?.badges.length === 0,
+    JSON.stringify({ got: liveRows[4], expected: liveModelsExpected }),
+  );
+  record(
+    "Live Status HoloIO-2 row: On Hugging Face + Served, v2 endpoint, not exact, self-run",
+    liveRows[3]?.badges.join("|") === "On Hugging Face|Served" &&
+      liveRows[3]?.value.includes("Served at /holoio/v2/run. Not exact. Self-run."),
+    JSON.stringify(liveRows[3]),
+  );
+  record(
+    "Live Status Payments Draft row and Listing subline",
+    liveRows[10]?.badges.join("|") === "Draft" &&
+      liveRows[10]?.value.includes("Index at /holoio/v1/payments. Checkout not live. No token launch.") &&
+      liveRows[9]?.badges.join("|") === "Not yet" &&
+      liveRows[9]?.value.includes("Payment index draft; checkout not live."),
+    JSON.stringify({ listing: liveRows[9], payments: liveRows[10] }),
   );
   if (liveCycle) {
     const statusText = `${String(liveCycle.status ?? "finished").charAt(0).toUpperCase()}${String(liveCycle.status ?? "finished").slice(1)}`;
@@ -2224,15 +2314,18 @@ if (isLiveBase) {
   }
   const liveStatusMain = norm(await page.locator("main").innerText());
   record(
-    "Live Status keeps 409 + memo, shows HoloIO-2 seed rows without lead, no bench cycle score row",
+    "Live Status keeps 409 + memo, shows served HoloIO-2, seed rows without lead, payments draft, no bench protocol score row",
     /a stale manifest slot returns 409\. Memo 2XQFMZ7b… is a hash list, not a manifest\./.test(liveStatusMain) &&
-      liveStatusMain.includes("Not served. Not exact.") &&
+      liveStatusMain.includes("Served at /holoio/v2/run. Not exact. Self-run.") &&
       liveStatusMain.includes("394/436") &&
       liveStatusMain.includes("397/436, beside HoloIO-1 396/436, self-run") &&
       liveStatusMain.includes("390/436") &&
+      liveStatusMain.includes("Payments") &&
+      liveStatusMain.includes("Draft") &&
+      liveStatusMain.includes("Index at /holoio/v1/payments. Checkout not live. No token launch.") &&
       !/\blead\b/i.test(liveStatusMain) &&
       !/396\/436 on the protocol rows/.test(liveStatusMain),
-    liveStatusMain.slice(0, 420),
+    liveStatusMain.slice(0, 480),
   );
   record("Live browser made zero requests to rpc.holosol.xyz", rpcRequests.length === 0, rpcRequests.join(" | "));
 

@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from "react-router-dom";
 
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { Badge } from "@/components/ui/badge";
 import { PAGE_META } from "@/lib/meta";
 import { BenchPage } from "@/pages/Bench";
 import { HomePage } from "@/pages/Home";
@@ -39,6 +40,10 @@ export function App() {
       <RouteEffects />
       <SiteHeader />
       <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 pt-6 sm:px-6 sm:pt-12">
+        <div className="mb-6 flex max-w-[68ch] flex-wrap items-center gap-2 border-y border-border py-2 text-meta">
+          <Badge tone="bad">! Warning</Badge>
+          <span className="text-muted">WIP. Most of this is not proven yet.</span>
+        </div>
         <div className={wide ? "w-full" : "w-full max-w-[68ch]"}>
           <Routes>
             <Route path="/" element={<HomePage />} />

@@ -49,15 +49,33 @@ export async function fetchModelsPayload(): Promise<unknown> {
   return result.state === "ok" ? result.data : null;
 }
 
-export function modelsListsHoloio1(payload: unknown): boolean {
-  if (typeof payload !== "object" || payload === null || Array.isArray(payload)) return false;
-  const data = (payload as { data?: unknown }).data;
-  if (!Array.isArray(data)) return false;
-  return data.some((item) => {
-    if (typeof item !== "object" || item === null || Array.isArray(item)) return false;
-    const model = item as Record<string, unknown>;
-    return (model.id === "holoio-1" || model.holoio_id === "holoio-1") && model.canonical === false && model.listed !== false;
-  });
+export type ModelsStatusInfo = {
+  ids: string[];
+  slot: number | null;
+  canonicalFalse: boolean;
+};
+
+export function normalizeModelsStatus(payload: unknown): ModelsStatusInfo | null {
+  if (typeof payload !== "object" || payload === null || Array.isArray(payload)) return null;
+  const record = payload as Record<string, unknown>;
+  const data = record.data;
+  if (!Array.isArray(data)) return null;
+  const entries = data.filter((item): item is Record<string, unknown> => typeof item === "object" && item !== null && !Array.isArray(item));
+  const listed = entries.filter((model) => model.listed !== false);
+  const ids: string[] = [];
+  for (const model of listed) {
+    const id = typeof model.id === "string" ? model.id : typeof model.holoio_id === "string" ? model.holoio_id : "";
+    if (id && !ids.includes(id)) ids.push(id);
+  }
+  if (ids.length === 0) return null;
+  const manifest = typeof record.manifest === "object" && record.manifest !== null && !Array.isArray(record.manifest)
+    ? (record.manifest as Record<string, unknown>)
+    : null;
+  const manifestSlot = manifest && typeof manifest.slot === "number" && Number.isFinite(manifest.slot) ? manifest.slot : null;
+  const modelSlot = listed.find((model) => typeof model.manifest_slot === "number" && Number.isFinite(model.manifest_slot))?.manifest_slot;
+  const slot = manifestSlot ?? (typeof modelSlot === "number" ? modelSlot : null);
+  const canonicalFalse = listed.length > 0 && listed.every((model) => model.canonical === false);
+  return { ids, slot, canonicalFalse };
 }
 
 export async function fetchCyclesIndex(): Promise<ProxyState<string[]>> {

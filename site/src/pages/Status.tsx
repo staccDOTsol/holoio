@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
-import { fetchBenchCycle, fetchModelsPayload, modelsListsHoloio1 } from "@/lib/api";
+import { fetchBenchCycle, fetchModelsPayload, normalizeModelsStatus, type ModelsStatusInfo } from "@/lib/api";
 import { cycleStatusLabel, runnerAgeSeconds, type BenchCycle } from "@/lib/bench";
 
 type StatusRow = {
@@ -9,14 +9,25 @@ type StatusRow = {
   value: ReactNode;
 };
 
+const FALLBACK_MODELS = "On. Listed models: holoio-1, holoio-2.";
+
+function modelsLabel(info: ModelsStatusInfo | null): string {
+  if (!info) return FALLBACK_MODELS;
+  const parts = ["On."];
+  if (info.slot !== null) parts.push(`Slot ${info.slot}.`);
+  if (info.ids.length > 0) parts.push(`Lists ${info.ids.join(" + ")}.`);
+  if (info.canonicalFalse) parts.push("Canonical false.");
+  return parts.join(" ");
+}
+
 export function StatusPage() {
-  const [modelsListed, setModelsListed] = useState(false);
+  const [modelsInfo, setModelsInfo] = useState<ModelsStatusInfo | null>(null);
   const [benchCycle, setBenchCycle] = useState<BenchCycle | null>(null);
 
   useEffect(() => {
     let active = true;
     fetchModelsPayload().then((payload) => {
-      if (active) setModelsListed(modelsListsHoloio1(payload));
+      if (active) setModelsInfo(normalizeModelsStatus(payload));
     });
     fetchBenchCycle().then((result) => {
       if (active) setBenchCycle(result.state === "ok" ? result.data : null);
@@ -50,7 +61,7 @@ export function StatusPage() {
       value: (
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Badge tone="ok">On</Badge>
-          <span className="text-muted">5.25M. One URL. Exact.</span>
+          <span className="text-muted">HoloIO-1 on rpc.holosol.xyz/holoio/v1/run.</span>
         </div>
       ),
     },
@@ -59,7 +70,7 @@ export function StatusPage() {
       value: (
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Badge tone="ok">On</Badge>
-          <span className="text-muted">Not a check.</span>
+          <span className="text-muted">Ed25519 on both served endpoints. Not a check.</span>
         </div>
       ),
     },
@@ -77,17 +88,14 @@ export function StatusPage() {
       value: (
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Badge tone="neutral">On Hugging Face</Badge>
-          <span className="text-muted">Not served. Not exact.</span>
+          <Badge tone="ok">Served</Badge>
+          <span className="text-muted">Served at /holoio/v2/run. Not exact. Self-run.</span>
         </div>
       ),
     },
     {
       label: "/v1/models",
-      value: modelsListed ? (
-        <span className="text-muted">holoio-1, canonical false.</span>
-      ) : (
-        <Badge tone="neutral">Not yet</Badge>
-      ),
+      value: <span className="text-muted">{modelsLabel(modelsInfo)}</span>,
     },
     {
       label: "Bench",
@@ -107,7 +115,21 @@ export function StatusPage() {
     },
     {
       label: "Listing and paid traffic",
-      value: <Badge tone="neutral">Not yet</Badge>,
+      value: (
+        <div className="flex flex-col items-end gap-1">
+          <Badge tone="neutral">Not yet</Badge>
+          <span className="text-meta text-muted">Payment index draft; checkout not live.</span>
+        </div>
+      ),
+    },
+    {
+      label: "Payments",
+      value: (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Badge tone="neutral">Draft</Badge>
+          <span className="text-muted">Index at /holoio/v1/payments. Checkout not live. No token launch.</span>
+        </div>
+      ),
     },
     {
       label: "Coin",

@@ -9,7 +9,7 @@ export function HomePage() {
 
       <div className="mt-6 flex flex-col gap-1 text-body">
         <p>Run it. Specialize it.</p>
-        <p className="text-muted">HoloIO-1 returns a receipt. You can rerun the answer. The key is on Solana.</p>
+        <p className="text-muted">HoloIO-1 and HoloIO-2 return signed receipts. The key is on Solana.</p>
       </div>
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -22,7 +22,7 @@ export function HomePage() {
       </div>
 
       <div className="mt-12 border-t border-border pt-8 text-body text-muted">
-        <p>A receipt is not a check.</p>
+        <p>A receipt is not a check. Some models are self-run.</p>
       </div>
     </>
   );
