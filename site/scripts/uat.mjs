@@ -436,7 +436,7 @@ const PAGES = {
     h1: "Bench",
     required: ["Not yet", "/api/bench/events", "/api/bench/diff", "/api/bench/cycles", "/api/bench/series"],
     staticRequired: ["Not yet"],
-    absent: ["aichat", "coin", "holoio.v1", "wares", "qwen", "HoloIO-1", "HoloIO-2"],
+    absent: ["aichat", "coin", "holoio.v1", "wares"],
   },
   "/whitepaper": {
     title: "Whitepaper - Holo",
@@ -790,10 +790,12 @@ const mobile = { width: 375, height: 812 };
       "trace root",
     ]);
     const STATUS_ALLOWED = new Set(["qwen", "holoio-3", "HoloIO-3", "refusal", "cherry", "14.37M", "0.8B", "decentralized", "no admin", "earn", "discount", "priority", "best", "proves", "proved", "ladder", "model ladder", "runpod", "hfindex"]);
+    const BENCH_ALLOWED = new Set(["qwen", "0.8B", "HoloIO-3", "14.37M", "391/436"]);
     const WHITEPAPER_ALLOWED = new Set(FORBIDDEN.map(([name]) => name));
     for (const [name, regex] of FORBIDDEN) {
       if (route === "/why" && WHY_ALLOWED.has(name)) continue;
       if (route === "/status" && STATUS_ALLOWED.has(name)) continue;
+      if (route === "/bench" && BENCH_ALLOWED.has(name)) continue;
       if (route === "/whitepaper" && WHITEPAPER_ALLOWED.has(name)) continue;
       const match = bodyNorm.match(regex);
       record(`${route}: forbidden "${name}" absent`, !match, match ? `found "${match[0]}"` : "");
@@ -1692,14 +1694,28 @@ const mobile = { width: 375, height: 812 };
     ];
     record("Bench digest: six plain lines from cycle JSON", digestLines.every((line) => main.includes(line)), main.slice(0, 500));
     record(
-      "Bench order: digest -> Runners -> Diff -> time control -> Suites -> Series",
-      JSON.stringify(bench.headings) === JSON.stringify(["Runners", "Diff", "Suites", "Series"]) &&
+      "Bench order: digest -> Runners -> Diff -> time control -> Suites -> Series -> Aggregate -> by node/base/variant -> Recorded results",
+      JSON.stringify(bench.headings) === JSON.stringify(["Runners", "Diff", "Suites", "Series", "Aggregate", "By node", "By base and variant", "Recorded results"]) &&
         main.indexOf(digestLines[0]) < main.indexOf("Runners") &&
         main.indexOf("Runners") < main.indexOf("Diff") &&
         main.indexOf("Diff") < main.indexOf("Now") &&
         main.indexOf("Now") < main.indexOf("Suites") &&
-        main.indexOf("Suites") < main.indexOf("Series"),
+        main.indexOf("Suites") < main.indexOf("Series") &&
+        main.indexOf("Series") < main.indexOf("Aggregate") &&
+        main.indexOf("Aggregate") < main.indexOf("By node") &&
+        main.indexOf("By node") < main.indexOf("By base and variant") &&
+        main.indexOf("By base and variant") < main.indexOf("Recorded results"),
       JSON.stringify({ headings: bench.headings, main: main.slice(0, 400) }),
+    );
+    record(
+      "Bench rollups: aggregate, node, base/variant and recorded tables present",
+      main.includes("Recorded self-run protocol evals:") &&
+        main.includes("By node") &&
+        main.includes("By base and variant") &&
+        main.includes("Recorded results") &&
+        main.includes("Pooled protocol:") &&
+        main.includes("Specialist categories:"),
+      main.slice(0, 500),
     );
 
     // Runners
@@ -1784,7 +1800,7 @@ const mobile = { width: 375, height: 812 };
     );
     record(
       "Bench never renders caveats, cost_basis, cairn/sig, chance sentence, banned words, 0.0",
-      !/proves? the loop|near chance|no published frontier|cost_basis|wall-clock machine hours|rental charge|caveats?|harness_box|deadbeef|0xsig|cairncairncairn|HoloIO-2|394\/436|seed 7007/i.test(main) &&
+      !/proves? the loop|near chance|no published frontier|cost_basis|wall-clock machine hours|rental charge|caveats?|harness_box|deadbeef|0xsig|cairncairncairn/i.test(main) &&
         !/\b(?:beat|beats|win|wins|winner|frontier|best|proves?)\b/i.test(main) &&
         !/\b0\.0\b/.test(main) &&
         !main.includes("%!") &&

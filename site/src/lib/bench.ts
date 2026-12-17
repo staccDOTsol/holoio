@@ -27,6 +27,9 @@ export type BenchRow = {
   itemsNum: number | null;
   scoreNum: number | null;
   rowCostUsd: number | null;
+  runner: string;
+  baseModel: string;
+  variant: string;
 };
 
 export type BenchCounts = {
@@ -41,6 +44,7 @@ export type BenchCycle = {
   status: string;
   running: boolean;
   model: string;
+  modelSha: string;
   seed: string;
   box: string;
   usdTotal: string;
@@ -414,6 +418,9 @@ function normalizeRow(row: Dict, fallbackSuite: string): BenchRow {
     itemsNum,
     scoreNum,
     rowCostUsd,
+    runner: firstStr(row.runner, row.node, row.host, row.machine, row.box) ?? "",
+    baseModel: firstStr(row.base_model, row.baseModel, row.base) ?? "",
+    variant: firstStr(row.variant, row.model_variant, row.variant_id) ?? "",
   };
 }
 
@@ -510,6 +517,7 @@ export function normalizeBenchCycle(payload: unknown): BenchCycle | null {
   const status = rawStatus ?? (running ? "running" : payload.finished_unix ? "finished" : "");
   const cycleId = firstStr(payload.cycle_id, payload.cycleId) ?? "";
   const model = firstStr(payload.model) ?? "";
+  const modelSha = firstStr(payload.model_sha, payload.modelSha) ?? "";
   const seedRaw = payload.seed;
   const seed = isNum(seedRaw) ? String(seedRaw) : firstStr(seedRaw) ?? "";
   const box = firstStr(payload.harness_box, payload.box, payload.harnessBox) ?? "";
@@ -538,6 +546,7 @@ export function normalizeBenchCycle(payload: unknown): BenchCycle | null {
     status,
     running,
     model,
+    modelSha,
     seed,
     box,
     usdTotal: readUsdTotal(payload, rows),

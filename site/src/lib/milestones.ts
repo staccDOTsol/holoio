@@ -117,9 +117,9 @@ export const MILESTONES: Milestone[] = [
   {
     id: "runpod-serving",
     date: "2026-12-17",
-    title: "RunPod serving pods bootstrapped from public release",
-    state: "active",
-    detail: "holoio-serve-a (eeh7waiwnanwy6) and holoio-serve-b (e3xvmpcyyuq9hc), RTX 4000 Ada secure, restarts always; release holoio-ladder-20261217; holoio-serve-a verified /health, /models, /run echo, /specialist coding and structured-output; holoio-4 late-load pending; pod-b verification pending.",
+    title: "Two RunPod serving pods live and verified",
+    state: "done",
+    detail: "holoio-serve-a (eeh7waiwnanwy6, EU-RO-1 RTX 4000 Ada) and holoio-serve-b (n3vx92vid6irhx, EU-RO-1 RTX 4090), restarts always, bootstrap from release holoio-ladder-20261217. Both verified: /health, /models, holoio-3 /run echo + ctx exact, /specialist structured-output, coding and finance exact. HoloIO-4 late-load pending.",
   },
   {
     id: "outside-verifier",

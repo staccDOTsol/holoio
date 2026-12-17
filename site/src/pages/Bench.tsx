@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { BenchRollups } from "@/components/BenchRollups";
 import { fetchBenchCycle, fetchCyclesIndex, fetchDiff, fetchItems, fetchSeries } from "@/lib/api";
 import {
   cycleStatusLabel,
@@ -810,6 +811,8 @@ export function BenchPage() {
         </h2>
         <SeriesBlock state={itemsTarget ? suiteSeriesState : seriesState} suite={itemsTarget?.suite ?? null} />
       </section>
+
+      <BenchRollups cycle={cycleState === "ok" ? cycle : null} />
     </>
   );
 }

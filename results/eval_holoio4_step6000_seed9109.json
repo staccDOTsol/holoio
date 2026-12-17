@@ -1,0 +1,105 @@
+{
+  "checkpoint": "/opt/holoio-bench/results/holoio4_step6000.safetensors",
+  "backend": "torch-cpu",
+  "meta": {
+    "step": "6000",
+    "rung": "holoio-4",
+    "eval_seed_required": "9109",
+    "format": "holoio-1",
+    "data_seed": "9301",
+    "baseline": "HoloIO-3 v4 pending on same seed 9109",
+    "params": "143825760",
+    "overlap_scope": "variable bytes strict 13-gram clean; fixed protocol template constants exempt for byte-exact coverage",
+    "eval_seeds_filtered": "3003,7007,8008,8501,8601,9109",
+    "corpus": "v2",
+    "redesign": "fresh-data-harder-mix-v3-prefetch",
+    "config": "{\"vocab_size\": 272, \"dim\": 864, \"n_layers\": 16, \"n_heads\": 12, \"n_kv_heads\": 12, \"ff_dim\": 2304, \"max_len\": 176, \"rope_base\": 10000.0}"
+  },
+  "corpus": "v2",
+  "heldout_exact": {
+    "overall": 0.9908,
+    "ok": 432,
+    "n": 436,
+    "per_task": {
+      "ack": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_ext": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_hs": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_msg": {
+        "ok": 35,
+        "n": 36,
+        "acc": 0.9722
+      },
+      "ctx": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "dns_q": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "echo": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "frame": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "http_req": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "http_resp": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "tracker": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      }
+    },
+    "sample_misses": [
+      {
+        "task": "echo",
+        "want": "5390c719fb854d45076f3d66773b8d045db8eaf58a71fbbe5ab494bce9322cf5",
+        "got": "5390c719fb854d45076f3d66773b8d045db8eaf58a71fbbe5ab494bce9322cf58a712cf5"
+      },
+      {
+        "task": "bt_msg",
+        "want": "0000000504e630650c",
+        "got": "000000050404e630650c"
+      },
+      {
+        "task": "ctx",
+        "want": "2dfc44e5",
+        "got": "2dd39d3b"
+      },
+      {
+        "task": "dns_q",
+        "want": "0675666a6e716806726f68727878066f746c77697506627a7867776300",
+        "got": "0675666a6e716806726f68727878066f746c776975067506786767636300"
+      }
+    ]
+  },
+  "heldout_seed": 9109,
+  "elapsed_s": 1033.0
+}

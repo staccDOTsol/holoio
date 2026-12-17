@@ -1,0 +1,297 @@
+{
+  "schema": "holoio/runpod_serving_pre_h4/1",
+  "checked_at_unix": 1797487499,
+  "bases": {
+    "https://eeh7waiwnanwy6-19123.proxy.runpod.net": {
+      "health_status": 200,
+      "health": {
+        "holoio_models": [
+          "holoio-3"
+        ],
+        "ok": true,
+        "pending_models": [
+          "holoio-4"
+        ],
+        "service": "holoio-ladder-serve",
+        "specialist_base": "Qwen/Qwen3.5-0.8B",
+        "specialists": [
+          "agent-harness",
+          "coding",
+          "crypto",
+          "finance",
+          "knowledge-citation",
+          "language",
+          "reasoning-decision",
+          "science-medical",
+          "security",
+          "structured-output"
+        ],
+        "uptime_s": 867.9
+      },
+      "run": {
+        "echo": {
+          "input_sha": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+          "model": "holoio-3",
+          "model_sha": "7bdf916fbbdf7239f69984ffdf8255eb815d9884a6ae07311b2ea0bff164523c",
+          "output_hex": "000102030405060708090a0b0c0d0e0f",
+          "output_len": 16,
+          "output_sha": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+          "params": 48103488,
+          "rung": "holoio-3",
+          "task": "echo",
+          "verification": {
+            "ref": null,
+            "status": "unverified"
+          }
+        },
+        "ctx": {
+          "input_sha": "32a7c25771794eb92b81c2ac0d789294924b02bbda34e7dd5507b9db2541223e",
+          "model": "holoio-3",
+          "model_sha": "7bdf916fbbdf7239f69984ffdf8255eb815d9884a6ae07311b2ea0bff164523c",
+          "output_hex": "01020304",
+          "output_len": 4,
+          "output_sha": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a",
+          "params": 48103488,
+          "rung": "holoio-3",
+          "task": "ctx",
+          "verification": {
+            "ref": null,
+            "status": "unverified"
+          }
+        }
+      },
+      "specialists": {
+        "structured-output": {
+          "status": 200,
+          "output": "{\"seed\":42,\"ok\":true}",
+          "want": "{\"seed\":42,\"ok\":true}",
+          "ok": true,
+          "adapter_sha256": "7205c2326b760086eb2a552ba9f60b9ed6be0b2338367e1cb0dc3a4f5b8b5c36",
+          "error": null
+        },
+        "coding": {
+          "status": 200,
+          "output": "5",
+          "want": "5",
+          "ok": true,
+          "adapter_sha256": "6b1e294a1cdf39111f01ffd581b3fe4900387ded545b607261de64c2cf45ecd9",
+          "error": null
+        },
+        "finance": {
+          "status": 200,
+          "output": "100",
+          "want": "100",
+          "ok": true,
+          "adapter_sha256": "3046dd9fbe1387523784fcbe73f807d8e3704ef1929ad5d7203893812523fe18",
+          "error": null
+        }
+      },
+      "models_status": 200
+    },
+    "https://n3vx92vid6irhx-19123.proxy.runpod.net": {
+      "health_status": 200,
+      "health": {
+        "holoio_models": [
+          "holoio-3"
+        ],
+        "ok": true,
+        "pending_models": [
+          "holoio-4"
+        ],
+        "service": "holoio-ladder-serve",
+        "specialist_base": "Qwen/Qwen3.5-0.8B",
+        "specialists": [
+          "agent-harness",
+          "coding",
+          "crypto",
+          "finance",
+          "knowledge-citation",
+          "language",
+          "reasoning-decision",
+          "science-medical",
+          "security",
+          "structured-output"
+        ],
+        "uptime_s": 111.5
+      },
+      "run": {
+        "echo": {
+          "input_sha": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+          "model": "holoio-3",
+          "model_sha": "7bdf916fbbdf7239f69984ffdf8255eb815d9884a6ae07311b2ea0bff164523c",
+          "output_hex": "000102030405060708090a0b0c0d0e0f",
+          "output_len": 16,
+          "output_sha": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+          "params": 48103488,
+          "rung": "holoio-3",
+          "task": "echo",
+          "verification": {
+            "ref": null,
+            "status": "unverified"
+          }
+        },
+        "ctx": {
+          "input_sha": "32a7c25771794eb92b81c2ac0d789294924b02bbda34e7dd5507b9db2541223e",
+          "model": "holoio-3",
+          "model_sha": "7bdf916fbbdf7239f69984ffdf8255eb815d9884a6ae07311b2ea0bff164523c",
+          "output_hex": "01020304",
+          "output_len": 4,
+          "output_sha": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a",
+          "params": 48103488,
+          "rung": "holoio-3",
+          "task": "ctx",
+          "verification": {
+            "ref": null,
+            "status": "unverified"
+          }
+        }
+      },
+      "specialists": {
+        "structured-output": {
+          "status": 200,
+          "output": "{\"seed\":42,\"ok\":true}",
+          "want": "{\"seed\":42,\"ok\":true}",
+          "ok": true,
+          "adapter_sha256": "7205c2326b760086eb2a552ba9f60b9ed6be0b2338367e1cb0dc3a4f5b8b5c36",
+          "error": null
+        },
+        "coding": {
+          "status": 200,
+          "output": "5",
+          "want": "5",
+          "ok": true,
+          "adapter_sha256": "6b1e294a1cdf39111f01ffd581b3fe4900387ded545b607261de64c2cf45ecd9",
+          "error": null
+        },
+        "finance": {
+          "status": 200,
+          "output": "100",
+          "want": "100",
+          "ok": true,
+          "adapter_sha256": "3046dd9fbe1387523784fcbe73f807d8e3704ef1929ad5d7203893812523fe18",
+          "error": null
+        }
+      },
+      "models_status": 200
+    }
+  },
+  "checks": [
+    {
+      "base": "https://eeh7waiwnanwy6-19123.proxy.runpod.net",
+      "check": "health_ok",
+      "ok": true
+    },
+    {
+      "base": "https://eeh7waiwnanwy6-19123.proxy.runpod.net",
+      "check": "holoio3_listed",
+      "ok": true
+    },
+    {
+      "base": "https://eeh7waiwnanwy6-19123.proxy.runpod.net",
+      "check": "specialists_10",
+      "ok": true
+    },
+    {
+      "base": "https://eeh7waiwnanwy6-19123.proxy.runpod.net",
+      "check": "holoio3:echo",
+      "ok": true,
+      "status": 200,
+      "output_hex": "000102030405060708090a0b0c0d0e0f",
+      "error": null
+    },
+    {
+      "base": "https://eeh7waiwnanwy6-19123.proxy.runpod.net",
+      "check": "holoio3:ctx",
+      "ok": true,
+      "status": 200,
+      "output_hex": "01020304",
+      "error": null
+    },
+    {
+      "base": "https://eeh7waiwnanwy6-19123.proxy.runpod.net",
+      "check": "specialist:structured-output",
+      "ok": true,
+      "status": 200,
+      "output": "{\"seed\":42,\"ok\":true}",
+      "want": "{\"seed\":42,\"ok\":true}",
+      "error": null
+    },
+    {
+      "base": "https://eeh7waiwnanwy6-19123.proxy.runpod.net",
+      "check": "specialist:coding",
+      "ok": true,
+      "status": 200,
+      "output": "5",
+      "want": "5",
+      "error": null
+    },
+    {
+      "base": "https://eeh7waiwnanwy6-19123.proxy.runpod.net",
+      "check": "specialist:finance",
+      "ok": true,
+      "status": 200,
+      "output": "100",
+      "want": "100",
+      "error": null
+    },
+    {
+      "base": "https://n3vx92vid6irhx-19123.proxy.runpod.net",
+      "check": "health_ok",
+      "ok": true
+    },
+    {
+      "base": "https://n3vx92vid6irhx-19123.proxy.runpod.net",
+      "check": "holoio3_listed",
+      "ok": true
+    },
+    {
+      "base": "https://n3vx92vid6irhx-19123.proxy.runpod.net",
+      "check": "specialists_10",
+      "ok": true
+    },
+    {
+      "base": "https://n3vx92vid6irhx-19123.proxy.runpod.net",
+      "check": "holoio3:echo",
+      "ok": true,
+      "status": 200,
+      "output_hex": "000102030405060708090a0b0c0d0e0f",
+      "error": null
+    },
+    {
+      "base": "https://n3vx92vid6irhx-19123.proxy.runpod.net",
+      "check": "holoio3:ctx",
+      "ok": true,
+      "status": 200,
+      "output_hex": "01020304",
+      "error": null
+    },
+    {
+      "base": "https://n3vx92vid6irhx-19123.proxy.runpod.net",
+      "check": "specialist:structured-output",
+      "ok": true,
+      "status": 200,
+      "output": "{\"seed\":42,\"ok\":true}",
+      "want": "{\"seed\":42,\"ok\":true}",
+      "error": null
+    },
+    {
+      "base": "https://n3vx92vid6irhx-19123.proxy.runpod.net",
+      "check": "specialist:coding",
+      "ok": true,
+      "status": 200,
+      "output": "5",
+      "want": "5",
+      "error": null
+    },
+    {
+      "base": "https://n3vx92vid6irhx-19123.proxy.runpod.net",
+      "check": "specialist:finance",
+      "ok": true,
+      "status": 200,
+      "output": "100",
+      "want": "100",
+      "error": null
+    }
+  ],
+  "all_checks_true": true
+}

@@ -68,8 +68,8 @@ export function WhitepaperPage() {
         <p className="mt-2">
           Status: HoloIO-1 and HoloIO-2 are served with signed receipts; HoloIO-3 v4 clean retrain scores 432/436 on seed 9109
           (beating HoloIO-2 390/436, self-run chi-1 CPU eval) and is not yet published/canonically verified. HoloIO-4 143.8M is
-          training. Two RunPod serving pods are bootstrapping HoloIO-3/4 + 10 hfindex specialists from release
-          holoio-ladder-20261217. Abliteration v3 lowers refusal 0.865 → 0.065 with small general-eval drops (ARC-Easy
+          training. Two RunPod serving pods are live serving HoloIO-3 + 10 hfindex specialists from release
+          holoio-ladder-20261217 (HoloIO-4 late-load pending). Abliteration v3 lowers refusal 0.865 → 0.065 with small general-eval drops (ARC-Easy
           acc_norm 0.615 → 0.606; GSM8K flexible 0.343 → 0.318, within ~1.4 stderr). HoloWire is live; payment index is a
           live draft; checkout and automated buy-and-burn are not live yet. No outside verifier has checked any result yet.
           Everything here is self-run.
