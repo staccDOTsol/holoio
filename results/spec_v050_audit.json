@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797509504.7153249,
+  "generated_at_unix": 1797509532.849257,
   "total_items": 258,
   "counts": {
     "pass": 180,
-    "partial": 43,
-    "miss": 35
+    "partial": 45,
+    "miss": 33
   },
   "fully_hit": 180,
   "hit_rate": 0.6977,
   "miss_rate_strict_partial_and_miss": 0.3023,
-  "miss_rate_miss_only": 0.1357,
+  "miss_rate_miss_only": 0.1279,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -147,8 +147,8 @@
     },
     "20": {
       "pass": 73,
-      "partial": 6,
-      "miss": 5,
+      "partial": 8,
+      "miss": 3,
       "total": 84
     }
   },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797509501, 'last_item': 1797509500, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797509501, 'last_item': 1797509498, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797509529, 'last_item': 1797509529, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797509528, 'last_item': 1797509527, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1827,18 +1827,18 @@
       "id": "IO12",
       "section": "20 Modality",
       "title": "Speech to text: OpenAI /v1/audio/transcriptions/translations, Whisper servers, Deepgram-style WebSocket",
-      "status": "miss",
-      "evidence": "No ASR adapter",
-      "gap": "Not built",
+      "status": "partial",
+      "evidence": "OpenAI-compatible speech to text live at https://rpc.holosol.xyz/v1/audio/transcriptions and /v1/audio/translations (multipart file, json/text response_format, faster-whisper 1.2.1 tiny.en greedy deterministic, hr1 receipts over exact response bytes); official openai 3.72.0 SDK transcriptions.create and translations.create pass; self-hosted Whisper model server live; roundtrip from TTS wav transcribes Hello; results/audio_endpoints_conformance.json 10/10",
+      "gap": "Deepgram-style live streaming WebSocket protocol and Whisper-server-native /inference endpoints not implemented; model English tiny.en",
       "priority": "med"
     },
     {
       "id": "IO13",
       "section": "20 Modality",
       "title": "Text to speech: OpenAI /v1/audio/speech, ElevenLabs-style streaming",
-      "status": "miss",
-      "evidence": "No TTS adapter",
-      "gap": "Not built",
+      "status": "partial",
+      "evidence": "OpenAI /v1/audio/speech live (wav and mp3 via espeak-ng + ffmpeg, official openai 3.72.0 SDK speech.create response_format wav pass, hr1 receipts over exact audio bytes, TTS->STT roundtrip); results/audio_endpoints_conformance.json 10/10",
+      "gap": "ElevenLabs-style streaming TTS endpoint not implemented; voices are espeak-ng en-us default only",
       "priority": "med"
     },
     {
@@ -2081,7 +2081,7 @@
       "title": "Organ: hr1 receipt on every success, on every adapter and transport",
       "status": "partial",
       "evidence": "Every adapter HTTP 200 success is auto-signed with an Ed25519 hr1 X-Holo-Receipt over exact body bytes (_send auto-signer) and every adapter/transport path verified: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens + Live WS transcript, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket transcript receipt, WebRTC DataChannel transcript receipt, Vercel AI SDK streams, gRPC Chat/ChatStream/Embed canonical payload + trailing metadata receipts, MCP 2026-07-28 responses, embeddings/rerank, Cohere chat, provider aliases, Azure, Bedrock Converse/ConverseStream, Vertex, Gemini Files, A2A/AG-UI/ACP, HF Inference, moderation/input, read-only utility routes (health, api/tags, files lists, mcp spans/card, agent cards, ACP initialize/session/new, A2A tasks/get) verified in results/all_success_receipts_conformance.json 11/11 (results/*_conformance.json)",
-      "gap": "All SSE streams now also carry the uniform final in-stream receipt event (results/sse_receipt_conformance.json 12/12), but non-adapter infrastructure routes remain unsigned: holowire registry /v1/models and pricing/cairns, cairn-server /cairn/*, holo-gw /holoio/v1/bench, WebRTC /holoio/rtc/health and ping/pong",
+      "gap": "All SSE streams carry the uniform final in-stream receipt event; holowire registry GET routes (/v1/models, pricing, cairns, openapi) and WebRTC /holoio/rtc/health and ping/pong now also carry hr1 receipts; remaining unsigned: cairn-server /cairn/* and holo-gw /holoio/v1/bench* (separate services)",
       "priority": "high"
     },
     {
@@ -2314,8 +2314,8 @@
       "section": "20 20.1",
       "title": "Can be: Speech to text, text to speech, images via MIME pipeline",
       "status": "partial",
-      "evidence": "Speech to text (faster-whisper tiny.en greedy) and OCR image-to-text+layout live via MIME pipeline, plus PDF/table/code processing; results/mime_pipeline_conformance.json 13/13",
-      "gap": "Text to speech and image generation endpoints (OpenAI /v1/audio/speech, /v1/images/generations) are not implemented",
+      "evidence": "Speech to text (OpenAI /v1/audio/transcriptions and /translations over faster-whisper tiny.en greedy, official openai SDK pass), text to speech (OpenAI /v1/audio/speech wav+mp3 over espeak-ng, official SDK pass, TTS->STT roundtrip) and OCR image-to-text+layout live via MIME pipeline; results/audio_endpoints_conformance.json 10/10, results/mime_pipeline_conformance.json 13/13",
+      "gap": "Image generation (OpenAI /v1/images/generations and edits, Gemini image output) is not implemented",
       "priority": "low"
     },
     {
