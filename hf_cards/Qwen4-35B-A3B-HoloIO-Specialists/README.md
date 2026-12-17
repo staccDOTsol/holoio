@@ -50,13 +50,14 @@ Each category used 200 generated training examples (seed 8401), 10 held-out eval
 - `scripts/train_qwen4_specialists.py`, `scripts/serve_qwen4_specialists.py` - trainer and multi-adapter server
 - `docs/QWEN4_FLEET.md` - fleet notes
 
-## Live serving
+## Live serving (2026-12-17)
 
-- Specialist server: `https://ntbpoovu0bv5o9-19123.proxy.runpod.net`
+- Specialist server: `https://xcsnm6iagj9323-19123.proxy.runpod.net` (RTX PRO 6000 Blackwell MIG 2g.48gb, Unsloth FastLanguageModel 4-bit load of `unsloth/Qwen4-35B-A3B-unsloth-bnb-4bit`; plain Transformers BitsAndBytes failed on this GPU)
   - `GET /health`, `GET /models`
-  - `POST /specialist` with `{"specialist": "crypto", "prompt": "Convert hex 0xff to decimal. Answer with the integer only.", "max_new_tokens": 16}` -> returns `output: "255"`, `adapter_sha256`, `eval_base`, `eval_after`
-- Registry: `https://rpc.holosol.xyz/v1/models` lists 37 models / 30 specialists (15 Qwen3.5-0.8B + 15 Qwen4-35B-A3B).
-- Auto routing: Arrow two-hop classifier + GenKnowSub/trust on serve-b picks a confident category, then the Qwen4 specialist executes. Example live traces: crypto margin 0.847 -> `qwen4-35b-a3b/crypto` -> `255`; structured-output margin 0.909 -> exact JSON; security margin 0.948 -> `XSS`. The live Arrow router gates `legal` out of confident category routing; explicit legal specialist calls still work.
+  - `POST /specialist` with `{"specialist": "coding", "prompt": "Write a Python function add(a,b). Answer with code only.", "max_new_tokens": 32}` -> returns `output: "def add(a, b):"`, `adapter_sha256`, eval metadata
+- Registry: `https://rpc.holosol.xyz/v1/models` lists 140 models / 131 specialists (18 Qwen3.5-0.8B, 15 Qwen4-35B-A3B, 91 NVIDIA dynamic hfindex lanes, 7 Decision-8B lanes). All 15 `qwen4-35b-a3b/<category>` entries probe live.
+- Conformance: `results/qwen4_matrix_conformance.json` all checks true (registry lists 15, all 15 specialists answer live, all report adapter sha256); sample outputs coding `def add(a, b):`, structured-output `{"ok":true}`, reasoning-decision `17`.
+- Arrow routing: live on both ladder nodes (`/holoio/ladder/route`, Arrow+trust two-hop); Qwen4 specialist endpoints are explicit category calls. A/B Decision-8B vs Arrow evidence at `results/decision_vs_arrow_ab.json`.
 
 ## Loading with PEFT
 

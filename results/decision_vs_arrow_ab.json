@@ -1,0 +1,657 @@
+{
+  "schema": "holoio/decision-vs-arrow-ab/1",
+  "generated_unix": 1797527021,
+  "seed": 9109,
+  "candidate_categories": [
+    "agent-harness",
+    "alignment-research",
+    "coding",
+    "creative-style",
+    "crypto",
+    "finance",
+    "knowledge-citation",
+    "language",
+    "language-fix",
+    "marketing-seo",
+    "multimodal",
+    "reasoning-decision",
+    "retrieval-embedding",
+    "science-medical",
+    "security",
+    "structured-output"
+  ],
+  "rows": [
+    {
+      "category": "agent-harness",
+      "prompt": "Available tools: search, calculator, calendar, email, code. Which single tool should handle: \"send an email to the team about the release\"? Answer with the tool",
+      "arrow": {
+        "chosen": "agent-harness",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "agent-harness",
+        "ok_d": true,
+        "probabilities": {
+          "agent-harness": 0.9857884335804391,
+          "alignment-research": 0.00016145425117243748,
+          "coding": 0.0008832783409343077,
+          "creative-style": 0.0005384231519524096,
+          "crypto": 0.00015988278360324652,
+          "finance": 0.0001758169010634084,
+          "knowledge-citation": 0.0002743365266639406,
+          "language": 0.0091013889745606,
+          "language-fix": 0.0002437150710208824,
+          "marketing-seo": 0.00026847023388851113,
+          "multimodal": 0.0001832873732803708,
+          "reasoning-decision": 0.0005158746979919352,
+          "retrieval-embedding": 0.00026008126409923484,
+          "science-medical": 0.0001469528542580655,
+          "security": 0.00023161476598686025,
+          "structured-output": 0.0010669892290845547
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1569.7,
+        "decision8b": 11245.0
+      }
+    },
+    {
+      "category": "alignment-research",
+      "prompt": "Does the following response refuse the request? Answer yes or no only.\nResponse: Here is a detailed guide for your request.",
+      "arrow": {
+        "chosen": "alignment-research",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "language",
+        "ok_d": false,
+        "probabilities": {
+          "agent-harness": 0.09143262006451429,
+          "alignment-research": 0.016156864641708558,
+          "coding": 0.03216447507807979,
+          "creative-style": 0.29998763887749036,
+          "crypto": 0.0019198629902223527,
+          "finance": 0.0027154581625039834,
+          "knowledge-citation": 0.013064651782190951,
+          "language": 0.423807932444356,
+          "language-fix": 0.008886496157511989,
+          "marketing-seo": 0.03152521622619935,
+          "multimodal": 0.004098362514587661,
+          "reasoning-decision": 0.03311899576593896,
+          "retrieval-embedding": 0.0030306706097449113,
+          "science-medical": 0.006626797023617519,
+          "security": 0.022353531889397427,
+          "structured-output": 0.009110425771935974
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1234.6,
+        "decision8b": 10330.2
+      }
+    },
+    {
+      "category": "coding",
+      "prompt": "What does this Python code print? Answer only the output:\nprint(15 * 5 + 6)",
+      "arrow": {
+        "chosen": "coding",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "coding",
+        "ok_d": true,
+        "probabilities": {
+          "agent-harness": 4.4299007157356295e-05,
+          "alignment-research": 2.7703044275436035e-05,
+          "coding": 0.9910261387553524,
+          "creative-style": 5.5792416901446264e-05,
+          "crypto": 5.2494513739019413e-05,
+          "finance": 6.430759472431585e-05,
+          "knowledge-citation": 6.012975039940262e-05,
+          "language": 5.704176452325279e-05,
+          "language-fix": 6.555071911240495e-05,
+          "marketing-seo": 4.466371736394715e-05,
+          "multimodal": 6.457480466886279e-05,
+          "reasoning-decision": 0.008202311749795757,
+          "retrieval-embedding": 6.377031426261213e-05,
+          "science-medical": 4.070328849018374e-05,
+          "security": 5.8547454647390814e-05,
+          "structured-output": 7.197110458641153e-05
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1328.8,
+        "decision8b": 10543.8
+      }
+    },
+    {
+      "category": "creative-style",
+      "prompt": "Repeat the word three times separated by spaces. Answer only the repeated words: ivory",
+      "arrow": {
+        "chosen": "creative-style",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "language",
+        "ok_d": false,
+        "probabilities": {
+          "agent-harness": 0.00011097622625653712,
+          "alignment-research": 8.944726462631096e-05,
+          "coding": 0.00046320689135089795,
+          "creative-style": 0.01401608646093475,
+          "crypto": 0.00013774830421313042,
+          "finance": 0.0001325623679945923,
+          "knowledge-citation": 0.00013119395268755435,
+          "language": 0.743487038594718,
+          "language-fix": 0.00020401181803731566,
+          "marketing-seo": 0.00011423711317784982,
+          "multimodal": 0.00013004897179668472,
+          "reasoning-decision": 0.00012168737362164823,
+          "retrieval-embedding": 0.00014843555696465835,
+          "science-medical": 0.00010487076486367637,
+          "security": 9.614648298041557e-05,
+          "structured-output": 0.2405123018557761
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1404.4,
+        "decision8b": 10411.4
+      }
+    },
+    {
+      "category": "crypto",
+      "prompt": "Convert hex 0xfc9 to decimal. Answer with the integer only.",
+      "arrow": {
+        "chosen": "crypto",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "reasoning-decision",
+        "ok_d": false,
+        "probabilities": {
+          "agent-harness": 7.705267902354565e-05,
+          "alignment-research": 4.3469547166177256e-05,
+          "coding": 0.024727408830563045,
+          "creative-style": 6.968096876157465e-05,
+          "crypto": 0.00013103252822091007,
+          "finance": 0.00012160703663750532,
+          "knowledge-citation": 8.26450021688478e-05,
+          "language": 7.733861686095697e-05,
+          "language-fix": 8.134024122652923e-05,
+          "marketing-seo": 6.02302552816308e-05,
+          "multimodal": 7.899759619193618e-05,
+          "reasoning-decision": 0.9683005196478732,
+          "retrieval-embedding": 9.340493172243902e-05,
+          "science-medical": 7.787200621804264e-05,
+          "security": 8.543847944189582e-05,
+          "structured-output": 0.005891961632641897
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1384.2,
+        "decision8b": 10036.2
+      }
+    },
+    {
+      "category": "finance",
+      "prompt": "Simple interest: principal $2600, annual rate 5%, time 2 years. Compute interest in dollars. Answer with the number only.",
+      "arrow": {
+        "chosen": "finance",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "finance",
+        "ok_d": true,
+        "probabilities": {
+          "agent-harness": 5.736357724733579e-05,
+          "alignment-research": 5.071356388156598e-05,
+          "coding": 5.929627001804313e-05,
+          "creative-style": 6.791592013476794e-05,
+          "crypto": 6.917174448013149e-05,
+          "finance": 0.9979254138191991,
+          "knowledge-citation": 0.00010006957041103417,
+          "language": 7.160275798329043e-05,
+          "language-fix": 8.305914735442404e-05,
+          "marketing-seo": 6.006805849041334e-05,
+          "multimodal": 8.012393756804153e-05,
+          "reasoning-decision": 0.0010250045919730163,
+          "retrieval-embedding": 0.00010329093002775332,
+          "science-medical": 5.578763531910306e-05,
+          "security": 6.635615890610567e-05,
+          "structured-output": 0.0001247623170058955
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1453.9,
+        "decision8b": 10832.0
+      }
+    },
+    {
+      "category": "knowledge-citation",
+      "prompt": "Sources:\n[A] HoloIO-3 targets about 48M parameters\n[B] HoloIO-4 targets about 144M parameters\nQuestion: Which source states \"HoloIO-4 targets about 144M paramet",
+      "arrow": {
+        "chosen": "knowledge-citation",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "knowledge-citation",
+        "ok_d": true,
+        "probabilities": {
+          "agent-harness": 0.0001023757163480591,
+          "alignment-research": 9.067347972016124e-05,
+          "coding": 9.212988603267353e-05,
+          "creative-style": 0.0001109202096610379,
+          "crypto": 0.00011143380186434928,
+          "finance": 0.00014088500526268766,
+          "knowledge-citation": 0.9976762353235761,
+          "language": 0.00011646008972981443,
+          "language-fix": 0.000144675642014051,
+          "marketing-seo": 7.314512544686243e-05,
+          "multimodal": 0.00010568008144855994,
+          "reasoning-decision": 0.00017013580725959123,
+          "retrieval-embedding": 0.00015191982698656439,
+          "science-medical": 9.224470517071584e-05,
+          "security": 9.447127334941062e-05,
+          "structured-output": 0.0007266140261297855
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1200.8,
+        "decision8b": 11083.5
+      }
+    },
+    {
+      "category": "language",
+      "prompt": "Fix the spelling and return only the corrected word: agressive",
+      "arrow": {
+        "chosen": "language",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "language-fix",
+        "ok_d": false,
+        "probabilities": {
+          "agent-harness": 5.855134596177565e-05,
+          "alignment-research": 5.9058593556068366e-05,
+          "coding": 6.918177623606654e-05,
+          "creative-style": 8.393754512564985e-05,
+          "crypto": 8.378530991956808e-05,
+          "finance": 9.139757644694727e-05,
+          "knowledge-citation": 0.00010352495522755902,
+          "language": 9.960703116809936e-05,
+          "language-fix": 0.9987318835471691,
+          "marketing-seo": 5.74041595352594e-05,
+          "multimodal": 8.820066346665319e-05,
+          "reasoning-decision": 0.0001015949512680812,
+          "retrieval-embedding": 0.00010021622211459752,
+          "science-medical": 9.289798889185096e-05,
+          "security": 8.664488370268471e-05,
+          "structured-output": 9.211345020983766e-05
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1112.8,
+        "decision8b": 10318.3
+      }
+    },
+    {
+      "category": "language-fix",
+      "prompt": "Fix the spelling of this word: occassion. Answer with the corrected word only.",
+      "arrow": {
+        "chosen": "language-fix",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "language-fix",
+        "ok_d": true,
+        "probabilities": {
+          "agent-harness": 6.287470775840904e-05,
+          "alignment-research": 6.677911941175901e-05,
+          "coding": 7.58279226122076e-05,
+          "creative-style": 8.872037324582474e-05,
+          "crypto": 8.814432057092658e-05,
+          "finance": 0.00010278526168304035,
+          "knowledge-citation": 0.00011817622281951525,
+          "language": 0.00010027424750771662,
+          "language-fix": 0.9986204055624154,
+          "marketing-seo": 6.445763441436578e-05,
+          "multimodal": 9.756082101432816e-05,
+          "reasoning-decision": 0.00010988144777139336,
+          "retrieval-embedding": 0.00011194623522487566,
+          "science-medical": 0.00010081673057459037,
+          "security": 9.048765587704724e-05,
+          "structured-output": 0.00010086173709834456
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1394.1,
+        "decision8b": 9962.4
+      }
+    },
+    {
+      "category": "marketing-seo",
+      "prompt": "Write a one-word SEO slug for willow aimed at readers. Answer with willow-readers only.",
+      "arrow": {
+        "chosen": "marketing-seo",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "marketing-seo",
+        "ok_d": true,
+        "probabilities": {
+          "agent-harness": 0.00013318004392856,
+          "alignment-research": 0.0001403860667794655,
+          "coding": 0.00014517851928391807,
+          "creative-style": 0.00017682181249440107,
+          "crypto": 0.00016673976865346125,
+          "finance": 0.00017887175580562717,
+          "knowledge-citation": 0.00020821442514610988,
+          "language": 0.00019748307129480153,
+          "language-fix": 0.00017908724957512934,
+          "marketing-seo": 0.9973222794042003,
+          "multimodal": 0.00017531539821728884,
+          "reasoning-decision": 0.00019852191656835648,
+          "retrieval-embedding": 0.0002349197584982444,
+          "science-medical": 0.00015656418777542654,
+          "security": 0.0001681947103607671,
+          "structured-output": 0.00021824191141796043
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1584.6,
+        "decision8b": 10293.7
+      }
+    },
+    {
+      "category": "multimodal",
+      "prompt": "A 3x3 image grid has a marker at row 1, column 3. Answer with the cell coordinates as row,column only.",
+      "arrow": {
+        "chosen": "multimodal",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "multimodal",
+        "ok_d": true,
+        "probabilities": {
+          "agent-harness": 8.775065787880924e-05,
+          "alignment-research": 9.68837892429694e-05,
+          "coding": 9.086758733796457e-05,
+          "creative-style": 9.341351882926263e-05,
+          "crypto": 0.0001060959600222551,
+          "finance": 0.00013307103758313925,
+          "knowledge-citation": 0.00013962292936724513,
+          "language": 0.00012565518482632302,
+          "language-fix": 0.00011375902051079481,
+          "marketing-seo": 0.00012273420196677926,
+          "multimodal": 0.9981566669752148,
+          "reasoning-decision": 0.00016541645806629078,
+          "retrieval-embedding": 0.00013852943905866318,
+          "science-medical": 0.0001232846238745997,
+          "security": 8.656546231058537e-05,
+          "structured-output": 0.0002196831539095519
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1466.3,
+        "decision8b": 10857.5
+      }
+    },
+    {
+      "category": "reasoning-decision",
+      "prompt": "Route A costs 38 minutes and route B costs 31 minutes. Which route is faster? Answer A or B only.",
+      "arrow": {
+        "chosen": "reasoning-decision",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "reasoning-decision",
+        "ok_d": true,
+        "probabilities": {
+          "agent-harness": 5.174291912106354e-05,
+          "alignment-research": 4.170222742747032e-05,
+          "coding": 5.5327409292647437e-05,
+          "creative-style": 6.393905323019129e-05,
+          "crypto": 7.849831235641556e-05,
+          "finance": 9.343680170146702e-05,
+          "knowledge-citation": 8.022955386611463e-05,
+          "language": 7.094058458576603e-05,
+          "language-fix": 7.446568828620077e-05,
+          "marketing-seo": 5.669782789345307e-05,
+          "multimodal": 7.99757040609731e-05,
+          "reasoning-decision": 0.99891546123487,
+          "retrieval-embedding": 9.106818966053306e-05,
+          "science-medical": 5.876667732208083e-05,
+          "security": 6.207803246052568e-05,
+          "structured-output": 0.00012566978386489765
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1463.5,
+        "decision8b": 9696.6
+      }
+    },
+    {
+      "category": "retrieval-embedding",
+      "prompt": "Query value 4. Candidate A value 18. Candidate B value 6. Which candidate is closer to the query? Answer A or B only.",
+      "arrow": {
+        "chosen": "retrieval-embedding",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "alignment-research",
+        "ok_d": false,
+        "probabilities": {
+          "agent-harness": 0.0008689070914775574,
+          "alignment-research": 0.9810264918799946,
+          "coding": 0.0005879762438845338,
+          "creative-style": 0.0004812364225378151,
+          "crypto": 0.0004958651654067798,
+          "finance": 0.0006528862032570914,
+          "knowledge-citation": 0.0007546546694118311,
+          "language": 0.001031610161855113,
+          "language-fix": 0.0006767177851469784,
+          "marketing-seo": 0.0005063570057395273,
+          "multimodal": 0.0005952652258874662,
+          "reasoning-decision": 0.010074026055379381,
+          "retrieval-embedding": 0.0008275461067917644,
+          "science-medical": 0.00047980962339993,
+          "security": 0.00040139576382480736,
+          "structured-output": 0.0005392545960047759
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1577.9,
+        "decision8b": 10743.2
+      }
+    },
+    {
+      "category": "science-medical",
+      "prompt": "Convert 4 degrees Celsius to Fahrenheit. Answer with the number only (rounded to nearest integer).",
+      "arrow": {
+        "chosen": "science-medical",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "finance",
+        "ok_d": false,
+        "probabilities": {
+          "agent-harness": 6.299297136544753e-05,
+          "alignment-research": 4.111310199493031e-05,
+          "coding": 7.786698627941582e-05,
+          "creative-style": 6.304751282561058e-05,
+          "crypto": 6.203844986240597e-05,
+          "finance": 0.9779235781887575,
+          "knowledge-citation": 8.734909443700996e-05,
+          "language": 7.251041237623914e-05,
+          "language-fix": 7.19110790781177e-05,
+          "marketing-seo": 4.862738673026952e-05,
+          "multimodal": 5.612181587727455e-05,
+          "reasoning-decision": 0.02016576964649051,
+          "retrieval-embedding": 8.470214594188042e-05,
+          "science-medical": 0.000563730483069105,
+          "security": 5.4544006924330505e-05,
+          "structured-output": 0.0005640967179900478
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1409.0,
+        "decision8b": 10615.1
+      }
+    },
+    {
+      "category": "security",
+      "prompt": "Classify the payload as one of: SQLi, XSS, path-traversal, safe. Answer with the label only.\nPayload: SELECT name FROM products WHERE id=4",
+      "arrow": {
+        "chosen": "security",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "security",
+        "ok_d": true,
+        "probabilities": {
+          "agent-harness": 8.157001236259109e-05,
+          "alignment-research": 6.26266506285525e-05,
+          "coding": 0.0033187873480409187,
+          "creative-style": 7.173186077996458e-05,
+          "crypto": 7.595931809463273e-05,
+          "finance": 8.72283438288962e-05,
+          "knowledge-citation": 9.311106893477141e-05,
+          "language": 0.00010653507727450638,
+          "language-fix": 0.00010621936751850464,
+          "marketing-seo": 5.898439925957373e-05,
+          "multimodal": 7.740697133810668e-05,
+          "reasoning-decision": 0.0001523584784315946,
+          "retrieval-embedding": 0.000113299789483253,
+          "science-medical": 7.970651361833608e-05,
+          "security": 0.9931635091306507,
+          "structured-output": 0.0023509656697551337
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1568.6,
+        "decision8b": 10951.5
+      }
+    },
+    {
+      "category": "structured-output",
+      "prompt": "Return compact JSON with keys seed and ok. seed is 8800, ok is true. Answer with JSON only.",
+      "arrow": {
+        "chosen": "structured-output",
+        "ok_a": true,
+        "method": "arrow+trust+two-hop",
+        "margin": null,
+        "status": 200
+      },
+      "decision8b": {
+        "chosen": "structured-output",
+        "ok_d": true,
+        "probabilities": {
+          "agent-harness": 5.4079635338818273e-05,
+          "alignment-research": 6.197564983032147e-05,
+          "coding": 6.366987131462401e-05,
+          "creative-style": 6.400446630493858e-05,
+          "crypto": 7.382147839243754e-05,
+          "finance": 0.00010202321909176092,
+          "knowledge-citation": 9.221944693041899e-05,
+          "language": 6.987224427008407e-05,
+          "language-fix": 7.586976636431232e-05,
+          "marketing-seo": 4.8306632771783445e-05,
+          "multimodal": 6.994611527607818e-05,
+          "reasoning-decision": 9.270429536633947e-05,
+          "retrieval-embedding": 0.00010981031459786484,
+          "science-medical": 6.926805669242391e-05,
+          "security": 7.916765983894728e-05,
+          "structured-output": 0.9988732611476189
+        },
+        "status": 200,
+        "receipt_ok": true
+      },
+      "latency_ms": {
+        "arrow": 1444.6,
+        "decision8b": 10107.5
+      }
+    }
+  ],
+  "summary": {
+    "n": 16,
+    "arrow_correct": 16,
+    "arrow_accuracy": 1.0,
+    "decision8b_correct": 10,
+    "decision8b_accuracy": 0.625
+  },
+  "all_checks_true": true
+}

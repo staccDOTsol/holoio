@@ -138,6 +138,8 @@ def load_specialists(base_id: str, adapter_root: str, device: torch.device, gene
             try:
                 m = json.loads(mf.read_text())
                 cat = m.get("hfindex_category") or mf.parent.name
+                if cat in manifests:
+                    cat = f"{cat}@s{m.get('seed', mf.parent.name)}"
                 manifests[cat] = (mf.parent, m)
             except Exception as e:
                 print(json.dumps({"event": "manifest_err", "path": str(mf), "err": str(e)[:120]}), flush=True)
@@ -214,6 +216,8 @@ def load_specialists(base_id: str, adapter_root: str, device: torch.device, gene
                 print(json.dumps({"event": "arrow_general_loaded", "modules": len(gen_layers or {}), "sha": gman.get("adapter_sha256")}), flush=True)
         exps = []
         for cat, (cdir, man) in manifests.items():
+            if "@" in str(cat):
+                continue
             ab = raw_ab.get(cat, {})
             layers = {}
             for n, (A, B) in ab.items():
@@ -246,6 +250,8 @@ def load_specialists(base_id: str, adapter_root: str, device: torch.device, gene
                 return v / nn if nn > 0 else v
             _X = []; _y = []
             for _c in manifests:
+                if "@" in str(_c):
+                    continue
                 _r = _rnd.Random(8401 + sum(map(ord, _c)) * 1009)
                 for _ in range(120):
                     _p, _a = _TH.gen_example(_r, _c)

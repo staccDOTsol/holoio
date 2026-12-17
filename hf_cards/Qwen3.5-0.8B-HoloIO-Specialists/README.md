@@ -46,11 +46,12 @@ Training per category: 260 generated training items, 60 held-out eval items, see
 - `evidence/specialist_speedrun_v2.json` - full v2 speedrun evidence
 - `scripts/train_hfindex_specialists.py`, `scripts/serve_holoio_ladder.py` - trainer and router/server
 
-## Live serving
+## Live serving (updated 2026-12-17)
 
-- Registered in `https://rpc.holosol.xyz/v1/models` as `qwen3.5-0.8b/<category>` (30 specialists total: 15 Qwen3.5 + 15 Qwen4).
-- Served by `https://n3vx92vid6irhx-19123.proxy.runpod.net` (Arrow router live on serve-b).
-- Auto routing prefers the live Qwen4 specialist entry for a category, with Qwen3.5-0.8B specialists available as explicit/fallback entries.
+- Registered in `https://rpc.holosol.xyz/v1/models`: 158 models / 149 specialist entries total (18 Qwen3.5-0.8B, 15 Qwen4-35B-A3B, 91 NVIDIA dynamic lanes, 7 Decision-8B lanes).
+- Served on both nodes at `https://rpc.holosol.xyz/holoio/ladder/specialist`; Arrow router now live on both nodes (`/holoio/ladder/route`, Arrow+trust two-hop classifier, 16 ungated experts; dialogue-care and legal gated where base already scored 1.0).
+- 18 categories live: original v2 15 plus seed 8402 `language-fix`, `dialogue-care`, `marketing-seo`. New fleet repo: `staccs/Qwen3.5-0.8B-HoloIO-Specialists-v3` (18 categories, 16/18 improved; conformance `results/specialist_v3_conformance.json` all true).
+- v3 seed 8402 results: language-fix 0.80 -> 1.00, dialogue-care 1.00 -> 1.00, marketing-seo 0.80 -> 1.00; full summary in `results/specialist_v3_summary.json`.
 
 ## Honest limits
 

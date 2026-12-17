@@ -91,7 +91,8 @@ def build():
                     add({
                         "id": eid, "holoio_id": eid, "model": b, "category": cat,
                         "object": "model", "owned_by": "holoio",
-                        "domain": f"specialist:{cat}",
+                        "domain": "chat",
+                        "specialist_domain": f"specialist:{cat}",
                         "endpoint": base + "/specialist",
                         "model_sha": s.get("adapter_sha256"),
                         "adapter_sha256": s.get("adapter_sha256"),

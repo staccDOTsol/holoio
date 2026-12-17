@@ -1,0 +1,163 @@
+{
+  "schema": "holoio/specialist-v4-conformance/1",
+  "generated_unix": 1797527369,
+  "checks": {
+    "registry_has_18_variants": true,
+    "all_18_variants_answer_live": true,
+    "all_18_report_adapter_sha": true
+  },
+  "details": {
+    "registry": {
+      "total_models": 158,
+      "variants": [
+        "qwen3.5-0.8b/agent-harness@s8403",
+        "qwen3.5-0.8b/alignment-research@s8403",
+        "qwen3.5-0.8b/coding@s8403",
+        "qwen3.5-0.8b/creative-style@s8403",
+        "qwen3.5-0.8b/crypto@s8403",
+        "qwen3.5-0.8b/dialogue-care@s8403",
+        "qwen3.5-0.8b/finance@s8403",
+        "qwen3.5-0.8b/knowledge-citation@s8403",
+        "qwen3.5-0.8b/language-fix@s8403",
+        "qwen3.5-0.8b/language@s8403",
+        "qwen3.5-0.8b/legal@s8403",
+        "qwen3.5-0.8b/marketing-seo@s8403",
+        "qwen3.5-0.8b/multimodal@s8403",
+        "qwen3.5-0.8b/reasoning-decision@s8403",
+        "qwen3.5-0.8b/retrieval-embedding@s8403",
+        "qwen3.5-0.8b/science-medical@s8403",
+        "qwen3.5-0.8b/security@s8403",
+        "qwen3.5-0.8b/structured-output@s8403"
+      ]
+    },
+    "variants": [
+      {
+        "category": "reasoning-decision@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "32e9ede0806cd7500c66c62923f3264a8313c59e59a37608f97dba8795d1efcc"
+      },
+      {
+        "category": "coding@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "yes",
+        "adapter_sha256": "c6e6ba94406ea25d5370d8bcd13c34dd820dd4f66c589d8751fd88c2b4d282fe"
+      },
+      {
+        "category": "structured-output@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "c755ffb9249b43c3a0689cbcb2f799e74efb5a6dd34b99be8a339eda98ad022c"
+      },
+      {
+        "category": "science-medical@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "cc639f7928f6bacaeb19c4200ad05084b32b1b6c48d0ea4ebc368d7ac21877c1"
+      },
+      {
+        "category": "security@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "7791458548ff3146251a6a2d506be98e7317364a0ed1d5b8e71da799222e31de"
+      },
+      {
+        "category": "language@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "7995b6b099339dcf93efac16e8b6598c9de309d5ecb8cfcb92139b25d2cc3e40"
+      },
+      {
+        "category": "crypto@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "2cff4ccabf9cb7f55da46f4d67105724ebc8a08a7acca523c5203602324a8342"
+      },
+      {
+        "category": "finance@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "076f90cd1c8f9ef17364dec20e322025e11e122df115eb98f3e594bbafc984b3"
+      },
+      {
+        "category": "agent-harness@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "9b9ef1bb28bc504110be4b8b32338302455aa4336bfbb9fdb6d278515da904d0"
+      },
+      {
+        "category": "knowledge-citation@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "2b9ac42c10de04fc2bba37c737e7f0000c0a26ef3a32907058b2bf0d30153f10"
+      },
+      {
+        "category": "alignment-research@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "66d797f55e7b2698a22377b87e4fd46dcc701e43bc3ab46a94f399eda2bf2a43"
+      },
+      {
+        "category": "creative-style@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "52c4414ac6d15415152c1a359ca667890aed148fcc61bf59e4afc4525cb3c717"
+      },
+      {
+        "category": "legal@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "bbe25fc2640e83d750c43500de383dcd78c7588343055d8eda322fc6704d5a5c"
+      },
+      {
+        "category": "multimodal@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "yes",
+        "adapter_sha256": "9605ae861a75c38339bca9f52ddcd824328b78bade5e9d2627d4368bbb3611b7"
+      },
+      {
+        "category": "retrieval-embedding@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "e0447c5f8b728195b3d1486dff29344d3cf7b09cbd2f3ce06bd57f978197bfae"
+      },
+      {
+        "category": "language-fix@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "4b769554fd6507969393ff5c7b0ffbe6f63c9a2b88c2e3da1aa4956180c7b1a0"
+      },
+      {
+        "category": "dialogue-care@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "5e9b39de470ee6a2f862f45acd327fd98218376894cbdd12f2640831a9aec96c"
+      },
+      {
+        "category": "marketing-seo@s8403",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "c3eedf6e909e8e41d569899a0a4ac0293f251a15817e2872f3a129c666cdce05"
+      }
+    ]
+  },
+  "all_checks_true": true
+}

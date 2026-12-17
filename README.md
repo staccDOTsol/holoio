@@ -10,6 +10,18 @@ pipeline_tag: text-generation
 > **Models:** [HoloIO-1](https://huggingface.co/staccs/HoloIO-1) · [HoloIO-2](https://huggingface.co/staccs/HoloIO-2) · **Collection:** [HoloIO Lab](https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e) · **Gates:** 1–5 + 7 PASS (self-run), 6 measured/dropped · **No outside verifier yet · Coin not minted**
 <!-- /holoio-bookend-top -->
 
+## Live gateway update (2026-12-17)
+
+- **158 models / 149 specialist entries** live at `https://rpc.holosol.xyz/v1/models` (availability-discovered, hr1 Ed25519 receipts)
+- **Qwen4-35B-A3B 15-specialist matrix** live on pod `xcsnm6iagj9323` (Unsloth 4-bit loader, 48GB Blackwell MIG); `results/qwen4_matrix_conformance.json` all checks true
+- **Qwen3.5-0.8B** free-local chat + **18 specialist categories** live on both nodes; seed 8402 fleet `language-fix`, `dialogue-care`, `marketing-seo` added (`staccs/Qwen3.5-0.8B-HoloIO-Specialists-v3`, `results/specialist_v3_conformance.json`)
+- **NVIDIA Nemotron 3.5 family**: 5 live router models -> **91 dynamic hfindex lanes** + local **NVIDIA-Nemotron-3.5-Decision-8B** System One API with **7 signed decision/route lanes**; `results/nvidia_decision_conformance.json` 11/11 true
+- **OpenAI Realtime full duplex** on WebSocket `/v1/realtime` and WebRTC `/v1/realtime/calls` (PCM16 audio frames, Whisper transcription, TTS deltas, signed response.done receipt); `results/realtime_conformance.json` 12/12 true
+- **Arrow router** live on both ladder nodes (`/holoio/ladder/route`, Arrow+trust two-hop); Decision-8B vs Arrow A/B in `results/decision_vs_arrow_ab.json`
+- Spec audit: **191/258 fully hit, 38 partial, 29 unresolved** (`docs/SPEC_v050_STATUS.md`), no fake pass markers
+- Docs: `docs/QWEN4_MATRIX.md`, `docs/SPECIALIST_V3.md`, `docs/NVIDIA_FAMILY.md`, `docs/REALTIME.md`, `docs/RECEIPT_FIELDS.md`
+
+
 
 # HOLOIO-1 — all I/O is bits n bytes
 
