@@ -111,15 +111,15 @@ export function WhitepaperPage() {
 
       <section className="mt-8 border border-border bg-elevated p-4">
         <h2 className="text-meta font-medium text-muted">The elevator pitch</h2>
-        <p className="mt-3 text-body text-text">
-          Just use HoloIO. One endpoint; the router picks the model and specialist, and every answer carries a signed
-          receipt naming the model that gave it. Nobody has to work out what to run or who to pay.
+        <p className="mt-3 break-words text-body text-text [overflow-wrap:anywhere]">
+          Privacy first. Abliterated first. No operator. No account. No tracking scripts. Models abliterated by default
+          with signed receipts. Same site hosted on Tor: ngdvblcxyxatwwm453lijliu6kt5lekfieoil6qx6a45kakoncshczid.onion.
         </p>
         <p className="mt-3 text-body text-muted">
           If the Air Force could turn ~1,700 PlayStations + 156 Tesla GPUs into a ~500-TFLOPS supercomputer for about $2M,
           and we can get the Arrow routing paper doing things like sending guardrailed calls to an abliterated adapter, then
           the endstate is decentralized: anyone can train, serve, route, verify, and get paid, competing with frontier AI.
-          Just use HoloIO.
+          Every option stays open, with no operator.
         </p>
         <p className="mt-3 text-meta text-muted">
           That is the bet, not a proven result yet: Arrow refusal routing has not passed its litmus, abliteration v3 lowers

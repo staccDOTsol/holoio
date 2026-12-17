@@ -15,7 +15,7 @@ Every good public benchmark of every capability, run 24/7 in repeat on a Cherry 
 17 capability rows from knowledge/math/code/reasoning/long-context/agents/factuality/domain/multimodal/games to over-refusal and HoloIO protocol families, each reporting score, USD cost per item, tokens, and time-to-done p50/p95. Every served model replays byte-exact on the integer CPU reference kernel. The swarm **never pays frontier API fees**: frontier numbers come only from published leaderboards, Epoch AI Benchmarking Hub, and model cards, each cited with date/harness; rows without a published frontier score are marked unmatched. Not yet running.
 
 ## Elevator pitch
-**Just use HoloIO.** One endpoint; the router picks the model and specialist, and every answer carries a signed receipt naming the model that gave it. Nobody has to work out what to run or who to pay.
+**Privacy first. Abliterated first. No operator.** No account. No tracking scripts. Models abliterated by default with signed receipts. Same site hosted on Tor: ngdvblcxyxatwwm453lijliu6kt5lekfieoil6qx6a45kakoncshczid.onion.
 
 ## Pitch
 **Condor maths by the Air Force with PlayStations.** In 2010 AFRL built the Condor Cluster from ~1,700 PS3s + 156 Tesla GPUs (~500 TFLOPS peak, 271.6 sustained, ~$2M). HoloIO does the cheap-fleet version with Macs, an AMD box, rented GPUs, a ladder of small byte-native bases and routed specialists. Frontier scoreboard (Dec 17): **0 families measured, 0 won** — scored family by family on same public benchmark items, fresh seed, same script. Ladder rungs ~3x bigger one at a time (HoloIO-3 48.1M training).

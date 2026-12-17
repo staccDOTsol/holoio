@@ -1,11 +1,11 @@
 # HoloIO Swarm: SPEC
 
-Status: draft v0.51, 2026-12-17. Changelog at the end. Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here unless marked verified.
+Status: draft v0.52, 2026-12-17. Changelog at the end. Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here unless marked verified.
 
 ## Goal
 Outpace frontier models on effectiveness quickly, even if not on efficiency (Stacc). The pitch: Condor maths by the Air Force with PlayStations. In 2010 the Air Force Research Lab built the Condor Cluster from about 1,700 PlayStation 3s plus 156 Nvidia Tesla GPUs: 500 TFLOPS peak for about $2M (AFRL's own slides: 1,716 PS3s, 271.6 TFLOPS sustained; Air Force press said 1,760). At the time the No. 1 system, Tianhe-1A, ran 2,566 TFLOPS on Linpack. HoloIO makes the same bet with Macs, an AMD box and rented GPUs, and has not proven it yet (scoreboard below): a ladder of base models (19) plus fleets of small specialists per base (19), routed by Arrow (2), each answer tied to a model by a signed receipt (1, 15), anchored on Solana (12).
 
-Elevator pitch: just use HoloIO. One endpoint: the router picks the model and specialist, including for a prompt the stock base would refuse, and every answer carries a signed receipt naming the model that gave it. Nobody has to work out what to run or who to pay (Jupiter's pitch, for models).
+Elevator pitch: Privacy first. Abliterated first. No operator. No account. No tracking scripts. Models are abliterated by default and routed through one endpoint, including for a prompt the stock base would refuse, and every answer carries a signed receipt naming the model that gave it. Same site hosted on Tor: ngdvblcxyxatwwm453lijliu6kt5lekfieoil6qx6a45kakoncshczid.onion. Every option stays open, with no operator; nobody has to work out what to run or who to pay.
 
 Hypothesis: on a narrow task family, a small specialist trained on checked examples and picked by a router beats a general frontier model, because the frontier model spreads its capacity over everything and the specialist spends all of its on one family. Many such families, routed, add up to a system that wins more families than it loses without matching frontier compute. It is false if specialists stop winning as families widen, or if routing errors cost more than the specialists gain; the frontier scoreboard tests it, family by family.
 
@@ -630,6 +630,8 @@ Acceptance: Docker E2E and QEMU boot E2E both all true: offline, user `ai`/uid 1
 Non-claims: not a hardened boundary against a human with physical console access; no hardware attestation; no network service; model behavior depends on the pinned base.
 
 ## Changelog
+
+- v0.52 (Dec 17): privacy-first, abliterated-first, no-operator positioning; HoloIO site mirrored on Tor onion; bootable Sole first task probes online but everything needed is baked at build time.
 
 - v0.51 (Dec 17): section 21, HoloIO Sole bootable single-AI OS: abliterated-only, HoloIO-only, offline minimal image where the only user is the shipped AI; optional human console nudge never a gate; one ISO per base model.
 

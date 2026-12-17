@@ -7,7 +7,7 @@ const dist = resolve(root, "dist");
 const ssrDir = resolve(root, ".ssr");
 
 const PITCH =
-  "Just use HoloIO. One endpoint; the router picks the model and specialist, and every answer carries a signed receipt naming the model that gave it. Nobody has to work out what to run or who to pay.";
+  "Privacy first. Abliterated first. No operator. No account. No tracking scripts. Models abliterated by default with signed receipts. Same site hosted on Tor: ngdvblcxyxatwwm453lijliu6kt5lekfieoil6qx6a45kakoncshczid.onion.";
 
 const routes = [
   { path: "/", title: "Holo", description: PITCH },

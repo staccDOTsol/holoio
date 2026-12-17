@@ -481,7 +481,7 @@ const PAGES = {
     required: [
       "HoloIO: byte-native models, signed receipts, an open expert router, and an economics where every payment carries the HoloWire buy-and-burn.",
       "The elevator pitch",
-      "the endstate is decentralized: anyone can train, serve, route, verify, and get paid, competing with frontier AI. Just use HoloIO.",
+      "the endstate is decentralized: anyone can train, serve, route, verify, and get paid, competing with frontier AI. Every option stays open, with no operator.",
       "Milestones",
       "0. In one page",
       "1. What HoloIO is building",
@@ -571,7 +571,7 @@ const PAGES = {
 const ROUTES = Object.keys(PAGES);
 
 const PITCH_LINE =
-  "Just use HoloIO. One endpoint; the router picks the model and specialist, and every answer carries a signed receipt naming the model that gave it. Nobody has to work out what to run or who to pay.";
+  "Privacy first. Abliterated first. No operator. No account. No tracking scripts. Models abliterated by default with signed receipts. Same site hosted on Tor: ngdvblcxyxatwwm453lijliu6kt5lekfieoil6qx6a45kakoncshczid.onion.";
 
 const FORBIDDEN = [
   ["qwencoin", /\bqwencoin\b/i],
@@ -825,6 +825,7 @@ const mobile = { width: 375, height: 812 };
     record(`${route}: title`, data.title === spec.title, `${data.title} != ${spec.title}`);
     record(`${route}: pitch in main`, mainNorm.includes(PITCH_LINE), "pitch missing from <main>");
     record(`${route}: metadata leads with pitch`, (data.description ?? "").startsWith(PITCH_LINE), data.description ?? "");
+    record(`${route}: old pitch absent`, !bodyNorm.includes("Just use HoloIO"), "old pitch present");
     record(`${route}: single h1 = "${spec.h1}"`, data.h1s.length === 1 && data.h1s[0] === spec.h1, JSON.stringify(data.h1s));
     record(`${route}: html lang`, data.lang === "en", data.lang);
     record(`${route}: body background #0a0a0b`, data.bodyBg === "rgb(10, 10, 11)", data.bodyBg);
@@ -918,10 +919,11 @@ const mobile = { width: 375, height: 812 };
     const pumpAllowed = route === "/" || route === "/status";
     const allowedExternal = (href) => {
       if (href === PUMP_URL) return pumpAllowed || route === "/whitepaper";
+      if (/^http:\/\/[a-z2-7]{56}\.onion(\/|$)/.test(href)) return true;
       if (route === "/downloads") {
         return /^https:\/\/github\.com\/staccDOTsol\/holoio\/releases\/(tag|download)\/holoio-ladder-20261217\//.test(href) ||
           href === "https://github.com/staccDOTsol/holoio/releases/tag/holoio-ladder-20261217" ||
-          /^https?:\/\/[a-z2-7]{56}\.onion(\/|$)/.test(href) ||
+          /^http:\/\/[a-z2-7]{56}\.onion(\/|$)/.test(href) ||
           /^magnet:\?/.test(href);
       }
       if (route === "/whitepaper") {

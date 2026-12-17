@@ -32,6 +32,10 @@ export function HomePage() {
         </a>
       </p>
 
+      <p className="mt-8 break-words text-meta text-muted">
+        Options: local byte models, abliterated chat, specialists, Tor mirror, torrent downloads, desktop clients, SDKs, no operator.
+      </p>
+
       <div className="mt-12 border-t border-border pt-8 text-body text-muted">
         <p>A receipt is not a check. Some models are self-run.</p>
       </div>

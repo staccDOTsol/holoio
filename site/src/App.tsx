@@ -49,7 +49,7 @@ export function App() {
           <span className="text-muted">WIP. Most of this is not proven yet.</span>
         </div>
         <section aria-label="Pitch" className="mb-6 max-w-[68ch] border-b border-border pb-4">
-          <p className="text-meta text-muted">
+          <p className="break-words text-meta text-muted [overflow-wrap:anywhere]">
             <span className="font-medium text-text">{PITCH_HEADLINE}</span> {PITCH_BODY}
           </p>
         </section>
