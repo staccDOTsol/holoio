@@ -1,0 +1,73 @@
+{
+  "schema": "holoio/audio-endpoints-conformance/1",
+  "generated_unix": 1797509369,
+  "checks": {
+    "speech_wav_ok": true,
+    "speech_mp3_ok": true,
+    "transcriptions_raw_ok": true,
+    "translations_raw_ok": true,
+    "transcriptions_text_format_ok": true,
+    "tts_to_stt_roundtrip_ok": true,
+    "openai_sdk_speech": true,
+    "openai_sdk_transcriptions": true,
+    "openai_sdk_translations": true,
+    "audio_error_shapes": true
+  },
+  "details": {
+    "speech_wav": {
+      "status": 200,
+      "ct": "audio/wav",
+      "bytes": 110048,
+      "riff": true,
+      "receipt": true
+    },
+    "speech_mp3": {
+      "status": 200,
+      "ct": "audio/mpeg",
+      "bytes": 22063,
+      "receipt": true
+    },
+    "transcription_raw": {
+      "status": 200,
+      "ct": "application/json; charset=utf-8",
+      "text": "hello world this is a test of the holloway ope line.",
+      "duration": 3.104,
+      "receipt": true
+    },
+    "translation_raw": {
+      "status": 200,
+      "task": "translate",
+      "text": "Hello World This is a test of the Holloway Ope line.",
+      "receipt": true
+    },
+    "transcription_text_format": {
+      "status": 200,
+      "ct": "text/plain; charset=utf-8",
+      "text": "Hello World This is a test of the Holloway Ope line.",
+      "receipt": true
+    },
+    "tts_stt_roundtrip": {
+      "status": 200,
+      "text": "hello from photo i0.0 test.",
+      "receipt": true
+    },
+    "openai_sdk_speech": {
+      "bytes": 110048,
+      "riff": true
+    },
+    "openai_sdk_transcription": {
+      "text": "hello world this is a test of the holloway ope line."
+    },
+    "openai_sdk_translation": {
+      "text": "hello world this is a test of the holloway ope line."
+    },
+    "errors": {
+      "speech_missing_input": 400,
+      "transcription_empty": 400,
+      "speech_no_auth": 401,
+      "transcription_no_auth": 401,
+      "e4_body": "{\"error\": {\"message\": \"Provide Authorization: Bearer hs_... or X-Holosol-Session\", \"type\": \"authentication_error\"}}"
+    }
+  },
+  "all_checks_true": true
+}

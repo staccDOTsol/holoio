@@ -328,8 +328,125 @@ class Handler(BaseHTTPRequestHandler):
                                                "replay": {"all_stages_hashed": True, "deterministic": True}}, separators=(",", ":")).encode())
         return self._send(404, json.dumps({"error": {"message": "not found", "type": "not_found"}}).encode())
 
+    def _audio_receipt_headers(self, path: str, body: bytes, extra: dict | None = None) -> dict:
+        h = dict(extra or {})
+        slot = adapter.finalized_slot()
+        if slot > 0:
+            hdr, _ = adapter.make_receipt_header(body, sha256(path), sha256(body), "audio", "holoio-audio", slot)
+            h["X-Holo-Receipt"] = hdr
+            h["X-Holoio-Adapter"] = "holoio-audio"
+        return h
+
+    def _handle_transcription(self, path: str):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(min(max(n, 0), 25_000_000)) if n > 0 else b""
+        except Exception:
+            raw = b""
+        session = adapter.extract_session(self.headers)
+        if not session:
+            return self._send(401, json.dumps({"error": {"message": "Provide Authorization: Bearer hs_... or X-Holosol-Session", "type": "authentication_error"}}).encode())
+        try:
+            if n <= 0 or n > 25_000_000:
+                raise ValueError("invalid content length")
+            ct = self.headers.get("Content-Type") or ""
+            parts = adapter.parse_multipart(ct, raw) if "multipart/form-data" in ct.lower() else {}
+            fp = parts.get("file") or next((v for v in parts.values() if v.get("filename")), None)
+            if not fp:
+                raise ValueError("multipart file field required")
+            data = fp["content"]; fname = fp.get("filename") or "audio.wav"
+            fmt = (parts.get("response_format") or {}).get("content", b"json").decode("utf-8", "replace").strip() or "json"
+        except Exception as e:
+            return self._send(400, json.dumps({"error": {"message": str(e)[:200], "type": "invalid_request_error"}}).encode())
+        suffix = os.path.splitext(fname)[1] or ".wav"
+        with tempfile.NamedTemporaryFile("wb", suffix=suffix, delete=False, dir="/tmp") as f:
+            f.write(data); pth = f.name
+        try:
+            if not _ASR["model"]:
+                try:
+                    import av as _av
+                    if not getattr(_av.open, "_holoio_compat", False):
+                        _orig_open = _av.open
+                        def _open_compat(*a, **kw):
+                            kw.pop("metadata_errors", None)
+                            return _orig_open(*a, **kw)
+                        _open_compat._holoio_compat = True
+                        _av.open = _open_compat
+                except Exception:
+                    pass
+            from faster_whisper.audio import decode_audio
+            import numpy as np
+            audio = decode_audio(pth, sampling_rate=16000)
+            model = asr_model()
+            segs, info = model.transcribe(audio, beam_size=1, temperature=0.0, vad_filter=False, condition_on_previous_text=False)
+            text = " ".join(s0.text.strip() for s0 in segs).strip()
+        except Exception as e:
+            return self._send(400, json.dumps({"error": {"message": "transcription failed: " + str(e)[:200], "type": "processor_error"}}).encode())
+        finally:
+            try: os.unlink(pth)
+            except OSError: pass
+        if fmt == "text":
+            body = text.encode("utf-8")
+            return self._send(200, body, self._audio_receipt_headers(path, body), ct="text/plain; charset=utf-8")
+        obj = {"text": text, "task": "translate" if path.endswith("translations") else "transcribe", "language": getattr(info, "language", "en"), "duration": round(float(getattr(info, "duration", 0.0) or 0.0), 3), "model": "tiny.en"}
+        body = json.dumps(obj, separators=(",", ":")).encode()
+        return self._send(200, body, self._audio_receipt_headers(path, body))
+
+    def _handle_speech(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            raw_body = self.rfile.read(min(max(n, 0), 200_000)) if n > 0 else b""
+        except Exception:
+            n, raw_body = 0, b""
+        session = adapter.extract_session(self.headers)
+        if not session:
+            return self._send(401, json.dumps({"error": {"message": "Provide Authorization: Bearer hs_... or X-Holosol-Session", "type": "authentication_error"}}).encode())
+        try:
+            if n <= 0 or n > 200_000:
+                raise ValueError("invalid content length")
+            req = json.loads(raw_body)
+            text = str(req.get("input") or "").strip()
+            if not text or len(text) > 2000:
+                raise ValueError("input string required (1..2000 chars)")
+            fmt = str(req.get("response_format") or "wav").lower()
+            rate = int(req.get("speed") and 150 or 150)
+        except Exception as e:
+            return self._send(400, json.dumps({"error": {"message": str(e)[:200], "type": "invalid_request_error"}}).encode())
+        wav = None; out_path = None
+        try:
+            with tempfile.NamedTemporaryFile("wb", suffix=".wav", delete=False, dir="/tmp") as f:
+                wav = f.name
+            p = subprocess.run(["espeak-ng", "-w", wav, "-s", "150", "-v", "en-us", text], capture_output=True, timeout=20)
+            if p.returncode != 0:
+                raise ValueError("espeak-ng failed: " + (p.stderr or b"").decode("utf-8", "replace")[:160])
+            data = open(wav, "rb").read()
+            if fmt == "wav":
+                out_bytes = data; ct = "audio/wav"
+            elif fmt == "mp3" and shutil.which("ffmpeg"):
+                out_path = wav + ".mp3"
+                p2 = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-codec:a", "libmp3lame", "-q:a", "4", out_path], capture_output=True, timeout=20)
+                if p2.returncode != 0:
+                    raise ValueError("mp3 encode failed")
+                out_bytes = open(out_path, "rb").read(); ct = "audio/mpeg"
+            else:
+                raise ValueError("response_format wav or mp3 supported (mp3 requires ffmpeg)")
+        except Exception as e:
+            return self._send(400, json.dumps({"error": {"message": str(e)[:200], "type": "processor_error"}}).encode())
+        finally:
+            for pth in (wav, out_path):
+                if pth:
+                    try: os.unlink(pth)
+                    except OSError: pass
+        return self._send(200, out_bytes, self._audio_receipt_headers("/v1/audio/speech", out_bytes), ct=ct)
+
     def do_POST(self):
         path = self.path.split("?", 1)[0]
+        if path in ("/v1/audio/transcriptions", "/v1/audio/translations"):
+            return self._handle_transcription(path)
+        if path == "/v1/audio/speech":
+            return self._handle_speech()
+        if path == "/v1/audio/translations":
+            return self._handle_transcription(path)
         if path != "/holoio/v1/mime/process":
             return self._send(404, json.dumps({"error": {"message": "not found", "type": "not_found"}}).encode())
         try:

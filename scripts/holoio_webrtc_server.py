@@ -75,7 +75,17 @@ async def handle_message(state: dict, channel, raw):
         channel.send(_json({"type": "error", "error": {"code": "invalid_json", "message": str(e)[:120]}}))
         return
     if msg.get("type") == "ping":
-        channel.send(_json({"type": "pong", "ts": int(time.time())}))
+        ts = int(time.time())
+        payload = {"type": "pong", "ts": ts}
+        try:
+            slot = await asyncio.get_running_loop().run_in_executor(None, adapter.finalized_slot)
+            if slot > 0:
+                canon = adapter.canonical_json(payload)
+                hdr, _ = adapter.make_receipt_header(canon, adapter.sha256_hex("webrtc-pong"), adapter.sha256_hex(canon), "webrtc", "holoio-webrtc", slot)
+                payload["receipt"] = hdr
+        except Exception:
+            pass
+        channel.send(_json(payload))
         return
     msgs_in = msg.get("messages")
     if not isinstance(msgs_in, list):
@@ -195,7 +205,16 @@ async def offer(request):
 
 
 async def health(request):
-    return web.json_response({"ok": True, "service": "holoio-webrtc/1", "active_peers": len(_PEERS), "transport": "webrtc-datachannel"})
+    body = _json({"ok": True, "service": "holoio-webrtc/1", "active_peers": len(_PEERS), "transport": "webrtc-datachannel"}).encode()
+    headers = {"X-Holoio-Adapter": "holoio-webrtc"}
+    try:
+        slot = await asyncio.get_running_loop().run_in_executor(None, adapter.finalized_slot)
+        if slot > 0:
+            hdr, _ = adapter.make_receipt_header(body, adapter.sha256_hex("/holoio/rtc/health"), adapter.sha256_hex(body), "webrtc", "holoio-webrtc", slot)
+            headers["X-Holo-Receipt"] = hdr
+    except Exception:
+        pass
+    return web.Response(body=body, content_type="application/json", headers=headers)
 
 
 def make_app():

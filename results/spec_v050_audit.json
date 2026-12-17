@@ -1,7 +1,7 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797509166.821194,
+  "generated_at_unix": 1797509504.7153249,
   "total_items": 258,
   "counts": {
     "pass": 180,
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797509162, 'last_item': 1797509161, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797509163, 'last_item': 1797509163, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797509501, 'last_item': 1797509500, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797509501, 'last_item': 1797509498, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },

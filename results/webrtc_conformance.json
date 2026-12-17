@@ -1,6 +1,6 @@
 {
   "schema": "holoio/webrtc-conformance/1",
-  "generated_unix": 1797507085,
+  "generated_unix": 1797509485,
   "offer_url": "https://rpc.holosol.xyz/holoio/rtc/offer",
   "checks": {
     "webrtc_health_ok": true,
@@ -10,6 +10,7 @@
     "webrtc_datachannel_opened": true,
     "webrtc_ice_connected": true,
     "webrtc_ping_pong": true,
+    "webrtc_pong_receipt": true,
     "webrtc_frames_sequence": true,
     "webrtc_content_assembled": true,
     "webrtc_transcript_sha256": true,
@@ -42,14 +43,14 @@
       "candidates": 3,
       "has_public_ip": false,
       "sample": [
-        "a=candidate:101ba137d14884f5674c4a841d366702 1 udp 2130706431 192.168.2.15 52988 typ host",
-        "a=candidate:07dd1f6bd7698077214bc16cf3ec53f4 1 udp 2130706431 100.108.126.3 59546 typ host"
+        "a=candidate:101ba137d14884f5674c4a841d366702 1 udp 2130706431 192.168.2.15 61870 typ host",
+        "a=candidate:07dd1f6bd7698077214bc16cf3ec53f4 1 udp 2130706431 100.108.126.3 50320 typ host"
       ]
     },
     "answer": {
       "status": 200,
       "type": "answer",
-      "connection_id": "rtc_74c152fed3ef45bd",
+      "connection_id": "rtc_7a80aaeaa8d34a3b",
       "adapter": "holoio-webrtc",
       "server_sdp": {
         "candidates": 2,
@@ -66,23 +67,29 @@
       "ice_state": "completed",
       "channel_ready": "open",
       "opened": true,
-      "time_to_open_s": 1.49
+      "time_to_open_s": 1.564
     },
     "pong": {
       "type": "pong",
-      "ts": 1797507089
+      "ts": 1797509488,
+      "receipt": {
+        "ok": true,
+        "body_ok": true,
+        "slot": 482600862,
+        "kid": "holo-gw"
+      }
     },
     "chat1": {
-      "ms": 7813.47,
+      "ms": 4821.35,
       "frames": 2,
       "seqs": [
         0,
         1
       ],
-      "content": "hello",
+      "content": "Hello",
       "done": {
         "type": "done",
-        "id": "rtc-8538b483cb4a4a0ea76c",
+        "id": "rtc-7f0fe17a1eea46e98a85",
         "model": "holowire-qwen3.5-9b",
         "finish_reason": "stop",
         "usage": {
@@ -91,28 +98,28 @@
           "total_tokens": 9
         },
         "sequence_number": 2,
-        "content_sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
-        "transcript_sha256": "61988a5da86dcd57e6a96bdf8e9aaa669e93ec480d7921604e7e4af1b19b079a",
-        "credits_charged": 3,
-        "quote_micro_usd": 127,
-        "receipt": "hr1.holo-gw.eyJib2R5IjoiNjE5ODhh...",
+        "content_sha256": "185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969",
+        "transcript_sha256": "5a6cda746c298d1c19a33919f6cef733e163e5a502ef554fc80aa0ff3bdb2427",
+        "credits_charged": 2,
+        "quote_micro_usd": 100,
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiNWE2Y2Rh...",
         "adapter": "holoio-webrtc"
       },
       "transcript_sha_match": true,
       "receipt": {
         "ok": true,
         "body_ok": true,
-        "slot": 482589671,
+        "slot": 482600886,
         "kid": "holo-gw"
       }
     },
     "chat2": {
-      "ms": 7245.34,
+      "ms": 5934.01,
       "content": "world",
       "receipt": {
         "ok": true,
         "body_ok": true,
-        "slot": 482589705,
+        "slot": 482600910,
         "kid": "holo-gw"
       },
       "id_differs": true

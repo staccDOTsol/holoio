@@ -60,6 +60,12 @@ def main() -> int:
         ("POST", "/holoio/acp", {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": 1, "clientCapabilities": {}, "clientInfo": {"name": "c", "version": "1"}}}, None),
         ("POST", "/holoio/acp", {"jsonrpc": "2.0", "id": 2, "method": "session/new", "params": {"cwd": "/tmp", "mcpServers": []}}, None),
         ("POST", "/holoio/a2a", {"jsonrpc": "2.0", "id": "r1", "method": "tasks/get", "params": {"id": "task_missing"}}, None),
+        ("GET", "/v1/models", None, None),
+        ("GET", "/holoio/v1/pricing", None, None),
+        ("GET", "/holoio/openapi.json", None, None),
+        ("GET", "/holoio/v1/cairns", None, None),
+        ("GET", "/holoio/v1/cairns/anchor", None, None),
+        ("GET", "/holoio/rtc/health", None, None),
     ]
     results = {}
     for i, (m, p, body, hdrs) in enumerate(cases):

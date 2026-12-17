@@ -148,8 +148,11 @@ async def main() -> int:
         # ping/pong
         channel.send(json.dumps({"type": "ping"}))
         pong = await asyncio.wait_for(inbox.get(), timeout=10)
-        ev["details"]["pong"] = pong
+        pong_payload = {"type": "pong", "ts": pong.get("ts")}
+        pong_rec = verify(pong.get("receipt"), canon(pong_payload))
+        ev["details"]["pong"] = {"type": pong.get("type"), "ts": pong.get("ts"), "receipt": pong_rec}
         c["webrtc_ping_pong"] = pong.get("type") == "pong" and int(pong.get("ts") or 0) > 0
+        c["webrtc_pong_receipt"] = pong_rec.get("ok") is True
 
         async def chat(text: str, max_tokens: int = 16):
             t0 = time.time()

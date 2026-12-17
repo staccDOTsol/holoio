@@ -136,3 +136,7 @@ The in-stream receipt signs the exact transcript bytes before the final event; t
 ## MIME pipeline (13/13 conformance)
 
 `/holoio/v1/mime/process` runs pinned deterministic processors (HTML/text, JSON, CSV/TSV table, PDF layout, tesseract OCR+layout TSV, faster-whisper ASR, isolated Python code exec, binary passthrough) and post-processes to requested out_mime. Per-stage hashes and stages_root are embedded in the hr1 receipt. Evidence: results/mime_pipeline_conformance.json, docs/MIME_PIPELINE.md.
+
+## Audio endpoints (10/10 conformance)
+
+OpenAI-compatible `/v1/audio/transcriptions`, `/v1/audio/translations`, `/v1/audio/speech` live via holoio-mime.service with hr1 receipts, official openai SDK pass, TTS->STT roundtrip verified. See docs/AUDIO_ENDPOINTS.md. Registry GET routes and WebRTC health/ping now also carry hr1 receipts (conformance_all_success_receipts 17/17).

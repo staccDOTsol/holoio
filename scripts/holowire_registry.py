@@ -6,7 +6,7 @@ whatever actually answers. Nothing is listed unless its probe passes. Source
 list comes from /etc/holowire/sources.json when present (or HOLOWIRE_SOURCES).
 """
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import json, os, time, urllib.request, urllib.error, hashlib, socket, pathlib, sys
+import json, os, time, urllib.request, urllib.error, hashlib, socket, pathlib, sys, base64
 
 SLOT = 482468394
 LOCAL_DEFAULT = ["tcp://127.0.0.1:17420"]
@@ -511,6 +511,9 @@ def _openapi_payload():
         "/holoio/v1/mime/health": op("MIME pipeline health and pinned processor versions"),
         "/holoio/v1/mime/processors": op("MIME pipeline capabilities and replay policy"),
         "/holoio/v1/mime/process": op("Any-MIME-in/any-MIME-out deterministic pipeline with per-stage hashes inside hr1 receipt", "post", True),
+        "/v1/audio/transcriptions": op("OpenAI-compatible speech to text (faster-whisper tiny.en greedy, hr1 receipt)", "post", True),
+        "/v1/audio/translations": op("OpenAI-compatible speech translation to English (faster-whisper tiny.en, hr1 receipt)", "post", True),
+        "/v1/audio/speech": op("OpenAI-compatible text to speech (espeak-ng wav/mp3, hr1 receipt)", "post", True),
         "/models/{model}": op("Hugging Face Inference task endpoint text-generation (JSON + SSE token stream)", "post", True, params=[{"name": "model", "in": "path", "required": True, "schema": {"type": "string"}}]),
         "/holoio/acp": op("Agent Client Protocol over HTTP NDJSON", "post", True),
     }
@@ -527,6 +530,49 @@ def _openapi_payload():
         "paths": paths,
         "components": {"schemas": {}},
     }
+
+
+
+_REG_SIGN = {"key": None, "slot": 0, "slot_ts": 0.0, "key_ts": 0.0}
+_REG_RPC = ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com", "https://solana.drpc.org"]
+def _reg_key():
+    now = time.time()
+    kp = pathlib.Path("/etc/holoio/keys/holoio1_ed25519.json")
+    if _REG_SIGN["key"] is not None and now - _REG_SIGN["key_ts"] < 30 and kp.exists():
+        return _REG_SIGN["key"]
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    d = json.loads(kp.read_text())
+    key = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(d["seed_hex"]))
+    _REG_SIGN["key"] = (key, str(d.get("key_id") or "holo-gw"))
+    _REG_SIGN["key_ts"] = now
+    return _REG_SIGN["key"]
+def _reg_slot():
+    now = time.time()
+    if _REG_SIGN["slot"] > 0 and now - _REG_SIGN["slot_ts"] < 4.0:
+        return _REG_SIGN["slot"]
+    for url in _REG_RPC:
+        try:
+            req = urllib.request.Request(url, data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "getSlot", "params": [{"commitment": "finalized"}]}).encode(), headers={"Content-Type": "application/json", "User-Agent": "holowire-registry/0.50"})
+            with urllib.request.urlopen(req, timeout=3) as r:
+                slot = int(json.loads(r.read())["result"])
+                if slot > 0:
+                    _REG_SIGN["slot"] = slot; _REG_SIGN["slot_ts"] = now
+                    return slot
+        except Exception:
+            continue
+    return SLOT
+def reg_receipt_header(body: bytes) -> str:
+    key, kid = _reg_key()
+    slot = _reg_slot()
+    def canon(o): return json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    def b64u(raw): return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+    rc = {"body": hashlib.sha256(body).hexdigest(), "f": "holo-f/1", "id": hashlib.sha256(os.urandom(32)).hexdigest(),
+          "input_sha": hashlib.sha256(b"holowire-registry").hexdigest(), "kind": "registry", "model_sha": hashlib.sha256(b"holowire-registry/0.50").hexdigest(),
+          "output_sha": hashlib.sha256(body).hexdigest(), "payment": None, "sig_alg": "ed25519", "slot": int(slot), "ts": int(time.time() * 1000),
+          "v": "holo/receipt/1", "verification": {"ref": None, "status": "unverified"}}
+    pb64 = b64u(canon(rc))
+    sig = key.sign(f"hr1.{kid}.{pb64}".encode("ascii"))
+    return f"hr1.{kid}.{pb64}.{b64u(sig)}"
 
 
 class H(BaseHTTPRequestHandler):
@@ -571,10 +617,20 @@ class H(BaseHTTPRequestHandler):
 
     def _send(self, code, obj):
         raw = json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()
+        hdr = None
+        if code == 200:
+            try:
+                hdr = reg_receipt_header(raw)
+            except Exception:
+                hdr = None
         self.send_response(code)
         self.send_header("content-type", "application/json; charset=utf-8")
         self.send_header("cache-control", "no-store")
         self.send_header("access-control-allow-origin", "*")
+        if hdr:
+            self.send_header("x-holo-receipt", hdr)
+            self.send_header("x-holoio-adapter", "holowire-registry")
+            self.send_header("access-control-expose-headers", "x-holo-receipt, x-holoio-adapter")
         self.send_header("content-length", str(len(raw)))
         self.end_headers(); self.wfile.write(raw)
 

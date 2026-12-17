@@ -1,6 +1,6 @@
 {
   "schema": "holoio/all-success-receipts-conformance/1",
-  "generated_unix": 1797507218,
+  "generated_unix": 1797509460,
   "checks": {
     "receipt_get_health_0": true,
     "receipt_get_api_tags_1": true,
@@ -12,7 +12,13 @@
     "receipt_get_holoio_a2a_agent-card.json_7": true,
     "receipt_post_holoio_acp_8": true,
     "receipt_post_holoio_acp_9": true,
-    "receipt_post_holoio_a2a_10": true
+    "receipt_post_holoio_a2a_10": true,
+    "receipt_get_v1_models_11": true,
+    "receipt_get_holoio_v1_pricing_12": true,
+    "receipt_get_holoio_openapi.json_13": true,
+    "receipt_get_holoio_v1_cairns_14": true,
+    "receipt_get_holoio_v1_cairns_anchor_15": true,
+    "receipt_get_holoio_rtc_health_16": true
   },
   "details": {
     "routes": {
@@ -81,6 +87,42 @@
         "bytes": 100,
         "receipt": true,
         "adapter": "holoio-adapter-auto"
+      },
+      "GET /v1/models #11": {
+        "status": 200,
+        "bytes": 62340,
+        "receipt": true,
+        "adapter": "holowire-registry"
+      },
+      "GET /holoio/v1/pricing #12": {
+        "status": 200,
+        "bytes": 9720,
+        "receipt": true,
+        "adapter": "holowire-registry"
+      },
+      "GET /holoio/openapi.json #13": {
+        "status": 200,
+        "bytes": 35909,
+        "receipt": true,
+        "adapter": "holowire-registry"
+      },
+      "GET /holoio/v1/cairns #14": {
+        "status": 200,
+        "bytes": 421461,
+        "receipt": true,
+        "adapter": "holowire-registry"
+      },
+      "GET /holoio/v1/cairns/anchor #15": {
+        "status": 200,
+        "bytes": 279,
+        "receipt": true,
+        "adapter": "holowire-registry"
+      },
+      "GET /holoio/rtc/health #16": {
+        "status": 200,
+        "bytes": 89,
+        "receipt": true,
+        "adapter": "holoio-webrtc"
       }
     }
   },
