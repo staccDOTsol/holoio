@@ -162,23 +162,87 @@ def _reference_exact(task, src):
     raise ValueError(task)
 
 
+def _holosol_rpc(method, params):
+    import json, os, pathlib, urllib.request
+    tok = os.environ.get("HOLOSOL_API_KEY", "").strip()
+    if not tok:
+        kp = pathlib.Path.home() / ".config" / "holosol" / "fleet-token"
+        tok = kp.read_text().strip() if kp.exists() else ""
+    if not tok:
+        raise RuntimeError("holosol RPC token unavailable")
+    req = urllib.request.Request("https://rpc.holosol.xyz/", data=json.dumps({"jsonrpc":"2.0","id":1,"method":method,"params":params}).encode(), headers={"Content-Type":"application/json","x-api-key":tok,"User-Agent":"holoio-gate/1.2"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        j = json.load(r)
+    if "result" not in j: raise RuntimeError(f"holosol rpc {method}: {j}")
+    return j["result"]
+
+
+def _public_rpc(method, params):
+    import json, time, urllib.request
+    last = None
+    for url in ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"]:
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(url, data=json.dumps({"jsonrpc":"2.0","id":1,"method":method,"params":params}).encode(), headers={"Content-Type":"application/json","User-Agent":"holoio-gate/1.2"})
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    j = json.load(r)
+                if "result" in j: return j["result"]
+                last = j
+            except Exception as ex:
+                last = ex
+                time.sleep(0.4 * (attempt + 1))
+    raise RuntimeError(f"independent solana rpc {method} failed: {last}")
+
+
 def _holoio1_endpoint_check():
-    """SPEC v0.19/21 Gate 1: named HoloIO-1 endpoint on holo-gw, Ed25519 public key, model/input/output sha, reference replay."""
+    """SPEC v0.23 Gate 1: HoloIO-1 endpoint, key read from Solana pin memo via two RPC witnesses, model/input/output sha, reference replay."""
     import hashlib, json, urllib.request
     out = {"url": "https://rpc.holosol.xyz/holoio/v1/run", "checks": {}, "tasks": {}}
     try:
         st, hdrs, pub_body, _ = _fetch_url("https://rpc.holosol.xyz/holoio/v1/pubkey")
         pub = json.loads(pub_body)
         out["pubkey"] = pub
-        # trust the pinned key published in repo/docs (also posted as Solana memo + HF card), not the signing box
         kp = ROOT / "docs" / "HOLOIO1_PUBKEY.json"
-        pinned = json.loads(kp.read_text()) if kp.exists() else {}
-        out["pinned"] = pinned
-        ed_keys = {pinned["key_id"]: pinned["public_key_hex"]} if pinned.get("public_key_hex") else {}
-        out["local_pubkey_matches"] = bool(pinned.get("public_key_hex") and pinned.get("public_key_hex") == pub.get("public_key_hex"))
-        out["pin_memo_tx"] = pinned.get("solana_pin_memo_tx")
-        out["checks"]["pubkey_ed25519_pinned_and_endpoint_matches"] = bool(pub.get("alg") == "ed25519" and ed_keys and out["local_pubkey_matches"])
-        out["checks"]["pubkey_pin_memo_posted"] = bool(pinned.get("solana_pin_memo_tx") and pinned.get("solana_pin_memo"))
+        pinned_doc = json.loads(kp.read_text()) if kp.exists() else {}
+        out["pin_doc"] = {"solana_pin_memo_tx": pinned_doc.get("solana_pin_memo_tx"), "public_key_hex": pinned_doc.get("public_key_hex")}
+        pin_sig = pinned_doc.get("solana_pin_memo_tx")
+        B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+        def _b58d(txt):
+            n = 0
+            for ch in txt: n = n * 58 + B58.index(ch)
+            raw = n.to_bytes((n.bit_length() + 7) // 8, "big") if n else b""
+            return b"\x00" * (len(txt) - len(txt.lstrip("1"))) + raw
+        def _memos(tx):
+            keys = tx["transaction"]["message"]["accountKeys"]
+            memo_prog = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
+            return [ _b58d(ins["data"]).decode("utf-8", "replace") for ins in tx["transaction"]["message"]["instructions"] if keys[ins["programIdIndex"]] == memo_prog ]
+        pin_ok = False; pin_err = None; memo_key = None; memo_model = None
+        try:
+            params = [pin_sig, {"encoding":"json","maxSupportedTransactionVersion":0,"commitment":"finalized"}]
+            tx_h = _holosol_rpc("getTransaction", params); tx_p = _public_rpc("getTransaction", params)
+            if tx_h and tx_p and tx_h.get("meta", {}).get("err") is None and tx_p.get("meta", {}).get("err") is None:
+                mh = _memos(tx_h); mp = _memos(tx_p)
+                same_slot = tx_h.get("slot") == tx_p.get("slot")
+                same_memo = mh == mp
+                prefix = "holoio1-ed25519-pubkey:"
+                m = next((x for x in mh if x.startswith(prefix)), None)
+                if m and same_slot and same_memo:
+                    parts = m.split(":")
+                    memo_key = parts[1]
+                    memo_model = parts[parts.index("model_sha")+1] if "model_sha" in parts else None
+                    pin_ok = bool(len(memo_key) == 64 and len(memo_model or "") == 64 and all(c in "0123456789abcdef" for c in memo_key))
+                out["pin_memo_onchain"] = {"tx": pin_sig, "slot_holosol": tx_h.get("slot"), "slot_public": tx_p.get("slot"), "rpc_agree_slot": same_slot, "rpc_agree_memo": same_memo, "memo_key": memo_key, "memo_model_sha": memo_model}
+            else:
+                pin_err = "tx not found/failed on one witness"
+        except Exception as pe:
+            pin_err = f"{type(pe).__name__}: {pe}"
+        if pin_err: out["pin_memo_error"] = pin_err
+        ed_keys = {pinned_doc.get("key_id", "holo-gw"): memo_key} if memo_key else {}
+        out["local_pubkey_matches_memo"] = bool(memo_key and pinned_doc.get("public_key_hex") == memo_key)
+        out["pin_memo_tx"] = pin_sig
+        out["checks"]["pubkey_ed25519_pinned_and_endpoint_matches"] = bool(pub.get("alg") == "ed25519" and memo_key and pub.get("public_key_hex") == memo_key and pub.get("model_sha") == memo_model and out["local_pubkey_matches_memo"])
+        out["checks"]["pubkey_pin_memo_posted"] = bool(pin_sig)
+        out["checks"]["pubkey_pin_memo_confirmed_on_solana"] = bool(pin_ok)
         tasks = [("ack", "010203040506"), ("echo", "000102030405060708090a0b0c0d0e0f"), ("frame", "aabbccddeeff0011"), ("dns_q", "6578616d706c652e636f6d")]
         all_ok = True
         for task, src_hex in tasks:
@@ -203,14 +267,16 @@ def _holoio1_endpoint_check():
                         import time as _time
                         slot_ok = False; slot_err = None; cur_slot = None; bt = None
                         try:
-                            rpc_req = urllib.request.Request("https://api.mainnet-beta.solana.com", data=json.dumps({"jsonrpc":"2.0","id":1,"method":"getSlot","params":[{"commitment":"finalized"}]}).encode(), headers={"Content-Type":"application/json"})
-                            cur_slot = json.load(urllib.request.urlopen(rpc_req, timeout=12))["result"]
-                            rpc_req2 = urllib.request.Request("https://api.mainnet-beta.solana.com", data=json.dumps({"jsonrpc":"2.0","id":1,"method":"getBlockTime","params":[obj.get("slot")]}).encode(), headers={"Content-Type":"application/json"})
-                            bt = json.load(urllib.request.urlopen(rpc_req2, timeout=12)).get("result")
-                            slot_ok = bool(isinstance(obj.get("ts"), int) and isinstance(bt, int) and 0 <= cur_slot - obj["slot"] <= 300 and abs(bt*1000 - obj["ts"]) <= 180000 and abs(int(_time.time()*1000) - obj["ts"]) <= 180000)
+                            bth = _holosol_rpc("getBlockTime", [obj.get("slot")])
+                            btp = _public_rpc("getBlockTime", [obj.get("slot")])
+                            sh = _holosol_rpc("getSlot", [{"commitment":"finalized"}])
+                            sp = _public_rpc("getSlot", [{"commitment":"finalized"}])
+                            slot_ok = bool(isinstance(obj.get("ts"), int) and isinstance(bth, int) and bth == btp and 0 <= sh - obj["slot"] <= 300 and 0 <= sp - obj["slot"] <= 300 and abs(sh - sp) <= 4 and abs(bth*1000 - obj["ts"]) <= 180000 and abs(int(_time.time()*1000) - obj["ts"]) <= 180000)
+                            cur_slot = {"holosol": sh, "public": sp}
+                            bt = bth
                         except Exception as se:
                             slot_err = f"{type(se).__name__}: {se}"
-                        rec["slot_check"] = {"finalized_slot": cur_slot, "delta": (cur_slot - obj.get("slot")) if isinstance(cur_slot, int) and isinstance(obj.get("slot"), int) else None, "block_time": bt, "receipt_ts": obj.get("ts"), "ok": slot_ok, "error": slot_err}
+                        rec["slot_check"] = {"finalized_slot_holosol": cur_slot.get("holosol") if isinstance(cur_slot, dict) else None, "finalized_slot_public": cur_slot.get("public") if isinstance(cur_slot, dict) else None, "delta_holosol": (cur_slot.get("holosol",0) - obj.get("slot")) if isinstance(cur_slot, dict) else None, "delta_public": (cur_slot.get("public",0) - obj.get("slot")) if isinstance(cur_slot, dict) else None, "block_time_agree": bt, "receipt_ts": obj.get("ts"), "ok": slot_ok, "error": slot_err}
                         checks = {
                             "hr1_and_fields": True,
                             "kind_inference": obj.get("kind") == "inference",
@@ -222,7 +288,7 @@ def _holoio1_endpoint_check():
                             "signature_valid_public_key": bool(ok_sig),
                             "payment_honest": obj.get("payment") is None,
                             "verification_unverified": obj.get("verification") == {"status": "unverified", "ref": None},
-                            "model_sha_matches": obj.get("model_sha") == pub.get("model_sha"),
+                            "model_sha_matches": bool(memo_model and obj.get("model_sha") == memo_model and pub.get("model_sha") == memo_model),
                             "input_sha_matches": obj.get("input_sha") == hashlib.sha256(src).hexdigest(),
                             "output_sha_matches": obj.get("output_sha") == hashlib.sha256(expected).hexdigest(),
                             "body_sha_matches": obj.get("body") == digest,
@@ -255,7 +321,7 @@ def _holoio1_endpoint_check():
         except Exception as ee:
             out["checks"]["error_calls_do_not_get_receipts"] = False
             out["error_no_receipt_error"] = str(ee)
-        out["live_replayable"] = bool(all_ok and out["checks"]["pubkey_ed25519_pinned_and_endpoint_matches"] and out["checks"]["pubkey_pin_memo_posted"] and out["checks"].get("error_calls_do_not_get_receipts"))
+        out["live_replayable"] = bool(all_ok and out["checks"]["pubkey_ed25519_pinned_and_endpoint_matches"] and out["checks"]["pubkey_pin_memo_posted"] and out["checks"].get("pubkey_pin_memo_confirmed_on_solana") and out["checks"].get("error_calls_do_not_get_receipts"))
     except Exception as e:  # noqa: BLE001
         out["error"] = f"{type(e).__name__}: {e}"
         out["live_replayable"] = False

@@ -339,3 +339,10 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 - First test add-on: §10 cairns posted over holo-gw + second transport, anchored by two independent anchorers; f same manifest from either leaf list + union; replaces old gate 2 run on qwencoin graph, which must re-run.
 - §7 "Qwencoin behavior alone" -> "Matching outputs alone is weak proof".
 - §14 Sybil = HOLOIO stake only (no PoW/mining).
+
+## 21. Folding in SPEC v0.23 (SPEC_nooperator.md) — no operator side + two-witness RPC rule
+
+- v0.23: no operator side; every role (gateway, anchorer, cairn relay, vault crank, verifier, auditor) permissionless; f treats a role run by Stacc same as one run by a stranger. Day-one only Stacc keys = who showed up, not a design role.
+- §15.1: signing key is the node's own key, published in its registration cairn and pinned by a Solana memo signed by that key; verifier reads it from that memo through two witnesses (item 6), never from signing box or hardcoded copy alone.
+- §15.6: each node picks its own Solana RPC; holosol is SDK default because it is product, not dependency. A check counts only with two RPC witnesses not both run by the party being checked; slot, block time, finality and memo contents must agree, or the check fails.
+- Implemented in verify_holoio1.py + rebuild_gates.py + live_manifest_gating_probe.py: holosol RPC (x-api-key) plus one independent public RPC (publicnode/mainnet), requiring agreement on block time, finalized slot window, pin memo tx slot+memo and manifest/memo confirmation.

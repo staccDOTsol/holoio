@@ -1,6 +1,6 @@
 # HoloIO Swarm: SPEC
 
-Status: draft v0.22, 2026-12-17. v0.22: qwencoin graph cut; Solana is the only chain and its finality the only consensus; cairns are signed JSON on any transport (12). v0.15: coin named HOLOIO (not qwencoin); 18.7 x402 accepts[] rail priced dynamically below USDC, 18.8 further coin uses. v0.14: coin launches on pump.fun as the distribution rail; issuance reworked for fixed supply. v0.13: section 18, the coin (qwencoin canonical on Solana as the swarm's bond and work token). v0.12: one client hop (2.1 = §16 fix 1), one trace (Merkle root committed, CBOR leaves), conflict graph recomputable by f, paid challengers. v0.11: section 17 comparison vs Brok, weights.sol, Neuron Network. v0.10: section 16 complexity pass, with five scaling fixes. v0.9: section 2.9 tightened (beacon, stake sizing, inclusion and withholding, canonical trace encoding, verifier conflict graph, audit confidence); section 15 deployment checklist. v0.8: 2.9 bribe-resistant router. v0.7: internet routing (2), fitness (14). Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here.
+Status: draft v0.23, 2026-12-17. v0.23: no operator side, every role permissionless, two-witness RPC rule (15.6); node key read from its own Solana memo (15.1). v0.22: qwencoin graph cut; Solana is the only chain and its finality the only consensus; cairns are signed JSON on any transport (12). v0.15: coin named HOLOIO (not qwencoin); 18.7 x402 accepts[] rail priced dynamically below USDC, 18.8 further coin uses. v0.14: coin launches on pump.fun as the distribution rail; issuance reworked for fixed supply. v0.13: section 18, the coin (qwencoin canonical on Solana as the swarm's bond and work token). v0.12: one client hop (2.1 = §16 fix 1), one trace (Merkle root committed, CBOR leaves), conflict graph recomputable by f, paid challengers. v0.11: section 17 comparison vs Brok, weights.sol, Neuron Network. v0.10: section 16 complexity pass, with five scaling fixes. v0.9: section 2.9 tightened (beacon, stake sizing, inclusion and withholding, canonical trace encoding, verifier conflict graph, audit confidence); section 15 deployment checklist. v0.8: 2.9 bribe-resistant router. v0.7: internet routing (2), fitness (14). Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here.
 
 ## 0. Core rule
 Every call yields one receipt with three separate fields:
@@ -18,7 +18,7 @@ Prompts and transcripts stay off-chain and out of shared training by default. On
 | Personal | per-user adapters, private | not built |
 | Router | Arrow + GenKnowSub | local implementation (w3, 29 tests); WAN router 2.1 to 2.8 in progress (w27); 2.9 not built |
 
-Gate 1 passes (Dec 17): the named HoloIO-1 endpoint `/holoio/v1/run` on holo-gw returns an Ed25519-signed hr1 receipt (public key pinned in Solana memo, GitHub, HF card) carrying model_sha, input_sha, output_sha, slot (finalized, checked against Solana), f, body; reference-kernel replay exact. aichat.fyi `/v1/models` still emits an out-of-scope HMAC receipt for a non-HoloIO model. Gate 2 passes on any-transport `holo/cairn/1` cairns over holo-gw + HF dataset with two independent anchorers and Solana memo roots. Gates 1-4 pass; Gate 5 blocked; Gate 6 measured/dropped; Gate 7 blocked. Nothing yet learns from Holosol traffic.
+Both public gateways now emit X-Holo-Receipt (Dec 17), but as a stub: version.timestamp.random, with no slot, manifest, seed, trace root or signature, so nothing can be replayed from it (rpc.holosol.xyz sends it even on a 404 of /v1/models). Nothing yet learns from Holosol traffic.
 
 ## 2. Router (Arrow over the open internet)
 
@@ -149,7 +149,7 @@ Closed LLM loops converge in meaning (Kong et al., Nat. Mach. Intell. 2026). Tra
 8. Bribed node: one node routes 5% of traffic to a favored expert off-trace; VRF audits at p_audit catch it within the expected count and slash it; an honest node is never slashed.
 
 ## 11. Build order
-Built locally (swarm reports): receipt schema, CLI, TS and Python SDKs, web demo, Arrow router, cairns, consensus f, anchor clock, spot checks, payment splits, anti-collapse gate. Gated live order (REBUILD): 1 HoloIO-1 Ed25519 endpoint /holoio/v1/run with published pinned key and replayable model_sha/input_sha/output_sha/slot receipt (PASS), 2 any-transport holo/cairn/1 cairns over holo-gw + HF dataset, two independent anchorers, Solana memo roots (PASS), 3 anchor (PASS), 4 FTL simulate-as-verify (PASS), 5 manifest-gated /v1/models (BLOCKED: no manifest gating), 6 measured/dropped, 7 hfindex intake (BLOCKED).
+Built locally (swarm reports): receipt schema, CLI, TS and Python SDKs, web demo, Arrow router, cairns, consensus f, anchor clock, spot checks, payment splits, anti-collapse gate. Gated live order (REBUILD): 1 receipt header on both gateways (HEADER_ONLY: timestamp+random stub, fails 15.1), 2 cairn bus (passed on the qwencoin graph; re-run on any-transport cairns, 12), 3 anchor (pass), 4 FTL simulate-as-verify (running; the first real measurement), 5 manifest-gated /v1/models (requires 1 live), 6 dropped, 7 hfindex intake (parked).
 Offline v0.7/v0.8 workers (WAN router, fitness, section 10 items 6 to 8) are simulations; they do not count as gates and do not unlock anything ahead of step 4.
 
 ## 12. Coordination: cairns on any transport
@@ -247,11 +247,12 @@ First test add-on: run section 10 with ρ=10%, δ=1 eval point, and one delibera
 
 ## 15. Deployment checklist (live)
 Before any step counts as live:
-1. The HoloIO-1 endpoint on holo-gw (one named URL, published in the launch post) returns a signed X-Holo-Receipt on a real request that a stranger can replay. Fields: unrouted exact-codec call = model hash, slot, input hash, output hash, signature, replayed on the reference kernel; routed call (after 2.9 ships) adds manifest, f version, seed and trace root. A header alone does not pass. aichat.fyi serves a non-HoloIO model and is out of scope for this item; probe recorded in results/rebuild_gates.json. Gate 5 depends on this.
+1. The HoloIO-1 endpoint on holo-gw (one named URL, published in the launch post) returns a signed X-Holo-Receipt on a real request that a stranger can replay. Fields: unrouted exact-codec call = model hash, slot, input hash, output hash, signature, replayed on the reference kernel; routed call (after 2.9 ships) adds manifest, f version, seed and trace root. A header alone does not pass. The signing key is the node's own key, published in its registration cairn and pinned by a Solana memo signed by that key; the verifier reads it from that memo through two witnesses (item 6), never from the signing box or a hardcoded copy alone. aichat.fyi serves a non-HoloIO model and is out of scope for this item; probe recorded in results/rebuild_gates.json. Gate 5 depends on this.
 2. Receipts appear in an anchored cairn batch within one window.
 3. Spot-check audits fire at the configured p_audit on live receipts.
 4. Offline simulations (WAN router, fitness, bribe sim, conformance matrices) never count toward this list.
 5. HF cards and the GitHub repo are pushed after every gate change, so the public record matches the gate file.
+6. **No operator side.** Every role (gateway, anchorer, cairn relay, vault crank, verifier, auditor) is permissionless; anyone runs it, and f treats a role run by Stacc the same as one run by a stranger. Each node picks its own Solana RPC; holosol is the SDK default because it is the product, not because anything depends on it. A check counts only with two RPC witnesses that are not both run by the party being checked; slot, block time, finality and memo contents must agree, or the check fails. Day one only Stacc's keys run these roles: that is a fact about who showed up, not a role in the design.
 
 ## 16. Complexity (big-O) pass
 

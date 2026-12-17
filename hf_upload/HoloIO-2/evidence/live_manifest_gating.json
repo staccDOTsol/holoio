@@ -1,0 +1,72 @@
+{
+  "schema": "holoio/live_manifest_gating/1",
+  "url": "https://rpc.holosol.xyz/v1/models",
+  "manifest_sha256": "63afc82844d4c4b942383749a4a9dcfcd4f015245a46edb83395d6d80bc7de70",
+  "manifest_slot": 482428532,
+  "pin": {
+    "manifest_sha256": "63afc82844d4c4b942383749a4a9dcfcd4f015245a46edb83395d6d80bc7de70",
+    "slot": 482428532,
+    "f": "holo-f/1",
+    "solana_memo_tx": "6Ct3knHXWfZYro6b6Q1tR3WvSW6k7e1djvhBfKrkEFX8WqHDsVQCiVwTPqzsUiejnKxNgdBmBgfPA4pAshj5BV3",
+    "solana_memo": "holoio-manifest:sha256:63afc82844d4c4b942383749a4a9dcfcd4f015245a46edb83395d6d80bc7de70:slot:482428532:f:holo-f/1",
+    "solana_wallet": "331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth",
+    "solana_rpc": "https://api.mainnet-beta.solana.com"
+  },
+  "manifest_slot_info": {
+    "slot": 482428532,
+    "finalized_slot": {
+      "holosol": 482429833,
+      "public": 482429834
+    },
+    "delta_holosol": 1301,
+    "delta_public": 1302,
+    "block_time_agree": 1797472559
+  },
+  "receipt_check": {
+    "header_present": true,
+    "receipt": {
+      "v": "holo/receipt/1",
+      "kind": "rpc",
+      "f": "holo-f/1",
+      "slot": 482429807,
+      "ts": 1797472835482,
+      "sig_alg": "ed25519",
+      "body": "622372f0c5b629b5cb2b127bf05412381a1e513f40de1b5636fd93b297eedb15",
+      "payment": null,
+      "verification": {
+        "ref": null,
+        "status": "unverified"
+      }
+    },
+    "canonical": true,
+    "signature_valid_pinned_key": true,
+    "body_sha_matches": true,
+    "finalized_slot": {
+      "holosol": 482429821,
+      "public": 482429820
+    },
+    "block_time": 1797472833,
+    "slot_finalized_and_close": true
+  },
+  "checks": {
+    "manifest_doc_canonical_hash_matches_pin": true,
+    "manifest_pin_solana_memo_confirmed": true,
+    "v1_models_http_200": true,
+    "manifest_headers_match": true,
+    "lists_only_canonical_served_holoio1": true,
+    "excludes_noncanonical_holoio2_and_aichat_qwen": true,
+    "response_manifest_meta_matches": true,
+    "v1_models_signed_hr1_ed25519_valid": true,
+    "v1_models_receipt_slot_finalized_close": true,
+    "receipt_honest_payment_null_verification_unverified": true,
+    "slot_query_exact_accepted": true,
+    "slot_query_stale_rejected_409": true,
+    "manifest_slot_finalized_on_solana": true
+  },
+  "stale_slot_probe": {
+    "status": 409,
+    "error": "slot not served by this manifest"
+  },
+  "all_checks_true": true,
+  "generated_at_unix": 1797472839
+}

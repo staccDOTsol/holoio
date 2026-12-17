@@ -1,0 +1,9 @@
+{
+  "manifest_sha256": "63afc82844d4c4b942383749a4a9dcfcd4f015245a46edb83395d6d80bc7de70",
+  "slot": 482428532,
+  "f": "holo-f/1",
+  "solana_memo_tx": "6Ct3knHXWfZYro6b6Q1tR3WvSW6k7e1djvhBfKrkEFX8WqHDsVQCiVwTPqzsUiejnKxNgdBmBgfPA4pAshj5BV3",
+  "solana_memo": "holoio-manifest:sha256:63afc82844d4c4b942383749a4a9dcfcd4f015245a46edb83395d6d80bc7de70:slot:482428532:f:holo-f/1",
+  "solana_wallet": "331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth",
+  "solana_rpc": "https://api.mainnet-beta.solana.com"
+}

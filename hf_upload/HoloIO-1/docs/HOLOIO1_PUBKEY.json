@@ -5,8 +5,9 @@
   "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
   "endpoint": "https://rpc.holosol.xyz/holoio/v1/run?task=<task>&src=<hex>",
   "pubkey_endpoint": "https://rpc.holosol.xyz/holoio/v1/pubkey",
-  "solana_pin_memo_tx": "cFWUFxVibegGu2MM27kWNuikf9AbfxGLVKEqMWLuDTQWTFxZsauXUDZPKSZ22XAresqXizgJX6YMxEk9t2UGEkJ",
+  "solana_pin_memo_tx": "4PQxcE6wfFTqwBiMgYLAiAXUNybx9SR5YgHz8u3wRM5cnYjW2oicpWgWVfB5Est2mj3PMsoxtjL4gVViYPARzdNk",
   "solana_pin_memo": "holoio1-ed25519-pubkey:f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087:model_sha:4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f:endpoint:https://rpc.holosol.xyz/holoio/v1/run",
   "solana_pin_wallet": "331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth",
-  "solana_rpc": "https://api.mainnet-beta.solana.com"
+  "solana_rpc": "https://api.mainnet-beta.solana.com",
+  "solana_pin_memo_tx_previous_dropped": "cFWUFxVibegGu2MM27kWNuikf9AbfxGLVKEqMWLuDTQWTFxZsauXUDZPKSZ22XAresqXizgJX6YMxEk9t2UGEkJ"
 }
