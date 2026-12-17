@@ -2748,10 +2748,11 @@ a { color: var(--accent-2); }
       lines.push("◎ goal/spec: " + goal.slice(0, 100) + " · loop: build -> E2E -> cairn");
       lines.push(leaseSummary(j));
       lines.push("✓ charge: " + j.charged_credits + " credits (curve " + j.charge.base_curve_credits + " x" + j.charge.duration_multiplier + ")" + offer);
-      lines.push("✓ app: HTML ready (" + state.html.length + " chars" + (j.used_ai ? ", AI generated" : ", starter/edited") + ")");
+      lines.push("✓ app: HTML ready (" + state.html.length + " chars" + (j.used_ai ? ", HoloIO model generated" : ", starter/edited") + ")");
+      if (!j.used_ai && j.inference_error) lines.push("⚠ HoloIO model unavailable: " + String(j.inference_error).slice(0, 160) + " · returned starter/edited HTML");
       if (j.cairn_board) {
         var b = j.cairn_board;
-        var lanes = (b.inference_lanes || []).map(function (l) { return l.role + ":" + (l.model || "infer"); }).join(" + ") || "single infer";
+        var lanes = (b.inference_lanes || []).map(function (l) { return l.role + ":" + (l.model || "infer") + (l.status === "error" ? "(error)" : ""); }).join(" + ") || "HoloIO single infer";
         lines.push("⛓ cairn board: " + lanes + " · compute " + ((b.compute_lane || {}).provider || "native") + " (" + ((b.compute_lane || {}).lease_id || "") + ") · verify E2E · cairn optional");
       }
       lines.push("◌ e2e: running sandboxed checks...");
@@ -2768,7 +2769,7 @@ a { color: var(--accent-2); }
         finishMessage(lines);
         if (loadingTextEl) setLoadingText("Loop " + attempts + ": fixing E2E failures...");
         setStatus("Feedback loop " + attempts + ": fixing E2E...");
-        var fixPrompt = "Goal/spec: " + goalPrompt + ".\nFix this single-file HTML app so ALL sandboxed E2E checks pass and buttons actually work when clicked in a sandboxed iframe (no localStorage exceptions; wrap storage in try/catch; attach event listeners after DOM elements exist or on DOMContentLoaded; inline JS only). Needs <title>, non-empty body, real interactive elements, ZERO dead links, has click handlers, button click changes UI/state, and every card/tile/instrument must do something when clicked. No external logos/images. Build every view requested and wire all nav links/buttons/cards. Previous E2E checks: " + JSON.stringify(e.checks || {}) + "; error: " + (e.error || "none") + ". Return only the complete single-file HTML app.";
+        var fixPrompt = "Goal/spec: " + goalPrompt + ".\nFix this single-file HTML app so ALL sandboxed E2E checks pass and buttons actually work when clicked in a sandboxed iframe (no localStorage exceptions; wrap storage in try/catch; attach event listeners after DOM elements exist or on DOMContentLoaded; define every function used by inline onclick/onchange BEFORE use (e.g. function navigateTo(){...}); inline JS only; no undefined globals). Needs <title>, non-empty body, real interactive elements, ZERO dead links, has click handlers, button click changes UI/state, and every card/tile/instrument must do something when clicked. No external logos/images. Build every view requested and wire all nav links/buttons/cards. Previous E2E checks: " + JSON.stringify(e.checks || {}) + "; error: " + (e.error || "none") + ". Return only the complete single-file HTML app.";
         var nxt = await callBuild(fixPrompt, state.html, attempts);
         if (!nxt.r.ok || !nxt.j.ok) { lines.push("✗ loop " + attempts + " build error: " + errorText(nxt.r, nxt.j)); break; }
         j = nxt.j; state.id = j.build_id || state.id; state.html = j.html; state.title = j.title || state.title; htmlEl.value = state.html; titleEl.value = state.title; saveState(); renderPreview();
