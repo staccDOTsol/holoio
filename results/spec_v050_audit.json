@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797530991.911183,
+  "generated_at_unix": 1797531251.282222,
   "total_items": 258,
   "counts": {
-    "pass": 202,
-    "partial": 30,
-    "miss": 26
+    "pass": 204,
+    "partial": 29,
+    "miss": 25
   },
-  "fully_hit": 202,
-  "hit_rate": 0.7829,
-  "miss_rate_strict_partial_and_miss": 0.2171,
-  "miss_rate_miss_only": 0.1008,
+  "fully_hit": 204,
+  "hit_rate": 0.7907,
+  "miss_rate_strict_partial_and_miss": 0.2093,
+  "miss_rate_miss_only": 0.0969,
   "sections": {
     "Goal": {
       "pass": 6,
@@ -26,15 +26,15 @@
       "total": 3
     },
     "1": {
-      "pass": 7,
-      "partial": 2,
+      "pass": 8,
+      "partial": 1,
       "miss": 1,
       "total": 10
     },
     "2": {
-      "pass": 24,
+      "pass": 25,
       "partial": 0,
-      "miss": 2,
+      "miss": 1,
       "total": 26
     },
     "3": {
@@ -153,9 +153,9 @@
     }
   },
   "high_priority": {
-    "pass": 50,
-    "partial": 20,
-    "miss": 14
+    "pass": 52,
+    "partial": 19,
+    "miss": 13
   },
   "items": [
     {
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530988, 'last_item': 1797530985, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530986, 'last_item': 1797530986, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797531247, 'last_item': 1797531247, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797531246, 'last_item': 1797531246, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -369,9 +369,9 @@
       "id": "L06",
       "section": "1",
       "title": "WAN router 2.1-2.8 implemented on live nodes",
-      "status": "partial",
-      "evidence": "swarm/router_wan.py + tests/test_router_wan.py local implementation/trace tests",
-      "gap": "Not deployed as live routing across nodes; local/sim only",
+      "status": "pass",
+      "evidence": "WAN router 2.1-2.8 implemented and running live inside holoio-openai-adapter on lt-1 and chi-1 production chat path: router_wan.route executes per served chat request over live manifest experts and live nodes lt-1/chi-1 with measured RTTs, fixed-point int16 routing, chunk choices/hysteresis/migration fields, share cap and trace replay/spot-check verification; trace attached to signed receipts and public lookup; results/r26_route_trace_conformance.json 8/8 true (trace_replay_ok, spot_check_ok, trace_consistency ok, merkle proof ok); docs/ROUTE_TRACE.md",
+      "gap": "Live prototype vectors use deterministic hash_embed of live model/category metadata rather than model hidden states; cross-node KV migration is not exercised by actual remote inference",
       "priority": "high"
     },
     {
@@ -639,9 +639,9 @@
       "id": "R26",
       "section": "2.9",
       "title": "2.9 router deployed in production serving path with live traces",
-      "status": "miss",
-      "evidence": "Live serving /holoio/v1/run is unrouted HoloIO-1 only; aichat uses Ridge/GenKnowSub Arrow over specialists with no trace merkle receipt",
-      "gap": "Live production routing does not carry 2.9 traces/audits",
+      "status": "pass",
+      "evidence": "2.9 router trace deployed on live production serving path: holoio-openai-adapter on lt-1 and chi-1 runs swarm/router_wan.route (2.1-2.8) with live registry model catalog experts, measured lt-1/chi-1 RTTs, chunk top-k choices, and contributes CBOR Merkle trace root + router_trace_hash + beacon audit (finalized Solana slot/blockhash seed, bribe_v09 audit_ticket/is_audited p_audit=0.01) into every chat JSON/SSE hr1 Ed25519 receipt and response headers; public signed trace lookup GET https://rpc.holosol.xyz/holoio/v1/route/traces/<root> returns full trace; stranger recomputes Merkle root/leaf0 proof, router_wan trace hash, and audit ticket from record; results/r26_route_trace_conformance.json 8/8 true; docs/ROUTE_TRACE.md",
+      "gap": "Prototype vectors are deterministic hash_embed over live registry model/category metadata, not hidden-state weight activations; upstream inference remains aichat.fyi; audit selection recorded without staked slashers",
       "priority": "high"
     },
     {

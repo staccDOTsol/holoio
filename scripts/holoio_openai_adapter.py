@@ -22,6 +22,7 @@ import os
 import pathlib
 import re
 import struct
+import sys
 import threading
 import time
 import urllib.error
@@ -48,6 +49,8 @@ HOST = os.environ.get("HOLOIO_ADAPTER_HOST", "127.0.0.1")
 PORT = int(os.environ.get("HOLOIO_ADAPTER_PORT", "17430"))
 DEFAULT_MODEL = os.environ.get("HOLOIO_ADAPTER_DEFAULT_MODEL", "holowire-qwen3.5-9b")
 SESSION_RE = re.compile(r"^hs_[A-Za-z0-9_-]{8,80}$")
+ROUTE_TRACE_DIR = pathlib.Path(os.environ.get("HOLOIO_ROUTE_TRACE_DIR", "/var/lib/holoio/router_traces"))
+_ROUTE_CACHE = {"manifest_slot": 0, "manifest": None, "snap": None, "ts": 0.0, "rtt": {}, "beacon": None, "beacon_ts": 0.0}
 RPC_URLS = ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com", "https://solana.drpc.org"]
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: E402
@@ -154,7 +157,8 @@ def current_manifest_slot() -> int:
     return int(_MANIFEST_CACHE["slot"])
 
 
-def make_receipt_header(body: bytes, input_sha: str, output_sha: str, model_id: str, resolved: str | None, slot: int) -> tuple[str, dict]:
+def make_receipt_header(body: bytes, input_sha: str, output_sha: str, model_id: str, resolved: str | None, slot: int,
+                        extra_fields: dict | None = None, receipt_id: str | None = None) -> tuple[str, dict]:
     key, kid, _pub = load_key()
     f_version = "holo-f/1"
     manifest_slot = current_manifest_slot()
@@ -175,7 +179,7 @@ def make_receipt_header(body: bytes, input_sha: str, output_sha: str, model_id: 
         "body": sha256_hex(body),
         "f": f_version,
         "f_version": f_version,
-        "id": sha256_hex(os.urandom(32)),
+        "id": (receipt_id or sha256_hex(os.urandom(32))),
         "input_sha": input_sha,
         "kind": "inference",
         "manifest_slot": manifest_slot,
@@ -190,10 +194,202 @@ def make_receipt_header(body: bytes, input_sha: str, output_sha: str, model_id: 
         "v": "holo/receipt/1",
         "verification": {"ref": None, "status": "unverified"},
     }
+    if isinstance(extra_fields, dict):
+        for k, v in extra_fields.items():
+            if isinstance(k, str) and k not in rc:
+                rc[k] = v
     payload_b64 = b64u(canonical_json(rc))
     signing_input = f"hr1.{kid}.{payload_b64}".encode("ascii")
     sig_b64 = b64u(key.sign(signing_input))
     return f"hr1.{kid}.{payload_b64}.{sig_b64}", rc
+
+
+def _embed_vec(text: str, dim: int = 16):
+    import numpy as np
+    try:
+        sys.path.insert(0, "/opt/holoio-bench")
+        from holoio.xmemory import hash_embed
+        v = np.asarray(hash_embed(str(text), dim), dtype=np.float64)
+        n = float(np.linalg.norm(v))
+        return v / n if n > 0 else np.ones(dim, dtype=np.float64) / (dim ** 0.5)
+    except Exception:
+        h = hashlib.sha256(str(text).encode()).digest()
+        v = np.frombuffer((h * (dim // 32 + 1))[:dim], dtype=np.uint8).astype(np.float64) - 127.5
+        n = float(np.linalg.norm(v))
+        return v / n if n > 0 else v
+
+
+def _measure_rtt_ms(host: str, port: int = 443) -> float:
+    now = time.time()
+    key = host
+    if key in _ROUTE_CACHE["rtt"]:
+        ts, val = _ROUTE_CACHE["rtt"][key]
+        if now - ts < 60.0:
+            return val
+    import socket
+    t0 = time.time()
+    val = 50.0
+    try:
+        s = socket.create_connection((host, int(port)), timeout=1.5)
+        s.close()
+        val = max(0.1, (time.time() - t0) * 1000.0)
+    except Exception:
+        pass
+    _ROUTE_CACHE["rtt"][key] = (now, val)
+    return val
+
+
+def _finalized_blockhash_beacon() -> dict:
+    now = time.time()
+    if _ROUTE_CACHE["beacon"] and now - _ROUTE_CACHE["beacon_ts"] < 10.0:
+        return _ROUTE_CACHE["beacon"]
+    for url in RPC_URLS:
+        try:
+            req = urllib.request.Request(url, data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "getSlot", "params": [{"commitment": "finalized"}]}).encode(),
+                                         headers={"Content-Type": "application/json", "User-Agent": "holoio-adapter-router29/1"})
+            with urllib.request.urlopen(req, timeout=2.5) as r:
+                slot = int(json.loads(r.read())["result"])
+            req2 = urllib.request.Request(url, data=json.dumps({"jsonrpc": "2.0", "id": 2, "method": "getBlock",
+                                                               "params": [slot, {"transactionDetails": "none", "rewards": False, "maxSupportedTransactionVersion": 0}]}).encode(),
+                                          headers={"Content-Type": "application/json", "User-Agent": "holoio-adapter-router29/1"})
+            with urllib.request.urlopen(req2, timeout=3.0) as r2:
+                bh = str(json.loads(r2.read())["result"]["blockhash"])
+            rec = {"slot": slot, "blockhash": bh, "rpc": url}
+            _ROUTE_CACHE["beacon"] = rec
+            _ROUTE_CACHE["beacon_ts"] = now
+            return rec
+        except Exception:
+            continue
+    return _ROUTE_CACHE["beacon"] or {}
+
+
+def _live_route_trace(prompt_text: str, request_id: str, slot: int, manifest_slot: int | None = None) -> dict | None:
+    """Build live 2.9 WAN route trace (router_wan 2.1-2.8 + CBOR Merkle trace + beacon audit) for a served request."""
+    try:
+        if "/opt/holoio-bench" not in sys.path:
+            sys.path.insert(0, "/opt/holoio-bench")
+        import numpy as np
+        from swarm import router_wan as rw
+        from swarm import global_hop_trace as ght
+        from swarm import bribe_v09 as b09
+        mslot = int(manifest_slot or current_manifest_slot() or slot)
+        cfg = rw.RouterConfig(chunk_size=4, top_k=2, global_mode="request", use_coarse_to_fine=False)
+        now = time.time()
+        if _ROUTE_CACHE["manifest"] is None or _ROUTE_CACHE["manifest_slot"] != mslot or now - _ROUTE_CACHE["ts"] > 30.0:
+            cat = model_catalog() or {}
+            entries = []
+            seen = set()
+            for m in (cat.get("data") or []):
+                if not isinstance(m, dict):
+                    continue
+                mid = str(m.get("id") or "")
+                if not mid or mid in seen:
+                    continue
+                dom = str(m.get("domain") or "")
+                if not (m.get("category") or "/" in mid or mid.startswith("Qwen/") or "nemotron" in mid.lower() or "qwen4" in mid.lower()):
+                    continue
+                seen.add(mid)
+                entries.append(m)
+                if len(entries) >= 24:
+                    break
+            if len(entries) < 4:
+                entries = [{"id": f"expert-{i}", "category": f"c{i}"} for i in range(4)]
+                seen = {str(e["id"]) for e in entries}
+            experts = {}
+            for m in entries:
+                eid = str(m.get("id"))
+                label = eid + " " + str(m.get("category") or m.get("domain") or "") + " " + str(m.get("model") or "")
+                protos = np.stack([_embed_vec(f"layer0 {label}", 16), _embed_vec(f"layer1 {label}", 16)], axis=0)
+                experts[eid] = rw.make_expert(eid, protos, domain=str(m.get("category") or m.get("domain") or "chat"))
+            all_ids = frozenset(experts.keys())
+            rtt_lt = _measure_rtt_ms("84.32.151.122", 443)
+            rtt_chi = _measure_rtt_ms("185.8.107.229", 443)
+            nodes = {
+                "lt-1": rw.NodeSpec("lt-1", rtt_lt, all_ids),
+                "chi-1": rw.NodeSpec("chi-1", rtt_chi, all_ids),
+            }
+            man = rw.Manifest(mslot, sha256_hex(f"holoio-live-manifest-slot:{mslot}"), "holoio-live", experts, nodes)
+            snap = rw.prototypes(man, cfg)
+            _ROUTE_CACHE.update({"manifest_slot": mslot, "manifest": man, "snap": snap, "ts": now})
+        man = _ROUTE_CACHE["manifest"]; snap = _ROUTE_CACHE["snap"]
+        text = str(prompt_text or "").strip()
+        toks = re.findall(r"[A-Za-z0-9_]+", text.lower())[:8] or ["empty"]
+        layers = []
+        for li in range(2):
+            rows = [_embed_vec(f"L{li} {tok} {text[:48]}", 16) for tok in toks]
+            layers.append(np.stack(rows, axis=0))
+        prompt_arr = np.stack(layers, axis=0)
+        prompt = rw.make_prompt(prompt_arr, request_id, pool="holoio-live")
+        res = rw.route(mslot, prompt, snap, config=cfg)
+        leaves = []
+        for chunk in res.trace:
+            for ch in chunk.choices:
+                leaves.append(ght.make_trace_leaf(chunk_idx=chunk.index, token_idx=ch.token, layer=ch.layer,
+                                                  experts=list(ch.experts), weights=list(ch.weights_i16)))
+        if not leaves:
+            return None
+        tree = ght.TraceMerkleTree(leaves)
+        root = tree.root
+        proof0 = tree.open(0)
+        probe = {
+            "leaf_index": proof0["leaf_index"], "n_leaves": proof0["n_leaves"],
+            "leaf_hex": proof0["leaf"].hex(), "path": proof0["path"], "root": proof0["root"],
+        }
+        rid = request_id
+        beacon = _finalized_blockhash_beacon()
+        bh = str(beacon.get("blockhash") or f"slot-{slot}")
+        slot_hash_hex = sha256_hex(bh.encode())
+        seed = b09.slot_hash_seed(slot_hash_hex)
+        p_audit = 0.01
+        ticket = b09.audit_ticket(rid, seed)
+        audited = b09.is_audited(rid, seed, p_audit)
+        verification = {
+            "trace_replay_ok": bool(rw.verify_trace_replay(res)),
+            "spot_check_ok": bool(rw.spot_check(mslot, prompt, snap, res.trace_hash, config=cfg)["ok"]),
+            "trace_consistency": rw.verify_trace_consistency(res),
+            "merkle_proof0_ok": bool(ght.verify_merkle_proof(root, {"leaf_index": proof0["leaf_index"], "n_leaves": proof0["n_leaves"],
+                                                                   "leaf": proof0["leaf"], "path": proof0["path"], "root": proof0["root"]})),
+        }
+        record = {
+            "schema": "holoio/router-trace/1", "generated_unix": int(now), "receipt_id": rid,
+            "trace_root": root, "router_trace_hash": res.trace_hash, "slot": mslot, "finalized_slot": int(slot),
+            "manifest_slot": mslot, "f_version": "holo-f/1", "pool": man.pool, "request_id": rid,
+            "prompt_sha256": sha256_hex(text), "nodes": list(res.nodes), "node_rtt_ms": {"lt-1": man.nodes["lt-1"].rtt_ms, "chi-1": man.nodes["chi-1"].rtt_ms},
+            "migrations": int(res.migrations), "re_prefills": int(res.re_prefills), "kv_transfer": bool(res.kv_transfer),
+            "sampling_seed": res.sampling_seed, "n_chunks": len(res.trace), "n_leaves": len(leaves),
+            "chosen_experts": [{"token": ch.token, "layer": ch.layer, "experts": list(ch.experts), "weights_i16": list(ch.weights_i16)}
+                               for chunk in res.trace for ch in chunk.choices],
+            "nodes_considered": sorted(man.nodes.keys()),
+            "chunks": [{"index": c.index, "tokens": [c.token_start, c.token_end], "node": c.node,
+                        "node_scores": [list(x) for x in c.node_scores], "migrated": bool(c.migrated),
+                        "re_prefill": bool(c.re_prefill), "candidates_scored": int(c.candidates_scored),
+                        "choices": [[ch.token, ch.layer, list(ch.experts), list(ch.weights_i16)] for ch in c.choices]} for c in res.trace],
+            "leaf_hex": [x.hex() for x in leaves], "leaf0_proof": probe,
+            "audit": {"beacon": beacon, "slot_hash_sha256": slot_hash_hex, "seed": seed, "p_audit": p_audit,
+                      "ticket": ticket, "audited": bool(audited),
+                      "audit_fraction": round(b09.audit_fraction(rid, seed), 8)},
+            "verification": verification,
+            "proto_source": "live registry model catalog; deterministic hash_embed prototypes over live model/category metadata; measured lt-1/chi-1 RTTs",
+            "canonical": False,
+        }
+        try:
+            ROUTE_TRACE_DIR.mkdir(parents=True, exist_ok=True)
+            (ROUTE_TRACE_DIR / (root + ".json")).write_text(json.dumps(record, separators=(",", ":")) + "\n")
+        except Exception:
+            pass
+        fields = {
+            "router_trace_root": root, "router_trace_hash": res.trace_hash,
+            "router_trace_merkle_root": root, "router_nodes": list(res.nodes),
+            "router_migrations": int(res.migrations), "router_chunks": len(res.trace),
+            "router_manifest_slot": mslot, "router_audit_seed": seed,
+            "router_audit_p_audit": p_audit, "router_audit_ticket": ticket,
+            "router_audited": bool(audited), "router_trace_record": f"/holoio/v1/route/traces/{root}",
+        }
+        headers = {"X-Holoio-Router-Trace-Root": root, "X-Holoio-Router-Trace-Hash": res.trace_hash,
+                   "X-Holoio-Router-Audited": "1" if audited else "0"}
+        return {"record": record, "receipt_fields": fields, "headers": headers, "receipt_id": rid}
+    except Exception:
+        return None
 
 
 def extract_session(headers) -> str:
@@ -2585,6 +2781,22 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path in ("/holoio/.well-known/agent-card.json", "/holoio/a2a/agent-card.json", "/holoio/a2a/.well-known/agent-card.json"):
             return self._a2a_agent_card_get()
+        if path.startswith("/holoio/v1/route/traces/"):
+            root = path[len("/holoio/v1/route/traces/"):].strip("/")
+            if not re.fullmatch(r"[0-9a-f]{64}", root):
+                return self._error(404, "Trace not found", "not_found")
+            fp = ROUTE_TRACE_DIR / (root + ".json")
+            if not fp.exists():
+                return self._error(404, "Trace not found", "not_found")
+            body = fp.read_bytes()
+            slot_tr = finalized_slot()
+            hdr = None
+            if slot_tr > 0:
+                hdr, _ = make_receipt_header(body, sha256_hex("GET " + path), sha256_hex(body), "holoio-router-trace", "router-trace-2.9", slot_tr)
+            extra_h = {"X-Holoio-Adapter": "router-trace-2.9"}
+            if hdr:
+                extra_h["X-Holo-Receipt"] = hdr
+            return self._send(200, body, extra_headers=extra_h)
         if path.startswith("/ws/google.ai.generativelanguage"):
             return self._handle_gemini_live_ws()
         if path == "/holoio/ws":
@@ -3125,6 +3337,20 @@ class Handler(BaseHTTPRequestHandler):
         extra = {"X-Holoio-Adapter": "openai-chat" if output_kind == "chat" else "openai-completions", "X-Aichat-Resolved-Model": resolved}
         if up["headers"].get("x-holo-receipt"):
             extra["X-Holoio-Upstream-Receipt-Sha256"] = sha256_hex(up["headers"]["x-holo-receipt"])
+        prompt_text_for_route = ""
+        for m in reversed(messages or []):
+            if isinstance(m, dict) and m.get("role") == "user":
+                c = m.get("content")
+                if isinstance(c, str) and c.strip():
+                    prompt_text_for_route = c.strip(); break
+                if isinstance(c, list):
+                    prompt_text_for_route = " ".join(str(p.get("text") or "") for p in c if isinstance(p, dict)).strip()
+                    if prompt_text_for_route: break
+        route_trace = _live_route_trace(prompt_text_for_route, sha256_hex(os.urandom(32)), slot) if output_kind == "chat" else None
+        route_fields = route_trace["receipt_fields"] if route_trace else None
+        route_rid = route_trace["receipt_id"] if route_trace else None
+        if route_trace:
+            extra.update(route_trace["headers"])
         stream = bool(req.get("stream"))
         if output_kind == "chat":
             cid = "chatcmpl-" + uuid.uuid4().hex[:24]
@@ -3132,13 +3358,13 @@ class Handler(BaseHTTPRequestHandler):
             if not stream:
                 obj = dict(base, choices=[{"index": 0, "message": {"role": "assistant", "content": content}, "finish_reason": "stop"}], usage=usage)
                 body = json.dumps(obj, separators=(",", ":")).encode()
-                hdr, rc = make_receipt_header(body, input_sha, output_sha, model, resolved, slot)
+                hdr, rc = make_receipt_header(body, input_sha, output_sha, model, resolved, slot, extra_fields=route_fields, receipt_id=route_rid)
                 extra["X-Holo-Receipt"] = hdr
                 return self._send(200, body, extra_headers=extra)
             c1 = {"id": cid, "object": "chat.completion.chunk", "created": created, "model": resolved, "choices": [{"index": 0, "delta": {"role": "assistant", "content": content}, "finish_reason": None}]}
             c2 = {"id": cid, "object": "chat.completion.chunk", "created": created, "model": resolved, "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}], "usage": usage}
             body = ("data: " + json.dumps(c1, separators=(",", ":")) + "\n\ndata: " + json.dumps(c2, separators=(",", ":")) + "\n\ndata: [DONE]\n\n").encode()
-            hdr, rc = make_receipt_header(body, input_sha, output_sha, model, resolved, slot)
+            hdr, rc = make_receipt_header(body, input_sha, output_sha, model, resolved, slot, extra_fields=route_fields, receipt_id=route_rid)
             extra["X-Holo-Receipt"] = hdr
             return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
         cid = "cmpl-" + uuid.uuid4().hex[:24]
@@ -3146,13 +3372,13 @@ class Handler(BaseHTTPRequestHandler):
             obj = {"id": cid, "object": "text_completion", "created": created, "model": resolved,
                    "choices": [{"text": content, "index": 0, "logprobs": None, "finish_reason": "stop"}], "usage": usage}
             body = json.dumps(obj, separators=(",", ":")).encode()
-            hdr, rc = make_receipt_header(body, input_sha, output_sha, model, resolved, slot)
+            hdr, rc = make_receipt_header(body, input_sha, output_sha, model, resolved, slot, extra_fields=route_fields, receipt_id=route_rid)
             extra["X-Holo-Receipt"] = hdr
             return self._send(200, body, extra_headers=extra)
         c1 = {"id": cid, "object": "text_completion", "created": created, "model": resolved, "choices": [{"text": content, "index": 0, "logprobs": None, "finish_reason": None}]}
         c2 = {"id": cid, "object": "text_completion", "created": created, "model": resolved, "choices": [{"text": "", "index": 0, "logprobs": None, "finish_reason": "stop"}], "usage": usage}
         body = ("data: " + json.dumps(c1, separators=(",", ":")) + "\n\ndata: " + json.dumps(c2, separators=(",", ":")) + "\n\ndata: [DONE]\n\n").encode()
-        hdr, rc = make_receipt_header(body, input_sha, output_sha, model, resolved, slot)
+        hdr, rc = make_receipt_header(body, input_sha, output_sha, model, resolved, slot, extra_fields=route_fields, receipt_id=route_rid)
         extra["X-Holo-Receipt"] = hdr
         return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
 

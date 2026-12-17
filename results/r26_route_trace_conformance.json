@@ -1,0 +1,82 @@
+{
+  "schema": "holoio/r26-route-trace-conformance/1",
+  "generated_unix": 1797531216,
+  "checks": {
+    "chat_response_200_holo_gw_receipt_valid": true,
+    "receipt_carries_router_29_trace_merkle_root_and_audit_fields": true,
+    "response_headers_match_receipt_trace_fields": true,
+    "trace_lookup_200_signed_holo_gw_receipt": true,
+    "trace_record_recomputes_merkle_root_and_leaf_proof": true,
+    "trace_record_recomputes_router_wan_trace_hash": true,
+    "trace_record_audit_beacon_recomputes": true,
+    "trace_record_verification_flags_consistent": true
+  },
+  "details": {
+    "chat_receipt": {
+      "status": 200,
+      "receipt": {
+        "ok": true,
+        "kid": "holo-gw",
+        "body_ok": true,
+        "slot": 482702007,
+        "f_version": "holo-f/1",
+        "manifest_slot": 482468394
+      },
+      "router_trace_root": "7118e72cad73828f2c9941a563dcc1edce32faedd356aadaf3b0fd82c2e7f5ea",
+      "router_trace_hash": "1205b8cdc08cccde561aabfdbbe40c09f69c2c4999baf1beee5cb6cff0b4747e",
+      "router_nodes": [
+        "lt-1",
+        "lt-1"
+      ],
+      "router_chunks": 2,
+      "router_audit_seed": "45291a76a7338b9d94453b92d3acd70ec13fdceca39b99ebc8542f023d641ae2",
+      "router_audit_p_audit": 0.01,
+      "router_audited": true,
+      "router_trace_record": "/holoio/v1/route/traces/7118e72cad73828f2c9941a563dcc1edce32faedd356aadaf3b0fd82c2e7f5ea"
+    },
+    "trace_record": {
+      "status": 200,
+      "receipt": {
+        "ok": true,
+        "kid": "holo-gw",
+        "body_ok": true,
+        "slot": 482702041,
+        "f_version": "holo-f/1"
+      },
+      "trace_root": "7118e72cad73828f2c9941a563dcc1edce32faedd356aadaf3b0fd82c2e7f5ea",
+      "router_trace_hash": "1205b8cdc08cccde561aabfdbbe40c09f69c2c4999baf1beee5cb6cff0b4747e",
+      "nodes": [
+        "lt-1",
+        "lt-1"
+      ],
+      "nodes_considered": [
+        "chi-1",
+        "lt-1"
+      ],
+      "n_leaves": 16,
+      "merkle_ok": true,
+      "proof_ok": true,
+      "trace_hash_recomputed_ok": true,
+      "audit_recomputed_ok": true,
+      "audit": [
+        {
+          "audited": true,
+          "p_audit": 0.01,
+          "beacon_slot": 482702038
+        }
+      ],
+      "verification": {
+        "trace_replay_ok": true,
+        "spot_check_ok": true,
+        "trace_consistency": {
+          "ok": true,
+          "valid_weights": true,
+          "trace_hash_match": true
+        },
+        "merkle_proof0_ok": true
+      },
+      "proto_source": "live registry model catalog; deterministic hash_embed prototypes over live model/category metadata; measured lt-1/chi-1 RTTs"
+    }
+  },
+  "all_checks_true": true
+}

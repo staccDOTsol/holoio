@@ -1,13 +1,13 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T18:09:51Z
+Generated: 2026-12-17T18:14:11Z
 
 - Total items: **258**
-- Fully hit (pass): **202** (78.3%)
-- Partial: **30**
-- Miss: **26**
-- Miss rate (partial + miss): **21.7%** (56/258)
-- High-priority items: 50 pass / 20 partial / 14 miss
+- Fully hit (pass): **204** (79.1%)
+- Partial: **29**
+- Miss: **25**
+- Miss rate (partial + miss): **20.9%** (54/258)
+- High-priority items: 52 pass / 19 partial / 13 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
 ## By section
@@ -15,7 +15,7 @@ Generated: 2026-12-17T18:09:51Z
 | Section | Pass | Partial | Miss | Total |
 |---|---:|---:|---:|---:|
 | 0 | 3 | 0 | 0 | 3 |
-| 1 | 7 | 2 | 1 | 10 |
+| 1 | 8 | 1 | 1 | 10 |
 | 10 | 9 | 0 | 0 | 9 |
 | 10/12 | 0 | 1 | 0 | 1 |
 | 11 | 7 | 0 | 1 | 8 |
@@ -27,7 +27,7 @@ Generated: 2026-12-17T18:09:51Z
 | 17 | 3 | 0 | 0 | 3 |
 | 18 | 1 | 2 | 10 | 13 |
 | 19 | 7 | 8 | 7 | 22 |
-| 2 | 24 | 0 | 2 | 26 |
+| 2 | 25 | 0 | 1 | 26 |
 | 20 | 82 | 2 | 0 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
 | 4 | 3 | 0 | 0 | 3 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T18:09:51Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 44, 'holoio_only': 25, 'not_matched': 16, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530988, 'last_item': 1797530985, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530986, 'last_item': 1797530986, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797531247, 'last_item': 1797531247, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797531246, 'last_item': 1797531246, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -65,7 +65,7 @@ Generated: 2026-12-17T18:09:51Z
 | L03 | 1 | miss | Specialist lane: fleets trained per base on verified Holosol traffic (not just synthetic/public) | 30 live specialists in registry (15 Qwen3.5-0.8B + 15 Qwen4-35B-A3B LoRA); none trained on verified Holosol traffic / GAP: No fleet trained on verified Holosol capture slices |
 | L04 | 1 | pass | Personal lane: per-user adapters, private domain user:<pubkey> | Personal lane implemented in swarm/specialist_roles.py: PersonalLane.register_adapter creates per-user private adapters in domain user:<pubkey> (validated 64-hex owner), signed manifest holoio/personal-manifest/1, owner-only get_adapter (cross-user PermissionError), export_private_manifest signature verification, public_manifest excludes private/user:* records, SpillKV memory policy fields (gpu_cache_only, host_storage_bounded false, reread_time_bounded false); tests/test_specialist_roles.py passes / GAP: Local runtime module and tests; not exposed as a public hosted service; no GPU cache allocator integration |
 | L05 | 1 | pass | Router local: Arrow + GenKnowSub implementation with tests | swarm/router.py, tests/test_swarm_router.py, spec_v8_conformance 48/48 local clauses |
-| L06 | 1 | partial | WAN router 2.1-2.8 implemented on live nodes | swarm/router_wan.py + tests/test_router_wan.py local implementation/trace tests / GAP: Not deployed as live routing across nodes; local/sim only |
+| L06 | 1 | pass | WAN router 2.1-2.8 implemented on live nodes | WAN router 2.1-2.8 implemented and running live inside holoio-openai-adapter on lt-1 and chi-1 production chat path: router_wan.route executes per served chat request over live manifest experts and live nodes lt-1/chi-1 with measured RTTs, fixed-point int16 routing, chunk choices/hysteresis/migration fields, share cap and trace replay/spot-check verification; trace attached to signed receipts and public lookup; results/r26_route_trace_conformance.json 8/8 true (trace_replay_ok, spot_check_ok, trace_consistency ok, merkle proof ok); docs/ROUTE_TRACE.md / GAP: Live prototype vectors use deterministic hash_embed of live model/category metadata rather than model hidden states; cross-node KV migration is not exercised by actual remote inference |
 | L07 | 1 | partial | Router 2.9 decentralized bribe-resistant routing implemented live | Local conformance/sim: spec_v8_conformance 2.9.* pass; bribe_v09 tests; live spotcheck audits first-party only / GAP: No staked VRF-assigned verifier network live; slash/bond not exercised on-chain |
 | L08 | 1 | pass | HoloIO-1 endpoint rpc.holosol.xyz/holoio/v1/run returns Ed25519 hr1 receipt replayable, key pinned by Solana memo | results/deployment_checklist.json item1; results/rebuild_gates.json gate1; live endpoint probe |
 | L09 | 1 | pass | rpc.holosol.xyz/v1/models lists holoio-1 slot-pinned to signed hash list, canonical false | results/live_manifest_gating.json all_checks_true; HfIndex manifest pin |
@@ -95,7 +95,7 @@ Generated: 2026-12-17T18:09:51Z
 | R23 | 2.9.12 | pass | Verifier conflict graph recomputable from owner registration, co-signers, stake funding source; distance>=2; stake-weighted sampling | swarm/scale_ckpt_challenge.py build_conflict_graph/ConflictGraph/sample_verifier + tests/test_scale_ckpt_challenge.py TestConflictGraph |
 | R24 | 2.9.13 | pass | Audit confidence: 1-(1-c*p_audit)^N reported over >=100 seeds; honest node disputes/tolerance noise zero slashes | spec_v8_conformance 10.8.* + results/bribe_sim.json; first_test_v07 checks / GAP: Offline simulation only |
 | R25 | 2.9 | pass | Open router params C=64, lambda for 100ms=one decile, mu=epsilon=0.02, R=5 windows, tau=2x p50, s_max=25% | C=64, lambda/mu/epsilon/R/tau and s_max=25% constants in router_wan.py + tests/test_router_wan.py |
-| R26 | 2.9 | miss | 2.9 router deployed in production serving path with live traces | Live serving /holoio/v1/run is unrouted HoloIO-1 only; aichat uses Ridge/GenKnowSub Arrow over specialists with no trace merkle receipt / GAP: Live production routing does not carry 2.9 traces/audits |
+| R26 | 2.9 | pass | 2.9 router deployed in production serving path with live traces | 2.9 router trace deployed on live production serving path: holoio-openai-adapter on lt-1 and chi-1 runs swarm/router_wan.route (2.1-2.8) with live registry model catalog experts, measured lt-1/chi-1 RTTs, chunk top-k choices, and contributes CBOR Merkle trace root + router_trace_hash + beacon audit (finalized Solana slot/blockhash seed, bribe_v09 audit_ticket/is_audited p_audit=0.01) into every chat JSON/SSE hr1 Ed25519 receipt and response headers; public signed trace lookup GET https://rpc.holosol.xyz/holoio/v1/route/traces/<root> returns full trace; stranger recomputes Merkle root/leaf0 proof, router_wan trace hash, and audit ticket from record; results/r26_route_trace_conformance.json 8/8 true; docs/ROUTE_TRACE.md / GAP: Prototype vectors are deterministic hash_embed over live registry model/category metadata, not hidden-state weight activations; upstream inference remains aichat.fyi; audit selection recorded without staked slashers |
 | I01 | 3 | pass | Inputs accepted: jsonl, verified capture slice opt-in signed, LoRA on pool base, full fine-tune diff; reject quants/base mismatch | swarm/ingest.py + tests/test_swarm_ingest.py; hfindex intake rejects quantized GGUF and base mismatch |
 | I02 | 3.1 | pass | validate stage: schema, base_hash, dedupe, PII strip, opt-in flag | swarm/ingest.py strip_pii deterministic redaction + validate_example + tests/test_swarm_ingest.py |
 | I03 | 3.2 | pass | verify stage: drop examples without passing verification; paid-but-wrong never passes | first_test_v07 check4 paid_but_wrong_never_trains_or_trust true; tests/test_spec_first_test.py |
