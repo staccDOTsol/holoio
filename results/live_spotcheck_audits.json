@@ -1,0 +1,154 @@
+{
+  "schema": "holoio/live_spotcheck_audits/1",
+  "generated_at_utc": "2026-12-17T09:00:41+00:00",
+  "generated_unix": 1797498041,
+  "source": "live",
+  "audits_fired_at_p_audit": true,
+  "p_audit": 0.01,
+  "p_audit_configured": {
+    "default": 0.01,
+    "high_value": 0.1
+  },
+  "beacon": {
+    "source": "solana finalized slot blockhash",
+    "rpc": "https://api.mainnet-beta.solana.com",
+    "slot": 482547463,
+    "blockhash": "9XqVWV5MMb2uKyTKP1ZakXVaWju4ZRnbBzZnkuDyPFC4",
+    "block_time": 1797498040,
+    "seed": "9XqVWV5MMb2uKyTKP1ZakXVaWju4ZRnbBzZnkuDyPFC4"
+  },
+  "domains": {
+    "holoio-1-exec": {
+      "gateway": "rpc.holosol.xyz",
+      "p_audit_configured": 0.1,
+      "receipts_collected": 20,
+      "audited": 2,
+      "receipt_ids_collected": [
+        "aeda0139640ad7e67da9426dbcbca3da7f3d01fd37cf97cf8e333e7f7c431c87",
+        "f8aaa88c08bd55f23fb4ade1addacd0d787df4915f0894d028848e25247a3153",
+        "8c058428c71495f60c2e512f6c9e07bd6cd5516f382dc0a417c7a8997b08dc7d",
+        "a55f52bfba0fb7142be1a4d42d6f264cc5b65def8efae1970e96154c608e15da",
+        "f1d89a34c76f233a3d11a264ccc282018f56ad6328867668f4ae903bf2f57346",
+        "5bc634081ea79690a00667a27d191d7578b79a1e0fba51ec17d102f8561aaf06",
+        "6705cfc832ad32b87cfeef7c4604c03a2e07f8fe2c1676358f9291d5d44d5b6b",
+        "004b46d1d11c6548ad04bd3538b82f45b185f6f6f07f96969146e44393841b5a",
+        "0dd4431b3c86db454f77f7d0f3014642129fcffdcf18f87b5402b92f85f43b5c",
+        "308e9c7b1022ce5595906ae8d63cb70bb0638b285682d0e4df8dc848232b602b",
+        "59051097b5c9f4899807c813cfa5fd66e7ea80fd55c942b08f289feaf792ce27",
+        "4d1af8ac9af6869e48bb65f6c710f78903f7f16dfac09a551c1c60f6e28e5f7b",
+        "a18fac67b3ba3f0c8e15541d7f3be2abbef920460cd48f27860e6f334f216124",
+        "e7c05d636eb1e5ccea398bad1f5159ab8e57e5ea4dbc68beeb4a7574dcb0c874",
+        "7813ba5fb805788e4a60f57416697d4304c2e9c320954b34a9dec0b439a41318",
+        "eee5b7311779d10d12aa73c6ddd252fa0876f75d3b60fa683fe24c8b6d4efb96",
+        "b4192ede567efec29615b78d8e33dcd0ed607d2e206e99dbf6a1702daa167adf",
+        "bfcfe8021195f6f98840c4e706d0acdaca596529e00b83f74dd4856cc2801b59",
+        "9ab5ea27791f358b1f74e672150739bc5e72ff2dd14af9f5ba91db8ce94f575d",
+        "fca6a260e41664f38c4a0ead026be35016657e46c2fbe08d1005fd3016b83d07"
+      ],
+      "audited_receipt_ids": [
+        "004b46d1d11c6548ad04bd3538b82f45b185f6f6f07f96969146e44393841b5a",
+        "b4192ede567efec29615b78d8e33dcd0ed607d2e206e99dbf6a1702daa167adf"
+      ],
+      "selection_rule": "swarm.bribe_v09.is_audited(receipt_id, seed=finalized_blockhash, p_audit)"
+    },
+    "gateway": {
+      "gateways": [
+        "rpc.holosol.xyz",
+        "aichat.fyi"
+      ],
+      "p_audit_configured": 0.01,
+      "receipts_collected": 4,
+      "audited": 0,
+      "receipt_ids_collected": [
+        "18f0af37b04d980068b5b0719f760ceb45193de45846978f609ae0c763461f7f",
+        "3f7d8a0627a3aaf27cbacd270bbab51286fde6037a2f06b8bcf5b9d3b8542b9c",
+        "78797557ab3ccb48613a29076c79a0b1b8fc0fa68a1bb5bc250ee95cca9fcfe9",
+        "4be35ef746c6160933b5feaf4c59934bf2ddca3c6e8eced228dfdeba70d64318"
+      ],
+      "audited_receipt_ids": [],
+      "selection_rule": "swarm.bribe_v09.is_audited(receipt_id, seed=finalized_blockhash, p_audit)"
+    }
+  },
+  "audits_run": 2,
+  "audits_passed": 2,
+  "all_audits_passed": true,
+  "audits": [
+    {
+      "domain": "holoio-1-exec",
+      "auditor": "holoio-spotcheck-auditor/1",
+      "receipt_id": "004b46d1d11c6548ad04bd3538b82f45b185f6f6f07f96969146e44393841b5a",
+      "gateway": "rpc.holosol.xyz",
+      "task": "frame",
+      "src_hex": "39b77788fd9dcb405c231154a36c3fef",
+      "output_hex": "1039b77788fd9dcb405c231154a36c3fef",
+      "slot": 482547448,
+      "slot_delta_vs_beacon": 15,
+      "receipt_header_sha256": "ea13a78fe1f6c5bd649d25d15c4486658414fec0a4633bf7b352d969b804ed28",
+      "p_audit": 0.1,
+      "ticket": "100d316598b387c5731960e23e3f2431b8ca5e994802ea7ba239448d1138f1ae",
+      "checks": {
+        "header_format": true,
+        "canonical_payload": true,
+        "ed25519_signature": true,
+        "sig_alg_ed25519": true,
+        "model_sha_matches_pin": true,
+        "input_sha_matches": true,
+        "output_sha_matches": true,
+        "receipt_body_matches_response": true,
+        "frame_contract_exact": true,
+        "local_reference_kernel_replay": true,
+        "slot_recent_finalized_window": true
+      },
+      "replay": {
+        "method": "local NumpyByteLlama reference kernel replay of task=frame",
+        "match": true,
+        "error": null
+      },
+      "outcome": "pass"
+    },
+    {
+      "domain": "holoio-1-exec",
+      "auditor": "holoio-spotcheck-auditor/1",
+      "receipt_id": "b4192ede567efec29615b78d8e33dcd0ed607d2e206e99dbf6a1702daa167adf",
+      "gateway": "rpc.holosol.xyz",
+      "task": "frame",
+      "src_hex": "e644e5b8b411320fdf1b1c6b45dc09c2",
+      "output_hex": "10e644e5b8b411320fdf1b1c6b45dc09c2",
+      "slot": 482547448,
+      "slot_delta_vs_beacon": 15,
+      "receipt_header_sha256": "6dd060672c33101d954ba2dee1d0948f87e058b1df3c4c928a4b7ff9ef0438e5",
+      "p_audit": 0.1,
+      "ticket": "15c0fd7bdba37495148c25b58657001ca836a6873753a4883a8595b2bd9de866",
+      "checks": {
+        "header_format": true,
+        "canonical_payload": true,
+        "ed25519_signature": true,
+        "sig_alg_ed25519": true,
+        "model_sha_matches_pin": true,
+        "input_sha_matches": true,
+        "output_sha_matches": true,
+        "receipt_body_matches_response": true,
+        "frame_contract_exact": true,
+        "local_reference_kernel_replay": true,
+        "slot_recent_finalized_window": true
+      },
+      "replay": {
+        "method": "local NumpyByteLlama reference kernel replay of task=frame",
+        "match": true,
+        "error": null
+      },
+      "outcome": "pass"
+    }
+  ],
+  "pinned_pubkey_matches_live_endpoint": true,
+  "auditor": {
+    "id": "holoio-spotcheck-auditor/1",
+    "first_party": true,
+    "independent_outside_auditor": false,
+    "note": "first-party auditor run by the HoloIO gateway operator; no outside verifier claim"
+  },
+  "outside_verifier": false,
+  "canonical": false,
+  "elapsed_s": 11.26,
+  "note": "live receipts collected; p_audit selection via finalized Solana blockhash seed; selected receipts audited with Ed25519/HMAC + body commitments + local reference-kernel replay where applicable. First-party only; canonical false."
+}

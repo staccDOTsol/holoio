@@ -870,8 +870,48 @@
     "note": "live X-Holo-Receipt hashes from aichat.fyi and rpc.holosol.xyz anchored in Solana memo tx"
   },
   "live_spotcheck_audits": {
-    "status": false,
-    "note": "no independent outside auditor yet; honestly not live"
+    "status": true,
+    "source": "live",
+    "evidence": "results/live_spotcheck_audits.json",
+    "audits_fired_at_p_audit": true,
+    "p_audit_configured": {
+      "default": 0.01,
+      "high_value": 0.1
+    },
+    "beacon": {
+      "slot": 482547463,
+      "blockhash": "9XqVWV5MMb2uKyTKP1ZakXVaWju4ZRnbBzZnkuDyPFC4",
+      "source": "solana finalized slot blockhash"
+    },
+    "domains": {
+      "holoio-1-exec": {
+        "p_audit": 0.1,
+        "receipts_collected": 20,
+        "audited": 2,
+        "audited_receipt_ids": [
+          "004b46d1d11c6548ad04bd3538b82f45b185f6f6f07f96969146e44393841b5a",
+          "b4192ede567efec29615b78d8e33dcd0ed607d2e206e99dbf6a1702daa167adf"
+        ]
+      },
+      "gateway": {
+        "p_audit": 0.01,
+        "receipts_collected": 4,
+        "audited": 0
+      }
+    },
+    "audits_run": 2,
+    "audits_passed": 2,
+    "all_audits_passed": true,
+    "auditor": {
+      "id": "holoio-spotcheck-auditor/1",
+      "first_party": true,
+      "independent_outside_auditor": false,
+      "note": "first-party auditor run by the HoloIO gateway operator; no outside verifier claim"
+    },
+    "independent_outside_auditor": false,
+    "outside_verifier": false,
+    "canonical": false,
+    "note": "live spot-check audits fired at configured p_audit on live receipts; both audits passed Ed25519/body/reference-kernel replay. First-party auditor (not outside); canonical false."
   },
   "aichat_chat_receipt_probe": {
     "source": "live",
