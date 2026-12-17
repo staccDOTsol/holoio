@@ -6,8 +6,8 @@ import json, pathlib, sys, time, urllib.request
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "hf_upgrade_report.json"
 REPOS = ["staccs/HoloIO-1", "staccs/HoloIO-2", "staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF"]
-BASELINE = {"staccs/HoloIO-1": "90daf9c8f53303ed4eff7a0eeeaa60a5f732882e",
-            "staccs/HoloIO-2": "0329300d9c6706b7a1fae108fac3b8976e78ad89",
+BASELINE = {"staccs/HoloIO-1": "2be6e33349143d6d7dff99a869c548f4cf507841",
+            "staccs/HoloIO-2": "94461f5086c5c5ded23a1d7d157553eeffc5a714",
             "staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF": None}
 
 def get_json(url, timeout=15):
@@ -28,8 +28,15 @@ def validate_repo_candidate(repo, latest_commit):
         checks["readme_present"] = "README.md" in paths
         readme = fetch_text(f"https://huggingface.co/{repo}/resolve/main/README.md") if "README.md" in paths else ""
         import re as _re
-        checks["no_false_6_pass_claim"] = ("pass_count: 5" in readme or "pass_count: 5" in readme.replace(" ", "")) and not bool(_re.search(r"(?i)(?<!not cite )\bSTEP 1[–-]6 PASS\b", readme))
         checks["no_canonical_manifest_claim"] = ("canonical=false" in readme.lower() or "canonical: false" in readme.lower() or "signed hash list" in readme.lower()) and not bool(_re.search(r"(?i)lists only canonical", readme))
+        gate_count = None
+        if "evidence/rebuild_gates.json" in paths:
+            g = json.loads(fetch_text(f"https://huggingface.co/{repo}/resolve/main/evidence/rebuild_gates.json"))
+            gate_count = g.get("pass_count"); detail["gate_pass_count"] = gate_count
+            card_counts = [int(x) for x in _re.findall(r"(?i)pass_count\s*[:=]\s*(\d+)", readme)]
+            checks["card_pass_count_matches_rebuild_gates"] = bool(card_counts and gate_count is not None and set(card_counts) == {int(gate_count)})
+        else:
+            checks["card_pass_count_matches_rebuild_gates"] = False
         if repo == "staccs/HoloIO-2":
             ev = "evidence/eval_holoio2_seed7007.json"
             checks["fresh_seed7007_eval_evidence_present"] = ev in paths

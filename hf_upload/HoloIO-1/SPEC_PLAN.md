@@ -371,3 +371,19 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 
 - §19 compute update: rented GPU start condition = a good base for every spec item: each section 15 checklist item passes live or marked parked, HF token works, HoloIO-1 public verifier runs clean. Then rented GPU is default for every rung sequentially, biggest model budget allows.
 - Budget: half of Cherry account balance, read once at start and recorded in a cairn; every server hours/cost counts against it; stop when spent; other half stays for live servers (holo-gw on lt-1/chi-1 bill same account). Cherry build machine only; never published endpoint; delete before next rung; kill early if log empty 15m; record server id/hours/cost in rung cairns + HF card; one Cherry GPU at a time.
+
+## 26. Folding in SPEC v0.28 (SPEC_028.md) — one GPU start rule, base excludes outside-party items, budget enforced by provisioner, auto-push
+
+- v0.28: one GPU start rule; base excludes outside-party items; budget enforced by provisioner with live-server reserve; launch honesty rewritten; step 4 does not unlock audits.
+- §11: offline v0.7/v0.8 workers are simulations; step 4 (FTL simulate-as-verify) is a simulation too: does not unlock audits or flip execution row; only verify cairns from an outside key do.
+- §17 execution verified: no audits run because conflict rule assigns no verifier and only Stacc's keys have shown up (not "operator" role).
+- Launch-day honesty: no operator role, but Stacc runs only servers and holds only keys -> audits do not run, first anchor is hash list he signed, no-buy/fee-forwarding is his word; stranger can check replay of HoloIO-1.
+- §19 compute: until base holds, rungs train on swarm machines (two Macs, AMD) one at a time. Base = every §15 item needing no outside party passes live (Ed25519 receipt, two-witness key pin, anchors, slot-pinned /v1/models), HF token works, own replay check scripts/verify_holoio1.py exits OK. Outside-key items (live audits, item 3) excluded; ladder does not wait.
+- v0.29 correction: Cherry GPU (if an hourly in-stock GPU plan exists) TRAINS ONLY, copies checkpoint off, then is deleted; it does NOT run eval/replay/push. Eval/replay run on Mac (apple_metal) + AMD (amd_vulkan) after copy-off; public HF/GitHub push happens only after eval/replay/publish checks pass. Cherry build machine only; never published endpoint; kill if log empty 15m; record server id/hours/cost in rung cairns+HF card.
+- Budget: picks hours, never rung; rungs in order ~3x per step, none skipped. Cap = half Cherry balance read once at start, written in a cairn. Provisioning script enforces cap: tracks GPU server cost, refuses provision/extend when next block hours passes cap, and refuses when balance left covers <30 days live servers (holosol-lt-1, chi-1). At cap, current rung finishes local or stops.
+
+## 27. Folding in SPEC v0.29 (SPEC_29.md) — GPU trains only; cap formula final
+
+- v0.29: GPU server trains only; cap = min(half balance, balance - 30 days live servers holosol-lt-1 + holosol-chi-1) read once at start; cairn records balance, both terms, cap; provisioning script enforces that one number; refuses provision/extend if next block passes cap; when cap reached rung finishes local if it fits, otherwise stops.
+- Each GPU server: provision, train, copy checkpoint off, then delete before next rung. GPU does NO eval or replay (those run on Mac + AMD, the two hardware families rule 2 needs). Build machine only; serves nothing; never published endpoint; kill if log empty 15m; record server id/hours/cost in rung cairns + HF card. Each rung training/eval/replay results written as cairns.
+- Budget cairn already uses cap=min(324.92, 223.89)=223.89 EUR (matches v0.29 formula).

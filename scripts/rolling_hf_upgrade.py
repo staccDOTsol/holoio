@@ -28,8 +28,15 @@ def validate_repo_candidate(repo, latest_commit):
         checks["readme_present"] = "README.md" in paths
         readme = fetch_text(f"https://huggingface.co/{repo}/resolve/main/README.md") if "README.md" in paths else ""
         import re as _re
-        checks["no_false_6_pass_claim"] = ("pass_count: 5" in readme or "pass_count: 5" in readme.replace(" ", "")) and not bool(_re.search(r"(?i)(?<!not cite )\bSTEP 1[–-]6 PASS\b", readme))
         checks["no_canonical_manifest_claim"] = ("canonical=false" in readme.lower() or "canonical: false" in readme.lower() or "signed hash list" in readme.lower()) and not bool(_re.search(r"(?i)lists only canonical", readme))
+        gate_count = None
+        if "evidence/rebuild_gates.json" in paths:
+            g = json.loads(fetch_text(f"https://huggingface.co/{repo}/resolve/main/evidence/rebuild_gates.json"))
+            gate_count = g.get("pass_count"); detail["gate_pass_count"] = gate_count
+            card_counts = [int(x) for x in _re.findall(r"(?i)pass_count\s*[:=]\s*(\d+)", readme)]
+            checks["card_pass_count_matches_rebuild_gates"] = bool(card_counts and gate_count is not None and set(card_counts) == {int(gate_count)})
+        else:
+            checks["card_pass_count_matches_rebuild_gates"] = False
         if repo == "staccs/HoloIO-2":
             ev = "evidence/eval_holoio2_seed7007.json"
             checks["fresh_seed7007_eval_evidence_present"] = ev in paths

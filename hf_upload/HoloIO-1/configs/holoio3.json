@@ -1,0 +1,54 @@
+{
+  "rung": "holoio-3",
+  "target_params_approx": "50M",
+  "config": {
+    "vocab_size": 272,
+    "dim": 576,
+    "n_layers": 12,
+    "n_heads": 9,
+    "n_kv_heads": 9,
+    "ff_dim": 1536,
+    "max_len": 176,
+    "rope_base": 10000.0
+  },
+  "expected_params": 48103488,
+  "corpus": "v2",
+  "previous_rung": {
+    "rung": "holoio-2",
+    "model_sha": "a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890",
+    "fresh_seed": 7007,
+    "overall": 0.9037,
+    "ok": 394,
+    "n": 436
+  },
+  "fresh_eval_seed": 8008,
+  "used_seeds_forbidden": [
+    3003,
+    7007,
+    1101,
+    2002,
+    4004,
+    9999
+  ],
+  "required_hardware_families": [
+    "apple_metal",
+    "amd_vulkan"
+  ],
+  "compute_policy": {
+    "gpu_trains_only": true,
+    "gpu_eval_replay_allowed": false,
+    "cap_formula": "min(balance/2, balance - 30d_live_server_reserve)",
+    "cherry_team_id": 159427,
+    "cherry_project_id": 221533,
+    "live_server_hourly_eur": 0.5916,
+    "live_server_30d_reserve_eur": 425.95,
+    "budget_cap_eur": 223.89
+  },
+  "publish_requirements": [
+    "fresh held-out seed 8008 beats previous rung score 0.9037 at equal or wider v2 task coverage",
+    "exact replay: identical output bytes across apple_metal + amd_vulkan on two different machines; transport retry allowed only if retry bytes identical",
+    "served via /holoio/v1/run with model_sha in Ed25519 receipt and listed in /v1/models under new manifest slot",
+    "model_sha and serving key pinned in Solana memo read through two RPC witnesses",
+    "HF card (eval table, replay evidence, lineage) and GitHub pushed before rung called published"
+  ]
+}

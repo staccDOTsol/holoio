@@ -1,0 +1,76 @@
+{
+  "schema": "holoio/ladder_pipeline/1",
+  "rung": "holoio-3",
+  "generated_at_unix": 1797474077,
+  "config": {
+    "vocab_size": 272,
+    "dim": 576,
+    "n_layers": 12,
+    "n_heads": 9,
+    "n_kv_heads": 9,
+    "ff_dim": 1536,
+    "max_len": 176,
+    "rope_base": 10000.0
+  },
+  "params": 48103488,
+  "expected_params": 48103488,
+  "fresh_eval_seed": 8008,
+  "previous_rung": {
+    "rung": "holoio-2",
+    "model_sha": "a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890",
+    "fresh_seed": 7007,
+    "overall": 0.9037,
+    "ok": 394,
+    "n": 436
+  },
+  "compute_policy": {
+    "gpu_trains_only": true,
+    "gpu_eval_replay_allowed": false,
+    "cap_formula": "min(balance/2, balance - 30d_live_server_reserve)",
+    "cherry_team_id": 159427,
+    "cherry_project_id": 221533,
+    "live_server_hourly_eur": 0.5916,
+    "live_server_30d_reserve_eur": 425.95,
+    "budget_cap_eur": 223.89
+  },
+  "cherry_api": {
+    "team": 159427,
+    "project_id": 221533,
+    "projects_endpoint": "/v1/teams/159427/projects",
+    "plans_endpoint": "/v1/teams/159427/plans",
+    "plans_returned": 82,
+    "gpu_plans_found": 0,
+    "status": "no_hourly_gpu_plan",
+    "decision": "HoloIO-3 ~48.1M trains on mac1 + AMD sequential per SPEC v0.29; eval/replay on Mac+AMD; push after eval/replay"
+  },
+  "pipeline": {
+    "train_script": "scripts/train_holoio3.py (train only; dry-run verified params=48103488)",
+    "eval_replay": "scripts/holoio3_publish_check.py + Mac MLX/AMD Torch eval evidence (requires fresh seed 8008, identical bytes on apple_metal + amd_vulkan, transport timeout retry only if identical)",
+    "provisioner": "scripts/cherry_provision_ladder.py (team endpoints, budget cap min(649.84/2,649.84-425.95)=223.89 EUR enforced; refuses over cap; no GPU plan found)",
+    "publish_push": "scripts/cherry_auto_push.py (staging only; called after eval/replay/publish checks on Mac/AMD, never on GPU server)",
+    "budget_cairn": "results/cherry_budget_cairn.json hash 4c784031af12295806525cfb11b90e9374b4d25e66eef465e2f810a3566c9458"
+  },
+  "tests": {
+    "test_holoio3_pipeline": "7/7 OK",
+    "test_hfindex_intake": "5/5 OK"
+  },
+  "publish_requirements": [
+    "fresh held-out seed 8008 beats previous rung score 0.9037 at equal or wider v2 task coverage",
+    "exact replay: identical output bytes across apple_metal + amd_vulkan on two different machines; transport retry allowed only if retry bytes identical",
+    "served via /holoio/v1/run with model_sha in Ed25519 receipt and listed in /v1/models under new manifest slot",
+    "model_sha and serving key pinned in Solana memo read through two RPC witnesses",
+    "HF card (eval table, replay evidence, lineage) and GitHub pushed before rung called published"
+  ],
+  "status": "pipeline_ready_local_training_started_no_cherry_gpu_plan",
+  "training": {
+    "status": "started_on_amd_dml",
+    "host": "amd-win1",
+    "pid": 15084,
+    "steps_target": 50000,
+    "batch": 32,
+    "lr": 0.0001,
+    "checkpoint": "results/holoio3.safetensors",
+    "log": "results/holoio3_train.log",
+    "note": "Local training path per v0.29 because Cherry team plans list has no GPU plan; GPU trains only; eval/replay later on Mac apple_metal + AMD amd_vulkan; push only after eval/replay/publish checks"
+  }
+}
