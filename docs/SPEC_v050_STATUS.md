@@ -1,12 +1,12 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T11:23:26Z
+Generated: 2026-12-17T11:27:00Z
 
 - Total items: **258**
-- Fully hit (pass): **163** (63.2%)
+- Fully hit (pass): **164** (63.6%)
 - Partial: **44**
-- Miss: **51**
-- Miss rate (partial + miss): **36.8%** (95/258)
+- Miss: **50**
+- Miss rate (partial + miss): **36.4%** (94/258)
 - High-priority items: 41 pass / 24 partial / 19 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
@@ -28,7 +28,7 @@ Generated: 2026-12-17T11:23:26Z
 | 18 | 1 | 2 | 10 | 13 |
 | 19 | 5 | 9 | 8 | 22 |
 | 2 | 24 | 0 | 2 | 26 |
-| 20 | 62 | 7 | 15 | 84 |
+| 20 | 63 | 7 | 14 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
 | 4 | 1 | 0 | 2 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
@@ -43,8 +43,8 @@ Generated: 2026-12-17T11:23:26Z
 | ID | Section | Status | Requirement | Evidence / gap |
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
-| G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=71, rows=71, counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797506602, 'last_item': 1797506602, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797506603, 'last_item': 1797506601, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 43, 'holoio_only': 25, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797506816, 'last_item': 1797506815, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797506817, 'last_item': 1797506816, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -254,7 +254,7 @@ Generated: 2026-12-17T11:23:26Z
 | IO36 | 20 Formats | miss | ONNX export/served/imported | No ONNX artifact/export / GAP: Not built |
 | IO37 | 20 Formats | pass | Chat templates: base repo Jinja applied exactly as tokenizer_config ships | Chat templates pinned and rendered byte-exact from the base repo tokenizer_config: Qwen/Qwen3.5-0.8B rev 2fc06364715b (chat_template sha256 273d8e0e...), Qwen/Qwen4-35B-A3B rev c93e56b88723 (tokenizer-compat/chat_template.jinja sha256 33d8fe1c...); independent Jinja render matches official transformers 5.27.1 AutoTokenizer.apply_chat_template byte-exact for system+user messages with add_generation_prompt on both bases; specialist repos ship no tokenizer override; results/chat_template_conformance.json 12/12 true / GAP: Bases loaded with trust_remote_code for Qwen4 custom tokenizer; template pinned to fetched HF revisions |
 | IO38 | 20 Formats | pass | LoRA and rank-1 adapters as safetensors | results/adapters_lora + Qwen specialist adapters safetensors + abliteration rank-1 adapter artifacts |
-| IO39 | 20 Bench tie-in | miss | Every protocol adapter has its own bench conformance row (official SDK request/response round trip, streaming order, tool round trip, errors) | Live bench rows are suites only; no adapter conformance rows / GAP: Not built |
+| IO39 | 20 Bench tie-in | pass | Every protocol adapter has its own bench conformance row (official SDK request/response round trip, streaming order, tool round trip, errors) | Every protocol adapter has its own live bench conformance row in /holoio/v1/bench: 14 adapter_* rows (OpenAI chat, Anthropic Messages, Responses, Gemini/Ollama/llama.cpp, function calling, embeddings/rerank, provider shapes/files/batches, MCP 2026-07-28, WebSocket, Vercel stream, gRPC, A2A, AG-UI/ACP, moderation/input) with passed/items from conformance checks, live probe time_p50/p95 ms, credits charged via X-Holo-Credits-Charged headers and row_cost_usd/usd_per_item, tokens in/out, harness name+commit, label holoio_only; live bench cycle 20261217T040000Z now 85 rows, holoio_only 25; results/bench_adapter_conformance.json 3/3 checks true / GAP: Probe cost reflects one live probe per row at published credit pricing; rows are HoloIO-only (other_side unmatched) |
 | OR01 | 20 20.1 Organ | partial | Organ: hr1 receipt on every success, on every adapter and transport | Ed25519 hr1 receipts verified over exact response bytes/payloads on every live adapter and transport: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens + Live WS transcript, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket transcript receipt, Vercel AI SDK streams, gRPC Chat/ChatStream/Embed canonical payload + trailing metadata receipts, MCP 2026-07-28 responses, embeddings/rerank, Cohere chat, provider aliases, Azure, Bedrock Converse/ConverseStream, Vertex, Gemini Files, A2A/AG-UI/ACP (results/*_conformance.json) / GAP: Transports not yet built: WebRTC; SSE receipts are headers (WebSocket done frame, Live WS final message, and gRPC trailing metadata carry receipts) |
 | OR02 | 20 20.1 | pass | Organ: SSE transport | SSE transport live on OpenAI adapter (chat/completions and completions streaming) and Anthropic adapter (full event set) with hr1 Ed25519 receipts; aichat SSE also live (results/openai_adapter_conformance.json, results/anthropic_adapter_conformance.json) |
 | OR03 | 20 20.1 | pass | Organ: WebSocket transport | WebSocket transport organ live at wss://rpc.holosol.xyz/holoio/ws with streaming delta frames and signed hr1 receipt in the done frame; 11/11 conformance checks true (results/websocket_conformance.json) |
@@ -291,7 +291,7 @@ Generated: 2026-12-17T11:23:26Z
 | BD01 | 20 20.2 | pass | holoio.app/bench opens with digest then table generated from cycle JSON, never hand-written | Live https://holoio.app/bench 200; live /holoio/v1/bench 200 emits cycle/rows/counts consumed by site Bench.tsx |
 | BD02 | 20 20.2 | pass | Digest line 1: cycle id, start, progress suites done/index, items scored/total, running/finished | Live bench: cycle_id=20261217T040000Z, started_unix set, suites_done=19, index_suites=71, items_scored=27893, status=running |
 | BD03 | 20 20.2 | pass | Digest line 2: model, seed, boxes that ran it, cost so far USD | Live /holoio/v1/bench includes model=HoloIO-1, seed, harness_box=chi-1+lt-1, usd_so_far; site Bench.tsx digest renders model/seed/boxes/cost |
-| BD04 | 20 20.2 | pass | Digest line 3: counts only - suites with outside number, HoloIO only, harness pending | Live bench counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0} |
+| BD04 | 20 20.2 | pass | Digest line 3: counts only - suites with outside number, HoloIO only, harness pending | Live bench counts={'harness_pending': 43, 'holoio_only': 25, 'not_matched': 17, 'outside': 0} |
 | BD05 | 20 20.2 | miss | Digest line 4: biggest change since last finished cycle as a number, no adjective | No previous finished cycle comparison / biggest-change field in live bench JSON / GAP: Not implemented |
 | BD06 | 20 20.2 | partial | Each row line 1: what suite tests in under 15 words from fixed description file per suite | Live bench rows have descriptions; not verified all under 15 words or sourced from fixed description file / GAP: Unverified |
 | BD07 | 20 20.2 | partial | Each row line 2: score as passed/total and percent | Rows have passed/items; some rows items=null (harness pending); percent computed in UI; not all rows scored / GAP: Pending rows lack score |

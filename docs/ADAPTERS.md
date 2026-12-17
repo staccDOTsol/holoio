@@ -87,3 +87,14 @@ Evidence: results/input_moderation_conformance.json, scripts/conformance_input_m
 - `POST /v1/moderations`: OpenAI shape id/model/results[{flagged,categories,category_scores}] with 13 standard categories, string or list input, official openai SDK moderations.create pass, hr1 receipt. Classifier is a deterministic lexical keyword baseline, not a neural moderation model.
 - `POST /holoio/v1/input`: accepts JSON text, JSON base64, data: URLs (base64 and percent-encoded), multipart/form-data file upload, remote http/https URL fetch behind an SSRF guard (blocks private, loopback, link-local, multicast, reserved and non-http schemes), and raw bytes with Content-Type. Returns encoding, mime_type, bytes, sha256, text extraction for text-like content, source_url, and hr1 receipt.
 - Public OpenAPI 3.1 doc now lists 96 paths with operationIds; MCP tool `holoio_openapi_call` loads any public OpenAPI 3 document and invokes an operation by operationId or METHOD /path with SSRF blocking (results/mcp_2026_07_28_conformance.json 54/54).
+
+## Bench adapter conformance rows (IO39)
+
+Script: scripts/bench_adapter_conformance.py (publishes through scripts/bench_publish_adapter_rows_remote.py on lt-1 with bench_state lock).
+Evidence: results/bench_adapter_conformance.json (3/3 checks true).
+
+14 `adapter_*` rows are now in the live bench index and current cycle (cycle 20261217T040000Z, 85 rows, holoio_only 25). Each row carries:
+- passed/items from its conformance evidence JSON (official SDK round trip, streaming order, tool round trip, error shapes)
+- time_p50_ms/time_p95_ms from one live probe against rpc.holosol.xyz
+- tokens_in/tokens_out, credits charged from X-Holo-Credits-Charged, row_cost_usd and usd_per_item at 1 credit = $0.00005
+- harness name + commit, label holoio_only, other_side unmatched.

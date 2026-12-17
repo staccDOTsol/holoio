@@ -22,6 +22,7 @@ import os
 import pathlib
 import re
 import struct
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -34,6 +35,7 @@ try:
 except Exception:
     holoio_mcp = None
 
+_BILLING = threading.local()
 PUBLIC = "https://rpc.holosol.xyz"
 AICHAT = "https://aichat.fyi/v1/chat/completions"
 KEYFILE = pathlib.Path(os.environ.get("HOLOIO_ADAPTER_KEYFILE", "/etc/holoio/keys/holoio1_ed25519.json"))
@@ -166,6 +168,8 @@ def extract_session(headers) -> str:
 
 
 def upstream_chat(session: str, model: str, messages: list, max_tokens: int | None, extra: dict | None = None) -> dict:
+    _BILLING.credits = None
+    _BILLING.quote = None
     body = {"model": model or DEFAULT_MODEL, "messages": messages, "max_tokens": int(max_tokens or 512), "stream": False}
     if extra:
         for k in ("temperature", "top_p", "stop", "presence_penalty", "frequency_penalty", "seed"):
@@ -182,6 +186,8 @@ def upstream_chat(session: str, model: str, messages: list, max_tokens: int | No
         with urllib.request.urlopen(req, timeout=150) as r:
             raw = r.read()
             hdrs = {k.lower(): v for k, v in r.headers.items()}
+            _BILLING.credits = hdrs.get("x-holosol-credits-charged")
+            _BILLING.quote = hdrs.get("x-holoio-price-micro-usd")
             return {"status": r.status, "json": json.loads(raw), "headers": hdrs, "raw": raw}
     except urllib.error.HTTPError as e:
         raw = e.read()
@@ -793,7 +799,14 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Holosol-Session")
-        self.send_header("Access-Control-Expose-Headers", "X-Holo-Receipt, X-Holoio-Adapter, X-Aichat-Resolved-Model, X-Holoio-Upstream-Receipt-Sha256")
+        expose = "X-Holo-Receipt, X-Holoio-Adapter, X-Aichat-Resolved-Model, X-Holoio-Upstream-Receipt-Sha256, X-Holo-Credits-Charged, X-Holoio-Price-Micro-Usd"
+        self.send_header("Access-Control-Expose-Headers", expose)
+        cr = getattr(_BILLING, "credits", None)
+        qt = getattr(_BILLING, "quote", None)
+        if cr is not None:
+            self.send_header("X-Holo-Credits-Charged", str(cr))
+        if qt is not None:
+            self.send_header("X-Holoio-Price-Micro-Usd", str(qt))
         for k, v in (extra_headers or {}).items():
             self.send_header(k, str(v))
         self.end_headers()
@@ -1269,6 +1282,8 @@ class Handler(BaseHTTPRequestHandler):
                     self._ws_send_json(ev)
                 self._ws_send_json({"type": "done", "id": cid, "model": resolved, "finish_reason": "stop", "usage": usage,
                                     "sequence_number": seq, "content_sha256": out_sha, "transcript_sha256": sha256_hex(transcript),
+                                    "credits_charged": int(up["headers"].get("x-holosol-credits-charged") or 0),
+                                    "quote_micro_usd": int(up["headers"].get("x-holoio-price-micro-usd") or 0),
                                     "receipt": hdr, "adapter": "holoio-websocket"})
         except (EOFError, ConnectionError, BrokenPipeError, OSError):
             pass

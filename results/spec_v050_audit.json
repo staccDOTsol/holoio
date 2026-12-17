@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797506606.198347,
+  "generated_at_unix": 1797506820.809479,
   "total_items": 258,
   "counts": {
-    "pass": 163,
+    "pass": 164,
     "partial": 44,
-    "miss": 51
+    "miss": 50
   },
-  "fully_hit": 163,
-  "hit_rate": 0.6318,
-  "miss_rate_strict_partial_and_miss": 0.3682,
-  "miss_rate_miss_only": 0.1977,
+  "fully_hit": 164,
+  "hit_rate": 0.6357,
+  "miss_rate_strict_partial_and_miss": 0.3643,
+  "miss_rate_miss_only": 0.1938,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,9 +146,9 @@
       "total": 22
     },
     "20": {
-      "pass": 62,
+      "pass": 63,
       "partial": 7,
-      "miss": 15,
+      "miss": 14,
       "total": 84
     }
   },
@@ -172,7 +172,7 @@
       "section": "Goal",
       "title": "Every good public benchmark capability row in bench index is run (whole index every cycle, not sample)",
       "status": "partial",
-      "evidence": "Live bench endpoint: index_suites=71, rows=71, counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0}, status=running",
+      "evidence": "Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 43, 'holoio_only': 25, 'not_matched': 17, 'outside': 0}, status=running",
       "gap": "43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle",
       "priority": "high"
     },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797506602, 'last_item': 1797506602, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797506603, 'last_item': 1797506601, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797506816, 'last_item': 1797506815, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797506817, 'last_item': 1797506816, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -2070,9 +2070,9 @@
       "id": "IO39",
       "section": "20 Bench tie-in",
       "title": "Every protocol adapter has its own bench conformance row (official SDK request/response round trip, streaming order, tool round trip, errors)",
-      "status": "miss",
-      "evidence": "Live bench rows are suites only; no adapter conformance rows",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "Every protocol adapter has its own live bench conformance row in /holoio/v1/bench: 14 adapter_* rows (OpenAI chat, Anthropic Messages, Responses, Gemini/Ollama/llama.cpp, function calling, embeddings/rerank, provider shapes/files/batches, MCP 2026-07-28, WebSocket, Vercel stream, gRPC, A2A, AG-UI/ACP, moderation/input) with passed/items from conformance checks, live probe time_p50/p95 ms, credits charged via X-Holo-Credits-Charged headers and row_cost_usd/usd_per_item, tokens in/out, harness name+commit, label holoio_only; live bench cycle 20261217T040000Z now 85 rows, holoio_only 25; results/bench_adapter_conformance.json 3/3 checks true",
+      "gap": "Probe cost reflects one live probe per row at published credit pricing; rows are HoloIO-only (other_side unmatched)",
       "priority": "med"
     },
     {
@@ -2404,7 +2404,7 @@
       "section": "20 20.2",
       "title": "Digest line 3: counts only - suites with outside number, HoloIO only, harness pending",
       "status": "pass",
-      "evidence": "Live bench counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0}",
+      "evidence": "Live bench counts={'harness_pending': 43, 'holoio_only': 25, 'not_matched': 17, 'outside': 0}",
       "gap": "",
       "priority": "med"
     },
