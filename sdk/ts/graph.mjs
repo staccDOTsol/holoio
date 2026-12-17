@@ -92,3 +92,21 @@ export async function fetchPricing(registryUrl = 'https://rpc.holosol.xyz', { fe
   if (!res.ok) throw new Error(`pricing failed: HTTP ${res.status}`);
   return res.json();
 }
+
+
+/** Submit a signed+PoW qwg/cairn/1 post to the live cairn API. */
+export async function cairnSubmit(post, { api = 'https://rpc.holosol.xyz', bits = 8, fetchImpl = fetch } = {}) {
+  const res = await fetchImpl(`${api.replace(/\/$/, '')}/holoio/v1/cairns`, {
+    method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ post, bits }),
+  });
+  if (!res.ok) throw new Error(`cairn submit failed: HTTP ${res.status}`);
+  return res.json();
+}
+
+/** Fetch API-derived cairn task state. */
+export async function cairnState({ api = 'https://rpc.holosol.xyz', fetchImpl = fetch } = {}) {
+  const res = await fetchImpl(`${api.replace(/\/$/, '')}/holoio/v1/cairns/state`, { headers: { accept: 'application/json' } });
+  if (!res.ok) throw new Error(`cairn state failed: HTTP ${res.status}`);
+  return res.json();
+}

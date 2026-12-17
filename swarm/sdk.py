@@ -89,6 +89,8 @@ __all__ = [
     "fetch_pricing",
     "cairn_make_post",
     "cairn_verify_post",
+    "cairn_submit",
+    "cairn_state",
 ]
 
 STATE_SCHEMA = "holoio-swarm-sdk-state/1"
@@ -1716,3 +1718,20 @@ def cairn_verify_post(post: dict, bits: int = 8) -> dict:
     return {"ok": True, "kind": cairn.get("kind"), "author": post["author"],
             "hash": gb.cairn_hash(cairn, post["author"]), "post_hash": gb.post_hash(post),
             "pow_bits": gb.leading_zero_bits(gb.pow_digest(prefix, post["nonce"])), "post": post}
+
+
+def cairn_submit(post: dict, api: str = "https://rpc.holosol.xyz", bits: int = 8, timeout: float = 20.0) -> dict:
+    """Submit a signed+PoW post to the live cairn API (API verifies + derives task state)."""
+    import json as _json, urllib.request as _u
+    body = _json.dumps({"post": post, "bits": bits}).encode()
+    req = _u.Request(api.rstrip("/") + "/holoio/v1/cairns", data=body, headers={"content-type": "application/json", "accept": "application/json", "user-agent": "holoio-sdk/1"})
+    with _u.urlopen(req, timeout=timeout) as r:
+        return _json.loads(r.read().decode("utf-8", "replace"))
+
+
+def cairn_state(api: str = "https://rpc.holosol.xyz", timeout: float = 20.0) -> dict:
+    """Fetch API-derived cairn task state."""
+    import json as _json, urllib.request as _u
+    req = _u.Request(api.rstrip("/") + "/holoio/v1/cairns/state", headers={"accept": "application/json", "user-agent": "holoio-sdk/1"})
+    with _u.urlopen(req, timeout=timeout) as r:
+        return _json.loads(r.read().decode("utf-8", "replace"))
