@@ -26,16 +26,37 @@ Live endpoint: `POST https://n3vx92vid6irhx-19123.proxy.runpod.net/route` (serve
    (x trust) to select inside the bucket. On singleton buckets the choice is
    already fixed; ambiguous buckets genuinely use Arrow.
 
+## Auto routing in aichat.fyi
+
+- Auto always calls the Arrow router first (`POST /route` on serve-b). If
+  `two_hop.margin >= 0.35`, the chosen specialist category is served (Qwen4
+  specialist entry preferred once live, else Qwen3.5-0.8B); otherwise Auto
+  falls back to a graph-discovered chat model (code/complex prompts prefer
+  Qwen4-35B-A3B, simple prompts prefer Qwen3.5-9B).
+- Fast selects Qwen3.5-9B graph chat; Cheap selects Qwen4-35B-A3B graph chat;
+  both still carry the Arrow probe result in receipts.
+- Receipts include `holoio.arrow` (chosen, margin, candidates, gated, gks,
+  method, specialist_used), `holoio.layers`, `holoio.specialists`,
+  `holoio.value_add`, and live `holoio.pricing` bonding-curve quote headers.
+- Low-confidence Arrow probes are explicitly labeled `< 0.35 -> graph chat`
+  in the UI, not as an "Arrow pick".
+
 ## Evidence (self-run, not independently verified)
 
 - `GET /health` on serve-b reports `arrow.method = "arrow+genknowsub+trust"`,
   `gks: true`, `modules: 114`, active experts 14, gated `legal`.
-- Fresh-prompt evaluation (4 prompts per category, 15 categories = 60 prompts):
-  `56/60` routed correctly; all 56 prompts in non-gated categories were correct;
-  the 4 legal prompts cannot be selected because legal is gated out. Note: for
-  these generated prompts the classifier's active top1-top2 margin was >= 0.82, so
-  eligible prompts narrow to singleton buckets; Arrow arbitration is exercised on
-  lower-margin/novel prompts.
+- Fresh-prompt evaluation (4 prompts per category, 15 categories = 60 prompts,
+  `results/arrow_live_eval.json`, live endpoint):
+  `56/60` routed correctly; all 56 prompts in non-gated categories were correct
+  (14 categories x 4/4); the 4 legal prompts cannot be selected because legal is
+  gated out. Note: for these generated prompts the classifier's active top1-top2
+  margin was >= 0.82, so eligible prompts narrow to singleton buckets; Arrow
+  arbitration is exercised on lower-margin/novel prompts.
+- Live Auto spot checks: `test` -> Qwen3.5-9B graph chat (Arrow margin 0.098 <
+  0.35); casual code-writing -> Qwen4-35B-A3B graph chat (margin 0.091 < 0.35);
+  `Convert hex 0xff to decimal...` -> Arrow margin 0.847 -> crypto specialist
+  (255); `Simple interest...` -> margin 0.867 -> finance specialist (40);
+  `Classify payload <script>...` -> margin 0.948 -> security specialist (XSS).
 - Unit tests: `tests/test_swarm_router.py` 29/29 pass (fingerprint, GenKnowSub,
   gating, trust, two-hop, batched grouped apply, synthetic benchmark).
 
