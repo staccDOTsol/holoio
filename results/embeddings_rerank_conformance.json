@@ -1,0 +1,128 @@
+{
+  "schema": "holoio/embeddings-rerank-conformance/1",
+  "generated_unix": 1797505549,
+  "checks": {
+    "openai_embeddings_shape": true,
+    "openai_embeddings_receipt": true,
+    "openai_embeddings_deterministic": true,
+    "openai_embeddings_lexical_ordering": true,
+    "openai_sdk_embeddings": true,
+    "gemini_embed_content": true,
+    "gemini_embed_receipt": true,
+    "gemini_batch_embed": true,
+    "gemini_sdk_embed": true,
+    "ollama_embed": true,
+    "ollama_embed_receipt": true,
+    "ollama_embeddings_legacy": true,
+    "ollama_sdk_embed": true,
+    "cohere_embed_shape": true,
+    "cohere_embed_receipt": true,
+    "cohere_rerank_order": true,
+    "cohere_rerank_receipt": true,
+    "cohere_rerank_top_n": true,
+    "jina_rerank_order": true,
+    "jina_rerank_receipt": true,
+    "jina_rerank_top_n": true,
+    "embeddings_empty_input_400": true,
+    "embeddings_missing_key_401": true
+  },
+  "details": {
+    "openai_embeddings": {
+      "status": 200,
+      "count": 2,
+      "dims": 64,
+      "usage": {
+        "prompt_tokens": 11,
+        "total_tokens": 11
+      },
+      "receipt": true
+    },
+    "openai_ordering": {
+      "sim_related": 0.6742,
+      "sim_unrelated": -0.169,
+      "default_dims": 256
+    },
+    "openai_sdk": {
+      "count": 2,
+      "dims": 128,
+      "usage": 11
+    },
+    "gemini_embed": {
+      "status": 200,
+      "dims": 32,
+      "receipt": true,
+      "error": null
+    },
+    "gemini_batch_embed": {
+      "status": 200,
+      "count": 2,
+      "dims": 256,
+      "receipt": true
+    },
+    "gemini_sdk": {
+      "count": 2,
+      "dims": 256
+    },
+    "ollama_embed": {
+      "status": 200,
+      "count": 2,
+      "dims": 256,
+      "receipt": true,
+      "error": null
+    },
+    "ollama_embeddings_legacy": {
+      "status": 200,
+      "dims": 256,
+      "receipt": true
+    },
+    "ollama_sdk": {
+      "count": 2,
+      "dims": 256
+    },
+    "cohere_embed": {
+      "status": 200,
+      "count": 2,
+      "dims": 48,
+      "meta": {
+        "api_version": {
+          "version": "2"
+        },
+        "billed_units": {
+          "input_tokens": 11
+        }
+      },
+      "receipt": true
+    },
+    "cohere_rerank": {
+      "status": 200,
+      "indices": [
+        1,
+        2,
+        0
+      ],
+      "scores": [
+        0.8371,
+        0.649071,
+        0.425464
+      ],
+      "receipt": true,
+      "error": null
+    },
+    "jina_rerank": {
+      "status": 200,
+      "indices": [
+        1,
+        2,
+        0
+      ],
+      "scores": [
+        0.8371,
+        0.649071,
+        0.425464
+      ],
+      "receipt": true,
+      "error": null
+    }
+  },
+  "all_checks_true": true
+}

@@ -1,12 +1,12 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T11:04:55Z
+Generated: 2026-12-17T11:06:16Z
 
 - Total items: **258**
-- Fully hit (pass): **140** (54.3%)
+- Fully hit (pass): **142** (55.0%)
 - Partial: **51**
-- Miss: **67**
-- Miss rate (partial + miss): **45.7%** (118/258)
+- Miss: **65**
+- Miss rate (partial + miss): **45.0%** (116/258)
 - High-priority items: 40 pass / 24 partial / 20 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
@@ -28,7 +28,7 @@ Generated: 2026-12-17T11:04:55Z
 | 18 | 1 | 2 | 10 | 13 |
 | 19 | 5 | 9 | 8 | 22 |
 | 2 | 24 | 0 | 2 | 26 |
-| 20 | 39 | 14 | 31 | 84 |
+| 20 | 41 | 14 | 29 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
 | 4 | 1 | 0 | 2 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T11:04:55Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=71, rows=71, counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505492, 'last_item': 1797505491, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505492, 'last_item': 1797505492, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505570, 'last_item': 1797505570, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505571, 'last_item': 1797505571, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -226,7 +226,7 @@ Generated: 2026-12-17T11:04:55Z
 | IO08 | 20 Chat | miss | Hugging Face Inference task endpoints including SSE text-generation | No HF Inference adapter / GAP: Not built |
 | IO09 | 20 Chat | miss | Cohere/Mistral/Groq/Together/DeepSeek/xAI/OpenRouter native chat APIs | No native provider adapters / GAP: Not built |
 | IO10 | 20 Chat | miss | AWS Bedrock Converse/ConverseStream, Vertex predict, Azure deployments path | No cloud provider adapters / GAP: Not built |
-| IO11 | 20 Modality | miss | Embeddings: OpenAI /v1/embeddings, Gemini embedContent, Cohere embed, Ollama /api/embed | No embeddings endpoint / GAP: Not built |
+| IO11 | 20 Modality | pass | Embeddings: OpenAI /v1/embeddings, Gemini embedContent, Cohere embed, Ollama /api/embed | Embeddings live in every listed shape via holoio-openai-adapter: OpenAI /v1/embeddings (official openai 3.72.0 SDK), Gemini embedContent + batchEmbedContents (official google-genai 3.11.1 SDK), Cohere /v2/embed, Ollama /api/embed + legacy /api/embeddings (official ollama SDK); deterministic lexical hashing embeddings (blake2b unigrams+bigrams, L2 normalized, dims parameter); hr1 receipts on every response; conformance 23/23 including rerank (results/embeddings_rerank_conformance.json) / GAP: Deterministic lexical hashing embeddings, not a neural embedding model; exact and replayable by construction |
 | IO12 | 20 Modality | miss | Speech to text: OpenAI /v1/audio/transcriptions/translations, Whisper servers, Deepgram-style WebSocket | No ASR adapter / GAP: Not built |
 | IO13 | 20 Modality | miss | Text to speech: OpenAI /v1/audio/speech, ElevenLabs-style streaming | No TTS adapter / GAP: Not built |
 | IO14 | 20 Modality | miss | Images: OpenAI /v1/images/generations and edits, Gemini image output | No image generation adapter / GAP: Not built |
@@ -278,7 +278,7 @@ Generated: 2026-12-17T11:04:55Z
 | OR21 | 20 20.1 | pass | Should be: MCP Apps extension UI resources | MCP Apps extension io.modelcontextprotocol/ui live: resource ui://holoio/bench.html mimeType text/html;profile=mcp-app with _meta.ui.csp connect/resource domains, tool holoio_ui_bench _meta.ui.resourceUri plus resource_link content item, live bench numbers; resources/read returns the app HTML with ttlMs/cacheScope (results/mcp_2026_07_28_conformance.json) |
 | OR22 | 20 20.1 | pass | Should be: OpenAPI 3.1 description of every route | Live OpenAPI 3.1 JSON at https://rpc.holosol.xyz/holoio/openapi.json with 40 paths covering HoloIO gateway, protocol cairns, Cairn engine and run API routes, discovery and health; deployed on lt-1/chi-1 |
 | OR23 | 20 20.1 | pass | Should be: OpenTelemetry GenAI conventions + traceparent in MCP _meta | OpenTelemetry trace context + GenAI conventions live in MCP: _meta.traceparent validated (W3C 00-trace-span-flags), child traceparent + tracestate/baggage echoed in result _meta, spans recorded with gen_ai.system/operation.name/request.model/response.model/usage input+output tokens plus mcp.method.name/mcp.tool.name at /holoio/mcp/spans (results/mcp_2026_07_28_conformance.json traceparent_child_span_echo/otel_spans_traceparent_correlated/otel_genai_attributes true) |
-| OR24 | 20 20.1 | miss | Should be: Embeddings and rerank | Not built |
+| OR24 | 20 20.1 | pass | Should be: Embeddings and rerank | Embeddings and rerank live: OpenAI /v1/embeddings, Gemini embedContent/batchEmbedContents, Cohere /v2/embed, Ollama /api/embed+/api/embeddings, Cohere /v2/rerank and Jina /v1/rerank with deterministic relevance scores, top_n, usage/billed units and hr1 receipts; conformance 23/23 (results/embeddings_rerank_conformance.json) / GAP: Vectors are deterministic lexical hashing embeddings, not neural |
 | OR25 | 20 20.1 | pass | Should be: GGUF export | HoloIO-1 GGUF exists and runs in llama.cpp Vulkan parity tests |
 | OR26 | 20 20.1 | miss | Can be: OpenAI Realtime / Gemini Live | Not built |
 | OR27 | 20 20.1 | miss | Can be: Speech to text, text to speech, images via MIME pipeline | Not built |

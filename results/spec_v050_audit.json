@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797505495.755799,
+  "generated_at_unix": 1797505576.0129669,
   "total_items": 258,
   "counts": {
-    "pass": 140,
+    "pass": 142,
     "partial": 51,
-    "miss": 67
+    "miss": 65
   },
-  "fully_hit": 140,
-  "hit_rate": 0.5426,
-  "miss_rate_strict_partial_and_miss": 0.4574,
-  "miss_rate_miss_only": 0.2597,
+  "fully_hit": 142,
+  "hit_rate": 0.5504,
+  "miss_rate_strict_partial_and_miss": 0.4496,
+  "miss_rate_miss_only": 0.2519,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,9 +146,9 @@
       "total": 22
     },
     "20": {
-      "pass": 39,
+      "pass": 41,
       "partial": 14,
-      "miss": 31,
+      "miss": 29,
       "total": 84
     }
   },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505492, 'last_item': 1797505491, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505492, 'last_item': 1797505492, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505570, 'last_item': 1797505570, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505571, 'last_item': 1797505571, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1818,9 +1818,9 @@
       "id": "IO11",
       "section": "20 Modality",
       "title": "Embeddings: OpenAI /v1/embeddings, Gemini embedContent, Cohere embed, Ollama /api/embed",
-      "status": "miss",
-      "evidence": "No embeddings endpoint",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "Embeddings live in every listed shape via holoio-openai-adapter: OpenAI /v1/embeddings (official openai 3.72.0 SDK), Gemini embedContent + batchEmbedContents (official google-genai 3.11.1 SDK), Cohere /v2/embed, Ollama /api/embed + legacy /api/embeddings (official ollama SDK); deterministic lexical hashing embeddings (blake2b unigrams+bigrams, L2 normalized, dims parameter); hr1 receipts on every response; conformance 23/23 including rerank (results/embeddings_rerank_conformance.json)",
+      "gap": "Deterministic lexical hashing embeddings, not a neural embedding model; exact and replayable by construction",
       "priority": "med"
     },
     {
@@ -2286,9 +2286,9 @@
       "id": "OR24",
       "section": "20 20.1",
       "title": "Should be: Embeddings and rerank",
-      "status": "miss",
-      "evidence": "Not built",
-      "gap": "",
+      "status": "pass",
+      "evidence": "Embeddings and rerank live: OpenAI /v1/embeddings, Gemini embedContent/batchEmbedContents, Cohere /v2/embed, Ollama /api/embed+/api/embeddings, Cohere /v2/rerank and Jina /v1/rerank with deterministic relevance scores, top_n, usage/billed units and hr1 receipts; conformance 23/23 (results/embeddings_rerank_conformance.json)",
+      "gap": "Vectors are deterministic lexical hashing embeddings, not neural",
       "priority": "med"
     },
     {

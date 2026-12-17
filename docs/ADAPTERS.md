@@ -44,3 +44,12 @@ Evidence: results/vercel_ai_stream_conformance.json, scripts/conformance_vercel.
 - Both streams carry `X-Holo-Receipt` hr1 Ed25519 receipt over exact body bytes.
 
 Not exercised: the npm `ai` client library itself; conformance checks the wire protocol directly.
+
+## Embeddings and rerank (23/23 conformance)
+
+Evidence: results/embeddings_rerank_conformance.json, scripts/conformance_embeddings_rerank.py.
+
+- OpenAI `/v1/embeddings` (official openai SDK pass), Gemini `:embedContent` and `:batchEmbedContents` (official google-genai SDK pass), Ollama `/api/embed` and legacy `/api/embeddings` (official ollama SDK pass), Cohere `/v2/embed`.
+- Rerank: Cohere `/v2/rerank` and Jina `/v1/rerank` return `results[{index,relevance_score,document}]` sorted descending with top_n and usage/billed units.
+- Every response carries a verified Ed25519 hr1 receipt over exact body bytes.
+- Implementation is deterministic lexical hashing embeddings: blake2b hashed token unigrams + bigrams into 256 dims (configurable), L2 normalized. This is exact and replayable but NOT a neural semantic embedding model; document as an honest limit.

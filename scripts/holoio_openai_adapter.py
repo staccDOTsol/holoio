@@ -576,6 +576,35 @@ def merge_planner_system(msgs, planner_text):
     return [{"role": "system", "content": planner_text}] + [m for m in msgs if m.get("role") != "system"]
 
 
+def deterministic_embed(text: str, dims: int = 256) -> list[float]:
+    """Deterministic lexical hashing embedding: blake2b hashed unigrams + bigrams, L2 normalized."""
+    import math as _math
+    toks = re.findall(r"[a-z0-9]+", (text or "").lower())
+    feats = list(toks) + [toks[i] + "_" + toks[i + 1] for i in range(len(toks) - 1)]
+    vec = [0.0] * dims
+    if feats:
+        tf = {}
+        for f in feats:
+            tf[f] = tf.get(f, 0) + 1
+        for f, c in tf.items():
+            d = hashlib.blake2b(f.encode("utf-8"), digest_size=8).digest()
+            idx = int.from_bytes(d[:4], "big") % dims
+            sign = 1.0 if (d[4] & 1) else -1.0
+            vec[idx] += sign * (1.0 + _math.log(c))
+        norm = _math.sqrt(sum(x * x for x in vec))
+        if norm > 0:
+            vec = [round(x / norm, 8) for x in vec]
+    return vec
+
+
+def cosine_sim(a: list[float], b: list[float]) -> float:
+    return float(sum(x * y for x, y in zip(a, b)))
+
+
+def dot_tokens(text: str) -> int:
+    return len(re.findall(r"[A-Za-z0-9]+", text or ""))
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -1153,6 +1182,114 @@ class Handler(BaseHTTPRequestHandler):
         extra.update({"x-vercel-ai-ui-message-stream": "v1", "X-Holo-Receipt": hdr, "X-Holoio-Adapter": "vercel-ai-ui-message-stream"})
         return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
 
+    def _handle_embeddings_rerank(self, path: str, req: dict, session: str):
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._error(503, "Finalized Solana slot unavailable", "receipt_slot_unavailable", "service_unavailable_error")
+        def send_json(obj: dict, adapter_name: str, in_obj, model: str):
+            body = json.dumps(obj, separators=(",", ":")).encode()
+            hdr, _ = make_receipt_header(body, sha256_hex(canonical_json(in_obj)), sha256_hex(body), model, model, slot)
+            return self._send(200, body, extra_headers={"X-Holo-Receipt": hdr, "X-Holoio-Adapter": adapter_name})
+        # OpenAI embeddings
+        if path == "/v1/embeddings":
+            inp = req.get("input")
+            if isinstance(inp, str):
+                texts = [inp]
+            elif isinstance(inp, list) and inp and all(isinstance(x, str) for x in inp):
+                texts = inp
+            else:
+                return self._error(400, "input must be a string or non-empty list of strings", "invalid_input")
+            dims = max(8, min(int(req.get("dimensions") or 256), 1024))
+            model = str(req.get("model") or "holoio-embed-hash-256")
+            data = [{"object": "embedding", "index": i, "embedding": deterministic_embed(t, dims)} for i, t in enumerate(texts)]
+            tokens = sum(dot_tokens(t) for t in texts)
+            obj = {"object": "list", "data": data, "model": model, "usage": {"prompt_tokens": tokens, "total_tokens": tokens}}
+            return send_json(obj, "openai-embeddings", {"model": model, "input": texts, "dimensions": dims}, model)
+        # Gemini embedContent / batchEmbedContents
+        gm = re.match(r"^/v1beta/models/(.+?):(embedContent|batchEmbedContents)$", path)
+        if gm:
+            from urllib.parse import unquote as _uq
+            model = _uq(gm.group(1)); action = gm.group(2)
+            if action == "embedContent":
+                cont = req.get("content") or (req.get("contents") or [{}])[0] if isinstance(req.get("contents"), list) else (req.get("content") or {})
+                parts = (cont or {}).get("parts") or []
+                text = " ".join(str(p.get("text") or "") for p in parts if isinstance(p, dict))
+                dims = max(8, min(int(((req.get("outputDimensionality") or (req.get("embeddingConfig") or {}).get("outputDimensionality")) or 256)), 1024))
+                vec = deterministic_embed(text, dims); n = dot_tokens(text)
+                obj = {"embedding": {"values": vec}}
+                return send_json(obj, "google-gemini-embed", {"model": model, "content": cont}, model)
+            reqs = req.get("requests") or []
+            embs = []
+            for r in reqs:
+                cont = r.get("content") or {}
+                text = " ".join(str(p.get("text") or "") for p in (cont.get("parts") or []) if isinstance(p, dict))
+                dims = max(8, min(int(((r.get("outputDimensionality") or (req.get("outputDimensionality")) or 256))), 1024))
+                embs.append({"values": deterministic_embed(text, dims)})
+            obj = {"embeddings": embs}
+            return send_json(obj, "google-gemini-batch-embed", {"model": model, "requests": reqs}, model)
+        # Ollama embed
+        if path == "/api/embed":
+            inp = req.get("input")
+            if isinstance(inp, str):
+                texts = [inp]
+            elif isinstance(inp, list) and all(isinstance(x, str) for x in inp):
+                texts = inp
+            else:
+                return self._error(400, "input must be a string or list of strings", "invalid_input")
+            model = str(req.get("model") or "holoio-embed-hash-256")
+            embs = [deterministic_embed(t, 256) for t in texts]
+            obj = {"model": model, "embeddings": embs, "total_duration": 0, "load_duration": 0, "prompt_eval_count": sum(dot_tokens(t) for t in texts)}
+            return send_json(obj, "ollama-embed", {"model": model, "input": texts}, model)
+        if path == "/api/embeddings":
+            model = str(req.get("model") or "holoio-embed-hash-256")
+            prompt = str(req.get("prompt") or "")
+            obj = {"embedding": deterministic_embed(prompt, 256)}
+            return send_json(obj, "ollama-embeddings", {"model": model, "prompt": prompt}, model)
+        # Cohere v2 embed
+        if path == "/v2/embed":
+            texts = req.get("texts")
+            if not isinstance(texts, list) or not all(isinstance(x, str) for x in texts):
+                return self._error(400, "texts must be a list of strings", "invalid_input")
+            model = str(req.get("model") or "holoio-embed-hash-256")
+            dims = max(8, min(int(((req.get("output_dimension") or (req.get("embedding_types") or {}) if False else req.get("output_dimension")) or 256)), 1024))
+            embs = [deterministic_embed(t, dims) for t in texts]
+            tokens = sum(dot_tokens(t) for t in texts)
+            obj = {"id": "emb_" + uuid.uuid4().hex[:20], "embeddings": {"float": embs}, "texts": texts,
+                   "meta": {"api_version": {"version": "2"}, "billed_units": {"input_tokens": tokens}}}
+            return send_json(obj, "cohere-embed", {"model": model, "texts": texts}, model)
+        # Rerank: Cohere /v2/rerank and Jina /v1/rerank
+        if path in ("/v2/rerank", "/v1/rerank"):
+            query = str(req.get("query") or "")
+            docs_in = req.get("documents")
+            if not isinstance(docs_in, list) or not docs_in:
+                return self._error(400, "documents must be a non-empty list", "invalid_input")
+            docs = []
+            for d in docs_in:
+                if isinstance(d, str):
+                    docs.append(d)
+                elif isinstance(d, dict):
+                    docs.append(str(d.get("text") or d.get("content") or ""))
+                else:
+                    docs.append(str(d))
+            top_n = int(req.get("top_n") or len(docs))
+            model = str(req.get("model") or "holoio-rerank-hash")
+            qv = deterministic_embed(query, 256)
+            scored = []
+            for i, d in enumerate(docs):
+                sim = cosine_sim(qv, deterministic_embed(d, 256))
+                score = round((sim + 1.0) / 2.0, 6)
+                scored.append({"index": i, "relevance_score": score, "document": {"text": d}})
+            scored.sort(key=lambda x: (-x["relevance_score"], x["index"]))
+            results = scored[:max(1, min(top_n, len(scored)))]
+            tokens = dot_tokens(query) + sum(dot_tokens(d) for d in docs)
+            if path == "/v2/rerank":
+                obj = {"id": "rr_" + uuid.uuid4().hex[:20], "results": results,
+                       "meta": {"api_version": {"version": "2"}, "billed_units": {"search_units": 1, "input_tokens": tokens}}}
+                return send_json(obj, "cohere-rerank", {"model": model, "query": query, "documents": docs, "top_n": top_n}, model)
+            obj = {"model": model, "usage": {"prompt_tokens": tokens, "total_tokens": tokens}, "results": results}
+            return send_json(obj, "jina-rerank", {"model": model, "query": query, "documents": docs, "top_n": top_n}, model)
+        return self._error(404, "Not found", "not_found")
+
     def do_DELETE(self):
         path = self.path.split("?", 1)[0]
         if path.startswith("/holoio/mcp"):
@@ -1430,7 +1567,9 @@ class Handler(BaseHTTPRequestHandler):
                     pass
             return self._send(status, body if body else b"", content_type=ct, extra_headers=hdrs)
         is_gemini = path.startswith("/v1beta/models/")
-        if path not in ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches", "/api/chat", "/api/generate", "/completion", "/v1/responses", "/holoio/v1/stream") and not is_gemini:
+        is_embed_path = bool(re.match(r"^/v1beta/models/(.+?):(embedContent|batchEmbedContents)$", path))
+        if path not in ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches", "/api/chat", "/api/generate", "/completion", "/v1/responses", "/holoio/v1/stream",
+                        "/v1/embeddings", "/v1/rerank", "/v2/embed", "/v2/rerank", "/api/embed", "/api/embeddings") and not is_gemini:
             return self._error(404, "Not found", "not_found")
         try:
             n = int(self.headers.get("Content-Length") or 0)
@@ -1453,6 +1592,10 @@ class Handler(BaseHTTPRequestHandler):
             if not session:
                 return self._error(401, "Provide Authorization: Bearer hs_... or X-Holosol-Session", "missing_api_key")
             return self._handle_vercel_stream_post(req, session)
+        if (is_embed_path or path in ("/v1/embeddings", "/v1/rerank", "/v2/embed", "/v2/rerank", "/api/embed", "/api/embeddings")):
+            if not session:
+                return self._error(401, "Provide Authorization: Bearer hs_... or X-Holosol-Session (or key query for Gemini)", "missing_api_key")
+            return self._handle_embeddings_rerank(path, req, session)
         if is_gemini and not session:
             return self._error(401, "Provide key query or x-goog-api-key", "missing_api_key")
         if is_gemini:
