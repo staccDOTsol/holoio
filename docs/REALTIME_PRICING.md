@@ -58,5 +58,5 @@ holo price simulate
 ## Live status (honest)
 
 - Module + tests + simulation are implemented and passing.
-- Live billing today still charges flat 2 credits ($0.0001) per aichat reply.
+- Live billing now derives the chat debit from the live quote: aichat passes costCredits = half-up nearest whole credit from effective_price_micro_usd (1 credit = 50 micro-USD) to HoloSol ChatBilling; verified live paid call quote 131 micro-USD (2.62 cr) -> charged 3 credits with signed receipt. Exact quote micro-USD is exposed separately; HoloSol ledger remains integer credits.
 - Wiring the scoped curves into live x402/aichat billing is a remaining item.

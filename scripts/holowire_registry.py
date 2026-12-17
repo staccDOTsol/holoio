@@ -225,7 +225,7 @@ def _pricing_payload():
                                 "node": {"bump_bps": 700, "half_life_s": 30, "ceiling_bps": 50000}},
                 "base_micro_usd": 100, "floor_micro_usd": 2, "ceiling_micro_usd": 5000,
                 "micro_usd_per_credit": 50, "paid_obligation_events": len(obs), "models": per_model,
-                "live_billing": "aichat charges flat 2 credits ($0.0001); scoped quotes are live here and exposed for metering",
+                "live_billing": "aichat derives chargeCredits from this live scoped quote: half-up nearest integer credit from effective_price_micro_usd (1 credit = 50 micro-USD); HoloSol ChatBilling consumes costCredits and records paid obligations; exact quote micro-USD exposed separately",
                 "generated_unix": now}
     except Exception as e:
         return {"service": "holoio-pricing/1", "error": type(e).__name__ + ": " + str(e)[:200], "paid_obligation_events": len(obs), "generated_unix": now}

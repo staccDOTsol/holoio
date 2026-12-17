@@ -1,0 +1,38 @@
+{
+  "schema": "holoio/pricing_billing_live_probe/1",
+  "model": "holowire-qwen3.5-9b",
+  "generated_unix": 1797499946,
+  "steps": [
+    {
+      "i": 0,
+      "status": 200,
+      "charged": "3",
+      "price_micro_usd": "131",
+      "price_credits": "2.62",
+      "price_charged": "3",
+      "mode": "scoped_bonding_curve",
+      "remaining": "19895",
+      "receipt_present": true,
+      "pricing": {
+        "mode": "scoped_bonding_curve",
+        "effective_price_micro_usd": 131,
+        "credits_equiv": "2.62",
+        "surges_bps": {
+          "base": 10331,
+          "global": 10176,
+          "node": 11473,
+          "variant": 10845
+        },
+        "charged_credits": 3,
+        "billing": "scoped_bonding_curve_charge",
+        "charge_rule": "half_up_nearest_whole_credit_from_micro_usd"
+      },
+      "output": "Hello",
+      "receipt_verified": true,
+      "receipt_slot": 482556343
+    }
+  ],
+  "dynamic_charge_seen": true,
+  "all_receipts_verified": true,
+  "note": "live aichat paid calls; HoloSol billing derives charge from /holoio/v1/pricing quote (half-up nearest integer credit); receipt verified"
+}
