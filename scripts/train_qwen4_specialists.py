@@ -88,7 +88,7 @@ def main():
     tok = AutoTokenizer.from_pretrained(a.model, trust_remote_code=True)
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
-    base = AutoModelForImageTextToText.from_pretrained(a.model, trust_remote_code=True, device_map="auto", dtype=torch.bfloat16)
+    base = AutoModelForImageTextToText.from_pretrained(a.model, trust_remote_code=True, device_map="balanced", dtype=torch.bfloat16)
     print(json.dumps({"phase": "loaded", "elapsed_s": round(time.time() - t0, 1)}), flush=True)
 
     target_names = []

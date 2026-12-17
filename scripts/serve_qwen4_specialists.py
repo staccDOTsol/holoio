@@ -115,7 +115,7 @@ def main():
     t = time.time()
     tok = AutoTokenizer.from_pretrained(a.base, trust_remote_code=True)
     if tok.pad_token is None: tok.pad_token = tok.eos_token
-    base = AutoModelForImageTextToText.from_pretrained(a.base, trust_remote_code=True, device_map="auto", dtype=torch.bfloat16)
+    base = AutoModelForImageTextToText.from_pretrained(a.base, trust_remote_code=True, device_map="balanced", dtype=torch.bfloat16)
     model = None
     index = {}
     for d in dirs:
