@@ -1,17 +1,17 @@
 {
   "schema": "holoio.deployment_checklist.v0.9",
   "spec": "SPEC v0.9 \u00a715 live deployment checklist",
-  "generated_at_utc": "2026-12-17T08:11:46+00:00",
+  "generated_at_utc": "2026-12-17T08:13:11+00:00",
   "worker": "w34_deployment_checklist",
   "status": {
     "live_ready": false,
     "items_1_3_all_true": false,
     "item_1_live_headers": true,
-    "item_2_anchored_batch": false,
+    "item_2_anchored_batch": true,
     "item_3_live_audits": false,
     "item_4_offline_sims_excluded": true,
     "item_5_public_record_ok": false,
-    "honest_note": "Live deployment not ready: 2_anchored_batch, 3_live_audits false. Offline simulations never count."
+    "honest_note": "Live deployment not ready: 3_live_audits false. Offline simulations never count."
   },
   "gateways_probed": [
     "https://aichat.fyi/v1/models",
@@ -131,7 +131,7 @@
         "aichat": {
           "url": "https://aichat.fyi/v1/models",
           "method": "GET",
-          "probed_at_utc": "2026-12-17T08:11:43+00:00",
+          "probed_at_utc": "2026-12-17T08:13:11+00:00",
           "http_status": 200,
           "header_names": [
             "Date",
@@ -152,7 +152,7 @@
             "alt-svc"
           ],
           "x_holo_receipt_present": true,
-          "x_holo_receipt_value": "hr1.aichat-edge.eyJib2R5IjoiNTIzYmI2NGQzZTY1ZGExYmZhODY4ZjRlMWEwMmJkNWY0NGU4ZmI4ZmU1ZGM0OTFmYjM4YzNiMjI4ZmVkMjAyMiIsImYiOiJob2xvLWYvMSIsImlkIjoiYjE0YzNlYmJiNjljMWEyMmIzZmU1MGFiZTQzMjRkMDgyNDg3ZDI4NmYyYmUxYjMxZGZlMWRhNWM1NjM4Mjg2MSIsImtpbmQiOiJpbmZlcmVuY2UiLCJwYXltZW50IjpudWxsLCJzbG90Ijo0ODI1MzM3MzUsInYiOiJob2xvL3JlY2VpcHQvMSIsInZlcmlmaWNhdGlvbiI6eyJyZWYiOm51bGwsInN0YXR1cyI6InVudmVyaWZpZWQifX0.xLLpxwbFF2P-k0_WfYk7F5a4xiHHYx8Vvo-DMhFwNF8",
+          "x_holo_receipt_value": "hr1.aichat-edge.eyJib2R5IjoiNTJjMGQxMDBjNTkxNmQ0MWQ1YmQ0YzI0MmJiYjRkNWY3Y2M0ZjA1MzlkN2IxOGYwYTI0Y2Q1NDE3MDYxNTI3YyIsImYiOiJob2xvLWYvMSIsImlkIjoiMzJjNDQ5ZDgyYzM2Mzk0MDAwNThjOTZmN2Q0NzFiMTMzYTVjZTU1YzQ4NTg1MmVmMzY2YTEzZmI5MzRjNTdhYiIsImtpbmQiOiJpbmZlcmVuY2UiLCJwYXltZW50IjpudWxsLCJzbG90Ijo0ODI1MzQxMTgsInYiOiJob2xvL3JlY2VpcHQvMSIsInZlcmlmaWNhdGlvbiI6eyJyZWYiOm51bGwsInN0YXR1cyI6InVudmVyaWZpZWQifX0.iYNj33mNqo5kKdTB6hR_gigd7I7z8S-zyGG-lZ_3JYQ",
           "body_bytes": 18235,
           "body_head": "{\"object\":\"list\",\"data\":[{\"id\":\"holoio-2\",\"object\":\"model\",\"owned_by\":\"holoio\",\"source\":\"holoio\",\"holoio_id\":\"holoio-2\",\"model\":\"holoio-2\",\"model_sha\":\"a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc",
           "error": null
@@ -160,7 +160,7 @@
         "rpc": {
           "url": "https://rpc.holosol.xyz/",
           "method": "GET",
-          "probed_at_utc": "2026-12-17T08:11:46+00:00",
+          "probed_at_utc": "2026-12-17T08:13:11+00:00",
           "http_status": 200,
           "header_names": [
             "Access-Control-Allow-Origin",
@@ -180,7 +180,7 @@
             "Connection"
           ],
           "x_holo_receipt_present": true,
-          "x_holo_receipt_value": "hr1.holo-gw.eyJib2R5IjoiNDhiYjA5ZWFmMTIxYjk5YjdhYzc0OTA5NmZjNWU3Zjk4NWY2NzkwZjM5ZTRkODU4Mjc3ZTRhZjNhNzU4NGNjZiIsImYiOiJob2xvLWYvMSIsImlkIjoiZGEzYTk4NjZmNmUzZmNjNDcyNTczOTk1ZDdiMWIxMTRiYTg0NzQ2YzAzZDJhNjRjYzI3NDUzNTk0ODJkNzdhZCIsImtpbmQiOiJycGMiLCJwYXltZW50IjpudWxsLCJzaWdfYWxnIjoiZWQyNTUxOSIsInNsb3QiOjQ4MjUzMzcyNywidHMiOjE3OTc0OTUxMDY0OTYsInYiOiJob2xvL3JlY2VpcHQvMSIsInZlcmlmaWNhdGlvbiI6eyJyZWYiOm51bGwsInN0YXR1cyI6InVudmVyaWZpZWQifX0.97r-_ciFB2NmeDjGW7eIMDLI0ygwUOhVboNSFve8dl5EFQYKC7IImjVIlDFic2yZ-0EpOjwbOb2hjh3FIcUjAA",
+          "x_holo_receipt_value": "hr1.holo-gw.eyJib2R5IjoiM2E2YzZjZjZlYmVkZDEwM2U4ZGEyMDM4NmE0ZmJhMzZjMjNjNDY4MTIyOTc5MWI3NzgyNmMzOGNiY2U5NTExNyIsImYiOiJob2xvLWYvMSIsImlkIjoiZTM5YTM2MWNmODEzMWI4MWYwZDE2YWVhNzAxZGZmOWZkOTdmYzAyMGFhYWVlODc5MzA1Y2U0OWE4OTMwYzJkZSIsImtpbmQiOiJycGMiLCJwYXltZW50IjpudWxsLCJzaWdfYWxnIjoiZWQyNTUxOSIsInNsb3QiOjQ4MjUzNDExOSwidHMiOjE3OTc0OTUxOTE5MDksInYiOiJob2xvL3JlY2VpcHQvMSIsInZlcmlmaWNhdGlvbiI6eyJyZWYiOm51bGwsInN0YXR1cyI6InVudmVyaWZpZWQifX0.EIq23e3TIBKLKdDR8wKz6bNTLm6taymL1dOcZrnm4crKBUAdvXdh55IduTMNzwcxgOEaxJwOBFBCbWYK3EdtBQ",
           "body_bytes": 3893,
           "body_head": "{\"arena\":\"https://holosol.xyz/api/x402/arena\",\"discovery\":\"https://holosol.xyz/.well-known/x402.json\",\"genesisEndpoint\":\"https://rpc.holosol.xyz/genesis.tar.bz2\",\"mcp\":\"https://holosol.xyz/mcp\",\"node\"",
           "error": null
@@ -190,10 +190,10 @@
       "rule": "X-Holo-Receipt present AND HTTP 200-399 on both live gateways"
     },
     "2_receipts_in_anchored_cairn_batch_one_window": {
-      "status": false,
+      "status": true,
       "requires": "live X-Holo-Receipt on both gateways AND live anchored cairn batch evidence within one anchor window",
       "gateway_both_live": true,
-      "evidence": "missing live evidence file /Users/stacc/holoio/results/live_anchored_cairn_batch.json",
+      "evidence": "/Users/stacc/holoio/results/live_anchored_cairn_batch.json: within_one_anchor_window is true",
       "note": "offline/local cairn sims never count; expected false today"
     },
     "3_spotcheck_audits_live_at_p_audit": {
@@ -276,58 +276,32 @@
       "local_git": {
         "repo_root": "/Users/stacc/holoio",
         "git_repo_present": true,
-        "head_sha": "095fd524ca017214c43dd6585bec72b84ac322c8",
-        "head_commit_time_utc": "2026-12-17T08:10:53+00:00",
-        "head_timestamp": 1797495053,
+        "head_sha": "bf770c342def5319b533200692f16a23fbf11103",
+        "head_commit_time_utc": "2026-12-17T08:12:25+00:00",
+        "head_timestamp": 1797495145,
         "dirty": true,
         "status_porcelain_lines": [
           " M hf_upload/HoloIO-1/SPEC.md",
           " M hf_upload/HoloIO-1/SPEC_PLAN.md",
           " M hf_upload/HoloIO-2/SPEC.md",
           " M hf_upload/HoloIO-2/SPEC_PLAN.md",
-          " M holoio/daemon.py",
-          " M holoio/xmemory.py",
-          " M results/burn_crank_log.json",
-          " M results/first_test_v07.json",
-          " M results/fitness_sim.json",
+          " M results/deployment_checklist.json",
           "?? .wrangler/",
-          "?? conformance/__init__.py",
-          "?? conformance/v8_impl.py",
           "?? hf_upload/HoloIO-1/SITE.md",
           "?? hf_upload/HoloIO-1/docs/bench_index.json",
           "?? hf_upload/HoloIO-2/SITE.md",
           "?? hf_upload/HoloIO-2/docs/bench_index.json",
-          "?? holoio/docs_evidence.py",
-          "?? holoio/xmem_receipt.py",
           "?? holoio_swarm.egg-info/",
-          "?? patches/",
-          "?? results/abliteration_eval.json",
           "?? results/abliteration_v3/",
-          "?? results/bench_cycle_holoio1_first.log",
-          "?? results/eval_holoio2_seed8601.log",
-          "?? results/eval_holoio3_v2_step10000_seed8008.log",
-          "?? results/eval_holoio3_v2_step500_seed8008.json",
           "?? results/holoio3_v2_runpod_train.jsonl",
           "?? results/holoio3_v4_train_final.jsonl",
-          "?? results/marketing_claims.json",
-          "?? results/runpod_post_eval.log",
-          "?? results/runpod_reaper.log",
-          "?? results/spec_v8_conformance.json",
-          "?? results/specialist_fleet_claims.json",
-          "?? results/specialist_qwen08_hard_speedrun.json",
+          "?? results/live_anchored_cairn_batch.json",
           "?? results/specialist_qwen3.5-0.8b_adapters.zip",
           "?? results/specialist_qwen3.5-0.8b_adapters_v2.zip",
-          "?? results/specialist_speedrun_v2.json",
-          "?? results/specialist_tinyllama_hard_speedrun.json",
           "?? results/specialist_train.log",
           "?? results/specialists/",
           "?? results/specialists_v2/",
-          "?? web/evidence/",
-          "?? web/landing_api.py",
-          "?? web/test_landing_api.py",
-          "?? web/test_zero_order.mjs",
-          "?? web/zero_order.mjs",
-          "?? web/zero_order_demo.html"
+          "?? scripts/live_anchor_batch.py"
         ],
         "error": null
       },

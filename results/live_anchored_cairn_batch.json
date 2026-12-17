@@ -1,0 +1,51 @@
+{
+ "schema": "holoio/live_anchored_cairn_batch/1",
+ "source": "live",
+ "generated_unix": 1797495191,
+ "gateways": {
+  "aichat": {
+   "url": "https://aichat.fyi/v1/models",
+   "http_status": 200,
+   "x_holo_receipt": "hr1.aichat-edge.eyJib2R5IjoiMzY0NjMzZGYwNjg1YzgwNTY0YzRkOTFkN2MwNGU0ZGM4YzU5NTIwNzEwYmI0N2M4M2FmNGY2OGEyNmQ2ZGJmMCIsImYiOiJob2xvLWYvMSIsImlkIjoiODc5ZTI5NTk0OWVhY2FjZWU5MGI2ZjNlMDRjNGZlYWNlYjJmODZhYzA5MjJiMWY0MjMzYzQ5Mzk3MjEyNmE1ZiIsImtpbmQiOiJpbmZlcmVuY2UiLCJwYXltZW50IjpudWxsLCJzbG90Ijo0ODI1MzQxMTgsInYiOiJob2xvL3JlY2VpcHQvMSIsInZlcmlmaWNhdGlvbiI6eyJyZWYiOm51bGwsInN0YXR1cyI6InVudmVyaWZpZWQifX0.pMPvutu8QkuAbOZq1oZPRsau3pNnBOVarTk4IY6xmSU",
+   "receipt_sha256": "8b5ce25a10f00163b26fb0d6cfe2beb44bc3fc6e8fecf4c08f20cc61d608983a",
+   "decoded": {
+    "v": "holo/receipt/1",
+    "kind": "inference",
+    "slot": 482534118,
+    "f": "holo-f/1",
+    "body": "364633df0685c80564c4d91d7c04e4dc8c59520710bb47c83af4f68a26d6dbf0",
+    "verification": {
+     "ref": null,
+     "status": "unverified"
+    }
+   }
+  },
+  "rpc": {
+   "url": "https://rpc.holosol.xyz/",
+   "http_status": 200,
+   "x_holo_receipt": "hr1.holo-gw.eyJib2R5IjoiMTZhODE3NTQyOGM1OWY4ZGIwZjNjOWY3ODBlYjQyODM5OWZkOGRmZjc2OTYxOTNiNWYxZTljODM4YWU2ZTllZiIsImYiOiJob2xvLWYvMSIsImlkIjoiOWE2N2QwZWE4YTU5YjFiMjJmMThhNWNmMDMxM2FkZTRhM2IwNDUwMDhiNmYxZDMzNTQ1YmQ3MzMwZWNiMDRmZCIsImtpbmQiOiJycGMiLCJwYXltZW50IjpudWxsLCJzaWdfYWxnIjoiZWQyNTUxOSIsInNsb3QiOjQ4MjUzNDExOSwidHMiOjE3OTc0OTUxODk1MTcsInYiOiJob2xvL3JlY2VpcHQvMSIsInZlcmlmaWNhdGlvbiI6eyJyZWYiOm51bGwsInN0YXR1cyI6InVudmVyaWZpZWQifX0.v5YRj9EXlAoJdLfg78NFo12ieQdFv9CNpEJGGWHsfMakbX5MkE5mIhyvb0l5zEt2sQedeAm8m4cJmlU3oSJeDg",
+   "receipt_sha256": "56f4ff979a9dbe955b2ca9fdda10d9da4d46b601f1ed3e5cb0ec2545f0b50fab",
+   "decoded": {
+    "v": "holo/receipt/1",
+    "kind": "rpc",
+    "slot": 482534119,
+    "f": "holo-f/1",
+    "body": "16a8175428c59f8db0f3c9f780eb428399fd8dff7696193b5f1e9c838ae6e9ef",
+    "verification": {
+     "ref": null,
+     "status": "unverified"
+    }
+   }
+  }
+ },
+ "merkle_root": "07c9a848bfef0ad2786c498a714fefb42c2c3cfe808c880dbcb76fcb3cf81102",
+ "memo": "holoio:anchor-batch:v1:07c9a848bfef0ad2786c498a714fefb42c2c3cfe808c880dbcb76fcb3cf81102",
+ "anchor_tx": "2z8h9NR9DCGZ17H1mTv5cEAWYit2HJMxrcmS8VRkNVKAWkRoWevwBNiYp9qapuELhoqqVh7Wd5TvFA5MX3ihGBH5",
+ "anchor_slot": 482534125,
+ "confirmation_status": "finalized",
+ "anchor_window_slots": 150,
+ "receipt_slot_max_delta": 7,
+ "within_one_anchor_window": true,
+ "within_one_anchor_window_note": "real finalized memo tx anchored live receipt hashes; slot delta <= 150-slot anchor window",
+ "live": true
+}
