@@ -355,10 +355,53 @@ def _cairns_save(d):
         pass
 
 
+CAIRN_VERIFIERS_FILE = pathlib.Path("/etc/holowire/verifiers.json")
+
+def _verifier_pool():
+    path = CAIRN_VERIFIERS_FILE
+    keys = []
+    try:
+        if path.exists():
+            d = json.loads(path.read_text())
+            if isinstance(d, dict):
+                d = d.get("verifiers") or d.get("keys") or []
+            if isinstance(d, list):
+                for x in d:
+                    if isinstance(x, str):
+                        k = x
+                    elif isinstance(x, dict):
+                        k = x.get("key") or x.get("public_key_hex") or ""
+                    else:
+                        continue
+                    k = str(k).strip().lower()
+                    if len(k) == 64 and all(ch in "0123456789abcdef" for ch in k) and k not in keys:
+                        keys.append(k)
+    except Exception:
+        pass
+    return sorted(keys)
+
+def _assign_verifier(task, result_hash, slot, excluded):
+    pool = [k for k in _verifier_pool() if k not in excluded]
+    if not pool:
+        return None, {"rule": "f_assign", "eligible_pool": [], "reason": "no eligible verifier in configured pool"}
+    seed = hashlib.sha256(f"holoio/f-assign/1|{int(slot)}|{task}|{result_hash}".encode()).hexdigest()
+    idx = int(seed, 16) % len(pool)
+    return pool[idx], {"rule": "f_assign=sha256('holoio/f-assign/1|slot|task|result_hash') mod len(eligible_pool)",
+                       "seed_sha256": seed, "eligible_pool": pool, "slot": int(slot),
+                       "excluded": sorted(excluded), "pool_size": len(pool), "index": idx}
+
+
 def _cairn_derive(store):
+    try:
+        from swarm import holo_cairn as hc
+    except Exception:
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "swarm"))
+        import holo_cairn as hc
     tasks = {}
     posts = store.get("posts", {})
     ordered = [posts[h] for h in store.get("order", []) if h in posts]
+    task_records = {}
     for rec in ordered:
         c = rec.get("cairn") or {}
         task = c.get("task") or "unknown"
@@ -379,10 +422,106 @@ def _cairn_derive(store):
         if a and a not in t["authors"]: t["authors"].append(a)
         t["latest_slot"] = max(int(t["latest_slot"]), int(c.get("slot") or 0))
         t["posts"].append(rec.get("post_hash"))
-    for t in tasks.values():
+        if c.get("schema") == "holo/cairn/1":
+            task_records.setdefault(task, []).append((rec.get("cairn_hash") or rec.get("post_hash"), c))
+
+    # Live CA5 flow: claim -> result -> f-assigned verifier verify -> trust/training; retract slash.
+    trust = {"verifiers": {}, "workers": {}, "training_results": [], "events": [], "slashes": []}
+    for task, t in tasks.items():
+        recs = task_records.get(task, [])
+        claims = [c for h, c in recs if c.get("kind") == "claim"]
+        results = [c for h, c in recs if c.get("kind") == "result"]
+        verifies = [(h, c) for h, c in recs if c.get("kind") == "verify"]
+        retracts = [(h, c) for h, c in recs if c.get("kind") == "retract"]
+        claim_authors = {c.get("key") for c in claims if c.get("key")}
+        worker_keys = {c.get("key") for c in results if c.get("key")}
+        excluded = set(claim_authors) | set(worker_keys)
+        result_details = []
+        assigned_verifiers = []
+        accepted_all = []
+        ignored_all = []
+        trust_events = []
+        slash_events = []
+        for rc in results:
+            rh = hc.cairn_hash(rc)
+            worker = rc.get("key")
+            assigned, assignment = _assign_verifier(task, rh, rc.get("slot") or 0, excluded)
+            if assigned:
+                assigned_verifiers.append(assigned)
+            vlist = []
+            for vh, vc in verifies:
+                if vc.get("prev") != rh:
+                    continue
+                vkey = vc.get("key")
+                score = vc.get("score")
+                if isinstance(score, dict): score = score.get("value")
+                band = vc.get("tolerance_band")
+                if band is None: band = vc.get("tolerance")
+                accepted = bool(assigned and vkey == assigned and vkey not in excluded)
+                vrec = {"verify_hash": vh, "verifier": vkey, "score": score,
+                        "eval_set_hash": vc.get("eval_set_hash") or vc.get("eval_set"),
+                        "tolerance_band": band, "accepted": accepted}
+                vlist.append(vrec)
+                if accepted: accepted_all.append(vrec)
+                else: ignored_all.append(vrec)
+            retracted = any(rt.get("prev") == rh for _, rt in retracts)
+            # also treat task-level retract with same task and prev == claim hash as retract for latest result
+            if not retracted and retracts:
+                retracted = any(rt.get("prev") == (claims[0].get("prev") if claims else None) for _, rt in retracts)
+            verified = bool(vlist and any(v["accepted"] for v in vlist))
+            trust_moved = bool(verified and not retracted)
+            training_eligible = bool(trust_moved)
+            if trust_moved:
+                evt = {"kind": "verify", "task": task, "result": rh, "worker": worker, "verifier": assigned,
+                       "verify_hash": next(v["verify_hash"] for v in vlist if v["accepted"]), "slot": rc.get("slot")}
+                trust_events.append(evt)
+                trust["events"].append(evt)
+                trust["verifiers"][assigned] = trust["verifiers"].get(assigned, 0) + 1
+                if worker:
+                    trust["workers"][worker] = trust["workers"].get(worker, 0) + 1
+                if rh not in trust["training_results"]:
+                    trust["training_results"].append(rh)
+            if retracted:
+                se = {"kind": "retract_slash", "task": task, "result": rh, "worker": worker,
+                      "verifier": assigned, "retract_hashes": [h for h, rt in retracts if rt.get("prev") == rh or True][:3],
+                      "slot": rc.get("slot")}
+                slash_events.append(se)
+                trust["slashes"].append(se)
+                trust["events"].append(se)
+                # undo trust granted by verify and record slash
+                if assigned and trust["verifiers"].get(assigned, 0) > 0:
+                    trust["verifiers"][assigned] -= 1
+                if worker and trust["workers"].get(worker, 0) > 0:
+                    trust["workers"][worker] -= 1
+                if rh in trust["training_results"]:
+                    trust["training_results"].remove(rh)
+            result_details.append({
+                "result_hash": rh, "worker": worker, "slot": rc.get("slot"), "score": rc.get("score"),
+                "eval_set_hash": rc.get("eval_set_hash") or rc.get("eval_set"),
+                "assigned_verifier": assigned, "assignment": assignment,
+                "verifies": vlist, "verified_by_assigned_verifier": verified,
+                "retracted": bool(retracted), "slashed": bool(retracted),
+                "trust_moved": trust_moved, "training_eligible": training_eligible,
+            })
+        t["assigned_verifier"] = assigned_verifiers[-1] if assigned_verifiers else None
+        t["assignment"] = (result_details[-1].get("assignment") if result_details else None)
+        t["result_flow"] = result_details
+        t["verify_hashes_assigned"] = [v["verify_hash"] for v in accepted_all]
+        t["verify_hashes_ignored"] = [v["verify_hash"] for v in ignored_all]
+        t["trust_moved"] = any(r.get("trust_moved") for r in result_details)
+        t["training_eligible"] = any(r.get("training_eligible") for r in result_details)
+        t["retracted"] = any(r.get("retracted") for r in result_details)
+        t["slashed"] = any(r.get("slashed") for r in result_details)
+        t["trust_events"] = trust_events
+        t["slash_events"] = slash_events
+        t["flow_policy"] = "claim lease -> result -> f-assigned verifier verify (not worker/owner); only assigned verify moves trust/training; retract slashes"
         independent = [v for v in t["verifiers"] if v not in (t["authors"][:1] if t["authors"] else [])]
-        if t["verifies"] > 0 and independent:
+        if t["slashed"]:
+            t["status"] = "retracted_slashed"
+        elif any(r.get("verified_by_assigned_verifier") for r in result_details):
             t["status"] = "verified_unconfirmed"
+        elif t["verifies"] > 0 and independent:
+            t["status"] = "verify_unassigned_ignored"
         elif t["verifies"] > 0:
             t["status"] = "self_verify_only"
         elif t["results"] > 0:
@@ -393,12 +532,6 @@ def _cairn_derive(store):
         t["note"] = "API-derived from signed holo/cairn/1 posts only; legacy qwg/cairn/1 proof-of-work path disabled; canonical requires k distinct staked verifiers (not yet configured)"
     # Live nondeterminism fields: verifier score + eval-set hash + tolerance band, f takes median of k distinct verifiers (CN5)
     try:
-        try:
-            from swarm import holo_cairn as hc
-        except Exception:
-            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "swarm"))
-            import holo_cairn as hc
         cairns = [rec.get("cairn") for rec in ordered if isinstance(rec.get("cairn"), dict)]
         man = hc.manifest_from_cairns(cairns)
         by_task = {}
@@ -421,10 +554,13 @@ def _cairn_derive(store):
     except Exception as e:
         for t in tasks.values():
             t["nondeterminism_error"] = type(e).__name__ + ": " + str(e)[:120]
+    pool = _verifier_pool()
     return {"schema": "holoio/cairn-state/1", "tasks": tasks, "task_count": len(tasks), "post_count": len(ordered),
             "canonical": False, "generated_unix": int(time.time()),
             "nondeterminism_policy": "verifier score + eval_set_hash + tolerance_band; f takes median of k distinct verifiers",
-            "policy": _cairn_policy(), "legacy_qwg_pow_path": "disabled", "accepted_schema": "holo/cairn/1"}
+            "policy": _cairn_policy(), "legacy_qwg_pow_path": "disabled", "accepted_schema": "holo/cairn/1",
+            "verifier_pool": pool, "trust": trust,
+            "flow_policy": "claim lease -> result -> f-assigned verifier verify (not worker/owner); only assigned verify moves trust/training; retract slash"}
 
 
 def _cairns_anchor(store):
@@ -507,6 +643,7 @@ def _openapi_payload():
         "/v1/models": op("Dynamic graph-discovered model registry (slot-pinned hash list)"),
         "/holoio/v1/cairns": op("List protocol cairns", "get", params=[{"name": "task", "in": "query", "schema": {"type": "string"}}]),
         "/holoio/v1/cairns/policy": op("Signed cairn transport policy (holo/cairn/1 only, no PoW, HOLOIO stake tier interface)"),
+        "/holoio/v1/cairns/verifiers": op("Configured verifier pool and deterministic f-assignment rule"),
         "/holoio/v1/cairns/state": op("API-derived protocol cairn task state"),
         "/holoio/v1/cairns/anchor": op("Protocol store merkle root for Solana memo anchoring"),
         "/cairn/openapi.json": op("Cairn fact-graph engine OpenAPI schema"),
@@ -808,6 +945,10 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"schema": "holoio/cairn-store/1", "posts": items[-200:], "count": len(items), "state": _cairn_derive(store)})
         if path == "/holoio/v1/cairns/policy":
             return self._send(200, _cairn_policy())
+        if path == "/holoio/v1/cairns/verifiers":
+            return self._send(200, {"schema": "holoio/cairn-verifiers/1", "verifier_pool": _verifier_pool(),
+                                    "assignment_rule": "f_assign=sha256('holoio/f-assign/1|slot|task|result_hash') mod len(eligible_pool)",
+                                    "stake_tier": _cairn_policy().get("stake_tier"), "canonical": False})
         if path == "/holoio/v1/cairns/state":
             return self._send(200, _cairn_derive(_cairns_load()))
         if path == "/holoio/v1/cairns/anchor":

@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797532329.885369,
+  "generated_at_unix": 1797532450.992297,
   "total_items": 258,
   "counts": {
-    "pass": 207,
-    "partial": 26,
+    "pass": 208,
+    "partial": 25,
     "miss": 25
   },
-  "fully_hit": 207,
-  "hit_rate": 0.8023,
-  "miss_rate_strict_partial_and_miss": 0.1977,
+  "fully_hit": 208,
+  "hit_rate": 0.8062,
+  "miss_rate_strict_partial_and_miss": 0.1938,
   "miss_rate_miss_only": 0.0969,
   "sections": {
     "Goal": {
@@ -98,8 +98,8 @@
       "total": 8
     },
     "12": {
-      "pass": 7,
-      "partial": 2,
+      "pass": 8,
+      "partial": 1,
       "miss": 0,
       "total": 9
     },
@@ -153,8 +153,8 @@
     }
   },
   "high_priority": {
-    "pass": 53,
-    "partial": 18,
+    "pass": 54,
+    "partial": 17,
     "miss": 13
   },
   "items": [
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797532324, 'last_item': 1797532324, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797532326, 'last_item': 1797532326, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797532445, 'last_item': 1797532445, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797532446, 'last_item': 1797532446, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1089,9 +1089,9 @@
       "id": "CA5",
       "section": "12",
       "title": "Flow: task -> claim lease -> result -> verifier f-assigned (not worker/owner) verify; only verify moves trust/training; retract slash",
-      "status": "partial",
-      "evidence": "Live cairn API derives verified_unconfirmed when distinct verifier posts; no f-assigned staked verifier or trust/training movement",
-      "gap": "Live flow doesn't assign verifier or move trust",
+      "status": "pass",
+      "evidence": "Live holo-gw cairn flow implements claim lease -> result -> f-assigned verifier (not worker/owner) verify -> trust/training movement, and retract slash: signed GET /holoio/v1/cairns/verifiers lists configured 2-key pool and f_assign=sha256('holoio/f-assign/1|slot|task|result_hash') mod eligible_pool; /holoio/v1/cairns/state derives assigned_verifier/assignment, verify_hashes_assigned/ignored, trust_moved, training_eligible, retracted/slashed, trust_events/slash_events and global trust ledger; non-assigned verify ignored; assigned verify moves trust/training; retract reverts and removes eligibility; results/ca5_verifier_flow_conformance.json 9/9 true; docs/CA5_VERIFIER_FLOW.md",
+      "gap": "Verifier pool keys are configured first-party test keys pending coin launch/stake tier; canonical false until k distinct staked outside verifiers",
       "priority": "high"
     },
     {

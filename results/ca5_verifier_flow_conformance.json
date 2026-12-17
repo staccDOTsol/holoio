@@ -1,0 +1,100 @@
+{
+  "schema": "holoio/ca5-verifier-flow-conformance/1",
+  "generated_unix": 1797532429,
+  "checks": {
+    "verifiers_endpoint_lists_configured_pool_and_rule": true,
+    "state_initial_signed": true,
+    "claim_lease_accepted_no_trust_movement": true,
+    "result_submit_assigns_verifier_deterministically_excluding_worker": true,
+    "non_assigned_verifier_verify_ignored_no_trust_movement": true,
+    "assigned_verifier_verify_moves_trust_and_training": true,
+    "state_trust_ledger_incremented_on_assigned_verify": true,
+    "retract_slashes_result_and_removes_training_eligibility": true,
+    "retract_slash_restores_trust_and_state_receipt_valid": true
+  },
+  "details": {
+    "verifier_pool": {
+      "status": 200,
+      "pool": [
+        "161e6572393c7de76ca5afae36d5cc006c111ca20be64f78da498231f29ab429",
+        "c11e81465867a8e95d3a4d36dbf2b023fdb507370219d417c5875fc3df31b6af"
+      ],
+      "rule": "f_assign=sha256('holoio/f-assign/1|slot|task|result_hash') mod len(eligible_pool)"
+    },
+    "assignment": {
+      "assigned": "c11e81465867a8e95d3a4d36dbf2b023fdb507370219d417c5875fc3df31b6af",
+      "expected": "c11e81465867a8e95d3a4d36dbf2b023fdb507370219d417c5875fc3df31b6af",
+      "worker": "80451d7e968261de9b39970ab134ee362dfc1ab789a1edf6af638bbb987255e3",
+      "seed_expected": "7e2bf9a9b0bbfb5976e3159c409b55b8176bea45da9cbb8f916b0bf15dcfff7b",
+      "assignment": {
+        "eligible_pool": [
+          "161e6572393c7de76ca5afae36d5cc006c111ca20be64f78da498231f29ab429",
+          "c11e81465867a8e95d3a4d36dbf2b023fdb507370219d417c5875fc3df31b6af"
+        ],
+        "excluded": [
+          "80451d7e968261de9b39970ab134ee362dfc1ab789a1edf6af638bbb987255e3"
+        ],
+        "index": 1,
+        "pool_size": 2,
+        "rule": "f_assign=sha256('holoio/f-assign/1|slot|task|result_hash') mod len(eligible_pool)",
+        "seed_sha256": "7e2bf9a9b0bbfb5976e3159c409b55b8176bea45da9cbb8f916b0bf15dcfff7b",
+        "slot": 1797532432
+      }
+    },
+    "unassigned_verify": {
+      "verifier": "161e6572393c7de76ca5afae36d5cc006c111ca20be64f78da498231f29ab429",
+      "status": "verify_unassigned_ignored",
+      "assigned": [],
+      "ignored": [
+        "7ce5513cc389acf2dde405e7331e7c2f0a28b602d2b95069d103ded126c5e1d7"
+      ]
+    },
+    "assigned_verify": {
+      "verifier": "c11e81465867a8e95d3a4d36dbf2b023fdb507370219d417c5875fc3df31b6af",
+      "status": "verified_unconfirmed",
+      "trust_moved": true,
+      "training_eligible": true,
+      "events": [
+        {
+          "kind": "verify",
+          "result": "0080d15f7327f799757bee094a08875d4fa132b4ecfe8a2705189aecf78b146c",
+          "slot": 1797532432,
+          "task": "52e705d8176211db06360f48b14b4810bbbdfee800db31b1445dd5de99c4d35b",
+          "verifier": "c11e81465867a8e95d3a4d36dbf2b023fdb507370219d417c5875fc3df31b6af",
+          "verify_hash": "2572c1efe78f9a2801bf2bd9eb58de92e888dcf8157b82deddd8bdc128d7768e",
+          "worker": "80451d7e968261de9b39970ab134ee362dfc1ab789a1edf6af638bbb987255e3"
+        }
+      ]
+    },
+    "trust_after_verify": {
+      "verifier_delta": 1,
+      "worker_delta": 1,
+      "training_has_result": true
+    },
+    "retract": {
+      "status": "retracted_slashed",
+      "retracted": true,
+      "slashed": true,
+      "slash_events": [
+        {
+          "kind": "retract_slash",
+          "result": "0080d15f7327f799757bee094a08875d4fa132b4ecfe8a2705189aecf78b146c",
+          "retract_hashes": [
+            "098ecb5eb22539026db4329c93e8980f223a43f86f17238dd0c47b6fbd759af6"
+          ],
+          "slot": 1797532432,
+          "task": "52e705d8176211db06360f48b14b4810bbbdfee800db31b1445dd5de99c4d35b",
+          "verifier": "c11e81465867a8e95d3a4d36dbf2b023fdb507370219d417c5875fc3df31b6af",
+          "worker": "80451d7e968261de9b39970ab134ee362dfc1ab789a1edf6af638bbb987255e3"
+        }
+      ]
+    },
+    "task": {
+      "task_hash": "52e705d8176211db06360f48b14b4810bbbdfee800db31b1445dd5de99c4d35b",
+      "result_hash": "0080d15f7327f799757bee094a08875d4fa132b4ecfe8a2705189aecf78b146c",
+      "worker": "80451d7e968261de9b39970ab134ee362dfc1ab789a1edf6af638bbb987255e3",
+      "assigned_verifier": "c11e81465867a8e95d3a4d36dbf2b023fdb507370219d417c5875fc3df31b6af"
+    }
+  },
+  "all_checks_true": true
+}

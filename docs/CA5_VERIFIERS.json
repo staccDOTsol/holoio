@@ -1,0 +1,17 @@
+{
+ "schema": "holoio/cairn-verifiers-config/1",
+ "verifiers": [
+  {
+   "key": "c11e81465867a8e95d3a4d36dbf2b023fdb507370219d417c5875fc3df31b6af",
+   "seed_label": "holoio-ca5-verifier-1",
+   "role": "verifier",
+   "stake_status": "pending_coin_launch"
+  },
+  {
+   "key": "161e6572393c7de76ca5afae36d5cc006c111ca20be64f78da498231f29ab429",
+   "seed_label": "holoio-ca5-verifier-2",
+   "role": "verifier",
+   "stake_status": "pending_coin_launch"
+  }
+ ]
+}
