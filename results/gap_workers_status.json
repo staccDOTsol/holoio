@@ -89,6 +89,18 @@
     "result_bytes": 0,
     "status": "no_result"
   },
+  "gap_g17": {
+    "has_result": false,
+    "item_id": "G17",
+    "result_bytes": 0,
+    "status": "running"
+  },
+  "gap_g18": {
+    "has_result": false,
+    "item_id": "G18",
+    "result_bytes": 0,
+    "status": "running"
+  },
   "gap_g19": {
     "has_result": false,
     "item_id": "G19",
@@ -100,6 +112,12 @@
     "item_id": "I11",
     "result_bytes": 0,
     "status": "no_result"
+  },
+  "gap_io25": {
+    "has_result": true,
+    "item_id": "IO25",
+    "result_bytes": 7716,
+    "status": "done"
   },
   "gap_k01": {
     "has_result": true,
@@ -138,10 +156,10 @@
     "status": "done"
   },
   "gap_k07": {
-    "has_result": false,
+    "has_result": true,
     "item_id": "K07",
-    "result_bytes": 0,
-    "status": "running"
+    "result_bytes": 8167,
+    "status": "done"
   },
   "gap_k08": {
     "has_result": false,
@@ -150,16 +168,16 @@
     "status": "no_result"
   },
   "gap_k09": {
-    "has_result": false,
+    "has_result": true,
     "item_id": "K09",
-    "result_bytes": 0,
-    "status": "running"
+    "result_bytes": 9361,
+    "status": "done"
   },
   "gap_k10": {
     "has_result": false,
     "item_id": "K10",
     "result_bytes": 0,
-    "status": "running"
+    "status": "no_result"
   },
   "gap_k11": {
     "has_result": false,
@@ -185,6 +203,18 @@
     "result_bytes": 0,
     "status": "no_result"
   },
+  "gap_l11": {
+    "has_result": false,
+    "item_id": "L11",
+    "result_bytes": 0,
+    "status": "running"
+  },
+  "gap_l12": {
+    "has_result": false,
+    "item_id": "L12",
+    "result_bytes": 0,
+    "status": "running"
+  },
   "gap_lg04": {
     "has_result": true,
     "item_id": "LG04",
@@ -195,7 +225,7 @@
     "has_result": false,
     "item_id": "M01",
     "result_bytes": 0,
-    "status": "running"
+    "status": "no_result"
   },
   "gap_m02": {
     "has_result": false,
@@ -207,13 +237,13 @@
     "has_result": false,
     "item_id": "M04",
     "result_bytes": 0,
-    "status": "running"
+    "status": "no_result"
   },
   "gap_m05": {
     "has_result": false,
     "item_id": "M05",
     "result_bytes": 0,
-    "status": "running"
+    "status": "no_result"
   },
   "gap_m06": {
     "has_result": true,
@@ -222,16 +252,16 @@
     "status": "done"
   },
   "gap_m07": {
-    "has_result": false,
+    "has_result": true,
     "item_id": "M07",
-    "result_bytes": 0,
-    "status": "running"
+    "result_bytes": 7249,
+    "status": "done"
   },
   "gap_m08": {
-    "has_result": false,
+    "has_result": true,
     "item_id": "M08",
-    "result_bytes": 0,
-    "status": "running"
+    "result_bytes": 8155,
+    "status": "done"
   },
   "gap_m10": {
     "has_result": false,
@@ -240,8 +270,14 @@
     "status": "no_result"
   },
   "gap_m11": {
-    "has_result": false,
+    "has_result": true,
     "item_id": "M11",
+    "result_bytes": 6887,
+    "status": "done"
+  },
+  "gap_m12": {
+    "has_result": false,
+    "item_id": "M12",
     "result_bytes": 0,
     "status": "running"
   },
@@ -251,11 +287,29 @@
     "result_bytes": 0,
     "status": "no_result"
   },
+  "gap_m14": {
+    "has_result": true,
+    "item_id": "M14",
+    "result_bytes": 5089,
+    "status": "done"
+  },
+  "gap_m18": {
+    "has_result": false,
+    "item_id": "M18",
+    "result_bytes": 0,
+    "status": "running"
+  },
   "gap_m19": {
     "has_result": false,
     "item_id": "M19",
     "result_bytes": 0,
     "status": "no_result"
+  },
+  "gap_or13": {
+    "has_result": true,
+    "item_id": "OR13",
+    "result_bytes": 7360,
+    "status": "done"
   },
   "gap_pt1": {
     "has_result": true,
@@ -281,17 +335,35 @@
     "result_bytes": 0,
     "status": "no_result"
   },
+  "gap_r28": {
+    "has_result": false,
+    "item_id": "R28",
+    "result_bytes": 0,
+    "status": "running"
+  },
   "gap_rt02": {
     "has_result": true,
     "item_id": "RT02",
     "result_bytes": 7706,
     "status": "done"
   },
+  "gap_u01": {
+    "has_result": false,
+    "item_id": "U01",
+    "result_bytes": 0,
+    "status": "running"
+  },
   "gap_u02": {
     "has_result": false,
     "item_id": "U02",
     "result_bytes": 0,
     "status": "no_result"
+  },
+  "gap_u04": {
+    "has_result": false,
+    "item_id": "U04",
+    "result_bytes": 0,
+    "status": "running"
   },
   "gap_u10": {
     "has_result": false,
