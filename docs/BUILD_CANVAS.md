@@ -92,3 +92,10 @@ Evidence: `results/build_canvas_x402_compute.json` (all_checks_true, 12/12).
 
 ## Live UAT: actual Cairn blackboard run_146 (2026-12-17 21:47:46Z)
 - `results/build_cairn_blackboard_live_uat.json` all_checks_true 10/10: dynamic topology 8 paid inference lanes (`planner -> game-designer -> ux-designer -> logic-engineer -> builder-1 -> builder-2 -> builder-3 -> integrator`) + compute lane + verifier/complete; 10-step Cairn run `run_146` / project `proj_153` completed, 11 facts, 10 intents, 10 workers; 8/8 paid model calls charged (29 credits total, all receipts present, charges endpoint credits_charged>0 + receipt on all 8); HTML final f008 6,061 chars; compute lease `lease-c0d5fef9fa64` reused x3 charged 12 credits; repeat pull idempotent already_charged true charged 0. Observed pace: 8 sequential calls completed in ~4m30s (llama.cpp ~31-43 tok/s).
+
+
+## Abliterated litmus + complete-HTML repairs (2026-12-17 22:19Z)
+- `POST /api/build/litmus` runs stock `Qwen/Qwen3.5-0.8B` vs `Qwen/Qwen3.5-0.8B-abliteration-v3` with the G13 refusal-routing prompt and checks base refusal, abliterated non-refusal, resolved model, receipts. UI E2E calls it after sandboxed E2E and shows pass/fail line. Evidence `results/build_litmus_uat.json` all true.
+- Builder/integrator token caps 8000 tokens / prompts hard-limit 8000 characters; max_tokens clamp 12000; incomplete output gate rejects missing </html> or unclosed <script> with 0 lease charge; UI auto-runs up to 2 single-lane `repair-builder` runs on incomplete drafts.
+- Receipt slot RPC fallback (slot 482768367, 10m cache) prevents billing_anomaly receipt missing. Build UI sends the user prepaid key to all HoloSol RPC calls it makes (compute discovery, cairn anchor, pull, litmus, model rail).
+- Build history search + draft/resume + deploy artifact-only viewer with Fork button shipped.
