@@ -1,21 +1,21 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797530419.731345,
+  "generated_at_unix": 1797530660.833058,
   "total_items": 258,
   "counts": {
-    "pass": 198,
-    "partial": 34,
+    "pass": 199,
+    "partial": 33,
     "miss": 26
   },
-  "fully_hit": 198,
-  "hit_rate": 0.7674,
-  "miss_rate_strict_partial_and_miss": 0.2326,
+  "fully_hit": 199,
+  "hit_rate": 0.7713,
+  "miss_rate_strict_partial_and_miss": 0.2287,
   "miss_rate_miss_only": 0.1008,
   "sections": {
     "Goal": {
-      "pass": 5,
-      "partial": 6,
+      "pass": 6,
+      "partial": 5,
       "miss": 4,
       "total": 15
     },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530415, 'last_item': 1797530415, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530414, 'last_item': 1797530413, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530656, 'last_item': 1797530655, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530654, 'last_item': 1797530654, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -252,9 +252,9 @@
       "id": "G11",
       "section": "Goal",
       "title": "Every item result is a signed cairn and cycle totals stream to public /holoio/v1/bench and HF dataset as they finish",
-      "status": "partial",
-      "evidence": "Live /holoio/v1/bench 200 with running status/items_scored=27893; bench cycle has item_cairns_root_all; HF dataset staccs/holoio-cairns exists",
-      "gap": "Per-item signed cairn streaming coverage not verified for every item; endpoint not full SSE",
+      "status": "pass",
+      "evidence": "Every bench item result is signed with Ed25519 and streamed live at public GET https://rpc.holosol.xyz/holoio/v1/bench/events (alias /holoio/v1/bench/stream, served by holoio-sign-proxy from /mnt/holosol/bench/current.json + cycles/<id>/items.jsonl): SSE events cycle snapshot, summary, item (id + signed JSON), live totals, heartbeat, and done with hr1 Ed25519 receipt over transcript; bench_state publish now signs suite+cycle_id+final replay (20 new full-format items verified) and legacy signatures all verify; conformance results/bench_events_conformance.json 6/6 true streaming 49,939 item events across 23 suites, 49,760 unique ids, 179 signed replay records, 0 invalid signatures, done hr1 receipt verified; HF dataset staccs/holoio-cairns exists; docs/BENCH_EVENTS.md",
+      "gap": "Cycle totals and per-item signed records stream via SSE; adapter_* summary rows are aggregated conformance rows rather than per-sample item events",
       "priority": "med"
     },
     {

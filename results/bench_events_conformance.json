@@ -1,0 +1,119 @@
+{
+  "schema": "holoio/bench-events-conformance/1",
+  "generated_unix": 1797530639,
+  "url": "https://rpc.holosol.xyz/holoio/v1/bench/events?all=1&once=1",
+  "checks": {
+    "bench_events_sse_http_200": true,
+    "bench_events_cycle_snapshot_streamed": true,
+    "bench_events_summary_matches_items": true,
+    "every_streamed_item_signed_valid_ed25519": true,
+    "done_event_hr1_receipt_verified": true,
+    "duplicate_ids_are_signed_replay_records": true
+  },
+  "details": {
+    "http": {
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "bytes": 19788632,
+      "seconds": 4.46,
+      "event_counts": {
+        "cycle": 1,
+        "summary": 1,
+        "item": 49939,
+        "done": 1
+      }
+    },
+    "cycle": {
+      "cycle_id": "20261217T040000Z",
+      "status": "running",
+      "items_scored": 50202,
+      "suites_done": 35,
+      "index_suites": 85,
+      "rows": 85,
+      "counts": {
+        "outside": 0,
+        "holoio_only": 25,
+        "harness_pending": 44,
+        "not_matched": 16
+      }
+    },
+    "items": {
+      "streamed": 49939,
+      "unique_ids": 49760,
+      "duplicate_replay_records": 179,
+      "duplicate_bad": 0,
+      "replay_items": 179,
+      "invalid": 0,
+      "sig_formats": {
+        "full": 20,
+        "legacy": 49740,
+        "legacy_replay_null": 179,
+        "full_replay_null": 0
+      },
+      "suites": 23,
+      "cycles": [
+        "20261217T040000Z"
+      ],
+      "examples": {
+        "legacy": {
+          "suite": "ack",
+          "i": 0,
+          "cycle_id": "20261217T040000Z",
+          "runner": "lt-1",
+          "sig": "09116f2c2c8a476fe9eb80bb..."
+        },
+        "legacy_replay_null": {
+          "suite": "musr",
+          "i": 0,
+          "cycle_id": "20261217T040000Z",
+          "runner": "chi-1",
+          "sig": "1636711116b00bc2759a20cc..."
+        },
+        "full": {
+          "suite": "mmmlu",
+          "i": 4922,
+          "cycle_id": "20261217T040000Z",
+          "runner": "chi-1",
+          "sig": "190168fda0f4f944e9aac812..."
+        }
+      }
+    },
+    "summary": {
+      "schema": "holoio/bench-events/1",
+      "cycle_id": "20261217T040000Z",
+      "items_total": 49939,
+      "items_with_sig": 49939,
+      "items_streamed_initial": 49939,
+      "all": true,
+      "once": true,
+      "tail": 20,
+      "cycle_status": "running",
+      "items_scored": 50202,
+      "suites_done": 35,
+      "index_suites": 85,
+      "counts": {
+        "outside": 0,
+        "holoio_only": 25,
+        "harness_pending": 44,
+        "not_matched": 16
+      },
+      "usd_so_far": null
+    },
+    "done": {
+      "receipt": {
+        "ok": true,
+        "kid": "holo-gw",
+        "kid_ok": true,
+        "sig_len": 64,
+        "body_ok": true,
+        "slot": 482699336,
+        "f": "holo-f/1",
+        "reason": null
+      },
+      "items_streamed": 49939,
+      "transcript_sha256": "d107d43245cb32aa3ce126543ae32ba889c971bbdafbf1c6cd40ace36b1b6a2f",
+      "transcript_sha256_match": true
+    }
+  },
+  "all_checks_true": true
+}

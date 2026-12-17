@@ -138,18 +138,19 @@ def main():
         idx={s["suite"]:s for s in load_index()}
         r=c["rows"].get(suite)
         if r is None: raise SystemExit(f"unknown suite {suite}")
-        item={"i":int(it["i"]),"t_unix":now,"pass":it.get("pass"),"ms":it.get("ms"),"usd":it.get("usd"),"tokens_in":it.get("tokens_in"),"tokens_out":it.get("tokens_out"),"runner":box,"sig":None,"replay":it.get("replay")}
-        item=sign_item(item)
-        # replay reconciliation with other runner
+        item={"i":int(it["i"]),"suite":suite,"cycle_id":cid,"t_unix":now,"pass":it.get("pass"),"ms":it.get("ms"),"usd":it.get("usd"),"tokens_in":it.get("tokens_in"),"tokens_out":it.get("tokens_out"),"runner":box,"sig":None,"replay":it.get("replay")}
+        # replay reconciliation with other runner before signing so signature covers final replay/suite/cycle_id
         key=f"{suite}:{item['i']}"; prev=st["seen"].get(key)
         if prev and prev.get("runner")!=box:
             rep="match" if prev.get("pass")==item.get("pass") else "mismatch"; item["replay"]=rep
             if prev.get("pass")==item.get("pass"): st["items"][suite]
             else:
                 r["replay_mismatches"]=(r.get("replay_mismatches") or 0)+1
-                # mark previous stored item replay mismatch too
-                for old in st["items"][suite]:
-                    if old["i"]==item["i"] and old["runner"]!=box: old["replay"]="mismatch"
+                # mark previous stored item replay mismatch too and re-sign final record
+                for oi,old in enumerate(st["items"][suite]):
+                    if old["i"]==item["i"] and old["runner"]!=box:
+                        old["replay"]="mismatch"; st["items"][suite][oi]=sign_item(old)
+        item=sign_item(item)
         st["seen"][key]={"runner":box,"pass":item.get("pass")}
         st["items"][suite].append(item); st["lat"][suite].append(float(item["ms"])) if item.get("ms") is not None else None
         # rewrite items file for this suite order maintained (items.jsonl global line includes suite)

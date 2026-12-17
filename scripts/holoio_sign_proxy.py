@@ -22,6 +22,7 @@ HOST = "127.0.0.1"
 PORT = int(os.environ.get("HOLOIO_SIGN_PROXY_PORT", "17490"))
 UP_CAIRN = ("127.0.0.1", 17426)
 UP_BENCH = ("127.0.0.1", 8080)
+BENCH_DIR = pathlib.Path(os.environ.get("BENCH_STATE_DIR", "/mnt/holosol/bench"))
 RPC_URLS = ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com", "https://solana.drpc.org"]
 _CACHE = {"key": None, "key_ts": 0.0, "slot": 0, "slot_ts": 0.0}
 HOP = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailers", "transfer-encoding", "upgrade", "content-length", "content-encoding"}
@@ -192,7 +193,157 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 pass
 
-    do_GET = _proxy
+    def _serve_bench_events(self):
+        from urllib.parse import parse_qs, urlparse
+        qs = parse_qs(urlparse(self.path).query)
+        all_flag = str((qs.get("all") or ["0"])[0]).lower() in ("1", "true", "yes")
+        once = str((qs.get("once") or ["0"])[0]).lower() in ("1", "true", "yes")
+        try:
+            tail = int((qs.get("tail") or ["20"])[0])
+        except Exception:
+            tail = 20
+        cur_path = BENCH_DIR / "current.json"
+        if not cur_path.exists():
+            msg = b'{"error":{"message":"bench state not available on this node","type":"unavailable"}}'
+            self.send_response(503)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(msg)))
+            self.end_headers()
+            try: self.wfile.write(msg)
+            except Exception: pass
+            return
+        self.close_connection = True
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Connection", "close")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("X-Accel-Buffering", "no")
+        self.end_headers()
+        transcript = bytearray()
+        emitted_items = 0
+
+        def send_event(ev, data, eid=None):
+            nonlocal emitted_items
+            if not isinstance(data, str):
+                data = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
+            part = ""
+            if eid:
+                part += f"id: {eid}\n"
+            part += f"event: {ev}\ndata: {data}\n\n"
+            b = part.encode("utf-8")
+            self.wfile.write(b)
+            self.wfile.flush()
+            transcript.extend(b)
+
+        try:
+            cur = json.loads(cur_path.read_text())
+        except Exception as e:
+            try: send_event("error", {"error": str(e)[:200]})
+            except Exception: pass
+            return
+        cid = str(cur.get("cycle_id") or "")
+        items_path = BENCH_DIR / "cycles" / cid / "items.jsonl"
+        try:
+            send_event("cycle", json.dumps(cur, separators=(",", ":"), ensure_ascii=False))
+            lines_total = 0
+            sig_present = 0
+            offset = 0
+            selected = []
+            if items_path.exists():
+                with open(items_path, "rb") as f:
+                    data = f.read()
+                all_lines = [ln for ln in data.splitlines() if ln.strip()]
+                lines_total = len(all_lines)
+                sig_present = sum(1 for ln in all_lines if b'"sig": "' in ln or b'"sig":"' in ln)
+                if all_flag:
+                    selected = all_lines
+                elif tail > 0:
+                    selected = all_lines[-tail:]
+                offset = len(data)
+            summary = {
+                "schema": "holoio/bench-events/1", "cycle_id": cid,
+                "items_total": lines_total, "items_with_sig": sig_present,
+                "items_streamed_initial": len(selected), "all": all_flag, "once": once, "tail": tail,
+                "cycle_status": cur.get("status"), "items_scored": cur.get("items_scored"),
+                "suites_done": cur.get("suites_done"), "index_suites": cur.get("index_suites"),
+                "counts": cur.get("counts"), "usd_so_far": cur.get("usd_so_far"),
+            }
+            send_event("summary", summary)
+            for ln in selected:
+                try:
+                    it = json.loads(ln)
+                except Exception:
+                    continue
+                eid = f"{it.get('cycle_id') or cid}:{it.get('suite', '')}:{it.get('i', '')}"
+                send_event("item", ln.decode("utf-8", "replace"), eid=eid)
+                emitted_items += 1
+            if once:
+                hdr = receipt_header(bytes(transcript), self.path + "#once")
+                done = {
+                    "type": "done", "cycle_id": cid, "items_streamed": emitted_items,
+                    "transcript_sha256": hashlib.sha256(bytes(transcript)).hexdigest(),
+                    "receipt": hdr, "slot": _slot(), "kid": _key()[1],
+                }
+                send_event("done", done)
+                return
+            last_cur_mtime = cur_path.stat().st_mtime if cur_path.exists() else 0
+            last_totals_sig = None
+            last_heartbeat = time.time()
+            while True:
+                time.sleep(0.5)
+                if items_path.exists():
+                    try:
+                        size = items_path.stat().st_size
+                        if size > offset:
+                            with open(items_path, "rb") as f:
+                                f.seek(offset)
+                                chunk = f.read()
+                            offset += len(chunk)
+                            for ln in chunk.splitlines():
+                                if not ln.strip():
+                                    continue
+                                try:
+                                    it = json.loads(ln)
+                                except Exception:
+                                    continue
+                                eid = f"{it.get('cycle_id') or cid}:{it.get('suite', '')}:{it.get('i', '')}"
+                                send_event("item", ln.decode("utf-8", "replace"), eid=eid)
+                                emitted_items += 1
+                    except Exception:
+                        pass
+                try:
+                    if cur_path.exists():
+                        stt = cur_path.stat()
+                        if stt.st_mtime != last_cur_mtime:
+                            last_cur_mtime = stt.st_mtime
+                            c2 = json.loads(cur_path.read_text())
+                            digest = {
+                                "cycle_id": c2.get("cycle_id"), "status": c2.get("status"),
+                                "items_scored": c2.get("items_scored"), "suites_done": c2.get("suites_done"),
+                                "index_suites": c2.get("index_suites"), "usd_so_far": c2.get("usd_so_far"),
+                                "counts": c2.get("counts"), "summary": c2.get("summary"),
+                                "finished_unix": c2.get("finished_unix"),
+                            }
+                            ds = json.dumps(digest, sort_keys=True)
+                            if ds != last_totals_sig:
+                                last_totals_sig = ds
+                                send_event("totals", digest)
+                except Exception:
+                    pass
+                if time.time() - last_heartbeat > 15:
+                    last_heartbeat = time.time()
+                    send_event("heartbeat", {"t_unix": int(time.time()), "items_streamed": emitted_items, "cycle_id": cid})
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            return
+
+    def _do_get(self):
+        path_only = self.path.split("?", 1)[0]
+        if path_only in ("/holoio/v1/bench/events", "/holoio/v1/bench/stream"):
+            return self._serve_bench_events()
+        return self._proxy()
+
+    do_GET = _do_get
     do_POST = _proxy
     do_PUT = _proxy
     do_DELETE = _proxy
