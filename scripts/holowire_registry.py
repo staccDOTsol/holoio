@@ -318,6 +318,20 @@ def _pricing_payload():
 
 
 CAIRN_STORE = pathlib.Path("/var/lib/holowire/cairns.json")
+CAIRN_STAKE_TIER_FILE = pathlib.Path("/etc/holowire/stake_tier.json")
+
+def _cairn_policy():
+    tier = {"enabled": False, "token": "HOLOIO", "reason": "HOLOIO coin not launched; stake-only tier interface configured; no proof-of-work fallback"}
+    try:
+        if CAIRN_STAKE_TIER_FILE.exists():
+            d = json.loads(CAIRN_STAKE_TIER_FILE.read_text())
+            if isinstance(d, dict):
+                tier.update(d)
+    except Exception:
+        pass
+    return {"schema": "holoio/cairn-policy/1", "accepted_schema": "holo/cairn/1", "legacy_qwg_pow_path": "disabled",
+            "pow_bits_required": 0, "transport_neutral": True, "sybil_resistance": "holoio-stake-only",
+            "stake_tier": tier, "mining": False, "canonical": False}
 
 
 def _cairns_load():
@@ -376,7 +390,7 @@ def _cairn_derive(store):
         elif t["claims"] > 0:
             t["status"] = "claimed"
         t["canonical"] = False
-        t["note"] = "API-derived from signed cairn posts (holo/cairn/1 spec + legacy qwg/cairn/1); canonical requires k distinct staked verifiers (not yet configured)"
+        t["note"] = "API-derived from signed holo/cairn/1 posts only; legacy qwg/cairn/1 proof-of-work path disabled; canonical requires k distinct staked verifiers (not yet configured)"
     # Live nondeterminism fields: verifier score + eval-set hash + tolerance band, f takes median of k distinct verifiers (CN5)
     try:
         try:
@@ -409,7 +423,8 @@ def _cairn_derive(store):
             t["nondeterminism_error"] = type(e).__name__ + ": " + str(e)[:120]
     return {"schema": "holoio/cairn-state/1", "tasks": tasks, "task_count": len(tasks), "post_count": len(ordered),
             "canonical": False, "generated_unix": int(time.time()),
-            "nondeterminism_policy": "verifier score + eval_set_hash + tolerance_band; f takes median of k distinct verifiers"}
+            "nondeterminism_policy": "verifier score + eval_set_hash + tolerance_band; f takes median of k distinct verifiers",
+            "policy": _cairn_policy(), "legacy_qwg_pow_path": "disabled", "accepted_schema": "holo/cairn/1"}
 
 
 def _cairns_anchor(store):
@@ -459,31 +474,7 @@ def _cairn_submit(body):
         except Exception as e:
             return 400, {"ok": False, "error": type(e).__name__ + ": " + str(e)[:200]}
     else:
-        try:
-            from swarm import graph_bus as gb
-        except Exception:
-            try:
-                sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-                import graph_bus as gb
-            except Exception:
-                try:
-                    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-                    from swarm import graph_bus as gb
-                except Exception as e:
-                    return 500, {"ok": False, "error": "graph_bus unavailable: " + str(e)[:120]}
-        post = body.get("post", body) if isinstance(body, dict) else None
-        bits = int(body.get("bits", 8)) if isinstance(body, dict) else 8
-        try:
-            post = gb.verify_post(post, bits)
-            cairn = json.loads(post["text"])
-            ph = gb.post_hash(post)
-            ch = gb.cairn_hash(cairn, post["author"])
-            author = post["author"]
-            record = {"post": post, "cairn": cairn, "post_hash": ph, "cairn_hash": ch,
-                      "kind": cairn.get("kind"), "author": author, "task": cairn.get("task"),
-                      "slot": cairn.get("slot"), "schema": "qwg/cairn/1", "received_unix": int(time.time()), "pow_bits_required": bits}
-        except Exception as e:
-            return 400, {"ok": False, "error": type(e).__name__ + ": " + str(e)[:200]}
+        return 400, {"ok": False, "error": "legacy qwg/cairn/1 proof-of-work path disabled; submit signed holo/cairn/1 JSON with no proof-of-work", "accepted_schema": "holo/cairn/1", "pow_bits_required": 0}
     store = _cairns_load()
     if ph not in store["posts"]:
         store["posts"][ph] = record
@@ -515,6 +506,7 @@ def _openapi_payload():
         "/holoio/v1/pricing": op("Deterministic scoped bonding-curve realtime pricing quotes"),
         "/v1/models": op("Dynamic graph-discovered model registry (slot-pinned hash list)"),
         "/holoio/v1/cairns": op("List protocol cairns", "get", params=[{"name": "task", "in": "query", "schema": {"type": "string"}}]),
+        "/holoio/v1/cairns/policy": op("Signed cairn transport policy (holo/cairn/1 only, no PoW, HOLOIO stake tier interface)"),
         "/holoio/v1/cairns/state": op("API-derived protocol cairn task state"),
         "/holoio/v1/cairns/anchor": op("Protocol store merkle root for Solana memo anchoring"),
         "/cairn/openapi.json": op("Cairn fact-graph engine OpenAPI schema"),
@@ -627,7 +619,7 @@ def _openapi_payload():
         "/models/{model}": op("Hugging Face Inference task endpoint text-generation (JSON + SSE token stream)", "post", True, params=[{"name": "model", "in": "path", "required": True, "schema": {"type": "string"}}]),
         "/holoio/acp": op("Agent Client Protocol over HTTP NDJSON", "post", True),
     }
-    paths["/holoio/v1/cairns"]["post"] = {"summary": "Submit signed holo/cairn/1 or legacy qwg/cairn/1 cairn", "requestBody": {"required": True, "content": json_body}, "responses": dict(ok_json)}
+    paths["/holoio/v1/cairns"]["post"] = {"summary": "Submit signed holo/cairn/1 cairn only (no proof-of-work; legacy qwg path disabled)", "requestBody": {"required": True, "content": json_body}, "responses": dict(ok_json)}
     import re as _re
     for _p, _v in paths.items():
         for _m, _o in _v.items():
@@ -814,6 +806,8 @@ class H(BaseHTTPRequestHandler):
             if task: items = [x for x in items if x.get("task") == task or x.get("cairn", {}).get("task") == task]
             if kind: items = [x for x in items if x.get("kind") == kind]
             return self._send(200, {"schema": "holoio/cairn-store/1", "posts": items[-200:], "count": len(items), "state": _cairn_derive(store)})
+        if path == "/holoio/v1/cairns/policy":
+            return self._send(200, _cairn_policy())
         if path == "/holoio/v1/cairns/state":
             return self._send(200, _cairn_derive(_cairns_load()))
         if path == "/holoio/v1/cairns/anchor":

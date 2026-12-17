@@ -1,0 +1,59 @@
+{
+  "schema": "holoio/ca3-cairn-policy-conformance/1",
+  "generated_unix": 1797532305,
+  "checks": {
+    "policy_endpoint_signed_holo_cairn_only_no_pow": true,
+    "sybil_resistance_declared_holoio_stake_only": true,
+    "legacy_qwg_signed_cairn_rejected_400": true,
+    "legacy_pow_post_shape_rejected_400": true,
+    "holo_cairn_signed_json_accepted_no_pow_with_receipt": true,
+    "state_policy_and_counts_consistent": true
+  },
+  "details": {
+    "policy": {
+      "status": 200,
+      "receipt_ok": true,
+      "policy": {
+        "accepted_schema": "holo/cairn/1",
+        "canonical": false,
+        "legacy_qwg_pow_path": "disabled",
+        "mining": false,
+        "pow_bits_required": 0,
+        "schema": "holoio/cairn-policy/1",
+        "stake_tier": {
+          "enabled": false,
+          "no_pow": true,
+          "reason": "HOLOIO coin not launched; stake-only tier configured, no proof-of-work fallback",
+          "tier": "staked",
+          "token": "HOLOIO"
+        },
+        "sybil_resistance": "holoio-stake-only",
+        "transport_neutral": true
+      }
+    },
+    "legacy_signed": {
+      "status": 400,
+      "response": "{\"accepted_schema\":\"holo/cairn/1\",\"error\":\"legacy qwg/cairn/1 proof-of-work path disabled; submit signed holo/cairn/1 JSON with no proof-of-work\",\"ok\":false,\"pow_bits_required\":0}"
+    },
+    "legacy_pow_post": {
+      "status": 400,
+      "response": "{\"accepted_schema\":\"holo/cairn/1\",\"error\":\"legacy qwg/cairn/1 proof-of-work path disabled; submit signed holo/cairn/1 JSON with no proof-of-work\",\"ok\":false,\"pow_bits_required\":0}"
+    },
+    "holo_submit": {
+      "status": 200,
+      "receipt_ok": true,
+      "task_status": "claimed",
+      "pow_bits_required": 0
+    },
+    "state": {
+      "status": 200,
+      "receipt_ok": true,
+      "count_before": 392,
+      "count_after": 393,
+      "legacy_qwg_pow_path": "disabled",
+      "accepted_schema": "holo/cairn/1",
+      "task_hash": "3aef1e1d6c37260bd0de1b4ce1dc1de7644e50df33338e1a137524865dde4560"
+    }
+  },
+  "all_checks_true": true
+}
