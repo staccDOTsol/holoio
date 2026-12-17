@@ -1,0 +1,90 @@
+{
+ "command": "/Users/stacc/holoio/.venv/bin/python -m unittest tests.test_vulkan_backend -v",
+ "ran": "Ran 15 tests in 1.017s",
+ "exit_code": 0,
+ "n_tests": 15,
+ "all_ok": true,
+ "tests": [
+  {
+   "test": "test_attach_verification_is_independent_of_payment",
+   "id": "tests.test_vulkan_backend.TestEncodingAndReceipts.test_attach_verification_is_independent_of_payment",
+   "status": "ok"
+  },
+  {
+   "test": "test_canonical_json_and_b64",
+   "id": "tests.test_vulkan_backend.TestEncodingAndReceipts.test_canonical_json_and_b64",
+   "status": "ok"
+  },
+  {
+   "test": "test_hmac_fallback_signer",
+   "id": "tests.test_vulkan_backend.TestEncodingAndReceipts.test_hmac_fallback_signer",
+   "status": "ok"
+  },
+  {
+   "test": "test_manifest_canonical_hash_and_validation",
+   "id": "tests.test_vulkan_backend.TestEncodingAndReceipts.test_manifest_canonical_hash_and_validation",
+   "status": "ok"
+  },
+  {
+   "test": "test_missing_fields_and_bad_slot_rejected",
+   "id": "tests.test_vulkan_backend.TestEncodingAndReceipts.test_missing_fields_and_bad_slot_rejected",
+   "status": "ok"
+  },
+  {
+   "test": "test_prompt_tokens_v1_tasks",
+   "id": "tests.test_vulkan_backend.TestEncodingAndReceipts.test_prompt_tokens_v1_tasks",
+   "status": "ok"
+  },
+  {
+   "test": "test_qwg_cairn_1_markers",
+   "id": "tests.test_vulkan_backend.TestEncodingAndReceipts.test_qwg_cairn_1_markers",
+   "status": "ok"
+  },
+  {
+   "test": "test_signer_ed25519_preferred_and_roundtrip",
+   "id": "tests.test_vulkan_backend.TestEncodingAndReceipts.test_signer_ed25519_preferred_and_roundtrip",
+   "status": "ok"
+  },
+  {
+   "test": "test_tamper_and_noncanonical_rejected",
+   "id": "tests.test_vulkan_backend.TestEncodingAndReceipts.test_tamper_and_noncanonical_rejected",
+   "status": "ok"
+  },
+  {
+   "test": "test_backend_run_task_emits_verified_receipt",
+   "id": "tests.test_vulkan_backend.TestProxyAndBackend.test_backend_run_task_emits_verified_receipt",
+   "status": "ok"
+  },
+  {
+   "test": "test_cli_manifest_and_complete",
+   "id": "tests.test_vulkan_backend.TestProxyAndBackend.test_cli_manifest_and_complete",
+   "status": "ok"
+  },
+  {
+   "test": "test_proxy_completion_raw_prompt_and_payment_separation",
+   "id": "tests.test_vulkan_backend.TestProxyAndBackend.test_proxy_completion_raw_prompt_and_payment_separation",
+   "status": "ok"
+  },
+  {
+   "test": "test_proxy_health_emits_manifest_and_receipt",
+   "id": "tests.test_vulkan_backend.TestProxyAndBackend.test_proxy_health_emits_manifest_and_receipt",
+   "status": "ok"
+  },
+  {
+   "test": "test_proxy_run_emits_header_and_manifest",
+   "id": "tests.test_vulkan_backend.TestProxyAndBackend.test_proxy_run_emits_header_and_manifest",
+   "status": "ok"
+  },
+  {
+   "test": "test_verify_result_bytes_attach_status",
+   "id": "tests.test_vulkan_backend.TestProxyAndBackend.test_verify_result_bytes_attach_status",
+   "status": "ok"
+  }
+ ],
+ "raw_tail": "test_verify_result_bytes_attach_status (tests.test_vulkan_backend.TestProxyAndBackend.test_verify_result_bytes_attach_status) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 1.017s\n\nOK",
+ "rerun_stdout_tail": [
+  "Ran 15 tests in 0.521s",
+  "",
+  "OK"
+ ]
+}
