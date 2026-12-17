@@ -1216,6 +1216,12 @@ a { color: var(--accent-2); }
         rtBadge.title = "Arrow graph route trace. Low-confidence Arrow probes fall back to graph chat; specialists only when margin >= 0.35. Self-run; canonical false.";
         metaRow.appendChild(rtBadge);
       }
+      if (meta.pricing) {
+        var prBadge = document.createElement("span"); prBadge.className = "chip badge";
+        prBadge.textContent = "curve quote: " + meta.pricing.credits + " cr";
+        prBadge.title = "Live scoped bonding-curve quote (" + meta.pricing.microUsd + " micro-USD, global/base/variant/node compounding multipliers from paid-obligation events). Billing currently flat 2 credits/reply.";
+        metaRow.appendChild(prBadge);
+      }
       if (meta.layers) {
         var lyBadge = document.createElement("span"); lyBadge.className = "chip badge";
         var parts = String(meta.layers).split(",").filter(Boolean);
@@ -1482,6 +1488,10 @@ a { color: var(--accent-2); }
       var hArrowGks = resp.headers.get("X-Holoio-Arrow-Gks") || "";
       var hArrowCands = resp.headers.get("X-Holoio-Arrow-Candidates") || "";
       var hArrowGated = resp.headers.get("X-Holoio-Arrow-Gated") || "";
+      var hPriceUsd = resp.headers.get("X-Holoio-Price-Micro-USD") || "";
+      var hPriceCr = resp.headers.get("X-Holoio-Price-Credits") || "";
+      var hPriceMode = resp.headers.get("X-Holoio-Price-Mode") || "";
+      if (hPriceUsd || hPriceCr) meta.pricing = { microUsd: hPriceUsd, credits: hPriceCr, mode: hPriceMode };
       if (hArrowChosen) meta.arrow = { chosen: hArrowChosen, margin: hArrowMargin, gks: hArrowGks, candidates: hArrowCands, gated: hArrowGated };
       if (hSpecs && hSpecs !== "none") meta.specialists = hSpecs;
       if (hLayers) meta.layers = hLayers;

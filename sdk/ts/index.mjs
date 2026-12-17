@@ -12,4 +12,4 @@ export {
   unsignedManifest,
 } from './crypto.mjs';
 
-export { fetchGraphModels, isGraphChatModel, selectChatModel, chatGraph, routePrompt, bondingPriceMicroUsd, chooseBestValue } from './graph.mjs';
+export { fetchGraphModels, isGraphChatModel, selectChatModel, chatGraph, routePrompt, bondingPriceMicroUsd, chooseBestValue, fetchPricing } from './graph.mjs';

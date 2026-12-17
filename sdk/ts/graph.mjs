@@ -85,3 +85,10 @@ export function chooseBestValue(candidates = []) {
   }
   return { ...best };
 }
+
+/** Fetch live scoped bonding-curve pricing quotes from the registry. */
+export async function fetchPricing(registryUrl = 'https://rpc.holosol.xyz', { fetchImpl = fetch } = {}) {
+  const res = await fetchImpl(`${registryUrl.replace(/\/$/, '')}/holoio/v1/pricing`, { headers: { accept: 'application/json' } });
+  if (!res.ok) throw new Error(`pricing failed: HTTP ${res.status}`);
+  return res.json();
+}

@@ -470,6 +470,19 @@ def cmd_price_quote(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_price_live(args: argparse.Namespace) -> int:
+    try:
+        d = _http_json(args.registry.rstrip("/") + "/holoio/v1/pricing")
+    except Exception as e:
+        print(f"error: {e}", file=sys.stderr); return 1
+    if args.json:
+        _print_json(d); return 0
+    _kv([("service", str(d.get("service"))), ("mode", str(d.get("mode"))), ("events", str(d.get("paid_obligation_events"))), ("live_billing", str(d.get("live_billing")))])
+    for m, v in (d.get("models") or {}).items():
+        print(f"  {m:28s} {v.get('effective_price_micro_usd')} micro-USD  {v.get('credits_equiv')} cr  surges={v.get('surges_bps')}")
+    return 0
+
+
 def cmd_price_simulate(args: argparse.Namespace) -> int:
     import subprocess
     script = Path(__file__).resolve().parent.parent / "scripts" / "realtime_pricing_sim.py"
@@ -612,6 +625,10 @@ def build_parser() -> argparse.ArgumentParser:
     pq.set_defaults(func=cmd_price_quote)
     ps = psub.add_parser("simulate", help="run scoped realtime pricing simulation")
     ps.set_defaults(func=cmd_price_simulate)
+    pl = psub.add_parser("live", help="fetch live scoped bonding-curve quotes from registry")
+    pl.add_argument("--registry", default="https://rpc.holosol.xyz")
+    pl.add_argument("--json", action="store_true")
+    pl.set_defaults(func=cmd_price_live)
 
     return parser
 
