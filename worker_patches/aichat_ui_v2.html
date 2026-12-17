@@ -1200,11 +1200,20 @@ a { color: var(--accent-2); }
       }
       if (meta.routeChosen) {
         var rtBadge = document.createElement("span"); rtBadge.className = "chip badge";
-        var rtMethod = String(meta.routeMethod || "graph").replace("arrow+genknowsub+trust+two-hop", "Arrow+GKS").replace("arrow-graph-chat:fast", "Arrow > Fast graph-chat").replace("arrow-graph-chat:cheap", "Arrow > Cheap graph-chat").replace("arrow-graph-chat", "Arrow > graph-chat");
-        var rtText = "route: " + rtMethod + " > " + meta.routeChosen;
-        if (meta.arrow && meta.arrow.chosen) rtText += " · Arrow pick " + meta.arrow.chosen + (meta.arrow.margin !== "" ? " (" + meta.arrow.margin + ")" : "");
+        var rm = String(meta.routeMethod || "graph");
+        var isChatArrow = rm.indexOf("arrow-graph-chat") === 0;
+        var rtText;
+        if (isChatArrow) {
+          var probe = meta.arrow && meta.arrow.chosen ? "Arrow checked " + meta.arrow.chosen + (meta.arrow.margin !== "" ? " " + Number(meta.arrow.margin).toFixed(2) : "") + " < 0.35" : "Arrow checked";
+          var tier = rm === "arrow-graph-chat:fast" ? "Fast" : (rm === "arrow-graph-chat:cheap" ? "Cheap" : "graph-chat");
+          rtText = "route: " + probe + " > " + tier + " > " + meta.routeChosen;
+        } else {
+          var rtMethod = rm.replace("arrow+genknowsub+trust+two-hop", "Arrow+GKS");
+          rtText = "route: " + rtMethod + " > " + meta.routeChosen;
+          if (meta.arrow && meta.arrow.chosen && (!meta.specialists || meta.arrow.chosen === meta.routeChosen)) rtText += " · Arrow pick " + meta.arrow.chosen + (meta.arrow.margin !== "" ? " (" + meta.arrow.margin + ")" : "");
+        }
         rtBadge.textContent = rtText;
-        rtBadge.title = "Arrow graph route trace. Self-run; canonical false.";
+        rtBadge.title = "Arrow graph route trace. Low-confidence Arrow probes fall back to graph chat; specialists only when margin >= 0.35. Self-run; canonical false.";
         metaRow.appendChild(rtBadge);
       }
       if (meta.layers) {
