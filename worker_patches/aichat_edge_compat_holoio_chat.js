@@ -8987,7 +8987,7 @@ async function __holoioBuildBoardPull(request, env, urlObj) {
   const intentByTo = {};
   intents.forEach(function (i) { if (i && i.to) intentByTo[i.to] = i; });
   const derived = facts.filter(function (f) { return f && f.id !== "origin" && f.id !== "goal"; });
-  const BUILDER_AGENTS = { "builder-1": true, "builder-2": true, "builder-3": true, "integrator": true };
+  const BUILDER_AGENTS = { "builder-1": true, "builder-2": true, "builder-3": true, "integrator": true, "repair-builder": true };
   const agentOfFact = function (f) { const it = (typeof intentByTo !== "undefined" && intentByTo[f && f.id]) || null; return String((it && (it.worker || it.creator)) || ""); };
   const isBuilderHtmlFact = function (f) { if (!f) return false; const d = String(f.description || ""); const ag = agentOfFact(f); if (ag && !BUILDER_AGENTS[ag]) return false; return /<html[\s>]|<!doctype html/i.test(d) || /<body[\s>]/i.test(d); };
   const htmlFacts = derived.filter(isBuilderHtmlFact);
