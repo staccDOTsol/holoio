@@ -11,6 +11,7 @@ import { ReceiptPage } from "@/pages/Receipt";
 import { RunPage } from "@/pages/Run";
 import { SpecializePage } from "@/pages/Specialize";
 import { StatusPage } from "@/pages/Status";
+import { WhitepaperPage } from "@/pages/Whitepaper";
 import { WhyPage } from "@/pages/Why";
 
 function RouteEffects() {
@@ -54,6 +55,7 @@ export function App() {
             <Route path="/status" element={<StatusPage />} />
             <Route path="/bench" element={<BenchPage />} />
             <Route path="/why" element={<WhyPage />} />
+            <Route path="/whitepaper" element={<WhitepaperPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>
         </div>

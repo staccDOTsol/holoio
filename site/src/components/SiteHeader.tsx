@@ -9,6 +9,7 @@ const links = [
   { to: "/status", label: "Status" },
   { to: "/bench", label: "Bench" },
   { to: "/why", label: "Why us" },
+  { to: "/whitepaper", label: "Whitepaper" },
 ];
 
 export function SiteHeader() {

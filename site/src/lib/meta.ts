@@ -32,4 +32,8 @@ export const PAGE_META: Record<string, PageMeta> = {
     title: "Why us - Holo",
     description: "Comparison by axis, HoloIO now, and HoloIO endgame.",
   },
+  "/whitepaper": {
+    title: "Whitepaper - Holo",
+    description: "HoloWire economics: every paid call carries the token buy-and-burn.",
+  },
 };

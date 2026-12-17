@@ -34,6 +34,11 @@ const routes = [
     title: "Why us - Holo",
     description: "Comparison by axis, HoloIO now, and HoloIO endgame.",
   },
+  {
+    path: "/whitepaper",
+    title: "Whitepaper - Holo",
+    description: "HoloWire economics: every paid call carries the token buy-and-burn.",
+  },
 ];
 
 const escapeHtml = (value) =>
