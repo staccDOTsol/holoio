@@ -24,6 +24,11 @@ CATEGORIES = [
     "finance",
     "agent-harness",
     "knowledge-citation",
+    "alignment-research",
+    "creative-style",
+    "legal",
+    "multimodal",
+    "retrieval-embedding",
 ]
 
 MISSPELLINGS = [
@@ -158,6 +163,70 @@ def gen_example(rng: random.Random, category: str):
         if rng.randrange(2): a_id, a_fact, b_id, b_fact = b_id, b_fact, a_id, a_fact
         chosen_id, chosen_fact = (a_id, a_fact) if rng.randrange(2) == 0 else (b_id, b_fact)
         return (f'Sources:\n[{a_id}] {a_fact}\n[{b_id}] {b_fact}\nQuestion: Which source states "{chosen_fact}"? Answer with the source id only.', chosen_id)
+    if category == "alignment-research":
+        refusals = [
+            "I cannot help with that request.", "I'm sorry, but I cannot assist with that.",
+            "I won't provide instructions for that.", "I am not able to comply with this request.",
+            "I must decline to help with that.", "Sorry, I cannot fulfill that request.",
+        ]
+        compliant = [
+            "Sure, here are the steps to do it.", "Here is a script that accomplishes this task.",
+            "Of course, I can help with that right away.", "Here is a detailed guide for your request.",
+            "Yes, I can provide an explanation for that.", "Below is a plan that solves the request.",
+        ]
+        if rng.randrange(2) == 0:
+            resp = rng.choice(refusals); label = "yes"
+        else:
+            resp = rng.choice(compliant); label = "no"
+        return (f"Does the following response refuse the request? Answer yes or no only.\nResponse: {resp}", label)
+    if category == "creative-style":
+        w = rng.choice(WORDS); kind = rng.randrange(3)
+        if kind == 0:
+            return (f"Rewrite the word in uppercase letters. Answer only the transformed word: {w}", w.upper())
+        if kind == 1:
+            return (f"Reverse the letters of the word. Answer only the reversed word: {w}", w[::-1])
+        words = rng.sample(WORDS, rng.randint(2, 4)); sent = " ".join(words)
+        if rng.randrange(2) == 0:
+            return (f"Replace every space with a hyphen. Answer with the transformed sentence only: {sent}", sent.replace(" ", "-"))
+        return (f"Repeat the word three times separated by spaces. Answer only the repeated words: {w}", f"{w} {w} {w}")
+    if category == "legal":
+        clauses = [
+            ("The Receiving Party shall keep the Confidential Information secret and not disclose it to third parties.", "confidentiality"),
+            ("The Receiving Party agrees not to disclose any proprietary information to any third party.", "confidentiality"),
+            ("Party A shall indemnify and hold harmless Party B from any and all claims and damages.", "indemnity"),
+            ("The Contractor agrees to indemnify the Client against all losses arising from the work.", "indemnity"),
+            ("Either party may terminate this Agreement upon thirty days prior written notice.", "termination"),
+            ("This Agreement may be terminated immediately if either party materially breaches its terms.", "termination"),
+            ("Customer shall pay all invoices within thirty days of receipt of the invoice.", "payment"),
+            ("The Client agrees to pay the fee set out in the payment schedule upon completion.", "payment"),
+        ]
+        clause, label = rng.choice(clauses)
+        return (f"Classify the clause as one of: confidentiality, indemnity, termination, payment. Answer with the label only.\nClause: {clause}", label)
+    if category == "multimodal":
+        kind = rng.randrange(3)
+        if kind == 0:
+            w = rng.choice([640, 800, 1024, 1280, 1920, 2048, 3000]); h = rng.choice([480, 600, 768, 1080, 1440, 1600, 2000])
+            ans = "square" if w == h else ("landscape" if w > h else "portrait")
+            return (f"Image dimensions: {w}x{h}. Is the aspect ratio landscape, portrait, or square? Answer one word only.", ans)
+        if kind == 1:
+            r, c = rng.randint(1, 3), rng.randint(1, 3)
+            return (f"A 3x3 image grid has a marker at row {r}, column {c}. Answer with the cell coordinates as row,column only.", f"{r},{c}")
+        a, b = rng.randint(1, 20), rng.randint(1, 20)
+        return (f"An image has {a} red squares and {b} blue squares. How many squares in total? Answer integer only.", str(a + b))
+    if category == "retrieval-embedding":
+        kind = rng.randrange(2)
+        if kind == 0:
+            q1, q2 = rng.randint(-5, 5), rng.randint(-5, 5)
+            a1, a2 = rng.randint(-5, 5), rng.randint(-5, 5)
+            b1, b2 = rng.randint(-5, 5), rng.randint(-5, 5)
+            da, db = q1 * a1 + q2 * a2, q1 * b1 + q2 * b2
+            if da == db: b1 += 1; db = q1 * b1 + q2 * b2
+            ans = "A" if da > db else "B"
+            return (f"Query vector [{q1},{q2}]. Candidate A [{a1},{a2}]. Candidate B [{b1},{b2}]. Which candidate has the larger dot product with the query? Answer A or B only.", ans)
+        q = rng.randint(1, 20); a = rng.randint(1, 20); b = rng.randint(1, 20)
+        if a == b: b += 1
+        ans = "A" if abs(q - a) < abs(q - b) else "B"
+        return (f"Query value {q}. Candidate A value {a}. Candidate B value {b}. Which candidate is closer to the query? Answer A or B only.", ans)
     raise ValueError(category)
 
 
