@@ -450,3 +450,11 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
   4. Each listed specialist, then each published rung joins cycle after served.
 - Bench index over time: dated file `bench_index.json` (also a cairn); every add/harness change/saturation mark new dated entry, public time series.
 - Site rules in SITE.md: nothing live moves; model served only when replay byte-exact; bench page out of nav until a finished cycle (rpc.holosol.xyz/holoio/v1/bench); one primary action per view; no competitor/Condor/frontier line on Home/Run/Specialize until outside verifier scores a named family; no mention of RunPod/HoloIO-3/hfindex/fleets/Cherry/router/refusal test/benchmark wishlist on site; no emoji/purple/violet/magenta/yellow/gold/acid lime/gradient/glow/glass. Site palette near-black #0a0a0b, accent #c8ccd4, etc. Current live site status: SITE.md is reviewer rules; nothing from v0.38-v0.41 bench is live yet.
+
+
+## 35. Folding in SPEC v0.42 (SPEC_v0.42.md) — apples to apples harness rule
+
+- Each bench row runs the exact harness behind its cited frontier number: same code at same commit, prompts, shot count, sampling settings, scorer.
+- Official harness per suite: SWE-bench (Docker harness), SWE-bench Pro + SWE-rebench (own), Terminal-Bench (own), Agents on Rails (rails/lemans), ARC-AGI-2 (ARC Prize evaluator), LiveBench/LiveCodeBench/BFCL (their repos), tau2-bench (repo), HLE (repo), Epoch rows (Epoch published Inspect tasks); knowledge/math/code use harness named by cited model card or leaderboard (openai/simple-evals, Inspect evals, lm-evaluation-harness).
+- Row records harness name, commit, settings; frontier source not naming harness = unmatched. Own default harness only on rows with no frontier source.
+- Bench harness step on chi-1 now uses each suite's official harness pinned to cited commit.
