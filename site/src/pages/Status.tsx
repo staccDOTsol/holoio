@@ -13,7 +13,7 @@ const rows: StatusRow[] = [
     value: (
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Badge tone="ok">On</Badge>
-        <span className="text-muted">5.25M. One URL.</span>
+        <span className="text-muted">5.25M. One URL. Exact.</span>
       </div>
     ),
   },
@@ -45,6 +45,16 @@ const rows: StatusRow[] = [
     ),
   },
   {
+    label: "/v1/models",
+    value: (
+      <span className="text-muted">holoio-1 listed, canonical false. Memo 2XQFMZ7b… is a hash list, not a manifest.</span>
+    ),
+  },
+  {
+    label: "Bench",
+    value: <Badge tone="neutral">Not yet</Badge>,
+  },
+  {
     label: "Second verifier",
     value: <Badge tone="neutral">Not yet</Badge>,
   },
@@ -65,27 +75,8 @@ const rows: StatusRow[] = [
     value: <Badge tone="neutral">Not yet</Badge>,
   },
   {
-    label: "Weights on a chain",
-    value: (
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <Badge tone="neutral">No</Badge>
-        <span className="text-muted">Theirs are. Ours are files.</span>
-      </div>
-    ),
-  },
-  {
     label: "aichat.fyi",
     value: <span className="text-muted">A different model.</span>,
-  },
-  {
-    label: "/v1/models",
-    value: (
-      <span className="text-muted">holoio-1 listed, canonical false. Memo 2XQFMZ7b… is a hash list, not a manifest.</span>
-    ),
-  },
-  {
-    label: "Frontier",
-    value: <span className="text-muted">0 families measured.</span>,
   },
 ];
 
@@ -110,7 +101,7 @@ export function StatusPage() {
         </table>
       </div>
 
-      <p className="mt-4 text-meta text-muted">Stale slot returns 409.</p>
+      <p className="mt-4 text-meta text-muted">a stale manifest slot returns 409.</p>
     </>
   );
 }

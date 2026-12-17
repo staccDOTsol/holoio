@@ -21,11 +21,8 @@ export function HomePage() {
         </Button>
       </div>
 
-      <div className="mt-12 flex flex-col gap-1 border-t border-border pt-8 text-body text-muted">
+      <div className="mt-12 border-t border-border pt-8 text-body text-muted">
         <p>A receipt is not a check.</p>
-        <p>The weights are not on a chain.</p>
-        <p>5.25M. Not a bigger model.</p>
-        <p>Scored one family at a time, against a named model. 0 measured.</p>
       </div>
     </>
   );

@@ -17,7 +17,7 @@ const routes = [
   {
     path: "/receipt",
     title: "Receipt - Holo",
-    description: "On a successful HoloIO-1 call: model hash, input hash, output hash, body hash, finalized slot, Ed25519 signature.",
+    description: "On a successful HoloIO-1 call: model hash, input hash, output hash, body hash, finalized slot, Ed25519 signature, scheme hr1.",
   },
   {
     path: "/status",

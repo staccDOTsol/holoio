@@ -12,6 +12,7 @@ export function ReceiptPage() {
           <li>body hash</li>
           <li>finalized slot</li>
           <li>Ed25519 signature</li>
+          <li>scheme hr1</li>
         </ul>
         <div className="mt-6 flex flex-col gap-1 text-body">
           <p className="text-text">The key is memo 4PQxcE… on Solana.</p>
@@ -30,7 +31,11 @@ export function ReceiptPage() {
         <h2 className="text-meta font-medium text-muted">Replay</h2>
         <div className="mt-3 flex flex-col gap-2 pl-4 text-body">
           <p className="text-text">the swarm's run matched</p>
-          <p className="text-muted">320/320 mac, 600/600 AMD, 320/320 mac2 after one retry. Scheme is hr1.</p>
+          <ul className="flex flex-col gap-1 text-muted">
+            <li>320/320 mac</li>
+            <li>600/600 AMD</li>
+            <li>320/320 mac2 after one retry</li>
+          </ul>
         </div>
       </section>
 
