@@ -115,3 +115,7 @@ Evidence: results/hf_inference_conformance.json, scripts/conformance_hf_inferenc
 ## WebRTC data-channel transport (13/13 conformance)
 
 Endpoint: signaling `POST https://rpc.holosol.xyz/holoio/rtc/offer`, health `/holoio/rtc/health`, service `holoio-webrtc.service` on lt-1 and chi-1, UDP media ports 20000-20099 opened in ufw. Evidence: results/webrtc_conformance.json, docs/WEBRTC.md. JSON data channel only (no audio/video tracks).
+
+## All-success hr1 receipts
+
+`Handler._send` in `scripts/holoio_openai_adapter.py` now signs every HTTP 200 adapter success with an Ed25519 hr1 receipt over exact response bytes when a route has not already signed a specific payload. Evidence: results/all_success_receipts_conformance.json 11/11 (health, api/tags, files lists, mcp spans/server card, A2A agent cards, ACP initialize/session/new, A2A tasks/get). Non-adapter infrastructure routes (holowire registry, cairn-server, holo-gw bench, WebRTC health/ping) remain unsigned and OR01 stays partial for that reason.

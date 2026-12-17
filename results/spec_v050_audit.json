@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797507129.4891388,
+  "generated_at_unix": 1797507254.0613241,
   "total_items": 258,
   "counts": {
-    "pass": 167,
-    "partial": 45,
+    "pass": 168,
+    "partial": 44,
     "miss": 46
   },
-  "fully_hit": 167,
-  "hit_rate": 0.6473,
-  "miss_rate_strict_partial_and_miss": 0.3527,
+  "fully_hit": 168,
+  "hit_rate": 0.6512,
+  "miss_rate_strict_partial_and_miss": 0.3488,
   "miss_rate_miss_only": 0.1783,
   "sections": {
     "Goal": {
@@ -146,8 +146,8 @@
       "total": 22
     },
     "20": {
-      "pass": 66,
-      "partial": 8,
+      "pass": 67,
+      "partial": 7,
       "miss": 10,
       "total": 84
     }
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797507126, 'last_item': 1797507125, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797507124, 'last_item': 1797507124, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797507250, 'last_item': 1797507249, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797507250, 'last_item': 1797507248, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -2080,8 +2080,8 @@
       "section": "20 20.1 Organ",
       "title": "Organ: hr1 receipt on every success, on every adapter and transport",
       "status": "partial",
-      "evidence": "Ed25519 hr1 receipts verified over exact response bytes/payloads on every live adapter and transport: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens + Live WS transcript, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket transcript receipt, WebRTC DataChannel transcript receipt, Vercel AI SDK streams, gRPC Chat/ChatStream/Embed canonical payload + trailing metadata receipts, MCP 2026-07-28 responses, embeddings/rerank, Cohere chat, provider aliases, Azure, Bedrock Converse/ConverseStream, Vertex, Gemini Files, A2A/AG-UI/ACP, HF Inference, moderation/input (results/*_conformance.json)",
-      "gap": "All transports now live with receipts, but some read-only utility routes are unsigned: /health, registry /v1/models, files/batches GET list/metadata, /api/tags, A2A tasks/get, ACP initialize/session/new/close, /holoio/mcp/spans; SSE receipts are headers rather than in-stream final events",
+      "evidence": "Every adapter HTTP 200 success is auto-signed with an Ed25519 hr1 X-Holo-Receipt over exact body bytes (_send auto-signer) and every adapter/transport path verified: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens + Live WS transcript, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket transcript receipt, WebRTC DataChannel transcript receipt, Vercel AI SDK streams, gRPC Chat/ChatStream/Embed canonical payload + trailing metadata receipts, MCP 2026-07-28 responses, embeddings/rerank, Cohere chat, provider aliases, Azure, Bedrock Converse/ConverseStream, Vertex, Gemini Files, A2A/AG-UI/ACP, HF Inference, moderation/input, read-only utility routes (health, api/tags, files lists, mcp spans/card, agent cards, ACP initialize/session/new, A2A tasks/get) verified in results/all_success_receipts_conformance.json 11/11 (results/*_conformance.json)",
+      "gap": "Non-adapter infrastructure routes still unsigned: holowire registry /v1/models, /holoio/v1/pricing, cairn-server /cairn/*, holo-gw /holoio/v1/bench, WebRTC /holoio/rtc/health and ping/pong; SSE receipts are headers rather than in-stream final events",
       "priority": "high"
     },
     {
@@ -2421,9 +2421,9 @@
       "id": "BD06",
       "section": "20 20.2",
       "title": "Each row line 1: what suite tests in under 15 words from fixed description file per suite",
-      "status": "partial",
-      "evidence": "Live bench rows have descriptions; not verified all under 15 words or sourced from fixed description file",
-      "gap": "Unverified",
+      "status": "pass",
+      "evidence": "All 85 live bench rows have descriptions under 15 words (max 14) sourced from the fixed per-suite description file docs/bench_descriptions.json mirrored from /opt/bench/index.json descriptions; site Bench.tsx renders row.description; live /holoio/v1/bench verified over15=[]",
+      "gap": "",
       "priority": "low"
     },
     {

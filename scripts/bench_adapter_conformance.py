@@ -178,7 +178,7 @@ def main() -> int:
          probe_mcp),
         ("adapter_websocket", "results/websocket_conformance.json", "WebSocket wss://rpc.holosol.xyz/holoio/ws start/delta/done frames, ping/pong, transcript hr1 receipt",
          probe_websocket),
-        ("adapter_vercel_stream", "results/vercel_ai_stream_conformance.json", "Vercel AI SDK data stream (UI Message Stream v1 + legacy) with usage and hr1 receipt",
+        ("adapter_vercel_stream", "results/vercel_ai_stream_conformance.json", "Vercel AI SDK data stream v1 and legacy, hr1 receipts",
          probe_vercel),
         ("adapter_grpc", "results/grpc_conformance.json", "gRPC holoio.v1.HoloIO Chat/ChatStream/Embed over HTTP/2 TLS with canonical payload and trailing metadata receipts",
          probe_grpc),
@@ -186,7 +186,7 @@ def main() -> int:
          probe_a2a),
         ("adapter_ag_ui_acp", "results/agui_acp_conformance.json", "AG-UI SSE events and Agent Client Protocol HTTP NDJSON session/update streams",
          lambda: http_probe("/holoio/ag-ui", {"threadId": "bench", "runId": "probe", "messages": [{"id": "m1", "role": "user", "content": "Reply ok"}], "forwardedProps": {"model": MODEL, "maxTokens": 8}})),
-        ("adapter_moderation_input", "results/input_moderation_conformance.json", "OpenAI moderation endpoint and generic input encodings (JSON, multipart, base64/data URL, remote URL SSRF-guarded, raw bytes)",
+        ("adapter_moderation_input", "results/input_moderation_conformance.json", "Moderation endpoint and generic input encodings with SSRF guard",
          lambda: http_probe("/v1/moderations", {"input": "Hello, how are you today?"})),
     ]
     rows = []

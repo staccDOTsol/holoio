@@ -1,0 +1,88 @@
+{
+  "schema": "holoio/all-success-receipts-conformance/1",
+  "generated_unix": 1797507218,
+  "checks": {
+    "receipt_get_health_0": true,
+    "receipt_get_api_tags_1": true,
+    "receipt_get_v1_files_2": true,
+    "receipt_get_v1beta_files_3": true,
+    "receipt_get_holoio_mcp_spans_4": true,
+    "receipt_get_holoio_mcp_server-card.json_5": true,
+    "receipt_get_holoio_.well-known_agent-card.json_6": true,
+    "receipt_get_holoio_a2a_agent-card.json_7": true,
+    "receipt_post_holoio_acp_8": true,
+    "receipt_post_holoio_acp_9": true,
+    "receipt_post_holoio_a2a_10": true
+  },
+  "details": {
+    "routes": {
+      "GET /health #0": {
+        "status": 200,
+        "bytes": 666,
+        "receipt": true,
+        "adapter": null
+      },
+      "GET /api/tags #1": {
+        "status": 200,
+        "bytes": 11188,
+        "receipt": true,
+        "adapter": "holoio-adapter-auto"
+      },
+      "GET /v1/files #2": {
+        "status": 200,
+        "bytes": 49,
+        "receipt": true,
+        "adapter": "holoio-adapter-auto"
+      },
+      "GET /v1beta/files #3": {
+        "status": 200,
+        "bytes": 13,
+        "receipt": true,
+        "adapter": "holoio-adapter-auto"
+      },
+      "GET /holoio/mcp/spans #4": {
+        "status": 200,
+        "bytes": 25,
+        "receipt": true,
+        "adapter": "holoio-adapter-auto"
+      },
+      "GET /holoio/mcp/server-card.json #5": {
+        "status": 200,
+        "bytes": 1129,
+        "receipt": true,
+        "adapter": "mcp-2026-07-28"
+      },
+      "GET /holoio/.well-known/agent-card.json #6": {
+        "status": 200,
+        "bytes": 1154,
+        "receipt": true,
+        "adapter": "a2a-agent-card"
+      },
+      "GET /holoio/a2a/agent-card.json #7": {
+        "status": 200,
+        "bytes": 1154,
+        "receipt": true,
+        "adapter": "a2a-agent-card"
+      },
+      "POST /holoio/acp #8": {
+        "status": 200,
+        "bytes": 265,
+        "receipt": true,
+        "adapter": "holoio-adapter-auto"
+      },
+      "POST /holoio/acp #9": {
+        "status": 200,
+        "bytes": 81,
+        "receipt": true,
+        "adapter": "holoio-adapter-auto"
+      },
+      "POST /holoio/a2a #10": {
+        "status": 200,
+        "bytes": 100,
+        "receipt": true,
+        "adapter": "holoio-adapter-auto"
+      }
+    }
+  },
+  "all_checks_true": true
+}

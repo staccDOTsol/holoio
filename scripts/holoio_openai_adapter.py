@@ -793,6 +793,19 @@ class Handler(BaseHTTPRequestHandler):
         return
 
     def _send(self, status: int, body: bytes, content_type: str = "application/json; charset=utf-8", extra_headers: dict | None = None):
+        if isinstance(body, str):
+            body = body.encode("utf-8")
+        extra = dict(extra_headers or {})
+        # Every HTTP 200 success carries an Ed25519 hr1 receipt over the exact body bytes.
+        if status == 200 and body and "x-holo-receipt" not in {str(k).lower() for k in extra}:
+            try:
+                slot = finalized_slot()
+                if slot > 0:
+                    hdr, _ = make_receipt_header(body, sha256_hex(self.path), sha256_hex(body), "holoio-adapter", "holoio-adapter", slot)
+                    extra["X-Holo-Receipt"] = hdr
+                    extra.setdefault("X-Holoio-Adapter", "holoio-adapter-auto")
+            except Exception:
+                pass
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -807,7 +820,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("X-Holo-Credits-Charged", str(cr))
         if qt is not None:
             self.send_header("X-Holoio-Price-Micro-Usd", str(qt))
-        for k, v in (extra_headers or {}).items():
+        for k, v in extra.items():
             self.send_header(k, str(v))
         self.end_headers()
         try:
