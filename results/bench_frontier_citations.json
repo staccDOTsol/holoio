@@ -1,0 +1,27 @@
+{
+  "schema": "holoio/bench-frontier-citations/1",
+  "generated_unix": 1797519643,
+  "checks": {
+    "all_rows_have_citation_block": true,
+    "outside_cells_all_cited": true,
+    "unmatched_rows_not_scored_as_frontier": true,
+    "no_validation_failures": true
+  },
+  "live_rows": 85,
+  "outside_cells": [],
+  "missing": [],
+  "validation_failures": [],
+  "sample_unmatched": {
+    "suite": "ack",
+    "citation": {
+      "cited": false,
+      "harness_settings": null,
+      "scored_as_frontier": false,
+      "source_date": null,
+      "source_url": null,
+      "status": "holoio_only_no_frontier"
+    }
+  },
+  "sample_outside": null,
+  "all_checks_true": true
+}

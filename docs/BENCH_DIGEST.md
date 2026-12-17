@@ -16,3 +16,5 @@ Row lines: description from fixed per-suite description file (all under 15 words
 Deploy: `npm run build`, `npm run uat` (1332/1332 checks passed), `wrangler deploy` (version 5975061a-1d9a-44be-9b1c-c2a8202397e8).
 
 Pending-row display update: unscored rows now render "harness pending" (when harness pending) or "not scored" in the Passed column instead of blank; scored rows keep `passed/total (percent%)`. UAT updated and passes 1332/1332; deployed worker version d4694260; live check results/bench_bd07_live_check.json.
+
+Frontier citation metadata (G09): every live bench row carries `frontier_citation` with `cited`, `status`, `source_url`, `source_date`, `harness_settings`, `scored_as_frontier`. Script `scripts/bench_frontier_citations.py` patches rows under bench lock and validates: any row with an outside/frontier value must cite URL+date+settings; rows without published frontier score are explicitly unmatched/not scored. Evidence `results/bench_frontier_citations.json` 4/4 true (85 live rows, 0 outside cells).
