@@ -171,6 +171,7 @@ def make_receipt_header(body: bytes, input_sha: str, output_sha: str, model_id: 
     msha = model_sha_for(model_id, resolved)
     trace_root = sha256_hex(canonical_json({"f": f_version, "input_sha": input_sha, "manifest_slot": manifest_slot, "model_sha": msha, "output_sha": output_sha, "seed": seed, "slot": int(slot)}))
     rc = {
+        "adapter": (resolved or model_id),
         "body": sha256_hex(body),
         "f": f_version,
         "f_version": f_version,

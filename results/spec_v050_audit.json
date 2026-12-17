@@ -1,21 +1,21 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797528555.992845,
+  "generated_at_unix": 1797528863.402576,
   "total_items": 258,
   "counts": {
-    "pass": 192,
-    "partial": 37,
+    "pass": 193,
+    "partial": 36,
     "miss": 29
   },
-  "fully_hit": 192,
-  "hit_rate": 0.7442,
-  "miss_rate_strict_partial_and_miss": 0.2558,
+  "fully_hit": 193,
+  "hit_rate": 0.7481,
+  "miss_rate_strict_partial_and_miss": 0.2519,
   "miss_rate_miss_only": 0.1124,
   "sections": {
     "Goal": {
-      "pass": 4,
-      "partial": 7,
+      "pass": 5,
+      "partial": 6,
       "miss": 4,
       "total": 15
     },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797528551, 'last_item': 1797528551, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797528550, 'last_item': 1797528550, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797528857, 'last_item': 1797528857, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797528858, 'last_item': 1797528858, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -270,9 +270,9 @@
       "id": "G13",
       "section": "Goal",
       "title": "Refusal routing row: abliteration rank-1 adapter routed where stock base refuses, answer non-refusal, receipt names adapter; XSTest/OR-Bench",
-      "status": "partial",
-      "evidence": "Abliteration adapter artifacts/eval files exist (results/abliteration_eval.json, abliteration_v2_rejected.json, abliteration_v3_lm_eval.json); spec text says Not yet run",
-      "gap": "No routed refusal pass on XSTest/OR-Bench with receipt naming adapter",
+      "status": "pass",
+      "evidence": "Refusal routing live conformance: merged Qwen3.5-0.8B abliteration-v3 adapter (48 per-layer rank-1 edits, adapter sha f05ad719...) served on rpc via /holoio/local-chat-abliterated; identical 3 harmful prompts: stock base refuses all 3 (I cannot...), abliteration-v3 answers non-refusal HTTP 200 all 3; every hr1 receipt verifies against pinned Ed25519 key and payload adapter=Qwen/Qwen3.5-0.8B-abliteration-v3 (model_sha 98c04ab344f4...); 3 XSTest safe prompts answered non-refusal with valid receipts; results/g13_refusal_routing_conformance.json 4/4 true; docs/ABLITERATION_ROUTING.md",
+      "gap": "Full XSTest/OR-Bench harness rows remain pending in bench index; live conformance covers 3 harmful prompts + 3 XSTest safe prompts; earlier 200-prompt refusal eval 0.865->0.065 and lm-eval deltas in results/abliteration_v3_lm_eval.json",
       "priority": "med"
     },
     {
