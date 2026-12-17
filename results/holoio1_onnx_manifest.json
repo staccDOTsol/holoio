@@ -1,6 +1,7 @@
 {
   "schema": "holoio/onnx-export-manifest/1",
   "model": "HoloIO-1",
+  "format": "onnx",
   "source_checkpoint": "hf_upload/HoloIO-1/model.safetensors",
   "source_checkpoint_sha256": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
   "onnx_path": "artifacts/holoio1.onnx",
@@ -38,7 +39,7 @@
     "max_len": 128,
     "rope_base": 10000.0
   },
-  "export_seconds": 0.03,
+  "export_seconds": 0.06,
   "runtime": {
     "onnx": "1.23.2",
     "onnxruntime": "1.32.0",
@@ -91,6 +92,42 @@
   "greedy_decode_onnx_hex": "",
   "greedy_decode_numpy_hex": "",
   "greedy_decode_match": true,
-  "all_checks_true": true,
-  "format": "onnx"
+  "challenge_onnx": {
+    "path": "artifacts/holoio1_challenge.onnx",
+    "sha256": "a360f456c66e6d38fa5c0b4e7674cba044a4601907c5f027d7b5f8fef6c4c3b4",
+    "bytes": 21319572,
+    "outputs": [
+      {
+        "name": "v388",
+        "shape": [
+          "T",
+          272
+        ]
+      },
+      {
+        "name": "v140",
+        "shape": [
+          "T",
+          272
+        ]
+      },
+      {
+        "name": "v264",
+        "shape": [
+          "T",
+          272
+        ]
+      }
+    ],
+    "fixed_layers": [
+      2,
+      4,
+      6
+    ],
+    "top_k": 5,
+    "deterministic_same_input": true,
+    "final_logits_match_normal_model_max_abs_diff": 0.0,
+    "ok": true
+  },
+  "all_checks_true": true
 }

@@ -508,6 +508,8 @@ def _openapi_payload():
         "/holoio/v1/onnx/run": op("ONNX forward run: ids int64[1..128] -> logits summary and last logits with hr1 receipt", "post", True),
         "/holoio/v1/onnx/constrained": op("Grammar-constrained greedy byte decode over HoloIO-1 ONNX with GBNF grammar and hr1 receipt", "post", True),
         "/holoio/v1/onnx/json_schema": op("JSON Schema 2020-12 constrained greedy decode over HoloIO-1 ONNX with hr1 receipt", "post", True),
+        "/holoio/v1/onnx/challenge": op("Slot-hash-derived weight challenge over HoloIO-1 challenge ONNX (top-k logits at fixed layers 2/4/6, temp 0, hr1 receipt)", "post", True),
+        "/holoio/v1/onnx/challenge/verify": op("Reference-node verification of a submitted weight-challenge response", "post", True),
         "/holoio/v1/mime/health": op("MIME pipeline health and pinned processor versions"),
         "/holoio/v1/mime/processors": op("MIME pipeline capabilities and replay policy"),
         "/holoio/v1/mime/process": op("Any-MIME-in/any-MIME-out deterministic pipeline with per-stage hashes inside hr1 receipt", "post", True),

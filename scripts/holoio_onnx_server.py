@@ -10,12 +10,16 @@ Every 200 response carries X-Holo-Receipt hr1 Ed25519 over exact body bytes.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import pathlib
+import platform
 import re
 import sys
 import time
+import urllib.request
+import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import numpy as np
@@ -43,7 +47,94 @@ elif (HERE.parent / "results" / "holoio1_onnx_manifest.json").exists():
 else:
     MANIFEST_PATH = HERE / "holoio1_onnx_manifest.json"
 SESS = ort.InferenceSession(str(MODEL_PATH), providers=["CPUExecutionProvider"])
+if (BASE_DIR / "holoio1_challenge.onnx").exists():
+    CH_PATH = BASE_DIR / "holoio1_challenge.onnx"
+elif (HERE.parent / "artifacts" / "holoio1_challenge.onnx").exists():
+    CH_PATH = HERE.parent / "artifacts" / "holoio1_challenge.onnx"
+else:
+    CH_PATH = HERE / "holoio1_challenge.onnx"
 MANIFEST = json.loads(MANIFEST_PATH.read_text()) if MANIFEST_PATH.exists() else {}
+_CH_SESS = {"s": None, "names": None}
+_RPC = ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com", "https://solana.drpc.org"]
+_SLOT_HASH_CACHE: dict[int, str] = {}
+
+
+def challenge_session():
+    if _CH_SESS["s"] is None:
+        _CH_SESS["s"] = ort.InferenceSession(str(CH_PATH), providers=["CPUExecutionProvider"])
+        _CH_SESS["names"] = [o.name for o in _CH_SESS["s"].get_outputs()]
+    return _CH_SESS["s"], _CH_SESS["names"]
+
+
+def _rpc_call(method: str, params: list, timeout: int = 12):
+    last = None
+    for url in _RPC:
+        try:
+            req = urllib.request.Request(url, data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode(),
+                                         headers={"Content-Type": "application/json", "User-Agent": "holoio-onnx-challenge/1"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                j = json.loads(r.read())
+            if "result" in j and j["result"] is not None:
+                return j["result"]
+            last = j.get("error")
+        except Exception as e:
+            last = str(e)[:160]
+    raise RuntimeError(f"solana rpc {method} failed: {last}")
+
+
+def slot_hash(slot: int | None = None) -> tuple[int, str]:
+    if slot is None:
+        slot = int(_rpc_call("getSlot", [{"commitment": "finalized"}]))
+    slot = int(slot)
+    if slot in _SLOT_HASH_CACHE:
+        return slot, _SLOT_HASH_CACHE[slot]
+    blk = _rpc_call("getBlock", [slot, {"transactionDetails": "none", "rewards": False, "encoding": "json", "maxSupportedTransactionVersion": 0}], timeout=20)
+    bh = str(blk.get("blockhash") or "")
+    if len(bh) < 32:
+        raise RuntimeError("blockhash unavailable for slot " + str(slot))
+    _SLOT_HASH_CACHE[slot] = bh
+    return slot, bh
+
+
+def derive_prompt(slot: int, blockhash: str) -> list[int]:
+    h = hashlib.sha256(f"holoio-challenge:{slot}:{blockhash}".encode()).digest()
+    return [259] + list(h[:16])
+
+
+def run_weight_challenge(slot: int | None = None, steps: int = 4, top_k: int = 5):
+    sess, names = challenge_session()
+    ch_meta = (MANIFEST.get("challenge_onnx") or {})
+    slot, blockhash = slot_hash(slot)
+    prompt = derive_prompt(slot, blockhash)
+    ids = list(prompt)
+    step_list = []
+    fixed_layers = [2, 4, 6]
+    for step_i in range(steps):
+        outs = sess.run(None, {"ids": np.array(ids, dtype=np.int64)})
+        by_name = dict(zip(names, outs))
+        layer_vecs = {2: by_name[names[1]][-1], 4: by_name[names[2]][-1], 6: by_name[names[0]][-1]}
+        layers = {}
+        layer_hashes = {}
+        for layer in fixed_layers:
+            vec = layer_vecs[layer].astype(np.float64)
+            order = np.lexsort((np.arange(len(vec)), -vec))[:top_k]
+            entries = [{"id": int(i), "value": round(float(vec[i]), 2)} for i in order]
+            layers[str(layer)] = entries
+            layer_hashes[str(layer)] = adapter.sha256_hex(adapter.canonical_json(entries))
+        next_tok = int(np.argmax(layer_vecs[6]))
+        step_list.append({"step": step_i, "input_len": len(ids), "layers": layers, "layer_hashes": layer_hashes, "next_token": next_tok})
+        if next_tok == 257:
+            break
+        ids.append(next_tok)
+    core = {
+        "schema": "holoio/weight-challenge/1", "slot": slot, "blockhash": blockhash,
+        "prompt_derivation": "sha256('holoio-challenge:'+slot+':'+blockhash)[:16] prefixed with T_ECHO(259)",
+        "prompt_ids": prompt, "fixed_layers": fixed_layers, "top_k": top_k, "steps": step_list,
+        "artifact_sha256": ch_meta.get("sha256"), "f_version": "holo-f/1", "manifest_slot": adapter.current_manifest_slot(),
+        "node": platform.node(), "temp": 0.0,
+    }
+    core["challenge_hash"] = adapter.sha256_hex(adapter.canonical_json(core))
+    return core
 
 
 def sign_headers(path: str, body: bytes, extra: dict | None = None) -> dict:
@@ -551,6 +642,34 @@ class Handler(BaseHTTPRequestHandler):
                 return self._constrained_common(path, ast, req, {"schema_sha256": schema_sha})
             except Exception as e:
                 return self._send(400, json.dumps({"error": {"message": "schema error: " + str(e)[:240], "type": "invalid_request_error"}}).encode())
+        if path == "/holoio/v1/onnx/challenge":
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                req = json.loads(self.rfile.read(n)) if 0 < n <= 10_000 else {}
+                slot = req.get("slot")
+                core = run_weight_challenge(int(slot) if slot is not None else None)
+            except Exception as e:
+                return self._send(400, json.dumps({"error": {"message": "challenge failed: " + str(e)[:240], "type": "challenge_error"}}).encode())
+            obj = dict(core); obj["ok"] = True
+            body = json.dumps(obj, separators=(",", ":")).encode()
+            return self._send(200, body, sign_headers(path, body))
+        if path == "/holoio/v1/onnx/challenge/verify":
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                req = json.loads(self.rfile.read(n)) if 0 < n <= 500_000 else {}
+                ch = req.get("challenge") if isinstance(req.get("challenge"), dict) else req
+                sub_hash = ch.get("challenge_hash")
+                sub_slot = ch.get("slot")
+                if not sub_hash or sub_slot is None:
+                    raise ValueError("challenge object with slot and challenge_hash required")
+                ref = run_weight_challenge(int(sub_slot), steps=len(ch.get("steps") or []) or 4)
+                match = bool(sub_hash == ref["challenge_hash"] and ch.get("prompt_ids") == ref["prompt_ids"] and ch.get("blockhash") == ref["blockhash"] and ch.get("steps") == ref["steps"] and ch.get("artifact_sha256") == ref["artifact_sha256"])
+                obj = {"ok": True, "match": match, "slot": ref["slot"], "blockhash": ref["blockhash"], "expected_hash": ref["challenge_hash"], "submitted_hash": sub_hash,
+                       "artifact_sha256": ref["artifact_sha256"], "fixed_layers": ref["fixed_layers"], "top_k": ref["top_k"], "reference_node": platform.node(), "reference": ref}
+            except Exception as e:
+                return self._send(400, json.dumps({"error": {"message": "verify failed: " + str(e)[:240], "type": "verify_error"}}).encode())
+            body = json.dumps(obj, separators=(",", ":")).encode()
+            return self._send(200, body, sign_headers(path, body))
         if path != "/holoio/v1/onnx/run":
             return self._send(404, json.dumps({"error": {"message": "not found", "type": "not_found"}}).encode())
         try:

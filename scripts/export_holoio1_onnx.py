@@ -87,7 +87,7 @@ class GraphBuilder:
         out2 = self.op("Add", [c, d])
         return self.op("Concat", [out1, out2], axis=2)
 
-    def build(self):
+    def build(self, challenge: bool = False):
         D, H, KV, hd, L = self.D, self.H, self.KV, self.hd, self.L
         assert KV == H, "graph assumes MHA (n_kv_heads == n_heads) for HoloIO-1"
         embed = self.const("embed_weight", self.t["embed.weight"].astype(np.float32))
@@ -117,6 +117,10 @@ class GraphBuilder:
         reshape_th = self.const("shape_thd", np.array([-1, H, hd], dtype=np.int64))
         reshape_td = self.const("shape_td", np.array([-1, D], dtype=np.int64))
         h = h0
+        layer_logits = {}
+        lm_ch = None
+        if challenge:
+            lm_ch = self.const("lm_head_wt_challenge", np.ascontiguousarray(self.t["lm_head.weight"].T.astype(np.float32)))
         for i in range(L):
             p = f"blocks.{i}."
             hn = self.rmsnorm(h, p + "attn_norm.weight", f"l{i}_an")
@@ -145,13 +149,20 @@ class GraphBuilder:
             f = self.op("Mul", [silu, u])
             down = self.linear(f, p + "w_down.weight", f"l{i}_d")
             h = self.op("Add", [h, down])
+            if challenge and (i + 1) in (2, 4):
+                hni = self.rmsnorm(h, "final_norm.weight", f"ch_layer{i+1}_norm")
+                layer_logits[f"layer_{i+1}_logits"] = self.op("MatMul", [hni, lm_ch])
         hn = self.rmsnorm(h, "final_norm.weight", "final_n")
         lm = self.const("lm_head_wt", np.ascontiguousarray(self.t["lm_head.weight"].T.astype(np.float32)))
         logits = self.op("MatMul", [hn, lm])
+        outputs = [helper.make_tensor_value_info(logits, TensorProto.FLOAT, ["T", self.V])]
+        if challenge:
+            for name in ("layer_2_logits", "layer_4_logits"):
+                outputs.append(helper.make_tensor_value_info(layer_logits[name], TensorProto.FLOAT, ["T", self.V]))
         graph = helper.make_graph(
             self.nodes, "holoio1_byte_llama",
             [helper.make_tensor_value_info("ids", TensorProto.INT64, ["T"])],
-            [helper.make_tensor_value_info(logits, TensorProto.FLOAT, ["T", self.V])],
+            outputs,
             initializer=self.inits,
         )
         model = helper.make_model(graph, producer_name="holoio-onnx-export", opset_imports=[helper.make_opsetid("", 18)])
@@ -181,6 +192,11 @@ def main() -> int:
     gb = GraphBuilder(cfg, tensors)
     model = gb.build()
     onnx.save(model, str(OUT_ONNX))
+    gbc = GraphBuilder(cfg, tensors)
+    cmodel = gbc.build(challenge=True)
+    onnx.checker.check_model(cmodel)
+    OUT_CH = OUT_DIR / "holoio1_challenge.onnx"
+    onnx.save(cmodel, str(OUT_CH))
     export_s = round(time.time() - t0, 2)
     # verify with onnxruntime vs NumpyByteLlama
     import onnxruntime as ort
@@ -221,6 +237,17 @@ def main() -> int:
     np_bytes = np_model.generate(prompt, max_new=12, eos=EOS)
     greedy_match = onnx_bytes == np_bytes
     ok_all = ok_all and deterministic and greedy_match
+    # challenge ONNX validation: outputs logits + layer_2_logits + layer_4_logits, deterministic
+    csess = ort.InferenceSession(str(OUT_CH), providers=["CPUExecutionProvider"])
+    cout_names = [o.name for o in csess.get_outputs()]
+    cout_shapes = [o.shape for o in csess.get_outputs()]
+    cids = np.array([T_ECHO] + list(b"holoio"), dtype=np.int64)
+    c1 = csess.run(None, {"ids": cids})
+    c2 = csess.run(None, {"ids": cids})
+    challenge_det = all(np.array_equal(x, y) for x, y in zip(c1, c2))
+    ch_final_diff = float(np.max(np.abs(c1[0] - a))) if a.shape == c1[0].shape else 999.0
+    ch_ok = cout_names == ["v" + str(int(n.split("v")[1])) for n in cout_names] if False else (len(cout_names) == 3 and cout_shapes == [["T", 272], ["T", 272], ["T", 272]] and challenge_det and ch_final_diff < 1e-4)
+    ok_all = ok_all and ch_ok
     manifest = {
         "schema": "holoio/onnx-export-manifest/1",
         "model": "HoloIO-1",
@@ -244,7 +271,18 @@ def main() -> int:
         "greedy_decode_onnx_hex": onnx_bytes.hex(),
         "greedy_decode_numpy_hex": np_bytes.hex(),
         "greedy_decode_match": greedy_match,
-        "all_checks_true": bool(ok_all),
+        "challenge_onnx": {
+            "path": str(OUT_CH.relative_to(ROOT)),
+            "sha256": sha256_file(OUT_CH),
+            "bytes": OUT_CH.stat().st_size,
+            "outputs": [{"name": n, "shape": sh} for n, sh in zip(cout_names, cout_shapes)],
+            "fixed_layers": [2, 4, 6],
+            "top_k": 5,
+            "deterministic_same_input": challenge_det,
+            "final_logits_match_normal_model_max_abs_diff": ch_final_diff,
+            "ok": ch_ok,
+        },
+        "all_checks_true": bool(ok_all and ch_ok),
     }
     (ROOT / "results" / "holoio1_onnx_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps({k: manifest[k] for k in ("onnx_sha256", "onnx_bytes", "opset", "export_seconds", "deterministic_same_input", "greedy_decode_match", "greedy_decode_onnx_hex", "all_checks_true")}, indent=2))

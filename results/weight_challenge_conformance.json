@@ -1,0 +1,134 @@
+{
+  "schema": "holoio/weight-challenge-conformance/1",
+  "generated_unix": 1797519818,
+  "checks": {
+    "challenge_http_ok_and_receipt": true,
+    "prompt_derived_from_slot_hash": true,
+    "challenge_hash_recomputes": true,
+    "steps_temp0_argmax_and_layer_hashes": true,
+    "local_reference_replay_matches": true,
+    "reference_verify_matches": true,
+    "tampered_challenge_rejected": true,
+    "challenge_deterministic_same_slot": true,
+    "verify_missing_400": true
+  },
+  "details": {
+    "challenge": {
+      "status": 200,
+      "slot": 482648984,
+      "blockhash": "3HCB5MtPb8utta953ACtz7WanzfTrFr6TBR58sWMqXts",
+      "challenge_hash": "e8b6ae17ebf541c4682d496f75ac3e2f6acc1b1070ee7149374fc6b12b5c4cd2",
+      "artifact_sha256": "a360f456c66e6d38fa5c0b4e7674cba044a4601907c5f027d7b5f8fef6c4c3b4",
+      "receipt": true,
+      "steps": 1
+    },
+    "prompt_derivation": {
+      "expected": [
+        259,
+        159,
+        25,
+        62,
+        8,
+        96,
+        190,
+        139,
+        219,
+        240,
+        243,
+        70,
+        164,
+        143,
+        132,
+        217,
+        191
+      ],
+      "got": [
+        259,
+        159,
+        25,
+        62,
+        8,
+        96,
+        190,
+        139,
+        219,
+        240,
+        243,
+        70,
+        164,
+        143,
+        132,
+        217,
+        191
+      ],
+      "match": true
+    },
+    "local_reference": {
+      "steps": 1,
+      "match_all_layers": true,
+      "local_step0_layer6": [
+        {
+          "id": 257,
+          "value": 7.98
+        },
+        {
+          "id": 233,
+          "value": 6.15
+        },
+        {
+          "id": 187,
+          "value": 5.38
+        },
+        {
+          "id": 230,
+          "value": 5.16
+        },
+        {
+          "id": 61,
+          "value": 5.12
+        }
+      ],
+      "live_step0_layer6": [
+        {
+          "id": 257,
+          "value": 7.98
+        },
+        {
+          "id": 233,
+          "value": 6.15
+        },
+        {
+          "id": 187,
+          "value": 5.38
+        },
+        {
+          "id": 230,
+          "value": 5.16
+        },
+        {
+          "id": 61,
+          "value": 5.12
+        }
+      ]
+    },
+    "verify_ok": {
+      "status": 200,
+      "match": true,
+      "expected_hash": "e8b6ae17ebf541c4682d496f75ac3e2f6acc1b1070ee7149374fc6b12b5c4cd2",
+      "receipt": true
+    },
+    "verify_tampered": {
+      "status": 200,
+      "match": false,
+      "receipt": true
+    },
+    "determinism": {
+      "same_blockhash": true,
+      "same_prompt": true,
+      "same_hash": true,
+      "same_steps": true,
+      "receipt": true
+    }
+  },
+  "all_checks_true": true
+}

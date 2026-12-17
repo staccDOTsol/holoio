@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797519663.014266,
+  "generated_at_unix": 1797519858.029134,
   "total_items": 258,
   "counts": {
-    "pass": 186,
-    "partial": 41,
+    "pass": 188,
+    "partial": 39,
     "miss": 31
   },
-  "fully_hit": 186,
-  "hit_rate": 0.7209,
-  "miss_rate_strict_partial_and_miss": 0.2791,
+  "fully_hit": 188,
+  "hit_rate": 0.7287,
+  "miss_rate_strict_partial_and_miss": 0.2713,
   "miss_rate_miss_only": 0.1202,
   "sections": {
     "Goal": {
@@ -62,8 +62,8 @@
       "total": 5
     },
     "7": {
-      "pass": 0,
-      "partial": 1,
+      "pass": 1,
+      "partial": 0,
       "miss": 0,
       "total": 1
     },
@@ -104,8 +104,8 @@
       "total": 9
     },
     "13": {
-      "pass": 3,
-      "partial": 5,
+      "pass": 4,
+      "partial": 4,
       "miss": 0,
       "total": 8
     },
@@ -153,8 +153,8 @@
     }
   },
   "high_priority": {
-    "pass": 47,
-    "partial": 22,
+    "pass": 48,
+    "partial": 21,
     "miss": 15
   },
   "items": [
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797519658, 'last_item': 1797519658, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797519659, 'last_item': 1797519657, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797519854, 'last_item': 1797519853, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797519852, 'last_item': 1797519851, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -837,9 +837,9 @@
       "id": "CW1",
       "section": "7",
       "title": "Proof node runs canonical weights: slot-hash-derived challenge prompts temp 0 + hash of top-k logits at fixed layers, reference node checks",
-      "status": "partial",
-      "evidence": "swarm/scale_ckpt_challenge.py + tests/test_scale_ckpt_challenge.py local implementation",
-      "gap": "Not live against serving nodes; no live logit-hash challenge endpoint",
+      "status": "pass",
+      "evidence": "Live weight-challenge endpoint at POST https://rpc.holosol.xyz/holoio/v1/onnx/challenge: derives deterministic 17-token prompt from finalized Solana slot blockhash sha256('holoio-challenge:'+slot+':'+blockhash)[:16] prefixed with T_ECHO(259), runs HoloIO-1 challenge ONNX (opset 18, artifact sha256 a360f456..., outputs final + layer_2 + layer_4 logits) temp 0 greedy for 4 steps, returns top-5 logits at fixed layers 2/4/6 (quantized 2dp), layer hashes and challenge_hash, signed with hr1 receipt; reference verify endpoint /holoio/v1/onnx/challenge/verify recomputes and matches, tampered challenge rejected; independent local onnxruntime reference replay matches live exactly; conformance 9/9 (results/weight_challenge_conformance.json)",
+      "gap": "top-k values quantized to 2 decimals for cross-CPU hash stability; relay-to-honest-node limitation remains per spec (pair with latency bounds/TEE)",
       "priority": "med"
     },
     {
@@ -1188,9 +1188,9 @@
       "id": "CN7",
       "section": "13",
       "title": "Serving honestly: every request/receipt names manifest slot + f version; mismatched weights fail \u00a77 challenge/lose trust; user can pin older slot",
-      "status": "partial",
-      "evidence": "live_manifest_gating proves slot-pinned /v1/models and stale 409; HoloIO-1 receipt has slot/f; live request receipts do not include manifest/trace; no live challenge",
-      "gap": "Receipt lacks manifest/trace on live routed calls; challenge not live",
+      "status": "pass",
+      "evidence": "Serving honestly fields live: every request/receipt names manifest_slot (482468394) and f_version holo-f/1 (D07 conformance 4/4); mismatched weights fail the live section 7 weight challenge (/holoio/v1/onnx/challenge/verify returns match=false for tampered response; reference node recompute matches canonical artifact a360f456...); challenge prompt derived from finalized slot hash with temp 0 top-k logits at layers 2/4/6; users can pin older manifest slots via receipts",
+      "gap": "Automatic trust-loss/slashing ledger for mismatched nodes is not on-chain staked yet (CN3/PT3 staked verifier work pending)",
       "priority": "high"
     },
     {

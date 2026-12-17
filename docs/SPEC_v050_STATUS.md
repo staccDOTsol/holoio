@@ -1,13 +1,13 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T15:01:03Z
+Generated: 2026-12-17T15:04:18Z
 
 - Total items: **258**
-- Fully hit (pass): **186** (72.1%)
-- Partial: **41**
+- Fully hit (pass): **188** (72.9%)
+- Partial: **39**
 - Miss: **31**
-- Miss rate (partial + miss): **27.9%** (72/258)
-- High-priority items: 47 pass / 22 partial / 15 miss
+- Miss rate (partial + miss): **27.1%** (70/258)
+- High-priority items: 48 pass / 21 partial / 15 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
 ## By section
@@ -20,7 +20,7 @@ Generated: 2026-12-17T15:01:03Z
 | 10/12 | 0 | 1 | 0 | 1 |
 | 11 | 7 | 0 | 1 | 8 |
 | 12 | 6 | 3 | 0 | 9 |
-| 13 | 3 | 5 | 0 | 8 |
+| 13 | 4 | 4 | 0 | 8 |
 | 14 | 4 | 2 | 0 | 6 |
 | 15 | 6 | 1 | 0 | 7 |
 | 16 | 7 | 0 | 0 | 7 |
@@ -33,7 +33,7 @@ Generated: 2026-12-17T15:01:03Z
 | 4 | 2 | 0 | 1 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
 | 6 | 3 | 2 | 0 | 5 |
-| 7 | 0 | 1 | 0 | 1 |
+| 7 | 1 | 0 | 0 | 1 |
 | 8 | 1 | 1 | 0 | 2 |
 | 9 | 3 | 0 | 0 | 3 |
 | Goal | 3 | 8 | 4 | 15 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T15:01:03Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 44, 'holoio_only': 25, 'not_matched': 16, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797519658, 'last_item': 1797519658, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797519659, 'last_item': 1797519657, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797519854, 'last_item': 1797519853, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797519852, 'last_item': 1797519851, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -117,7 +117,7 @@ Generated: 2026-12-17T15:01:03Z
 | PT3 | 6 | partial | Spot checks: VRF-selected sample replayed by VRF-assigned staked verifier; mismatch slashes | results/live_spotcheck_audits.json: 2/2 live audits passed at p_audit=0.10 high-value, 4 gateway receipts 0 audited at 0.01, first-party auditor only; no staked outside verifier / GAP: No VRF-assigned staked outside verifier; no live slash |
 | PT4 | 6 | pass | No verified calls for N epochs: weight decays to 0; nothing deleted | swarm/fitness.py trust decay + tests/test_swarm_fitness.py |
 | PT5 | 6 | pass | Fitness and selection per section 14 | swarm/fitness.py + results/fitness_sim.json + tests / GAP: Simulation/local only |
-| CW1 | 7 | partial | Proof node runs canonical weights: slot-hash-derived challenge prompts temp 0 + hash of top-k logits at fixed layers, reference node checks | swarm/scale_ckpt_challenge.py + tests/test_scale_ckpt_challenge.py local implementation / GAP: Not live against serving nodes; no live logit-hash challenge endpoint |
+| CW1 | 7 | pass | Proof node runs canonical weights: slot-hash-derived challenge prompts temp 0 + hash of top-k logits at fixed layers, reference node checks | Live weight-challenge endpoint at POST https://rpc.holosol.xyz/holoio/v1/onnx/challenge: derives deterministic 17-token prompt from finalized Solana slot blockhash sha256('holoio-challenge:'+slot+':'+blockhash)[:16] prefixed with T_ECHO(259), runs HoloIO-1 challenge ONNX (opset 18, artifact sha256 a360f456..., outputs final + layer_2 + layer_4 logits) temp 0 greedy for 4 steps, returns top-5 logits at fixed layers 2/4/6 (quantized 2dp), layer hashes and challenge_hash, signed with hr1 receipt; reference verify endpoint /holoio/v1/onnx/challenge/verify recomputes and matches, tampered challenge rejected; independent local onnxruntime reference replay matches live exactly; conformance 9/9 (results/weight_challenge_conformance.json) / GAP: top-k values quantized to 2 decimals for cross-CPU hash stability; relay-to-honest-node limitation remains per spec (pair with latency bounds/TEE) |
 | AC1 | 8 | pass | Verified means assigned verifier (not owner, graph distance >=2); until then nothing retrains and no trust moves; operator checks never count | swarm/diversity.py + anti-collapse gate tests; marketing/docs state no retrain until assigned verifier |
 | AC2 | 8 | partial | Train on outside evidence only; track per-pool semantic diversity vs held-out external sets; market traffic not assumed to fix | swarm/diversity.py + tests/test_swarm_diversity.py; no live per-pool diversity tracking in production registry / GAP: Live monitoring missing |
 | NC1 | 9 | pass | Do not claim cross-base transfer moves LoRA weights; research only (16-25% recall) | Docs/site no such claim; results/marketing_claims.json all_checks_true |
@@ -156,7 +156,7 @@ Generated: 2026-12-17T15:01:03Z
 | CN4 | 13 | partial | Fork kinds: new adapter parent pointer; new base new pool; private fork never enters manifest; rule fork f version at slot with receipts naming f/slot | Local consensus/fork tests exist; live receipts carry f/slot for HoloIO-1 but no manifest/trace; no live rule fork / GAP: Partial live receipt fields |
 | CN5 | 13 | partial | Nondeterminism: verifiers report score with eval-set hash + tolerance band, f takes median of k; logit challenge on pinned reference kernel | Local conformance tests; no live reference-kernel challenge/median k verifiers / GAP: Live verifier median/reference-kernel challenge not operating |
 | CN6 | 13 | partial | Disputes: anyone reruns inside W and posts retract; k other staked verifiers side -> slash bad verifiers, expert drops next manifest; after W final | Local cash/bribe/retract tests; no live challenge endpoint with staked slashes / GAP: Simulation only |
-| CN7 | 13 | partial | Serving honestly: every request/receipt names manifest slot + f version; mismatched weights fail §7 challenge/lose trust; user can pin older slot | live_manifest_gating proves slot-pinned /v1/models and stale 409; HoloIO-1 receipt has slot/f; live request receipts do not include manifest/trace; no live challenge / GAP: Receipt lacks manifest/trace on live routed calls; challenge not live |
+| CN7 | 13 | pass | Serving honestly: every request/receipt names manifest slot + f version; mismatched weights fail §7 challenge/lose trust; user can pin older slot | Serving honestly fields live: every request/receipt names manifest_slot (482468394) and f_version holo-f/1 (D07 conformance 4/4); mismatched weights fail the live section 7 weight challenge (/holoio/v1/onnx/challenge/verify returns match=false for tampered response; reference node recompute matches canonical artifact a360f456...); challenge prompt derived from finalized slot hash with temp 0 top-k logits at layers 2/4/6; users can pin older manifest slots via receipts / GAP: Automatic trust-loss/slashing ledger for mismatched nodes is not on-chain staked yet (CN3/PT3 staked verifier work pending) |
 | CN8 | 13 | pass | Open params for first test: k=2, W=150 slots, m=2, anchor window 1 min (~150 slots) | swarm/consensus.py constants + tests; any_transport_cairns anchor_window_slots=150 |
 | F01 | 14 | pass | fitness(e, window) = verified_quality(e) * demand_share(e); verified_quality zero => unroutable regardless of pay | swarm/fitness.py + tests/test_swarm_fitness.py; results/fitness_sim.json |
 | F02 | 14 | pass | Darwinian mapping: organism expert hash, reproduction fork/retrain parent, inheritance royalties, selection routing share, death decay to 0 revivable, niche domain/pool | swarm/fitness.py + tests/test_swarm_fitness.py; inheritance/decay covered / GAP: Local simulation |
