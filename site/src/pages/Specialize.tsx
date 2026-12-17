@@ -11,14 +11,22 @@ export function SpecializePage() {
 
       <div className="mt-8">
         <CommandCard>
+          <CommandLine command="pip install holoio-swarm" copyLabel="Copy pip install command" />
+          <CommandLine command="cargo install holoio-swarm" copyLabel="Copy cargo install command" />
+          <CommandLine command="npm install holoio-sdk-ts" copyLabel="Copy npm install command" />
+          <Separator className="my-3" />
           <CommandLine
             command="holo expert add ./data.jsonl --base <hash> --domain <name>"
             copyLabel="Copy holo expert add command"
           />
-          <Separator className="my-3" />
           <CommandLine command="holo expert status <id>" copyLabel="Copy holo expert status command" />
+          <CommandLine command="holo expert pull <id>" copyLabel="Copy holo expert pull command" />
         </CommandCard>
-        <p className="mt-4 text-body text-muted">Same verbs in Python and TypeScript: add, status, pull.</p>
+        <p className="mt-4 text-body text-muted">
+          holoio-swarm 0.3.0 on PyPI and crates.io. holoio-sdk-ts 0.1.0 on npm. Same verbs in Python and TypeScript:
+          add, status, pull.
+        </p>
+        <p className="mt-2 text-body text-muted">The published pipeline is a local mock. It does not train. It does not serve.</p>
       </div>
 
       <TextList

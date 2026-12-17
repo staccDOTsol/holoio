@@ -20,7 +20,10 @@ export function RunPage() {
             <Badge tone="neutral">Not shipped</Badge>
           </div>
         </CommandCard>
-        <p className="mt-3 text-meta text-muted">Mac or AMD. The model is small. 109 requests a second on Vulkan.</p>
+        <p className="mt-3 text-meta text-muted">
+          Not shipped. That verb is not in the published crate. Mac or AMD. The model is small. 109 requests a second on
+          Vulkan.
+        </p>
       </div>
 
       <TextList
