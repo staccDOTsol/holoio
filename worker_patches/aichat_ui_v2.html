@@ -477,6 +477,8 @@ a { color: var(--accent-2); }
 #buildSheet .build-composer-meta { display: flex; align-items: center; gap: 10px; padding: 8px 10px 0; font-size: 11.5px; color: #8b8f9a; flex-wrap: wrap; }
 #buildSheet .build-opt { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: #8b8f9a; white-space: nowrap; }
 #buildSheet .build-opt input { accent-color: #a7f3d0; }
+#buildSheet .build-mini-select { height: 26px; max-width: 210px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #cfd6e4; font-size: 11px; padding: 0 8px; outline: none; }
+#buildSheet .build-mini-select option { background: #171718; color: #f3f4f6; }
 #buildSheet .build-status { margin-left: auto; color: #9aa3b5; font-size: 11.5px; text-align: right; }
 #buildSheet .build-right { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #121214; min-height: 0; }
 #buildSheet .build-preview-bar { height: 50px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-bottom: 1px solid rgba(255,255,255,0.06); }
@@ -666,6 +668,9 @@ a { color: var(--accent-2); }
         </div>
         <div class="build-composer-meta">
           <label class="build-opt"><input type="checkbox" id="buildUseCairn" checked> Attach cairn (optional)</label>
+          <select id="buildComputeOffer" class="build-mini-select" title="Compute target" aria-label="Compute target">
+            <option value="">Auto · reuse native compute</option>
+          </select>
           <span id="buildStatus" class="build-status">ready</span>
         </div>
       </div>
@@ -786,6 +791,7 @@ a { color: var(--accent-2); }
   var activeId = null;
   var mode = "auto";
   var chatKey = "";
+  try { window.__aichatGetKey = function () { return chatKey || ""; }; } catch (e) {}
   var credits = null;
   var freeAuto = null;
   var allModels = [];
@@ -2563,7 +2569,7 @@ a { color: var(--accent-2); }
   function saveState() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
   var state = loadState() || { v: 1, id: newId(), title: "HoloIO Build", html: DEFAULT_HTML, e2e: null, messages: [] };
   if (!Array.isArray(state.messages)) state.messages = [];
-  var buildSheet = E("buildSheet"), dropdown = E("buildDropdown"), dropBtn = E("buildDropdownBtn"), htmlEl = E("buildHtml"), previewEl = E("buildPreview"), titleEl = E("buildTitle"), promptEl = E("buildPrompt"), durationEl = E("buildDuration"), useCairnEl = E("buildUseCairn"), statusEl = E("buildStatus"), e2eEl = E("buildE2eOut"), shareEl = E("buildShareUrl"), messagesEl = E("buildMessages"), loadingEl = E("buildLoading"), linkRowEl = E("buildLinkRow"), workspaceEl = buildSheet.querySelector(".build-workspace"), stagePreviewEl = E("buildStagePreview"), codeBtn = E("buildCodeBtn");
+  var buildSheet = E("buildSheet"), dropdown = E("buildDropdown"), dropBtn = E("buildDropdownBtn"), htmlEl = E("buildHtml"), previewEl = E("buildPreview"), titleEl = E("buildTitle"), promptEl = E("buildPrompt"), durationEl = E("buildDuration"), useCairnEl = E("buildUseCairn"), statusEl = E("buildStatus"), e2eEl = E("buildE2eOut"), shareEl = E("buildShareUrl"), messagesEl = E("buildMessages"), loadingEl = E("buildLoading"), linkRowEl = E("buildLinkRow"), workspaceEl = buildSheet.querySelector(".build-workspace"), stagePreviewEl = E("buildStagePreview"), codeBtn = E("buildCodeBtn"), computeSel = E("buildComputeOffer");
   if (!buildSheet || !htmlEl) return;
   titleEl.value = state.title || "HoloIO Build";
   htmlEl.value = state.html || DEFAULT_HTML;
@@ -2636,6 +2642,34 @@ a { color: var(--accent-2); }
     });
   }
   async function runE2EFromUI() { setStatus("Running sandboxed E2E..."); var r = await runE2E(); showE2E(r); setStatus(r.ok ? "E2E passed" : "E2E failed"); return r; }
+  var computeOffersReq = 0;
+  async function loadComputeOffers() {
+    if (!computeSel) return;
+    var reqId = ++computeOffersReq;
+    var dur = (durationEl && durationEl.value) || "run";
+    var gd = dur === "run" ? "hour" : dur;
+    try {
+      var r = await fetch("https://rpc.holosol.xyz/holoio/v1/compute/good?duration=" + encodeURIComponent(gd), { headers: { accept: "application/json" } });
+      if (!r.ok) return;
+      var j = await r.json();
+      if (reqId !== computeOffersReq || !computeSel) return;
+      var prev = state.selectedOfferId || "";
+      computeSel.replaceChildren();
+      var auto = document.createElement("option"); auto.value = ""; auto.textContent = "Auto · reuse native compute"; computeSel.appendChild(auto);
+      (j.offers || []).slice(0, 14).forEach(function (o) {
+        if (!o || !o.id || o.id === "holoio-build-isolate") return;
+        var op = document.createElement("option"); op.value = o.id;
+        op.textContent = (o.provider || "compute") + " · " + (o.pricing_unit || "offer") + " $" + o.price_usd;
+        computeSel.appendChild(op);
+      });
+      if (prev) { computeSel.value = prev; if (computeSel.value !== prev) { state.selectedOfferId = ""; computeSel.value = ""; } }
+    } catch (e) {}
+  }
+  if (computeSel) computeSel.addEventListener("change", function () {
+    state.selectedOfferId = computeSel.value || ""; saveState();
+    setStatus(computeSel.value ? "Selected x402 compute offer · payment challenge on Generate" : "Auto · reuse native per-user compute");
+  });
+  if (durationEl) durationEl.addEventListener("change", loadComputeOffers);
   async function generateBuild() {
     var prompt = (promptEl.value || "").trim();
     if (!prompt) { setStatus("Type a prompt first"); promptEl.focus(); return; }
@@ -2649,14 +2683,29 @@ a { color: var(--accent-2); }
     try {
       var buildHeaders = { "content-type": "application/json" };
       var existingKey = "";
-      try { existingKey = localStorage.getItem("aichat.key.v2") || ""; } catch (e) {}
+      try {
+        if (window.__aichatGetKey) existingKey = window.__aichatGetKey() || "";
+        if (!existingKey) existingKey = localStorage.getItem("aichat.key.v2") || "";
+        if (!existingKey) {
+          for (var lk = 0; lk < localStorage.length; lk++) {
+            var sk = localStorage.key(lk) || "";
+            var sv = localStorage.getItem(sk) || "";
+            if (/^hs_[A-Za-z0-9_-]{8,90}$/.test(sv)) { existingKey = sv; break; }
+          }
+        }
+      } catch (e) {}
       if (existingKey) buildHeaders["X-Holosol-Session"] = existingKey;
-      var r = await fetch("/api/build/run", { method: "POST", headers: buildHeaders, body: JSON.stringify({ prompt: prompt, html: state.html, title: state.title, duration: durationEl.value || "run", build_id: state.id }) });
+      var selOffer = (computeSel && computeSel.value) || state.selectedOfferId || "";
+      var r = await fetch("/api/build/run", { method: "POST", headers: buildHeaders, body: JSON.stringify({ prompt: prompt, html: state.html, title: state.title, duration: durationEl.value || "run", build_id: state.id, selected_offer_id: selOffer || undefined, x402_payment: (typeof state.x402Payment === "string" ? state.x402Payment : undefined) }) });
       var j = await r.json();
       if (!r.ok || !j.ok) {
         if (loadingEl) loadingEl.classList.remove("show");
         var errTxt;
-        if (r.status === 402 || j.error === "build_compute_requires_prepaid_key") {
+        if (j.error === "selected_x402_compute_requires_payment") {
+          var pass = j.passthru || {};
+          errTxt = (j.message || "Selected x402 compute requires payment.") + (pass.endpoint ? (" Passthru: " + pass.endpoint + " (" + ((j.accepts || []).length) + " accepts).") : "") + " Pick Auto · reuse native compute to run now without an x402 wallet.";
+          setStatus("x402 payment required for selected offer");
+        } else if (r.status === 402 || j.error === "build_compute_requires_prepaid_key") {
           errTxt = existingKey ? "Prepaid key was sent but build compute was rejected (check credits or reconnect key in Account & credits). You can still edit code, Run E2E, Share, or Deploy the current preview." : "Connect a Holosol prepaid key to run isolated build compute. You can still edit code, Run E2E, Share, or Deploy the current preview.";
         } else errTxt = (j.message || j.error || ("Build error HTTP " + r.status));
         state.messages[idx] = { role: "assistant", content: errTxt };
@@ -2664,10 +2713,12 @@ a { color: var(--accent-2); }
       }
       state.id = j.build_id || state.id; state.html = j.html; state.title = j.title || state.title; htmlEl.value = state.html; titleEl.value = state.title; saveState(); renderPreview();
       var offer = j.compute_offer ? (" · " + j.compute_offer.provider + " $" + j.compute_offer.price_usd + "/" + j.compute_offer.duration) : "";
-      state.messages[idx] = { role: "assistant", content: "Built " + (state.title || "app") + " in an isolated sandbox. " + j.charged_credits + " credits charged (curve " + j.charge.base_curve_credits + " x" + j.charge.duration_multiplier + ")" + offer + "." };
+      var leaseTxt = j.routed_external ? (" Routed external x402 compute " + ((j.selected_offer || {}).provider || "") + ".") : (j.reused_existing ? (" Reused active per-user compute lease " + (j.lease_id || "") + " (" + ((j.lease || {}).remaining_seconds || 0) + "s left).") : (" New per-user compute lease " + (j.lease_id || "") + "."));
+      state.messages[idx] = { role: "assistant", content: "Built " + (state.title || "app") + " in an isolated sandbox. " + j.charged_credits + " credits charged (curve " + j.charge.base_curve_credits + " x" + j.charge.duration_multiplier + ")" + offer + "." + leaseTxt };
       saveState(); renderChat();
       if (loadingEl) loadingEl.classList.remove("show");
-      setStatus("Built isolated · " + j.charged_credits + " cr charged" + offer);
+      var modeTag = j.reused_existing ? "reused lease " + (j.lease_id || "") : (j.routed_external ? "routed external x402" : "new lease " + (j.lease_id || ""));
+      setStatus("Built isolated · " + j.charged_credits + " cr charged · " + modeTag + offer);
       var e = await runE2E(); showE2E(e);
     } catch (e) { if (loadingEl) loadingEl.classList.remove("show"); state.messages[idx] = { role: "assistant", content: "Build compute error: " + (e && e.message || e) }; saveState(); renderChat(); setStatus("Build compute error"); }
   }
@@ -2693,7 +2744,7 @@ a { color: var(--accent-2); }
     return url;
   }
   function newBuild() { state = { v: 1, id: newId(), title: "HoloIO Build", html: DEFAULT_HTML, e2e: null, messages: [] }; titleEl.value = state.title; htmlEl.value = state.html; if (shareEl) shareEl.value = ""; if (linkRowEl) linkRowEl.hidden = true; if (e2eEl) e2eEl.textContent = "E2E not run yet"; saveState(); renderPreview(); renderChat(); setStatus("New build ready"); }
-  function openCanvas() { buildSheet.hidden = false; renderChat(); renderPreview(); setStatus("ready"); setTimeout(function () { try { promptEl.focus(); } catch (e) {} }, 30); }
+  function openCanvas() { buildSheet.hidden = false; renderChat(); renderPreview(); loadComputeOffers(); setStatus("ready"); setTimeout(function () { try { promptEl.focus(); } catch (e) {} }, 30); }
   window.__holoioOpenBuild = openCanvas;
   function closeCanvas() { buildSheet.hidden = true; }
   function closeMenu() { dropdown.hidden = true; dropBtn.setAttribute("aria-expanded", "false"); }
