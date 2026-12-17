@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { Milestones } from "@/components/Milestones";
 import { Badge } from "@/components/ui/badge";
-import { fetchBenchCycle, fetchModelsPayload, fetchMoney, normalizeModelsStatus, type ModelsStatusInfo, type MoneyInfo } from "@/lib/api";
+import { fetchBenchCycle, fetchModelsPayload, fetchMoney, fetchEarnings, normalizeModelsStatus, type ModelsStatusInfo, type MoneyInfo, type EarningsInfo } from "@/lib/api";
 import { RECORDED_BURNS } from "@/lib/burnRecorded";
 import { cycleStatusLabel, runnerAgeSeconds, type BenchCycle } from "@/lib/bench";
 
@@ -13,6 +13,9 @@ type StatusRow = {
 
 const FALLBACK_MODELS = "On. Listed models: holoio-1, holoio-2.";
 
+function fmtInt(value: number): string {
+  return Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
 function fmtDec(value: number, digits: number): string {
   return value.toFixed(digits).replace(/\B(?=(\d{3})+(?!\d))(?=.*\.)/g, ",");
 }
@@ -36,6 +39,7 @@ export function StatusPage() {
   const [modelsInfo, setModelsInfo] = useState<ModelsStatusInfo | null>(null);
   const [benchCycle, setBenchCycle] = useState<BenchCycle | null>(null);
   const [money, setMoney] = useState<MoneyInfo | null>(null);
+  const [earnings, setEarnings] = useState<EarningsInfo | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -47,6 +51,9 @@ export function StatusPage() {
     });
     fetchMoney().then((info) => {
       if (active) setMoney(info);
+    });
+    fetchEarnings().then((info) => {
+      if (active) setEarnings(info);
     });
     return () => {
       active = false;
@@ -243,6 +250,83 @@ export function StatusPage() {
             </table>
           </div>
         ) : null}
+      </section>
+
+      <section aria-label="HoloIO earnings and work" className="mt-8 border-y border-border py-6">
+        <h2 className="text-meta font-medium text-muted">Earnings and work by operator, node and model</h2>
+        <p className="mt-1 max-w-3xl text-meta text-muted">
+          Real payment ledger plus self-run bench work. Paid calls attribute to the serving node and model; free chat and free helpers earn nothing.
+        </p>
+        {earnings ? (
+          <>
+            <p className="mt-3 font-mono text-meta tabular-nums text-text">
+              Paid obligations {earnings.ledger?.paid_obligations ?? 0} of {earnings.ledger?.obligations ?? 0} - paid USD {fmtUsd(earnings.ledger?.paid_usd)} - pending burn {fmtUsd(earnings.ledger?.pending_burn_usd)} - verified burn {fmtUsd(earnings.ledger?.burned_verified_usd)} - bench {earnings.bench?.items_scored !== null && earnings.bench?.items_scored !== undefined ? fmtInt(earnings.bench.items_scored) : "n/a"} items scored, {earnings.bench?.suites_done ?? "n/a"}/{earnings.bench?.total_suites ?? "n/a"} suites.
+            </p>
+            <div className="mt-4 overflow-x-auto" role="region" aria-label="Earnings by operator and node" tabIndex={0}>
+              <table className="data-table border-collapse font-mono text-meta tabular-nums">
+                <caption className="sr-only">By operator and node</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" className="text-left font-medium text-muted">Operator</th>
+                    <th scope="col" className="text-left font-medium text-muted">Node</th>
+                    <th scope="col" className="text-left font-medium text-muted">Region</th>
+                    <th scope="col" className="text-left font-medium text-muted">Role</th>
+                    <th scope="col" className="text-left font-medium text-muted">Models</th>
+                    <th scope="col" className="text-left font-medium text-muted">Status</th>
+                    <th scope="col" className="text-left font-medium text-muted">Paid calls</th>
+                    <th scope="col" className="text-left font-medium text-muted">Earned verified</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {earnings.nodes.map((n) => (
+                    <tr key={n.node} className="border-t border-border">
+                      <td className="text-text">{n.operator}</td>
+                      <td className="text-text">{n.node}</td>
+                      <td className="text-muted">{n.region}</td>
+                      <td className="text-muted">{n.role}</td>
+                      <td className="text-muted">{n.models.join(", ")}</td>
+                      <td className="text-muted">{n.status}</td>
+                      <td className="text-muted">{n.paid_calls}</td>
+                      <td className="text-muted">{fmtUsd(n.earned_verified_usd)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="mt-6 overflow-x-auto" role="region" aria-label="Earnings by model" tabIndex={0}>
+              <table className="data-table border-collapse font-mono text-meta tabular-nums">
+                <caption className="sr-only">By model</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" className="text-left font-medium text-muted">Model</th>
+                    <th scope="col" className="text-left font-medium text-muted">Domain</th>
+                    <th scope="col" className="text-left font-medium text-muted">Nodes</th>
+                    <th scope="col" className="text-left font-medium text-muted">Status</th>
+                    <th scope="col" className="text-left font-medium text-muted">Paid calls</th>
+                    <th scope="col" className="text-left font-medium text-muted">Earned verified</th>
+                    <th scope="col" className="text-left font-medium text-muted">Work / evidence</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {earnings.models.map((m) => (
+                    <tr key={m.id} className="border-t border-border">
+                      <td className="text-text">{m.id}</td>
+                      <td className="text-muted">{m.domain}</td>
+                      <td className="text-muted">{m.nodes.join(", ")}</td>
+                      <td className="text-muted">{m.status}</td>
+                      <td className="text-muted">{m.paid_calls}</td>
+                      <td className="text-muted">{fmtUsd(m.earned_verified_usd)}</td>
+                      <td className="text-muted">{m.work}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {earnings.note ? <p className="mt-3 text-meta text-muted">{earnings.note}</p> : null}
+          </>
+        ) : (
+          <p className="mt-3 text-meta text-muted">Earnings feed pending /api/holoio/earnings.</p>
+        )}
       </section>
 
       <div

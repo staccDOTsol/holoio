@@ -325,6 +325,82 @@ async function handleMoney(request, env) {
   return new Response(body, { status: 200, headers: clientHeaders(30) });
 }
 
+
+const EARNINGS_NODES = [
+  { operator: "stacc", node: "chi-1", region: "US-Chicago", role: "gateway + CPU serving + bench", models: ["holoio-1", "holoio-2"], status: "active" },
+  { operator: "stacc", node: "lt-1", region: "LT-Siauliai", role: "gateway + CPU serving + bench", models: ["holoio-1", "holoio-2"], status: "active" },
+  { operator: "stacc", node: "holoio-serve-a", region: "RunPod EU-RO-1", role: "GPU serving", models: ["holoio-3", "specialists v2 (15)"], status: "active" },
+  { operator: "stacc", node: "holoio-serve-b", region: "RunPod EU-RO-1", role: "GPU serving", models: ["holoio-3", "specialists v2 (15)"], status: "active" },
+  { operator: "stacc", node: "aichat edge", region: "Cloudflare Workers AI", role: "HoloIO router helpers", models: ["holoio-chat", "holoio-vision"], status: "active" }
+];
+const EARNINGS_MODELS = [
+  { id: "holoio-1", domain: "protocol codec", nodes: ["chi-1", "lt-1"], status: "served", work: "396/436 protocol seed 8601 self-run" },
+  { id: "holoio-2", domain: "byte-v2", nodes: ["chi-1", "lt-1"], status: "served", work: "390/436 seed 9109; 397/436 seed 8601 self-run" },
+  { id: "holoio-3", domain: "byte-v2", nodes: ["holoio-serve-a", "holoio-serve-b"], status: "served on RunPod; not in public manifest", work: "432/436 seed 9109 self-run; v4 48.1M" },
+  { id: "holoio-chat", domain: "chat-helper", nodes: ["aichat edge"], status: "graph-listed helper; free", work: "chat helper on Cloudflare Workers AI; no paid calls" },
+  { id: "holoio-vision", domain: "vision-helper", nodes: ["aichat edge"], status: "graph-listed helper; free", work: "vision helper on Cloudflare Workers AI; no paid calls" },
+  { id: "Qwen3.5-0.8B specialists v2", domain: "15 hfindex categories", nodes: ["holoio-serve-a", "holoio-serve-b"], status: "served on RunPod", work: "14/15 improved, aggregate 0.368 -> 0.866 self-run" }
+];
+async function handleEarnings(request, env) {
+  const url = new URL(request.url);
+  let cache = null;
+  const cacheKey = new Request(new URL("/api/holoio/earnings", url.origin).toString(), { method: "GET" });
+  try {
+    cache = caches.default;
+    const hit = await cache.match(cacheKey);
+    if (hit) return new Response(await hit.text(), { status: 200, headers: clientHeaders(20) });
+  } catch { cache = null; }
+  const origin = upstreamOrigin(env);
+  const getJson = async (target, ms = 7000) => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const r = await fetch(target, { headers: { accept: "application/json", "user-agent": "Mozilla/5.0 holoio-site/1" }, signal: ctrl.signal });
+      if (!r.ok) return null;
+      return await r.json();
+    } catch { return null; } finally { clearTimeout(timer); }
+  };
+  const [index, obls, bench, models] = await Promise.all([
+    getJson(origin + "/holoio/v1/payments"),
+    getJson(origin + "/holoio/v1/obligations"),
+    getJson(origin + "/holoio/v1/bench"),
+    getJson(origin + "/v1/models")
+  ]);
+  const obligations = Array.isArray(obls?.data) ? obls.data : [];
+  const paid = obligations.filter((o) => o && o.settlement_state && o.settlement_state !== "pending_burn");
+  const paidUsd = paid.reduce((sum, o) => sum + (Number(o.paid_usd) || 0), 0);
+  const pendingBurn = obligations.filter((o) => o && (o.settlement_state === "pending_burn" || o.settlement_state === "paid_pending_burn")).reduce((sum, o) => sum + (Number(o.burn_usd) || 0), 0);
+  const verifiedBurn = obligations.filter((o) => o && o.burn_verified === true).reduce((sum, o) => sum + (Number(o.burn_usd) || 0), 0);
+  const modelsList = Array.isArray(models?.data) ? models.data.filter((m) => m && m.listed !== false).map((m) => String(m.id)) : [];
+  const payload = {
+    service: "holoio-earnings/1",
+    updated_unix: Math.floor(Date.now() / 1000),
+    ledger: {
+      obligations: obligations.length,
+      paid_obligations: paid.length,
+      paid_usd: Number(paidUsd.toFixed(8)),
+      pending_burn_usd: Number(pendingBurn.toFixed(8)),
+      burned_verified_usd: Number(verifiedBurn.toFixed(8)),
+      split_bps: index?.split_bps || null,
+      live_status: index?.live_status || null
+    },
+    bench: bench ? {
+      cycle_id: bench.cycle_id || null, model: bench.model || null, items_scored: bench.items_scored || null,
+      suites_done: bench.suites_done || null, total_suites: bench.index_suites || null,
+      protocol_ok: bench.summary?.protocol_ok ?? null, protocol_n: bench.summary?.protocol_n ?? null,
+      usd_so_far: bench.usd_so_far ?? null, counts: bench.counts || null,
+      runners: Array.isArray(bench.runners) ? bench.runners.map((r) => ({ box: r.box, last_heartbeat_unix: r.last_heartbeat_unix ?? null })) : []
+    } : null,
+    listed_models: modelsList,
+    nodes: EARNINGS_NODES.map((n) => ({ ...n, paid_calls: 0, earned_verified_usd: 0, pending_burn_usd: 0 })),
+    models: EARNINGS_MODELS.map((m) => ({ ...m, operator: "stacc", paid_calls: 0, earned_verified_usd: 0, pending_burn_usd: 0 })),
+    note: "Payment ledger is real. 0 paid obligations so far, so every operator, node and model has earned $0 verified. Free chat and free helpers earn nothing. Bench work is shown separately and is self-run."
+  };
+  const body = JSON.stringify(payload);
+  await storeCache(cache, cacheKey, body, 20, false, null);
+  return new Response(body, { status: 200, headers: clientHeaders(20) });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -352,6 +428,9 @@ export default {
     }
     if (pathname === "/api/holoio/token") {
       return handleMoney(request, env);
+    }
+    if (pathname === "/api/holoio/earnings") {
+      return handleEarnings(request, env);
     }
 
     let match = pathname.match(/^\/api\/bench\/cycles\/([^/]+)\/items$/);

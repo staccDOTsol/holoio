@@ -51,6 +51,22 @@ const DEFAULT_MONEY = {
   updated_unix: 1797489000,
 };
 
+const DEFAULT_EARNINGS = {
+  service: "holoio-earnings/1",
+  ledger: { obligations: 0, paid_obligations: 0, paid_usd: 0, pending_burn_usd: 0, burned_verified_usd: 0, split_bps: { buy_and_burn: 2000, verified_work: 1500, experts_lineage: 5000, operator_treasury: 1500 } },
+  bench: { cycle_id: "20261217T040000Z", model: "HoloIO-1", items_scored: 13969, suites_done: 17, total_suites: 71, protocol_ok: 396, protocol_n: 436, usd_so_far: null, counts: { harness_pending: 43, holoio_only: 11, not_matched: 17, outside: 0 }, runners: [{ box: "chi-1", last_heartbeat_unix: 1797490865 }, { box: "lt-1", last_heartbeat_unix: 1797490864 }] },
+  listed_models: ["holoio-1", "holoio-2", "holoio-chat", "holoio-vision"],
+  nodes: [
+    { operator: "stacc", node: "chi-1", region: "US-Chicago", role: "gateway + CPU serving + bench", models: ["holoio-1", "holoio-2"], status: "active", paid_calls: 0, earned_verified_usd: 0, pending_burn_usd: 0 },
+    { operator: "stacc", node: "lt-1", region: "LT-Siauliai", role: "gateway + CPU serving + bench", models: ["holoio-1", "holoio-2"], status: "active", paid_calls: 0, earned_verified_usd: 0, pending_burn_usd: 0 },
+  ],
+  models: [
+    { id: "holoio-1", domain: "protocol codec", nodes: ["chi-1", "lt-1"], status: "served", operator: "stacc", paid_calls: 0, earned_verified_usd: 0, pending_burn_usd: 0, work: "396/436 protocol seed 8601 self-run" },
+    { id: "holoio-2", domain: "byte-v2", nodes: ["chi-1", "lt-1"], status: "served", operator: "stacc", paid_calls: 0, earned_verified_usd: 0, pending_burn_usd: 0, work: "390/436 seed 9109 self-run" },
+  ],
+  note: "Payment ledger is real. 0 paid obligations so far, so every operator, node and model has earned $0 verified."
+};
+
 const DEFAULT_MODELS = {
   object: "list",
   data: [
@@ -408,6 +424,7 @@ const PAGES = {
       "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.",
       "HoloWire money - follows the fees",
       "Recorded buy-and-burn executions",
+      "Earnings and work by operator, node and model",
     ],
     staticRequired: [
       "HoloIO-1 served",
@@ -447,6 +464,7 @@ const PAGES = {
       "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.",
       "HoloWire money - follows the fees",
       "Recorded buy-and-burn executions",
+      "Earnings and work by operator, node and model",
     ],
     absent: ["holoio.v1", "89.68", "90.37", "391/436", "seed 3003", "Tape", "7 days", "Stale slot returns 409", "Weights on a chain", "Theirs are", "Frontier", "families measured", "0 measured", "Not served. Not exact.", "HoloIO-1 Exact"],
   },
@@ -661,6 +679,10 @@ async function newPage(viewport, initScript, options = {}) {
       if (p === "/api/holoio/token") {
         if (api.money === undefined || api.money === "__absent__") return respond(route, api.money ?? DEFAULT_MONEY, api.money === "__absent__" ? 404 : 200, "public, max-age=30");
         return respond(route, api.money, 200, "public, max-age=30");
+      }
+      if (p === "/api/holoio/earnings") {
+        if (api.earnings === "__absent__") return respond(route, { error: "not found" }, 404, "public, max-age=20");
+        return respond(route, api.earnings ?? DEFAULT_EARNINGS, 200, "public, max-age=20");
       }
       if (p === "/api/models") {
         if (api.modelsStatus !== undefined) {
@@ -942,7 +964,7 @@ const mobile = { width: 375, height: 812 };
     "Coin",
     "aichat.fyi",
   ];
-  record("/status: main status table + money tables + HoloIO-2 seed table", table.tableCount === 4, `tables=${table.tableCount}`);
+  record("/status: main status table + money + earnings + seeds tables", table.tableCount === 6, `tables=${table.tableCount}`);
   record("/status: 13 row labels in order", JSON.stringify(table.rows.map((r) => r.label)) === JSON.stringify(expectedLabels), JSON.stringify(table.rows.map((r) => r.label)));
   record(
     "/status: HoloIO-1 served On + endpoint line",
@@ -1013,6 +1035,11 @@ const mobile = { width: 375, height: 812 };
   const moneyFlat = moneyInfo.text.replace(/\s+/g, " ").trim();
   record("/status: HoloWire money section renders live mocked stats", moneyFlat.includes("$0.00000943") && moneyFlat.includes("964,429,098.87 WIRE") && moneyFlat.includes("35,570,901.13 WIRE") && moneyFlat.includes("15.5460 SOL") && moneyFlat.includes("Stripe live at holosol.xyz/api/stripe/checkout"), moneyFlat.slice(0, 420));
   record("/status: recorded buy-and-burn table links solscan buy + burn tx", moneyInfo.links.some((h) => h.includes("solscan.io/tx/5B8cxQaCBA2WYLjAmmNnPhV1d5dZHfngcGFSmgewf3uJwL3pdhyYqHZXvXTDQfP1WpHUAtRP4AedrLZk9TnGwnMg")) && moneyInfo.links.some((h) => h.includes("solscan.io/tx/ZRA9gVnt5DrgtHmjfRhg4yYcotkNPWdhoezXpesVNKWukJv6Xk1XefH4rpCEMepY8koJ83t6ZL9gXRpxvuPyoAi")), JSON.stringify(moneyInfo.links));
+  const earnInfo = await page.evaluate(() => {
+    const sec = document.querySelector('section[aria-label="HoloIO earnings and work"]');
+    return (sec?.innerText ?? "").replace(/\s+/g, " ").trim();
+  });
+  record("/status: earnings section shows 0 paid obligations, $0 earned, bench work", earnInfo.includes("Paid obligations 0 of 0") && earnInfo.includes("$0.00") && earnInfo.includes("13,969 items scored, 17/71 suites") && earnInfo.includes("chi-1") && earnInfo.includes("holoio-1") && earnInfo.includes("396/436 protocol seed 8601 self-run") && earnInfo.includes("0 paid obligations so far"), earnInfo.slice(0, 420));
   const expectedNote = "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.";
   record("/status: muted 409 + memo note under table", table.note.some((p) => p === expectedNote), JSON.stringify(table.note));
   record(
