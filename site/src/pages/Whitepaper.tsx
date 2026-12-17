@@ -83,8 +83,9 @@ export function WhitepaperPage() {
         <p className="mt-3 text-meta text-muted">
           That is the bet, not a proven result yet: Arrow refusal routing has not passed its litmus, abliteration v2 failed
           its refusal gate, and all current benchmark/replay results are self-run. The Condor comparison is the compute bet:
-          AFRL's ~1,716 PS3s + 156 GPUs reached ~500 TFLOPS peak (~271.6 TFLOPS sustained) for about $2M; HoloIO's bet is
-          the same idea with Macs, an AMD box and rented GPUs.
+          AFRL's ~1,716 consumer consoles + 156 GPUs reached ~500 TFLOPS peak (~271.6 TFLOPS sustained) for about $2M.
+          HoloIO's bet is that a decentralized swarm of small models on hardware anyone can bring (Macs, AMD, NVIDIA, rented
+          GPUs) competes with frontier AI.
         </p>
       </section>
 
