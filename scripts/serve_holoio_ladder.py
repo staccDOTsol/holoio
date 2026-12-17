@@ -309,11 +309,16 @@ def arrow_route(prompt: str, top_k: int = 1) -> dict:
             scores = np.asarray(clf.decision_function(np.asarray([pf(prompt)], dtype=np.float64))[0], dtype=np.float64)
             classes = np.array(clf.classes_)
             order = [str(c) for c in classes[np.argsort(-scores)]]
-            ranked = [c for c in order if c in router.active_ids]
+            ranked = [(c, float(scores[list(classes).index(c)])) for c in order if c in router.active_ids]
             if ranked:
-                cand_ids = ranked[: max(1, min(2, len(ranked)))]
+                gap = (ranked[0][1] - ranked[1][1]) if len(ranked) > 1 else 99.0
+                # Classifier narrows to a 1-2 candidate bucket: confident -> singleton;
+                # ambiguous margin < 0.35 -> top-2 so Arrow arbitrates inside the bucket.
+                bucket_n = 1 if gap >= 0.35 else min(2, len(ranked))
+                cand_ids = [c for c, _ in ranked[:bucket_n]]
                 hop1 = {"method": "ridge-text-hash", "candidates": cand_ids,
-                        "top": [{"id": c, "score": round(float(scores[list(classes).index(c)]), 6)} for c in order[:5]]}
+                        "margin": round(gap, 6), "bucket_size": bucket_n,
+                        "top": [{"id": c, "score": round(sc, 6)} for c, sc in ranked[:5]]}
         except Exception as e:
             hop1 = {"method": "ridge-text-hash", "error": str(e)[:160], "candidates": cand_ids}
     cand_idx = [router._index[c] for c in cand_ids]

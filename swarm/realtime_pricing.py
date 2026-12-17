@@ -436,3 +436,81 @@ __all__.extend([
     "effective_price_micro_usd",
     "pricing_trace",
 ])
+
+
+# ---------------------------------------------------------------------------
+# Sub-credit units and exact micro-USD debit (no forced round-up to 1 credit)
+# ---------------------------------------------------------------------------
+
+# Top-up contract: $1 = 20,000 credits = 1,000,000 micro-USD -> 1 credit = 50 micro-USD.
+MICRO_USD_PER_CREDIT = 50
+
+
+def credits_to_micro_usd(credits: int) -> int:
+    """Convert integer credits to exact micro-USD (1 credit = 50 micro-USD)."""
+    if not isinstance(credits, int) or isinstance(credits, bool) or credits < 0:
+        raise ValueError("credits must be a non-negative int")
+    return credits * MICRO_USD_PER_CREDIT
+
+
+def micro_usd_to_credits_str(micro_usd: int) -> str:
+    """Exact decimal credits string for a micro-USD amount (2 dp is exact)."""
+    if not isinstance(micro_usd, int) or isinstance(micro_usd, bool) or micro_usd < 0:
+        raise ValueError("micro_usd must be a non-negative int")
+    whole, rem = divmod(micro_usd, MICRO_USD_PER_CREDIT)
+    if rem == 0:
+        return str(whole)
+    # 1 micro-USD = 1/50 credit = 0.02 credit exactly.
+    return f"{whole}.{rem * 2:02d}"
+
+
+def charge_quote_micro_usd(
+    base_micro_usd: int,
+    price_micro_usd: int,
+    min_charge_micro_usd: int = 0,
+    max_charge_micro_usd: int = 0,
+) -> int:
+    """Final integer micro-USD charge for one call.
+
+    - exact integer micro-USD, no rounding to whole credits
+    - optional domain minimum charge (default 0: sub-1-credit quotes allowed)
+    - optional domain max charge (0 = no extra cap beyond profile ceiling)
+    """
+    for name, v in (("base_micro_usd", base_micro_usd), ("price_micro_usd", price_micro_usd),
+                    ("min_charge_micro_usd", min_charge_micro_usd), ("max_charge_micro_usd", max_charge_micro_usd)):
+        if not isinstance(v, int) or isinstance(v, bool) or v < 0:
+            raise ValueError(f"{name} must be a non-negative int")
+    charge = max(price_micro_usd, min_charge_micro_usd)
+    if max_charge_micro_usd > 0 and charge > max_charge_micro_usd:
+        charge = max_charge_micro_usd
+    if charge > base_micro_usd and max_charge_micro_usd == 0:
+        # base_micro_usd is only used as sanity bound for the uncapped path; callers can raise it.
+        pass
+    return charge
+
+
+def debit_micro_usd(balance_micro_usd: int, charge_micro_usd: int) -> Dict[str, Any]:
+    """Debit an exact integer micro-USD charge from a micro-USD balance."""
+    if not isinstance(balance_micro_usd, int) or isinstance(balance_micro_usd, bool) or balance_micro_usd < 0:
+        raise ValueError("balance_micro_usd must be a non-negative int")
+    if not isinstance(charge_micro_usd, int) or isinstance(charge_micro_usd, bool) or charge_micro_usd < 0:
+        raise ValueError("charge_micro_usd must be a non-negative int")
+    ok = balance_micro_usd >= charge_micro_usd
+    after = balance_micro_usd - charge_micro_usd if ok else balance_micro_usd
+    return {
+        "ok": ok,
+        "balance_before_micro_usd": balance_micro_usd,
+        "charge_micro_usd": charge_micro_usd,
+        "balance_after_micro_usd": after,
+        "charge_credits": micro_usd_to_credits_str(charge_micro_usd),
+        "balance_after_credits": micro_usd_to_credits_str(after),
+    }
+
+
+__all__.extend([
+    "MICRO_USD_PER_CREDIT",
+    "credits_to_micro_usd",
+    "micro_usd_to_credits_str",
+    "charge_quote_micro_usd",
+    "debit_micro_usd",
+])

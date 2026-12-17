@@ -137,5 +137,34 @@ class TestBestValue(unittest.TestCase):
         with self.assertRaises(ValueError):
             best_value_choice([{"id": "x", "arrow_score": 1, "trust": 1, "price_micro_usd": 0}])
 
+class TestSubCreditBilling(unittest.TestCase):
+    def test_credit_micro_usd_conversion(self):
+        from swarm.realtime_pricing import MICRO_USD_PER_CREDIT, credits_to_micro_usd, micro_usd_to_credits_str
+        self.assertEqual(MICRO_USD_PER_CREDIT, 50)
+        self.assertEqual(credits_to_micro_usd(20000), 1_000_000)
+        self.assertEqual(micro_usd_to_credits_str(50), "1")
+        self.assertEqual(micro_usd_to_credits_str(12), "0.24")
+        self.assertEqual(micro_usd_to_credits_str(1), "0.02")
+        self.assertEqual(micro_usd_to_credits_str(0), "0")
+        self.assertEqual(micro_usd_to_credits_str(1234), "24.68")
+
+    def test_exact_sub_credit_debit_no_round_up(self):
+        from swarm.realtime_pricing import charge_quote_micro_usd, debit_micro_usd, micro_usd_to_credits_str
+        # 12 micro-USD = 0.24 credits; no forced 1-credit rounding
+        charge = charge_quote_micro_usd(1000, 12)
+        self.assertEqual(charge, 12)
+        self.assertEqual(micro_usd_to_credits_str(charge), "0.24")
+        r = debit_micro_usd(1000, charge)
+        self.assertTrue(r["ok"]); self.assertEqual(r["balance_after_micro_usd"], 988)
+        self.assertEqual(r["charge_credits"], "0.24")
+        # insufficient balance leaves balance unchanged
+        r2 = debit_micro_usd(5, 12)
+        self.assertFalse(r2["ok"]); self.assertEqual(r2["balance_after_micro_usd"], 5)
+        # optional min/max charge bounds
+        self.assertEqual(charge_quote_micro_usd(1000, 12, min_charge_micro_usd=50), 50)
+        self.assertEqual(charge_quote_micro_usd(1000, 5000, max_charge_micro_usd=1000), 1000)
+        with self.assertRaises(ValueError):
+            debit_micro_usd(-1, 0)
+
 if __name__ == "__main__":
     unittest.main()

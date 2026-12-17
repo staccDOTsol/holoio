@@ -2084,7 +2084,7 @@ a { color: var(--accent-2); }
       var claimed = null;
       for (var ci = 0; ci < 10; ci++) {
         try {
-          var cbody = { chain: "solana", txSig: sig };
+          var cbody = { chain: "solana", txSig: sig, amount_usd: pack.usd };
           if (chatKey) cbody.topUpToken = chatKey;
           var cr = await fetch("/api/x402/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cbody) });
           var cj = await cr.json().catch(() => null);
@@ -2097,7 +2097,7 @@ a { color: var(--accent-2); }
       if (claimed) {
         adoptKey(claimed.key, claimed.credits, "Solana " + pack.label);
       } else {
-        var cbody2 = { chain: "solana", txSig: sig };
+        var cbody2 = { chain: "solana", txSig: sig, amount_usd: pack.usd };
         if (chatKey) cbody2.topUpToken = chatKey;
         var cr3 = await fetch("/api/x402/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cbody2) });
         var cj3 = await cr3.json().catch(() => null);
@@ -2127,10 +2127,12 @@ a { color: var(--accent-2); }
   function claimDirectPayment() {
     var chain = $("claimChain").value;
     var tx = $("claimTx").value.trim();
+    var claimUsd = Number(selectedPackObj().usd) || 0;
     if (!tx) { setTopupMsg("Paste a transaction hash or signature first.", "err"); return; }
     setTopupMsg("Claiming payment...", "");
     var body = { chain: chain };
     if (chain === "solana") body.txSig = tx; else body.txHash = tx;
+    if (claimUsd > 0) body.amount_usd = claimUsd;
     if (chatKey) body.topUpToken = chatKey;
     fetch("/api/x402/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
       var j = res.j || {};
