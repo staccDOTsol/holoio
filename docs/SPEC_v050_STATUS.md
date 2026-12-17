@@ -1,12 +1,12 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T10:43:51Z
+Generated: 2026-12-17T10:47:14Z
 
 - Total items: **258**
-- Fully hit (pass): **122** (47.3%)
-- Partial: **53**
-- Miss: **83**
-- Miss rate (partial + miss): **52.7%** (136/258)
+- Fully hit (pass): **124** (48.1%)
+- Partial: **52**
+- Miss: **82**
+- Miss rate (partial + miss): **51.9%** (134/258)
 - High-priority items: 36 pass / 24 partial / 24 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
@@ -28,7 +28,7 @@ Generated: 2026-12-17T10:43:51Z
 | 18 | 1 | 2 | 10 | 13 |
 | 19 | 5 | 9 | 8 | 22 |
 | 2 | 24 | 0 | 2 | 26 |
-| 20 | 21 | 16 | 47 | 84 |
+| 20 | 23 | 15 | 46 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
 | 4 | 1 | 0 | 2 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T10:43:51Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=71, rows=71, counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797504228, 'last_item': 1797504227, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797504228, 'last_item': 1797504226, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797504430, 'last_item': 1797504429, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797504431, 'last_item': 1797504431, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -270,8 +270,8 @@ Generated: 2026-12-17T10:43:51Z
 | OR13 | 20 20.1 | partial | Organ: x402 through PayAI | x402 v2 live on holosol USDC; PayAI HOLOIO/SPL unconfirmed; not every HoloIO paid call / GAP: Partial |
 | OR14 | 20 20.1 | pass | Organ: Discovery llms.txt, .well-known/x402.json, MCP server card, A2A agent card | All four live 200 at rpc.holosol.xyz; /v1/models live |
 | OR15 | 20 20.1 | partial | Organ: safetensors plus repo Jinja chat template byte-exact | Safetensors live/HF; exact Jinja template replay not evidenced / GAP: Template exactness unverified |
-| OR16 | 20 20.1 | miss | Should be: Gemini generateContent + streaming | Not built |
-| OR17 | 20 20.1 | partial | Should be: Ollama and llama.cpp server shapes | GGUF artifact exists; server API shapes not implemented / GAP: Only artifact |
+| OR16 | 20 20.1 | pass | Should be: Gemini generateContent + streaming | Google Gemini generateContent + streamGenerateContent + countTokens live via holoio-openai-adapter (Caddy /v1beta/*) with Ed25519 hr1 receipts; official google-genai 3.11.1 SDK generate_content, stream and count_tokens pass (results/gemini_ollama_adapter_conformance.json) |
+| OR17 | 20 20.1 | pass | Should be: Ollama and llama.cpp server shapes | Ollama shapes /api/chat, /api/generate, /api/tags (JSON + NDJSON streams) and llama.cpp native /completion live with hr1 Ed25519 receipts; official ollama SDK chat, generate and list pass; OpenAI-compatible shapes already live (results/gemini_ollama_adapter_conformance.json 19/19 checks true) |
 | OR18 | 20 20.1 | miss | Should be: Function calling in OpenAI/Anthropic/Gemini shapes | Not built |
 | OR19 | 20 20.1 | partial | Should be: A2A protocol | Holosol agent card + /a2a live (RPC agent); no HoloIO adapter / GAP: Different product |
 | OR20 | 20 20.1 | miss | Should be: MCP tasks extension tasks/get polling | Not built |

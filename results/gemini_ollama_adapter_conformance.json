@@ -1,0 +1,106 @@
+{
+  "schema": "holoio/gemini-ollama-adapter-conformance/1",
+  "generated_unix": 1797504380,
+  "checks": {
+    "raw_gemini_200": true,
+    "raw_gemini_receipt": true,
+    "raw_gemini_stream_sse": true,
+    "raw_gemini_stream_receipt": true,
+    "sdk_gemini_ok": true,
+    "sdk_gemini_stream_ok": true,
+    "sdk_gemini_count_ok": true,
+    "raw_ollama_chat_200": true,
+    "raw_ollama_chat_receipt": true,
+    "raw_ollama_generate_200": true,
+    "raw_ollama_generate_receipt": true,
+    "raw_ollama_stream_ndjson": true,
+    "raw_ollama_stream_receipt": true,
+    "raw_ollama_tags_200": true,
+    "raw_llama_completion_200": true,
+    "raw_llama_completion_receipt": true,
+    "sdk_ollama_chat_ok": true,
+    "sdk_ollama_generate_ok": true,
+    "sdk_ollama_list_ok": true
+  },
+  "raw_gemini": {
+    "status": 200,
+    "text": "Hello",
+    "receipt": {
+      "ok": true,
+      "sig": true,
+      "slot": 482577108
+    },
+    "error": null
+  },
+  "raw_gemini_stream": {
+    "status": 200,
+    "ct": "text/event-stream; charset=utf-8",
+    "lines": 2,
+    "receipt": {
+      "ok": true,
+      "sig": true,
+      "slot": 482577145
+    }
+  },
+  "sdk_gemini": {
+    "text": "Hello"
+  },
+  "sdk_gemini_stream": {
+    "text": "hello"
+  },
+  "sdk_gemini_count": {
+    "total_tokens": 3
+  },
+  "raw_ollama_chat": {
+    "status": 200,
+    "content": "hello",
+    "receipt": {
+      "ok": true,
+      "sig": true,
+      "slot": 482577196
+    },
+    "error": null
+  },
+  "raw_ollama_generate": {
+    "status": 200,
+    "response": "Hello",
+    "receipt": {
+      "ok": true,
+      "sig": true,
+      "slot": 482577219
+    }
+  },
+  "raw_ollama_stream": {
+    "status": 200,
+    "ct": "application/x-ndjson",
+    "lines": 2,
+    "receipt": {
+      "ok": true,
+      "sig": true,
+      "slot": 482577219
+    }
+  },
+  "raw_ollama_tags": {
+    "status": 200,
+    "count": 37
+  },
+  "raw_llama_completion": {
+    "status": 200,
+    "content": "Hello",
+    "receipt": {
+      "ok": true,
+      "sig": true,
+      "slot": 482577269
+    }
+  },
+  "sdk_ollama_chat": {
+    "content": "Hello"
+  },
+  "sdk_ollama_generate": {
+    "response": "hello"
+  },
+  "sdk_ollama_list": {
+    "count": 37
+  },
+  "all_checks_true": true
+}

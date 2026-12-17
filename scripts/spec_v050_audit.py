@@ -616,6 +616,8 @@ CORRECTIONS = {
     "IO04": ("pass", "Live Anthropic Messages adapter at https://rpc.holosol.xyz/v1/messages (+ count_tokens + batches): JSON and SSE full event set (message_start, content_block_start, ping, content_block_delta, content_block_stop, message_delta, message_stop); official anthropic SDK 2.22.0 messages.create, stream, count_tokens, batches create/results all pass; Ed25519 hr1 receipt verified against pinned pubkey and body bytes (results/anthropic_adapter_conformance.json 8/8)", ""),
     "OR10": ("pass", "Organ Anthropic Messages full SSE event set live via holoio-openai-adapter.service (Caddy /v1/messages*) with Ed25519 hr1 receipts and official anthropic SDK streaming conformance", ""),
     "OR02": ("pass", "SSE transport live on OpenAI adapter (chat/completions and completions streaming) and Anthropic adapter (full event set) with hr1 Ed25519 receipts; aichat SSE also live (results/openai_adapter_conformance.json, results/anthropic_adapter_conformance.json)", ""),
+    "OR16": ("pass", "Google Gemini generateContent + streamGenerateContent + countTokens live via holoio-openai-adapter (Caddy /v1beta/*) with Ed25519 hr1 receipts; official google-genai 3.11.1 SDK generate_content, stream and count_tokens pass (results/gemini_ollama_adapter_conformance.json)", ""),
+    "OR17": ("pass", "Ollama shapes /api/chat, /api/generate, /api/tags (JSON + NDJSON streams) and llama.cpp native /completion live with hr1 Ed25519 receipts; official ollama SDK chat, generate and list pass; OpenAI-compatible shapes already live (results/gemini_ollama_adapter_conformance.json 19/19 checks true)", ""),
 }
 
 

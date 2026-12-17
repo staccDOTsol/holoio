@@ -152,7 +152,7 @@ def extract_session(headers) -> str:
     tok = (headers.get("X-Holosol-Session") or headers.get("x-holosol-session") or "").strip()
     if SESSION_RE.match(tok):
         return tok
-    tok = (headers.get("x-api-key") or headers.get("X-Api-Key") or "").strip()
+    tok = (headers.get("x-api-key") or headers.get("X-Api-Key") or headers.get("x-goog-api-key") or "").strip()
     if SESSION_RE.match(tok):
         return tok
     return ""
@@ -247,6 +247,45 @@ def anthropic_sse_body(msg_id: str, resolved: str, content: str, usage: dict) ->
     for ev, payload in events:
         out.append(f"event: {ev}\ndata: " + json.dumps(payload, separators=(",", ":")) + "\n\n")
     return "".join(out).encode()
+
+
+def iso_now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def gemini_to_openai(body: dict) -> tuple[list, str, int]:
+    msgs = []
+    sysi = body.get("systemInstruction") or body.get("system_instruction")
+    if isinstance(sysi, dict):
+        parts = sysi.get("parts") or []
+        sp = " ".join(str(p.get("text") or "") for p in parts if isinstance(p, dict)).strip()
+    elif isinstance(sysi, str):
+        sp = sysi.strip()
+    else:
+        sp = ""
+    if sp:
+        msgs.append({"role": "system", "content": sp})
+    for c in body.get("contents") or []:
+        if not isinstance(c, dict):
+            continue
+        role = "assistant" if str(c.get("role") or "user") in ("model", "assistant") else "user"
+        parts = c.get("parts") or []
+        txt = " ".join(str(p.get("text") or "") for p in parts if isinstance(p, dict) and isinstance(p.get("text"), str))
+        if txt.strip():
+            msgs.append({"role": role, "content": txt})
+    gc = body.get("generationConfig") or body.get("generation_config") or {}
+    max_tokens = int(gc.get("maxOutputTokens") or gc.get("max_output_tokens") or body.get("max_tokens") or 512)
+    return msgs, max_tokens
+
+
+def gemini_response(content: str, resolved: str, usage: dict, finish: str | None = "STOP") -> dict:
+    in_tok = int(usage.get("prompt_tokens", 0) or 0)
+    out_tok = int(usage.get("completion_tokens", 0) or 0)
+    return {
+        "candidates": [{"content": {"parts": [{"text": content}], "role": "model"}, "finishReason": finish, "index": 0}],
+        "usageMetadata": {"promptTokenCount": in_tok, "candidatesTokenCount": out_tok, "totalTokenCount": in_tok + out_tok},
+        "modelVersion": resolved, "responseId": "resp_" + uuid.uuid4().hex[:20],
+    }
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -375,6 +414,16 @@ class Handler(BaseHTTPRequestHandler):
             if not b:
                 return self._anthropic_error(404, "Batch not found", "not_found_error")
             return self._send(200, json.dumps(b["meta"]).encode())
+        if path == "/api/tags":
+            cat = model_catalog()
+            models = []
+            for m in (cat.get("data") or []):
+                if isinstance(m, dict) and m.get("id"):
+                    mid = m["id"]
+                    models.append({"name": mid, "model": mid, "modified_at": iso_now(), "size": 0,
+                                   "digest": sha256_hex("holoio-ollama:" + mid),
+                                   "details": {"format": "holoio", "family": "holoio", "parameter_size": "", "quantization_level": ""}})
+            return self._send(200, json.dumps({"models": models}).encode())
         if path == "/v1/models":
             cat = model_catalog()
             data = []
@@ -386,9 +435,145 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, json.dumps({"object": "list", "data": data}).encode())
         return self._error(404, "Not found", "not_found")
 
+    def _handle_gemini_post(self, path: str, query: str, req: dict, session: str):
+        from urllib.parse import parse_qs, unquote
+        m = re.match(r"^/v1beta/models/(.+?):(generateContent|streamGenerateContent|countTokens)$", path)
+        if not m:
+            return self._error(404, "Not found", "not_found")
+        model = unquote(m.group(1))
+        action = m.group(2)
+        msgs, max_tokens = gemini_to_openai(req)
+        if action == "countTokens":
+            text = " ".join(str(x.get("content") or "") for x in msgs)
+            n = max(1, (len(text) + 3) // 4)
+            body = json.dumps({"totalTokens": n}).encode()
+            slot = finalized_slot()
+            extra = {"X-Holoio-Adapter": "google-gemini"}
+            if slot > 0:
+                hdr, _ = make_receipt_header(body, sha256_hex(canonical_json({"model": model, "messages": msgs})), sha256_hex(body), model, model, slot)
+                extra["X-Holo-Receipt"] = hdr
+            return self._send(200, body, extra_headers=extra)
+        if not msgs:
+            return self._error(400, "contents required")
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._error(503, "Finalized Solana slot unavailable", "receipt_slot_unavailable", "service_unavailable_error")
+        up = upstream_chat(session, model, msgs, max_tokens, req)
+        if up["status"] != 200:
+            return self._send(up["status"], json.dumps(up["json"]).encode())
+        uj = up["json"]; content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+        resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+        usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+        in_sha = sha256_hex(canonical_json({"model": model, "messages": msgs})); out_sha = sha256_hex(content)
+        extra = {"X-Holoio-Adapter": "google-gemini", "X-Aichat-Resolved-Model": resolved}
+        if action == "streamGenerateContent":
+            c1 = gemini_response(content, resolved, usage, finish=None)
+            c2 = gemini_response("", resolved, usage, finish="STOP")
+            body = ("data: " + json.dumps(c1, separators=(",", ":")) + "\n\ndata: " + json.dumps(c2, separators=(",", ":")) + "\n\n").encode()
+            hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+            extra["X-Holo-Receipt"] = hdr
+            return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
+        obj = gemini_response(content, resolved, usage)
+        body = json.dumps(obj, separators=(",", ":")).encode()
+        hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+        extra["X-Holo-Receipt"] = hdr
+        return self._send(200, body, extra_headers=extra)
+
+    def _handle_ollama_or_llama(self, path: str, req: dict, session: str):
+        if path == "/api/chat":
+            model = str(req.get("model") or DEFAULT_MODEL)
+            raw_msgs = req.get("messages") or []
+            msgs = []
+            for m in raw_msgs:
+                if isinstance(m, dict):
+                    role = str(m.get("role") or "user")
+                    if role not in ("user", "assistant", "system"):
+                        role = "user"
+                    c = m.get("content")
+                    msgs.append({"role": role, "content": c if isinstance(c, str) else str(c or "")})
+            if not msgs:
+                return self._error(400, "messages required")
+            max_tokens = int(req.get("options", {}).get("num_predict") or req.get("max_tokens") or 512) if isinstance(req.get("options"), dict) else int(req.get("max_tokens") or 512)
+            stream = bool(req.get("stream", False))
+            slot = finalized_slot()
+            up = upstream_chat(session, model, msgs, max_tokens, req)
+            if up["status"] != 200:
+                return self._send(up["status"], json.dumps(up["json"]).encode())
+            uj = up["json"]; content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+            resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+            usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+            in_sha = sha256_hex(canonical_json({"model": model, "messages": msgs})); out_sha = sha256_hex(content)
+            extra = {"X-Holoio-Adapter": "ollama-chat", "X-Aichat-Resolved-Model": resolved}
+            if stream:
+                l1 = {"model": resolved, "created_at": iso_now(), "message": {"role": "assistant", "content": content}, "done": False}
+                l2 = {"model": resolved, "created_at": iso_now(), "message": {"role": "assistant", "content": ""}, "done": True, "done_reason": "stop",
+                      "prompt_eval_count": int(usage.get("prompt_tokens", 0) or 0), "eval_count": int(usage.get("completion_tokens", 0) or 0)}
+                body = (json.dumps(l1, separators=(",", ":")) + "\n" + json.dumps(l2, separators=(",", ":")) + "\n").encode()
+                if slot > 0:
+                    hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot); extra["X-Holo-Receipt"] = hdr
+                return self._send(200, body, content_type="application/x-ndjson", extra_headers=extra)
+            obj = {"model": resolved, "created_at": iso_now(), "message": {"role": "assistant", "content": content}, "done": True, "done_reason": "stop",
+                   "prompt_eval_count": int(usage.get("prompt_tokens", 0) or 0), "eval_count": int(usage.get("completion_tokens", 0) or 0)}
+            body = json.dumps(obj, separators=(",", ":")).encode()
+            if slot > 0:
+                hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot); extra["X-Holo-Receipt"] = hdr
+            return self._send(200, body, extra_headers=extra)
+        if path in ("/api/generate", "/completion"):
+            model = str(req.get("model") or DEFAULT_MODEL)
+            prompt = req.get("prompt") if path == "/completion" else (req.get("prompt") or req.get("input") or "")
+            if not isinstance(prompt, str):
+                return self._error(400, "prompt required")
+            msgs = []
+            if req.get("system"):
+                msgs.append({"role": "system", "content": str(req["system"])})
+            msgs.append({"role": "user", "content": prompt})
+            opts = req.get("options") if isinstance(req.get("options"), dict) else {}
+            max_tokens = int(req.get("n_predict") or opts.get("num_predict") or req.get("max_tokens") or 512)
+            stream = bool(req.get("stream", False))
+            slot = finalized_slot()
+            up = upstream_chat(session, model, msgs, max_tokens, req)
+            if up["status"] != 200:
+                return self._send(up["status"], json.dumps(up["json"]).encode())
+            uj = up["json"]; content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+            resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+            usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+            in_sha = sha256_hex(canonical_json({"model": model, "messages": msgs})); out_sha = sha256_hex(content)
+            extra = {"X-Holoio-Adapter": "ollama-generate" if path == "/api/generate" else "llama-cpp-completion", "X-Aichat-Resolved-Model": resolved}
+            if path == "/completion":
+                obj = {"content": content, "stop": True, "model": resolved, "tokens_predicted": int(usage.get("completion_tokens", 0) or 0),
+                       "tokens_evaluated": int(usage.get("prompt_tokens", 0) or 0), "truncated": False, "stopped_eos": True, "stopped_limit": False,
+                       "stopped_word": False, "stopping_word": "", "timings": {"predicted_per_second": 0}}
+                if stream:
+                    body = ("data: " + json.dumps({"content": content, "stop": False}, separators=(",", ":")) + "\n\ndata: " + json.dumps({"content": "", "stop": True}, separators=(",", ":")) + "\n\ndata: [DONE]\n\n").encode()
+                    if slot > 0:
+                        hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot); extra["X-Holo-Receipt"] = hdr
+                    return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
+                body = json.dumps(obj, separators=(",", ":")).encode()
+                if slot > 0:
+                    hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot); extra["X-Holo-Receipt"] = hdr
+                return self._send(200, body, extra_headers=extra)
+            if stream:
+                l1 = {"model": resolved, "created_at": iso_now(), "response": content, "done": False}
+                l2 = {"model": resolved, "created_at": iso_now(), "response": "", "done": True, "done_reason": "stop",
+                      "prompt_eval_count": int(usage.get("prompt_tokens", 0) or 0), "eval_count": int(usage.get("completion_tokens", 0) or 0)}
+                body = (json.dumps(l1, separators=(",", ":")) + "\n" + json.dumps(l2, separators=(",", ":")) + "\n").encode()
+                if slot > 0:
+                    hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot); extra["X-Holo-Receipt"] = hdr
+                return self._send(200, body, content_type="application/x-ndjson", extra_headers=extra)
+            obj = {"model": resolved, "created_at": iso_now(), "response": content, "done": True, "done_reason": "stop",
+                   "prompt_eval_count": int(usage.get("prompt_tokens", 0) or 0), "eval_count": int(usage.get("completion_tokens", 0) or 0)}
+            body = json.dumps(obj, separators=(",", ":")).encode()
+            if slot > 0:
+                hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot); extra["X-Holo-Receipt"] = hdr
+            return self._send(200, body, extra_headers=extra)
+        return self._error(404, "Not found", "not_found")
+
     def do_POST(self):
+        raw_path = self.path
         path = self.path.split("?", 1)[0]
-        if path not in ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches"):
+        query = self.path.split("?", 1)[1] if "?" in self.path else ""
+        is_gemini = path.startswith("/v1beta/models/")
+        if path not in ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches", "/api/chat", "/api/generate", "/completion") and not is_gemini:
             return self._error(404, "Not found", "not_found")
         try:
             n = int(self.headers.get("Content-Length") or 0)
@@ -398,6 +583,19 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             return self._error(400, "Invalid JSON body: " + str(e)[:120])
         session = extract_session(self.headers)
+        if is_gemini and not session:
+            from urllib.parse import parse_qs
+            qk = (parse_qs(query).get("key") or [""])[0].strip()
+            if SESSION_RE.match(qk):
+                session = qk
+        if is_gemini and not session:
+            return self._error(401, "Provide key query or x-goog-api-key", "missing_api_key")
+        if is_gemini:
+            return self._handle_gemini_post(path, query, req, session)
+        if path in ("/api/chat", "/api/generate", "/completion"):
+            if not session:
+                return self._error(401, "Provide Authorization: Bearer hs_... or X-Holosol-Session", "missing_api_key")
+            return self._handle_ollama_or_llama(path, req, session)
         if path.startswith("/v1/messages") and not session:
             return self._anthropic_error(401, "Provide a HoloSol prepaid key via x-api-key or Authorization: Bearer hs_...", "authentication_error")
         if not session:

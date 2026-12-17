@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797504231.9229372,
+  "generated_at_unix": 1797504434.758414,
   "total_items": 258,
   "counts": {
-    "pass": 122,
-    "partial": 53,
-    "miss": 83
+    "pass": 124,
+    "partial": 52,
+    "miss": 82
   },
-  "fully_hit": 122,
-  "hit_rate": 0.4729,
-  "miss_rate_strict_partial_and_miss": 0.5271,
-  "miss_rate_miss_only": 0.3217,
+  "fully_hit": 124,
+  "hit_rate": 0.4806,
+  "miss_rate_strict_partial_and_miss": 0.5194,
+  "miss_rate_miss_only": 0.3178,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,9 +146,9 @@
       "total": 22
     },
     "20": {
-      "pass": 21,
-      "partial": 16,
-      "miss": 47,
+      "pass": 23,
+      "partial": 15,
+      "miss": 46,
       "total": 84
     }
   },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797504228, 'last_item': 1797504227, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797504228, 'last_item': 1797504226, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797504430, 'last_item': 1797504429, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797504431, 'last_item': 1797504431, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -2214,8 +2214,8 @@
       "id": "OR16",
       "section": "20 20.1",
       "title": "Should be: Gemini generateContent + streaming",
-      "status": "miss",
-      "evidence": "Not built",
+      "status": "pass",
+      "evidence": "Google Gemini generateContent + streamGenerateContent + countTokens live via holoio-openai-adapter (Caddy /v1beta/*) with Ed25519 hr1 receipts; official google-genai 3.11.1 SDK generate_content, stream and count_tokens pass (results/gemini_ollama_adapter_conformance.json)",
       "gap": "",
       "priority": "med"
     },
@@ -2223,9 +2223,9 @@
       "id": "OR17",
       "section": "20 20.1",
       "title": "Should be: Ollama and llama.cpp server shapes",
-      "status": "partial",
-      "evidence": "GGUF artifact exists; server API shapes not implemented",
-      "gap": "Only artifact",
+      "status": "pass",
+      "evidence": "Ollama shapes /api/chat, /api/generate, /api/tags (JSON + NDJSON streams) and llama.cpp native /completion live with hr1 Ed25519 receipts; official ollama SDK chat, generate and list pass; OpenAI-compatible shapes already live (results/gemini_ollama_adapter_conformance.json 19/19 checks true)",
+      "gap": "",
       "priority": "med"
     },
     {
