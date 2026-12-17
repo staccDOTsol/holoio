@@ -2,7 +2,7 @@
 """Train 15 category PEFT LoRA specialists on Qwen/Qwen4-35B-A3B (bf16, multi-GPU)."""
 from __future__ import annotations
 
-import argparse, hashlib, json, os, pathlib, random, sys, time
+import argparse, gc, hashlib, json, os, pathlib, random, sys, time
 
 os.environ.setdefault("USE_HUB_KERNELS", "0")
 import torch
@@ -153,13 +153,16 @@ def main():
                     labels[i, len(p):len(seq)] = torch.tensor(x)
                     attn[i, :len(seq)] = 1
                 input_ids = input_ids.to(device); labels = labels.to(device); attn = attn.to(device)
+                opt.zero_grad(set_to_none=True)
                 out = model(input_ids=input_ids, attention_mask=attn, labels=labels)
                 loss = out.loss
-                opt.zero_grad(); loss.backward()
+                loss.backward()
+                del out
                 torch.nn.utils.clip_grad_norm_(opt_params, 1.0)
                 opt.step()
                 step += 1
                 losses.append(float(loss.detach()))
+                del loss, input_ids, labels, attn
                 if step % 20 == 0 or step == a.steps:
                     print(json.dumps({"phase": "train", "category": category, "step": step, "loss": round(losses[-1], 5), "elapsed_s": round(time.time() - ct0, 1)}), flush=True)
         after_acc, after_ok, n_eval2, after_samples = _eval(tok, model, ev_items, device, a.max_new, disable_adapter=False)
@@ -187,11 +190,20 @@ def main():
         (cdir / "manifest.json").write_text(json.dumps(man, indent=1))
         results.append(man)
         print(json.dumps({"phase": "category_done", "category": category, "base_acc": base_acc, "after_acc": after_acc, "improved": man["improved"], "adapter_sha256": adsha[:16], "elapsed_s": man["elapsed_s"]}), flush=True)
+        all_man = []
+        for _d in sorted(outdir.iterdir()):
+            _mp = _d / "manifest.json"
+            if _d.is_dir() and _mp.exists():
+                try: all_man.append(json.loads(_mp.read_text()))
+                except Exception: pass
         summary = {"schema": "holoio/specialist_speedrun/1", "base": a.model, "seed": a.seed,
-                   "categories": [r["hfindex_category"] for r in results],
-                   "improved_count": sum(1 for r in results if r["improved"]), "total": len(results),
-                   "results": results, "elapsed_s": round(time.time() - t0, 1)}
+                   "categories": [r["hfindex_category"] for r in all_man],
+                   "improved_count": sum(1 for r in all_man if r.get("improved")), "total": len(all_man),
+                   "results": all_man, "elapsed_s": round(time.time() - t0, 1)}
         summary_path.write_text(json.dumps(summary, indent=1))
+        del opt
+        gc.collect()
+        torch.cuda.empty_cache()
     print(json.dumps({"phase": "done", "categories": len(results), "improved": sum(1 for r in results if r["improved"]), "elapsed_s": round(time.time() - t0, 1)}), flush=True)
 
 if __name__ == "__main__":
