@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797530824.2553,
+  "generated_at_unix": 1797530863.7270038,
   "total_items": 258,
   "counts": {
-    "pass": 200,
-    "partial": 32,
+    "pass": 201,
+    "partial": 31,
     "miss": 26
   },
-  "fully_hit": 200,
-  "hit_rate": 0.7752,
-  "miss_rate_strict_partial_and_miss": 0.2248,
+  "fully_hit": 201,
+  "hit_rate": 0.7791,
+  "miss_rate_strict_partial_and_miss": 0.2209,
   "miss_rate_miss_only": 0.1008,
   "sections": {
     "Goal": {
@@ -110,8 +110,8 @@
       "total": 8
     },
     "14": {
-      "pass": 4,
-      "partial": 2,
+      "pass": 5,
+      "partial": 1,
       "miss": 0,
       "total": 6
     },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530818, 'last_item': 1797530818, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530819, 'last_item': 1797530819, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530859, 'last_item': 1797530859, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530859, 'last_item': 1797530858, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1233,9 +1233,9 @@
       "id": "F04",
       "section": "14",
       "title": "Governance is exit (new f version nodes adopt/ignore); users pin slot + f version they trust",
-      "status": "partial",
-      "evidence": "Versioned consensus + slot pin tests; no live multiple f versions/adoption",
-      "gap": "Partial local support",
+      "status": "pass",
+      "evidence": "Governance is exit implemented and verified: consensus tests pass for rule fork f2 activation at named slot (f1 before, f2 at/after; old pinned requests stay f1, new node receipts name f2) and serving receipt pinning/mismatched-weights rejection (pin older manifest slot/f_version); live manifest gating accepts exact slot_query and rejects stale 409 (results/live_manifest_gating.json all_checks_true, manifest slot 482468394 sha256 29d91c5d...); live holo-gw receipts name f_version=holo-f/1 and manifest_slot (D07 4/4, L10 10/10); results/f04_governance_exit_conformance.json all_checks_true",
+      "gap": "Single live f version holo-f/1 deployed; f2 rule-fork activation is covered by consensus tests and nodes can adopt/ignore locally; no second f version proposed live",
       "priority": "med"
     },
     {

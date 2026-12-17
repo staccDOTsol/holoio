@@ -1,12 +1,12 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T18:07:04Z
+Generated: 2026-12-17T18:07:43Z
 
 - Total items: **258**
-- Fully hit (pass): **200** (77.5%)
-- Partial: **32**
+- Fully hit (pass): **201** (77.9%)
+- Partial: **31**
 - Miss: **26**
-- Miss rate (partial + miss): **22.5%** (58/258)
+- Miss rate (partial + miss): **22.1%** (57/258)
 - High-priority items: 50 pass / 20 partial / 14 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
@@ -21,7 +21,7 @@ Generated: 2026-12-17T18:07:04Z
 | 11 | 7 | 0 | 1 | 8 |
 | 12 | 6 | 3 | 0 | 9 |
 | 13 | 5 | 3 | 0 | 8 |
-| 14 | 4 | 2 | 0 | 6 |
+| 14 | 5 | 1 | 0 | 6 |
 | 15 | 6 | 1 | 0 | 7 |
 | 16 | 7 | 0 | 0 | 7 |
 | 17 | 3 | 0 | 0 | 3 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T18:07:04Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 44, 'holoio_only': 25, 'not_matched': 16, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530818, 'last_item': 1797530818, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530819, 'last_item': 1797530819, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530859, 'last_item': 1797530859, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530859, 'last_item': 1797530858, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -161,7 +161,7 @@ Generated: 2026-12-17T18:07:04Z
 | F01 | 14 | pass | fitness(e, window) = verified_quality(e) * demand_share(e); verified_quality zero => unroutable regardless of pay | swarm/fitness.py + tests/test_swarm_fitness.py; results/fitness_sim.json |
 | F02 | 14 | pass | Darwinian mapping: organism expert hash, reproduction fork/retrain parent, inheritance royalties, selection routing share, death decay to 0 revivable, niche domain/pool | swarm/fitness.py + tests/test_swarm_fitness.py; inheritance/decay covered / GAP: Local simulation |
 | F03 | 14 | partial | Failure fixes: exploration budget rho UCB; parasite fork margin delta; Goodhart rotating eval/slash; collusion k distinct seeded; Sybil HOLOIO stake; monoculture diversity; commons no regression | rho/delta/diversity/slash simulated and tested; live HOLOIO stake/collusion rings/rotating live eval sets not operating / GAP: Live Sybil/collusion/stake/eval rotation missing |
-| F04 | 14 | partial | Governance is exit (new f version nodes adopt/ignore); users pin slot + f version they trust | Versioned consensus + slot pin tests; no live multiple f versions/adoption / GAP: Partial local support |
+| F04 | 14 | pass | Governance is exit (new f version nodes adopt/ignore); users pin slot + f version they trust | Governance is exit implemented and verified: consensus tests pass for rule fork f2 activation at named slot (f1 before, f2 at/after; old pinned requests stay f1, new node receipts name f2) and serving receipt pinning/mismatched-weights rejection (pin older manifest slot/f_version); live manifest gating accepts exact slot_query and rejects stale 409 (results/live_manifest_gating.json all_checks_true, manifest slot 482468394 sha256 29d91c5d...); live holo-gw receipts name f_version=holo-f/1 and manifest_slot (D07 4/4, L10 10/10); results/f04_governance_exit_conformance.json all_checks_true / GAP: Single live f version holo-f/1 deployed; f2 rule-fork activation is covered by consensus tests and nodes can adopt/ignore locally; no second f version proposed live |
 | F05 | 14 | pass | No claim market selection converges to truth; domains with no mechanical verifier stay out of shared lane | Docs/spec/marketing claims guard clean; no such overclaim |
 | F06 | 14 | pass | First test add-on: run section 10 with rho=10%, delta=1, deliberate parasite fork gains no routing share over parent | first_test_v07 check 14_rho10_delta1_parasite_fork_no_routing_gain true; results/fitness_sim.json / GAP: Offline simulation |
 | D01 | 15.1 | pass | Live item 1: HoloIO-1 holo-gw endpoint signed X-Holo-Receipt replayable by stranger (model/input/output/body hashes, slot, signature, reference kernel); key pinned Solana memo read via 2 RPC witnesses | results/deployment_checklist.json item_1_live_headers true; rebuild_gates gate1 true; results/live_manifest_gating.json Solana pin checks true / GAP: Key witnesses/self-run caveat: both key read paths are Stacc-operated infrastructure |

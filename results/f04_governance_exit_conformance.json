@@ -1,0 +1,47 @@
+{
+  "schema": "holoio/f04-governance-exit-conformance/1",
+  "generated_unix": 1797530860,
+  "tests": {
+    "cmd": "pytest tests/test_swarm_consensus.py -k \"rule_fork_f2 or serving_receipt_pinning\"",
+    "ok": true,
+    "tail": "2 passed, 23 deselected in 0.03s",
+    "cases": [
+      "test_rule_fork_f2_activates_at_named_slot: f1 before activation slot, f2 at/after; old pinned request stays f1, new node request names f2",
+      "test_serving_receipt_pinning_and_mismatched_weights: requests pin older manifest slot and verify against pinned manifest/f_version; mismatched f_version rejected"
+    ]
+  },
+  "live_manifest_gating": {
+    "all_checks_true": true,
+    "checks": {
+      "manifest_doc_canonical_hash_matches_pin": true,
+      "manifest_pin_solana_memo_confirmed": true,
+      "v1_models_http_200": true,
+      "manifest_headers_match": true,
+      "lists_listed_holoio1_and_holoio2_canonical_false": true,
+      "manifest_rule_signed_hash_list_not_canonical": true,
+      "excludes_aichat_qwen": true,
+      "response_manifest_meta_matches": true,
+      "v1_models_signed_hr1_ed25519_valid": true,
+      "v1_models_receipt_slot_finalized_close": true,
+      "receipt_honest_payment_null_verification_unverified": true,
+      "slot_query_exact_accepted": true,
+      "slot_query_stale_rejected_409": true,
+      "manifest_slot_finalized_on_solana": true
+    },
+    "manifest_slot": 482468394,
+    "manifest_sha256": "29d91c5deeb62022f67cb521ebc154e97370dfa5e84eb61c461222d1aefb11ce"
+  },
+  "live_receipt_fields": {
+    "d07_all_checks_true": true,
+    "d07_checks": {
+      "chat_receipt_has_manifest_slot": true,
+      "chat_receipt_seed_explicit": true,
+      "chat_receipt_trace_root_recomputes": true,
+      "embeddings_receipt_fields": true
+    },
+    "l10_all_checks_true": true
+  },
+  "live_f_version": "holo-f/1",
+  "note": "Governance is exit: nodes adopt or ignore rule forks by local params; consensus tests cover f1/f2 activation at slot and pinned-slot/f_version verification; live manifest gating accepts exact slot query and rejects stale 409; live receipts name f_version=holo-f/1 and manifest_slot. No second f version is proposed live, so only holo-f/1 is deployed.",
+  "all_checks_true": true
+}
