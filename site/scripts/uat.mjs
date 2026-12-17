@@ -789,7 +789,7 @@ const mobile = { width: 375, height: 812 };
       "no admin",
       "trace root",
     ]);
-    const STATUS_ALLOWED = new Set(["qwen", "holoio-3", "HoloIO-3", "refusal", "cherry", "14.37M", "0.8B", "decentralized", "no admin", "earn", "discount", "priority", "best", "proves", "proved", "ladder", "model ladder"]);
+    const STATUS_ALLOWED = new Set(["qwen", "holoio-3", "HoloIO-3", "refusal", "cherry", "14.37M", "0.8B", "decentralized", "no admin", "earn", "discount", "priority", "best", "proves", "proved", "ladder", "model ladder", "runpod", "hfindex"]);
     const WHITEPAPER_ALLOWED = new Set(FORBIDDEN.map(([name]) => name));
     for (const [name, regex] of FORBIDDEN) {
       if (route === "/why" && WHY_ALLOWED.has(name)) continue;
@@ -851,7 +851,7 @@ const mobile = { width: 375, height: 812 };
       if (route === "/whitepaper") {
         return /^https:\/\/(github\.com\/staccDOTsol\/holoio|rpc\.holosol\.xyz\/(v1\/models|holoio\/v1\/payments)|aichat\.fyi\/v1\/models|pump\.fun\/coin\/|holoio\.app\/(bench|whitepaper))/.test(href);
       }
-      if (route === "/status") return /^https:\/\/(aichat\.fyi\/v1\/models|rpc\.holosol\.xyz\/holoio\/v1\/payments|holoio\.app\/bench)$/.test(href);
+      if (route === "/status") return /^https:\/\/(aichat\.fyi\/v1\/models|rpc\.holosol\.xyz\/holoio\/v1\/payments|holoio\.app\/bench|github\.com\/staccDOTsol\/holio\/releases\/tag\/holoio-ladder-20261217|github\.com\/staccDOTsol\/holoio\/releases\/tag\/holoio-ladder-20261217)$/.test(href);
       return false;
     };
     record(
@@ -1402,9 +1402,11 @@ const mobile = { width: 375, height: 812 };
   record("Concentric card: 16px padding + 8px control = 24px radius", radii.cardRadius === "24px" && radii.cardPad === "16px" && radii.btnRadius === "8px", JSON.stringify(radii));
   record("Card surface #121214, border text 12%", radii.cardBg === "rgb(18, 18, 20)" && radii.cardBorder === "rgba(244, 244, 245, 0.12)", `${radii.cardBg} ${radii.cardBorder}`);
   const pillAudit = [];
+  let milestoneCount = 0;
   for (const route of ROUTES) {
     await page.goto(`${base}${route}`, { waitUntil: "load" });
     await page.waitForTimeout(160);
+    if (route === "/status") milestoneCount = await page.locator('section[aria-label="Milestones"] > ol > li').count();
     const pills = await page.evaluate(() =>
       [...document.querySelectorAll("body *")]
         .filter((el) => getComputedStyle(el).borderRadius === "9999px")
@@ -1419,13 +1421,14 @@ const mobile = { width: 375, height: 812 };
   const paperPills = pillAudit.filter((p) => p.route === "/whitepaper");
   record(
     "Pills only for small status badges: ! Warning every route, Run badges, Status + Milestones, Whitepaper milestones",
-    pillAudit.length === ROUTES.length + 1 + 23 + 11 &&
+    milestoneCount > 0 &&
+      pillAudit.length === ROUTES.length + 1 + 12 + 2 * milestoneCount &&
       pillAudit.every(expectedPill) &&
       warningOn &&
       runPills.length === 2 &&
       runPills.includes("Not shipped") &&
-      statusPills.length === 24 &&
-      paperPills.length === 12,
+      statusPills.length === 13 + milestoneCount &&
+      paperPills.length === 1 + milestoneCount,
     JSON.stringify(pillAudit),
   );
 

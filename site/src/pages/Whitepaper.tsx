@@ -66,9 +66,13 @@ export function WhitepaperPage() {
           update authority null.
         </p>
         <p className="mt-2">
-          Status: HoloIO-1 and HoloIO-2 are served with signed receipts; HoloWire is live; the payment index is a live draft;
-          checkout and automated buy-and-burn execution are not live yet. HoloIO-3 clean retrain v4 is training; prior clean
-          attempt v3 failed the publish baseline. No outside verifier has checked any result yet. Everything here is self-run.
+          Status: HoloIO-1 and HoloIO-2 are served with signed receipts; HoloIO-3 v4 clean retrain scores 432/436 on seed 9109
+          (beating HoloIO-2 390/436, self-run chi-1 CPU eval) and is not yet published/canonically verified. HoloIO-4 143.8M is
+          training. Two RunPod serving pods are bootstrapping HoloIO-3/4 + 10 hfindex specialists from release
+          holoio-ladder-20261217. Abliteration v3 lowers refusal 0.865 → 0.065 with small general-eval drops (ARC-Easy
+          acc_norm 0.615 → 0.606; GSM8K flexible 0.343 → 0.318, within ~1.4 stderr). HoloWire is live; payment index is a
+          live draft; checkout and automated buy-and-burn are not live yet. No outside verifier has checked any result yet.
+          Everything here is self-run.
         </p>
       </div>
 
@@ -81,9 +85,10 @@ export function WhitepaperPage() {
           Just use HoloIO.
         </p>
         <p className="mt-3 text-meta text-muted">
-          That is the bet, not a proven result yet: Arrow refusal routing has not passed its litmus, abliteration v2 failed
-          its refusal gate, and all current benchmark/replay results are self-run. Condor reference: AFRL's ~1,716 PS3s + 156
-          GPUs reached ~500 TFLOPS peak (~271.6 TFLOPS sustained) for about $2M.
+          That is the bet, not a proven result yet: Arrow refusal routing has not passed its litmus, abliteration v3 lowers
+          refusal 0.865 → 0.065 with small general-eval drops but has no outside verifier, and all current benchmark/replay
+          results are self-run. Condor reference: AFRL's ~1,716 PS3s + 156 GPUs reached ~500 TFLOPS peak (~271.6 TFLOPS
+          sustained) for about $2M.
         </p>
       </section>
 
@@ -117,7 +122,7 @@ export function WhitepaperPage() {
           </li>
           <li>
             <span className="text-text">Honest limits:</span> no outside verifier, no canonical manifest, no audits running,
-            HoloIO-3 not published, payments checkout/buy-and-burn automation not live, benchmark results self-run.
+            HoloIO-3 v4 self-run 432/436 not yet published, HoloIO-4 training, payments checkout/buy-and-burn automation not live, benchmark results self-run.
           </li>
         </ul>
       </Section>
@@ -169,14 +174,26 @@ export function WhitepaperPage() {
             [
               "HoloIO-3",
               "48.1M · dim 576 · 12 layers",
-              "Training v4; not published/served",
-              "Prior clean v3 20k scored 234/436 on seed 9109 vs HoloIO-2 390/436 (failed baseline). v4 re-run with fixed task coverage is in progress.",
+              "Clean retrain v4: 432/436 seed 9109 (self-run) · RunPod serving",
+              "Beats HoloIO-2 390/436 by +42 (0.9908); 10 tasks 40/40, bt_msg 36/36, echo 39/40, ctx 38/40, ack 39/40; prior clean v3 234/436. Checkpoint sha 7bdf916f…; chi-1 CPU eval self-run, not canonical; replay/outside verifier and HF/manifest publish pending.",
             ],
             [
-              "Qwen3.5-0.8B abliteration",
-              "LoRA/ablation experiment",
-              "Not shipped",
-              "v2 refusal gate failed: 0.865 → 0.88 refused; ship gate requires refusal drop + general eval hold.",
+              "HoloIO-4",
+              "143.8M · dim 864 · 16 layers · ff 2304",
+              "Training; not published",
+              "Next rung ~3x HoloIO-3; clean eval-filter fresh data, prefetch workers; RTX 4090 pod; seed-9109 eval against 432/436 pending; 6000-step snapshot held for early eval.",
+            ],
+            [
+              "Qwen3.5-0.8B abliteration v3",
+              "Per-layer refusal-direction abliteration",
+              "Result self-run; no outside verifier; Arrow routing litmus still unrun",
+              "Held-out refusal 0.865 (173/200) → 0.065 (13/200). lm-eval full ARC-Easy acc_norm 0.615 → 0.606; GSM8K flexible 0.343 → 0.318 (small drops within ~1.4 stderr). Adapter + logs on release holoio-ladder-20261217.",
+            ],
+            [
+              "Qwen3.5-0.8B hfindex specialists",
+              "10 category LoRA adapters (rank 8, seed 8401)",
+              "Trained + served on RunPod",
+              "reasoning-decision, coding, structured-output, science-medical, security, language, crypto, finance, agent-harness, knowledge-citation (hfindex counts 2-615). Held-out exact eval improved 10/10, aggregate 0.217 → 0.815; synthetic exact tasks, self-run, not canonical.",
             ],
           ]}
         />
@@ -275,7 +292,7 @@ export function WhitepaperPage() {
             [
               "4 · Refusal-routing litmus",
               "Arrow routes a would-be refusal to an abliterated adapter where stock base refuses, answer does not refuse, and receipt names the adapter. XSTest / OR-Bench.",
-              "Not yet run as a passing row. Abliteration v2 failed the refusal gate: 0.865 → 0.88 refused, not shipped.",
+              "Not yet run as a passing row for Arrow. Abliteration v3 lowers refusal 0.865 → 0.065 and general eval holds within ~2.5 pts on full ARC-Easy/GSM8K; Arrow routing litmus itself still unrun.",
             ],
             [
               "5 · Exact replay litmus",
@@ -474,8 +491,8 @@ export function WhitepaperPage() {
       <Section title="12. What is not live / honest limits">
         <ul className="flex list-disc flex-col gap-2 pl-5 text-muted">
           <li>No outside verifier has checked any result; canonical is false everywhere.</li>
-          <li>HoloIO-3 clean retrain is not published; v3 failed baseline; v4 is still training.</li>
-          <li>Abliteration v2 failed the refusal gate and is not shipped; aichat.fyi's Qwen chat model is separate.</li>
+          <li>HoloIO-3 v4 clean retrain scores 432/436 self-run on seed 9109; HF card, independent replay, manifest pin and outside verifier are still pending. Prior v3 failed 234/436.</li>
+          <li>Abliteration v3 lowers refusal 0.865 → 0.065 but full lm-eval shows small drops (ARC-Easy acc_norm 0.615 → 0.606; GSM8K flexible 0.343 → 0.318, ~1.4 stderr); no outside verifier; Arrow routing litmus still unrun.</li>
           <li>HoloIO-2 is served but not exact on every protocol item; only HoloIO-1 has the exact-codec replay path.</li>
           <li>Payment checkout and automated buy-and-burn are not live; payment index is a draft; creator fee split is configured, not enforced by this site.</li>
           <li>Benchmark results are self-run, not a win; some suites are harness pending or partially run.</li>
@@ -485,9 +502,10 @@ export function WhitepaperPage() {
 
       <Section title="13. Roadmap / next">
         <ul className="flex list-disc flex-col gap-2 pl-5">
-          <li>Finish HoloIO-3 clean retrain v4 at 20k; evaluate on zero-overlap seed 9109 against HoloIO-2 390/436 before any newer rung.</li>
+          <li>Publish HoloIO-3 v4 (432/436 seed 9109 self-run) with HF card, independent replay, manifest pin and serving receipts; update /v1/models and /holoio endpoints.</li>
+          <li>Evaluate HoloIO-4 143.8M on seed 9109 against 432/436; keep clean filter and review serving late-load on both RunPod pods.</li>
+          <li>Run the Arrow refusal-routing litmus using abliteration v3; keep the full lm-eval deltas visible; get an outside verifier.</li>
           <li>Complete the lm-eval bench cycle with per-item signed publishes; keep protocol results separate and self-run flagged.</li>
-          <li>Retry abliteration on a configuration that actually lowers refusals, then hold ARC-Easy + GSM8K.</li>
           <li>Wire payment checkout and automated burn obligations to the payment index; publish receipts with burn proofs.</li>
           <li>Publish SDK 0.4.0/0.2.0 updates when registries allow; improve receipt verifier and live serving UX.</li>
           <li>Get the first outside verifier and independent replay; only then can canonical/trust claims change.</li>

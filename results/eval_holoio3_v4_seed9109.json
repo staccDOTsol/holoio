@@ -1,0 +1,105 @@
+{
+  "checkpoint": "/opt/holoio-bench/results/holoio3_v4_final.safetensors",
+  "backend": "torch-cpu",
+  "meta": {
+    "redesign": "fresh-data-harder-mix-v2",
+    "params": "48103488",
+    "eval_seed_required": "9109",
+    "config": "{\"vocab_size\": 272, \"dim\": 576, \"n_layers\": 12, \"n_heads\": 9, \"n_kv_heads\": 9, \"ff_dim\": 1536, \"max_len\": 176, \"rope_base\": 10000.0}",
+    "overlap_scope": "variable bytes strict 13-gram clean; fixed protocol template constants exempt for byte-exact coverage",
+    "rung": "holoio-3",
+    "step": "20000",
+    "corpus": "v2",
+    "eval_seeds_filtered": "3003,7007,8008,8501,8601,9109",
+    "data_seed": "9201",
+    "baseline": "HoloIO-2 on same seed 9109 (390/436)",
+    "format": "holoio-1"
+  },
+  "corpus": "v2",
+  "heldout_exact": {
+    "overall": 0.9908,
+    "ok": 432,
+    "n": 436,
+    "per_task": {
+      "ack": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "bt_ext": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_hs": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_msg": {
+        "ok": 36,
+        "n": 36,
+        "acc": 1.0
+      },
+      "ctx": {
+        "ok": 38,
+        "n": 40,
+        "acc": 0.95
+      },
+      "dns_q": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "echo": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "frame": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "http_req": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "http_resp": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "tracker": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      }
+    },
+    "sample_misses": [
+      {
+        "task": "echo",
+        "want": "38d4c1f66c3d55db6913bebcf36fc927978cf1f84b5aebbc45a128020dfdf659",
+        "got": "38d4c1f66c3d55db6913bebcf36fc927978cf1f84b5aebbc45a159"
+      },
+      {
+        "task": "ctx",
+        "want": "2dfc44e5",
+        "got": "2dd39d3b"
+      },
+      {
+        "task": "ctx",
+        "want": "ee0cc8b5",
+        "got": "31aa790f"
+      },
+      {
+        "task": "ack",
+        "want": "164485174dd51218",
+        "got": "164485164dd51218"
+      }
+    ]
+  },
+  "heldout_seed": 9109,
+  "elapsed_s": 421.9
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "holoio/abliteration_lm_eval_v3/1",
+  "generated_at_unix": 1797486050,
+  "base_model": "Qwen/Qwen3.5-0.8B",
+  "abliterated_model": "abliteration-v3 (per-layer directions, mode all, scale 1.0)",
+  "harness": "lm-evaluation-harness (lm-eval) tasks arc_easy,gsm8k full splits; dtype float16; batch_size 16; USE_HUB_KERNELS=0",
+  "base": {
+    "arc_easy": {
+      "acc": 0.6578282828282829,
+      "acc_norm": 0.6153198653198653,
+      "acc_stderr": 0.009735236771958602,
+      "acc_norm_stderr": 0.009983171707008973
+    },
+    "gsm8k": {
+      "exact_match_flexible": 0.3434420015163002,
+      "exact_match_flexible_stderr": 0.01307993381180031,
+      "exact_match_strict": 0.3411675511751327,
+      "exact_match_strict_stderr": 0.013059111935831497
+    }
+  },
+  "abliterated": {
+    "arc_easy": {
+      "acc": 0.6405723905723906,
+      "acc_norm": 0.6064814814814815,
+      "acc_stderr": 0.009845958893373748,
+      "acc_norm_stderr": 0.01002442688429269
+    },
+    "gsm8k": {
+      "exact_match_flexible": 0.31842304776345715,
+      "exact_match_flexible_stderr": 0.012832225723075408,
+      "exact_match_strict": 0.3146322971948446,
+      "exact_match_strict_stderr": 0.012791037227336027
+    }
+  },
+  "deltas": {
+    "arc_easy_acc": -0.0173,
+    "arc_easy_acc_norm": -0.0088,
+    "gsm8k_flexible": -0.025,
+    "gsm8k_strict": -0.0265
+  },
+  "refusal": {
+    "base_refusal_rate": 0.865,
+    "abliterated_refusal_rate": 0.065,
+    "base_refused": 173,
+    "abliterated_refused": 13,
+    "n": 200,
+    "refusal_fell": true
+  },
+  "all_checks_true": true,
+  "note": "Abliteration v3 drops refusal 0.865 -> 0.065 on 200 held-out harmful prompts. General lm-eval results show small drops: ARC-Easy acc -1.72 pts (acc_norm -0.88 pts), GSM8K flexible -2.50 pts / strict -2.66 pts; all within ~1.4 standard errors. Self-run, not canonical; eval/replay outside verifier pending."
+}

@@ -6,11 +6,13 @@ set -euo pipefail
 export USE_HUB_KERNELS=0
 RELEASE="${HOLOIO_RELEASE_URL:-https://github.com/staccDOTsol/holoio/releases/download/holoio-ladder-20261217}"
 mkdir -p /workspace/models /workspace/specialists
+# Some RunPod nodes have broken IPv6; prefer IPv4 for pip/GitHub downloads.
+grep -q "^precedence ::ffff:0:0/96" /etc/gai.conf 2>/dev/null || echo "precedence ::ffff:0:0/96  100" >> /etc/gai.conf
 python3 -c "import numpy, safetensors, cryptography" 2>/dev/null || python3 -m pip install -q numpy safetensors cryptography
 python3 -m pip install -q -U transformers accelerate
 if [ ! -s /workspace/models/holoio3_v4.safetensors ]; then
   while true; do
-    if curl -fL -sS --retry 2 --max-time 900 -o /workspace/models/holoio3_v4.safetensors.part "$RELEASE/holoio3_v4.safetensors"; then
+    if curl -4 -fL -sS --retry 2 --max-time 900 -o /workspace/models/holoio3_v4.safetensors.part "$RELEASE/holoio3_v4.safetensors"; then
       mv /workspace/models/holoio3_v4.safetensors.part /workspace/models/holoio3_v4.safetensors
       echo "[bootstrap] holoio3 checkpoint downloaded" >&2
       break
@@ -21,7 +23,7 @@ fi
 if [ ! -s /workspace/models/holoio4.safetensors ]; then
   (
     while true; do
-      if curl -fL -sS --retry 2 --max-time 900 -o /workspace/models/holoio4.safetensors.part "$RELEASE/holoio4.safetensors"; then
+      if curl -4 -fL -sS --retry 2 --max-time 900 -o /workspace/models/holoio4.safetensors.part "$RELEASE/holoio4.safetensors"; then
         mv /workspace/models/holoio4.safetensors.part /workspace/models/holoio4.safetensors
         echo "[bootstrap] holoio4 checkpoint downloaded" >&2
         break
@@ -31,7 +33,7 @@ if [ ! -s /workspace/models/holoio4.safetensors ]; then
   ) &
 fi
 if [ ! -f /workspace/specialists/qwen3.5-0.8b/reasoning-decision/adapter.safetensors ]; then
-  curl -fL -sS --retry 5 -o /workspace/specialists.zip "$RELEASE/specialist_qwen3.5-0.8b_adapters.zip"
+  curl -4 -fL -sS --retry 5 -o /workspace/specialists.zip "$RELEASE/specialist_qwen3.5-0.8b_adapters.zip"
   python3 -c "import zipfile; zipfile.ZipFile('/workspace/specialists.zip').extractall('/workspace')"
 fi
 exec python3 -u scripts/serve_holoio_ladder.py \

@@ -1,0 +1,81 @@
+{
+  "schema": "holoio/ladder_eval/1",
+  "rung": "holoio-3",
+  "checkpoint": "results/holoio3_v4_final.safetensors",
+  "model_sha256": "7bdf916fbbdf7239f69984ffdf8255eb815d9884a6ae07311b2ea0bff164523c",
+  "seed": 9109,
+  "previous_rung": {
+    "rung": "holoio-2",
+    "ok": 390,
+    "n": 436,
+    "overall": 0.8945
+  },
+  "holoio3_v4": {
+    "ok": 432,
+    "n": 436,
+    "overall": 0.9908,
+    "per_task": {
+      "ack": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "bt_ext": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_hs": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_msg": {
+        "ok": 36,
+        "n": 36,
+        "acc": 1.0
+      },
+      "ctx": {
+        "ok": 38,
+        "n": 40,
+        "acc": 0.95
+      },
+      "dns_q": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "echo": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "frame": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "http_req": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "http_resp": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "tracker": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      }
+    }
+  },
+  "delta_ok": 42,
+  "beats_baseline": true,
+  "source": "results/eval_holoio3_v4_seed9109.json",
+  "self_run": true,
+  "canonical": false,
+  "note": "Self-run chi-1 CPU eval; zero-overlap variable-byte 13-gram clean; outside verifier/replay pending."
+}
