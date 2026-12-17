@@ -88,3 +88,19 @@ holo price live
 Python: `swarm.sdk.graph_models()`, `arrow_route()`, `fetch_pricing()`.
 TS: `fetchGraphModels()`, `selectChatModel()`, `chatGraph()`, `routePrompt()`,
 `fetchPricing()`, `bondingPriceMicroUsd()`, `chooseBestValue()`.
+
+
+## Cairn coordination API (auto-verify + derive state)
+
+- `POST https://rpc.holosol.xyz/holoio/v1/cairns` accepts a signed+PoW
+  `qwg/cairn/1` post envelope (or `{post, bits}`), verifies schema/Ed25519/PoW,
+  persists deduped by post hash, and returns derived `task_state`.
+- `GET /holoio/v1/cairns?task=<hash>&kind=verify|result|claim|...`
+- `GET /holoio/v1/cairns/state` derives per-task claims/results/verifies/
+  retracts, distinct verifiers, status (`claimed`, `result_submitted`,
+  `verified_unconfirmed`, `self_verify_only`), canonical false until k
+  independent staked verifiers exist.
+- `GET /holoio/v1/cairns/anchor` returns merkle root over stored verified posts
+  and 150-slot anchor window for Solana memo finality.
+- CLI: `holo cairn keygen|post|verify|anchor|submit|state`.
+- Python SDK: `cairn_make_post()`, `cairn_verify_post()`.

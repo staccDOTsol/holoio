@@ -583,6 +583,37 @@ def cmd_cairn_anchor(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_cairn_submit(args: argparse.Namespace) -> int:
+    raw = Path(args.post).read_text() if args.post and args.post != "-" else sys.stdin.read()
+    body = json.loads(raw)
+    try:
+        d = _http_json(args.api.rstrip("/") + "/holoio/v1/cairns", body)
+    except Exception as e:
+        print(f"error: {e}", file=sys.stderr); return 1
+    if args.json:
+        _print_json(d)
+    else:
+        _kv([("ok", str(d.get("ok"))), ("verified", str(d.get("verified"))), ("kind", str(d.get("kind"))),
+             ("post_hash", str(d.get("post_hash"))), ("post_count", str(d.get("post_count")))])
+        ts = d.get("task_state") or {}
+        _kv([("task", str(ts.get("task"))), ("status", str(ts.get("status"))), ("verifies", str(ts.get("verifies"))),
+             ("canonical", str(ts.get("canonical")))])
+    return 0 if d.get("ok") else 1
+
+
+def cmd_cairn_state(args: argparse.Namespace) -> int:
+    try:
+        d = _http_json(args.api.rstrip("/") + "/holoio/v1/cairns/state")
+    except Exception as e:
+        print(f"error: {e}", file=sys.stderr); return 1
+    if args.json:
+        _print_json(d); return 0
+    _kv([("tasks", str(d.get("task_count"))), ("posts", str(d.get("post_count"))), ("canonical", str(d.get("canonical")))])
+    for tid, t in (d.get("tasks") or {}).items():
+        print(f"  {tid[:16]} status={t.get('status')} claims={t.get('claims')} results={t.get('results')} verifies={t.get('verifies')} retracts={t.get('retracts')}")
+    return 0
+
+
 # ---------------------------------------------------------------------------
 # Parser
 # ---------------------------------------------------------------------------
@@ -754,6 +785,15 @@ def build_parser() -> argparse.ArgumentParser:
     ca.add_argument("--window-slots", type=int, default=150)
     ca.add_argument("--json", action="store_true")
     ca.set_defaults(func=cmd_cairn_anchor)
+    cs = csub.add_parser("submit", help="submit signed post to live cairn API (API verifies+derives state)")
+    cs.add_argument("--api", default="https://rpc.holosol.xyz")
+    cs.add_argument("--post", default="-")
+    cs.add_argument("--json", action="store_true")
+    cs.set_defaults(func=cmd_cairn_submit)
+    cst = csub.add_parser("state", help="fetch API-derived cairn task state")
+    cst.add_argument("--api", default="https://rpc.holosol.xyz")
+    cst.add_argument("--json", action="store_true")
+    cst.set_defaults(func=cmd_cairn_state)
 
     return parser
 
