@@ -31,4 +31,17 @@ class TestEvalFilter(unittest.TestCase):
                 rejected += 1
         self.assertEqual(self.f.overlap(kept), 0)
         self.assertGreater(len(kept), 250)
+    def test_all_tasks_some_clean_examples(self):
+        import numpy as np
+        from holoio.corpus import make_example
+        from holoio.vocab import TASKS_V2
+        rng = np.random.default_rng(99)
+        for name, task in TASKS_V2.items():
+            ok = 0
+            for _ in range(60):
+                src, tgt = make_example(rng, task)
+                if self.f.is_clean(task, src, tgt): ok += 1
+            self.assertGreater(ok, 20, f"task {name} mostly rejected: {ok}/60")
+
+
 if __name__ == "__main__": unittest.main()

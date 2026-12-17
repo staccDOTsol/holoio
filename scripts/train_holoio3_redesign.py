@@ -49,6 +49,6 @@ def main():
             print(json.dumps(rec),flush=True); logf.write(json.dumps(rec)+"\n"); logf.flush()
         if step%500==0:
             sd={k:v.detach().cpu().float().numpy() for k,v in model.state_dict().items()}
-            meta={"rung":"holoio-3","redesign":"fresh-data-harder-mix-v2","config":json.dumps(cfg),"format":"holoio-1","step":str(step),"data_seed":str(a.seed),"params":"48103488","corpus":"v2","eval_seed_required":"9109","eval_seeds_filtered":",".join(str(x) for x in eval_seeds),"baseline":"HoloIO-2 on same seed 9109 (pending)"}
+            meta={"rung":"holoio-3","redesign":"fresh-data-harder-mix-v2","config":json.dumps(cfg),"format":"holoio-1","step":str(step),"data_seed":str(a.seed),"params":"48103488","corpus":"v2","eval_seed_required":"9109","eval_seeds_filtered":",".join(str(x) for x in eval_seeds),"overlap_scope":"variable bytes strict 13-gram clean; fixed protocol template constants exempt for byte-exact coverage","baseline":"HoloIO-2 on same seed 9109 (390/436)"}
             save_file(sd,a.save+".tmp",metadata=meta); os.replace(a.save+".tmp",a.save)
 if __name__=="__main__": main()
