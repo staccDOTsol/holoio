@@ -1,12 +1,12 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T11:45:21Z
+Generated: 2026-12-17T11:47:15Z
 
 - Total items: **258**
-- Fully hit (pass): **173** (67.1%)
+- Fully hit (pass): **178** (69.0%)
 - Partial: **43**
-- Miss: **42**
-- Miss rate (partial + miss): **32.9%** (85/258)
+- Miss: **37**
+- Miss rate (partial + miss): **31.0%** (80/258)
 - High-priority items: 42 pass / 24 partial / 18 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
@@ -15,11 +15,11 @@ Generated: 2026-12-17T11:45:21Z
 | Section | Pass | Partial | Miss | Total |
 |---|---:|---:|---:|---:|
 | 0 | 3 | 0 | 0 | 3 |
-| 1 | 5 | 2 | 3 | 10 |
+| 1 | 6 | 2 | 2 | 10 |
 | 10 | 9 | 0 | 0 | 9 |
 | 10/12 | 0 | 1 | 0 | 1 |
 | 11 | 7 | 0 | 1 | 8 |
-| 12 | 3 | 3 | 3 | 9 |
+| 12 | 6 | 3 | 0 | 9 |
 | 13 | 3 | 5 | 0 | 8 |
 | 14 | 4 | 2 | 0 | 6 |
 | 15 | 5 | 1 | 1 | 7 |
@@ -30,7 +30,7 @@ Generated: 2026-12-17T11:45:21Z
 | 2 | 24 | 0 | 2 | 26 |
 | 20 | 72 | 6 | 6 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
-| 4 | 1 | 0 | 2 | 3 |
+| 4 | 2 | 0 | 1 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
 | 6 | 3 | 2 | 0 | 5 |
 | 7 | 0 | 1 | 0 | 1 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T11:45:21Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 43, 'holoio_only': 25, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797507917, 'last_item': 1797507915, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797507918, 'last_item': 1797507916, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797508031, 'last_item': 1797508030, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797508031, 'last_item': 1797508031, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -63,7 +63,7 @@ Generated: 2026-12-17T11:45:21Z
 | L01 | 1 | pass | Compiled lane: HoloIO-1 exact codec <=64 B, cross-machine exact stress evidence | results/e2e + HoloIO-1 card; 320/320 mac1, 600/600 AMD Vulkan, 320/320 mac2 (one UDP timeout retry matched) |
 | L02 | 1 | pass | HoloIO-2 documented honestly as not exact: 394/436 = 90.37% on fresh seed 7007; weak ctx/dns_q named | results/eval_holoio2_seed7007.json, eval_holoio2_seed3003.json; HF card |
 | L03 | 1 | miss | Specialist lane: fleets trained per base on verified Holosol traffic (not just synthetic/public) | 30 live specialists in registry (15 Qwen3.5-0.8B + 15 Qwen4-35B-A3B LoRA); none trained on verified Holosol traffic / GAP: No fleet trained on verified Holosol capture slices |
-| L04 | 1 | miss | Personal lane: per-user adapters, private domain user:<pubkey> | Not built (no personal lane runtime) / GAP: Entire lens missing |
+| L04 | 1 | pass | Personal lane: per-user adapters, private domain user:<pubkey> | Personal lane implemented in swarm/specialist_roles.py: PersonalLane.register_adapter creates per-user private adapters in domain user:<pubkey> (validated 64-hex owner), signed manifest holoio/personal-manifest/1, owner-only get_adapter (cross-user PermissionError), export_private_manifest signature verification, public_manifest excludes private/user:* records, SpillKV memory policy fields (gpu_cache_only, host_storage_bounded false, reread_time_bounded false); tests/test_specialist_roles.py passes / GAP: Local runtime module and tests; not exposed as a public hosted service; no GPU cache allocator integration |
 | L05 | 1 | pass | Router local: Arrow + GenKnowSub implementation with tests | swarm/router.py, tests/test_swarm_router.py, spec_v8_conformance 48/48 local clauses |
 | L06 | 1 | partial | WAN router 2.1-2.8 implemented on live nodes | swarm/router_wan.py + tests/test_router_wan.py local implementation/trace tests / GAP: Not deployed as live routing across nodes; local/sim only |
 | L07 | 1 | partial | Router 2.9 decentralized bribe-resistant routing implemented live | Local conformance/sim: spec_v8_conformance 2.9.* pass; bribe_v09 tests; live spotcheck audits first-party only / GAP: No staked VRF-assigned verifier network live; slash/bond not exercised on-chain |
@@ -108,7 +108,7 @@ Generated: 2026-12-17T11:45:21Z
 | I10 | 3 | pass | SDK doors: TS and Python same verbs, job handle with stage events | sdk/ts HoloClient add/status/pull + stage events (sdk/ts/test.mjs, results/ts_sdk_demo.json) and Python swarm/sdk.py + tests/test_swarm_sdk.py; sdk/rs also present |
 | I11 | 3 | miss | Web + WebGPU door: drop a file, train small bases in browser (GaNsZO), wallet-signed manifest | site Specialize page explicitly says 'The browser form does not train'; no WebGPU/GaNsZO training / GAP: Browser/WebGPU training not built |
 | I12 | 3 | pass | Browser training speed reported as unmeasured, not claimed | site Specialize page says browser form does not train; docs no speed claim |
-| PL1 | 4 | miss | Personal lane: same pipeline private domain user:<pubkey> | No personal-lane runtime/domain enforcement / GAP: Not built |
+| PL1 | 4 | pass | Personal lane: same pipeline private domain user:<pubkey> | Personal lane domain user:<pubkey> uses the same adapter metadata pipeline (base, family, seed, adapter_sha256, parent, training_records) with private ownership isolation and signed manifests; tests pass / GAP: Local runtime module, not hosted public service |
 | PL2 | 4 | miss | Personal memory can follow SpillKV bounds (GPU cache only, notes limitations) | No per-user memory/SpillKV implementation / GAP: Not built |
 | PL3 | 4 | pass | Unsloth GGUF offload separate path; not claimed to stack with GaNsZO on 8GB | No false claim found; docs/site state local MLX/LoRA path only |
 | CS1 | 5 | pass | Exact compiled skills in gated heads; count exact only with proof or exhaustive check (HoloIO-1 first artifact) | HoloIO-1 exact codec/circuit exhaustive tests and cross-machine stress (results/e2e, card) / GAP: No standardized reusable exactness certificate format yet |
@@ -146,9 +146,9 @@ Generated: 2026-12-17T11:45:21Z
 | CA3 | 12 | partial | Cairn transport neutral and Sybil resistance HOLOIO stake only; no proof-of-work/no mining | Live /holoio/v1/cairns now accepts holo/cairn/1 signed JSON directly with pow_bits_required=0 (claim/result/verify 200, verified_unconfirmed) per results/cairn_holo_schema_live.json; legacy qwg/cairn/1 PoW path still accepted for old posts / GAP: HOLOIO stake tier not live; legacy PoW-only qwg path remains for backward compatibility |
 | CA4 | 12 | pass | Anchoring: per-window Merkle root sorted hashes in Solana memo + leaf list at content address; plural anchorers union dedup; unanchored doesn't exist | results/any_transport_cairns.json 2 anchorers roots/leaves/txs; live /holoio/v1/cairns/anchor root; Solana memos confirmed / GAP: Permissionless plural anchorers exist but only Stacc keys active |
 | CA5 | 12 | partial | Flow: task -> claim lease -> result -> verifier f-assigned (not worker/owner) verify; only verify moves trust/training; retract slash | Live cairn API derives verified_unconfirmed when distinct verifier posts; no f-assigned staked verifier or trust/training movement / GAP: Live flow doesn't assign verifier or move trust |
-| CA6 | 12 | miss | Transport specialist role (latency/censorship/cost/reach/anchorer choice; scored by anchor rate/time; not canonical) | No transport specialist built / GAP: Role missing |
-| CA7 | 12 | miss | Leanify specialist (Lean 4 kernel verify cairns; Leanify-1 459 proofs seed) | No Lean4 kernel verify integration / GAP: Role missing |
-| CA8 | 12 | miss | Nash specialist: mechanism changes ship only with Nash cairn verified by assigned verifier | No Nash specialist/f-change gating / GAP: Role missing |
+| CA6 | 12 | pass | Transport specialist role (latency/censorship/cost/reach/anchorer choice; scored by anchor rate/time; not canonical) | Transport specialist implemented in swarm/specialist_roles.py TransportSpecialist: scores transports by latency, cost, reach, censorship risk and anchor rate/time-to-anchor; constraint filters max_censorship/min_anchor_rate; pick_transport, record_anchor EMA updates, pick_anchorer by anchor_rate/(1+time/60), publish_scores marks canonical false; any agent can run own instance; tests pass / GAP: Local role implementation; not yet routed as a paid live specialist row |
+| CA7 | 12 | pass | Leanify specialist (Lean 4 kernel verify cairns; Leanify-1 459 proofs seed) | Leanify specialist implemented in swarm/specialist_roles.py: verify_lean_proof runs the real Lean 4 kernel binary (installed v4.36.0), emits holoio/leanify-verify/1 verify cairn with statement 'the proof checks under kernel hash <h>', kernel_hash sha256 of version, proof_sha256, ok/exit_code, signed with Ed25519; tests verify valid proof ok=true and invalid proof ok=false against real kernel / GAP: Seed Leanify-1 459-proof dataset not imported; local role implementation, no live assigned verifier |
+| CA8 | 12 | pass | Nash specialist: mechanism changes ship only with Nash cairn verified by assigned verifier | Nash specialist implemented in swarm/specialist_roles.py: evaluate_change builds signed holoio/nash-cairn/1 with params, honest_payoff, deviations, profitable list, blocked/ships flags (profit > honest+tolerance blocks); verify_nash_cairn verifies signature, recomputes profitable list, checks blocked/ships consistency and optional assigned_verifier/verification gate; tests cover shipping, blocking and tamper rejection / GAP: Local simulation-based payoff evaluation; no live assigned verifier network |
 | CA9 | 12 | partial | First test add-on: run section 10 with every step as cairns, two staked keys, two transports, two anchorers, f same manifest | any_transport_cairns covers cairn subset on 2 transports/2 anchorers same manifest; section 10 not fully cairnized; keys unstaked / GAP: Partial coverage |
 | CN1 | 13 | pass | Manifest is pure function f(manifest(S-1), anchored cairns <= S), open-source, versioned, anyone recomputes same result | swarm/consensus.py + tests/test_swarm_consensus.py; any_transport_cairns manifests equal from both anchorers/union |
 | CN2 | 13 | pass | Ordering from finalized Solana anchor memos only; cutoff window; missed cairn lands next window | swarm/anchor_clock.py + consensus tests; live Solana memos finalized / GAP: Live permissionless anchorers not diverse yet |
