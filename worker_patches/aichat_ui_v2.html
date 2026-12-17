@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <title>aichat.fyi</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b0d12'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%237c9cff'/%3E%3Ccircle cx='19' cy='13' r='3.2' fill='%2367e8f9'/%3E%3C/svg%3E" />
-<meta name="description" content="Fast, comfortable AI chat. Free micro-PoW tier, hosted Qwen, and HoloIO receipt models." />
+<meta name="description" content="Fast, comfortable HoloIO chat. Conversations, streaming, signed receipts, free chat." />
 <style>
 :root {
   --bg: #0b0d12;
@@ -259,6 +259,60 @@ a { color: var(--accent-2); }
 .send-btn.stop .stop-square { width: 12px; height: 12px; border-radius: 3px; background: var(--text); }
 .hint { text-align: center; color: var(--dim); font-size: 11.5px; margin-top: 8px; min-height: 15px; }
 
+
+.pack-grid { display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap:6px; margin:10px 0 10px; }
+.pack-btn { border:1px solid var(--border); background:var(--bg); border-radius:11px; padding:8px 4px; text-align:center; color:var(--text); min-height:54px; }
+.pack-btn.selected { border-color: rgba(124,156,255,0.7); background: rgba(124,156,255,0.12); }
+.pack-btn strong { display:block; font-size:13px; }
+.pack-btn span { display:block; font-size:10px; color:var(--muted); margin-top:2px; }
+.pay-method { display:flex; gap:6px; margin:0 0 8px; }
+.pay-method button { flex:1; height:38px; border-radius:10px; border:1px solid var(--border); background:transparent; color:var(--muted); font-size:12.5px; font-weight:600; }
+.pay-method button.selected { background:var(--elevated); border-color:rgba(124,156,255,0.5); color:var(--text); }
+.topup-copy-btn { border:1px solid var(--border); background:var(--panel); color:var(--muted); border-radius:7px; min-height:34px; padding:0 8px; font-size:11px; flex-shrink:0; }
+.topup-copy-btn:hover { color:var(--text); border-color:var(--border-hi); }
+.acct-details { margin:12px 0 0; border-top:1px solid var(--border); padding-top:8px; }
+.acct-details summary { cursor:pointer; color:var(--muted); font-size:12px; font-weight:600; padding:8px 0; min-height:36px; }
+.addr-row { display:flex; align-items:center; gap:6px; margin-top:6px; font-family:var(--mono); font-size:10.5px; color:var(--muted); word-break:break-all; }
+.addr-row span { flex:1; min-width:0; }
+.claim-row { display:flex; gap:6px; margin:8px 0 6px; }
+.small-select, .small-input { height:40px; border-radius:10px; border:1px solid var(--border-hi); background:var(--bg); color:var(--text); padding:0 9px; font-size:12.5px; min-width:0; }
+.small-select { flex:0 0 108px; }
+.small-input { flex:1; }
+@media (max-width: 480px) { .pack-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+
+
+.conv-search { width: calc(100% - 24px); margin: 0 12px 8px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 0 11px; font-size: 12.5px; outline: none; }
+.conv-search:focus { border-color: var(--accent); }
+.side-tool { margin: 0 12px 8px; height: 36px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 12.5px; display: flex; align-items: center; gap: 8px; padding: 0 11px; }
+.side-tool:hover { background: var(--hover); color: var(--text); }
+.side-tool.active { color: #fde68a; border-color: rgba(251,191,36,0.35); background: rgba(251,191,36,0.08); }
+.side-tool svg { width: 15px; height: 15px; }
+.scroll-bottom { position: absolute; left: 50%; transform: translateX(-50%); bottom: 138px; z-index: 12; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--border-hi); background: var(--elevated); color: var(--text); display: inline-flex; align-items: center; justify-content: center; box-shadow: var(--shadow); }
+.scroll-bottom[hidden] { display: none; }
+.scroll-bottom:hover { border-color: var(--accent); }
+.mic-btn.listening { color: var(--red); border-color: rgba(251,113,133,0.55); background: rgba(251,113,133,0.12); animation: micPulse 1.1s ease-in-out infinite; }
+@keyframes micPulse { 50% { box-shadow: 0 0 0 5px rgba(251,113,133,0.12); } }
+.temp-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(251,191,36,0.35); background: rgba(251,191,36,0.09); color: #fde68a; font-size: 11px; font-weight: 600; margin-left: 6px; }
+.temp-badge[hidden] { display: none; }
+.msg-edit { position: absolute; right: 0; bottom: -26px; }
+.msg-user-wrap { position: relative; display: flex; flex-direction: column; align-items: flex-end; max-width: 86%; }
+.msg-user .bubble { max-width: 100%; }
+.chip.active-up { color: var(--green); }
+.chip.active-down { color: var(--red); }
+.thread { position: relative; }
+
+
+.wallet-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:6px; }
+.wallet-btn { display:flex; align-items:center; gap:8px; min-height:44px; border-radius:11px; border:1px solid var(--border); background:var(--bg); color:var(--text); padding:6px 9px; text-align:left; font-size:12.5px; font-weight:600; }
+.wallet-btn:hover { border-color: var(--border-hi); background: var(--elevated); }
+.wallet-btn.selected { border-color: rgba(124,156,255,0.7); background: rgba(124,156,255,0.12); }
+.wallet-btn img, .wallet-ico { width:24px; height:24px; border-radius:7px; flex-shrink:0; object-fit:contain; background:var(--elevated); display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; color:var(--accent-2); }
+.wallet-btn .wname { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wallet-btn .wtag { font-size:9px; font-weight:700; letter-spacing:0.04em; color:var(--muted); border:1px solid var(--border); border-radius:5px; padding:2px 4px; }
+.chain-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.chain-chip { height:32px; padding:0 10px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--muted); font-size:11.5px; font-weight:600; }
+.chain-chip.selected { color:var(--text); border-color:rgba(124,156,255,0.7); background:rgba(124,156,255,0.12); }
+
 /* Sheets / modals */
 .sheet-wrap { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
 .sheet-wrap[hidden] { display: none; }
@@ -359,10 +413,15 @@ a { color: var(--accent-2); }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
       New chat
     </button>
+    <button class="side-tool" id="tempChatBtn" title="Temporary chat - not saved">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 109 9M12 7v5l3 2M18 3v4h-4"/></svg>
+      Temporary chat
+    </button>
+    <input class="conv-search" id="convSearch" placeholder="Search chats" autocomplete="off" />
     <div class="conv-list" id="convList"></div>
     <div class="side-foot">
       <button class="side-account" id="sideAccountBtn">
-        <span><strong id="sideAccountTitle">Free chat</strong><small id="sideAccountSub">micro-PoW - 512 tokens</small></span>
+        <span><strong id="sideAccountTitle">Free chat</strong><small id="sideAccountSub">HoloIO router - free chat</small></span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
       </button>
       <div class="side-links">
@@ -378,8 +437,12 @@ a { color: var(--accent-2); }
       <button class="icon-btn" id="menuBtn" aria-label="Open sidebar" title="Menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
-      <div class="topbar-title" id="chatTitle">New chat</div>
+      <div class="topbar-title" id="chatTitle" title="Click to rename">New chat</div>
+      <span class="temp-badge" id="tempBadge" hidden>Temporary</span>
       <div class="topbar-actions">
+        <button class="icon-btn" id="exportBtn" aria-label="Export chat" title="Export chat as Markdown">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        </button>
         <button class="pill" id="modelPill" aria-haspopup="dialog" aria-expanded="false">
           <span class="label" id="modelPillLabel">Auto</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
@@ -394,7 +457,7 @@ a { color: var(--accent-2); }
         <div class="empty" id="empty">
           <div class="empty-orb"></div>
           <h1>What can I help with?</h1>
-          <p>Ask anything. Free, no account needed.</p>
+          <p>HoloIO router, vision, voice. Free, no account needed.</p>
           <div class="suggestions" id="suggestions">
             <button class="suggestion" data-prompt="Explain how something works in simple terms: "><span class="dot"></span>Explain something simply</button>
             <button class="suggestion" data-prompt="Write a clean function that "><span class="dot"></span>Write or fix code</button>
@@ -405,6 +468,7 @@ a { color: var(--accent-2); }
         <div id="messages"></div>
       </div>
     </div>
+    <button class="scroll-bottom" id="scrollBottomBtn" hidden aria-label="Scroll to bottom">↓</button>
     <div class="composer-wrap">
       <div class="composer-inner">
         <div class="attach-tray" id="attachTray"></div>
@@ -414,6 +478,9 @@ a { color: var(--accent-2); }
             <div class="composer-left">
               <button class="attach-btn" id="attachBtn" aria-label="Attach files" title="Attach files">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <button class="attach-btn mic-btn" id="micBtn" hidden aria-label="Voice input" title="Voice input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
               </button>
               <button class="mode-btn" id="modeBtn" aria-haspopup="dialog" aria-expanded="false">
                 <span class="label" id="modeBtnLabel">Auto</span>
@@ -428,7 +495,7 @@ a { color: var(--accent-2); }
             </div>
           </div>
         </div>
-        <div class="hint" id="hint">Free chat uses micro-PoW. No account needed.</div>
+        <div class="hint" id="hint">HoloIO router chat. Free, no account needed.</div>
       </div>
     </div>
   </main>
@@ -444,7 +511,7 @@ a { color: var(--accent-2); }
       </button>
     </div>
     <div id="modeOptions"></div>
-    <div class="sheet-section">Models</div>
+    <div class="sheet-section">HoloIO graph models</div>
     <div id="modelOptions"></div>
   </div>
 </div>
@@ -459,21 +526,51 @@ a { color: var(--accent-2); }
       </button>
     </div>
     <div class="acct-card">
-      <div class="acct-tier"><span id="acctTier">Free chat</span><span id="acctCredits" class="tag green">PoW</span></div>
-      <div class="acct-sub" id="acctSub">Free tier: 512 tokens per reply with a micro proof-of-work. No account needed. HoloIO receipt models are free without PoW.</div>
+      <div class="acct-tier"><span id="acctTier">Free chat</span><span id="acctCredits" class="tag green">Free</span></div>
+      <div class="acct-sub" id="acctSub">Free chat, no account needed. Pick a pack to add credits.</div>
     </div>
-    <div id="keyConnected" hidden>
-      <button class="btn full" id="disconnectBtn">Disconnect key</button>
-    </div>
-    <div id="keyConnect">
-      <div class="key-row">
-        <input class="key-input" id="keyInput" type="password" placeholder="Paste hs_ API key" autocomplete="off" spellcheck="false" />
-        <button class="btn primary" id="connectBtn">Connect</button>
+    <div class="acct-card">
+      <div class="acct-tier"><span>Top up credits</span><span class="tag">Same-site</span></div>
+      <div class="acct-sub">Pick a pack. Card or x402 upto with a browser wallet on Base USDC. Credits auto-connect here.</div>
+      <div class="pack-grid" id="packGrid"></div>
+      <div class="pay-method" id="payMethod">
+        <button type="button" data-method="card" class="selected">Card / Stripe</button>
+        <button type="button" data-method="wallet">Wallet x402 upto</button>
       </div>
-      <a class="btn full" href="/pricing" target="_blank" rel="noreferrer">Get credits - card or crypto</a>
+      <div id="walletBox" style="display:none;margin:0 0 8px;">
+        <div class="wallet-grid" id="walletGrid"></div>
+        <div class="chain-chips" id="chainChips"></div>
+        <div class="acct-note" id="walletHint" style="margin:6px 0 0;"></div>
+      </div>
+      <button class="btn primary full" id="topupCta" style="width:100%;margin:0;">Pay $1 by card</button>
+      <div class="acct-msg" id="topupMsg"></div>
+      <div class="acct-note" id="topupNote" style="margin:8px 0 0;">Stripe opens in a new window; credits appear here automatically after payment. Wallet pays USDC on Base with one Permit2 upto signature.</div>
     </div>
     <div class="acct-msg" id="acctMsg"></div>
-    <div class="acct-note">Prepaid keys share one balance across Holosol RPC and aichat.fyi. Hosted chat uses 2 credits per reply. Payments never change trust or routing. HoloIO models return a signed receipt header and are self-run, not canonical.</div>
+    <details class="acct-details">
+      <summary>Pay from another wallet or chain</summary>
+      <div class="acct-sub">Send SOL or USDC on Solana, or any supported token on an EVM chain, to treasury. Paste the tx hash to claim credits.</div>
+      <div class="addr-row"><span id="addrSol">Solana: 331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth</span><button type="button" class="topup-copy-btn" id="copySolBtn">Copy</button></div>
+      <div class="addr-row"><span id="addrEvm">EVM: 0x8A193833B5a78dB53E70e3a4a4f9bbb5975F3FC1</span><button type="button" class="topup-copy-btn" id="copyEvmBtn">Copy</button></div>
+      <div class="claim-row">
+        <select class="small-select" id="claimChain" aria-label="Chain">
+          <option value="solana">Solana</option><option value="base">Base</option><option value="ethereum">Ethereum</option><option value="arbitrum">Arbitrum</option><option value="optimism">Optimism</option><option value="polygon">Polygon</option><option value="avalanche">Avalanche</option><option value="bnb">BNB</option><option value="xlayer">X Layer</option><option value="monad">Monad</option><option value="sei">Sei</option><option value="hyperevm">HyperEVM</option><option value="elysium">Elysium</option><option value="robinhood">Robinhood</option>
+        </select>
+        <input class="small-input" id="claimTx" placeholder="tx hash or signature" autocomplete="off" spellcheck="false" />
+      </div>
+      <button class="btn" id="claimBtn" style="width:100%;">Claim payment</button>
+    </details>
+    <details class="acct-details" id="keyDetails">
+      <summary>Connect an existing hs_ key</summary>
+      <div id="keyConnected" hidden><button class="btn full" id="disconnectBtn">Disconnect key</button></div>
+      <div id="keyConnect">
+        <div class="key-row">
+          <input class="key-input" id="keyInput" type="password" placeholder="Paste hs_ API key" autocomplete="off" spellcheck="false" />
+          <button class="btn primary" id="connectBtn">Connect</button>
+        </div>
+      </div>
+    </details>
+    <div class="acct-note">Prepaid keys share one balance across Holosol RPC and aichat.fyi. Payments never change trust or routing. Chat modes use graph-listed HoloIO helpers (holoio-chat, holoio-vision); holoio-1/2 are byte-protocol receipt models. Wallet top-ups: x402 upto on EVM chains and x402 exact on Solana. Self-run, not canonical.</div>
   </div>
 </div>
 
@@ -486,7 +583,7 @@ a { color: var(--accent-2); }
   var $ = function (id) { return document.getElementById(id); };
   var STORE_CONV = "aichat.conversations.v2";
   var STORE_ACTIVE = "aichat.active.v2";
-  var STORE_MODE = "aichat.mode.v2";
+  var STORE_MODE = "aichat.mode.v3";
   var STORE_KEY = "aichat.key.v2";
   var STORE_SIDEBAR = "aichat.sidebar.v2";
 
@@ -506,6 +603,13 @@ a { color: var(--accent-2); }
   var nextAttId = 1;
   var lastDeleted = null;
   var toastTimer = null;
+  var tempMode = false;
+  var tempConv = null;
+  var convSearch = "";
+  var speechRec = null;
+  var listening = false;
+  var activeSpeechBtn = null;
+  var activeSpeech = null;
   var statusTimer = null;
 
   try { convs = JSON.parse(localStorage.getItem(STORE_CONV) || "[]"); if (!Array.isArray(convs)) convs = []; } catch (e) { convs = []; }
@@ -544,7 +648,7 @@ a { color: var(--accent-2); }
         localStorage.setItem(STORE_CONV, JSON.stringify(slim.slice(0, 40)));
       } catch (e2) {}
     }
-    try { if (activeId) localStorage.setItem(STORE_ACTIVE, activeId); else localStorage.removeItem(STORE_ACTIVE); } catch (e) {}
+    try { if (activeId && !tempMode) localStorage.setItem(STORE_ACTIVE, activeId); else localStorage.removeItem(STORE_ACTIVE); } catch (e) {}
     try { localStorage.setItem(STORE_MODE, mode); } catch (e) {}
     try { if (chatKey) localStorage.setItem(STORE_KEY, chatKey); else localStorage.removeItem(STORE_KEY); } catch (e) {}
   }
@@ -700,37 +804,38 @@ a { color: var(--accent-2); }
 
   /* ----- Models & modes ----- */
   function loadModels() {
-    return fetch("/v1/catalog", { cache: "no-store" }).then(function (r) {
-      if (!r.ok) throw new Error("catalog");
+    return fetch("/v1/models", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("models");
       return r.json();
     }).then(function (d) {
-      freeAuto = d && d.free_auto && d.free_auto.requires_fast_flag ? d.free_auto : null;
-      var list = Array.isArray(d && d.data) ? d.data : [];
-      setModels(list);
+      setModels(Array.isArray(d && d.data) ? d.data : []);
     }).catch(function () {
-      return fetch("/v1/models", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { data: [] }; }).then(function (d) {
-        setModels(Array.isArray(d && d.data) ? d.data : []);
-      });
+      setModels([{ id: "holoio-2", source: "holoio" }, { id: "holoio-1", source: "holoio" }]);
     });
   }
   function setModels(list) {
     allModels = list.filter(function (m) {
       if (!m || typeof m.id !== "string" || !m.id.trim()) return false;
-      if (/^(?:(?:aichat|openrouter)\/)?auto$/i.test(m.id)) return false;
+      var isHolo = m.source === "holoio" || /^holoio/i.test(m.id);
+      if (!isHolo) return false;
       if (m.available === false) return false;
       return true;
     });
-    holoModels = allModels.filter(function (m) { return m.source === "holoio" || /^holoio/i.test(m.id); });
-    chatModels = allModels.filter(function (m) {
-      if (m.source === "holoio" || /^holoio/i.test(m.id)) return false;
-      if (m.live_workers === undefined || m.live_workers === null) return false;
-      return Number(m.live_workers) > 0;
+    if (!allModels.length) allModels = [{ id: "holoio-2", source: "holoio" }, { id: "holoio-1", source: "holoio" }];
+    holoModels = allModels.slice().sort(function (a, b) {
+      return (parseInt(String(b.id).replace(/\D+/g, ""), 10) || 0) - (parseInt(String(a.id).replace(/\D+/g, ""), 10) || 0);
     });
-    hostedModel = chatModels[0] || null;
+    chatModels = [];
+    freeAuto = null;
+    hostedModel = holoModels[0] || null;
+    if (mode.indexOf("model:") === 0) {
+      var cur = mode.slice(6);
+      if (!/^holoio/i.test(cur) || !holoModels.some(function (m) { return m.id === cur; })) mode = "auto";
+    }
     renderModelSheet();
     updatePills();
   }
-  function hostedId() { return hostedModel ? hostedModel.id : "staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF"; }
+  function newestHoloId() { return holoModels[0] ? holoModels[0].id : "holoio-2"; }
   function currentModeLabel() {
     if (mode === "auto") return "Auto";
     if (mode === "fast") return "Fast";
@@ -746,25 +851,25 @@ a { color: var(--accent-2); }
     $("accountPillLabel").textContent = acctLabel;
     $("accountPill").classList.toggle("paid", !!chatKey);
     $("sideAccountTitle").textContent = chatKey ? "Paid key" : "Free chat";
-    $("sideAccountSub").textContent = chatKey ? ((credits === null ? "Checking..." : credits.toLocaleString("en-US") + " credits left") + " - 2 credits/reply") : (mode === "fast" ? "Fast - free micro-PoW" : "micro-PoW - 512 tokens");
+    $("sideAccountSub").textContent = chatKey ? ((credits === null ? "Checking..." : credits.toLocaleString("en-US") + " credits left") + " - optional API key") : "HoloIO router - free chat";
     if (busy) return;
-    if (mode === "auto") hintEl.textContent = chatKey ? "Auto picks the best live model. 2 credits per reply." : (freeAuto ? "Auto uses free fast replies first. No account needed." : "Auto uses free micro-PoW. No account needed.");
-    else if (mode === "fast") hintEl.textContent = freeAuto ? "Fast mode: free quick replies." : "Fast mode uses the hosted model with free micro-PoW.";
-    else if (mode === "cheap") hintEl.textContent = chatKey ? "Cheap mode: hosted model, 2 credits per reply." : "Cheap mode needs a credit key. Free chat is always available.";
-    else if (mode === "free") hintEl.textContent = "Free mode: micro-PoW, 512 tokens per reply. Key not used.";
+    if (mode === "auto") hintEl.textContent = "Auto: HoloIO router chat helper. Free.";
+    else if (mode === "fast") hintEl.textContent = "Fast: HoloIO router chat helper. Free.";
+    else if (mode === "cheap") hintEl.textContent = "Cheap: HoloIO router chat helper, 0 credits. Free.";
+    else if (mode === "free") hintEl.textContent = "Free: HoloIO router chat helper. No account needed.";
     else if (mode.indexOf("model:") === 0) {
       var id = mode.slice(6);
-      hintEl.textContent = /^holoio/i.test(id) ? "HoloIO " + id + ": byte protocol model with signed receipt. Plain text echoes bytes." : "Model: " + shortName(id) + (chatKey ? " - 2 credits per reply." : " - free micro-PoW.");
+      hintEl.textContent = "HoloIO " + id + ": byte task model with signed receipt (task hex or JSON). Plain chat routes to the HoloIO chat helper.";
     }
   }
   function renderModelSheet() {
     var modeWrap = $("modeOptions");
     modeWrap.replaceChildren();
     var modes = [
-      { id: "auto", icon: "A", title: "Auto", desc: "Best available. Free first.", tag: "Recommended" },
-      { id: "fast", icon: "F", title: "Fast", desc: freeAuto ? "Instant replies, free." : "Quick hosted replies, free.", tag: "Free" },
-      { id: "cheap", icon: "$", title: "Cheap", desc: "Hosted model, 2 credits per reply.", tag: chatKey ? "Key ready" : "Needs key" },
-      { id: "free", icon: "0", title: "Free", desc: "micro-PoW, 512 tokens. No key.", tag: "PoW" }
+      { id: "auto", icon: "A", title: "Auto", desc: "HoloIO router chat helper. Free.", tag: "Recommended" },
+      { id: "fast", icon: "F", title: "Fast", desc: "HoloIO router chat helper. Free.", tag: "Free" },
+      { id: "cheap", icon: "$", title: "Cheap", desc: "HoloIO router chat helper, 0 credits.", tag: "Free" },
+      { id: "free", icon: "0", title: "Free", desc: "Free chat, no account.", tag: "Free" }
     ];
     modes.forEach(function (m) {
       var b = document.createElement("button");
@@ -781,16 +886,14 @@ a { color: var(--accent-2); }
     });
     var modelWrap = $("modelOptions");
     modelWrap.replaceChildren();
-    chatModels.forEach(function (m) {
-      modelWrap.appendChild(modelOption(m.id, shortName(m.id), "Hosted live worker", "Hosted", ""));
-    });
     holoModels.forEach(function (m) {
-      modelWrap.appendChild(modelOption("model:" + m.id, m.id, "HoloIO receipt model - byte protocol - free", "HoloIO", "green"));
+      var isHelper = m.helper === true || m.id === "holoio-chat" || m.id === "holoio-vision";
+      if (isHelper) {
+        modelWrap.appendChild(modelOption("model:" + m.id, m.id, "HoloIO graph helper - " + String(m.model || m.domain || "free") + " - free", "Helper", "green"));
+      } else {
+        modelWrap.appendChild(modelOption("model:" + m.id, m.id, "Byte task model - task hex/JSON gets signed receipt; plain chat uses helper", "HoloIO", "green"));
+      }
     });
-    if (chatModels.length === 0 && holoModels.length === 0) {
-      var none = document.createElement("div"); none.className = "sheet-sub"; none.textContent = "Models are loading. The default hosted model still works.";
-      modelWrap.appendChild(none);
-    }
   }
   function modelOption(modeId, title, desc, tagText, tagClass) {
     var b = document.createElement("button");
@@ -811,32 +914,53 @@ a { color: var(--accent-2); }
     closeSheets();
     var el = $(id); el.hidden = false;
     $(id === "modelSheet" ? "modelPill" : "accountPill").setAttribute("aria-expanded", "true");
-    if (id === "accountModal") refreshAccountUI();
+    if (id === "accountModal") { refreshAccountUI(); renderTopup(); }
     var first = el.querySelector("button, input, a"); if (first) setTimeout(function () { first.focus(); }, 30);
   }
   function closeSheet(id) {
     var el = $(id); el.hidden = true;
+    if (id === "accountModal") stopTopupPoll();
     $(id === "modelSheet" ? "modelPill" : "accountPill").setAttribute("aria-expanded", "false");
   }
   function closeSheets() { ["modelSheet", "accountModal"].forEach(function (id) { $(id).hidden = true; }); $("modelPill").setAttribute("aria-expanded", "false"); $("accountPill").setAttribute("aria-expanded", "false"); }
 
   /* ----- Conversations ----- */
-  function activeConv() { return convs.find(function (c) { return c.id === activeId; }) || null; }
+  function activeConv() {
+    if (tempMode) return tempConv;
+    return convs.find(function (c) { return c.id === activeId; }) || null;
+  }
   function ensureConv() {
     var c = activeConv();
     if (c) return c;
     c = { id: uid(), title: "New chat", created: Date.now(), updated: Date.now(), messages: [] };
-    convs.unshift(c); activeId = c.id;
+    if (tempMode) {
+      tempConv = c; activeId = c.id;
+    } else {
+      convs.unshift(c); activeId = c.id;
+    }
     return c;
   }
   function newChat() {
     if (busy && abortController) abortController.abort();
-    activeId = null;
+    tempMode = false; tempConv = null; activeId = null;
     promptEl.value = ""; autoGrow(); pendingAtts = []; renderAttachTray();
     saveState(); renderAll(); closeMobileSidebar(); promptEl.focus();
   }
+  function startTempChat() {
+    if (busy && abortController) abortController.abort();
+    tempMode = true; tempConv = null; activeId = null;
+    promptEl.value = ""; autoGrow(); pendingAtts = []; renderAttachTray();
+    saveState(); renderAll(); closeMobileSidebar(); promptEl.focus();
+    showToast("Temporary chat - not saved");
+  }
+  function stopSpeech() {
+    if (activeSpeech && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    activeSpeech = null;
+    if (activeSpeechBtn) { var sp = activeSpeechBtn.querySelector("span"); if (sp) sp.textContent = "Listen"; activeSpeechBtn.classList.remove("copied"); activeSpeechBtn = null; }
+  }
   function openConv(id) {
     if (busy && abortController) abortController.abort();
+    tempMode = false; tempConv = null;
     activeId = id; saveState(); renderAll(); closeMobileSidebar(); promptEl.focus();
   }
   function deleteConv(id) {
@@ -864,7 +988,13 @@ a { color: var(--accent-2); }
       list.appendChild(none); return;
     }
     var now = Date.now(), day = 86400000;
-    var sorted = convs.slice().sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
+    var q = convSearch.trim().toLowerCase();
+    var filtered = q ? convs.filter(function (c) {
+      if (String(c.title || "").toLowerCase().indexOf(q) >= 0) return true;
+      return (c.messages || []).some(function (m) { return messageText(m).toLowerCase().indexOf(q) >= 0; });
+    }) : convs;
+    var sorted = filtered.slice().sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
+    if (q && !sorted.length) { var nf = document.createElement("div"); nf.className = "conv-group"; nf.textContent = "No matching chats"; list.appendChild(nf); return; }
     var groups = [
       { label: "Today", test: function (c) { return now - (c.updated || 0) < day; } },
       { label: "Previous 7 days", test: function (c) { return now - (c.updated || 0) >= day && now - (c.updated || 0) < 7 * day; } },
@@ -895,14 +1025,20 @@ a { color: var(--accent-2); }
   }
   function assistantLabel(meta) {
     if (!meta) return "";
+    if (meta.helper) {
+      var hh = String(meta.helper);
+      if (hh.indexOf("vision") >= 0) return "HoloIO helper - Vision";
+      if (hh.indexOf("cloudflare") === 0) return "HoloIO helper - Qwen2.5 Coder 32B";
+      return "HoloIO helper - " + hh;
+    }
     if (meta.receipt || meta.holoio) return "HoloIO - receipt";
-    if (meta.resolved) return "Cloudflare - " + shortName(meta.resolved);
-    if (meta.model) return shortName(meta.model);
+    if (meta.model && meta.model !== "holoio-chat") return shortName(meta.model);
     return "";
   }
   function buildMessageEl(m, index, conv) {
     if (m.role === "user") {
       var row = document.createElement("div"); row.className = "msg msg-user";
+      var wrap = document.createElement("div"); wrap.className = "msg-user-wrap";
       var bub = document.createElement("div"); bub.className = "bubble";
       var txt = messageText(m);
       bub.textContent = txt;
@@ -918,7 +1054,19 @@ a { color: var(--accent-2); }
         });
         if (at.childNodes.length) bub.appendChild(at);
       }
-      row.appendChild(bub); return row;
+      wrap.appendChild(bub);
+      var lastUserIdx = -1;
+      for (var ui = conv.messages.length - 1; ui >= 0; ui--) { if (conv.messages[ui].role === "user") { lastUserIdx = ui; break; } }
+      if (index === lastUserIdx && !busy) {
+        var editBtn = document.createElement("button"); editBtn.type = "button"; editBtn.className = "chip msg-edit";
+        editBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg><span>Edit</span>';
+        editBtn.onclick = function () {
+          promptEl.value = txt; autoGrow(); conv.messages.splice(index); if (tempMode) tempConv = conv; else conv.updated = Date.now();
+          saveState(); renderAll(); promptEl.focus();
+        };
+        wrap.appendChild(editBtn);
+      }
+      row.appendChild(wrap); return row;
     }
     var rowA = document.createElement("div"); rowA.className = "msg msg-assistant";
     var av = document.createElement("div"); av.className = "assistant-avatar";
@@ -947,6 +1095,30 @@ a { color: var(--accent-2); }
       copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg><span>Copy</span>';
       copyBtn.onclick = function () { copyText(messageText(m)); var span = copyBtn.querySelector("span"); if (span) { span.textContent = "Copied"; copyBtn.classList.add("copied"); setTimeout(function () { span.textContent = "Copy"; copyBtn.classList.remove("copied"); }, 1200); } };
       metaRow.appendChild(copyBtn);
+      if (window.speechSynthesis) {
+        var listenBtn = document.createElement("button"); listenBtn.type = "button"; listenBtn.className = "chip";
+        listenBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg><span>Listen</span>';
+        listenBtn.onclick = function () {
+          if (activeSpeechBtn === listenBtn) { stopSpeech(); return; }
+          stopSpeech();
+          var spoken = messageText(m).replace(/```[\s\S]*?```/g, " code block. ").replace(/[*_`#>|]/g, "").replace(/\s+/g, " ").trim();
+          if (!spoken) return;
+          var u = new SpeechSynthesisUtterance(spoken.slice(0, 4000)); u.rate = 1.02;
+          activeSpeech = u; activeSpeechBtn = listenBtn; listenBtn.classList.add("copied");
+          var sp = listenBtn.querySelector("span"); if (sp) sp.textContent = "Stop";
+          u.onend = u.onerror = function () { if (activeSpeechBtn === listenBtn) { activeSpeech = null; activeSpeechBtn = null; listenBtn.classList.remove("copied"); if (sp) sp.textContent = "Listen"; } };
+          window.speechSynthesis.speak(u);
+        };
+        metaRow.appendChild(listenBtn);
+      }
+      var upBtn = document.createElement("button"); upBtn.type = "button"; upBtn.className = "chip" + (meta.rating === "up" ? " active-up" : ""); upBtn.title = "Helpful";
+      upBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v11H4V10h3zM7 10l4-7 2 1v6h6l-2 11H7"/></svg>';
+      upBtn.onclick = function () { meta.rating = meta.rating === "up" ? null : "up"; m.meta = meta; saveState(); renderAll(); };
+      metaRow.appendChild(upBtn);
+      var downBtn = document.createElement("button"); downBtn.type = "button"; downBtn.className = "chip" + (meta.rating === "down" ? " active-down" : ""); downBtn.title = "Not helpful";
+      downBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V3h3v11h-3zM17 14l-4 7-2-1v-6H5l2-11h10"/></svg>';
+      downBtn.onclick = function () { meta.rating = meta.rating === "down" ? null : "down"; m.meta = meta; saveState(); renderAll(); };
+      metaRow.appendChild(upBtn); metaRow.appendChild(downBtn);
       var isLastAssistant = !conv.messages.slice(index + 1).some(function (x) { return x.role === "assistant"; });
       if (isLastAssistant) {
         var regen = document.createElement("button"); regen.type = "button"; regen.className = "chip";
@@ -970,7 +1142,10 @@ a { color: var(--accent-2); }
   function renderAll() {
     renderSidebar();
     var conv = activeConv();
-    $("chatTitle").textContent = conv && conv.messages.length ? conv.title : "New chat";
+    $("chatTitle").textContent = conv && conv.messages.length ? conv.title : (tempMode ? "Temporary chat" : "New chat");
+    $("tempBadge").hidden = !tempMode;
+    $("tempChatBtn").classList.toggle("active", tempMode);
+    $("exportBtn").disabled = !(conv && conv.messages.length);
     messagesEl.replaceChildren();
     if (!conv || conv.messages.length === 0) {
       emptyEl.style.display = ""; messagesEl.style.display = "none";
@@ -1061,41 +1236,7 @@ a { color: var(--accent-2); }
     });
   }
 
-  /* ----- PoW + streaming ----- */
-  function sha256Hex(str) {
-    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)).then(function (buf) {
-      var arr = new Uint8Array(buf), out = "";
-      for (var i = 0; i < arr.length; i++) out += arr[i].toString(16).padStart(2, "0");
-      return out;
-    });
-  }
-  function leadingZeroBitsHex(hex) {
-    var bits = 0;
-    for (var i = 0; i < hex.length; i++) {
-      var v = parseInt(hex[i], 16);
-      if (v === 0) bits += 4; else { bits += 4 - v.toString(2).length; break; }
-    }
-    return bits;
-  }
-  function solvePow(challenge, bits) {
-    var n = 0;
-    function step() {
-      if (n >= 500000) return Promise.reject(new Error("PoW budget exceeded"));
-      return sha256Hex(challenge + ":" + n).then(function (h) {
-        if (leadingZeroBitsHex(h) >= bits) return { challenge: challenge, nonce: String(n) };
-        n++;
-        if (n % 128 === 0) return new Promise(function (r) { setTimeout(r, 0); }).then(step);
-        return step();
-      });
-    }
-    return step();
-  }
-  function getFreeHeader() {
-    return fetch("/v1/pow-challenge", { cache: "no-store", signal: AbortSignal.timeout(10000) }).then(function (r) {
-      if (!r.ok) throw new Error("PoW challenge unavailable");
-      return r.json();
-    }).then(function (d) { return solvePow(d.challenge, d.bits || 12); }).then(function (p) { return p.challenge + ":" + p.nonce; });
-  }
+  /* ----- Streaming ----- */
   function setStatus(text) { statusEl.textContent = text || ""; }
   function startStatusTicker(base) {
     stopStatusTicker();
@@ -1173,64 +1314,25 @@ a { color: var(--accent-2); }
   }
 
   function pickRequestSpec(conv, regen) {
-    var key = chatKey;
     if (mode.indexOf("model:") === 0) {
       var mid = mode.slice(6);
-      if (/^holoio/i.test(mid)) return { kind: "holoio", model: mid };
-      return key ? { kind: "paid", model: mid, maxTokens: 1024 } : { kind: "free", model: mid };
+      if (mid === "holoio-chat" || mid === "holoio-vision") return { kind: "chat", model: mid };
+      if (/^holoio/i.test(mid) && holoModels.some(function (m) { return m.id === mid; })) return { kind: "holoio", model: mid };
     }
-    if (mode === "fast") {
-      if (freeAuto) return { kind: "fast", model: "aichat/auto", fast: true };
-      return { kind: "free", model: hostedId() };
-    }
-    if (mode === "free") return { kind: "free", model: hostedId() };
-    if (mode === "cheap") {
-      if (!key) return { kind: "need_key" };
-      if (credits !== null && credits < 2) return { kind: "no_credits" };
-      return { kind: "paid", model: hostedId(), maxTokens: 1024 };
-    }
-    if (key) return { kind: "paid", model: hostedId(), maxTokens: 2048 };
-    var userCount = conv.messages.filter(function (m) { return m.role === "user"; }).length;
-    if (freeAuto && userCount <= 4 && !pendingAtts.some(function (a) { return a.kind === "image"; })) return { kind: "fast", model: "aichat/auto", fast: true };
-    return { kind: "free", model: hostedId() };
+    return { kind: "chat", model: "holoio-chat" };
   }
 
   function doRequest(spec, conv, msg, msgIndex, triedFallback) {
     var history = historyForApi(conv);
     var headers = { "Content-Type": "application/json", "Accept": "text/event-stream" };
-    var body = null;
-    var needsPow = spec.kind === "free" || spec.kind === "fast";
-    if (spec.kind === "holoio") {
-      body = { model: spec.model, messages: history, stream: true };
-    } else if (spec.kind === "fast") {
-      body = { model: "aichat/auto", fast: true, messages: history.slice(-8), stream: true, max_tokens: 512 };
-    } else if (spec.kind === "paid") {
-      headers["X-Holosol-Session"] = chatKey;
-      headers["X-Aichat-Require-Text"] = "1";
-      body = { model: spec.model, messages: history, stream: true, max_tokens: spec.maxTokens || 1024 };
-    } else {
-      body = { model: spec.model, messages: history, stream: true, max_tokens: 512 };
-    }
-    var pre = Promise.resolve();
-    if (needsPow) {
-      msg.statusText = "Free check";
-      updateMessageDom(conv, msgIndex, true);
-      startStatusTicker("Free check");
-      pre = getFreeHeader().then(function (h) { headers["X-Qwencoin-Work"] = h; });
-    } else {
-      msg.statusText = spec.kind === "holoio" ? "Bridging HoloIO" : "Connecting";
-      updateMessageDom(conv, msgIndex, true);
-      startStatusTicker(msg.statusText);
-    }
-    return pre.then(function () {
-      abortController = new AbortController();
-      msg.statusText = spec.kind === "fast" ? "Connecting fast model" : spec.kind === "holoio" ? "Bridging HoloIO" : "Thinking";
-      updateMessageDom(conv, msgIndex, true);
-      startStatusTicker(msg.statusText);
-      return fetch("/v1/chat/completions", {
-        method: "POST", headers: headers, body: JSON.stringify(body),
-        signal: abortController.signal, cache: "no-store", redirect: "error"
-      });
+    var body = { model: spec.model, messages: history, stream: true };
+    abortController = new AbortController();
+    msg.statusText = "Thinking";
+    updateMessageDom(conv, msgIndex, true);
+    startStatusTicker("Thinking");
+    return fetch("/v1/chat/completions", {
+      method: "POST", headers: headers, body: JSON.stringify(body),
+      signal: abortController.signal, cache: "no-store", redirect: "error"
     }).then(function (resp) {
       if (!resp.ok) {
         return resp.text().catch(function () { return "HTTP " + resp.status; }).then(function (txt) {
@@ -1241,16 +1343,13 @@ a { color: var(--accent-2); }
       }
       var resolved = resp.headers.get("X-Aichat-Resolved-Model") || "";
       var receipt = resp.headers.get("x-holo-receipt") || "";
-      var meta = { model: spec.kind === "holoio" ? spec.model : (spec.kind === "fast" ? (resolved || "cloudflare") : spec.model) };
+      var helper = resp.headers.get("X-Holoio-Helper") || "";
+      var meta = { model: spec.model };
+      if (spec.kind === "holoio") meta.holoio = true;
+      if (helper) meta.helper = helper;
       if (resolved) meta.resolved = resolved;
       if (receipt) meta.receipt = receipt.slice(0, 120);
-      if (spec.kind === "holoio") meta.holoio = true;
       msg.meta = Object.assign({}, msg.meta || {}, meta);
-      if (spec.kind === "paid") {
-        var rem = Number(resp.headers.get("X-Holosol-Credits-Remaining"));
-        if (Number.isFinite(rem)) { credits = rem; updatePills(); refreshAccountUI(); }
-        else if (credits !== null) { credits = Math.max(0, credits - 2); updatePills(); refreshAccountUI(); }
-      }
       startStatusTicker(spec.kind === "holoio" ? "HoloIO running" : "Writing");
       var lastPaint = 0;
       return streamSSE(resp, function (delta, acc) {
@@ -1275,12 +1374,7 @@ a { color: var(--accent-2); }
         msg.meta = Object.assign({}, msg.meta || {}, { stopped: true });
         return "stopped";
       }
-      if (spec.kind === "fast" && !triedFallback && err && [403, 413, 429, 500, 502, 503, 504].indexOf(err.status) >= 0) {
-        return doRequest({ kind: "free", model: hostedId() }, conv, msg, msgIndex, true);
-      }
-      if (err && (err.status === 402 || err.status === 403) && !chatKey && spec.kind !== "holoio") {
-        msg.error = true; msg.content = "Free limit hit or request blocked. Retry in a moment or connect a key.";
-      } else if (err && err.status === 404) {
+      if (err && err.status === 404) {
         msg.error = true; msg.content = "Model unavailable: " + (err.message || "not found") + ". Try Auto.";
       } else {
         msg.error = true; msg.content = (err && err.message ? err.message : "Request failed") || "Request failed";
@@ -1293,22 +1387,6 @@ a { color: var(--accent-2); }
   function runCompletion(conv, msg, msgIndex) {
     return new Promise(function (resolve) {
       var spec = pickRequestSpec(conv, false);
-      if (spec.kind === "need_key") {
-        conv.messages.splice(msgIndex, 1);
-        renderAll();
-        openSheet("accountModal");
-        setAcctMsg("Cheap mode uses 2 credits per reply. Connect a key, or switch to Free.", "err");
-        resolve();
-        return;
-      }
-      if (spec.kind === "no_credits") {
-        conv.messages.splice(msgIndex, 1);
-        renderAll();
-        openSheet("accountModal");
-        setAcctMsg("Under 2 credits left. Free chat is always on.", "err");
-        resolve();
-        return;
-      }
       busy = true; updateSendButton();
       updateMessageDom(conv, msgIndex, true);
       doRequest(spec, conv, msg, msgIndex, false).then(function (outcome) {
@@ -1343,11 +1421,9 @@ a { color: var(--accent-2); }
 
   function sendMessage(overrideText) {
     if (busy) return;
+    stopSpeech();
     var text = typeof overrideText === "string" ? overrideText : promptEl.value.trim();
     if (!text && pendingAtts.length === 0) return;
-    var specCheck = pickRequestSpec(activeConv() || { messages: [] }, false);
-    if (specCheck.kind === "need_key") { openSheet("accountModal"); setAcctMsg("Cheap mode uses 2 credits per reply. Connect a key, or switch to Free.", "err"); return; }
-    if (specCheck.kind === "no_credits") { openSheet("accountModal"); setAcctMsg("Under 2 credits left. Free chat is always on.", "err"); return; }
     var conv = ensureConv();
     var atts = pendingAtts.splice(0);
     renderAttachTray();
@@ -1399,8 +1475,8 @@ a { color: var(--accent-2); }
   function setAcctMsg(text, cls) { var el = $("acctMsg"); el.textContent = text || ""; el.className = "acct-msg" + (cls ? " " + cls : ""); }
   function refreshAccountUI() {
     $("acctTier").textContent = chatKey ? "Prepaid key" : "Free chat";
-    $("acctCredits").textContent = chatKey ? (credits === null ? "Checking" : credits.toLocaleString("en-US") + " credits") : "PoW";
-    $("acctSub").textContent = chatKey ? "Hosted chat uses 2 credits per reply. Free mode and HoloIO models stay free." : "Free tier: 512 tokens per reply with a micro proof-of-work. No account needed. HoloIO receipt models are free without PoW.";
+    $("acctCredits").textContent = chatKey ? (credits === null ? "Checking" : credits.toLocaleString("en-US") + " credits") : "Free";
+    $("acctSub").textContent = chatKey ? "Key connected. Credits update from the shared Holosol balance." : "Free chat uses the HoloIO router. Pick a pack below to add credits.";
     $("keyConnected").hidden = !chatKey;
     $("keyConnect").hidden = !!chatKey;
     updatePills();
@@ -1446,6 +1522,489 @@ a { color: var(--accent-2); }
     }).catch(function () { refreshAccountUI(); });
   }
 
+  /* ----- Same-site top-up: Stripe card + browser-wallet x402 upto + direct claim ----- */
+  var TOPUP_PACKS = [
+    { id: "micro", label: "$0.01", credits: 200, sub: "200 cr", usd: 0.01 },
+    { id: "try", label: "$1", credits: 20000, sub: "20k cr", usd: 1 },
+    { id: "starter", label: "$9", credits: 180000, sub: "180k cr", usd: 9 },
+    { id: "pro", label: "$29", credits: 580000, sub: "580k cr", usd: 29 },
+    { id: "scale", label: "$99", credits: 1980000, sub: "1.98M cr", usd: 99 }
+  ];
+  var selectedPack = "try";
+  var payMethod = "card";
+  var topupPoll = null;
+  var topupBusy = false;
+  var selectedWalletId = null;
+  var selectedNetwork = "eip155:8453";
+  var eip6963List = [];
+  var walletConnected = null;
+  var WC_PROJECT_ID = "f6d730d80000c47fa35b4fd49aa680a0";
+  var SOL_NETWORK = "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp";
+  var SOL_CHAINS = [
+    { id: "eip155:8453", label: "Base" }, { id: "eip155:1", label: "Ethereum" }, { id: "eip155:10", label: "Optimism" },
+    { id: "eip155:137", label: "Polygon" }, { id: "eip155:42161", label: "Arbitrum" }, { id: "eip155:56", label: "BNB Chain" }
+  ];
+
+  function setTopupMsg(text, cls) { var el = $("topupMsg"); el.textContent = text || ""; el.className = "acct-msg" + (cls ? " " + cls : ""); }
+  function selectedPackObj() { return TOPUP_PACKS.find(function (p) { return p.id === selectedPack; }) || TOPUP_PACKS[1]; }
+  function detectEvmProviders() {
+    var list = [];
+    eip6963List.forEach(function (d) {
+      list.push({ id: "eip6963:" + (d.info.uuid || d.info.name), name: d.info.name || "EVM wallet", kind: "evm", provider: d.provider, icon: d.info.icon || "", tag: "EVM" });
+    });
+    if (!list.length && window.ethereum) {
+      var nm = "Browser wallet";
+      try {
+        if (window.ethereum.isMetaMask) nm = "MetaMask";
+        else if (window.ethereum.isRabby) nm = "Rabby";
+        else if (window.ethereum.isCoinbaseWallet) nm = "Coinbase Wallet";
+        else if (window.ethereum.isBraveWallet) nm = "Brave Wallet";
+        else if (window.ethereum.isOKExWallet) nm = "OKX Wallet";
+      } catch (e) {}
+      list.push({ id: "injected:evm", name: nm, kind: "evm", provider: window.ethereum, icon: "", tag: "EVM" });
+    }
+    return list;
+  }
+  function detectSolanaProviders() {
+    var list = [], seen = [];
+    function add(name, provider) {
+      if (!provider || seen.indexOf(provider) >= 0) return;
+      seen.push(provider);
+      list.push({ id: "solana:" + name, name: name, kind: "solana", provider: provider, icon: "", tag: "Solana" });
+    }
+    add("Phantom", (window.phantom && window.phantom.solana) || (window.solana && window.solana.isPhantom ? window.solana : null));
+    add("Backpack", window.backpack && window.backpack.solana);
+    add("Solflare", window.solflare && window.solflare.isSolflare ? window.solflare : null);
+    add("Solana wallet", window.solana && !window.solana.isPhantom ? window.solana : null);
+    return list;
+  }
+  function getWalletCatalog() {
+    var list = detectEvmProviders().concat(detectSolanaProviders());
+    list.push({ id: "walletconnect:evm", name: "WalletConnect", kind: "walletconnect-evm", provider: null, icon: "", tag: "EVM" });
+    list.push({ id: "walletconnect:solana", name: "WalletConnect Solana", kind: "walletconnect-solana", provider: null, icon: "", tag: "Solana" });
+    return list;
+  }
+  function selectedWalletObj() {
+    var list = getWalletCatalog();
+    var w = list.find(function (x) { return x.id === selectedWalletId; });
+    if (!w) { w = list[0] || null; selectedWalletId = w ? w.id : null; }
+    return w;
+  }
+  function walletNetworkFor(w) {
+    if (!w) return selectedNetwork;
+    if (w.kind === "solana" || w.kind === "walletconnect-solana") { selectedNetwork = SOL_NETWORK; return selectedNetwork; }
+    if (selectedNetwork === SOL_NETWORK || !selectedNetwork) selectedNetwork = "eip155:8453";
+    return selectedNetwork;
+  }
+  function chainShortLabel(net) {
+    if (net === SOL_NETWORK) return "Solana";
+    var c = SOL_CHAINS.find(function (x) { return x.id === net; });
+    return c ? c.label : "Base";
+  }
+  function renderWalletSelector() {
+    var grid = $("walletGrid"); if (!grid) return;
+    grid.replaceChildren();
+    var list = getWalletCatalog();
+    var w = selectedWalletObj();
+    list.forEach(function (item) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "wallet-btn" + (w && item.id === w.id ? " selected" : "");
+      if (item.icon && /^data:image\//.test(item.icon)) {
+        var img = document.createElement("img"); img.src = item.icon; img.alt = ""; b.appendChild(img);
+      } else {
+        var ic = document.createElement("span"); ic.className = "wallet-ico"; ic.textContent = item.name.slice(0, 1); b.appendChild(ic);
+      }
+      var nm = document.createElement("span"); nm.className = "wname"; nm.textContent = item.name; b.appendChild(nm);
+      var tg = document.createElement("span"); tg.className = "wtag"; tg.textContent = item.tag; b.appendChild(tg);
+      b.onclick = function () { selectedWalletId = item.id; walletConnected = null; renderTopup(); };
+      grid.appendChild(b);
+    });
+    var chips = $("chainChips"); chips.replaceChildren();
+    if (w && (w.kind === "solana" || w.kind === "walletconnect-solana")) {
+      selectedNetwork = SOL_NETWORK;
+      var cb = document.createElement("button"); cb.type = "button"; cb.className = "chain-chip selected"; cb.textContent = "Solana - USDC"; chips.appendChild(cb);
+    } else if (w) {
+      if (selectedNetwork === SOL_NETWORK) selectedNetwork = "eip155:8453";
+      SOL_CHAINS.forEach(function (c) {
+        var cb = document.createElement("button"); cb.type = "button"; cb.className = "chain-chip" + (selectedNetwork === c.id ? " selected" : "");
+        cb.textContent = c.label;
+        cb.onclick = function () { selectedNetwork = c.id; renderTopup(); };
+        chips.appendChild(cb);
+      });
+    }
+    var hint = $("walletHint");
+    if (!w) { hint.textContent = "No browser wallet detected. Use WalletConnect or card."; }
+    else if (walletConnected && walletConnected.id === w.id) { hint.textContent = "Connected: " + walletConnected.address.slice(0, 6) + "..." + walletConnected.address.slice(-4) + " on " + chainShortLabel(walletNetworkFor(w)); }
+    else if (w.kind === "walletconnect-evm") { hint.textContent = "WalletConnect opens a QR / deep link for any WalletConnect wallet on " + chainShortLabel(walletNetworkFor(w)) + "."; }
+    else if (w.kind === "walletconnect-solana") { hint.textContent = "WalletConnect Solana opens a QR / deep link for Solana wallets. Pays USDC on Solana."; }
+    else if (w.kind === "solana") { hint.textContent = "Pays USDC on Solana via " + w.name + " with an x402 exact transaction."; }
+    else { hint.textContent = "Pays USDC on " + chainShortLabel(walletNetworkFor(w)) + " via " + w.name + " with x402 upto (one Permit2 signature)."; }
+  }
+  function renderTopup() {
+    var grid = $("packGrid"); if (!grid) return;
+    grid.replaceChildren();
+    TOPUP_PACKS.forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "pack-btn" + (p.id === selectedPack ? " selected" : "");
+      var strong = document.createElement("strong"); strong.textContent = p.label;
+      var span = document.createElement("span"); span.textContent = p.sub;
+      b.appendChild(strong); b.appendChild(span);
+      b.onclick = function () { selectedPack = p.id; renderTopup(); };
+      grid.appendChild(b);
+    });
+    document.querySelectorAll("#payMethod button").forEach(function (b) {
+      b.classList.toggle("selected", b.getAttribute("data-method") === payMethod);
+    });
+    $("walletBox").style.display = payMethod === "wallet" ? "block" : "none";
+    if (payMethod === "wallet") renderWalletSelector();
+    var pack = selectedPackObj();
+    var w = selectedWalletObj();
+    var net = walletNetworkFor(w);
+    $("topupCta").textContent = payMethod === "card" ? "Pay " + pack.label + " by card" : (w ? "Pay " + pack.label + " with " + w.name + " on " + chainShortLabel(net) : "Pay " + pack.label + " with wallet");
+    $("topupCta").disabled = topupBusy || (payMethod === "wallet" && !w);
+    $("topupNote").textContent = payMethod === "card"
+      ? "Stripe opens in a new window; credits appear here automatically after payment."
+      : "Pick a browser wallet and chain. EVM uses x402 upto Permit2 on USDC. Solana uses x402 exact USDC. WalletConnect supported for both.";
+  }
+  function extractKeyFrom(obj) {
+    if (!obj || typeof obj !== "object") return "";
+    var vals = [obj.sessionToken, obj.token, obj.key, obj.data && obj.data.sessionToken, obj.data && obj.data.token, obj.session && obj.session.token];
+    for (var i = 0; i < vals.length; i++) if (typeof vals[i] === "string" && /^hs_[A-Za-z0-9_-]{8,80}$/.test(vals[i])) return vals[i];
+    return "";
+  }
+  function extractCreditsFrom(obj, fallback) {
+    if (!obj || typeof obj !== "object") return fallback;
+    var v = obj.creditsRemaining ?? obj.creditsGranted ?? obj.credits ?? obj.balance ?? (obj.data && (obj.data.creditsRemaining ?? obj.data.credits)) ?? (obj.session && obj.session.creditsRemaining);
+    return Number.isFinite(Number(v)) ? Number(v) : fallback;
+  }
+  function adoptKey(raw, creditsVal, source) {
+    if (!raw) return;
+    chatKey = raw;
+    if (creditsVal !== null && creditsVal !== undefined && Number.isFinite(Number(creditsVal))) credits = Number(creditsVal);
+    saveState(); refreshAccountUI(); loadModels();
+    setTopupMsg(source + " credited. Key connected.", "ok");
+    setAcctMsg("Key connected from " + source + ".", "ok");
+    showToast(source + " credits added");
+    checkSavedKey();
+  }
+  function stopTopupPoll() { if (topupPoll) { clearInterval(topupPoll); topupPoll = null; } }
+  function startStripeTopup() {
+    if (topupBusy) return;
+    var pack = selectedPackObj();
+    topupBusy = true; renderTopup(); setTopupMsg("Opening Stripe checkout...", "");
+    var popup = null;
+    try { popup = window.open("", "aichat-stripe", "width=480,height=760,noopener=no"); } catch (e) {}
+    fetch("/api/stripe/checkout", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.assign({ packId: pack.id }, chatKey ? { topUpToken: chatKey } : {}))
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+      if (!res.ok || !res.j || !res.j.ok || !res.j.url) throw new Error((res.j && res.j.error) || "Stripe checkout failed");
+      var sid = res.j.id;
+      if (popup && !popup.closed) popup.location.href = res.j.url;
+      else if (!popup) { setTopupMsg("Popup blocked. Allow popups for aichat.fyi and try again.", "err"); topupBusy = false; renderTopup(); return; }
+      setTopupMsg("Complete payment in the Stripe window. Waiting for confirmation...", "");
+      if (topupPoll) clearInterval(topupPoll);
+      var tries = 0;
+      topupPoll = setInterval(function () {
+        tries++;
+        if (tries > 240) { stopTopupPoll(); topupBusy = false; renderTopup(); setTopupMsg("Timed out waiting for Stripe. If you paid, reopen account to check.", "err"); return; }
+        fetch("/api/stripe/claim?session_id=" + encodeURIComponent(sid), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+          if (!j) return;
+          var key = extractKeyFrom(j);
+          if (!key) return;
+          stopTopupPoll(); topupBusy = false; renderTopup();
+          adoptKey(key, extractCreditsFrom(j, pack.credits), "Stripe " + pack.label);
+        }).catch(function () {});
+      }, 2600);
+      setTimeout(function () { /* keep polling until paid or timeout */ }, 0);
+    }).catch(function (e) {
+      topupBusy = false; renderTopup();
+      if (popup && !popup.closed) { try { popup.close(); } catch (err) {} }
+      setTopupMsg(e && e.message ? e.message : "Stripe checkout failed", "err");
+    });
+  }
+  function waitForEthTx(hash) {
+    return new Promise(function (resolve, reject) {
+      var tries = 0;
+      var t = setInterval(function () {
+        tries++;
+        window.ethereum.request({ method: "eth_getTransactionReceipt", params: [hash] }).then(function (r) {
+          if (r) { clearInterval(t); if (r.status && r.status !== "0x1") reject(new Error("Approval transaction failed")); else resolve(r); }
+          else if (tries > 90) { clearInterval(t); reject(new Error("Approval timed out")); }
+        }).catch(function () {});
+      }, 1200);
+    });
+  }
+  function pad32(hexNo0x) { return String(hexNo0x).toLowerCase().replace(/^0x/, "").padStart(64, "0"); }
+  function randomNonceHex() {
+    var bytes = new Uint8Array(32);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes); else for (var i = 0; i < 32; i++) bytes[i] = Math.floor(Math.random() * 256);
+    return "0x" + Array.from(bytes).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+  async function getEvmProviderFor(w, network) {
+    if (w.kind === "evm") return w.provider;
+    if (w.kind === "walletconnect-evm") {
+      const mod = await import("https://esm.sh/@walletconnect/ethereum-provider@2.26.2");
+      const EthereumProvider = mod.EthereumProvider || (mod.default && mod.default.EthereumProvider) || mod.default;
+      if (window.__wcEth) { try { await window.__wcEth.disconnect(); } catch (e) {} window.__wcEth = null; }
+      const provider = await EthereumProvider.init({
+        projectId: WC_PROJECT_ID,
+        optionalChains: [8453, 1, 10, 137, 42161, 56],
+        showQrModal: true,
+        metadata: { name: "aichat.fyi", description: "HoloIO chat and credits", url: "https://aichat.fyi", icons: ["https://aichat.fyi/og.svg"] },
+        rpcMap: { 8453: "https://mainnet.base.org", 1: "https://ethereum-rpc.publicnode.com", 10: "https://mainnet.optimism.io", 137: "https://polygon-rpc.com", 42161: "https://arb1.arbitrum.io/rpc", 56: "https://bsc-dataseed.binance.org" }
+      });
+      await provider.connect();
+      window.__wcEth = provider;
+      return provider;
+    }
+    throw new Error("Unsupported EVM wallet");
+  }
+  async function startWalletTopup(wallet, network) {
+    if (topupBusy) return;
+    var pack = selectedPackObj();
+    topupBusy = true; renderTopup(); setTopupMsg("Connecting " + wallet.name + "...", "");
+    var owner = "", requirement = null, permit2 = null, typedMessage = null, chainCfg = null;
+    try {
+      var provider = await getEvmProviderFor(wallet, network);
+      wallet.provider = provider;
+      var accts = await provider.request({ method: "eth_requestAccounts" });
+      owner = accts && accts[0]; if (!owner) throw new Error("No wallet account selected");
+      walletConnected = { id: wallet.id, address: owner };
+      setTopupMsg("Preparing x402 upto authorization...", "");
+      var pr = await fetch("/api/v1/topup/x402-upto/prepare", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ packId: pack.id, network: network }) });
+      var j = await pr.json();
+      if (!j || !j.ok) throw new Error((j && j.error) || "Could not prepare x402 upto");
+      requirement = j.requirement; permit2 = j.permit2; chainCfg = j.chain;
+      setTopupMsg("Switching wallet to " + chainCfg.name + "...", "");
+      var cid = await provider.request({ method: "eth_chainId" });
+      if (String(cid).toLowerCase() !== String(chainCfg.hexChain).toLowerCase()) {
+        try {
+          await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: chainCfg.hexChain }] });
+        } catch (err) {
+          if (err && (err.code === 4902 || /unrecognized|unknown/i.test(String(err.message || "")))) {
+            var native = chainCfg.nativeCurrency || (chainCfg.slug === "polygon" ? { name: "POL", symbol: "POL", decimals: 18 } : chainCfg.slug === "bnb" ? { name: "BNB", symbol: "BNB", decimals: 18 } : { name: "Ether", symbol: "ETH", decimals: 18 });
+            await provider.request({ method: "wallet_addEthereumChain", params: [{ chainId: chainCfg.hexChain, chainName: chainCfg.name, nativeCurrency: native, rpcUrls: [chainCfg.rpc], blockExplorerUrls: [chainCfg.explorer] }] });
+          } else throw err;
+        }
+      }
+      var amount = requirement.amount;
+      var spender = permit2.address;
+      var data = "0xdd62ed3e" + pad32(owner) + pad32(spender);
+      setTopupMsg("Checking USDC allowance...", "");
+      var allowHex = await provider.request({ method: "eth_call", params: [{ to: requirement.asset, data: data }, "latest"] });
+      var allow = BigInt(allowHex || "0x0");
+      if (allow < BigInt(amount)) {
+        setTopupMsg("Approve USDC for Permit2 in your wallet...", "");
+        var ah = await provider.request({ method: "eth_sendTransaction", params: [{ from: owner, to: requirement.asset, data: "0x095ea7b3" + pad32(spender) + "f".repeat(64) }] });
+        setTopupMsg("Waiting for approval tx...", "");
+        await waitForEthTx(ah, provider);
+      }
+      var now = Math.floor(Date.now() / 1000);
+      var message = {
+        permitted: { token: requirement.asset, amount: String(amount) },
+        spender: permit2.proxy,
+        nonce: randomNonceHex(),
+        deadline: String(now + 300),
+        witness: { to: requirement.payTo, facilitator: permit2.facilitatorAddress, validAfter: String(Math.max(0, now - 60)) }
+      };
+      typedMessage = message;
+      var typed = {
+        types: {
+          EIP712Domain: [{ name: "name", type: "string" }, { name: "chainId", type: "uint256" }, { name: "verifyingContract", type: "address" }],
+          PermitWitnessTransferFrom: [
+            { name: "permitted", type: "TokenPermissions" },
+            { name: "spender", type: "address" },
+            { name: "nonce", type: "uint256" },
+            { name: "deadline", type: "uint256" },
+            { name: "witness", type: "Witness" }
+          ],
+          TokenPermissions: [{ name: "token", type: "address" }, { name: "amount", type: "uint256" }],
+          Witness: [{ name: "to", type: "address" }, { name: "facilitator", type: "address" }, { name: "validAfter", type: "uint256" }]
+        },
+        primaryType: "PermitWitnessTransferFrom",
+        domain: { name: "Permit2", chainId: chainCfg.chainId, verifyingContract: permit2.address },
+        message: message
+      };
+      setTopupMsg("Sign the x402 upto authorization in " + wallet.name + "...", "");
+      var signature = await provider.request({ method: "eth_signTypedData_v4", params: [owner, JSON.stringify(typed)] });
+      setTopupMsg("Settling USDC on " + chainCfg.name + " via x402 upto...", "");
+      var paymentPayload = { x402Version: 2, accepted: requirement, payload: { signature: signature, permit2Authorization: {
+        permitted: typedMessage.permitted, from: owner, spender: typedMessage.spender, nonce: typedMessage.nonce, deadline: typedMessage.deadline, witness: typedMessage.witness
+      } } };
+      var body = { packId: pack.id, network: network, paymentPayload: paymentPayload };
+      if (chatKey) body.topUpToken = chatKey;
+      var sr = await fetch("/api/v1/topup/x402-upto/settle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      var sj = await sr.json();
+      topupBusy = false; renderTopup();
+      if (!sr.ok || !sj.ok) {
+        var err = sj.error || "x402 settle failed";
+        if (sj.facilitator && (sj.facilitator.invalidReason || sj.facilitator.errorReason)) err += " (" + (sj.facilitator.invalidReason || sj.facilitator.errorReason) + ")";
+        setTopupMsg("Wallet payment failed at " + (sj.stage || "settle") + ": " + err, "err");
+        return;
+      }
+      var key = extractKeyFrom(sj) || extractKeyFrom(sj.claim);
+      if (key) { adoptKey(key, extractCreditsFrom(sj, pack.credits), "Wallet " + pack.label); return; }
+      setTopupMsg("Settled on " + chainCfg.name + " (" + String(sj.tx).slice(0, 12) + "...). Claiming credits...", "");
+      var cbody = Object.assign({ chain: (sj.chain || chainCfg.slug || "base"), txHash: sj.tx }, chatKey ? { topUpToken: chatKey } : {});
+      var cr = await fetch("/api/x402/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cbody) });
+      var cj = await cr.json();
+      var k2 = extractKeyFrom(cj);
+      if (k2) adoptKey(k2, extractCreditsFrom(cj, pack.credits), "Wallet " + pack.label);
+      else setTopupMsg("Payment settled (tx " + String(sj.tx).slice(0, 12) + "...). Copy tx to Claim payment below if credits do not appear.", "err");
+    } catch (e) {
+      topupBusy = false; renderTopup();
+      var msg = e && e.message ? e.message : String(e);
+      if (e && (e.code === 4001 || /user rejected|rejected/i.test(msg))) msg = "Wallet request canceled.";
+      setTopupMsg("Wallet payment failed: " + msg, "err");
+    }
+  }
+  function bytesToBase64(bytes) {
+    var s = "";
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s);
+  }
+  async function getSolanaProvider(w) {
+    if (w.kind === "solana") {
+      var p = w.provider;
+      try { if (!p.publicKey) await p.connect(); } catch (e) { throw e; }
+      return p;
+    }
+    if (w.kind === "walletconnect-solana") {
+      const mod = await import("https://esm.sh/@walletconnect/solana-adapter@0.0.9");
+      const WCAdapter = mod.WalletConnectWalletAdapter || (mod.default && mod.default.WalletConnectWalletAdapter);
+      if (window.__wcSol) { try { await window.__wcSol.disconnect(); } catch (e) {} window.__wcSol = null; }
+      const adapter = new WCAdapter({ network: "mainnet-beta", options: { projectId: WC_PROJECT_ID } });
+      await adapter.connect();
+      window.__wcSol = adapter;
+      return adapter;
+    }
+    throw new Error("Unsupported Solana wallet");
+  }
+  async function startSolanaTopup(wallet) {
+    if (topupBusy) return;
+    var pack = selectedPackObj();
+    topupBusy = true; renderTopup(); setTopupMsg("Connecting " + wallet.name + "...", "");
+    try {
+      var provider = await getSolanaProvider(wallet);
+      var ownerPub = provider.publicKey ? provider.publicKey.toString() : "";
+      if (!ownerPub) throw new Error("No Solana account selected");
+      walletConnected = { id: wallet.id, address: ownerPub };
+      setTopupMsg("Preparing x402 exact payment on Solana...", "");
+      var pr = await fetch("/api/v1/topup/x402-upto/prepare", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ packId: pack.id, network: SOL_NETWORK }) });
+      var j = await pr.json();
+      if (!j || !j.ok || !j.requirement) throw new Error((j && j.error) || "Could not prepare Solana x402 payment");
+      var req = j.requirement;
+      setTopupMsg("Loading Solana transaction builder...", "");
+      var sol = await import("https://esm.sh/@solana/web3.js@1.95.8");
+      var blockhash = req.extra && req.extra.recentBlockhash;
+      try {
+        var bhResp = await fetch("/api/v1/topup/solana/blockhash", { cache: "no-store" });
+        var bhJson = bhResp.ok ? await bhResp.json() : null;
+        if (bhJson && bhJson.blockhash) blockhash = bhJson.blockhash;
+      } catch (e) {}
+      if (!blockhash) throw new Error("No recent Solana blockhash from server");
+      var TOKEN_PROGRAM = new sol.PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+      var ATA_PROGRAM = new sol.PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+      var owner = new sol.PublicKey(ownerPub);
+      var mint = new sol.PublicKey(req.asset);
+      var payTo = new sol.PublicKey(req.payTo);
+      var feePayer = new sol.PublicKey(req.extra.feePayer);
+      var sourceAta = sol.PublicKey.findProgramAddressSync([owner.toBuffer(), TOKEN_PROGRAM.toBuffer(), mint.toBuffer()], ATA_PROGRAM)[0];
+      var destAta = sol.PublicKey.findProgramAddressSync([payTo.toBuffer(), TOKEN_PROGRAM.toBuffer(), mint.toBuffer()], ATA_PROGRAM)[0];
+      var ixs = [];
+      ixs.push(new sol.TransactionInstruction({
+        programId: ATA_PROGRAM,
+        keys: [
+          { pubkey: owner, isSigner: true, isWritable: true },
+          { pubkey: destAta, isSigner: false, isWritable: true },
+          { pubkey: payTo, isSigner: false, isWritable: false },
+          { pubkey: mint, isSigner: false, isWritable: false },
+          { pubkey: sol.SystemProgram.programId, isSigner: false, isWritable: false },
+          { pubkey: TOKEN_PROGRAM, isSigner: false, isWritable: false }
+        ],
+        data: new Uint8Array([1])
+      }));
+      var tdata = new Uint8Array(10);
+      tdata[0] = 12;
+      new DataView(tdata.buffer).setBigUint64(1, BigInt(req.amount), true);
+      tdata[9] = 6;
+      ixs.push(new sol.TransactionInstruction({
+        programId: TOKEN_PROGRAM,
+        keys: [
+          { pubkey: sourceAta, isSigner: false, isWritable: true },
+          { pubkey: mint, isSigner: false, isWritable: false },
+          { pubkey: destAta, isSigner: false, isWritable: true },
+          { pubkey: owner, isSigner: true, isWritable: false }
+        ],
+        data: tdata
+      }));
+      var msgV0 = new sol.TransactionMessage({ payerKey: feePayer, recentBlockhash: blockhash, instructions: ixs }).compileToV0Message();
+      var tx = new sol.VersionedTransaction(msgV0);
+      setTopupMsg("Sign the Solana payment in " + wallet.name + "...", "");
+      var signed = await provider.signTransaction(tx);
+      var raw = signed.serialize ? signed.serialize() : signed;
+      var b64 = bytesToBase64(raw);
+      setTopupMsg("Submitting Solana x402 payment...", "");
+      var body = { packId: pack.id, network: SOL_NETWORK, paymentPayload: { x402Version: 2, accepted: req, payload: { transaction: b64 } } };
+      if (chatKey) body.topUpToken = chatKey;
+      var sr = await fetch("/api/v1/topup/x402-upto/settle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      var sj = await sr.json();
+      topupBusy = false; renderTopup();
+      if (!sr.ok || !sj.ok) {
+        var err = sj.error || "Solana x402 settle failed";
+        if (sj.facilitator && (sj.facilitator.invalidReason || sj.facilitator.errorReason)) err += " (" + (sj.facilitator.invalidReason || sj.facilitator.errorReason) + ")";
+        setTopupMsg("Solana payment failed at " + (sj.stage || "settle") + ": " + err, "err");
+        return;
+      }
+      var key = extractKeyFrom(sj) || extractKeyFrom(sj.claim);
+      if (key) { adoptKey(key, extractCreditsFrom(sj, pack.credits), "Solana " + pack.label); return; }
+      setTopupMsg("Settled on Solana (tx " + String(sj.tx).slice(0, 12) + "...). Claiming credits...", "");
+      var cbody = Object.assign({ chain: "solana", txSig: sj.tx }, chatKey ? { topUpToken: chatKey } : {});
+      var cr = await fetch("/api/x402/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cbody) });
+      var cj = await cr.json();
+      var k2 = extractKeyFrom(cj);
+      if (k2) adoptKey(k2, extractCreditsFrom(cj, pack.credits), "Solana " + pack.label);
+      else setTopupMsg("Solana payment settled (tx " + String(sj.tx).slice(0, 12) + "...). Paste tx in Claim payment below if credits do not appear.", "err");
+    } catch (e) {
+      topupBusy = false; renderTopup();
+      var msg = e && e.message ? e.message : String(e);
+      if (e && (e.code === 4001 || /user rejected|rejected/i.test(msg))) msg = "Wallet request canceled.";
+      setTopupMsg("Solana payment failed: " + msg, "err");
+    }
+  }
+  function waitForEthTx(hash, provider) {
+    return new Promise(function (resolve, reject) {
+      var tries = 0;
+      var t = setInterval(function () {
+        tries++;
+        provider.request({ method: "eth_getTransactionReceipt", params: [hash] }).then(function (r) {
+          if (r) { clearInterval(t); if (r.status && r.status !== "0x1") reject(new Error("Approval transaction failed")); else resolve(r); }
+          else if (tries > 90) { clearInterval(t); reject(new Error("Approval timed out")); }
+        }).catch(function () {});
+      }, 1200);
+    });
+  }
+  function claimDirectPayment() {
+    var chain = $("claimChain").value;
+    var tx = $("claimTx").value.trim();
+    if (!tx) { setTopupMsg("Paste a transaction hash or signature first.", "err"); return; }
+    setTopupMsg("Claiming payment...", "");
+    var body = { chain: chain };
+    if (chain === "solana") body.txSig = tx; else body.txHash = tx;
+    if (chatKey) body.topUpToken = chatKey;
+    fetch("/api/x402/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+      var j = res.j || {};
+      var key = extractKeyFrom(j);
+      if (!res.ok || j.ok === false || !key) {
+        setTopupMsg("Claim failed: " + (j.error || "not confirmed or unsupported tx") + ". Wait a few seconds and retry.", "err");
+        return;
+      }
+      $("claimTx").value = "";
+      adoptKey(key, extractCreditsFrom(j, null), "Crypto " + chain);
+    }).catch(function (e) { setTopupMsg("Claim failed: " + (e && e.message ? e.message : "network error"), "err"); });
+  }
+
   /* ----- Sidebar / mobile ----- */
   function openMobileSidebar() { sidebar.classList.add("open"); sidebar.classList.remove("closed"); scrim.classList.add("show"); }
   function closeMobileSidebar() { if (window.innerWidth <= 860) { sidebar.classList.remove("open"); scrim.classList.remove("show"); } }
@@ -1460,6 +2019,50 @@ a { color: var(--accent-2); }
 
   /* ----- Events ----- */
   $("newChatBtn").onclick = newChat;
+  $("tempChatBtn").onclick = function () { if (tempMode) newChat(); else startTempChat(); };
+  $("convSearch").addEventListener("input", function () { convSearch = this.value || ""; renderSidebar(); });
+  $("chatTitle").addEventListener("click", function () {
+    var conv = activeConv(); if (!conv || !conv.messages.length || tempMode) return;
+    var el = this; el.contentEditable = "true"; el.focus();
+    var r = document.createRange(); r.selectNodeContents(el); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    var finish = function (save) {
+      el.contentEditable = "false";
+      var t = el.textContent.trim();
+      if (save && t) { conv.title = t.slice(0, 80); conv.updated = Date.now(); saveState(); }
+      renderAll();
+    };
+    el.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); el.blur(); } if (e.key === "Escape") { el.onblur = null; finish(false); } };
+    el.onblur = function () { finish(true); };
+  });
+  $("exportBtn").onclick = function () {
+    var conv = activeConv(); if (!conv || !conv.messages.length) return;
+    var lines = ["# " + (conv.title || "aichat"), ""];
+    conv.messages.forEach(function (m) { if (m.role === "user") lines.push("## You", "", messageText(m), ""); else if (m.content) lines.push("## aichat", "", m.content, ""); });
+    var blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (conv.title || "aichat").replace(/[^a-z0-9]+/gi, "-").slice(0, 40).toLowerCase() + ".md"; document.body.appendChild(a); a.click(); a.remove();
+    showToast("Chat exported");
+  };
+  $("scrollBottomBtn").onclick = function () { thread.scrollTop = thread.scrollHeight; };
+  thread.addEventListener("scroll", function () { $("scrollBottomBtn").hidden = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 320; });
+  (function initVoice() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return;
+    $("micBtn").hidden = false;
+    $("micBtn").onclick = function () {
+      if (listening && speechRec) { try { speechRec.stop(); } catch (e) {} return; }
+      var baseText = promptEl.value;
+      speechRec = new SR(); speechRec.lang = navigator.language || "en-US"; speechRec.interimResults = true; speechRec.continuous = false;
+      speechRec.onstart = function () { listening = true; $("micBtn").classList.add("listening"); setStatus("Listening..."); };
+      speechRec.onresult = function (ev) {
+        var finalText = "", interim = "";
+        for (var i = 0; i < ev.results.length; i++) { if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript; else interim += ev.results[i][0].transcript; }
+        promptEl.value = (baseText + (baseText ? " " : "") + finalText + interim).trim(); autoGrow();
+      };
+      speechRec.onerror = function () { setStatus("Voice error"); };
+      speechRec.onend = function () { listening = false; speechRec = null; $("micBtn").classList.remove("listening"); setStatus(""); promptEl.focus(); };
+      try { speechRec.start(); } catch (e) { listening = false; $("micBtn").classList.remove("listening"); }
+    };
+  })();
   $("menuBtn").onclick = toggleDesktopSidebar;
   $("closeSidebar").onclick = function () { if (window.innerWidth <= 860) closeMobileSidebar(); else { sidebar.classList.add("closed"); } };
   scrim.onclick = closeMobileSidebar;
@@ -1469,6 +2072,20 @@ a { color: var(--accent-2); }
   $("sideAccountBtn").onclick = function () { openSheet("accountModal"); };
   $("connectBtn").onclick = connectKey;
   $("disconnectBtn").onclick = disconnectKey;
+  $("packGrid").addEventListener("click", function () {});
+  $("payMethod").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-method]"); if (!b) return;
+    payMethod = b.getAttribute("data-method"); renderTopup(); setTopupMsg("", "");
+  });
+  $("topupCta").onclick = function () {
+    if (payMethod === "card") { startStripeTopup(); return; }
+    var w = selectedWalletObj(); if (!w) return;
+    if (w.kind === "solana" || w.kind === "walletconnect-solana") startSolanaTopup(w);
+    else startWalletTopup(w, walletNetworkFor(w));
+  };
+  $("claimBtn").onclick = claimDirectPayment;
+  $("copySolBtn").onclick = function () { copyText("331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth"); showToast("Solana address copied"); };
+  $("copyEvmBtn").onclick = function () { copyText("0x8A193833B5a78dB53E70e3a4a4f9bbb5975F3FC1"); showToast("EVM address copied"); };
   $("keyInput").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); connectKey(); } });
   document.querySelectorAll("[data-close]").forEach(function (el) {
     el.addEventListener("click", function () { closeSheet(el.getAttribute("data-close")); if (!el.classList.contains("sheet-backdrop")) { closeSheet(el.getAttribute("data-close")); } });
@@ -1503,10 +2120,51 @@ a { color: var(--accent-2); }
   window.addEventListener("resize", function () { if (window.innerWidth > 860) { scrim.classList.remove("show"); sidebar.classList.remove("open"); } });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) updateSendButton(); });
 
+  async function handleTopupReturn() {
+    var q = new URLSearchParams(location.search);
+    var sid = q.get("session_id");
+    if (!sid || q.get("topup") !== "success") return;
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    setTopupMsg("Claiming Stripe payment...", "");
+    for (var i = 0; i < 12; i++) {
+      try {
+        var r = await fetch("/api/stripe/claim?session_id=" + encodeURIComponent(sid), { cache: "no-store" });
+        var j = r.ok ? await r.json() : null;
+        var key = extractKeyFrom(j);
+        if (key) {
+          var cr = extractCreditsFrom(j, null);
+          adoptKey(key, cr, "Stripe");
+          try { if (window.opener && !window.opener.closed) window.opener.postMessage({ type: "aichat-topup", key: key, credits: cr }, location.origin); } catch (e) {}
+          if (window.opener && !window.opener.closed) setTimeout(function () { try { window.close(); } catch (e) {} }, 1200);
+          return;
+        }
+      } catch (e) {}
+      await new Promise(function (r2) { setTimeout(r2, 1500); });
+    }
+    setTopupMsg("Payment claim pending. Open Account & credits to check again.", "err");
+  }
+  window.addEventListener("message", function (ev) {
+    if (ev.origin !== location.origin || !ev.data || ev.data.type !== "aichat-topup" || !ev.data.key) return;
+    adoptKey(ev.data.key, ev.data.credits, "Stripe");
+  });
+  handleTopupReturn();
   /* ----- Boot ----- */
+  (function initWalletDiscovery() {
+    try {
+      window.addEventListener("eip6963:announceProvider", function (ev) {
+        var d = ev.detail;
+        if (!d || !d.provider || !d.info) return;
+        if (!eip6963List.some(function (x) { return x.info && x.info.uuid === d.info.uuid; })) {
+          eip6963List.push(d);
+          renderTopup();
+        }
+      });
+      window.dispatchEvent(new Event("eip6963:requestProvider"));
+    } catch (e) {}
+  })();
   try { if (localStorage.getItem(STORE_SIDEBAR) === "0" && window.innerWidth > 860) sidebar.classList.add("closed"); } catch (e) {}
   if (window.innerWidth <= 860) sidebar.classList.remove("closed");
-  renderAll(); updatePills(); refreshAccountUI();
+  renderAll(); updatePills(); refreshAccountUI(); renderTopup();
   loadModels();
   checkSavedKey();
   setTimeout(function () { promptEl.focus(); }, 80);
