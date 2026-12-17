@@ -1,0 +1,30 @@
+{
+  "all_checks_true": true,
+  "charged_credits": 0,
+  "checks": {
+    "holoio_only_rail": true,
+    "no_cf_fallback_used": true,
+    "no_cf_model_in_lanes": true,
+    "no_charge_when_model_unavailable": true
+  },
+  "error": "holoio_model_unavailable",
+  "inference_lanes": [
+    {
+      "model": "holoio-2",
+      "role": "planner",
+      "status": "error"
+    },
+    {
+      "model": "holoio-2",
+      "role": "builder",
+      "status": "error"
+    }
+  ],
+  "message": "HoloIO model unavailable; no credits charged. holoio_gateway_http_522: error code: 522",
+  "model_rail": "holoio_only",
+  "ok": false,
+  "price_mode_header": "none",
+  "schema": "holoio/build-holoio-only-uat/1",
+  "status": 502,
+  "time_unix": 1797542615
+}
