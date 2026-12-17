@@ -396,7 +396,7 @@ def fetch_web_source(url: str) -> dict:
         else:
             body_text = text_raw.strip()
         content_text = body_text[:MAX_TEXT_CHARS]
-        ok = 200 <= status < 300 and len(content_text) >= 40
+        ok = 200 <= status < 300 and len(content_text) >= 10
         return {
             "ok": ok, "tool": "fetch", "target": url, "final_url": final_url, "http_status": status,
             "content_type": ctype, "title": title[:300], "bytes": len(raw), "truncated": truncated,
@@ -725,9 +725,8 @@ def _execute_step(conn, row, keeper: bool) -> None:
                      (status, error[:500], f"Step blocked: {error[:180]}", _now(), rid))
 
     def paid(purpose: str, model: str, prompt: str) -> Optional[dict]:
-        if int(row["credits_charged"]) >= int(row["credit_budget"]):
-            fail_step("credit_budget_exceeded", "budget_blocked")
-            return None
+        # No artificial credit budget cap: HoloSol balance/payment is the only limit
+        # (aichat returns 401/402 -> payment_blocked).
         call = do_paid_call(session_token, model, prompt)
         if not call.get("ok"):
             err = call.get("error") or f"HTTP {call.get('http_status')}"
@@ -1146,17 +1145,26 @@ def list_runs(status: Optional[str] = None, limit: int = 100):
 
 
 @router.get("/next")
-def next_call(request: Request):
+def next_call(request: Request, shard: int = 0, shards: int = 1):
     if not _is_keeper(request):
         raise HTTPException(403, "keeper token required from loopback")
+    shards = max(1, min(16, int(shards)))
+    shard = int(shard) % shards
     with get_conn() as conn:
-        row = conn.execute("SELECT * FROM runs WHERE status IN ('queued','running') ORDER BY created_at, id LIMIT 1").fetchone()
+        rows = conn.execute("SELECT * FROM runs WHERE status IN ('queued','running') ORDER BY created_at, id").fetchall()
+        row = None
+        for r in rows:
+            m = re.match(r"^run_(\d+)$", r["id"])
+            n = int(m.group(1)) if m else 0
+            if shards == 1 or (n % shards) == shard:
+                row = r
+                break
         if row is None:
-            return {"next_calls": [], "active": 0}
+            return {"next_calls": [], "active": 0, "shard": shard, "shards": shards}
         if row["status"] == "queued":
             conn.execute("UPDATE runs SET status = 'running', updated_at = ? WHERE id = ?", (_now(), row["id"]))
             row = _get_run(conn, row["id"])
-        return {"run_id": row["id"], "next_calls": _next_calls_for(row, keeper=True)}
+        return {"run_id": row["id"], "next_calls": _next_calls_for(row, keeper=True), "shard": shard, "shards": shards}
 
 
 @router.get("/stats")
@@ -1345,8 +1353,9 @@ def step_run(run_id: str, request: Request):
                 row = _get_run(conn, run_id)
             else:
                 return serialize_run(row, keeper=keeper)
+        conn.commit()
+        conn.isolation_level = None  # autocommit during network I/O so tools/model calls never hold a write lock
         _execute_step(conn, row, keeper=keeper)
-        # serialize inside a fresh read after commit happens when context exits? Need commit before read.
     with get_conn() as conn:
         row = _get_run(conn, run_id)
     return serialize_run(row, keeper=keeper)
