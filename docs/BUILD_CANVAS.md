@@ -56,3 +56,5 @@ Evidence: `results/build_canvas_x402_compute.json` (all_checks_true, 12/12).
 - Full-screen split workspace: left chat with greeting, starter suggestions, message bubbles, pill composer (prompt + duration pill + send arrow, cairn optional checkbox); right "App preview" iframe with reload, Code toggle, desktop/mobile toggles, E2E / Share Private / Share Public / Deploy chips, share link row.
 - Code editor hidden by default (`setCodeView(false)`); `Code` toggle (or `+` in composer) switches preview to code editor. E2E error/timeout and 402 no-key states render as chat assistant messages.
 - Live worker deploy 2026-12-17T20:52:37Z 1,053,883 bytes; live /build 200 173,839 bytes with build-workspace/buildMessages/App preview markers. Re-verified canvas/cairn 12/12 checks remain true (ids kept).
+
+- Build Generate (2026-12-17T20:54:26Z) reuses the already-connected Holosol prepaid key from localStorage `aichat.key.v2` and sends `X-Holosol-Session` to `/api/build/run` (no separate key entry in Build). Live /build 200 174,342 bytes verified with `Prepaid key was sent` error handling and key wiring.

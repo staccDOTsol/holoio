@@ -2647,11 +2647,19 @@ a { color: var(--accent-2); }
     if (loadingEl) loadingEl.classList.add("show");
     setStatus("Building in isolated compute (curve priced)...");
     try {
-      var r = await fetch("/api/build/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt: prompt, html: state.html, title: state.title, duration: durationEl.value || "run", build_id: state.id }) });
+      var buildHeaders = { "content-type": "application/json" };
+      var existingKey = "";
+      try { existingKey = localStorage.getItem("aichat.key.v2") || ""; } catch (e) {}
+      if (existingKey) buildHeaders["X-Holosol-Session"] = existingKey;
+      var r = await fetch("/api/build/run", { method: "POST", headers: buildHeaders, body: JSON.stringify({ prompt: prompt, html: state.html, title: state.title, duration: durationEl.value || "run", build_id: state.id }) });
       var j = await r.json();
       if (!r.ok || !j.ok) {
         if (loadingEl) loadingEl.classList.remove("show");
-        state.messages[idx] = { role: "assistant", content: (r.status === 402 || j.error === "build_compute_requires_prepaid_key") ? "Connect a Holosol prepaid key to run isolated build compute. You can still edit code, Run E2E, Share, or Deploy the current preview." : (j.message || j.error || ("Build error HTTP " + r.status)) };
+        var errTxt;
+        if (r.status === 402 || j.error === "build_compute_requires_prepaid_key") {
+          errTxt = existingKey ? "Prepaid key was sent but build compute was rejected (check credits or reconnect key in Account & credits). You can still edit code, Run E2E, Share, or Deploy the current preview." : "Connect a Holosol prepaid key to run isolated build compute. You can still edit code, Run E2E, Share, or Deploy the current preview.";
+        } else errTxt = (j.message || j.error || ("Build error HTTP " + r.status));
+        state.messages[idx] = { role: "assistant", content: errTxt };
         saveState(); renderChat(); setStatus("ready"); return;
       }
       state.id = j.build_id || state.id; state.html = j.html; state.title = j.title || state.title; htmlEl.value = state.html; titleEl.value = state.title; saveState(); renderPreview();
