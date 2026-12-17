@@ -1,0 +1,166 @@
+{
+  "schema": "qwg/router_wan_sim/1",
+  "worker": "w27_router_wan",
+  "spec": "SPEC v0.7 \u00a72.1-2.8 and \u00a710 items 6-7",
+  "synthetic": true,
+  "honest_label": "synthetic numeric prototypes/token vectors built for router simulation; not real model weights, not a real-model throughput or quality claim",
+  "all_checks_true": true,
+  "checks": {
+    "fixed_point_int16_and_lambda_decile": true,
+    "slot_pinned_R5_accept_refuse": true,
+    "sampling_seed_H_slot_request": true,
+    "route_pure_deterministic": true,
+    "global_rtt_penalty_applied": true,
+    "trace_replay_no_reroute": true,
+    "trace_spot_check_and_inflation_detected": true,
+    "churn_mask_hedge_tau_2p50": true,
+    "adversarial_share_cap_25pct": true,
+    "retrain_new_hash_isolates_stale": true,
+    "coarse_to_fine_scale": true,
+    "same_slot_1000_requests_zero_mismatch": true,
+    "scale_benchmark_10_100_1000_arrow_vs_genknowsub": true
+  },
+  "open_params": {
+    "chunk_tokens_C": 64,
+    "windows_R": 5,
+    "epsilon": 0.02,
+    "epsilon_i16": 655,
+    "mu": 0.02,
+    "mu_i16": 655,
+    "lambda_decile_i16_per_100ms": 3277,
+    "tau": "2 * p50 latency",
+    "s_max": 0.25
+  },
+  "disagreement": {
+    "requests": 1000,
+    "nodes": 2,
+    "same_slot": 101,
+    "mismatches": 0,
+    "trace_mismatches": 0,
+    "seed_mismatches": 0,
+    "elapsed_s": 2.003277874999867,
+    "requests_per_s": 499.18187211051105
+  },
+  "scale": [
+    {
+      "experts": 10,
+      "layers": 2,
+      "dim": 32,
+      "tokens_per_request": 256,
+      "requests": 8,
+      "modes": {
+        "per_token_arrow": {
+          "throughput_tokens_per_s": 3235921.2535972157,
+          "score": 0.0,
+          "elapsed_s": 0.0012657910001507844
+        },
+        "per_chunk_arrow": {
+          "throughput_tokens_per_s": 2428458.0180075755,
+          "score": 0.0,
+          "elapsed_s": 0.0016866670000581507
+        },
+        "per_token_genknowsub": {
+          "throughput_tokens_per_s": 3677665.5448893653,
+          "score": 1.0,
+          "elapsed_s": 0.0011137499998312705
+        },
+        "per_chunk_genknowsub": {
+          "throughput_tokens_per_s": 2236315.669932093,
+          "score": 1.0,
+          "elapsed_s": 0.001831584000001385
+        }
+      }
+    },
+    {
+      "experts": 100,
+      "layers": 2,
+      "dim": 32,
+      "tokens_per_request": 256,
+      "requests": 8,
+      "modes": {
+        "per_token_arrow": {
+          "throughput_tokens_per_s": 437203.96536408673,
+          "score": 0.0,
+          "elapsed_s": 0.009368624999979147
+        },
+        "per_chunk_arrow": {
+          "throughput_tokens_per_s": 2126457.7865055627,
+          "score": 0.0,
+          "elapsed_s": 0.001926207999986218
+        },
+        "per_token_genknowsub": {
+          "throughput_tokens_per_s": 442952.5077274585,
+          "score": 1.0,
+          "elapsed_s": 0.009247040999980527
+        },
+        "per_chunk_genknowsub": {
+          "throughput_tokens_per_s": 2214752.0000687577,
+          "score": 1.0,
+          "elapsed_s": 0.0018494170001304155
+        }
+      }
+    },
+    {
+      "experts": 1000,
+      "layers": 2,
+      "dim": 32,
+      "tokens_per_request": 256,
+      "requests": 8,
+      "modes": {
+        "per_token_arrow": {
+          "throughput_tokens_per_s": 44180.838341076,
+          "score": 0.0,
+          "elapsed_s": 0.09270987500008232
+        },
+        "per_chunk_arrow": {
+          "throughput_tokens_per_s": 1057350.4181724775,
+          "score": 0.0,
+          "elapsed_s": 0.003873834000160059
+        },
+        "per_token_genknowsub": {
+          "throughput_tokens_per_s": 44475.108912433454,
+          "score": 1.0,
+          "elapsed_s": 0.09209645800001454
+        },
+        "per_chunk_genknowsub": {
+          "throughput_tokens_per_s": 1043445.1215257322,
+          "score": 1.0,
+          "elapsed_s": 0.00392545800013977
+        }
+      }
+    }
+  ],
+  "feature_details": {
+    "churn": {
+      "hedge_plan": {
+        "expert_hash": "e1",
+        "replicas": [
+          {
+            "node_id": "n1",
+            "rtt_ms": 10.0
+          },
+          {
+            "node_id": "n2",
+            "rtt_ms": 30.0
+          }
+        ],
+        "primary": "n1",
+        "secondary": "n2",
+        "tau_ms": 14.0
+      }
+    },
+    "examples": {
+      "trace_hash": "2e497cb9e23e1eb7dd4afd7240b7e4a2a4a6f0706374653d0c3bbc574c6ac6b4",
+      "sampling_seed": "58fa1047b953efe396cafce9344ba990c2a5e90c01990224deacc0aedec6b0c8",
+      "cap_counts": {
+        "e0": 16,
+        "e1": 16,
+        "e2": 16,
+        "e3": 16
+      },
+      "coarse_candidates_scored": 65,
+      "full_candidates_scored": 260
+    }
+  },
+  "elapsed_s": 2.414
+}

@@ -1,0 +1,230 @@
+{
+  "schema": "holoio.deployment_checklist.v0.9",
+  "spec": "SPEC v0.9 \u00a715 live deployment checklist",
+  "generated_at_utc": "2026-12-17T01:15:00+00:00",
+  "worker": "w34_deployment_checklist",
+  "status": {
+    "live_ready": false,
+    "items_1_3_all_true": false,
+    "item_1_live_headers": false,
+    "item_2_anchored_batch": false,
+    "item_3_live_audits": false,
+    "item_4_offline_sims_excluded": true,
+    "item_5_public_record_ok": true,
+    "honest_note": "Live deployment not ready: items 1-3 false until gateways emit X-Holo-Receipt and live anchored receipts/audits are observed. Offline simulations never count."
+  },
+  "gateways_probed": [
+    "https://aichat.fyi/v1/models",
+    "https://rpc.holosol.xyz/"
+  ],
+  "receipt_header": "X-Holo-Receipt",
+  "rebuild_gates_crosscheck": {
+    "path": "/Users/stacc/holoio-swarm/workers/w34_deployment_checklist/results/rebuild_gates.json",
+    "present": false,
+    "live_gateway_header_probe": null,
+    "matches_live_probe": null,
+    "detail": "rebuild_gates.json absent; no recorded live_gateway_header_probe to cross-check"
+  },
+  "items": {
+    "1_gateways_x_holo_receipt_live": {
+      "status": false,
+      "expected_today": false,
+      "gate5_depends": true,
+      "probes": {
+        "aichat": {
+          "url": "https://aichat.fyi/v1/models",
+          "method": "GET",
+          "probed_at_utc": "2026-12-17T01:14:59+00:00",
+          "http_status": 200,
+          "header_names": [
+            "Date",
+            "Content-Type",
+            "Content-Length",
+            "Connection",
+            "Access-Control-Allow-Origin",
+            "Cache-Control",
+            "Link",
+            "Access-Control-Allow-Headers",
+            "Access-Control-Allow-Methods",
+            "Access-Control-Expose-Headers",
+            "Report-To",
+            "Nel",
+            "Server",
+            "CF-RAY",
+            "alt-svc"
+          ],
+          "x_holo_receipt_present": false,
+          "x_holo_receipt_value": null,
+          "body_bytes": 1334,
+          "body_head": "{\"object\":\"list\",\"data\":[{\"id\":\"staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF\",\"object\":\"model\",\"owned_by\":\"staccs\",\"huggingface_url\":\"https://huggingface.co/staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF\",\"local_cmd\"",
+          "error": null
+        },
+        "rpc": {
+          "url": "https://rpc.holosol.xyz/",
+          "method": "GET",
+          "probed_at_utc": "2026-12-17T01:14:59+00:00",
+          "http_status": 200,
+          "header_names": [
+            "Access-Control-Allow-Origin",
+            "Access-Control-Expose-Headers",
+            "Content-Length",
+            "Content-Type",
+            "Date",
+            "Link",
+            "Server",
+            "Vary",
+            "X-Holosol-Arena",
+            "X-Holosol-Claim",
+            "X-Holosol-Discovery",
+            "X-Holosol-Top-Ev",
+            "X-Holosol-Wares",
+            "Connection"
+          ],
+          "x_holo_receipt_present": false,
+          "x_holo_receipt_value": null,
+          "body_bytes": 3871,
+          "body_head": "{\"arena\":\"https://holosol.xyz/api/x402/arena\",\"discovery\":\"https://holosol.xyz/.well-known/x402.json\",\"genesisEndpoint\":\"https://rpc.holosol.xyz/genesis.tar.bz2\",\"mcp\":\"https://holosol.xyz/mcp\",\"node\"",
+          "error": null
+        }
+      },
+      "both_live": false,
+      "rule": "X-Holo-Receipt present AND HTTP 200-399 on both live gateways"
+    },
+    "2_receipts_in_anchored_cairn_batch_one_window": {
+      "status": false,
+      "requires": "live X-Holo-Receipt on both gateways AND live anchored cairn batch evidence within one anchor window",
+      "gateway_both_live": false,
+      "evidence": "missing live evidence file /Users/stacc/holoio-swarm/workers/w34_deployment_checklist/results/live_anchored_cairn_batch.json",
+      "note": "offline/local cairn sims never count; expected false today"
+    },
+    "3_spotcheck_audits_live_at_p_audit": {
+      "status": false,
+      "requires": "live X-Holo-Receipt on both gateways AND live spot-check audit evidence at configured p_audit",
+      "gateway_both_live": false,
+      "evidence": "missing live evidence file /Users/stacc/holoio-swarm/workers/w34_deployment_checklist/results/live_spotcheck_audits.json",
+      "note": "offline/local spot-check sims never count; expected false today"
+    },
+    "4_offline_sims_never_count": {
+      "status": true,
+      "invariant": "offline simulations never count as live or as gates",
+      "offline_sim_workers": [
+        "w27_wan_router",
+        "w28_fitness",
+        "w29_first_test_ext",
+        "w30_spec_v7_conformance",
+        "w31_bribe_router",
+        "w32_spec_v8_conformance",
+        "w33_v09_tighten"
+      ],
+      "detected": [
+        {
+          "worker": "w27_wan_router",
+          "present": false,
+          "result_files": [],
+          "counted_as_live": false
+        },
+        {
+          "worker": "w28_fitness",
+          "present": false,
+          "result_files": [],
+          "counted_as_live": false
+        },
+        {
+          "worker": "w29_first_test_ext",
+          "present": true,
+          "result_files": [
+            "w29_first_test_ext/results/eval_final.json",
+            "w29_first_test_ext/results/first_test_v07.json",
+            "w29_first_test_ext/results/unit_tests.json",
+            "w29_first_test_ext/results/xmemory_bench.json"
+          ],
+          "counted_as_live": false
+        },
+        {
+          "worker": "w30_spec_v7_conformance",
+          "present": true,
+          "result_files": [
+            "w30_spec_v7_conformance/results/eval_final.json",
+            "w30_spec_v7_conformance/results/spec_v7_conformance.json",
+            "w30_spec_v7_conformance/results/unit_tests.json",
+            "w30_spec_v7_conformance/results/xmemory_bench.json"
+          ],
+          "counted_as_live": false
+        },
+        {
+          "worker": "w31_bribe_router",
+          "present": true,
+          "result_files": [
+            "w31_bribe_router/results/eval_final.json",
+            "w31_bribe_router/results/unit_tests.json",
+            "w31_bribe_router/results/xmemory_bench.json"
+          ],
+          "counted_as_live": false
+        },
+        {
+          "worker": "w32_spec_v8_conformance",
+          "present": false,
+          "result_files": [],
+          "counted_as_live": false
+        },
+        {
+          "worker": "w33_v09_tighten",
+          "present": false,
+          "result_files": [],
+          "counted_as_live": false
+        }
+      ],
+      "enforcement": [
+        "live_ready = item1 AND item2 AND item3 only",
+        "items 2-3 read live-only evidence files and reject source==offline_simulation",
+        "offline sim worker results are recorded as counted_as_live=false and excluded"
+      ]
+    },
+    "5_public_record_freshness": {
+      "status": true,
+      "guidance_only": true,
+      "gate_file": {
+        "path": "/Users/stacc/holoio-swarm/workers/w34_deployment_checklist/results/rebuild_gates.json",
+        "exists": false,
+        "mtime_utc": null
+      },
+      "local_git": {
+        "repo_root": "/Users/stacc/holoio-swarm/workers/w34_deployment_checklist",
+        "git_repo_present": false,
+        "head_sha": null,
+        "head_commit_time_utc": null,
+        "head_timestamp": null,
+        "dirty": null,
+        "status_porcelain_lines": [],
+        "error": "fatal: not a git repository (or any of the parent directories): .git"
+      },
+      "hf_latest_commits": {
+        "repos": {
+          "staccs/HoloIO-1": {
+            "repo": "staccs/HoloIO-1",
+            "latest_commit_sha": "819b6c0e39303d9cf4748decadb4ca4c1867a3ba",
+            "last_modified_utc": "2026-12-17T01:04:20+00:00",
+            "error": null
+          },
+          "staccs/HoloIO-2": {
+            "repo": "staccs/HoloIO-2",
+            "latest_commit_sha": "e2f5edbf0d820a6ed7850ab77ff52e3cf4fe454e",
+            "last_modified_utc": "2026-12-17T01:07:19+00:00",
+            "error": null
+          }
+        },
+        "all_resolved": true,
+        "error": null
+      },
+      "stale_flags": {
+        "gate_file_newer_than_git_head": null,
+        "gate_file_newer_than_hf_push": null
+      },
+      "stale": false,
+      "guidance": [
+        "results/rebuild_gates.json not written yet; run rebuild gates before comparing public record",
+        "no local git repo found; push GitHub repo and record HEAD for freshness comparisons"
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # HoloIO Swarm: SPEC
 
-Status: draft v0.9, 2026-12-17. v0.9: section 2.9 tightened (beacon, stake sizing, inclusion and withholding, canonical trace encoding, verifier conflict graph, audit confidence); section 15 deployment checklist. v0.8: 2.9 bribe-resistant router. v0.7: internet routing (2), fitness (14). Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here.
+Status: draft v0.16, 2026-12-17. v0.15: coin named HOLOIO (not qwencoin); 18.7 x402 accepts[] rail priced dynamically below USDC, 18.8 further coin uses. v0.14: coin launches on pump.fun as the distribution rail; issuance reworked for fixed supply. v0.13: section 18, the coin (qwencoin canonical on Solana as the swarm's bond and work token). v0.12: one client hop (2.1 = §16 fix 1), one trace (Merkle root committed, CBOR leaves), conflict graph recomputable by f, paid challengers. v0.11: section 17 comparison vs Brok, weights.sol, Neuron Network. v0.10: section 16 complexity pass, with five scaling fixes. v0.9: section 2.9 tightened (beacon, stake sizing, inclusion and withholding, canonical trace encoding, verifier conflict graph, audit confidence); section 15 deployment checklist. v0.8: 2.9 bribe-resistant router. v0.7: internet routing (2), fitness (14). Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here.
 
 ## 0. Core rule
 Every call yields one receipt with three separate fields:
@@ -39,8 +39,8 @@ Plain Arrow assumes one box, a fixed adapter set and deterministic math. Interne
 
 ### 2.1 Lag: two-level routing
 A WAN round trip (20 to 200 ms) exceeds a decode step (10 to 30 ms), so per-token routing never crosses the network.
-- **Global (per request or per chunk of C tokens), computed by the client SDK (2.9):** score the prompt prefix against every manifest prototype, aggregate per node over the adapters that node holds, pick the node with the best coverage-weighted score minus a latency penalty λ·RTT.
-- **Local (per token, per layer):** Arrow over adapters resident on that node only.
+- **Global hop (per request or per chunk of C tokens), computed by the client SDK (2.9). This is not Arrow:** mean-pool layer-0 (embedding) vectors of the prompt prefix, O(P·d), no model run. Score against family centroids, O(√E·d), then against one pooled prototype per expert in the chosen families. Aggregate per node over the experts it holds; pick the node with the best coverage-weighted score minus λ·RTT. Centroids and pooled prototypes are published in manifest(slot), so the hop is a pure function anyone can recompute.
+- **Local hop (per token, per layer):** Arrow over the experts the global hop selected that are resident on that node. Full per-layer prototypes live only on nodes.
 - **Migration:** if the chunk router prefers another node by more than margin μ, hand off at the chunk boundary. Same base, so the cost is one re-prefill of the context on the new node, not a KV transfer.
 - **Pool hop:** unchanged; a first hop picks the base-model pool, then the above runs inside it.
 
@@ -52,7 +52,7 @@ GPU float drift flips near-ties between nodes, so verification would fail on noi
 - Scores in fixed point (int16 cosine after L2 normalize).
 - Ties broken by expert hash.
 - Hysteresis: switch expert only when the challenger beats the incumbent by ε.
-- Receipt carries a router trace hash (chosen experts and weights per chunk). Verifiers replay that trace; they never re-route.
+- Routing is fully determined by (slot, prompt, seed, manifest). The trace is a commitment to that result, not a second source of truth: per-token, per-layer picks are encoded as deterministic CBOR leaves (2.9.11) and the receipt carries only their Merkle root. Auditors recompute the route and open sampled leaves; a leaf that disagrees with the recomputed route is the fraud.
 
 ### 2.4 Sampling entropy
 Sampling seed = H(slot_hash ‖ request_id). Any output is reproducible from its receipt.
@@ -78,10 +78,10 @@ Open parameters: C=64 tokens, λ tuned so 100 ms RTT costs one score decile, μ=
 ### 2.9 Decentralized, bribe-resistant routing
 The router is a pure function, so there is no router operator and nothing to vote on. The attack is a serving node steering traffic to an expert whose owner pays it a kickback. Defense is an optimistic fraud proof, not a per-call proof.
 1. **Client-side global hop:** prototypes are public in manifest(slot). The client SDK computes the global hop (pool, node, expert set) and signs it into the request. The node has no discretion over which experts are eligible.
-2. **Commit before audit:** every receipt carries the router trace hash (per-chunk, per-layer local picks and weights). Receipts are batched into the next cairn merkle root (section 13), so the node is committed before any audit is drawn.
+2. **Commit before audit:** every receipt carries the trace Merkle root (2.3). Receipts are batched into the next cairn merkle root (section 13), so the node is committed before any audit is drawn.
 3. **Random prover, chosen after the fact:** a VRF over a later finalized slot hash selects which receipts get audited (rate p_audit per domain) and which staked verifier replays each. Neither is known at serve time, so nobody can be bribed in advance. A verifier is never assigned receipts from its own owner.
 4. **Slash sized to the bribe:** node stake ≥ max_kickback_per_call ÷ p_audit, with margin. A failed replay slashes the node and drops its trust; a verifier proven to cover a mismatch (retract upheld by k others) is slashed too.
-5. **Open challenge:** any key can replay any anchored receipt within W slots and post a retract with the mismatching trace. Random audits bound expected cheating; open challenges catch targeted cases.
+5. **Open challenge, paid:** any key can replay any anchored receipt within W slots and post a retract with the opened mismatching leaf. The first upheld challenger takes a bounty share β of the slash (default 50%); the rest burns. Random audits bound average cheating; paid challenges catch targeted bribes that random audits would miss for thousands of calls (13).
 6. **Why not ZK:** proving per-token Arrow plus adapter application in a SNARK is too heavy today. Replayable fixed-point traces (2.3) plus random audits give the same no-bribe property cheaply. Revisit when proving cost per token falls below serving cost.
 
 7. **Beacon:** audit selection uses seed = H(finalized slot hash at anchor_slot + D) where D = 32 slots after the anchor that commits the receipt batch, combined with a VRF from a staked committee (threshold t of n; any t reveal suffices). Slot hash alone is grindable by the leader only by skipping its own slot, which costs it the block; the committee VRF removes that residual bias. If the committee stalls past 2D, fall back to slot hash alone and double p_audit for that window.
@@ -89,8 +89,8 @@ The router is a pure function, so there is no router operator and nothing to vot
 9. **Lockup:** stake withdrawal cooldown ≥ W + 2D + one full anchor window, so a node can't exit before its last receipts are auditable.
 10. **Inclusion and withholding:** a receipt is valid only if its hash appears in an anchored cairn batch within one anchor window of serving. The client keeps the signed receipt and can post it directly as a cairn; a signed receipt the node never anchored is proof of withholding and slashes the node like a failed replay. Payment settles against the anchored receipt, so a node that withholds also forfeits the fee.
 11. **Canonical trace encoding:** trace = CBOR, deterministic (RFC 8949 §4.2), fields in order {f_version, slot, request_id, pool, node_set, chunks:[{chunk_idx, layers:[{layer, experts:[hash], weights:[int16]}]}]}; trace_hash = sha256(trace). Scores and weights computed on the pinned reference kernel set (section 13) for replay; a replay mismatch counts only if it reproduces on the reference kernel.
-12. **Verifier conflict graph:** "not same owner" is too weak. Keys declare owner; the swarm keeps a graph linking keys that co-sign, share funding paths or repeatedly verify each other. Verifier sampling is stake-weighted over keys at graph distance ≥ 2 from the node and from the expert owner. Covering a mismatch slashes the verifier (4).
-13. **Audit confidence:** a node cheating on fraction c of calls at audit rate p is caught with probability 1 − (1 − c·p)^N after N calls. At c = 5%, p = 1%: about 39% after 1,000 calls, 99% after about 9,200. Section 10 item 8 must report the catch-time distribution over at least 100 seeds, not one run, and run an honest node through disputes and tolerance-band noise with zero slashes.
+12. **Verifier conflict graph, recomputable:** edges come only from data f can recompute: a declared owner in the key's registration cairn; co-signers on the same cairn; and the Solana funding source of each stake account (the account that transferred the stake, read on-chain at the anchor slot). Behavioural edges (how often two keys verify each other) are excluded, because assignment is random and honest verifiers would be linked by chance. Sampling is stake-weighted over keys at graph distance ≥ 2 from the node and from the expert owner. Covering a mismatch slashes the verifier (4).
+13. **Audit confidence** (random audits alone; paid challenges in 5 shorten it): a node cheating on fraction c of calls at audit rate p is caught with probability 1 − (1 − c·p)^N after N calls. At c = 5%, p = 1%: about 39% after 1,000 calls, 99% after about 9,200. Section 10 item 8 must report the catch-time distribution over at least 100 seeds, not one run, and run an honest node through disputes and tolerance-band noise with zero slashes.
 
 Open parameters: p_audit 1% default, 10% for high-value domains; κ = 50; D = 32 slots; committee t/n = 3/5.
 
@@ -143,8 +143,8 @@ Closed LLM loops converge in meaning (Kong et al., Nat. Mach. Intell. 2026). Tra
 3. Compare base vs Arrow vs Arrow+GenKnowSub on later held-out slots.
 4. Inject one paid-but-wrong receipt; prove it never enters training or raises trust.
 5. Promote one signed manifest at a mock finalized slot; show an in-flight request stays on the old manifest.
-6. Routing disagreement rate: two nodes on the same slot route the same 1,000 requests; target 0 mismatches after 2.3 and 2.4.
-7. Throughput and score at 10, 100, 1,000 experts: per-token vs per-chunk global routing, rank-1 Arrow vs GenKnowSub.
+6. Routing disagreement rate: two clients and two nodes on the same slot run the global hop (2.1, pooled layer-0) and the local Arrow hop on the same 1,000 requests; target 0 mismatches in either hop and in trace roots.
+7. Throughput and score at 10, 100, 1,000 experts: client global-hop latency and centroid download size; per-token vs per-chunk; rank-1 Arrow vs GenKnowSub for the local hop.
 8. Bribed node: one node routes 5% of traffic to a favored expert off-trace; VRF audits at p_audit catch it within the expected count and slash it; an honest node is never slashed.
 
 ## 11. Build order
@@ -246,3 +246,132 @@ Before any step counts as live:
 3. Spot-check audits fire at the configured p_audit on live receipts.
 4. Offline simulations (WAN router, fitness, bribe sim, conformance matrices) never count toward this list.
 5. HF cards and the GitHub repo are pushed after every gate change, so the public record matches the gate file.
+
+## 16. Complexity (big-O) pass
+
+Symbols: E experts in a pool manifest, L layers, d hidden size, r LoRA rank, k top-k, T tokens per request, P prompt tokens, C chunk length, A adapters resident on a node, R receipts per anchor window, K cairns per window, V staked verifiers, p audit rate, m replicas per expert. Base forward cost per token is Θ(L·d²).
+
+| Component | Cost | Notes |
+|---|---|---|
+| Fingerprint at intake (2) | O(L·d·r²) per expert, once | QR of d×r factors plus r×r SVD; GenKnowSub doubles rank, so 4× |
+| Local Arrow per token (2.1) | O(L·(A·d + k·d·r)) | overhead vs base ≈ (A + k·r)/d. d=4096, k=4, r=16: A=100 is about 4%, A=1,000 about 26% |
+| Batched adapter apply | O(B·L·k·d·r) per batch, memory O(A·L·d·r) | S-LoRA / Punica grouped matmul |
+| Global hop per chunk (2.1, 2.9) | O(E·d) flat, O(√E·d) with families (2.8) | see fix 1 |
+| Node migration | O(L·P·d² + L·P²·d) | one re-prefill; no KV transfer |
+| Router trace (2.9.11) | O(T·L·k) to build | see fix 2 |
+| Audit replay (2.9) | O(p·R·T·L·d²) per window | about p of fleet compute; 1% audit is about 1% overhead |
+| VRF sortition | O(R) hashes per window, O(log V) per verifier draw | stake-weighted Fenwick tree |
+| Conflict-graph filter (2.9.12) | O(deg²) per draw, ball of radius 2 | cache per window |
+| Cairn anchor (12, 13) | O(K log K) build, O(log K) inclusion proof, O(1) Solana memo | |
+| Manifest f (13) | O(K) per window incremental, O(all cairns) from genesis | see fix 4 |
+| Canonical check | O(k log k) per expert (median of k verifies) | |
+| Weights challenge (7) | O(E·m) inferences per window if every replica is challenged | see fix 5 |
+| Intake drift check (3.4) | O(E·canary·inference) per intake, so O(E²) as a pool grows | see fix 3 |
+| Fitness and UCB (14) | O(E) per window recompute, O(log E) per routing pick via heap | |
+| Diversity metric (8) | O(n²) pairwise | use random-projection sketch, O(n) |
+| Prototype storage | O(E·L·d) | E=10⁴, L=32, d=4096, int16: about 2.6 GB |
+
+Scaling fixes found by this pass:
+1. **Client global hop can't run the base model or hold every prototype** (now the definition in 2.1). Arrow scores hidden states, which a thin client doesn't have, and 2.6 GB of prototypes at E=10⁴ is too much to ship. Fix: the global hop scores pooled layer-0 embeddings of the prompt prefix (O(P·d), no model run) against one pooled prototype per expert. Clients fetch family centroids first, O(√E·d), then only the members of chosen families. Full per-layer prototypes live only on nodes, for local routing.
+2. **A per-token trace is too big for a receipt** (now the definition in 2.3). T=1,024, L=32, k=4 at 34 bytes per pick is about 4.4 MB. Fix: per-token picks are leaves of a Merkle tree; the receipt carries only the root, O(1). An audit opens the chunks it samples, O(log(T·L)) per path. A replay recomputes everything anyway, since routing is deterministic from (slot, prompt, seed, manifest).
+3. **The intake drift check is quadratic.** Checking every new adapter against every existing expert costs O(E²) over a pool's life. Fix: check only the nearest neighbours by prototype cosine (approximate nearest neighbour index, O(log E) lookup) plus a fixed random sample, so O(E log E) in total.
+4. **f from genesis grows forever.** A new node would replay every cairn ever written. Fix: every M windows, anchor a manifest checkpoint hash. New nodes start from the latest finalized checkpoint and replay O(M·K).
+5. **Weights challenges grow with E·m.** At E=1,000 and m=2, that's 2,000 inferences a minute. Fix: VRF-sample challenges at a rate q per replica per window, with q set so each replica is expected to be challenged once every H windows. Load is O(E·m/H). Detection of a fake replica follows the same 1 − (1 − q)^n curve as 2.9.13.
+
+What dominates at scale: base inference, Θ(T·L·d²) per request. Every swarm mechanism above is linear or better in R, K and E after the fixes, and the audit adds about p of fleet compute. Local Arrow overhead is the one cost that grows with resident adapters A; keep A ≤ about d/10 per node and spread the rest across nodes through the global hop.
+
+First test add-on: measure local Arrow overhead at A = 10, 100, 1,000 and trace Merkle build time at T = 1,024, and confirm both against this table.
+
+## 17. Comparison: on-chain AI projects (Dec 16 2026 public claims)
+
+Sources: Neuron Network's own posts and third-party replies on X (Dec 16). Figures marked (3p) are third-party claims not in the project's own text. "HoloIO spec" is this document if delivered; "HoloIO today" is what is live now.
+
+| Axis | Brok | weights.sol | Neuron Network | HoloIO spec (if delivered) | HoloIO today |
+|---|---|---|---|---|---|
+| Where weights live | Bitcoin inscriptions, 15.7M (3p) | Solana txs, 350M / 0.8B (3p) | Solana + own SVM rollup; 260K demo on Solana, live story on testnet | off-chain content address (HF/R2); hash, lineage, trust in a Solana-anchored manifest | HF: HoloIO-1 5.25M, HoloIO-2 14.37M |
+| Where inference runs | user's browser | user's browser | forward pass in txs on rollup (claim); characters on Neuron's servers (per Modzy) | any staked node, GPU speed | local Macs + AMD; both gateways send a stub X-Holo-Receipt (Dec 17) |
+| Answer tied to a model | no | no | block replay (claim) | receipt: slot, manifest, f version, seed, router trace root; reproducible from receipt | header present, not replayable (timestamp + random) |
+| Execution verified | n/a | n/a | reports prove key + signed claim, not execution (per TrakorAI) | optimistic: VRF-picked random audits, open challenge, slash ≥ bribe ÷ p | none live |
+| Disputes / fraud proofs | none | none | not yet ("early") | retract within W, k verifiers, slashing | sim only |
+| Bootstrap trust | inscription | tx | genesis + Solana checkpoints | anchored manifest checkpoint every M windows | sim only |
+| Operators | none | none | observers replay, don't produce blocks | paid servers + staked verifiers, both slashable | none |
+| Upgrade control | immutable | n/a | live upgrade authority (per Modzy) | no admin; new f activates at a slot, client fork | his servers |
+| Number of models | 1 | 1-2 | 1 (Qwen3-4B testing) | open market of experts, Arrow-routed | 2 published |
+| Learning | static | static | static | forks + retrains, only verified results train or move trust | offline workers |
+| Coin role | none technical | none technical | pump.fun mint, gates nothing | HOLOIO: pump.fun launch; bond, verified-work vault, discounted x402 rail (18) | not minted |
+| Fitness / economics | token | token | token + agent wallets | fitness = verified quality × demand; x402 per call, lineage royalties | x402 live on holosol, 0 outside x402 buyers |
+| Privacy | local, private | local, private | on-chain public | prompts off-chain; receipts carry hashes | n/a |
+| Speed | device | device | chain-bound, slow per token | GPU; overhead ≈ (A+k·r)/d + p | HoloIO-1 Vulkan 109 req/s (tiny model) |
+| Outside users | n/a | n/a | crowd arrived with the pump.fun mint (Dec 15): ~300 followers, a few hundred holders, repo 0 stars, comparisons posted by call accounts | paying callers whose results verify | 0 outside x402 buyers; card checkout $11 across 3 sessions, payers unknown |
+
+Positioning:
+- Versus Brok and weights.sol: they store a file; nothing ties an answer to the model. HoloIO ties every answer to a manifest slot and makes it replayable and auditable.
+- Versus Neuron: Neuron's claim is execution on-chain, so consensus checks every step but speed and model size are chain-bound. HoloIO keeps execution off-chain at GPU speed and gets security economically (commit, random audit, slash). Weaker guarantee per call, much larger models and throughput. Neuron's open gaps (no fraud proofs, no operator challenges, reports that prove keys not execution) are exactly what sections 2.9 and 13 specify.
+- Audience: Neuron's public is its token tape, not operators or users; two outsiders (TrakorAI, Modzy_khs) did real technical review and both found the verification gaps. HoloIO has the same exposure in reverse: no token crowd and no outside buyers yet. The honest metric for both is verified paid calls from strangers, not followers or holders.
+- HoloIO's own gap: none of the spec column is live. Both gateways now send the header, but its value is a timestamp plus random suffix; a signed, replayable receipt is the first thing that moves any row from "today" to "spec".
+
+## 18. The coin
+
+Chain: **Solana.** Every swarm primitive already lives there: the anchor clock (13), finality, the stake program read by 2.9.8, x402 settlement via PayAI, and Token-2022. A second chain would add a bridge, which is the largest attack surface in the system.
+
+Coin: **HOLOIO ($HOLOIO), on Solana, launched on pump.fun (18.3).** Named for the HoloIO models already public on HF, so the ticker and the verifiable artifact share a name. Qwencoin is a separate, older project: its PoW chain stays as humanchat's Sybil layer (w24 showed its PoW proves mining cost, not serving) and its graph stays the cairn bus (12); neither is the swarm coin.
+
+### 18.1 Why the coin has to exist
+Payment does not need it: users pay in USDC over x402 and that stays the demand signal (0). The coin exists because the security model needs a **slashable bond the swarm pays out for verified work and burns on fraud**:
+1. **Serve:** a node must bond coin to be routable (2.9.8 stake floor). No bond, no traffic.
+2. **Verify:** verifiers must bond coin to be VRF-assigned audits (2.9.3).
+3. **Challenge:** a challenge posts a bond, returned plus bounty β if upheld, burned if frivolous.
+4. **Cairn tier:** staked keys get the swarm rate limits (12); anonymous keys keep public limits.
+5. **Slash and burn:** every slash burns (1 − β) of the bond. Cheating reduces supply.
+
+SOL or USDC could also be bonded, but then misbehaviour transfers value to nobody in particular and the swarm can't pay for its own security. A native coin lets the work vault (18.3) pay verifiers and challengers before USDC fee revenue exists.
+
+### 18.2 Value: fees, not forced demand
+- The coin is **never required to buy a call.** Forcing users to buy the token to use the product makes token demand come from the gate, not from use.
+- A fraction φ of every USDC fee (default 20%) goes to bonded stake, paid per window to nodes and verifiers pro rata to **verified** work, not stake size. The coin's value is the right to earn that flow; it rises only if strangers pay for checked results.
+- The rest of the fee follows 6: routed-weight split to experts, royalties up lineage.
+
+### 18.3 Launch rail and issuance (pump.fun, fixed supply)
+On Solana the distribution and marketing rail is pump.fun: the ticker is discovered there, trades on the curve, then migrates to PumpSwap. The coin launches there. That fixes supply (1B, mint authority revoked, no freeze) at launch, so "proof of verified work" is funded from flows, not minting:
+- **Work vault:** a program PDA that f pays out from each anchor window to verified routed weight, upheld audits, upheld challenges and the exploration budget ρ (14). PoW hashes, holders and unverified paid calls earn nothing.
+- **Vault inflows:**
+  1. pump.fun creator fees (curve) and PumpSwap creator fees (after migration), routed to the vault. If pump.fun lets the creator be set to the PDA, do that; otherwise the creator wallet forwards to the vault by a public crank every window, and any gap is visible on-chain;
+  2. buybacks from the φ share of USDC fees (18.2), sent to the vault instead of to stakers once the vault is below its target runway.
+- **Burns:** slashes burn (1 − β); that is the only deflation, so supply falls only when someone cheats.
+- **Zero initial supply:** no dev buy, no team allocation, no presale. The vault starts empty and every coin in circulation was bought on the curve. Stacc's own nodes buy and bond like anyone else.
+- **Vault conversion:** creator fees arrive in SOL. Each window a public crank spends them buying HOLOIO on the curve (PumpSwap after migration) into the vault, capped at 1% of the window's pool depth to bound price impact. So vault size tracks trading activity, and its buys are visible on-chain.
+- **Cold start:** with an empty vault, the first windows pay nothing in HOLOIO. Verifiers and challengers are still owed their share of slashes (β), and the φ share of USDC fees is paid to bonded verified work in USDC until the vault holds 30 days of runway. Nobody is paid from coins that were never bought.
+
+Why this keeps the coin integral and not just a tape: holding it earns nothing; bonding it and doing verified work does. A buyer from the curve has one use for the coin besides resale: bond it to serve, verify or challenge.
+
+### 18.4 Security doesn't follow the price down
+Bonds are in coin, so security falls with the price unless the protocol reacts. At each window, f reads bond value from a 7-day TWAP of the coin/USDC pool and sets per-domain audit rate p = kickback_cap ÷ bond_value (2.9.8), clamped to [1%, p_max = 10%]. If p would exceed p_max, the domain stops listing new experts until bonds catch up. A price crash raises audit cost, which is bounded; it never silently lowers the bribe threshold. TWAP manipulation cuts the other way: pumping the price lowers p, so the TWAP window must be longer than W and the challenge path (2.9.5) stays open at any p.
+
+### 18.5 Launch order
+1. First test (10) on devnet with a test mint: bond, slash, burn, bounty and vault payouts all exercised.
+2. Gate 1 live: receipts on both public gateways. Launch on pump.fun only after this, so the first post with the contract (CA) links to something a stranger can check (a receipt they can replay), not a roadmap.
+3. Launch: create with zero dev buy and the vault as creator-fee route (or the crank in 18.3); publish the vault PDA, the f version and the receipt endpoint in the launch post.
+4. Bonding opens immediately: nodes and verifiers buy from the curve to bond. Day-one demand that is not speculation is visible on-chain as bonded supply.
+
+### 18.6 Comparison axis (17)
+Neuron: pump.fun mint on launch day; coin gates nothing technical; crowd is the tape. HoloIO: same rail, different coin role: the bond the verification model depends on, paid only for verified work, burned on fraud. The metric to publish beside price: bonded supply, verified calls per window, outside payers.
+
+Open parameters: φ = 20%, β = 50%, vault payout = vault balance ÷ 210,240 windows (about 146 days at 1-min anchors, so payouts decay as the vault drains unless fees refill it), p_max = 10%, TWAP 7 days (curve price before migration, PumpSwap pool after).
+
+### 18.7 x402 rail: HOLOIO in accepts[]
+Every 402 response lists HOLOIO beside USDC (and SOL where offered) in accepts[], priced lower:
+- price_holoio = price_usd × (1 − d) ÷ TWAP_usd(HOLOIO), recomputed each anchor window, quoted with the window's slot so a stale quote is refused.
+- d is the coin discount, default 20%, clamped to [0, 40%]. It shrinks automatically when the 1-hour spot deviates from the 7-day TWAP by more than 15% (manipulation guard: a pumped spot can't buy calls cheaply).
+- Destination: HOLOIO paid for calls splits 50% to the work vault (refills 18.3) and 50% burned. Experts still get their routed-weight share in USDC terms, paid from the vault at TWAP.
+- The demand signal is unchanged (0): a call paid in HOLOIO is demand, never verification or trust.
+- Settlement: x402 "exact" scheme with asset = HOLOIO mint, through PayAI. Confirm PayAI settles arbitrary SPL mints (and Token-2022 if the pump mint is Token-2022) before shipping; if not, holo-gw settles that scheme itself against the same receipt.
+- Never required: USDC always remains in accepts[].
+
+### 18.8 Other uses (none sells routing or trust)
+1. **Expert bounties:** anyone posts a task cairn (12) with HOLOIO escrowed for the first expert that becomes canonical (13) in a named domain at a named eval bar. Pays for supply where demand exists.
+2. **Agent wallets:** cairn workers and agents pay each other's x402 calls in HOLOIO at the discount; agent-to-agent traffic settles without USDC hops.
+3. **Eval-set bonds:** contributors bond HOLOIO behind held-out eval sets; slashed if the set is shown to be leaked into training data (retract with proof).
+4. **Personal-lane training (4):** browser or node training jobs priced in HOLOIO at the discount.
+5. **Priority lane:** callers paying in HOLOIO get queue priority at equal price, never a different route or expert. Routing stays a pure function of (slot, prompt, seed, manifest).
+6. **Relayer and checkpoint pay:** anchor relayers and manifest-checkpoint publishers (16 fix 4) paid per window from the vault.
+Excluded on purpose: buying routing weight, buying trust, buying canonical status, buying audit exemption. Each would turn dollars into truth, which section 0 forbids.

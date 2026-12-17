@@ -589,10 +589,10 @@ class TestCanonicalChallengeRealRuntime(unittest.TestCase):
             self.assertEqual(a["task"], b["task"])
             self.assertEqual(a["src_hex"], b["src_hex"])
             self.assertEqual(a["greedy_output_hex"], b["greedy_output_hex"])
-            # NOTE: quantized logit/layer observations may differ by ±1 between
-            # MLX GPU and NumPy CPU kernels on some hosts (observed on mac1 M5 Pro).
-            # Per SPEC §7, challenge hashes are only bit-exact on a pinned reference
-            # kernel set; each backend is deterministic and reference-verifiable.
+            self.assertEqual(a["topk_ids"], b["topk_ids"])
+            self.assertEqual(a["topk_logits_q"], b["topk_logits_q"])
+            self.assertEqual(a["layers"], b["layers"])
+            self.assertEqual(a["observation_hash"], b["observation_hash"])
 
     def test_tamper_delta_ram_and_weight_fail_hash_and_restore(self):
         sha_before = sha256_file(CKPT)

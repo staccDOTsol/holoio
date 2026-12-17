@@ -1,0 +1,219 @@
+{
+  "gated_order": "REBUILD v0.2: step N starts only after step N-1 named check PASS; corrected 2026-12-17 for real signed receipt",
+  "gate1_receipt_headers_pass": false,
+  "gate1_receipt_headers_pass_local_demo": false,
+  "gate1_header_present_both": true,
+  "gate1_signed_receipt_fields_valid_and_replayable": false,
+  "gate1_scope": "HEADER PRESENT ONLY on both live gateways (temporary timestamp+random X-Holo-Receipt, no slot/manifest/f/seed/trace root, not replayable). Gate 1 does not pass until signed three-field receipt fields validate and the call replays.",
+  "live_gateway_header_probe": {
+    "aichat_v1_models": {
+      "reachable": true,
+      "header_present": true,
+      "signed_receipt_format": false,
+      "receipt_fields_valid": false,
+      "body_commitment_matches": false,
+      "replay_body_matches": false,
+      "replayable": false,
+      "valid_signed_receipt": false,
+      "http": 200,
+      "header_names": [
+        "x-holo-receipt"
+      ],
+      "x_holo_receipt": true,
+      "header_sample": "holoio.v1.1797471128506.dbb657e2",
+      "receipt_error": "not hr1.<key_id>.<payload_b64>.<mac_b64> (got timestamp+random or unknown format)",
+      "note": "header present only (temporary timestamp+random value); not a signed three-field receipt, not replayable"
+    },
+    "holo_gw_rpc": {
+      "reachable": true,
+      "header_present": true,
+      "signed_receipt_format": false,
+      "receipt_fields_valid": false,
+      "body_commitment_matches": false,
+      "replay_body_matches": false,
+      "replayable": false,
+      "valid_signed_receipt": false,
+      "http": 200,
+      "header_names": [
+        "x-holo-receipt",
+        "x-holosol-arena",
+        "x-holosol-claim",
+        "x-holosol-discovery",
+        "x-holosol-top-ev",
+        "x-holosol-wares"
+      ],
+      "x_holo_receipt": true,
+      "header_sample": "holoio.v1.1797471128908.20665.1d619e403a6c1a2a0f716bd0",
+      "receipt_error": "not hr1.<key_id>.<payload_b64>.<mac_b64> (got timestamp+random or unknown format)",
+      "note": "header present only (temporary timestamp+random value); not a signed three-field receipt, not replayable"
+    },
+    "live_header_deployed": true,
+    "live_receipts_valid_and_replayable": false
+  },
+  "gate5_status": "BLOCKED: header does not gate /v1/models on a manifest; requires signed replayable receipt + live manifest gating evidence",
+  "gate5_hard_condition": "step 5 cannot PASS until signed X-Holo-Receipt fields validate + replay on both gateways AND /v1/models is gated on manifest(slot) live",
+  "gate6_status": "MEASURED_DROPPED: cost measurement dropped the expert_hash header rule (not a PASS gate)",
+  "spec10_offline_first_test_harness_all_checks_true": true,
+  "spec10_note": "separate offline prerequisite check; REBUILD order step 4 is FTL simulate-as-verify (not started until step 3 passes); SPEC 10 does not unlock FTL",
+  "steps": [
+    {
+      "step": 1,
+      "name": "X-Holo-Receipt header on aichat + holo-gw (manifest /v1/models)",
+      "worker": "w20_receipt_headers",
+      "status": "HEADER_ONLY",
+      "checks": {
+        "tests_rc0": true,
+        "evidence_all_true": true,
+        "live_header_present_both": true,
+        "live_signed_receipt_fields_valid_and_replayable_both": false
+      },
+      "location": "mac1",
+      "tests_tail": "----------------------------------------------------------------------\nRan 23 tests in 0.004s\n\nOK",
+      "live_gateway_check": {
+        "aichat_v1_models": {
+          "reachable": true,
+          "header_present": true,
+          "signed_receipt_format": false,
+          "receipt_fields_valid": false,
+          "body_commitment_matches": false,
+          "replay_body_matches": false,
+          "replayable": false,
+          "valid_signed_receipt": false,
+          "http": 200,
+          "header_names": [
+            "x-holo-receipt"
+          ],
+          "x_holo_receipt": true,
+          "header_sample": "holoio.v1.1797471126848.73f75ab9",
+          "receipt_error": "not hr1.<key_id>.<payload_b64>.<mac_b64> (got timestamp+random or unknown format)",
+          "note": "header present only (temporary timestamp+random value); not a signed three-field receipt, not replayable"
+        },
+        "holo_gw_rpc": {
+          "reachable": true,
+          "header_present": true,
+          "signed_receipt_format": false,
+          "receipt_fields_valid": false,
+          "body_commitment_matches": false,
+          "replay_body_matches": false,
+          "replayable": false,
+          "valid_signed_receipt": false,
+          "http": 200,
+          "header_names": [
+            "x-holo-receipt",
+            "x-holosol-arena",
+            "x-holosol-claim",
+            "x-holosol-discovery",
+            "x-holosol-top-ev",
+            "x-holosol-wares"
+          ],
+          "x_holo_receipt": true,
+          "header_sample": "holoio.v1.1797471127324.20566.b4dca8e6bfc46ef6431dd839",
+          "receipt_error": "not hr1.<key_id>.<payload_b64>.<mac_b64> (got timestamp+random or unknown format)",
+          "note": "header present only (temporary timestamp+random value); not a signed three-field receipt, not replayable"
+        },
+        "live_header_deployed": true,
+        "live_receipts_valid_and_replayable": false
+      },
+      "reason": "header present only on both gateways: temporary timestamp+random value has no slot/manifest/f/seed/trace root and does not replay; signed three-field receipt required (w41_real_receipt)",
+      "gate1_named_checks_pass": false
+    },
+    {
+      "step": 2,
+      "name": "qwg/cairn/1 + swarm keys on graph; stale vouch/tips ignored; fresh-cairn bond; paid relay",
+      "worker": "w25_graph_vouch_stake",
+      "status": "BLOCKED",
+      "reason": "previous step (step 1) not PASS"
+    },
+    {
+      "step": 3,
+      "name": "Anchor timer on chi-1 (1-min merkle root memo)",
+      "worker": "w21_anchor_timer",
+      "status": "BLOCKED",
+      "reason": "previous step (step 2) not PASS"
+    },
+    {
+      "step": 4,
+      "name": "FTL verify simulate-as-verify (first real measurement); gate = five SPEC 10 first-test checks",
+      "worker": "w22_ftl_verify",
+      "status": "BLOCKED",
+      "reason": "previous step (step 3) not PASS; first_test_checks=True"
+    },
+    {
+      "step": 5,
+      "name": "Manifest-driven /v1/models (Arrow over manifest(S))",
+      "worker": "w20_receipt_headers",
+      "status": "BLOCKED",
+      "checks": {
+        "tests_rc0": true,
+        "evidence_all_true": true,
+        "live_signed_receipt_fields_valid_and_replayable_both": false,
+        "live_manifest_gating_evidence": false
+      },
+      "location": "mac1",
+      "tests_tail": "----------------------------------------------------------------------\nRan 23 tests in 0.004s\n\nOK",
+      "live_gateway_check": {
+        "aichat_v1_models": {
+          "reachable": true,
+          "header_present": true,
+          "signed_receipt_format": false,
+          "receipt_fields_valid": false,
+          "body_commitment_matches": false,
+          "replay_body_matches": false,
+          "replayable": false,
+          "valid_signed_receipt": false,
+          "http": 200,
+          "header_names": [
+            "x-holo-receipt"
+          ],
+          "x_holo_receipt": true,
+          "header_sample": "holoio.v1.1797471126848.73f75ab9",
+          "receipt_error": "not hr1.<key_id>.<payload_b64>.<mac_b64> (got timestamp+random or unknown format)",
+          "note": "header present only (temporary timestamp+random value); not a signed three-field receipt, not replayable"
+        },
+        "holo_gw_rpc": {
+          "reachable": true,
+          "header_present": true,
+          "signed_receipt_format": false,
+          "receipt_fields_valid": false,
+          "body_commitment_matches": false,
+          "replay_body_matches": false,
+          "replayable": false,
+          "valid_signed_receipt": false,
+          "http": 200,
+          "header_names": [
+            "x-holo-receipt",
+            "x-holosol-arena",
+            "x-holosol-claim",
+            "x-holosol-discovery",
+            "x-holosol-top-ev",
+            "x-holosol-wares"
+          ],
+          "x_holo_receipt": true,
+          "header_sample": "holoio.v1.1797471127324.20566.b4dca8e6bfc46ef6431dd839",
+          "receipt_error": "not hr1.<key_id>.<payload_b64>.<mac_b64> (got timestamp+random or unknown format)",
+          "note": "header present only (temporary timestamp+random value); not a signed three-field receipt, not replayable"
+        },
+        "live_header_deployed": true,
+        "live_receipts_valid_and_replayable": false
+      },
+      "reason": "header present only / not a signed replayable receipt; and live manifest-gated /v1/models has not passed (needs live signed receipt fields+replay and live_manifest_gating.json evidence)"
+    },
+    {
+      "step": 6,
+      "name": "qwencoin expert_hash: cost measurement at 10 vs 100 experts first; header rule only if scales",
+      "worker": "w24_expert_hash_header",
+      "status": "MEASURED_DROPPED",
+      "reason": "measured: PoW mining-time Sybil cost only; expert_hash header rule dropped per measurement recommendation (not a PASS gate)",
+      "measurement_decision": "drop_expert_hash_header_rule",
+      "measurement_note": "header rule dropped"
+    },
+    {
+      "step": 7,
+      "name": "hfindex intake: Arrow fingerprint + claim cairns",
+      "worker": "w23_hfindex_intake",
+      "status": "BLOCKED",
+      "reason": "previous step (step 6) not PASS"
+    }
+  ],
+  "pass_count": 0
+}

@@ -1,172 +1,60 @@
 ---
 license: mit
-tags: [holoio, byte-level, holographic, hrr, fhrr, vsa, qwenputer, in-weight-memory, tcp, udp, bittorrent, tor-v3, xmemory, agent-memory, vulkan, gguf]
+tags: [holoio, byte-level, byte-native, holographic, hrr, fhrr, vsa, qwenputer, in-weight-memory, dns, http, bittorrent, xmemory, directml, amd]
 library_name: custom
 pipeline_tag: text-generation
 ---
 
-# HOLOIO-1 — all I/O is bits n bytes
+# HOLOIO-2 — 14.37M byte-native I/O model (polish2)
 
-**One byte-native model: learned byte weights + compiled in-weight circuits + an FHRR/VSA hologram organ + DeltaRAM. No tokenizers, no modality glue, no external protocol/crypto tools at inference.**
+**Fresh held-out seed 7007: 394/436 = 90.37% exact** · 14,371,200 params · corpus v2 (ack, bt_ext, bt_hs, bt_msg, ctx, dns_q, echo, frame, http_req, http_resp, tracker) · **not exact** (weak families remain)
 
-**100% held-out exact (276/276)** · **1,074 tok/s on AMD Radeon 8060S Vulkan** · **live Tor v3 onion HTTP 200** · **live BitTorrent swarm handshakes** · **xMemory: 2.83–4.49× throughput-equivalent vs best flat RAG at +36.1 accuracy points**
+Byte-native transformer (8 layers, dim 384, 6 heads, ff 1024, max_len 176, 272-token vocab: 256 raw bytes + 16 control) packed with in-weight circuits (`circ.*`), FHRR/VSA hologram tensors (`holo.*`) and DeltaRAM (`delta_ram.weight`) in one safetensors checkpoint.
 
-> **HoloIO Lab collection:** [huggingface.co/collections/staccs/holoio-lab](https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e) · **Code + evidence:** this repo (`code/`, `scripts/`, `evidence/`, `REPORT.md`)
+## Fresh held-out result (seed 7007, per_task=40)
 
----
+| Task | Exact | Notes |
+|---|---:|---|
+| ack | 40/40 | TCP ack math |
+| bt_ext | 40/40 | BitTorrent extension handshake |
+| bt_hs | 40/40 | 68-byte handshake |
+| bt_msg | 36/36 | peer wire framing |
+| ctx | 19/40 | 47.5%, key/value recall weak |
+| dns_q | 20/40 | 50%, label-length off-by-one |
+| echo | 39/40 | 97.5%, one dropped byte |
+| frame | 40/40 | length-prefixed copy |
+| http_req | 40/40 | HTTP/1.0 request |
+| http_resp | 40/40 | HTTP/1.0 response + body |
+| tracker | 40/40 | bencode tracker |
+| **Overall** | **394/436 = 90.37%** | byte loss 0.00775 nats, ppl 1.00778, target token acc 99.673% |
 
-## What this is
+Evidence: `evidence/eval_holoio2_seed7007.json` (fresh seed headline). Pre-polish initial release seed 3003 was 391/436 = 89.68% (pre-polish2 baseline; polish2 seed 3003 is reported separately when available).
 
-HOLOIO-1 treats every input and output — text, PNG, WAV, MP4, raw TCP/UDP packets, Tor onion identities, memory rows — as **raw bytes**. It combines three layers in one 26.4 MB safetensors checkpoint:
+## Training
 
-| Layer | What it does | Evidence |
-|---|---|---|
-| **Learned byte base** (5.25M params, 272 tokens = 256 raw bytes + 16 control) | Trained from scratch on byte-stream transcripts: echo, length-prefixed frames, BitTorrent handshake/messages, bencode tracker, in-context recall, TCP ack math (+ v2 DNS/HTTP/bt_ext) | 276/276 held-out exact; loss 0.00194 nats; token acc 99.98%; echo stress 300/300 |
-| **Compiled in-weight circuits** (`circ.*` tensors, qwenputer-style) | SHA-256/512/1/SHA3, Base32, Ed25519, Tor v3 onion derivation, RFC-1071 checksum, raw IPv4/TCP/UDP builders, Ed25519 host-key files | Verified vs hashlib/scapy/`cryptography`; ~2 ms/Tor identity; generated key accepted by real `tor 0.4.9.8` |
-| **Holograms + DeltaRAM** (`holo.*`, `delta_ram.weight` [1024×32]) | leCore-**inspired** independent 2048-D FHRR (complex-phasor VSA) codec: bind/unbind/bundle/cleanup + slot-damage probe; **not leCore engine code** (see provenance table below); plus DeltaRAM one-hot `q @ M` reads, delta-rule overwrites, temp vs persistent checkpoint memory | Exact hologram roundtrip 100% ≤64 B; 60% slot damage → 98.4% byte acc; cross-modal store cosine 1.0; persistent note synced mac1→mac2→amd |
+- Phase 1: mac1 M5 Pro, 8000 steps, corpus v2, data_seed 1101.
+- AMD Radeon 8060S DirectML polish1: 2000 steps, lr 8e-5 (`holoio2_amd_polish.safetensors`).
+- AMD Radeon 8060S DirectML polish2: 1500 steps, lr 5e-5 (targeted dns_q/ctx/frame/http_resp/bt mix; source sha256 `2eec6990de84b5e872f138ac6f01965952fe2f5fa9eb4c9312fde2c3dac4eb7b`).
+- Total optimizer steps: 11,500. Packed 97 tensors (75 model weights + 22 circuit/holo/DeltaRAM extras preserved from the pack).
 
-Trained across machines: mac1 M5 Pro (8000 steps) → mac2 M3 Pro (4000 steps) → mac1 targeted polish (1500 + 2000 steps). Total **15,500 steps**. Same weights run byte-identically on **MLX** (macOS) and **pure NumPy** (Windows/AMD), and export to **GGUF / llama.cpp Vulkan**.
+## Checkpoint
 
----
+- `model.safetensors` — 97 tensors, 62,886,874 bytes, sha256 `a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890`.
+- `config.json` — architecture + organ dims + checkpoint sha.
 
-## Headline results
+## Rebuild gate & public-deployment honesty (corrected 2026-12-17)
 
-### 1. Held-out exact match (seed 3003, 276 examples) — **276/276 = 100%**
+- **Gate 1 = HEADER_ONLY (not PASS):** both live gateways (`aichat.fyi/v1/models`, `rpc.holosol.xyz/`) send an `X-Holo-Receipt` header, but its value is a temporary timestamp+random stub (`holoio.v1.<ms>.<seq>.<hex>`). No slot/manifest/f/seed/trace root, does not replay. Gate 1 waits on a signed three-field receipt (payment, verification, slot).
+- **Gate 5 = BLOCKED:** the header does not gate `/v1/models` on manifest(slot); live manifest gating evidence is required.
+- **Gate 6 = MEASURED_DROPPED:** w24 PoW cost measurement dropped the `expert_hash` header rule (not a PASS gate).
+- `results/rebuild_gates.json`: `gate1_header_present_both: true`, `gate1_signed_receipt_fields_valid_and_replayable: false`, `pass_count: 0`. Do not cite "6 PASS".
+- **HOLOIO-2 polish2 eval rule:** fresh held-out seed 7007 (90.37%) is the headline; seed 3003 is the original set and is reported separately.
 
-| echo | frame | bt_hs | bt_msg | tracker | ctx | ack |
-|---:|---:|---:|---:|---:|---:|---:|
-| 40/40 | 40/40 | 40/40 | 36/36 | 40/40 | 40/40 | 40/40 |
+## Provenance & scope
 
-Target loss **0.00194 nats** · perplexity **1.00194** · target token accuracy **99.98%** · planted-double-byte echo stress **300/300**.
-
-### 2. xMemory — decouple before aggregate, beat RAG on accuracy AND tokens
-
-Implementation of the *Beyond RAG for Agent Memory: Retrieval by Decoupling and Aggregation* principle (`holoio/xmemory.py`): Raw Messages → Local Events → Memory Components → High-Level Groups; updates supersede stale values, stale echoes are discarded, details preserved; top-down retrieval takes a compact backbone and only expands to raw messages when uncertain.
-
-| Retriever | Accuracy | State queries | Detail | Abstain | Avg context tokens | Retrieval ms | Throughput-equivalent* |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Flat RAG hybrid k3 | 58.3% | 16.7% | 100% | 100% | 53.1 | 0.98 | 1.0× |
-| Flat RAG hybrid k5 (best RAG) | 63.9% | 27.8% | 100% | 100% | 101.4 | 0.96 | 1.0× |
-| **xMemory backbone only** | **100%** | **100%** | **100%** | **100%** | **22.6** | **0.15** | **4.49×** |
-| **xMemory top-down** | **100%** | **100%** | **100%** | **100%** | **35.8** | **0.10** | **2.83×** |
-
-\* Same decode tokens/s, no human in the loop: prompt tokens per query cut 64.7–77.7% vs best flat RAG → proportionally more answers per second. Expansion rate 17% (only uncertain queries pay raw-message cost). Full JSON: `evidence/xmemory_bench.json`.
-
-### 3. Live network depth (not just parsers)
-
-- **Live Tor v3 hidden service:** circuit-generated Ed25519 key files (seed `001122…eeff`) → hostname `htgsihh7zgzwdacexf6qg3mgcrmt3cybpq2a6hpoq5ztqvixmvfsolyd.onion`; real `tor 0.4.9.8` bootstrapped **100%**; `curl --socks5-hostname 127.0.0.1:9053 http://<onion>/` returned **HTTP 200 in 4.17 s** from the mac1 HOLOIO daemon (`evidence/tor_live_onion_http.json`).
-- **Live BitTorrent swarm:** model-generated 68-byte handshake (from the **AMD NumPy daemon**) sent to public peers discovered via real HTTP/UDP trackers; **3 live peer handshakes completed** (Ubuntu 24.04.5 ISO peer + 2 Sintel CC peers) (`evidence/live_bittorrent_swarm.json`).
-- **Raw socket send:** model-synthesized raw IPv4+UDP packet sent via admin Windows `SOCK_RAW`/`IP_HDRINCL` on AMD; ordinary UDP receiver got `HOLOIO-RAW-WIRE-OK` from peer `127.0.0.1:40001` (`evidence/amd_raw_socket.json`).
-- **Cluster E2E:** mac1 (MLX) + mac2 (MLX) + amd (NumPy) **13/13 checks each**, cross-node onion identities identical, 653 daemon requests / 0 errors across LAN + Tailscale direct Wi-Fi peers; cross-node probes 10/10 on all 9 routes (`evidence/cluster_main.json`, `evidence/probe_*.json`).
-
-### 4. AMD Radeon 8060S Vulkan (GGUF) — exact + fast
-
-Exported to GGUF (`qwen2` arch = NeoX half-split RoPE matching MLX; token-ID prompts bypass tokenizer) and served by llama.cpp Vulkan `-dev Vulkan0 -ngl 99`:
-
-| Task | Exact | Generated | Generation tok/s |
-|---|---:|---:|---:|
-| echo | yes | 16 B | 290.7 |
-| frame | yes | 7 B | 607.7 |
-| bt_hs | yes | 68 B | 1,073.8 |
-| bt_msg | yes | 17 B | 539.2 |
-| tracker | yes | 33 B | 753.2 |
-| ctx | yes | 4 B | 170.1 |
-
-20-request echo burst: **26.5 req/s**, 608.8 generated tok/s, 20/20 exact (`evidence/amd_vulkan_bench.json`). AMD GPU is also used for training via torch-directml (HOLOIO-2 polish, 14.37M params).
-
-### 5. Other organs (all tested)
-
-- **Unit/organ/runtime suite:** 8/8 sections pass (hashes, real tor, framing, scapy wire checks, hologram, DeltaRAM, runtime commands, import hygiene) (`evidence/unit_tests.json`).
-- **Persistent in-weight DeltaRAM:** `MEM_WP` on mac1 rewrote `delta_ram.weight` (checkpoint SHA `98d08e5e…→3519248f…`), synced byte-identically to mac2+amd, all nodes read the same 32-byte row; temp RAM vanished after daemon restart while persistent survived (`evidence/persist_*.json`, `temp_*.json`).
-- **Hologram:** 2048-D FHRR exact roundtrip 100% ≤64 bytes; capacity 32/64/96 B→1.0, 128 B→0.45, 192 B→0.0; graceful damage 60% slots lost → 98.4% byte accuracy, 80% → 79.7%; cross-modal store (text/PNG/WAV/MP4/binary) exact retrieval cosine 1.0, half-length and 25%-flipped probes retrieve parent.
-
----
-
-## Quickstart
-
-```bash
-# byte-transformer + circuits + hologram + DeltaRAM + xMemory runtime (MLX on macOS, NumPy elsewhere)
-python -m holoio.eval --checkpoint model.safetensors --out eval.json
-HOLOIO_CKPT=model.safetensors python tests/test_units.py
-python scripts/xmem_bench.py                       # xMemory vs flat RAG benchmark
-
-# daemon (UDP 17400 / TCP 17401, byte commands incl. xmem_add/xmem_query)
-python -m holoio.daemon --checkpoint model.safetensors --persist model.safetensors --name mac1 --log daemon.jsonl
-python -m holoio.client 100.108.126.3 onion 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f --tcp
-
-# GGUF on Vulkan (llama.cpp)
-python scripts/export_gguf.py --checkpoint model.safetensors --out holoio-1.gguf --arch qwen2
-llama-server -m holoio-1.gguf -dev Vulkan0 -ngl 99 --host 127.0.0.1 --port 8080 -c 128
-# POST /completion with {"prompt": [256,259,104,105,258], "return_tokens": true, "temperature": 0.0}
-python scripts/llama_vulkan_bench.py 8080
-```
-
-## Repository map
-
-- `model.safetensors` — 79 tensors (learned base + `circ.*` + `holo.*` + `delta_ram.weight`), sha256 `4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f`.
-- `config.json` — architecture + organ dimensions.
-- `code/holoio/` — runtime, daemon/client, MLX + NumPy models, circuits, wire, hologram, DeltaRAM, xMemory, training/eval/polish.
-- `scripts/` — export_gguf, llama_vulkan_bench, live_bittorrent_test, cluster_e2e, node_probe, xmem_bench, amd_raw_socket_test, amd_directml_polish, launch_pi_swarm.
-- `evidence/` — eval, unit tests, cluster/Tor/BitTorrent/Vulkan/raw-socket/xMemory JSON + daemon logs.
-- `REPORT.md`, `SPEC_PLAN.md` — engineering + obstacle log, HoloIO Swarm SPEC review and worker-swarm plan.
-
-## leCore provenance & truthful scope (CAPABILITIES.md crosswalk)
-
-**Independent implementation, not built on or endorsed by leCore.** HOLOIO does **not** import, vendor, or execute the leCore engine or its `UnifiedMind`/`Hypervector` APIs. `holoio/hologram.py` is an independent from-scratch NumPy implementation of a **minimal subset of public FHRR/VSA concepts described in leCore's CAPABILITIES.md**; none of leCore's reported benchmarks, numbers, or full capability surface are reproduced or claimed. HOLOIO's byte transformer, compiled in-weight circuits, DeltaRAM, byte daemon and xMemory are HOLOIO components, not leCore capabilities and not attributed to leCore:
-
-| leCore CAPABILITIES.md | HOLOIO status |
-|---|---|
-| Encoders → complex-phasor FHRR | Implemented independently (D=2048 unit-phasor codebook 256 bytes × 64 slot keys + chunk key in `holo.*` tensors) |
-| kernel verbs → bind / unbind / bundle / cleanup | Implemented as complex multiply / conjugate multiply / sum / codebook argmax. `permute` and leCore's `Hypervector` datatype are **not** implemented |
-| Damage a vector (graceful-degradation probe) | Same keep-mask methodology implemented in tests; **our own** 20-payload mean on our D=2048 64-byte codec: 60% slots zeroed → 98.4% byte accuracy / cosine 0.633; 80% → 74.8% / cosine 0.448; 90% → 39.8% / cosine 0.318. Not leCore's dim=256 numbers and not directly comparable |
-| Capacity cliff / block vectors | Shipped codec has 64 slots, so hard exact limit is 64 B (40/40 trials per length 1–64 B). Beyond-64 B numbers are a synthetic fresh-key extrapolation (50 trials): 32/64 B 100%, 96 B 96%, 128 B 56%, 192 B 0% — not a capability of the shipped codec. Larger objects use our chunk-bound descriptor + exact raw bytes. Not leCore's SATO-SEQ/seq_encode |
-| **Not used / not claimed** | UnifiedMind, autoboot/assimilation/unicron, FPE/fpefield, sparse block codes, Clifford, RNS, qFHRR quantized phase, NTT exact binding, Hadamard cleanup, FHRR resonator, transform bank, dialect emitters, GPU dispatch, farm, mesh/rendering/caustics/gems, SATO-SEQ — none are used or claimed. None of leCore's benchmark numbers are reproduced or claimed. |
-
-Holograms are a **memory/blob organ in the same checkpoint and runtime**, not a claim that the learned byte-transformer layers are holographic networks. Full audit: `docs/LECORE_PROVENANCE.md`. leCore is MIT by AnOversizedMooseWithSocks; used as inspiration/attribution, no code vendored.
-
-## Rebuild gate & public-deployment honesty
-
-- **Step 6 measurement (w24) — header rule DROPPED:** `sha256_stub` 4,768,157 H/s vs real `holoio_forward` (HOLOIO-1 5.25M forward/hash) **1,254 H/s**; baseline 22 / 10 bits for ~1 s/block/expert. At 100 experts: per-expert fixed = **87.96 s / 81.65 s per block** (fails ≤2× block time); aggregate fixed = 0.69 s / 0.64 s per block but only **0.0069 s / 0.0064 s per expert** (fails Sybil cost). Overhead negligible (0.37 ms, 3,200 B at 100). **Decision: do not add `expert_hash` to the qwencoin header at any height**; PoW is mining-time work, not serving proof (SPEC §7 stays serving proof). 16/16 checks, 13/13 tests.
-- **Vulkan stress:** shared 128-token KV cap fixed with `-np 64 --kv-unified-per-slot 128`; **600/600 exact** at concurrency 1–64, peak **109.02 req/s**, **2,714.7 gen tok/s** (`evidence/e2e/stress_amd_vulkan.json` — note: file in local results/e2e, to be synced with evidence folder).
-- **Step 1 PASS is local demo only, NOT live:** `w20` tests + mock demo pass, but live `aichat.fyi/v1/models` does not yet emit `X-Holo-Receipt` (existing headers are `X-Aichat-Receipt-Id` / `Payment-Receipt`), and `rpc.holosol.xyz` has `x-holosol-*`, not `X-Holo-Receipt`. No live gateway deployment is claimed.
-- **Gate naming:** REBUILD order step 4 = FTL simulate-as-verify (parked, not started, first real measurement). The offline SPEC §10 five-check harness passed (25/25, `all_checks_true: true`) but is a separate prerequisite and does not unlock FTL.
-- **Step 2 status:** w25 `graph_bus.py` independent probe: pre- and post-schema old vouch/tip posts score **zero** (no verify evidence, empty trust); fresh `qwg/cairn/1` verify control gives 1 evidence + trust 0.45. w25 tests/RESULT were still pending at last check; gate 2 remains BLOCKED until green.
-
-
-## Published commit registry (single source of truth)
-
-| Artifact | HF commit | Notes |
-|---|---|---|
-| `staccs/HoloIO-1` | gate-report commit `819b6c0e3930` | Gate-report + truthfulness commit; supersedes earlier `10552c75`; later docs/evidence pushes advance HF repo HEAD (query HF API for current HEAD) |
-| `staccs/HoloIO-2` | **`e2f5edbf0d82`** | Initial HOLOIO-2 release: 14.37M, v2 tasks, pre-polish2 89.68% held-out; polish2 re-eval must use fresh held-out seed |
-| `staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e` | collection | HoloIO-1 + HoloIO-2 |
-
-- **GitHub:** [staccDOTsol/holoio](https://github.com/staccDOTsol/holoio)
-
-## Honest boundaries
-
-- Holograms are a separate memory/blob organ in the runtime (independent minimal FHRR/VSA subset of public concepts described in leCore CAPABILITIES.md; no leCore code/API/benchmarks used); the learned transformer layers are not holographic networks.
-- The 5.25M transformer is trained from scratch on a synthetic byte-task corpus; exact crypto/wire/RAM/hologram organs are **compiled fixed-weight layers in the checkpoint** (qwenputer-style), not gradient-learned. Formal/exhaustive exactness evidence is in tests; spec §5 formal certificate format is still future work.
-- Live Tor test uses a real `tor` client with live circuits to our offline-`DisableNetwork 0` hidden service on localhost; no onion service is left running after the test. Live BitTorrent verified handshake-level against real public peers, not full piece download.
-- Raw wire packets are also validated by scapy checksum re-serialization and real sockets carry protocol bytes; raw-socket transmission is demonstrated on AMD admin Windows only (no root on mac1/mac2).
-- xMemory benchmark is synthetic agent-memory stream with deterministic extractive reader; paper-reported LoCoMo/PerLTQA numbers are not reproduced here.
-- AMD GPU training uses torch-directml (slower than CUDA/MLX per-step; inference on Vulkan is fast). Checkpoint metadata `step` originally said 19500 (arithmetic slip); corrected to 15500 in this repo's `model.safetensors`; weights identical.
-- HOLOIO-2 (14.37M params, v2 tasks: DNS, HTTP, bt_ext) is training in the lab and will be published separately in the HoloIO Lab collection.
-
----
-
-## Bottom line / what's next
-
-**HoloIO Lab** is building byte-native, verifiable, holographic IO models and agent memory that runs anywhere — Apple MLX, x86 NumPy, Radeon Vulkan — with receipts you can replay.
-
-- ⭐ **Collection:** [HoloIO Lab](https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e) — HOLOIO-1, HOLOIO-2, xMemory, Swarm receipts
-- 🧪 **Next:** HOLOIO-2 larger model · HoloIO Swarm first test (Arrow + GenKnowSub + gated experts + cairns) · expanded compiled circuits with formal proof artifacts
-- 🧬 **Lineage:** [qwenputer](https://github.com/divagr18/qwenputer) · [leCore](https://github.com/AnOversizedMooseWithSocks/leCore) · xMemory paper (Hu et al.) · built by [staccs](https://huggingface.co/staccs)
+- Independent implementation; no leCore code/API/benchmark claims. Hologram organ is an independent minimal FHRR/VSA subset; see `docs/LECORE_PROVENANCE.md`.
+- Not exact: ctx 19/40 and dns_q 20/40 are honest weak families; model is a research artifact, no live gateway inference wiring claimed.
+- Initial HOLOIO-2 release commit `e2f5edbf0d82`; polish2 republish commit advances HF HEAD (query HF API for current HEAD).
+- GitHub: https://github.com/staccDOTsol/holoio · Collection: https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e
 
 *MIT. Experimental research software — verify everything, trust nothing you can't replay.*
-
-## Gate 5 hard condition & polish-2 eval rule (post-review)
-
-- **Gate 5 (manifest-gated `/v1/models`) is BLOCKED until `X-Holo-Receipt` is live on BOTH `aichat.fyi/v1/models` and holo-gw (`rpc.holosol.xyz`)**; local/mock tests alone cannot pass gate 5. Live probe is executed by `scripts/rebuild_gates.py` and recorded in `results/rebuild_gates.json` (currently both lack `X-Holo-Receipt`; aichat exposes old `X-Aichat-Receipt-Id`/`Payment-Receipt` headers; rpc exposes `x-holosol-*`).
-- **Gate 1** remains local-demo-only (w20 tests/demo); it is not evidence of live deployment.
-- **HOLOIO-2 polish-2 evaluation rule:** the 89.68% on the card is pre-polish2 held-out seed 3003. Any republished polish-2 checkpoint MUST be scored on a **fresh held-out seed** (eval.py `--seed` added; e.g. 7007) as the headline number, with seed 3003 reported separately as the original set, because polish2 trained directly on the weak task families from that set.

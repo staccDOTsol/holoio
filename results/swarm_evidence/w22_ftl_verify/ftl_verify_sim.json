@@ -1,0 +1,960 @@
+{
+ "all_checks": true,
+ "cairn_semantics": {
+  "fresh_bond_and_legacy_stake": {
+   "fresh_bond_cairn": {
+    "bond_cairn_hash": "67fc5558aff88942be9ef4285618d054a39256fef0bc9944a5425a9cbebf75d9",
+    "bond_cairn_schema": "qwg/cairn/1",
+    "bonded_after": 100,
+    "class_after": "swarm",
+    "enabled_verify": true,
+    "recorded_in_ledger": true,
+    "score": 1.0,
+    "trust_after": 0.5,
+    "verify_evidence_n": 1,
+    "verify_hash": "72db7e5c63b19aca45c1450105ff35676efe1cbd9bd7a12e67654127919ba936"
+   },
+   "legacy_stake": {
+    "bond_records": [],
+    "bonded": 0,
+    "class": "staked_anonymous",
+    "credited": 1000,
+    "not_a_bond": true,
+    "trust_after_attempt": 0.0,
+    "verify_attempt_ignored_reasons": [
+     "verifier_not_staked"
+    ]
+   },
+   "unbonded_registered_verifier": {
+    "class": "anonymous",
+    "ignored": true,
+    "trust_after_attempt": 0.0,
+    "verify_attempt_evidence_n": 0
+   }
+  },
+  "self_verify": {
+   "ignored_reasons": [
+    "self_verify"
+   ],
+   "self_verify_hash": "f5ba4ef084f05c5c46163e3e75cbe531c4a1ee8a0a13ae6bfe385f85d4616a44",
+   "self_verify_ignored": true,
+   "trust_after": 0.0,
+   "verify_evidence_n": 0
+  },
+  "wrong_eval_set": {
+   "differs_from_eval_set": true,
+   "ignored_reasons": [
+    "verify_eval_set_mismatch"
+   ],
+   "other_eval_set_hash": "3c996e1a43a27e22dbc41cb655cbf26a8b8008371c036040b76a8ebecb4bc51c",
+   "trust_after": 0.0,
+   "verify_evidence_n": 0,
+   "wrong_eval_set_ignored": true
+  },
+  "wrong_verify_retract_slashed": {
+   "bad_verifier_bond_after": 0,
+   "bad_verifier_bond_before": 100,
+   "bad_verifier_slashed": 100,
+   "bad_verify_hash": "11c1341676ae821772d09a8877d562080c20dd7abf0d12a6f278266079cd1a95",
+   "evidence_after_bad_verify": 1,
+   "supporters_after_first_retract": [
+    "4afca1db6c0d03766aad2924153f7ae1526aac3063ba204738f4aa67cc52df59"
+   ],
+   "supporters_final": [
+    "4afca1db6c0d03766aad2924153f7ae1526aac3063ba204738f4aa67cc52df59",
+    "8531f0ac0abd9cba6db0ea69f58120a546f89ef8611d99b86af67d70b827168b"
+   ],
+   "trust_after_bad_verify": 0.5,
+   "trust_final": 0.0,
+   "upheld_after_first_retract": false,
+   "upheld_final": true,
+   "verify_evidence_final_n": 0,
+   "wrong_verify_retract_slashed": true
+  }
+ },
+ "cairn_trail": {
+  "positive_case": {
+   "bond_verifier": "136db16dbdc934c4058e9ee6035066ad8f1b3c5523119718f389bd79eb8b393c",
+   "bond_worker": "1dde4f3f717d521811e137f10de84c1cca4b9987ab0ace8de330cb2f00a76e02",
+   "claim": "55f07f97db599de9cc7ad73283cfa9824383f5331c6e5616daadf1c4f266068a",
+   "result": "7ce1de6aa10d8aee661b061111a2f0e6522c766a4cd58e41b3daac07dae8dc0f",
+   "result_payload_body": "29fd7f2e2439791c787ff90ee2be0d968aab6e367c77d41b07a4cdab48c6ec1b",
+   "task": "5d0c8889f0178c7241b7cb14c01d7ccc4af291751b601478eca290cfb455c599",
+   "verify": "406901b45935de246e160f76847f3b900868fee4e8b8518c788a8e3199d9be24",
+   "verify_cairn": {
+    "body": "0a8d8e116698c4bd6d043fd03674cccfc99ce779411cc96adc7ba8400fc092bd",
+    "kind": "verify",
+    "prev": "7ce1de6aa10d8aee661b061111a2f0e6522c766a4cd58e41b3daac07dae8dc0f",
+    "schema": "qwg/cairn/1",
+    "score": {
+     "eval_set": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+     "value": 1.0
+    },
+    "slot": 1056,
+    "task": "5d0c8889f0178c7241b7cb14c01d7ccc4af291751b601478eca290cfb455c599"
+   },
+   "verify_payload_body": "0a8d8e116698c4bd6d043fd03674cccfc99ce779411cc96adc7ba8400fc092bd",
+   "verify_payload_summary": {
+    "cases_passed": 8,
+    "cases_total": 8,
+    "eval_set": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+    "fraction": 1.0,
+    "pass": true,
+    "reason": null,
+    "result": "7ce1de6aa10d8aee661b061111a2f0e6522c766a4cd58e41b3daac07dae8dc0f",
+    "schema": "qwg/verify/1",
+    "task": "5d0c8889f0178c7241b7cb14c01d7ccc4af291751b601478eca290cfb455c599",
+    "value": 1.0
+   }
+  },
+  "relay": {
+   "paid_relay_env": {
+    "QWG_RELAY": "1",
+    "QWG_RELAY_PAY": "1"
+   },
+   "queued_verify_invisible_before_relay": true
+  }
+ },
+ "checks": [
+  {
+   "detail": "pool_a AAA/BBB, pool_b BBB/CCC",
+   "name": "two_dummy_pools",
+   "pass": true
+  },
+  {
+   "detail": "fee_out=19743 nofee_out=19801",
+   "name": "amm_math_constant_product_and_fee",
+   "pass": true
+  },
+  {
+   "detail": "same slot equal across instances; different slots differ",
+   "name": "slot_state_deterministic",
+   "pass": true
+  },
+  {
+   "detail": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+   "name": "eval_set_hash_64hex",
+   "pass": true
+  },
+  {
+   "detail": "score 1.0, 8/8 cases",
+   "name": "positive_single_hop_pass",
+   "pass": true
+  },
+  {
+   "detail": "2-hop AAA->BBB->CCC, score 1.0",
+   "name": "positive_multi_hop_pass",
+   "pass": true
+  },
+  {
+   "detail": "score 0.0, fraction 0.875, reason bad_route",
+   "name": "negative_bad_route_fail",
+   "pass": true
+  },
+  {
+   "detail": "score 0.0, fraction 0.875, reason expired_deadline",
+   "name": "negative_expired_deadline_fail",
+   "pass": true
+  },
+  {
+   "detail": "score 0.0, fraction 0.875, reason insufficient_output",
+   "name": "negative_insufficient_output_fail",
+   "pass": true
+  },
+  {
+   "detail": "score 0.0, fraction 0.875, reason wrong_slot",
+   "name": "negative_wrong_slot_fail",
+   "pass": true
+  },
+  {
+   "detail": "score 0.0, fraction 0.875, reason nonce_replay",
+   "name": "negative_nonce_replay_fail",
+   "pass": true
+  },
+  {
+   "detail": "score 0.0, fraction 0.875, reason state_diff_mismatch",
+   "name": "negative_state_diff_mismatch_fail",
+   "pass": true
+  },
+  {
+   "detail": "score 0.0, fraction 0.875, reason output_mismatch",
+   "name": "negative_output_mismatch_fail",
+   "pass": true
+  },
+  {
+   "detail": "9/9 matched",
+   "name": "matrix_all_match_expected",
+   "pass": true
+  },
+  {
+   "detail": "every verify cairn: schema qwg/cairn/1, kind verify, score{value,eval_set=esh}, prev=result",
+   "name": "verify_cairn_qwg_cairn_1_with_score_and_eval_set",
+   "pass": true
+  },
+  {
+   "detail": "verifier pubkey != worker pubkey in every verified case",
+   "name": "verifier_key_differs_from_worker",
+   "pass": true
+  },
+  {
+   "detail": "f_read verify_evidence=0 until relay drains queue",
+   "name": "queued_verify_invisible_before_paid_relay",
+   "pass": true
+  },
+  {
+   "detail": "trust 0.0 -> 0.5 (alpha=0.5, score 1.0)",
+   "name": "positive_verify_moves_trust",
+   "pass": true
+  },
+  {
+   "detail": "failed verify: score 0.0, trust 0.0",
+   "name": "negative_verify_score_zero_trust_zero",
+   "pass": true
+  },
+  {
+   "detail": "legacy_ignored=4, non_cairn_ignored=5",
+   "name": "old_vouch_tip_ignored",
+   "pass": true
+  },
+  {
+   "detail": "control fresh qwg/cairn/1 verify cairn -> trust 0.5",
+   "name": "only_fresh_cairn_moves_trust",
+   "pass": true
+  },
+  {
+   "detail": "worker verify on own result rejected: self_verify",
+   "name": "self_verify_ignored",
+   "pass": true
+  },
+  {
+   "detail": "credit_legacy_stake -> staked_anonymous, bonded 0, verify ignored",
+   "name": "legacy_stake_not_bond",
+   "pass": true
+  },
+  {
+   "detail": "registered but no fresh bond -> verify ignored",
+   "name": "unbonded_verifier_ignored",
+   "pass": true
+  },
+  {
+   "detail": "fresh bond cairn -> swarm -> verify accepted, trust 0.5",
+   "name": "fresh_bond_cairn_enables_verifier",
+   "pass": true
+  },
+  {
+   "detail": "verify with different eval_set hash rejected",
+   "name": "wrong_eval_set_verify_ignored",
+   "pass": true
+  },
+  {
+   "detail": "lying verify 1.0 on failing result: k=2 retract -> upheld, bond slashed 100, evidence rolled back, trust 0",
+   "name": "wrong_verify_retract_slashed",
+   "pass": true
+  },
+  {
+   "detail": "single tx 10.932 us; 8-case verify 96.617 us; e2e verify->trust 0.4915 ms",
+   "name": "verification_latency_measured",
+   "pass": true
+  },
+  {
+   "detail": "fresh domain + bus gives identical verdict, trust and verify cairn hash",
+   "name": "deterministic_replay",
+   "pass": true
+  },
+  {
+   "detail": "single-tx simulation on 2 dummy pools; 37-DEX production FTL and paper results not claimed",
+   "name": "honest_boundary_declared",
+   "pass": true
+  }
+ ],
+ "checks_passed": 30,
+ "checks_total": 30,
+ "determinism": {
+  "eval_set_hash": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+  "positive_cairn_hash_a": "406901b45935de246e160f76847f3b900868fee4e8b8518c788a8e3199d9be24",
+  "positive_cairn_hash_b": "406901b45935de246e160f76847f3b900868fee4e8b8518c788a8e3199d9be24",
+  "same_score": true,
+  "same_slot_state": true,
+  "same_trust_after": true,
+  "same_verify_cairn_hash": true
+ },
+ "domain": {
+  "amm": "constant_product_int_with_fee",
+  "cairn_bus": {
+   "graph_bus_sha256": "3e78aff4668af8696dd9d25f9fd9e28fc93b844bb7c4997a5c460cf03c3e8082",
+   "module": "swarm/graph_bus.py (verbatim copy of w25 graph_bus.py)",
+   "trust": "EMA alpha=0.5 over accepted verify scores; old vouch/tip/social never read",
+   "verify_evidence": "only fresh qwg/cairn/1 verify cairns with score + eval-set hash, bonded swarm verifier != worker"
+  },
+  "checks_run_by_simulation": [
+   "schema",
+   "named_slot_match",
+   "deadline",
+   "nonce_replay",
+   "route_legality_token_chain",
+   "slippage_min_out",
+   "claimed_output",
+   "state_diff_reserves_after",
+   "constant_product_invariant"
+  ],
+  "fee_denom": 10000,
+  "max_reserve_drift_bps": 500,
+  "mock": true,
+  "name": "ftl-intercomposer/v1",
+  "pools": [
+   {
+    "base_reserve0": 1000000,
+    "base_reserve1": 2000000,
+    "fee_bps": 30,
+    "pool_id": "pool_a",
+    "token0": "AAA",
+    "token1": "BBB"
+   },
+   {
+    "base_reserve0": 500000,
+    "base_reserve1": 1500000,
+    "fee_bps": 30,
+    "pool_id": "pool_b",
+    "token0": "BBB",
+    "token1": "CCC"
+   }
+  ],
+  "result_payload_schema": "ftl/result/1",
+  "routes": {
+   "multi_hop": [
+    {
+     "pool": "pool_a",
+     "token_in": "AAA",
+     "token_out": "BBB"
+    },
+    {
+     "pool": "pool_b",
+     "token_in": "BBB",
+     "token_out": "CCC"
+    }
+   ],
+   "single_hop": {
+    "pool": "pool_a",
+    "token_in": "AAA",
+    "token_out": "BBB"
+   }
+  },
+  "slot_state_rule": "sha256(seed|drift|pool_id|slot) -> deterministic +-5% drift around base reserves",
+  "tx_schema": "ftl/tx/1",
+  "used_nonces_per_slot": 4,
+  "used_nonces_rule": "sha256(seed|nonce|slot|i) % 1e6 for i in range(4): deterministic replay guard per slot",
+  "verify_payload_schema": "ftl/verify/1"
+ },
+ "eval_set": {
+  "doc": {
+   "bar": 1.0,
+   "domain": "ftl-intercomposer/v1",
+   "name": "ftl-intercomposer-v1",
+   "pools": [
+    {
+     "base_reserve0": 1000000,
+     "base_reserve1": 2000000,
+     "fee_bps": 30,
+     "pool_id": "pool_a",
+     "token0": "AAA",
+     "token1": "BBB"
+    },
+    {
+     "base_reserve0": 500000,
+     "base_reserve1": 1500000,
+     "fee_bps": 30,
+     "pool_id": "pool_b",
+     "token0": "BBB",
+     "token1": "CCC"
+    }
+   ],
+   "rules": {
+    "amm": "constant_product_int",
+    "fee_denom": 10000,
+    "max_reserve_drift_bps": 500,
+    "per_pool_fee_bps": {
+     "pool_a": 30,
+     "pool_b": 30
+    },
+    "score": "1.0_pass_0.0_fail",
+    "seed": "ftl/intercomposer/mock/v1",
+    "simulation": "single_tx_at_named_slot",
+    "used_nonces_per_slot": 4
+   },
+   "schema": "qwg/evalset/1",
+   "slots": [
+    1000,
+    1008,
+    1016,
+    1024,
+    1032,
+    1040,
+    1048,
+    1056
+   ]
+  },
+  "hash": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+  "hash_len": 64,
+  "name": "ftl-intercomposer-v1",
+  "slots": [
+   1000,
+   1008,
+   1016,
+   1024,
+   1032,
+   1040,
+   1048,
+   1056
+  ]
+ },
+ "honest_boundary": {
+  "dexes_in_production_ftl": 37,
+  "dexes_modelled": 2,
+  "live_network": false,
+  "modelled": [
+   "2 dummy AMM pools (pool_a AAA/BBB, pool_b BBB/CCC), 30 bps fee, integer constant-product math",
+   "deterministic DEX state at named slots: reserves + used nonces are pure functions of (seed, pool, slot)",
+   "single tx building + simulation at the named slot: reserves, slippage/min_out, deadline, nonce/replay, state diffs, invariant",
+   "qwg/cairn/1 result -> verify cairn with score + eval-set hash from a different bonded verifier key"
+  ],
+  "not_proven": [
+   "single-tx simulation only: one deterministic tx per named slot; no block building, tx ordering, MEV, or cross-program CPIs",
+   "2 dummy pools only: not FTL Intercomposer's 37 DEXes; no real route calldata/ABI decoding or real DEX pool programs",
+   "no live Solana RPC, no real finalized slot state, no real DEX reserves; slot state is a pure hash function of (seed, pool, slot)",
+   "paper results are not reproduced (SPEC section 9: none reproduced here)",
+   "latency numbers are local Python mock measurements, not production /verify endpoint latency",
+   "deterministic pass/fail holds for this mock; production simulate-as-verify beyond single txs is unmeasured (REBUILD v0.2 Not proven)"
+  ],
+  "paper_results_reproduced": false,
+  "scope": "single-tx simulation against deterministic slot state on 2 dummy constant-product AMM pools",
+  "single_tx_simulation_only": true,
+  "wallet_spends": 0
+ },
+ "latency": {
+  "e2e_verify_cairn": {
+   "f_read_ms": {
+    "max_ms": 0.0704,
+    "mean_ms": 0.0556,
+    "n": 20,
+    "p50_ms": 0.0537,
+    "p95_ms": 0.0641
+   },
+   "paid_relay_drain_ingest_ms": {
+    "max_ms": 0.031,
+    "mean_ms": 0.0199,
+    "n": 20,
+    "p50_ms": 0.0188,
+    "p95_ms": 0.0253
+   },
+   "simulation_inside_endpoint_us": {
+    "max_us": 250.083,
+    "mean_us": 148.09,
+    "min_us": 133.125,
+    "n": 20,
+    "p50_us": 139.292,
+    "p95_us": 181.75
+   },
+   "trials": 20,
+   "verify_endpoint_emit_ms": {
+    "max_ms": 0.6139,
+    "mean_ms": 0.4157,
+    "n": 20,
+    "p50_ms": 0.3625,
+    "p95_ms": 0.5817
+   },
+   "verify_to_trust_visible_total_ms": {
+    "max_ms": 0.7066,
+    "mean_ms": 0.4915,
+    "n": 20,
+    "p50_ms": 0.4369,
+    "p95_ms": 0.6746
+   }
+  },
+  "note": "local Python mock measurements on one machine; not production /verify endpoint latency",
+  "pow_8bit_post_mine_us": {
+   "max_us": 345.542,
+   "mean_us": 82.736,
+   "min_us": 16.416,
+   "n": 100,
+   "p50_us": 59.458,
+   "p95_us": 242.084
+  },
+  "simulate_single_tx_us": {
+   "max_us": 38.666,
+   "mean_us": 10.932,
+   "min_us": 10.208,
+   "n": 400,
+   "p50_us": 10.459,
+   "p95_us": 12.417
+  },
+  "verify_result_payload_8cases_us": {
+   "max_us": 129.667,
+   "mean_us": 96.617,
+   "min_us": 93.167,
+   "n": 100,
+   "p50_us": 95.333,
+   "p95_us": 103.458
+  }
+ },
+ "matrix": [
+  {
+   "cairn_valid": true,
+   "case": "positive_single_hop",
+   "cases_passed": 8,
+   "cases_total": 8,
+   "expected_pass": true,
+   "expected_reason": null,
+   "failed_cases": [],
+   "fraction": 1.0,
+   "kind": "positive",
+   "latency_ms": {
+    "f_read": 0.0482,
+    "relay_drain_and_ingest": 0.0187,
+    "simulation_only_us": 148.375,
+    "verify_endpoint": 0.341
+   },
+   "match": true,
+   "queued_visible_before_relay": 0,
+   "result_hash": "7ce1de6aa10d8aee661b061111a2f0e6522c766a4cd58e41b3daac07dae8dc0f",
+   "score": 1.0,
+   "trust_after": 0.5,
+   "trust_before": 0.0,
+   "verdict_detail": "",
+   "verdict_reason": null,
+   "verified_pass": true,
+   "verifier": "beb1150a4b7d8b0ceb41dbdc266702e8637bd63d0a2ecf753abfebd199887bf1",
+   "verifier_ne_worker": true,
+   "verify_cairn_hash": "406901b45935de246e160f76847f3b900868fee4e8b8518c788a8e3199d9be24",
+   "verify_cairn_kind": "verify",
+   "verify_cairn_schema": "qwg/cairn/1",
+   "verify_cairn_score": {
+    "eval_set": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+    "value": 1.0
+   },
+   "verify_evidence_n": 1,
+   "worker": "13573f3f3b29c01244e4ef5f950106283db1520033f0a0a432f6adcff12e4559"
+  },
+  {
+   "cairn_valid": true,
+   "case": "positive_multi_hop",
+   "cases_passed": 8,
+   "cases_total": 8,
+   "expected_pass": true,
+   "expected_reason": null,
+   "failed_cases": [],
+   "fraction": 1.0,
+   "kind": "positive",
+   "latency_ms": {
+    "f_read": 0.098,
+    "relay_drain_and_ingest": 0.0185,
+    "simulation_only_us": 157.625,
+    "verify_endpoint": 0.3448
+   },
+   "match": true,
+   "queued_visible_before_relay": 0,
+   "result_hash": "5dbee05db7d134fcdb589d7966e39d854b3504949204cd589f88351dff218f25",
+   "score": 1.0,
+   "trust_after": 0.5,
+   "trust_before": 0.0,
+   "verdict_detail": "",
+   "verdict_reason": null,
+   "verified_pass": true,
+   "verifier": "beb1150a4b7d8b0ceb41dbdc266702e8637bd63d0a2ecf753abfebd199887bf1",
+   "verifier_ne_worker": true,
+   "verify_cairn_hash": "aa42f7547ed6e5e88183d4df3cf55118a519e17ee744d1c21c23863ca73f286d",
+   "verify_cairn_kind": "verify",
+   "verify_cairn_schema": "qwg/cairn/1",
+   "verify_cairn_score": {
+    "eval_set": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+    "value": 1.0
+   },
+   "verify_evidence_n": 1,
+   "worker": "13573f3f3b29c01244e4ef5f950106283db1520033f0a0a432f6adcff12e4559"
+  },
+  {
+   "cairn_valid": true,
+   "case": "negative_bad_route",
+   "cases_passed": 7,
+   "cases_total": 8,
+   "expected_pass": false,
+   "expected_reason": "bad_route",
+   "failed_cases": [
+    {
+     "detail": "pair_mismatch:pool_b",
+     "reason": "bad_route",
+     "slot": 1000
+    }
+   ],
+   "fraction": 0.875,
+   "kind": "negative",
+   "latency_ms": {
+    "f_read": 0.0476,
+    "relay_drain_and_ingest": 0.0188,
+    "simulation_only_us": 154.25,
+    "verify_endpoint": 0.3425
+   },
+   "match": true,
+   "queued_visible_before_relay": 0,
+   "result_hash": "013a13e68de1703a65f13ac51326cc8085a72c09fe544f657370026b9ddc0a8f",
+   "score": 0.0,
+   "trust_after": 0.0,
+   "trust_before": 0.0,
+   "verdict_detail": "pair_mismatch:pool_b",
+   "verdict_reason": "bad_route",
+   "verified_pass": false,
+   "verifier": "beb1150a4b7d8b0ceb41dbdc266702e8637bd63d0a2ecf753abfebd199887bf1",
+   "verifier_ne_worker": true,
+   "verify_cairn_hash": "4406b7470512b2a56e6147fc067db54182ce2f59c6c18340490a559d8cfb0e6b",
+   "verify_cairn_kind": "verify",
+   "verify_cairn_schema": "qwg/cairn/1",
+   "verify_cairn_score": {
+    "eval_set": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+    "value": 0.0
+   },
+   "verify_evidence_n": 1,
+   "worker": "13573f3f3b29c01244e4ef5f950106283db1520033f0a0a432f6adcff12e4559"
+  },
+  {
+   "cairn_valid": true,
+   "case": "negative_expired_deadline",
+   "cases_passed": 7,
+   "cases_total": 8,
+   "expected_pass": false,
+   "expected_reason": "expired_deadline",
+   "failed_cases": [
+    {
+     "detail": "deadline=999 slot=1000",
+     "reason": "expired_deadline",
+     "slot": 1000
+    }
+   ],
+   "fraction": 0.875,
+   "kind": "negative",
+   "latency_ms": {
+    "f_read": 0.0538,
+    "relay_drain_and_ingest": 0.0235,
+    "simulation_only_us": 145.958,
+    "verify_endpoint": 0.3119
+   },
+   "match": true,
+   "queued_visible_before_relay": 0,
+   "result_hash": "c8eb93817aaf17565f1b036412817596be3060c78d725ada8cb47bb92cdbc290",
+   "score": 0.0,
+   "trust_after": 0.0,
+   "trust_before": 0.0,
+   "verdict_detail": "deadline=999 slot=1000",
+   "verdict_reason": "expired_deadline",
+   "verified_pass": false,
+   "verifier": "beb1150a4b7d8b0ceb41dbdc266702e8637bd63d0a2ecf753abfebd199887bf1",
+   "verifier_ne_worker": true,
+   "verify_cairn_hash": "b31a32ca823e1dfa5c4c77a5ab0feb6bcd750d183214bcbb674e6896b83f738d",
+   "verify_cairn_kind": "verify",
+   "verify_cairn_schema": "qwg/cairn/1",
+   "verify_cairn_score": {
+    "eval_set": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+    "value": 0.0
+   },
+   "verify_evidence_n": 1,
+   "worker": "13573f3f3b29c01244e4ef5f950106283db1520033f0a0a432f6adcff12e4559"
+  },
+  {
+   "cairn_valid": true,
+   "case": "negative_insufficient_output",
+   "cases_passed": 7,
+   "cases_total": 8,
+   "expected_pass": false,
+   "expected_reason": "insufficient_output",
+   "failed_cases": [
+    {
+     "detail": "sim_out=9578 < min_out=9579",
+     "reason": "insufficient_output",
+     "slot": 1000
+    }
+   ],
+   "fraction": 0.875,
+   "kind": "negative",
+   "latency_ms": {
+    "f_read": 0.0451,
+    "relay_drain_and_ingest": 0.0178,
+    "simulation_only_us": 136.458,
+    "verify_endpoint": 0.3269
+   },
+   "match": true,
+   "queued_visible_before_relay": 0,
+   "result_hash": "f0b50675003453ae2a8eab58a4087af053a0cf9e5e5b1f83ea24a4b72b6b1c12",
+   "score": 0.0,
+   "trust_after": 0.0,
+   "trust_before": 0.0,
+   "verdict_detail": "sim_out=9578 < min_out=9579",
+   "verdict_reason": "insufficient_output",
+   "verified_pass": false,
+   "verifier": "beb1150a4b7d8b0ceb41dbdc266702e8637bd63d0a2ecf753abfebd199887bf1",
+   "verifier_ne_worker": true,
+   "verify_cairn_hash": "8c60c0fed3117180ba0d6cf8a25456bc9b3988bcc3a8e7516f78c006808e7ed8",
+   "verify_cairn_kind": "verify",
+   "verify_cairn_schema": "qwg/cairn/1",
+   "verify_cairn_score": {
+    "eval_set": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+    "value": 0.0
+   },
+   "verify_evidence_n": 1,
+   "worker": "13573f3f3b29c01244e4ef5f950106283db1520033f0a0a432f6adcff12e4559"
+  },
+  {
+   "cairn_valid": true,
+   "case": "negative_wrong_slot",
+   "cases_passed": 7,
+   "cases_total": 8,
+   "expected_pass": false,
+   "expected_reason": "wrong_slot",
+   "failed_cases": [
+    {
+     "detail": "tx.slot=1007 named_slot=1000",
+     "reason": "wrong_slot",
+     "slot": 1000
+    }
+   ],
+   "fraction": 0.875,
+   "kind": "negative",
+   "latency_ms": {
+    "f_read": 0.0447,
+    "relay_drain_and_ingest": 0.0172,
+    "simulation_only_us": 125.917,
+    "verify_endpoint": 0.2741
+   },
+   "match": true,
+   "queued_visible_before_relay": 0,
+   "result_hash": "ca10ed1dfd8fc8f75fa510973576be0dd04ce38e0f04a0546cedf156916ff141",
+   "score": 0.0,
+   "trust_after": 0.0,
+   "trust_before": 0.0,
+   "verdict_detail": "tx.slot=1007 named_slot=1000",
+   "verdict_reason": "wrong_slot",
+   "verified_pass": false,
+   "verifier": "beb1150a4b7d8b0ceb41dbdc266702e8637bd63d0a2ecf753abfebd199887bf1",
+   "verifier_ne_worker": true,
+   "verify_cairn_hash": "143163397f8c1313f7103401598e49d77b2405c95b3277a445a590d3e5b05710",
+   "verify_cairn_kind": "verify",
+   "verify_cairn_schema": "qwg/cairn/1",
+   "verify_cairn_score": {
+    "eval_set": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+    "value": 0.0
+   },
+   "verify_evidence_n": 1,
+   "worker": "13573f3f3b29c01244e4ef5f950106283db1520033f0a0a432f6adcff12e4559"
+  },
+  {
+   "cairn_valid": true,
+   "case": "negative_nonce_replay",
+   "cases_passed": 7,
+   "cases_total": 8,
+   "expected_pass": false,
+   "expected_reason": "nonce_replay",
+   "failed_cases": [
+    {
+     "detail": "nonce=108334 already used at slot 1000",
+     "reason": "nonce_replay",
+     "slot": 1000
+    }
+   ],
+   "fraction": 0.875,
+   "kind": "negative",
+   "latency_ms": {
+    "f_read": 0.0433,
+    "relay_drain_and_ingest": 0.0175,
+    "simulation_only_us": 126.875,
+    "verify_endpoint": 0.3707
+   },
+   "match": true,
+   "queued_visible_before_relay": 0,
+   "result_hash": "1723e3b3e362a5862b0f9e2cc7057e50b8d482b5495a29301c278e7892d925d3",
+   "score": 0.0,
+   "trust_after": 0.0,
+   "trust_before": 0.0,
+   "verdict_detail": "nonce=108334 already used at slot 1000",
+   "verdict_reason": "nonce_replay",
+   "verified_pass": false,
+   "verifier": "beb1150a4b7d8b0ceb41dbdc266702e8637bd63d0a2ecf753abfebd199887bf1",
+   "verifier_ne_worker": true,
+   "verify_cairn_hash": "f56f8b51056dcca544dc392c6cb4397002c6216ecbdebc1aa23d120d995891f6",
+   "verify_cairn_kind": "verify",
+   "verify_cairn_schema": "qwg/cairn/1",
+   "verify_cairn_score": {
+    "eval_set": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+    "value": 0.0
+   },
+   "verify_evidence_n": 1,
+   "worker": "13573f3f3b29c01244e4ef5f950106283db1520033f0a0a432f6adcff12e4559"
+  },
+  {
+   "cairn_valid": true,
+   "case": "negative_state_diff_mismatch",
+   "cases_passed": 7,
+   "cases_total": 8,
+   "expected_pass": false,
+   "expected_reason": "state_diff_mismatch",
+   "failed_cases": [
+    {
+     "detail": "claimed={'pool_a': [1013001, 1936822], 'pool_b': [475900, 1451700]} sim={'pool_a': [1013000, 1936822], 'pool_b': [475900, 1451700]}",
+     "reason": "state_diff_mismatch",
+     "slot": 1000
+    }
+   ],
+   "fraction": 0.875,
+   "kind": "negative",
+   "latency_ms": {
+    "f_read": 0.0445,
+    "relay_drain_and_ingest": 0.0181,
+    "simulation_only_us": 146.541,
+    "verify_endpoint": 0.5163
+   },
+   "match": true,
+   "queued_visible_before_relay": 0,
+   "result_hash": "1a8e4989ca0feee0bbe5d0d4bfc7cfcc0ede004d99ae97a94e4a8d73c4cda134",
+   "score": 0.0,
+   "trust_after": 0.0,
+   "trust_before": 0.0,
+   "verdict_detail": "claimed={'pool_a': [1013001, 1936822], 'pool_b': [475900, 1451700]} sim={'pool_a': [1013000, 1936822], 'pool_b': [475900, 1451700]}",
+   "verdict_reason": "state_diff_mismatch",
+   "verified_pass": false,
+   "verifier": "beb1150a4b7d8b0ceb41dbdc266702e8637bd63d0a2ecf753abfebd199887bf1",
+   "verifier_ne_worker": true,
+   "verify_cairn_hash": "80116282b2d42a5a6fb5d9510143456d8b81315e706fc6b4ae8e84d72d91e059",
+   "verify_cairn_kind": "verify",
+   "verify_cairn_schema": "qwg/cairn/1",
+   "verify_cairn_score": {
+    "eval_set": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+    "value": 0.0
+   },
+   "verify_evidence_n": 1,
+   "worker": "13573f3f3b29c01244e4ef5f950106283db1520033f0a0a432f6adcff12e4559"
+  },
+  {
+   "cairn_valid": true,
+   "case": "negative_output_mismatch",
+   "cases_passed": 7,
+   "cases_total": 8,
+   "expected_pass": false,
+   "expected_reason": "output_mismatch",
+   "failed_cases": [
+    {
+     "detail": "expected_out=9701 != sim_out=9578",
+     "reason": "output_mismatch",
+     "slot": 1000
+    }
+   ],
+   "fraction": 0.875,
+   "kind": "negative",
+   "latency_ms": {
+    "f_read": 0.0449,
+    "relay_drain_and_ingest": 0.0178,
+    "simulation_only_us": 141.167,
+    "verify_endpoint": 0.323
+   },
+   "match": true,
+   "queued_visible_before_relay": 0,
+   "result_hash": "20b9ff548abbc00115291b4f06fe5350f8b3c883535c870567f89cd172648447",
+   "score": 0.0,
+   "trust_after": 0.0,
+   "trust_before": 0.0,
+   "verdict_detail": "expected_out=9701 != sim_out=9578",
+   "verdict_reason": "output_mismatch",
+   "verified_pass": false,
+   "verifier": "beb1150a4b7d8b0ceb41dbdc266702e8637bd63d0a2ecf753abfebd199887bf1",
+   "verifier_ne_worker": true,
+   "verify_cairn_hash": "144c380487c4d9a34ff3a0a52b1db358cea8d0065f470a2e148cc72ffcdcca3f",
+   "verify_cairn_kind": "verify",
+   "verify_cairn_schema": "qwg/cairn/1",
+   "verify_cairn_score": {
+    "eval_set": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+    "value": 0.0
+   },
+   "verify_evidence_n": 1,
+   "worker": "13573f3f3b29c01244e4ef5f950106283db1520033f0a0a432f6adcff12e4559"
+  }
+ ],
+ "matrix_summary": {
+  "matched_expected": 9,
+  "negative_cases": 7,
+  "negative_scores": [
+   0.0
+  ],
+  "negative_trust_after": [
+   0.0
+  ],
+  "positive_cases": 2,
+  "positive_scores": [
+   1.0
+  ],
+  "positive_trust_after": [
+   0.5
+  ],
+  "total": 9
+ },
+ "rebuild_step": 4,
+ "schema": "holo/ftl-verify-sim/1",
+ "spec": "SPEC v0.7 + REBUILD v0.2 step 4 (FTL Intercomposer simulate-as-verify)",
+ "summary": {
+  "all_checks": true,
+  "checks_passed": 30,
+  "checks_total": 30,
+  "eval_set_hash": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+  "matrix_matched": 9,
+  "matrix_total": 9,
+  "negative_fail_score": 0.0,
+  "old_vouch_tip_score_zero": true,
+  "paper_results_reproduced": false,
+  "positive_route_pass_score": 1.0,
+  "script_runtime_seconds": 32.64,
+  "verifier_ne_worker": true,
+  "verify_cairn_schema": "qwg/cairn/1"
+ },
+ "vouch_tip_ignored": {
+  "control_after_fresh_verify_cairn": {
+   "eval_set": "e547c854d88dcc20a6d181e96d5a97d357200026b0e6fabe9bca32e834e42ff6",
+   "fresh_verify_hash": "914aec73dda980b14e03b2130a9cabcb1ba720b23e8a82cb25633c48880dbfdd",
+   "score": 1.0,
+   "trust": {
+    "13573f3f3b29c01244e4ef5f950106283db1520033f0a0a432f6adcff12e4559": 0.5
+   },
+   "verify_evidence_n": 1,
+   "verify_hashes": [
+    "914aec73dda980b14e03b2130a9cabcb1ba720b23e8a82cb25633c48880dbfdd"
+   ]
+  },
+  "counts_after": {
+   "cairn_posts": 5,
+   "inscribed_posts": 10,
+   "legacy_ignored": 4,
+   "non_cairn_ignored": 5,
+   "skipped_after_slot": 0
+  },
+  "legacy_tip_hash": "1b8622f7d5d2b981cf215b45ef979ab8912753f798b9d1fc19ed473275fb443c",
+  "legacy_vouch_hash": "6d59f0b22856c2f754e341ed39b28ae0c23f8ec8394615fead6b117c58b621c0",
+  "old_hashes": [
+   "1b8622f7d5d2b981cf215b45ef979ab8912753f798b9d1fc19ed473275fb443c",
+   "6d59f0b22856c2f754e341ed39b28ae0c23f8ec8394615fead6b117c58b621c0",
+   "885c51b31d80721d6c4ad5a3b22827c891577ead3f12cd5ab57c5dc74604e6d4"
+  ],
+  "old_posts_in_verify_evidence": [],
+  "old_posts_score_zero": true,
+  "only_fresh_cairn_moves_trust": true,
+  "post_schema_old_vouch_tip_hashes": [
+   "6d59f0b22856c2f754e341ed39b28ae0c23f8ec8394615fead6b117c58b621c0",
+   "1b8622f7d5d2b981cf215b45ef979ab8912753f798b9d1fc19ed473275fb443c",
+   "885c51b31d80721d6c4ad5a3b22827c891577ead3f12cd5ab57c5dc74604e6d4"
+  ],
+  "pre_verify": {
+   "counts": {
+    "cairn_posts": 4,
+    "inscribed_posts": 9,
+    "legacy_ignored": 4,
+    "non_cairn_ignored": 5,
+    "skipped_after_slot": 0
+   },
+   "trust": {},
+   "verify_evidence_n": 0
+  }
+ },
+ "worker": "w22_ftl_verify"
+}

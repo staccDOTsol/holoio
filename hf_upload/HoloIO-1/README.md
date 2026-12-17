@@ -124,21 +124,21 @@ python scripts/llama_vulkan_bench.py 8080
 
 Holograms are a **memory/blob organ in the same checkpoint and runtime**, not a claim that the learned byte-transformer layers are holographic networks. Full audit: `docs/LECORE_PROVENANCE.md`. leCore is MIT by AnOversizedMooseWithSocks; used as inspiration/attribution, no code vendored.
 
-## Rebuild gate & public-deployment honesty
+## Rebuild gate & public-deployment honesty (corrected 2026-12-17)
 
-- **Step 6 measurement (w24) — header rule DROPPED:** `sha256_stub` 4,768,157 H/s vs real `holoio_forward` (HOLOIO-1 5.25M forward/hash) **1,254 H/s**; baseline 22 / 10 bits for ~1 s/block/expert. At 100 experts: per-expert fixed = **87.96 s / 81.65 s per block** (fails ≤2× block time); aggregate fixed = 0.69 s / 0.64 s per block but only **0.0069 s / 0.0064 s per expert** (fails Sybil cost). Overhead negligible (0.37 ms, 3,200 B at 100). **Decision: do not add `expert_hash` to the qwencoin header at any height**; PoW is mining-time work, not serving proof (SPEC §7 stays serving proof). 16/16 checks, 13/13 tests.
-- **Vulkan stress:** shared 128-token KV cap fixed with `-np 64 --kv-unified-per-slot 128`; **600/600 exact** at concurrency 1–64, peak **109.02 req/s**, **2,714.7 gen tok/s** (`evidence/e2e/stress_amd_vulkan.json` — note: file in local results/e2e, to be synced with evidence folder).
-- **Step 1 PASS is local demo only, NOT live:** `w20` tests + mock demo pass, but live `aichat.fyi/v1/models` does not yet emit `X-Holo-Receipt` (existing headers are `X-Aichat-Receipt-Id` / `Payment-Receipt`), and `rpc.holosol.xyz` has `x-holosol-*`, not `X-Holo-Receipt`. No live gateway deployment is claimed.
-- **Gate naming:** REBUILD order step 4 = FTL simulate-as-verify (parked, not started, first real measurement). The offline SPEC §10 five-check harness passed (25/25, `all_checks_true: true`) but is a separate prerequisite and does not unlock FTL.
-- **Step 2 status:** w25 `graph_bus.py` independent probe: pre- and post-schema old vouch/tip posts score **zero** (no verify evidence, empty trust); fresh `qwg/cairn/1` verify control gives 1 evidence + trust 0.45. w25 tests/RESULT were still pending at last check; gate 2 remains BLOCKED until green.
-
+- **Gate 1 = HEADER_ONLY (not PASS):** both live gateways (`aichat.fyi/v1/models` and `rpc.holosol.xyz/`) return an `X-Holo-Receipt` **header**, but its value is a temporary timestamp+random stub (`holoio.v1.<ms>.<seq>.<hex>`). It has no slot, manifest, f version, seed or trace root and does not replay. A signed three-field receipt (payment, verification, slot; w20 schema `hr1.<key_id>.<payload>.<mac>`) is required before Gate 1 can pass.
+- **Gate 5 = BLOCKED:** the header does not gate `/v1/models` on `manifest(slot)`; it needs signed replayable receipt fields and live manifest-gating evidence. Local mock tests alone do not pass it.
+- **Gate 6 = MEASURED_DROPPED:** the w24 cost measurement showed PoW is mining-time Sybil cost only (stub 4,768,157 H/s vs real forward 1,254 H/s), and the `expert_hash` header rule was dropped. It is not a PASS gate.
+- **Other gates:** `results/rebuild_gates.json` currently has `gate1_header_present_both: true`, `gate1_signed_receipt_fields_valid_and_replayable: false`, `pass_count: 0`; gated steps after Gate 1 are blocked pending the real signed receipt. The public card must not claim "6 PASS".
+- **Step 6 measurement details:** 100 experts per-expert fixed = 87.96 s / 81.65 s per block; aggregate fixed = 0.0069 / 0.0064 s per expert; overhead 0.37 ms / 3,200 B; PoW is not serving proof (SPEC §7 stays serving proof).
+- **HOLOIO-2 polish-2 evaluation rule:** headline is **fresh held-out seed 7007: 394/436 = 90.37%** (byte loss 0.00775 nats, ppl 1.00778, target token acc 99.673%). Pre-polish seed 3003 was 89.68% (391/436); polish2 seed 3003 is reported separately on the original set, not as headline. Not exact: ctx 19/40, dns_q 20/40, echo 39/40; all other v2 tasks 40/40 (bt_msg 36/36).
 
 ## Published commit registry (single source of truth)
 
 | Artifact | HF commit | Notes |
 |---|---|---|
 | `staccs/HoloIO-1` | gate-report commit `819b6c0e3930` | Gate-report + truthfulness commit; supersedes earlier `10552c75`; later docs/evidence pushes advance HF repo HEAD (query HF API for current HEAD) |
-| `staccs/HoloIO-2` | **`e2f5edbf0d82`** | Initial HOLOIO-2 release: 14.37M, v2 tasks, pre-polish2 89.68% held-out; polish2 re-eval must use fresh held-out seed |
+| `staccs/HoloIO-2` | staged push (query HF API for current HEAD) | HOLOIO-2 polish2 packed 97-tensor checkpoint; fresh held-out seed 7007 90.37% (394/436); pre-polish seed 3003 89.68% |
 | `staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e` | collection | HoloIO-1 + HoloIO-2 |
 
 - **GitHub:** [staccDOTsol/holoio](https://github.com/staccDOTsol/holoio)
@@ -164,9 +164,3 @@ Holograms are a **memory/blob organ in the same checkpoint and runtime**, not a 
 - 🧬 **Lineage:** [qwenputer](https://github.com/divagr18/qwenputer) · [leCore](https://github.com/AnOversizedMooseWithSocks/leCore) · xMemory paper (Hu et al.) · built by [staccs](https://huggingface.co/staccs)
 
 *MIT. Experimental research software — verify everything, trust nothing you can't replay.*
-
-## Gate 5 hard condition & polish-2 eval rule (post-review)
-
-- **Gate 5 (manifest-gated `/v1/models`) is BLOCKED until `X-Holo-Receipt` is live on BOTH `aichat.fyi/v1/models` and holo-gw (`rpc.holosol.xyz`)**; local/mock tests alone cannot pass gate 5. Live probe is executed by `scripts/rebuild_gates.py` and recorded in `results/rebuild_gates.json` (currently both lack `X-Holo-Receipt`; aichat exposes old `X-Aichat-Receipt-Id`/`Payment-Receipt` headers; rpc exposes `x-holosol-*`).
-- **Gate 1** remains local-demo-only (w20 tests/demo); it is not evidence of live deployment.
-- **HOLOIO-2 polish-2 evaluation rule:** the 89.68% on the card is pre-polish2 held-out seed 3003. Any republished polish-2 checkpoint MUST be scored on a **fresh held-out seed** (eval.py `--seed` added; e.g. 7007) as the headline number, with seed 3003 reported separately as the original set, because polish2 trained directly on the weak task families from that set.

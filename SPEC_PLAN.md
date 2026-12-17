@@ -227,3 +227,80 @@ logs under `~/holoio-swarm/logs/<name>.log`. Launcher: `scripts/launch_pi_swarm.
 - `w33_v09_tighten` (mac1): §2.9 items 7-13 (beacon/committee VRF+fallback, κ=50 7-day median fee stake formula, lockup W+2D+window, inclusion/withholding slash, canonical CBOR trace hash, owner conflict graph distance≥2 stake-weighted verifier sampling, audit-confidence ≥100 seeds + honest zero-slash through disputes/noise); tests + JSON.
 - `w34_deployment_checklist` (mac2): §15 deploy checklist probe script (`scripts/deployment_checklist.py`) + results/deployment_checklist.json: live gateway header probes, anchored cairn batch check status, live spot-check audit status, offline-sim non-gate invariant, public record freshness check (git/HF); honest status all live items false until deployed.
 - Main agent: gate script records deployment checklist statuses (live header false, anchored batch not live, live audits not live); GitHub/HF pushed on each gate/doc change.
+
+## 12. Folding in SPEC v0.10 (SPEC_v10.md) — §16 complexity pass + 5 scaling fixes
+
+### §16 complexity table (per request/token/window)
+Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/request, P prompt tokens, C chunk, A adapters resident on node, R receipts/window, K cairns/window, V staked verifiers, p audit rate, m replicas/expert.
+- Base forward: Θ(L·d²) per token.
+- Fingerprint at intake: O(L·d·r²) per expert once (GenKnowSub 4x).
+- Local Arrow per token: O(L·(A·d + k·d·r)); overhead ≈ (A+k·r)/d. d=4096,k=4,r=16: A=100 ~4%, A=1000 ~26%.
+- Batched adapter apply: O(B·L·k·d·r), memory O(A·L·d·r).
+- Global hop per chunk: O(E·d) flat, O(√E·d) with families.
+- Migration: O(L·P·d² + L·P²·d), one re-prefill.
+- Router trace build: O(T·L·k).
+- Audit replay: O(p·R·T·L·d²)/window ≈ p of fleet compute.
+- VRF sortition: O(R)/window, O(log V)/draw (Fenwick).
+- Conflict-graph filter: O(deg²)/draw, cache per window.
+- Cairn anchor: O(K log K) build, O(log K) proof, O(1) memo.
+- Manifest f: O(K)/window incremental.
+- Canonical check: O(k log k)/expert.
+- Fitness+UCB: O(E)/window, O(log E)/pick (heap).
+- Diversity: random-projection sketch O(n), not O(n²) pairwise.
+- Prototype storage: O(E·L·d); E=1e4,L=32,d=4096,int16 ≈ 2.6 GB.
+- Dominant cost at scale: base inference Θ(T·L·d²). Swarm mechanics linear or better after fixes; audit adds ~p. Keep A ≤ ~d/10 per node.
+
+### §16 scaling fixes (implement + test)
+1. Client global hop: score pooled layer-0 prompt embeddings O(P·d) against one pooled prototype per expert; fetch family centroids O(√E·d) then chosen families; per-layer prototypes stay on nodes.
+2. Trace on receipt: per-token picks are Merkle leaves; receipt carries root only; audits open sampled paths O(log(T·L)).
+3. Intake drift check: ANN prototype cosine nearest neighbours + fixed random sample, O(E log E).
+4. f from genesis grows forever: anchor manifest checkpoint hash every M windows; new nodes replay O(M·K).
+5. Weights challenges O(E·m)/window -> VRF-sample at rate q per replica so each is challenged ~once per H windows, O(E·m/H).
+
+### §10 add-on measurements
+- Local Arrow overhead at A=10/100/1000 and trace Merkle build time at T=1024, confirmed against §16 table.
+
+## 13. Folding in SPEC v0.11 (same file, draft header v0.12) — §17 comparison
+
+### §17 comparison vs Brok, weights.sol, Neuron Network (Dec 16 2026 public claims)
+- HoloIO positioning: answers tied to manifest slot + replayable/auditable receipts; off-chain GPU execution with economic security (commit, random audit, slash); open market of experts with Arrow routing + forks/retraining from verified results.
+- Honest "HoloIO today" column: HF HoloIO-1 5.25M, HoloIO-2 14.37M; local Macs + AMD; gateways not wired; demo only; no live fraud proofs; sim only; 0 outside x402 buyers.
+- §17 states none of the spec column is live; Gate 1 (X-Holo-Receipt on public gateways) is the first row to move.
+
+## 14. Folding in SPEC v0.12 (SPEC_v11.md) — one client hop, one trace, recomputable conflict graph, paid challengers
+
+- §2.1: global hop is pooled layer-0 prompt mean vectors O(P·d) vs family centroids O(√E·d) then pooled prototype per expert; pure function of manifest(slot); local hop = Arrow over global-hop selected experts resident on node.
+- §2.3: routing determined by (slot, prompt, seed, manifest); trace commitment = Merkle root over deterministic CBOR leaves (2.9.11); auditors recompute route and open sampled leaves.
+- §2.9.5 paid open challenge: first upheld challenger gets bounty share β of slash (default 50%), rest burns.
+- §2.9.12 conflict graph recomputable from data f can recompute: declared owner registration cairn, co-signers on same cairn, Solana funding source of stake account; behavioural edges excluded.
+- §10 item 6: 2 clients + 2 nodes same slot, global hop + local Arrow hop on 1000 requests, target 0 mismatches in hops and trace roots.
+- §10 item 7: client global-hop latency + centroid download size at 10/100/1000 experts.
+
+### Implementation workers
+- w35_global_hop_trace (mac1): §16 fixes 1, 2, 3, canonical CBOR trace Merkle root/leaves/open/canonical check; tests.
+- w36_scale_ckpt_challenge (mac2): §16 fixes 4, 5 (manifest checkpoints, VRF rate q challenges), paid challenger bounty + recomputable conflict graph, cross-verify; tests.
+- w37_complexity_bench (AMD or mac1): §10 add-on: Arrow overhead A=10/100/1000 + Merkle build T=1024 measured, compared to §16 table.
+
+## 15. Folding in SPEC v0.13–v0.16 (SPEC_one.md) — §18 the coin (HOLOIO) + marketing rail
+
+- Coin: HOLOIO ($HOLOIO) on Solana, launched on pump.fun (fixed supply 1B, mint authority revoked, no freeze, zero dev buy/team/presale, creator fees -> work vault or public crank). Qwencoin stays humanchat Sybil layer; its graph stays the cairn bus.
+- §18.1 role: slashable bond for serve (2.9.8 stake floor), verify (VRF audits), challenge, cairn staked tier; slashes burn (1-β), β=50% challenger bounty.
+- §18.2 value: never required to buy a call; φ=20% of USDC fees to bonded verified work pro rata verified work (not stake); rest routed-weight + lineage royalties.
+- §18.3 issuance: work vault PDA pays from each anchor window verified routed work, upheld audits/challenges, exploration ρ=10%; inflows pump.fun/PumpSwap creator fees + buybacks from USDC φ when vault below runway; vault converts SOL creator fees to HOLOIO via public crank capped 1% of window pool depth; cold start pays in USDC φ until 30 days runway; payout = vault balance / 210,240 windows (~146 days).
+- §18.4 security: bond value from 7d TWAP; p = kickback_cap / bond_value clamped [1%, 10%]; if p>p_max stop listing new experts until bonds catch up; challenge path stays open.
+- §18.5 launch order: (1) first test on devnet with test mint: bond/slash/burn/bounty/vault payouts; (2) Gate 1 live headers on both public gateways; (3) launch pump.fun after Gate 1 with vault/CA/f version/receipt endpoint; (4) bonding opens immediately. Note: Gate 1 live header condition is now satisfied (2026-12-17); coin not yet minted/launched.
+- §18.6 comparison axis: publish bonded supply, verified calls/window, outside payers beside price.
+- §18.7 x402 rail: HOLOIO beside USDC/SOL in accepts[] at price_holoio = price_usd*(1-d)/TWAP_usd(HOLOIO), d=20% default clamp [0,40%], shrinks when 1h spot deviates >15% from 7d TWAP; 50% to vault / 50% burned; experts paid from vault at TWAP; demand signal unchanged; confirm PayAI arbitrary SPL mint/Token-2022 or holo-gw settles itself.
+- §18.8 other uses (no selling routing/trust): expert bounties escrow, agent wallets, eval-set bonds, personal-lane training, priority lane, relayer/checkpoint pay; excluded: buying routing weight/trust/canonical/audit exemption.
+- §19/§17 truth alignment: live X-Holo-Receipt headers now deployed on aichat.fyi/v1/models (Cloudflare Worker aichat-edge-compat) and rpc.holosol.xyz (holo-gw on lt-1/chi-1) as of 2026-12-17; update "today" claims in cards/docs. Coin not launched; do not claim token exists/minted.
+
+### §17 truth correction (SPEC_onemore.md, 2026-12-17)
+- Both gateways now send a stub X-Holo-Receipt (Dec 17): value is timestamp+random; header present, not replayable. No spec-column row is live; a signed replayable three-field receipt is the first thing that moves a row from today to spec.
+- Gate status correction: Gate 1 = HEADER_ONLY (both gateways header present; signed fields/replay false); Gate 5 = BLOCKED (header does not gate /v1/models on manifest; needs signed receipt + live_manifest_gating evidence); Gate 6 = MEASURED_DROPPED (cost measurement dropped expert_hash header rule). pass_count=0 until real receipt. w41_real_receipt builds hr1 signed receipt for holo-gw + aichat Worker. w40 claims lint must block "live"/"verifiable"/"6 PASS".
+
+## 16. Folding in SPEC v0.17 (SPEC_m.md, SPEC_m2.md) — launch-day honesty + comparison fixes
+
+- §1: Both live gateways emit X-Holo-Receipt (Dec 17) but stub `version.timestamp.random` with no slot/manifest/seed/trace root/signature; rpc.holosol.xyz sends it even on 404 of /v1/models.
+- §15 item 1: both gateways must return a **signed** X-Holo-Receipt on a real request that a stranger can replay from fields (slot, manifest, f, seed, trace root); a header alone does not pass; probe recorded in results/rebuild_gates.json.
+- §17: added "HoloIO launch day (18.5 gates met)" column with launch-day honesty (verifiers mostly operator keys, bonds small → near trust-the-operator until outside verifiers bond); comparison updated for Neuron models/speed; "who occupies what" table; replayable receipt moves exactly one row only if stranger recomputes it.
+- §18.5 coin not minted; Gate 1 header present only; Gate 5 blocked; Gate 6 measured dropped.

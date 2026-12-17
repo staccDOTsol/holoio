@@ -1,0 +1,863 @@
+{
+  "spec": "SPEC.md v0.7 (2026-12-17)",
+  "suite": "tests/test_spec_v7_conformance.py",
+  "implementation": "conformance/v7_impl.py (self-contained numpy reference)",
+  "total": 45,
+  "passed": 45,
+  "failed": 0,
+  "all_true": true,
+  "elapsed_s": 1.33,
+  "clauses": [
+    {
+      "clause": "0.a",
+      "description": "Core receipt carries three separate fields payment/verification/slot; payment is demand only, never truth or router trust",
+      "check": true,
+      "evidence": "receipt={payment:{amount,USDC},verification:{schema_checker},slot:1500,router_trace_hash}; payment never alters trust",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "receipt_keys": [
+          "f_version",
+          "payment",
+          "request_id",
+          "router_trace_hash",
+          "sampling_seed",
+          "slot",
+          "slot_hash",
+          "total_tokens",
+          "verification"
+        ]
+      }
+    },
+    {
+      "clause": "2.1.a",
+      "description": "Two-level routing: global per chunk (WAN), local per token over node-resident adapters; no per-token WAN",
+      "check": true,
+      "evidence": "global_steps=2 (chunks) vs local_steps=128 tokens; wan_round_trips=2 for 128 tokens; local scored only 2 resident adapters on node n1",
+      "elapsed_s": 0.007,
+      "metrics": {
+        "global_steps": 2,
+        "wan_round_trips": 2,
+        "local_steps": 128,
+        "local_candidates_scored": 256
+      }
+    },
+    {
+      "clause": "2.1.b",
+      "description": "Chunk size C=64 tokens; global decision every 64 tokens",
+      "check": true,
+      "evidence": "C=64; 200-token prompt -> chunk sizes [64, 64, 64, 8], global_steps=4",
+      "elapsed_s": 0.002,
+      "metrics": {
+        "chunk_sizes": [
+          64,
+          64,
+          64,
+          8
+        ]
+      }
+    },
+    {
+      "clause": "2.1.c",
+      "description": "Global score = per-node coverage-weighted aggregate over adapters held minus lambda*RTT; best node wins",
+      "check": true,
+      "evidence": "coverage-weighted net: n0=9705, n1=2297 (RTT 100ms penalty 3277), n2=-164; formula net=cov*mean-\u03bbRTT verified; best=n0",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "per_node": {
+          "n0": {
+            "held": 2,
+            "coverage": 0.5,
+            "mean_score": 20065.5,
+            "coverage_weighted": 10032.75,
+            "lambda_rtt_penalty": 328,
+            "net": 9705
+          },
+          "n1": {
+            "held": 2,
+            "coverage": 0.5,
+            "mean_score": 11147.5,
+            "coverage_weighted": 5573.75,
+            "lambda_rtt_penalty": 3277,
+            "net": 2297
+          },
+          "n2": {
+            "held": 2,
+            "coverage": 0.0,
+            "mean_score": 0.0,
+            "coverage_weighted": 0.0,
+            "lambda_rtt_penalty": 164,
+            "net": -164
+          }
+        }
+      }
+    },
+    {
+      "clause": "2.1.d",
+      "description": "lambda tuned so 100 ms RTT costs one score decile",
+      "check": true,
+      "evidence": "\u03bb=32.767/ms; 100ms penalty=3277 int16 units = 3277 (one decile of 32767); equal-score RTT gap=3277 (10.00% of full scale)",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "lambda_per_ms": 32.767,
+        "penalty_100ms": 3277,
+        "decile": 3277,
+        "gap_100ms_vs_0ms": 3277
+      }
+    },
+    {
+      "clause": "2.1.e",
+      "description": "Migration at chunk boundary only when another node preferred by more than mu=0.02",
+      "check": true,
+      "evidence": "\u03bc=0.02=655 int16; boundary handoff at chunk start=128 (nodes ['n0', 'n0', 'n1', 'n1'], migrations=1); sub-margin challenger stays on n0 (migrations=0); >mu challenger migrates (migrations=1)",
+      "elapsed_s": 0.004,
+      "metrics": {
+        "margin_int16": 655,
+        "migrate_nodes": [
+          "n0",
+          "n0",
+          "n1",
+          "n1"
+        ],
+        "no_migrate_nodes": [
+          "n0",
+          "n0"
+        ],
+        "wide_nodes": [
+          "n0",
+          "n1"
+        ]
+      }
+    },
+    {
+      "clause": "2.1.f",
+      "description": "Migration cost is one re-prefill of context, not a KV transfer",
+      "check": true,
+      "evidence": "1 migration -> 1 re-prefill, 0 KV transfers; 4 WAN round trips for 256 tokens (64x fewer than per-token routing)",
+      "elapsed_s": 0.002,
+      "metrics": {
+        "migrations": 1,
+        "re_prefills": 1,
+        "kv_transfers": 0,
+        "wan_round_trips": 4
+      }
+    },
+    {
+      "clause": "2.1.g",
+      "description": "Pool hop unchanged: first hop picks the base-model pool then routing runs inside it; pools never mix",
+      "check": true,
+      "evidence": "first hop -> pool baseA/baseB then two-level route inside; all chosen experts carry pool base_hash; baseA route ignored stronger baseB adapter",
+      "elapsed_s": 0.001,
+      "metrics": {
+        "baseA_experts": [
+          "6a3b82c8b3be7122"
+        ],
+        "baseB_experts": [
+          "cbaae3d8630bc30e"
+        ],
+        "pool_hops": 2
+      }
+    },
+    {
+      "clause": "2.2.a",
+      "description": "route(slot, prompt, prototypes(manifest(slot))) is a pure function",
+      "check": true,
+      "evidence": "identical inputs -> identical trace abd409febf6c6c8d...; reversed manifest entry order -> same hash; changed prompt -> different; route(1501, manifest(slot=1500)) rejected",
+      "elapsed_s": 0.003,
+      "metrics": {
+        "route_hash": "abd409febf6c6c8d941786b6ec3082148ff61f56420fea4852aa9c8207c9d525",
+        "manifest_hash": "b896930f2041cfb8011c62512e3b692710c1bf98ec97034914a69a1e7c9b60c3"
+      }
+    },
+    {
+      "clause": "2.2.b",
+      "description": "Accept slots within the last R=5 anchor windows; refuse older ones",
+      "check": true,
+      "evidence": "latest window 10: diffs 0..4 accepted (windows 6..10), diff 5+ refused too_old; future slots refused; R=5 exact",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "accepted_diffs": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "refused_diffs": [
+          5,
+          6,
+          7
+        ]
+      }
+    },
+    {
+      "clause": "2.2.c",
+      "description": "In-flight requests finish on their starting slot after the manifest advances",
+      "check": true,
+      "evidence": "in-flight request started on slot 1500 finished on manifest(1500) while latest moved to window 15; new request for 1500 refused; new manifest routes to different experts",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "slots": {
+          "started": 1500,
+          "latest": 2250
+        },
+        "inflight_experts": [
+          "6a3b82c8b3be7122"
+        ]
+      }
+    },
+    {
+      "clause": "2.3.a",
+      "description": "Scores in int16 fixed point (L2-normalized cosine); float drift cannot flip a route; SPEC fingerprint = Arrow prototype",
+      "check": true,
+      "evidence": "int16 cosine in [-32767,32767]; 1e-13 input drift -> same int16 score; 1e-12 prompt drift -> identical trace a0d04bb513e6...; SPEC fingerprint = Arrow prototype (|cos|=1.000000)",
+      "elapsed_s": 0.001,
+      "metrics": {
+        "int16_score": 32765,
+        "drift_trace_hash": "a0d04bb513e689b4b18d60ff74bab6a5e945dd9034128e4f8f5c18f9dd2bdc72",
+        "fingerprint_cosine": 1.0
+      }
+    },
+    {
+      "clause": "2.3.b",
+      "description": "Ties broken by expert hash, independent of manifest insertion order",
+      "check": true,
+      "evidence": "identical prototypes (cos=1.0) -> lower hash 0f3780eb67... wins 10/10 tokens for fwd and reversed manifest; without hash tie-break reversed order picks 6a3b82c8b3...",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "lower_hash": "0f3780eb678630f9",
+        "higher_hash": "6a3b82c8b3be7122",
+        "fwd_first": "0f3780eb678630f9",
+        "rev_first": "0f3780eb678630f9",
+        "no_tiebreak_first": "6a3b82c8b3be7122"
+      }
+    },
+    {
+      "clause": "2.3.c",
+      "description": "Hysteresis eps=0.02: switch expert only when challenger beats incumbent by eps",
+      "check": true,
+      "evidence": "\u03b5=0.02=655 int16; challenger +654 stays incumbent, +655 switches; router tokens: [e0, e0 (e1 +231<655), e1 (e1 +4193>=655)]",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "epsilon_int16": 655,
+        "tokens": [
+          "6a3b82c8b3be7122",
+          "6a3b82c8b3be7122",
+          "663b241d533c17ce"
+        ]
+      }
+    },
+    {
+      "clause": "2.3.d",
+      "description": "Receipt carries router trace hash over chosen experts and weights per chunk",
+      "check": true,
+      "evidence": "trace hash a56ef0097411d833... over 3 chunks x expert+weight ppm; mutating chunk-1 expert or chunk-2 weight changes hash; receipt embeds it",
+      "elapsed_s": 0.001,
+      "metrics": {
+        "trace_hash": "a56ef0097411d833ec1bbfa454e71b0e4c3803c84af9e2476af630ad7095ae9d",
+        "n_chunks": 3
+      }
+    },
+    {
+      "clause": "2.3.e",
+      "description": "Verifiers replay the claimed trace and never re-route; mismatching trace rejected",
+      "check": true,
+      "evidence": "verifier replay match=True with verifier_rerouted=False; tampered hash rejected; wrong-slot claim rejected; node A == node B trace",
+      "elapsed_s": 0.005,
+      "metrics": {
+        "expected": "b4514a83aa535ec69dc8d67231d10940cacb6423ea7e5658f4057fee34bdd69d",
+        "tampered_match": false
+      }
+    },
+    {
+      "clause": "2.4.a",
+      "description": "Sampling seed = H(slot_hash || request_id); output reproducible from receipt",
+      "check": true,
+      "evidence": "seed=H(slot_hash||request_id) matches sha256 prefix d519186b8273400d; distinct per slot/request; tokens [197, 99, 187, 128]... reproducible from receipt",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "seed": 15355331254525575181,
+        "tokens_head": [
+          197,
+          99,
+          187,
+          128
+        ]
+      }
+    },
+    {
+      "clause": "2.5.a",
+      "description": "Mask experts with no live replica (availability attestation)",
+      "check": true,
+      "evidence": "live_mask e1=False (no live replica); ranking falls through e1 -> e0; route trace excludes the masked expert entirely",
+      "elapsed_s": 0.004,
+      "metrics": {
+        "live_mask": {
+          "e0": true,
+          "e1": false,
+          "e2": true
+        },
+        "chosen_experts": [
+          "9a83a871eac8d9c8"
+        ]
+      }
+    },
+    {
+      "clause": "2.5.b",
+      "description": "Hedge to a second replica after timeout tau = 2 x p50 latency",
+      "check": true,
+      "evidence": "p50=15.0ms -> \u03c4=2\u00d7p50=30.0ms; primary 40ms hedged to second replica, 30ms==\u03c4 not hedged, 46ms hedged",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "p50_ms": 15.0,
+        "tau_ms": 30.0,
+        "hedged_40ms": true,
+        "hedged_30ms": false
+      }
+    },
+    {
+      "clause": "2.5.c",
+      "description": "Top-k falls through to the next expert when a replica is unavailable",
+      "check": true,
+      "evidence": "ranked [e_dead, e_b, e_c]: dead->e_b->e_c->exhausted as replicas die; router falls through masked top expert to next live expert",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "fallthrough": [
+          "e_b",
+          "e_c",
+          null
+        ]
+      }
+    },
+    {
+      "clause": "2.5.d",
+      "description": "Prototypes keyed by expert hash not node; any replica serves the same prototype",
+      "check": true,
+      "evidence": "PrototypeStore keyed only by expert_hash; replica n0==n7 prototype; renaming nodes n0->n3 keeps identical expert sequence",
+      "elapsed_s": 0.001,
+      "metrics": {
+        "store_keys": [
+          "hash-e0"
+        ],
+        "experts_equal": true
+      }
+    },
+    {
+      "clause": "2.6.a",
+      "description": "Prototype hijack: normalization + GenKnowSub (subtract general adapter) removes common-direction hijack",
+      "check": true,
+      "evidence": "hijacker M=100uu^T+60vv^T, general=90uu^T: unnormalized share=1.00, normalized share=1.00 (alignment still wins), after GenKnowSub proto\u2192v share=0.00 (cos to u 0.000)",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "unnormalized_share": 1.0,
+        "normalized_share": 1.0,
+        "genknowsub_share": 0.0
+      }
+    },
+    {
+      "clause": "2.6.b",
+      "description": "Per-expert routing-share cap s_max=25% per anchor window (resets each window)",
+      "check": true,
+      "evidence": "s_max=0.25; hijacker uncapped share=1.00 -> capped share=0.25 (cap floor 128/512 tokens), max share=0.2500; fresh window resets budget",
+      "elapsed_s": 0.013,
+      "metrics": {
+        "uncapped_share": 1.0,
+        "capped_share": 0.25,
+        "max_share": 0.25,
+        "capacity_tokens": 128
+      }
+    },
+    {
+      "clause": "2.6.c",
+      "description": "Prompt steering to a colluding expert earns nothing without trust gate + independent verify",
+      "check": true,
+      "evidence": "colluder 1e6 demand + 0 verifies: trust=0, routable=False, fitness=0, excluded from main routing; paid-but-wrong verify rejected; only an independent passing verify makes it routable",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "colluder_demand_share": 0.999001,
+        "routable_before_verify": false,
+        "main_alloc_after_verify": 899.100899
+      }
+    },
+    {
+      "clause": "2.6.d",
+      "description": "Score inflation: trace does not match route(slot,prompt), fails spot check, slashes stake",
+      "check": true,
+      "evidence": "inflated claimed trace != route(slot,prompt) -> replay match=False -> spot check trace mismatch -> stake 100->50 (slash 50%)",
+      "elapsed_s": 0.001,
+      "metrics": {
+        "claimed": "4fcaadbad1d3f675",
+        "expected": "1692a80e467924d3",
+        "stake_after": 50.0
+      }
+    },
+    {
+      "clause": "2.7.a",
+      "description": "Retrain creates a new expert hash; stale prototypes can never route to new weights",
+      "check": true,
+      "evidence": "retrain -> new hash ffd5b95ead... != old 09f5530b67... (parent=old); weights digest old!=new; stale hash resolves only to old digest, never the retrained weights; old prototype cos(new)=0.995",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "old_hash": "09f5530b678331ce",
+        "new_hash": "ffd5b95ead3d2b3b",
+        "digest_old": "03f8114ec553",
+        "digest_new": "1467c7216b8f"
+      }
+    },
+    {
+      "clause": "2.8.a",
+      "description": "Beyond a few hundred adapters cluster prototypes into families and route coarse-to-fine",
+      "check": true,
+      "evidence": "600 experts -> 12 families x 50; coarse-to-fine top-1 matches flat 60/60 with 62 vs 600 comparisons (10.3%); flat below threshold (100=flat); 1000-pool matches flat 20/20",
+      "elapsed_s": 0.1,
+      "metrics": {
+        "experts": 600,
+        "families": 12,
+        "members_per_family": 50,
+        "top1_match_flat": 60,
+        "queries": 60,
+        "mean_comparisons": 62.0,
+        "flat_comparisons": 600,
+        "comparison_ratio": 0.1033,
+        "big_pool_top1_match": 20
+      }
+    },
+    {
+      "clause": "6.a",
+      "description": "Spot check: slot-hash-seeded sample; deterministic mismatch in output OR router trace slashes stake",
+      "check": true,
+      "evidence": "slot-hash-seeded sample index 386/1000 deterministic; output-only mismatch slashes 100->50; trace-only mismatch slashes 100->50; match leaves stake 100; both mismatch single slash",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "output_mismatch_slash": true,
+        "trace_mismatch_slash": true,
+        "match_no_slash": true,
+        "spot_seed": 386
+      }
+    },
+    {
+      "clause": "6.b",
+      "description": "Trust = EMA of verified-correct results, not dollars; paid-but-wrong never raises trust",
+      "check": true,
+      "evidence": "EMA(alpha=0.25): 0.9 -> 0.225, 0.7 -> 0.34375(=0.34375); $1e6 payment leaves trust unchanged; passed=False and zero-quality verifies never raise trust",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "trust_after_first": 0.225,
+        "trust_after_second": 0.34375,
+        "payment_trust_changed": false
+      }
+    },
+    {
+      "clause": "6.c",
+      "description": "No verified calls for N epochs: weight decays to 0; nothing deleted; revivable",
+      "check": true,
+      "evidence": "N=4 epochs: ticks 1-3 keep weight=1.0/trust 0.39375; tick 4 decays weight->0, trust->0, listed=True, deleted=0; verified-in-epoch never decays; revive -> trust=0.2125, routable=True",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "epochs_to_decay": 4,
+        "decayed": [
+          "e0",
+          "parent-root"
+        ],
+        "listed_after_decay": true,
+        "revived_trust": 0.2125
+      }
+    },
+    {
+      "clause": "14.a",
+      "description": "fitness(e, window) = verified_quality(e) x demand_share(e)",
+      "check": true,
+      "evidence": "verified_quality(0.8) x demand_share(0.6) = fitness 0.48; q: 0.5 x 0.4 = 0.20; table consistent with the product",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "fitness_p": 0.48,
+        "fitness_q": 0.2
+      }
+    },
+    {
+      "clause": "14.b",
+      "description": "Zero verified_quality means unroutable whatever it earns",
+      "check": true,
+      "evidence": "zero-quality expert: demand_share=0.999900, verified_quality=0, fitness=0, routable=False, main alloc=0, exploration alloc=0 despite 1e6 earnings; good gets main 900; newbie exploration only",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "zero_demand_share": 0.9999,
+        "zero_fitness": 0.0,
+        "main_allocation": {
+          "good": 900.0
+        },
+        "exploration": {
+          "newbie": 100
+        }
+      }
+    },
+    {
+      "clause": "14.c",
+      "description": "demand_share is allocation signal only; never changes verified_quality",
+      "check": true,
+      "evidence": "payments up to 250k leave verified_quality=0.35 and verified_calls=2 unchanged; fitness moves only via demand_share (0 -> 0.35); 50/50 demand does not alter quality ordering",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "trust_unchanged": 0.35,
+        "calls_unchanged": 2
+      }
+    },
+    {
+      "clause": "14.d",
+      "description": "Exploration budget rho=10% routed UCB-style to gated experts with few verified calls; s_max caps any expert",
+      "check": true,
+      "evidence": "\u03c1=10%: budget=100000/1000000; g1(0 calls) ucb=2.039334 > g2(1 call) ucb=1.617027; alloc g1=55774, g2=44226; trusted/zero get 0; main=900000; after 3 verifies g1 leaves exploration and enters main",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "rho": 0.1,
+        "budget": 100000,
+        "alloc": {
+          "g1": 55774,
+          "g2": 44226
+        },
+        "ucb": {
+          "g1": 2.039334,
+          "g2": 1.617027
+        },
+        "main_after": {
+          "trusted": 450000.0,
+          "g1": 450000.0,
+          "g2": 0.0
+        }
+      }
+    },
+    {
+      "clause": "14.e",
+      "description": "Parasite fork must beat parent on parent's eval by delta=1 to displace; else shares niche, no gain, royalties up",
+      "check": true,
+      "evidence": "\u03b4=1 eval point: parasite (70.0 vs 70.0) displaced=False, child share 0.120 < parent 0.180, niche total 0.3 unchanged; near +0.5 no displace; genuine +1.0 displaces (child 0.30, parent 0.0, parent listed); royalty 10% up to parent",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "parasite_fork": {
+          "displaced": false,
+          "eval_diff": 0.0,
+          "parent_share": 0.18,
+          "child_share": 0.12,
+          "niche_total_before": 0.3,
+          "niche_total_after": 0.3,
+          "child_gains_over_parent": false,
+          "rule": "shares niche; royalties flow up"
+        },
+        "near_fork": {
+          "displaced": false,
+          "eval_diff": 0.5,
+          "parent_share": 0.18,
+          "child_share": 0.12,
+          "niche_total_before": 0.3,
+          "niche_total_after": 0.3,
+          "child_gains_over_parent": false,
+          "rule": "shares niche; royalties flow up"
+        },
+        "genuine_fork": {
+          "displaced": true,
+          "eval_diff": 1.0,
+          "parent_share": 0.0,
+          "child_share": 0.3,
+          "niche_total_before": 0.3,
+          "niche_total_after": 0.3,
+          "child_gains_over_parent": true
+        },
+        "royalty_to_parent": 10.0
+      }
+    },
+    {
+      "clause": "14.f",
+      "description": "Inheritance: lineage royalties flow up the tree",
+      "check": true,
+      "evidence": "G revenue 1000 -> C 100 (10%) + P 50 (5%) = 150; C revenue 500 -> P 50; cumulative C=100 P=100; root P pays 0",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "G_royalties": {
+          "C": {
+            "ancestor": "C",
+            "depth": 1,
+            "royalty": 100.0
+          },
+          "P": {
+            "ancestor": "P",
+            "depth": 2,
+            "royalty": 50.0
+          }
+        },
+        "total_G": 150.0,
+        "P_total_received": 100.0
+      }
+    },
+    {
+      "clause": "14.g",
+      "description": "Monoculture diversity metric is a canonical-status condition",
+      "check": true,
+      "evidence": "4 near-identical prototypes: diversity=0.001507 < 0.05 -> canonical=False (reason monoculture); 8 diverse: diversity=1.000 -> canonical=True; boundary == min passes",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "near_diversity": 0.0015065674054923761,
+        "diverse_diversity": 0.9999999999999999,
+        "mono_gate": {
+          "canonical": false,
+          "reasons": [
+            "monoculture"
+          ],
+          "general_regression": 0.0,
+          "general_tolerance": 0.02,
+          "diversity": 0.001507,
+          "diversity_min": 0.05,
+          "verified_calls": 2
+        },
+        "diverse_gate": {
+          "canonical": true,
+          "reasons": [],
+          "general_regression": 0.0,
+          "general_tolerance": 0.02,
+          "diversity": 1.0,
+          "diversity_min": 0.05,
+          "verified_calls": 2
+        }
+      }
+    },
+    {
+      "clause": "14.h",
+      "description": "General-set non-regression is a canonical-status condition (tolerance)",
+      "check": true,
+      "evidence": "general-set regression: 0.00 pass, 0.02 == tolerance pass, 0.03 > 0.02 -> canonical=False (reason general_set_regression); tolerance=0.02",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "ok": true,
+        "edge": true,
+        "bad": {
+          "canonical": false,
+          "reasons": [
+            "general_set_regression"
+          ],
+          "general_regression": 0.03,
+          "general_tolerance": 0.02,
+          "diversity": 1.0,
+          "diversity_min": 0.05,
+          "verified_calls": 2
+        }
+      }
+    },
+    {
+      "clause": "10.6",
+      "description": "Two nodes on the same slot route the same 1,000 requests with 0 mismatches after 2.3/2.4",
+      "check": true,
+      "evidence": "1000 requests same slot, node A (sorted manifest) vs node B (reversed manifest): trace mismatches=0, token mismatches=0, seed mismatches=0, sample mismatches=0; 8 tied prototype pairs exercised; negative control without tie-break: 100/100 mismatches",
+      "elapsed_s": 0.889,
+      "metrics": {
+        "requests": 1000,
+        "trace_mismatches": 0,
+        "token_mismatches": 0,
+        "seed_mismatches": 0,
+        "sample_mismatches": 0,
+        "tied_pairs": 8,
+        "negative_control_mismatches": 100,
+        "negative_control_requests": 100,
+        "elapsed_s": 0.812
+      }
+    },
+    {
+      "clause": "10.7.a",
+      "description": "Throughput and score at 10/100/1000 experts: per-token vs per-chunk global routing",
+      "check": true,
+      "evidence": "10/100/1000 experts: per-chunk global routing cuts WAN crossings 64x vs per-token; scores/accuracy measured (chunk <= per-token oracle) and throughput recorded",
+      "elapsed_s": 0.155,
+      "metrics": {
+        "table": [
+          {
+            "experts": 10,
+            "tokens": 2560,
+            "wan_crossings_per_token": 2560,
+            "wan_crossings_per_chunk": 40,
+            "wan_reduction_factor": 64.0,
+            "per_token_mean_score": 21050.17,
+            "per_chunk_mean_score": 13276.99,
+            "per_token_accuracy": 0.9172,
+            "per_chunk_accuracy": 0.3543,
+            "per_chunk_elapsed_s": 0.0188,
+            "per_chunk_requests_per_s": 1062.36,
+            "per_chunk_tokens_per_s": 135982.1
+          },
+          {
+            "experts": 100,
+            "tokens": 2560,
+            "wan_crossings_per_token": 2560,
+            "wan_crossings_per_chunk": 40,
+            "wan_reduction_factor": 64.0,
+            "per_token_mean_score": 24741.33,
+            "per_chunk_mean_score": 23243.0,
+            "per_token_accuracy": 0.9547,
+            "per_chunk_accuracy": 0.9457,
+            "per_chunk_elapsed_s": 0.0247,
+            "per_chunk_requests_per_s": 809.586,
+            "per_chunk_tokens_per_s": 103627.0
+          },
+          {
+            "experts": 1000,
+            "tokens": 2560,
+            "wan_crossings_per_token": 2560,
+            "wan_crossings_per_chunk": 40,
+            "wan_reduction_factor": 64.0,
+            "per_token_mean_score": 27039.26,
+            "per_chunk_mean_score": 26129.76,
+            "per_token_accuracy": 0.9605,
+            "per_chunk_accuracy": 0.9621,
+            "per_chunk_elapsed_s": 0.0898,
+            "per_chunk_requests_per_s": 222.596,
+            "per_chunk_tokens_per_s": 28492.2
+          }
+        ],
+        "total_elapsed_s": 0.15
+      }
+    },
+    {
+      "clause": "10.7.b",
+      "description": "Throughput/score: rank-1 Arrow vs GenKnowSub at 10/100/1000 experts",
+      "check": true,
+      "evidence": "rank-1 Arrow (contaminated by common direction u) collapses to chance ~0.10 at 10/100/1000 experts; GenKnowSub subtracts the general adapter and recovers 1.00 accuracy; SVD claim checked on real rank-2 adapters",
+      "elapsed_s": 0.007,
+      "metrics": {
+        "results": [
+          {
+            "experts": 10,
+            "domains": 10,
+            "rank1_arrow_accuracy": 0.1,
+            "genknowsub_accuracy": 1.0,
+            "chance": 0.1,
+            "queries": 200
+          },
+          {
+            "experts": 100,
+            "domains": 10,
+            "rank1_arrow_accuracy": 0.1,
+            "genknowsub_accuracy": 1.0,
+            "chance": 0.1,
+            "queries": 200
+          },
+          {
+            "experts": 1000,
+            "domains": 10,
+            "rank1_arrow_accuracy": 0.1,
+            "genknowsub_accuracy": 1.0,
+            "chance": 0.1,
+            "queries": 200
+          }
+        ]
+      }
+    },
+    {
+      "clause": "10.addon",
+      "description": "First-test add-on: rho=10%, delta=1, deliberate parasite fork gains no routing share over parent",
+      "check": true,
+      "evidence": "add-on harness: \u03c1=10% -> exploration 100/1000 to gated G, main 900 split P=514.3 B=385.7, Z (0 quality) unroutable; parasite fork (copy+noise, eval 70.0) no displacement, child share 0.2057 < parent 0.3086, niche total unchanged; royalty 10.0 up to P; genuine +1.5 fork displaces",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "exploration_budget": 100,
+        "exploration": {
+          "G": 100
+        },
+        "main": {
+          "P": 514.286,
+          "B": 385.714
+        },
+        "parasite_fork": {
+          "displaced": false,
+          "eval_diff": 0.0,
+          "parent_share": 0.3085714284,
+          "child_share": 0.20571428560000002,
+          "niche_total_before": 0.514285714,
+          "niche_total_after": 0.514285714,
+          "child_gains_over_parent": false,
+          "rule": "shares niche; royalties flow up"
+        },
+        "genuine_fork_displaced": true,
+        "royalty_to_parent": 10.0,
+        "rho": 0.1,
+        "delta": 1.0
+      }
+    },
+    {
+      "clause": "12.a",
+      "description": "Cairn flow: only verify cairns move trust; result without k distinct staked verifiers counts for nothing; retract revokes+slashes",
+      "check": true,
+      "evidence": "cairn schema qwg/cairn/1: result alone counts for nothing; worker verify +1 distinct key < k=2 rejected; 2 distinct staked verifiers -> median 0.85 trust 0.2125; k=2-supported retract revokes+slashes worker; single-support retract not upheld",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "k": 2,
+        "median_score": 0.85,
+        "trust": 0.2125,
+        "worker_slashes": 1
+      }
+    },
+    {
+      "clause": "13.a",
+      "description": "manifest(S) = f(manifest(S-1), anchored cairns) is pure, order-independent and cross-process recomputable",
+      "check": true,
+      "evidence": "manifest hash f25f0642587fa19c... identical across 4 cairn orderings, sequential f(manifest(S-1)) folding, and 2 fresh processes (PYTHONHASHSEED 1 vs 12345); 2 canonical experts",
+      "elapsed_s": 0.126,
+      "metrics": {
+        "manifest_hash": "f25f0642587fa19c2e52ae09963c2108bfb60b136f7c0399ad46f0901dda3137",
+        "canonical": [
+          "7a2cf92f089712051f6a1d5fc3493b9cc6dc3757cfac1a834fe553b19b6affaa",
+          "a9e542d599be9357b404931da8db97a6a8441ccd038ea2d2943b49ffd6e6ce2b"
+        ],
+        "cross_process_hashes": [
+          "f25f0642587fa19c2e52ae09963c2108bfb60b136f7c0399ad46f0901dda3137",
+          "f25f0642587fa19c2e52ae09963c2108bfb60b136f7c0399ad46f0901dda3137"
+        ]
+      }
+    },
+    {
+      "clause": "steer.terms",
+      "description": "All modules emit/consume receipt/cairn/manifest/verify terms and JSON evidence (STEER_v7)",
+      "check": true,
+      "evidence": "suite JSON contains receipt/cairn/manifest/verify terms with counts {'receipt': 7, 'cairn': 7, 'manifest': 18, 'verify': 9}; router_trace_hash, qwg/cairn/1 and the three-field receipt present",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "term_counts": {
+          "receipt": 7,
+          "cairn": 7,
+          "manifest": 18,
+          "verify": 9
+        },
+        "terms_sample": {
+          "receipt": {
+            "payment": {
+              "amount": 0.001
+            },
+            "verification": {
+              "passed": true
+            },
+            "slot": 1500,
+            "router_trace_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "cairn": {
+            "schema": "qwg/cairn/1",
+            "kind": "verify",
+            "task": "task-hash",
+            "prev": "prev-hash",
+            "slot": 1500,
+            "body": "239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5",
+            "key": "verifier-key",
+            "staked": true,
+            "score": 0.9,
+            "eval_set": "eval-hash"
+          },
+          "manifest": {
+            "slot": 1500,
+            "f_version": "v0.7",
+            "experts": [],
+            "manifest_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "verify": {
+            "replayed": true,
+            "match": true,
+            "verifier_rerouted": false
+          }
+        }
+      }
+    }
+  ]
+}

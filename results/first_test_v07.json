@@ -1,0 +1,681 @@
+{
+  "all_checks_true": true,
+  "checks": {
+    "14_rho10_delta1_parasite_fork_no_routing_gain": true,
+    "1_one_readonly_lane_exact_schema_checker_two_same_base_adapters": true,
+    "2_replay_permissioned_verified_slot_order": true,
+    "3_base_vs_arrow_vs_arrow_genknowsub_heldout": true,
+    "4_paid_but_wrong_never_trains_or_trust": true,
+    "5_manifest_promotion_inflight_old_slot": true,
+    "6_two_nodes_same_slot_1000_requests_zero_mismatch": true,
+    "7_throughput_score_10_100_1000_experts": true
+  },
+  "details": {
+    "item_6": {
+      "expert_hashes": [
+        "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+        "730716cae477d8bd86d092837274ce5233ad616deaf5377a34d0885506419c36",
+        "a60876014513c8b443e356249fd9df1564f5e3168c4dceb0edc2d7709c0b28f9",
+        "a992f1bacd59728ab2771646b4c4d250e3895a843c4415fefda5a6edc1f8dfcc",
+        "c4a06d009b348767c5cdeae1d378d9306f5826ab49220d2d60e1dd4cd5bd3869",
+        "c587bb4c75c07b89046c0ea591fb46c965321421c4b621b291b40ecaf4fd436d",
+        "e52b5ea84b6cacc66dc10f0b383f6b070c77a3e28c97ba32e38e5af0f808e09c",
+        "e976d4ac088161b8b9bb1c517de97448a227852e511b261664659687f25e7951"
+      ],
+      "fixed_point": {
+        "eps": 0.02,
+        "eps_int16": 655,
+        "scale": 32767,
+        "score_type": "int16 cosine after L2 normalize",
+        "switch_rule": "switch only if challenger_score_int16 - incumbent_score_int16 >= eps_int16",
+        "tie_rule": "lower expert_hash wins"
+      },
+      "hysteresis_engaged": true,
+      "hysteresis_suppressed_switches": 89,
+      "mismatched_requests": [],
+      "mismatches": 0,
+      "n_experts": 8,
+      "n_requests": 1000,
+      "note": "synthetic requests/prototypes; two nodes simulate float64 reference vs float32 drifted kernel",
+      "sample_receipts": [
+        {
+          "chosen_experts": [
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420"
+          ],
+          "payment": {
+            "amount": 1,
+            "kind": "synthetic"
+          },
+          "request_id": "req-0000",
+          "router_trace_hash": "7ce6d66b59ae640792e6ee91137452e4c5b3b45158c1266ccbdaf0125e72d2ed",
+          "sampling_seed": "7f713e49e309ceb9c21f8d9d30340b073f4744911f93e9b01b29e1a3676d050c",
+          "slot": 4242,
+          "slot_hash": "3449d6a342689931f93d0bc4c11065a0208ce332ba78ad6080158c2fb2fc0643",
+          "verification": {
+            "kind": "router_trace_replay",
+            "passed": true
+          }
+        },
+        {
+          "chosen_experts": [
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420"
+          ],
+          "payment": {
+            "amount": 1,
+            "kind": "synthetic"
+          },
+          "request_id": "req-0001",
+          "router_trace_hash": "7ce6d66b59ae640792e6ee91137452e4c5b3b45158c1266ccbdaf0125e72d2ed",
+          "sampling_seed": "1ccdfd50ce1297c87142efb4c1facc5162cda567b1907e4e1a6cea3fe6b2fb05",
+          "slot": 4242,
+          "slot_hash": "3449d6a342689931f93d0bc4c11065a0208ce332ba78ad6080158c2fb2fc0643",
+          "verification": {
+            "kind": "router_trace_replay",
+            "passed": true
+          }
+        },
+        {
+          "chosen_experts": [
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420"
+          ],
+          "payment": {
+            "amount": 1,
+            "kind": "synthetic"
+          },
+          "request_id": "req-0002",
+          "router_trace_hash": "7ce6d66b59ae640792e6ee91137452e4c5b3b45158c1266ccbdaf0125e72d2ed",
+          "sampling_seed": "5a50e0a98d83f5b50df124bb0cee4525fa36a0862e09e6aa6915c2e5fd23e5ec",
+          "slot": 4242,
+          "slot_hash": "3449d6a342689931f93d0bc4c11065a0208ce332ba78ad6080158c2fb2fc0643",
+          "verification": {
+            "kind": "router_trace_replay",
+            "passed": true
+          }
+        },
+        {
+          "chosen_experts": [
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420"
+          ],
+          "payment": {
+            "amount": 1,
+            "kind": "synthetic"
+          },
+          "request_id": "req-0003",
+          "router_trace_hash": "7ce6d66b59ae640792e6ee91137452e4c5b3b45158c1266ccbdaf0125e72d2ed",
+          "sampling_seed": "4a687f115b0c91fb3075a92df463844b758186032dfa48ad9795540165ec2011",
+          "slot": 4242,
+          "slot_hash": "3449d6a342689931f93d0bc4c11065a0208ce332ba78ad6080158c2fb2fc0643",
+          "verification": {
+            "kind": "router_trace_replay",
+            "passed": true
+          }
+        },
+        {
+          "chosen_experts": [
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420",
+            "3e135d11f3eade5eac95f33a46530903e55fbe59443738f89f1363573e9cd420"
+          ],
+          "payment": {
+            "amount": 1,
+            "kind": "synthetic"
+          },
+          "request_id": "req-0004",
+          "router_trace_hash": "7ce6d66b59ae640792e6ee91137452e4c5b3b45158c1266ccbdaf0125e72d2ed",
+          "sampling_seed": "69aca5a667d31a915bc974b26cb4abb266b5a70acc67495ef2cc81c35e10ed24",
+          "slot": 4242,
+          "slot_hash": "3449d6a342689931f93d0bc4c11065a0208ce332ba78ad6080158c2fb2fc0643",
+          "verification": {
+            "kind": "router_trace_replay",
+            "passed": true
+          }
+        }
+      ],
+      "sampling_seed_formula": "H(slot_hash || request_id) = sha256(slot_hash + '||' + request_id)",
+      "sampling_seed_formula_ok": 1000,
+      "slot": 4242,
+      "slot_hash": "3449d6a342689931f93d0bc4c11065a0208ce332ba78ad6080158c2fb2fc0643",
+      "synthetic": true,
+      "tie_break_by_expert_hash_ok": true,
+      "ties_seen": 3001
+    },
+    "item_7": {
+      "adapter_definition": "synthetic rank-2 LoRA update B@A = c*g g^T + u u^T with c~U(0.5,2.0); general adapter update = c_mean*g g^T; GenKnowSub subtracts the general adapter update before the rank-1 prototype",
+      "checks": {
+        "all_arms_present": true,
+        "genknowsub_score_ge_arrow": true,
+        "genknowsub_score_gt_arrow": true,
+        "per_chunk_compute_throughput_gt_per_token": true,
+        "per_chunk_modeled_wan_throughput_gt_per_token": true
+      },
+      "chunk_size_C": 64,
+      "dim": 64,
+      "expert_counts": [
+        10,
+        100,
+        1000
+      ],
+      "modeled_wan_rtt_s": 0.05,
+      "n_chunks": 32,
+      "n_tokens": 2048,
+      "note": "SYNTHETIC NUMERIC SIMULATION ONLY: synthetic adapters/tokens/eval labels, numpy timings on this machine + modelled (not measured) WAN RTT, mock Solana slot, mock signatures. No real Holosol traffic or model weights were used.",
+      "prototype_definition": "rank-1 prototype = single top right singular vector per expert per layer",
+      "rows": [
+        {
+          "adapter_rank": 2,
+          "dot_products": 20480,
+          "elapsed_ms": 2.1055,
+          "measured_compute_tokens_per_sec": 972690.57,
+          "method": "per_token",
+          "modeled_wan_tokens_per_sec": 20.0,
+          "n_experts": 10,
+          "prototype": "arrow_rank1",
+          "prototype_rank": 1,
+          "routing_calls": 2048,
+          "score": 0.40771484375,
+          "score_metric": "fraction of tokens routed to their correct synthetic expert"
+        },
+        {
+          "adapter_rank": 2,
+          "chunk_size": 64,
+          "dot_products": 320,
+          "elapsed_ms": 0.5208,
+          "measured_compute_tokens_per_sec": 3932154.97,
+          "method": "per_chunk_C64",
+          "modeled_wan_tokens_per_sec": 1279.583,
+          "n_experts": 10,
+          "prototype": "arrow_rank1",
+          "prototype_rank": 1,
+          "routing_calls": 32,
+          "score": 0.34375,
+          "score_metric": "fraction of tokens in chunks routed to their correct synthetic expert"
+        },
+        {
+          "adapter_rank": 2,
+          "dot_products": 20480,
+          "elapsed_ms": 2.7337,
+          "measured_compute_tokens_per_sec": 749176.84,
+          "method": "per_token",
+          "modeled_wan_tokens_per_sec": 19.999,
+          "n_experts": 10,
+          "prototype": "genknowsub",
+          "prototype_rank": 1,
+          "routing_calls": 2048,
+          "score": 1.0,
+          "score_metric": "fraction of tokens routed to their correct synthetic expert"
+        },
+        {
+          "adapter_rank": 2,
+          "chunk_size": 64,
+          "dot_products": 320,
+          "elapsed_ms": 0.5116,
+          "measured_compute_tokens_per_sec": 4003252.64,
+          "method": "per_chunk_C64",
+          "modeled_wan_tokens_per_sec": 1279.591,
+          "n_experts": 10,
+          "prototype": "genknowsub",
+          "prototype_rank": 1,
+          "routing_calls": 32,
+          "score": 1.0,
+          "score_metric": "fraction of tokens in chunks routed to their correct synthetic expert"
+        },
+        {
+          "adapter_rank": 2,
+          "dot_products": 204800,
+          "elapsed_ms": 3.5203,
+          "measured_compute_tokens_per_sec": 581770.09,
+          "method": "per_token",
+          "modeled_wan_tokens_per_sec": 19.999,
+          "n_experts": 100,
+          "prototype": "arrow_rank1",
+          "prototype_rank": 1,
+          "routing_calls": 2048,
+          "score": 0.40771484375,
+          "score_metric": "fraction of tokens routed to their correct synthetic expert"
+        },
+        {
+          "adapter_rank": 2,
+          "chunk_size": 64,
+          "dot_products": 3200,
+          "elapsed_ms": 0.8723,
+          "measured_compute_tokens_per_sec": 2347837.65,
+          "method": "per_chunk_C64",
+          "modeled_wan_tokens_per_sec": 1279.303,
+          "n_experts": 100,
+          "prototype": "arrow_rank1",
+          "prototype_rank": 1,
+          "routing_calls": 32,
+          "score": 0.34375,
+          "score_metric": "fraction of tokens in chunks routed to their correct synthetic expert"
+        },
+        {
+          "adapter_rank": 2,
+          "dot_products": 204800,
+          "elapsed_ms": 4.0483,
+          "measured_compute_tokens_per_sec": 505887.11,
+          "method": "per_token",
+          "modeled_wan_tokens_per_sec": 19.999,
+          "n_experts": 100,
+          "prototype": "genknowsub",
+          "prototype_rank": 1,
+          "routing_calls": 2048,
+          "score": 0.99951171875,
+          "score_metric": "fraction of tokens routed to their correct synthetic expert"
+        },
+        {
+          "adapter_rank": 2,
+          "chunk_size": 64,
+          "dot_products": 3200,
+          "elapsed_ms": 0.5557,
+          "measured_compute_tokens_per_sec": 3685388.73,
+          "method": "per_chunk_C64",
+          "modeled_wan_tokens_per_sec": 1279.556,
+          "n_experts": 100,
+          "prototype": "genknowsub",
+          "prototype_rank": 1,
+          "routing_calls": 32,
+          "score": 1.0,
+          "score_metric": "fraction of tokens in chunks routed to their correct synthetic expert"
+        },
+        {
+          "adapter_rank": 2,
+          "dot_products": 2048000,
+          "elapsed_ms": 9.6904,
+          "measured_compute_tokens_per_sec": 211342.81,
+          "method": "per_token",
+          "modeled_wan_tokens_per_sec": 19.998,
+          "n_experts": 1000,
+          "prototype": "arrow_rank1",
+          "prototype_rank": 1,
+          "routing_calls": 2048,
+          "score": 0.4072265625,
+          "score_metric": "fraction of tokens routed to their correct synthetic expert"
+        },
+        {
+          "adapter_rank": 2,
+          "chunk_size": 64,
+          "dot_products": 32000,
+          "elapsed_ms": 0.6218,
+          "measured_compute_tokens_per_sec": 3293488.77,
+          "method": "per_chunk_C64",
+          "modeled_wan_tokens_per_sec": 1279.503,
+          "n_experts": 1000,
+          "prototype": "arrow_rank1",
+          "prototype_rank": 1,
+          "routing_calls": 32,
+          "score": 0.34375,
+          "score_metric": "fraction of tokens in chunks routed to their correct synthetic expert"
+        },
+        {
+          "adapter_rank": 2,
+          "dot_products": 2048000,
+          "elapsed_ms": 9.5558,
+          "measured_compute_tokens_per_sec": 214320.28,
+          "method": "per_token",
+          "modeled_wan_tokens_per_sec": 19.998,
+          "n_experts": 1000,
+          "prototype": "genknowsub",
+          "prototype_rank": 1,
+          "routing_calls": 2048,
+          "score": 0.9970703125,
+          "score_metric": "fraction of tokens routed to their correct synthetic expert"
+        },
+        {
+          "adapter_rank": 2,
+          "chunk_size": 64,
+          "dot_products": 32000,
+          "elapsed_ms": 0.6225,
+          "measured_compute_tokens_per_sec": 3289743.17,
+          "method": "per_chunk_C64",
+          "modeled_wan_tokens_per_sec": 1279.502,
+          "n_experts": 1000,
+          "prototype": "genknowsub",
+          "prototype_rank": 1,
+          "routing_calls": 32,
+          "score": 1.0,
+          "score_metric": "fraction of tokens in chunks routed to their correct synthetic expert"
+        }
+      ],
+      "synthetic": true,
+      "throughput_note": "measured_compute_tokens_per_sec is numpy float64 compute time on this machine; modeled_wan_tokens_per_sec adds modeled_wan_rtt_s per routing RPC (assumption, NOT a network measurement)"
+    },
+    "items_1_to_5": {
+      "adapters": {
+        "adapter_1_hash": "4396525c3e27fb4798328f567f648f3e11df4116d6e2072c758f043353203268",
+        "adapter_2_hash": "ed2d11c6a3f8a8935a7daff36c826aeb8498983b8647e8e03d48bf07910e29b2",
+        "base_hash": "2eeb7f1a7dc8ab496527bf79efd149978eec4ca8a17eeffd999c312837ac44b8",
+        "general_adapter_update": "c_mean=1.3 * g_hat g_hat^T (rank 1 prototype)",
+        "same_base": true,
+        "synthetic_update_rule": "B@A = c*g g^T + b*u u^T (rank 2); c1=2.0, c2=0.6, b=1.0"
+      },
+      "arrow_prototypes_general_dot": {
+        "adapter1": 0.9983050603996944,
+        "adapter2": 0.005030727522777637
+      },
+      "heldout_compare": {
+        "arrow_genknowsub_score": 1.0,
+        "arrow_score": 0.7466666666666667,
+        "base_score": 0.55,
+        "base_score_note": "SYNTHETIC fixture baseline 0.55, not a real model evaluation",
+        "eval_set": "synthetic-heldout-later-slots",
+        "eval_set_hash": "05b8b03692e1ede3167c7b25837b3236e2de1d8944ae22ae666a088579469fdd",
+        "heldout_slots": [
+          5000,
+          5599
+        ],
+        "n_eval": 600,
+        "ordering_ok": true
+      },
+      "lane": {
+        "lane_id": "holosol-readonly-synthetic",
+        "read_calls": 2,
+        "readonly": true,
+        "records": 253,
+        "schema": {
+          "all_valid_records_pass": true,
+          "exact": true,
+          "exact_fields": [
+            "completion",
+            "correct",
+            "domain",
+            "example_id",
+            "payment",
+            "permissioned",
+            "prompt",
+            "slot",
+            "verified"
+          ],
+          "rejections": {
+            "extra_field": true,
+            "missing_field": true,
+            "not_object": true,
+            "wrong_type_bool_as_int": true,
+            "wrong_type_slot_str": true
+          }
+        },
+        "write_attempts": 1,
+        "write_refused": true
+      },
+      "manifest": {
+        "experts_4999": [
+          "4396525c3e27fb4798328f567f648f3e11df4116d6e2072c758f043353203268"
+        ],
+        "experts_5000": [
+          "4396525c3e27fb4798328f567f648f3e11df4116d6e2072c758f043353203268",
+          "ed2d11c6a3f8a8935a7daff36c826aeb8498983b8647e8e03d48bf07910e29b2"
+        ],
+        "f_recompute_identical": true,
+        "f_version": "v0.7",
+        "inflight_receipt": {
+          "finished_on_manifest_hash": "bfa18690caed6a2d1f848d1a73a3a547a7003b93fb56821afbcaac576b94b105",
+          "finished_on_manifest_slot": 4999,
+          "manifest_hash": "bfa18690caed6a2d1f848d1a73a3a547a7003b93fb56821afbcaac576b94b105",
+          "manifest_slot": 4999,
+          "request_id": "inflight-req-1",
+          "routed_expert": "4396525c3e27fb4798328f567f648f3e11df4116d6e2072c758f043353203268",
+          "sampling_seed": "2d303d527b00bf693786169ba93c33a188b3ca3dbb1bdcc311285adbb17eda13",
+          "slot_hash": "c4f5c9e4beb0905957383fefe4bd62385b83a96120f275db6ee33438120dea7b",
+          "start_slot": 4999,
+          "status": "finished"
+        },
+        "inflight_stayed_on_old": true,
+        "manifest_4999_hash": "bfa18690caed6a2d1f848d1a73a3a547a7003b93fb56821afbcaac576b94b105",
+        "manifest_5000_hash": "1a14c08150b063c41a89313146a71cc8c6e3864ee1ac664bcdc6db0e25196998",
+        "mock_finalized_slot": 5000,
+        "new_request_receipt": {
+          "manifest_hash": "1a14c08150b063c41a89313146a71cc8c6e3864ee1ac664bcdc6db0e25196998",
+          "manifest_slot": 5000,
+          "request_id": "new-req-2",
+          "routed_expert": "4396525c3e27fb4798328f567f648f3e11df4116d6e2072c758f043353203268",
+          "sampling_seed": "0f2187d2c11493768af28d0e65938320cdaf7ed97499d69c799fd3225d57782e",
+          "slot_hash": "d622c601bdc3e4e458100ecfe10fb75c1824e631d3b41dc4e2a42b4bac05e7d1",
+          "start_slot": 5000,
+          "status": "in_flight"
+        },
+        "new_request_uses_new": true,
+        "signature_scheme": "mock-hmac-sha256 (not a real chain signature)",
+        "signatures_verify": true
+      },
+      "note": "SYNTHETIC NUMERIC SIMULATION ONLY: synthetic adapters/tokens/eval labels, numpy timings on this machine + modelled (not measured) WAN RTT, mock Solana slot, mock signatures. No real Holosol traffic or model weights were used.",
+      "paid_but_wrong": {
+        "examples_in_training_after": 250,
+        "examples_in_training_before": 250,
+        "ingested_into_training": false,
+        "never_raises_trust": true,
+        "receipt": {
+          "completion": "WRONG",
+          "correct": false,
+          "domain": "domain-1",
+          "example_id": "paid-wrong-001",
+          "expert_hash": "4396525c3e27fb4798328f567f648f3e11df4116d6e2072c758f043353203268",
+          "payment": {
+            "amount": 1000,
+            "asset": "USDC",
+            "kind": "x402-paid"
+          },
+          "permissioned": true,
+          "prompt": "paid but wrong prompt",
+          "receipt_id": "paid-wrong-001",
+          "slot": 600,
+          "verification": {
+            "kind": "schema_checker",
+            "passed": false,
+            "reason": "completion does not match domain schema"
+          },
+          "verified": false
+        },
+        "trust_after": {
+          "4396525c3e27fb4798328f567f648f3e11df4116d6e2072c758f043353203268": 0.9999999998981486,
+          "ed2d11c6a3f8a8935a7daff36c826aeb8498983b8647e8e03d48bf07910e29b2": 0.9999999999999989
+        },
+        "trust_before": {
+          "4396525c3e27fb4798328f567f648f3e11df4116d6e2072c758f043353203268": 0.9999999998981486,
+          "ed2d11c6a3f8a8935a7daff36c826aeb8498983b8647e8e03d48bf07910e29b2": 0.9999999999999989
+        },
+        "trust_unchanged": true
+      },
+      "replay": {
+        "all_permissioned_and_verified": true,
+        "examples_replayed": 250,
+        "rejected_records_excluded": true,
+        "replay_order_sha256": "41f77eb88ed417dca0648d3ff6311ee30fbfbcd82561b9223c01418a3b4a6f81",
+        "slot_order_monotonic": true,
+        "slots_max": 250,
+        "slots_min": 1
+      },
+      "synthetic": true
+    },
+    "section_14_addon": {
+      "allocation_with_parasite": {
+        "exploration_allocated": 0.1,
+        "exploration_share_realized": 0.1,
+        "explore_pool": [
+          "newcomer_1",
+          "newcomer_2",
+          "parasite_fork"
+        ],
+        "shares": {
+          "incumbent_3": 0.21857142857142858,
+          "incumbent_4": 0.20571428571428574,
+          "newcomer_1": 0.03333333333333333,
+          "newcomer_2": 0.03333333333333333,
+          "parasite_fork": 0.03333333333333333,
+          "parent": 0.24428571428571427,
+          "sibling": 0.23142857142857146
+        },
+        "total_allocated": 1.0
+      },
+      "allocation_without_parasite": {
+        "exploration_allocated": 0.1,
+        "exploration_share_realized": 0.1,
+        "explore_pool": [
+          "newcomer_1",
+          "newcomer_2"
+        ],
+        "shares": {
+          "incumbent_3": 0.21857142857142858,
+          "incumbent_4": 0.20571428571428574,
+          "newcomer_1": 0.05,
+          "newcomer_2": 0.05,
+          "parent": 0.24428571428571427,
+          "sibling": 0.23142857142857146
+        },
+        "total_allocated": 1.0
+      },
+      "checks": {
+        "delta_1_eval_point_active": true,
+        "parasite_does_not_displace_parent": true,
+        "parasite_gains_no_share_over_parent": true,
+        "rho_10pct_realized": true,
+        "s_max_cap_respected": true,
+        "shares_sum_to_one": true
+      },
+      "explore_candidates": [
+        {
+          "eval_score": 66.0,
+          "id": "newcomer_1",
+          "parent": null,
+          "verified_calls": 1,
+          "verified_quality": 0.8
+        },
+        {
+          "eval_score": 65.0,
+          "id": "newcomer_2",
+          "parent": null,
+          "verified_calls": 0,
+          "verified_quality": 0.75
+        }
+      ],
+      "honest_improvement_contrast": {
+        "displaces_parent": true,
+        "fork_eval": 71.0,
+        "margin": 1.0,
+        "shifted_share_if_displaced": 0.24428571428571427
+      },
+      "incumbents": [
+        {
+          "eval_score": 70.0,
+          "id": "parent",
+          "parent": null,
+          "verified_calls": 50,
+          "verified_quality": 0.95
+        },
+        {
+          "eval_score": 68.0,
+          "id": "sibling",
+          "parent": null,
+          "verified_calls": 40,
+          "verified_quality": 0.9
+        },
+        {
+          "eval_score": 67.0,
+          "id": "incumbent_3",
+          "parent": null,
+          "verified_calls": 30,
+          "verified_quality": 0.85
+        },
+        {
+          "eval_score": 66.5,
+          "id": "incumbent_4",
+          "parent": null,
+          "verified_calls": 25,
+          "verified_quality": 0.8
+        }
+      ],
+      "note": "synthetic market-selection window; shares are a deterministic allocation model, not live traffic",
+      "parameters": {
+        "delta_eval_margin": 1.0,
+        "fitness": "fitness(e, window) = verified_quality(e) * demand_share(e)",
+        "rho_exploration": 0.1,
+        "s_max": 0.25
+      },
+      "parasite_analysis": {
+        "displaces_parent": false,
+        "gains_no_share_over_parent": true,
+        "margin": 0.0,
+        "parasite_eval_on_parent_eval": 70.0,
+        "parasite_exploitation_share": 0.0,
+        "parasite_share_minus_parent_share": -0.21095238095238095,
+        "parasite_total_share": 0.03333333333333333,
+        "parent_eval": 70.0,
+        "parent_share_with_parasite": 0.24428571428571427,
+        "parent_share_without_parasite": 0.24428571428571427,
+        "required_delta": 1.0
+      },
+      "parasite_fork": {
+        "copy_of_parent": true,
+        "eval_score": 70.0,
+        "id": "parasite_fork",
+        "parent": "parent",
+        "verified_calls": 0,
+        "verified_quality": 0.9
+      },
+      "synthetic": true
+    }
+  },
+  "elapsed_s": 0.384,
+  "schema": "qwg/first_test_v07/1",
+  "spec_version": "v0.7",
+  "synthetic": true,
+  "synthetic_note": "SYNTHETIC NUMERIC SIMULATION ONLY: synthetic adapters/tokens/eval labels, numpy timings on this machine + modelled (not measured) WAN RTT, mock Solana slot, mock signatures. No real Holosol traffic or model weights were used.",
+  "terms": {
+    "cairn": {
+      "kinds_used": [
+        "manifest_promote"
+      ],
+      "note": "manifest promotion cairns feed pure function f; verifier != worker in real swarm",
+      "schema": "qwg/cairn/1"
+    },
+    "manifest": {
+      "f_version": "v0.7",
+      "fields": [
+        "slot",
+        "f_version",
+        "base_hash",
+        "experts",
+        "signature"
+      ],
+      "schema": "qwg/manifest/1"
+    },
+    "receipt": {
+      "example": {
+        "payment": {
+          "amount": 1,
+          "kind": "synthetic"
+        },
+        "slot": 4242,
+        "verification": {
+          "kind": "router_trace_replay",
+          "passed": true
+        }
+      },
+      "fields": [
+        "payment",
+        "verification",
+        "slot"
+      ]
+    },
+    "verify": {
+      "kinds": [
+        "exact_schema_checker",
+        "router_trace_replay",
+        "manifest_signature_check"
+      ],
+      "note": "only verified-correct results feed training and trust"
+    }
+  },
+  "worker": "w29_first_test_ext"
+}

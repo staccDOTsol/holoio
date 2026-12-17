@@ -94,7 +94,7 @@ Checked against leCore `CAPABILITIES.md` (2026-12-17):
 
 **Gate naming correction:** REBUILD order **step 4 = FTL simulate-as-verify** (`w22`, parked, not started — the first real measurement). The SPEC §10 five-check offline harness (`w4_first_test`, 25/25 tests, `all_checks_true: true`) is a **separate prerequisite/offline check**, not step 4 and it does not unlock FTL.
 
-**Public gateway honesty (step 1):** Step 1 PASS is **local demo only** (`w20` 23/23 tests + mock gateway demo). As of this report the live public `https://aichat.fyi/v1/models` returns the usual Qwen model list and **no `X-Holo-Receipt` header**; `https://rpc.holosol.xyz/` exposes existing `x-holosol-*` headers and **not** `X-Holo-Receipt`; existing CORS exposes `X-Aichat-Receipt-Id` and `Payment-Receipt` (old payment receipts), not the three-field header. The three-field `X-Holo-Receipt` is **not deployed live**; step 1 remains a local/theoretical gate until gateway changes are deployed and verified.
+**Public gateway honesty (2026-12-17 correction):** Both live gateways (`https://aichat.fyi/v1/models` and `https://rpc.holosol.xyz/`) now emit an `X-Holo-Receipt` **header**, but it is a temporary timestamp+random stub (`holoio.v1.<ms>.<seq>.<hex>`). It has no slot/manifest/f/seed/trace root and is not replayable: **Gate 1 is HEADER_ONLY, not PASS**. Gate 5 is BLOCKED (header does not gate `/v1/models` on manifest(slot)); Gate 6 is MEASURED_DROPPED (w24 PoW cost measurement dropped the expert_hash rule). `results/rebuild_gates.json` records `pass_count: 0`. A real signed three-field receipt (payment, verification, slot) is required next.
 
 **AMD Vulkan stress (local fix, not yet previously on card):** shared 128-token KV cap caused HTTP 500 "Context size has been exceeded" at conc>1; restarted llama-server with `-np 64 --kv-unified-per-slot 128`. Stress: 1/4/8/16/32/64 concurrency, 100 requests each → **600/600 exact**, peak **109.02 req/s** and **2,714.7 gen tok/s** at conc 64 (`results/e2e/stress_amd_vulkan.json`). Other HOLOIO-1 stress: mac1 320/320 exact (peak 84.9 req/s conc16, RSS 132→140 MB), mac2 319/320 (one UDP frame timeout at conc1; peak 47.4 req/s conc16), AMD NumPy daemon 240/240 exact (peak 2.59 req/s; NumPy CPU-bound).
 
@@ -103,13 +103,14 @@ Checked against leCore `CAPABILITIES.md` (2026-12-17):
 | Artifact | HF commit | Notes |
 |---|---|---|
 | `staccs/HoloIO-1` | gate-report commit `819b6c0e3930` | Gate-report + truthfulness commit; supersedes earlier `10552c75`; later docs/evidence pushes advance HF repo HEAD (query HF API for current HEAD) |
-| `staccs/HoloIO-2` | **`e2f5edbf0d82`** | Initial HOLOIO-2 release: 14.37M, v2 tasks, pre-polish2 89.68% held-out; polish2 re-eval must use fresh held-out seed |
+| `staccs/HoloIO-2` | staged push (query HF API for current HEAD) | HOLOIO-2 polish2 packed 97-tensor checkpoint; fresh held-out seed 7007 90.37% (394/436); pre-polish seed 3003 89.68% |
 | `staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e` | collection | HoloIO-1 + HoloIO-2 |
 
-## Gate 5 hard condition & polish-2 eval rule (post-review)
+## Rebuild gate & public-deployment honesty (corrected 2026-12-17)
 
-- **Gate 5 (manifest-gated `/v1/models`) is BLOCKED until `X-Holo-Receipt` is live on BOTH `aichat.fyi/v1/models` and holo-gw (`rpc.holosol.xyz`)**; local/mock tests alone cannot pass gate 5. Live probe is executed by `scripts/rebuild_gates.py` and recorded in `results/rebuild_gates.json` (currently both lack `X-Holo-Receipt`; aichat exposes old `X-Aichat-Receipt-Id`/`Payment-Receipt` headers; rpc exposes `x-holosol-*`).
-- **Gate 1** remains local-demo-only (w20 tests/demo); it is not evidence of live deployment.
-- **HOLOIO-2 polish-2 evaluation rule:** the 89.68% on the card is pre-polish2 held-out seed 3003. Any republished polish-2 checkpoint MUST be scored on a **fresh held-out seed** (eval.py `--seed` added; e.g. 7007) as the headline number, with seed 3003 reported separately as the original set, because polish2 trained directly on the weak task families from that set.
-
-- **GitHub:** [staccDOTsol/holoio](https://github.com/staccDOTsol/holoio)
+- **Gate 1 = HEADER_ONLY (not PASS):** both live gateways (`aichat.fyi/v1/models` and `rpc.holosol.xyz/`) return an `X-Holo-Receipt` **header**, but its value is a temporary timestamp+random stub (`holoio.v1.<ms>.<seq>.<hex>`). It has no slot, manifest, f version, seed or trace root and does not replay. A signed three-field receipt (payment, verification, slot; w20 schema `hr1.<key_id>.<payload>.<mac>`) is required before Gate 1 can pass.
+- **Gate 5 = BLOCKED:** the header does not gate `/v1/models` on `manifest(slot)`; it needs signed replayable receipt fields and live manifest-gating evidence. Local mock tests alone do not pass it.
+- **Gate 6 = MEASURED_DROPPED:** the w24 cost measurement showed PoW is mining-time Sybil cost only (stub 4,768,157 H/s vs real forward 1,254 H/s), and the `expert_hash` header rule was dropped. It is not a PASS gate.
+- **Other gates:** `results/rebuild_gates.json` currently has `gate1_header_present_both: true`, `gate1_signed_receipt_fields_valid_and_replayable: false`, `pass_count: 0`; gated steps after Gate 1 are blocked pending the real signed receipt. The public card must not claim "6 PASS".
+- **Step 6 measurement details:** 100 experts per-expert fixed = 87.96 s / 81.65 s per block; aggregate fixed = 0.0069 / 0.0064 s per expert; overhead 0.37 ms / 3,200 B; PoW is not serving proof (SPEC §7 stays serving proof).
+- **HOLOIO-2 polish-2 evaluation rule:** headline is **fresh held-out seed 7007: 394/436 = 90.37%** (byte loss 0.00775 nats, ppl 1.00778, target token acc 99.673%). Pre-polish seed 3003 was 89.68% (391/436); polish2 seed 3003 is reported separately on the original set, not as headline. Not exact: ctx 19/40, dns_q 20/40, echo 39/40; all other v2 tasks 40/40 (bt_msg 36/36).

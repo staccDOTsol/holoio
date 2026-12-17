@@ -16,6 +16,6 @@
   "tensors": 97,
   "params_learned": 14371200,
   "corpus": "v2",
-  "checkpoint_sha256": "91617f66028d28f065c7e27b1bb6bd8cc0abae19ce9d251a5a329cc990a220ae",
-  "training": "mac1 M5 Pro 8000 steps corpus v2 + AMD Radeon 8060S torch-directml polish 2000 steps"
+  "checkpoint_sha256": "a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890",
+  "training": "mac1 M5 Pro phase1 8000 steps corpus v2 -> AMD Radeon 8060S torch-directml polish1 2000 steps (lr 8e-5) -> polish2 1500 steps (lr 5e-5); fresh held-out seed 7007 headline 90.37% (394/436)"
 }

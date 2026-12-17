@@ -1,0 +1,413 @@
+{
+  "schema": "holoio/fitness_sim/1",
+  "spec": "SPEC v0.7 \u00a714 + \u00a76",
+  "worker": "w28_fitness",
+  "f_version": "f-fitness-0.7",
+  "generated_at": "2026-12-17T01:17:14Z",
+  "elapsed_s": 0.0503,
+  "params": {
+    "rho": 0.1,
+    "s_max": 0.25,
+    "delta": 1.0,
+    "k": 2,
+    "ema_alpha": 0.25,
+    "domain_bar": 70.0,
+    "n_death_epochs": 3,
+    "royalty_rate": 0.1,
+    "ucb_c": 5.0,
+    "explorer_max_verified_calls": 4,
+    "min_stake": 100.0,
+    "slash_rate": 0.5,
+    "pow_bits_staked": 8,
+    "pow_bits_unstaked": 20,
+    "diversity_min": 0.1,
+    "diversity_min_niche_size": 3,
+    "general_tol": 0.02,
+    "eval_rotation_slots": 600,
+    "retract_window_slots": 150,
+    "min_attesters": 2
+  },
+  "checks": {
+    "fitness_formula_quality_times_demand_share": {
+      "ok": true,
+      "detail": {
+        "formula": "fitness(e, window) = verified_quality(e) * demand_share(e, window)",
+        "quality_E1": 0.39375,
+        "demand_share_E1": 0.8,
+        "demand_share_E2": 0.2,
+        "fitness_E1": 0.315,
+        "next_window_demand_share": 0.0
+      }
+    },
+    "payment_never_changes_verified_quality": {
+      "ok": true,
+      "detail": {
+        "payment_total_recorded_E1": 65000000.0,
+        "quality_before": 0.39375,
+        "quality_after": 0.39375,
+        "delta_quality": 0.0,
+        "bogus_verification_reason": "not_cairn",
+        "receipt_with_real_verify_E2_quality": 0.2,
+        "hard_separation": true
+      }
+    },
+    "zero_verified_quality_unroutable_whatever_it_earns": {
+      "ok": true,
+      "detail": {
+        "paid_routed_earned": 1000000.0,
+        "demand_share": 1.0,
+        "verified_quality": 0.0,
+        "fitness": 0.0,
+        "routed_share": 0.0,
+        "unrouted_total": 1.0,
+        "unroutable_whatever_it_earns": true
+      }
+    },
+    "trust_ema_from_verify_cairns_only": {
+      "ok": true,
+      "detail": {
+        "legacy_posts_rejected": 3,
+        "quality_after_verify_80": 0.2,
+        "quality_after_verify_60": 0.3,
+        "expected_ema": 0.3,
+        "median_verify_score": 70.0,
+        "canonical_at_bar": true
+      }
+    },
+    "darwinian_lineage_parent_pointers": {
+      "ok": true,
+      "detail": {
+        "lineage_G": [
+          "G",
+          "F",
+          "R"
+        ],
+        "depth_G": 2,
+        "children_R": [
+          "F"
+        ],
+        "delta_boundary_displaces": true,
+        "cross_domain_fork_rejected": true,
+        "new_pool_is_new_branch": true,
+        "all_listed_forever": true
+      }
+    },
+    "lineage_royalties_flow_up": {
+      "ok": true,
+      "detail": {
+        "descendant_paid": 1000.0,
+        "royalty_rate": 0.1,
+        "royalties": {
+          "F": 100.0,
+          "R": 10.0
+        },
+        "parent_F": 100.0,
+        "grandparent_R": 10.0,
+        "trust_unchanged": true
+      }
+    },
+    "death_decay_to_zero_stays_listed_revivable": {
+      "ok": true,
+      "detail": {
+        "n_death_epochs": 3,
+        "decay_curve": {
+          "0": 1.0,
+          "1": 0.666667,
+          "2": 0.333333,
+          "3": 0.0
+        },
+        "dead": true,
+        "listed_while_dead": true,
+        "revivable": true,
+        "routed_while_dead": 0.0,
+        "revived_by": "verify_cairn",
+        "routed_after_revival": 0.25,
+        "canonical_after_revival": true
+      }
+    },
+    "niche_per_domain_pool_demand_share_isolated": {
+      "ok": true,
+      "detail": {
+        "demand_share_A_ftl_baseqwen": 0.25,
+        "demand_share_A2_ftl_baseqwen": 0.75,
+        "demand_share_B_solana_baseqwen": 1.0,
+        "demand_share_C_ftl_baseother": 0.0,
+        "niches_in_route": [
+          "ftl/base-other",
+          "ftl/base-qwen",
+          "solana-idl/base-qwen"
+        ]
+      }
+    },
+    "exploration_budget_rho_10pct_ucb": {
+      "ok": true,
+      "detail": {
+        "rho": 0.1,
+        "exploration_allocated_window0": 0.1,
+        "newcomer_share_window0": 0.1,
+        "established_share_each": 0.225,
+        "rho_newcomer_share_window7": 0.1,
+        "control_newcomer_share_window0": 0.137931,
+        "control_newcomer_share_window7": 0.010876,
+        "control_starves_newcomer": true,
+        "ucb_constant_c": 5.0,
+        "ucb_expA_expected": 0.043955,
+        "ucb_expA_observed": 0.043955,
+        "ucb_expB_expected": 0.056045,
+        "ucb_expB_observed": 0.056045
+      }
+    },
+    "s_max_25pct_cap": {
+      "ok": true,
+      "detail": {
+        "s_max": 0.25,
+        "two_experts": {
+          "A": 0.25,
+          "B": 0.25,
+          "routed": 0.5,
+          "unrouted_reserve": 0.5
+        },
+        "solo": {
+          "routed": 0.25,
+          "unrouted_reserve": 0.75
+        },
+        "max_share_observed": 0.25,
+        "paid_on_routed_share_only": 250.0
+      }
+    },
+    "parasite_fork_no_extra_routing_share": {
+      "ok": true,
+      "detail": {
+        "delta": 1.0,
+        "parent_eval": 88.0,
+        "parasite_eval": 88.4,
+        "parasite_displaced_parent": false,
+        "parent_routed_share": 0.125,
+        "parasite_routed_share": 0.125,
+        "parasite_minus_parent_routed_share": 0.0,
+        "control_parent_routed_share": 0.25,
+        "niche_routed_with_parasite": 0.25,
+        "niche_routed_control": 0.25,
+        "extra_niche_routing_from_parasite": 0.0,
+        "royalty_paid_to_parent": 12.5,
+        "parasite_gains_no_extra_routing_share": true
+      }
+    },
+    "honest_fork_beats_parent_by_delta_displaces": {
+      "ok": true,
+      "detail": {
+        "delta": 1.0,
+        "parent_eval": 88.0,
+        "fork_eval": 89.0,
+        "eval_gain": 1.0,
+        "displaced": true,
+        "parent_stays_listed": true,
+        "parent_canonical": false,
+        "parent_reasons": [
+          "superseded"
+        ],
+        "routed_after": {
+          "Honest": 0.25
+        },
+        "royalty_to_parent": 25.0
+      }
+    },
+    "goodhart_eval_rotation_blocks_overfit": {
+      "ok": true,
+      "detail": {
+        "rotation_slots": 600,
+        "eval_set_before": "old-faithful@frozen-1000-1150",
+        "eval_set_after": "heldout@later-2400-2550",
+        "stale_verify_reason": "stale_eval_set",
+        "canonical_after_rotation_before_reverify": [],
+        "H_canonical_after_reverify": true,
+        "O_canonical_after_reverify": false,
+        "O_reasons": [
+          "score_below_bar"
+        ],
+        "O_median_on_set_b": 60.0,
+        "O_verified_quality_retained": 0.496289,
+        "O_routed_share": 0.0,
+        "H_routed_share": 0.25
+      }
+    },
+    "verifier_slash_on_upheld_retract": {
+      "ok": true,
+      "detail": {
+        "window_W": 150,
+        "k": 2,
+        "bad_verify_value": 95.0,
+        "honest_value": 60.0,
+        "inflated_median": 77.5,
+        "canonical_under_attack": true,
+        "retract_rejections": {
+          "self_retract": "self_retract",
+          "insufficient_support": "insufficient_support",
+          "owner_colluder_not_counted": "insufficient_support",
+          "window_expired": "retract_window_expired"
+        },
+        "upheld": true,
+        "bad_verifier": "vk4",
+        "slash_amount": 50.0,
+        "bad_verifier_stake_before": 100.0,
+        "bad_verifier_stake_after": 50.0,
+        "invalidated_verify": "3ccc28fbae671e9c",
+        "trust_after_recompute": 0.15,
+        "O_reasons_after": [
+          "verify_quorum_not_met",
+          "score_below_bar",
+          "upheld_retract"
+        ],
+        "O_routed_after": 0.0,
+        "slashed_verifier_cannot_verify": "unstaked_verifier"
+      }
+    },
+    "collusion_k_distinct_staked_verifiers_seeded_slot_hash": {
+      "ok": true,
+      "detail": {
+        "k": 2,
+        "distinct_assignments_over_12_slots": 10,
+        "assignment_deterministic": true,
+        "ring_verifier_never_assigned": true,
+        "slot_hash_seeded": {
+          "slot_hash_11": [
+            "vk1",
+            "vk0"
+          ],
+          "slot_hash_22": [
+            "vk2",
+            "vk0"
+          ],
+          "differ": true
+        },
+        "ring_verify_reason": "same_owner_collusion",
+        "ring_only_pool_assigned": [
+          "honest0"
+        ],
+        "quorum_with_ring": [
+          "honest0"
+        ],
+        "ring_expert_canonical": false,
+        "ring_expert_reasons": [
+          "verify_quorum_not_met"
+        ],
+        "ring_expert_routed": 0.0
+      }
+    },
+    "sybil_stake_pow_not_weight_proof": {
+      "ok": true,
+      "detail": {
+        "unstaked_verify_reason": "unstaked_verifier",
+        "anonymous_8bit_pow_reason": "insufficient_pow",
+        "bad_pow_reason": "bad_pow",
+        "pow_mined_result_cairns": 6,
+        "quality_after_mining": 0.0,
+        "old_tip_accepted": false,
+        "bond_via_cairn_stake": 100.0,
+        "sybil_crowd": 10,
+        "quality_before_crowd": 0.39375,
+        "quality_after_crowd": 0.39375,
+        "routing_unchanged_by_stake": true,
+        "sybil_cost_10_keys": {
+          "keys": 10,
+          "min_stake_total": 1000.0,
+          "pow_bits_per_cairn": 8,
+          "anonymous_pow_bits_per_cairn": 20,
+          "weight_proof": false,
+          "note": "stake+PoW raise Sybil cost only; routing weight comes from verify cairns and is capped by s_max"
+        },
+        "cheap_expert_quality": 0.136719,
+        "cheap_expert_canonical": false,
+        "weight_proof": false
+      }
+    },
+    "monoculture_diversity_manifest_condition": {
+      "ok": true,
+      "detail": {
+        "diversity_min": 0.1,
+        "diversity_min_niche_size": 3,
+        "clone_niche_n": 4,
+        "clone_mean_pairwise_distance": 3e-06,
+        "clone_niche_monoculture": true,
+        "clones_canonical": 0,
+        "clones_routed": 0.0,
+        "after_diverse_entrant_n": 5,
+        "after_diverse_entrant_distance": 0.196788,
+        "after_diverse_entrant_monoculture": false,
+        "after_diverse_entrant_canonical": 5,
+        "two_similar_experts_below_min_size": true,
+        "diverse_niche_canonical": 3
+      }
+    },
+    "general_set_regression_blocks_canonical": {
+      "ok": true,
+      "detail": {
+        "general_baseline": 72.0,
+        "general_tol": 0.02,
+        "floor": 70.56,
+        "Good": {
+          "domain": 92.0,
+          "general": 72.0,
+          "canonical": true
+        },
+        "Regressed": {
+          "domain": 95.0,
+          "general": 70.0,
+          "canonical": false,
+          "reasons": [
+            "general_set_regression"
+          ]
+        },
+        "Boundary": {
+          "domain": 90.0,
+          "general": 70.56,
+          "canonical": true
+        },
+        "Regressed_routed": 0.0,
+        "fork_inherits_general_score": 72.0
+      }
+    },
+    "first_test_addon_rho_10_delta_1_parasite_fork": {
+      "ok": true,
+      "detail": {
+        "rho": 0.1,
+        "rho_measured": 0.1,
+        "delta_eval_points": 1.0,
+        "s_max": 0.25,
+        "parasite_eval_gain_over_parent": 0.5,
+        "parasite_routing_share_gain_over_parent": 0.0,
+        "parasite_niche_extra_routed": 0.0,
+        "parasite_gains_no_extra_routing_share": true
+      }
+    },
+    "manifest_receipt_cairn_verify_terms_emitted": {
+      "ok": true,
+      "detail": {
+        "manifest_schema": "holoio/manifest/1",
+        "f_version": "f-fitness-0.7",
+        "manifest_fields": [
+          "adapter_hash",
+          "attesters",
+          "base_hash",
+          "canonical",
+          "children",
+          "dead",
+          "decay_weight",
+          "distinct_verifiers",
+          "domain",
+          "eval_score",
+          "eval_set",
+          "expert_hash"
+        ],
+        "manifest_deterministic": true,
+        "summary_schema": "holoio/fitness/1",
+        "pow_real": true,
+        "receipt_schema": "holoio/receipt/1"
+      }
+    }
+  },
+  "checks_passed": 20,
+  "checks_total": 20,
+  "all_checks_true": true,
+  "failed": []
+}
