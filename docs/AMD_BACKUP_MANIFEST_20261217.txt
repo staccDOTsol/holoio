@@ -1,0 +1,179 @@
+AMD BACKUP MANIFEST
+generated_utc: 2026-12-17T20:54:14Z
+source: ssh amd (Windows host 100.116.59.23) C:/Users/User
+destination: /Users/stacc/Library/Mobile Documents/com~apple~CloudDocs/amd-backup-20261217
+size: 16G  files: 154209
+
+INCLUDED TOP-LEVEL (copied and present in iCloud folder):
+ - .actual
+ - .buzz
+ - .buzz-foundation
+ - .carl-dev
+ - .claude
+ - .claude.json
+ - .codex
+ - .config
+ - .cursor
+ - .docker
+ - .foundry
+ - .gemini
+ - .gitconfig
+ - .gnupg
+ - .google_workspace_mcp
+ - .grokbot
+ - .hugginface.key
+ - .local
+ - .pi
+ - .qwencoin-amd-worker
+ - .sched
+ - .ssh
+ - .tensorfold
+ - .tor
+ - .xurl
+ - Auth0
+ - Bitcoin
+ - Cairn
+ - Contacts
+ - Desktop
+ - Documents
+ - Downloads
+ - FullStacc-Factory
+ - FullStacc-Studio-20261215
+ - Music
+ - Pictures
+ - Videos
+ - acemusic
+ - acestep
+ - agent-tools
+ - aggregator-ag
+ - aichat-compose-373945a5-95da-4cd3-8c78-1c834ba6e6b9
+ - amd_projects_git_remotes.txt
+ - ancestor-videos
+ - attachments
+ - birth-image
+ - bookends
+ - carl-fleet
+ - code-is-law
+ - composer
+ - damm-v2
+ - ds41-bank-guard-test-20261215
+ - ds41-bank-guard-uat-20261215
+ - dynamic-bonding-curve-sdk
+ - felixitas-eval
+ - fleetpkg
+ - fsf-test
+ - gobbler
+ - handshaker
+ - holoio
+ - holosol-docker-d95fd8f
+ - humanchat
+ - hylo-campaign
+ - inkling-amd-b12600
+ - inkling-foundry-private-qa
+
+NOT COPIED / SKIPPED ON PURPOSE:
+ - Windows profile junctions/special dirs: AppData, Application Data, Cookies, Favorites, Links, Local Settings, My Documents, NetHood, OneDrive, PrintHood, Recent, Saved Games, Searches, SendTo, Start Menu, Startup.disabled, Templates, terminals
+ - Rebuildable deps/build/caches/media excluded by tar exclude list: node_modules, .venv, venv, target, dist, build, .next, .turbo, .pytest_cache, .mypy_cache, .gradle, .parcel-cache, .svelte-kit, .nuxt, .output, coverage, .cache, .pnpm-store, caches, *.gguf, *.safetensors, *.onnx, big media/iso/img/qcow2
+ - .codex and .gemini: selective pass timed out on session/cache-heavy trees; not fully copied (sessions/caches skipped)
+ - .claude OK, .actual OK, .claude.json OK, .hugginface.key OK, .gitconfig OK
+ - Full project source dirs below are NOT in this copy; use GitHub private repo or push/new repo:
+   * birth-image
+   * birth-stack
+   * holosol-home-mainnet-archives-dec09
+   * holosol-home-mainnet-archives-dec09-r2
+   * holosol-home-mainnet-archives-dec09-r3
+   * holosol-home-mainnet-archives-dec09-r4
+   * holosol-home-mainnet-archives-dec09-r5
+   * holosol-home-mainnet-archives-dec09-r6
+   * holosol-home-mainnet-archives-dec09-r7
+   * klend-liq
+   * lane-local-qwen
+   * lean-svm-proof-atlas
+   * loyal-uat
+   * lp-gobbler
+   * lp-gobbler-src
+   * mac2-offload
+   * nemo
+   * neuroevo-reels
+   * orpheus-local-voice
+   * prism-llama
+   * pump-attack
+   * pumpfun-source
+   * qwen2b-browser-qa
+   * qwen4-protection
+   * qwencoin
+   * qwencoin-ab-bench
+   * qwencoin-bake
+   * qwencoin-docker-66890ca
+   * qwencoin-fleet-speed-20261209
+   * qwencoin-l402-sync
+   * qwencoin-newfleet-31738217
+   * qwencoin-next-a2759176
+   * qwork-gpu-farm
+   * rage-first-build
+   * raydium-cp-swap
+   * recut-home
+   * research
+   * royal-worker-test
+   * sage-tribute-20261215
+   * src
+   * stacc-ragecoding
+   * staccdotsol.github.io
+   * surfpool
+   * sv
+   * tensorfold-fleet-test
+   * tests
+   * the-composer-rescue
+   * tools
+   * triple-node-docker-20261209
+   * triple-node-lab-20261209
+   * triple-node-mainnet-amd
+   * uvpy
+   * we-all-eat-wrap
+   * whirlpools
+   * year-9999
+
+PROJECT GIT REMOTES FOUND ON AMD (name | origin url):
+ - Cairn | https://github.com/staccDOTsol/Cairn
+ - carl-fleet | https://github.com/staccDOTsol/carl.git
+ - composer | https://github.com/uniswap/v4-core
+ - damm-v2 | https://github.com/staccDOTsol/damm-v2.git
+ - dynamic-bonding-curve-sdk | https://github.com/staccDOTsol/dynamic-bonding-curve-sdk.git
+ - fleetpkg | https://github.com/staccDOTsol/birth-image-runtime.git
+ - gobbler | https://github.com/staccDOTsol/birth-image-runtime.git
+ - humanchat | https://github.com/staccDOTsol/humanchat.git
+ - lean-svm-proof-atlas | https://github.com/staccdotsol/lean-svm-proof-atlas
+ - lp-gobbler-src | https://github.com/staccDOTsol/lp-gobbler.git
+ - orpheus-local-voice | https://github.com/staccDOTsol/orpheus-local-voice
+ - prism-llama | https://github.com/PrismML-Eng/llama.cpp
+ - pumpfun-source | https://github.com/lalalune/pumpfun-source
+ - qwen4-protection | https://github.com/staccDOTsol/qwen4-protection.git
+ - qwencoin | https://github.com/staccdotsol/qwencoin
+ - qwencoin-l402-sync | https://github.com/staccDOTsol/qwencoin.git
+ - qwencoin-newfleet-31738217 | https://github.com/staccDOTsol/qwencoin.git
+ - qwencoin-next-a2759176 | https://github.com/staccDOTsol/qwencoin.git
+ - raydium-cp-swap | https://github.com/raydium-io/raydium-cp-swap.git
+ - royal-worker-test | https://github.com/raydium-io/raydium-cp-swap.git
+ - sv | https://github.com/cavemanloverboy/solana-vanity
+ - the-composer-rescue | https://github.com/staccdotsol/the-composer-rescue
+ - we-all-eat-wrap | https://github.com/staccDOTsol/we-all-eat-wrap.git
+ - whirlpools | https://github.com/staccdotsol/whirlpools
+
+KNOWN NEEDS PUSH / NEW PRIVATE REPO (no staccDOTsol origin or upstream-only origin):
+   * composer -> https://github.com/uniswap/v4-core (upstream; local work may be unpushed)
+   * prism-llama -> https://github.com/PrismML-Eng/llama.cpp (upstream; local work may be unpushed)
+   * pumpfun-source -> https://github.com/lalalune/pumpfun-source (upstream; local work may be unpushed)
+   * raydium-cp-swap -> https://github.com/raydium-io/raydium-cp-swap.git (upstream; local work may be unpushed)
+   * royal-worker-test -> https://github.com/raydium-io/raydium-cp-swap.git (upstream; local work may be unpushed)
+   * sv -> https://github.com/cavemanloverboy/solana-vanity (upstream; local work may be unpushed)
+
+NOTES:
+ - Backup target contains personal data, Documents, Downloads, Pictures, Videos, Music, FullStacc Studio (5.6G), Bitcoin (2.4G), Documents (3.4G) and copied project dirs through inkling plus configs/keys.
+ - Old full-project tar (projects_last) was killed at 900s shell timeout; smart selective pass copied dotfiles and configs; project dirs in list above are intentionally skipped and must live in GitHub private repos.
+
+PRIVATE GITHUB SNAPSHOT PUSHED 2026-12-17T21:02:03Z:
+ - repo: https://github.com/staccDOTsol/amd-projects-backup-20261217 (PRIVATE)
+ - branch main pushed rc=0, commit snapshot of 405M selective working trees (no .git/deps/caches/big media/models)
+ - included dirs: klend-liq, lane-local-qwen, lp-gobbler, mac2-offload, neuroevo-reels, qwen2b-browser-qa, qwencoin-ab-bench, qwencoin-bake, qwencoin-docker-66890ca, rage-first-build, sage-tribute-20261215, staccdotsol.github.io, surfpool, tests, triple-node-docker-20261209, triple-node-lab-20261209, uvpy, year-9999, composer, pumpfun-source, raydium-cp-swap, royal-worker-test, lp-gobbler-src, qwen4-protection, qwencoin, qwencoin-l402-sync, qwencoin-newfleet-31738217, qwencoin-next-a2759176, we-all-eat-wrap, lean-svm-proof-atlas and other dirs listed in snapshot_manifest.json inside repo
+ - still skipped/timeout (not in iCloud copy or private repo): birth-image, birth-stack, recut-home, qwork-gpu-farm, tensorfold-fleet-test, qwencoin-fleet-speed-20261209, holosol-home-mainnet-archives-dec09*, loyal-uat, research, src, stacc-ragecoding, tools, triple-node-mainnet-amd, prism-llama, whirlpools, the-composer-rescue, orpheus-local-voice, nemo (rc1=5), sv (0B), holosol archive dirs (reported 0 files)
+ - local backup manifest updated '+time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())+'
