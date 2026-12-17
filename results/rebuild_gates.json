@@ -1,10 +1,189 @@
 {
   "gated_order": "REBUILD v0.2: step N starts only after step N-1 named check PASS; corrected 2026-12-17 for real signed receipt",
-  "gate1_receipt_headers_pass": false,
+  "gate1_receipt_headers_pass": true,
   "gate1_receipt_headers_pass_local_demo": true,
   "gate1_header_present_both": true,
   "gate1_signed_receipt_fields_valid_and_replayable": true,
-  "gate1_scope": "signed hr1 three-field receipts (payment/verification/slot + f + body commitment + HMAC) verified live on both gateways; body commitment matches the served bytes. Gate 5 remains blocked because /v1/models is not gated on manifest(slot).",
+  "gate1_holoio1_endpoint_ed25519_replayable": true,
+  "holoio1_endpoint_probe": {
+    "url": "https://rpc.holosol.xyz/holoio/v1/run",
+    "checks": {
+      "pubkey_ed25519_published": true,
+      "all_reference_tasks_ok": true
+    },
+    "tasks": {
+      "ack": {
+        "task": "ack",
+        "ok": true,
+        "http": 200,
+        "header_present": true,
+        "checks": {
+          "hr1_and_fields": true,
+          "kind_inference": true,
+          "f_version": true,
+          "slot_finalized_int": true,
+          "sig_alg_ed25519": true,
+          "signature_valid_public_key": true,
+          "payment_honest": true,
+          "verification_unverified": true,
+          "model_sha_matches": true,
+          "input_sha_matches": true,
+          "output_sha_matches": true,
+          "body_sha_matches": true,
+          "output_hex_matches_reference_kernel": true,
+          "body_output_sha_matches": true,
+          "replay_same_input_output_sha": true
+        },
+        "receipt": {
+          "v": "holo/receipt/1",
+          "kind": "inference",
+          "f": "holo-f/1",
+          "slot": 482426832,
+          "sig_alg": "ed25519",
+          "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+          "input_sha": "7192385c3c0605de55bb9476ce1d90748190ecb32a8eed7f5207b30cf6a1fe89",
+          "output_sha": "198f523bbd579b8dc811033667c47740e1d2d4a5b7cce55463ad7c5ccce80ac2",
+          "body": "3957dd8c4b9c865ff6015c5bf3808f5aef4b33335649e65e0da458035b7549cb",
+          "payment": null,
+          "verification": {
+            "ref": null,
+            "status": "unverified"
+          }
+        },
+        "signature_error": null
+      },
+      "echo": {
+        "task": "echo",
+        "ok": true,
+        "http": 200,
+        "header_present": true,
+        "checks": {
+          "hr1_and_fields": true,
+          "kind_inference": true,
+          "f_version": true,
+          "slot_finalized_int": true,
+          "sig_alg_ed25519": true,
+          "signature_valid_public_key": true,
+          "payment_honest": true,
+          "verification_unverified": true,
+          "model_sha_matches": true,
+          "input_sha_matches": true,
+          "output_sha_matches": true,
+          "body_sha_matches": true,
+          "output_hex_matches_reference_kernel": true,
+          "body_output_sha_matches": true,
+          "replay_same_input_output_sha": true
+        },
+        "receipt": {
+          "v": "holo/receipt/1",
+          "kind": "inference",
+          "f": "holo-f/1",
+          "slot": 482426832,
+          "sig_alg": "ed25519",
+          "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+          "input_sha": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+          "output_sha": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+          "body": "d1b7aa4ebebf0433fd72447f41ed8db0cd2a55146f70bd36450a0e70f8e015de",
+          "payment": null,
+          "verification": {
+            "ref": null,
+            "status": "unverified"
+          }
+        },
+        "signature_error": null
+      },
+      "frame": {
+        "task": "frame",
+        "ok": true,
+        "http": 200,
+        "header_present": true,
+        "checks": {
+          "hr1_and_fields": true,
+          "kind_inference": true,
+          "f_version": true,
+          "slot_finalized_int": true,
+          "sig_alg_ed25519": true,
+          "signature_valid_public_key": true,
+          "payment_honest": true,
+          "verification_unverified": true,
+          "model_sha_matches": true,
+          "input_sha_matches": true,
+          "output_sha_matches": true,
+          "body_sha_matches": true,
+          "output_hex_matches_reference_kernel": true,
+          "body_output_sha_matches": true,
+          "replay_same_input_output_sha": true
+        },
+        "receipt": {
+          "v": "holo/receipt/1",
+          "kind": "inference",
+          "f": "holo-f/1",
+          "slot": 482426849,
+          "sig_alg": "ed25519",
+          "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+          "input_sha": "b7aa58dc5c1e63f4b11bc8d14684d7020353620c2f53b38a666a69caa8d89dc9",
+          "output_sha": "b1217e3cf9fde6d02f8114a52ef7808e55c2b41d700558c25649348d50a9084f",
+          "body": "e0d62ce01fd71f3c11dc88f8c6bb14251801e8934ecad26112761f9b864337f4",
+          "payment": null,
+          "verification": {
+            "ref": null,
+            "status": "unverified"
+          }
+        },
+        "signature_error": null
+      },
+      "dns_q": {
+        "task": "dns_q",
+        "ok": true,
+        "http": 200,
+        "header_present": true,
+        "checks": {
+          "hr1_and_fields": true,
+          "kind_inference": true,
+          "f_version": true,
+          "slot_finalized_int": true,
+          "sig_alg_ed25519": true,
+          "signature_valid_public_key": true,
+          "payment_honest": true,
+          "verification_unverified": true,
+          "model_sha_matches": true,
+          "input_sha_matches": true,
+          "output_sha_matches": true,
+          "body_sha_matches": true,
+          "output_hex_matches_reference_kernel": true,
+          "body_output_sha_matches": true,
+          "replay_same_input_output_sha": true
+        },
+        "receipt": {
+          "v": "holo/receipt/1",
+          "kind": "inference",
+          "f": "holo-f/1",
+          "slot": 482426849,
+          "sig_alg": "ed25519",
+          "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+          "input_sha": "a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947",
+          "output_sha": "902e9c464fa43fcab109d1a6b95ddf83338a8cbc3a52b4fbfe1a9d85f2246d0f",
+          "body": "047cbfd975cf81307009ed378c795d1c2f86f7dd958008a818147ea58f488dbf",
+          "payment": null,
+          "verification": {
+            "ref": null,
+            "status": "unverified"
+          }
+        },
+        "signature_error": null
+      }
+    },
+    "pubkey": {
+      "alg": "ed25519",
+      "endpoint": "/holoio/v1/run?task=<task>&src=<hex>",
+      "key_id": "holo-gw",
+      "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+      "public_key_hex": "f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087"
+    },
+    "local_pubkey_matches": true,
+    "live_replayable": true
+  },
+  "gate1_scope": "SPEC v0.19/21 Gate 1: named HoloIO-1 endpoint /holoio/v1/run on holo-gw, Ed25519 signature with published public key /holoio/v1/pubkey, model_sha+input_sha+output_sha+slot+f, reference-kernel replay exact for ack/echo/frame/dns_q. aichat /v1/models receipt is HMAC(out of scope) and not counted toward replay. Gate 5 blocked (no manifest gating).",
   "live_gateway_header_probe": {
     "aichat_v1_models": {
       "reachable": true,
@@ -20,14 +199,14 @@
         "x-holo-receipt"
       ],
       "x_holo_receipt": true,
-      "header_sample": "hr1.aichat-edge.eyJib2R5IjoiZmIwOGRjNGZkMjlkMTYwNTA5NWZjMWJiOTlhM2YyMzljMGVkYzU3MzZmZjExZTJkMTJkYzcyYTRkMTk4ZGUyNSIsImYiOiJob2xvLWYvMSIsImlkIjoiYmU3MjBiYzM3ZGY3",
+      "header_sample": "hr1.aichat-edge.eyJib2R5IjoiYjZjZjU4MmQzNWU5Mzc3MWNkNDA1ZTUyYmU4ZDgwZjRkMGVkMzFlNjRiMjkwNDQyNmIyY2ZlMzljNGY1Zjk2NCIsImYiOiJob2xvLWYvMSIsImlkIjoiZjNkYjRlYzUwNTM4",
       "receipt": {
         "v": "holo/receipt/1",
         "kind": "inference",
-        "id": "be720bc37df7df666f9e61a581220a53fc0ffa3a7d13496c746b3fc41b4cae72",
-        "slot": 482425012,
+        "id": "f3db4ec50538f0f51b135aa0837a59258dab7ffd8e01395a36392f63a9cf114b",
+        "slot": 482426899,
         "f": "holo-f/1",
-        "body": "fb08dc4fd29d1605095fc1bb99a3f239c0edc5736ff11e2d12dc72a4d198de25",
+        "body": "b6cf582d35e93771cd405e52be8d80f4d0ed31e64b2904426b2cfe39c4f5f964",
         "payment": null,
         "verification": {
           "ref": null,
@@ -58,14 +237,14 @@
         "x-holosol-wares"
       ],
       "x_holo_receipt": true,
-      "header_sample": "hr1.holo-gw.eyJib2R5IjoiMDg5NGU5OWZjYWEzZGQxNDMyOWM0ZWViMTM3ZmM3YjE3NzkzOGY4NDg1YTNhMzE0OGYwOGFhMmZmZjgyODJjYiIsImYiOiJob2xvLWYvMSIsImlkIjoiYTk3MzY1NzdjODJlZTBj",
+      "header_sample": "hr1.holo-gw.eyJib2R5IjoiNzczMzQwMTEwYWI0YWEzNzlmMGJhOGZjMTRlNDFhN2FhYzA5OWJmNWUzMDUxZTE2NDUxZDE3ZWQxZjQzZTI0ZCIsImYiOiJob2xvLWYvMSIsImlkIjoiNmJjYWZkOGZiNTI4NzQz",
       "receipt": {
         "v": "holo/receipt/1",
         "kind": "rpc",
-        "id": "a9736577c82ee0cc3016eeea705df6300e6ea5760286ebdfebe547691e109788",
-        "slot": 482425003,
+        "id": "6bcafd8fb5287433b92e8e1ef2b2c90ce22d387b312a9b23dab3ecaf48079d2f",
+        "slot": 482426905,
         "f": "holo-f/1",
-        "body": "0894e99fcaa3dd14329c4eeb137fc7b177938f8485a3a3148f08aa2fff8282cb",
+        "body": "773340110ab4aa379f0ba8fc14e41a7aac099bf5e3051e16451d17ed1f43e24d",
         "payment": null,
         "verification": {
           "ref": null,
@@ -81,8 +260,8 @@
     "live_receipts_valid_and_replayable": true
   },
   "gate5_status": "BLOCKED: header does not gate /v1/models on a manifest; requires signed replayable receipt + live manifest gating evidence",
-  "spec_v019_gate1_note": "SPEC v0.19 15.1 requires a HoloIO-1 endpoint on holo-gw (named URL) returning signed receipt with model hash, slot, input hash, output hash, signature replayed on reference kernel; aichat out of scope. Current signed hr1 gateways provide signed payment/verification/slot/f/body commitment HMAC receipts, not yet the HoloIO-1 input/output replay endpoint.",
-  "gate5_hard_condition": "step 5 cannot PASS until signed X-Holo-Receipt fields validate + replay on both gateways AND /v1/models is gated on manifest(slot) live",
+  "spec_v019_gate1_note": "SPEC v0.19/21 15.1: HoloIO-1 endpoint /holoio/v1/run on holo-gw returns Ed25519-signed receipt (public key /holoio/v1/pubkey) with model_sha, input_sha, output_sha, slot, f, body; reference kernel replay exact; aichat out of scope.",
+  "gate5_hard_condition": "step 5 cannot PASS until /v1/models is gated on manifest(slot) live (live_manifest_gating.json evidence)",
   "gate6_status": "MEASURED_DROPPED: cost measurement dropped the expert_hash header rule (not a PASS gate)",
   "spec10_offline_first_test_harness_all_checks_true": true,
   "spec10_note": "separate offline prerequisite check; REBUILD order step 4 is FTL simulate-as-verify (not started until step 3 passes); SPEC 10 does not unlock FTL",
@@ -95,8 +274,8 @@
       "checks": {
         "tests_rc0": true,
         "evidence_all_true": true,
-        "live_header_present_both": true,
-        "live_signed_receipt_fields_valid_and_replayable_both": true
+        "live_holoio1_endpoint_ed25519_replayable": true,
+        "live_gateway_header_present_both": true
       },
       "location": "mac1",
       "tests_tail": "----------------------------------------------------------------------\nRan 23 tests in 0.004s\n\nOK",
@@ -115,14 +294,14 @@
             "x-holo-receipt"
           ],
           "x_holo_receipt": true,
-          "header_sample": "hr1.aichat-edge.eyJib2R5IjoiNmZlYWMyZjVlMzUyZjU4MmVkNWI2Y2MxZTU5YTc1ODE3YzYyYjFkMTJlNzRlZGZlMjkwZWE3MjcxZDcwMzYwOSIsImYiOiJob2xvLWYvMSIsImlkIjoiNDc0N2I4ZTE5NmEz",
+          "header_sample": "hr1.aichat-edge.eyJib2R5IjoiYTNlMGEzZTQ4NTMzMDk4ZTM2YzNjYWM5NGUwYzVmMDlkYmY4ZDMwYzQ3NWQ0YmQ1ZGQ1MjI2NjAxYzY1MWUwMSIsImYiOiJob2xvLWYvMSIsImlkIjoiZWQ3ODhiYTQ1OTVj",
           "receipt": {
             "v": "holo/receipt/1",
             "kind": "inference",
-            "id": "4747b8e196a3a066379de74b9d04cc5f5c0b8e4c871716f48dc1bcc88d4471fd",
-            "slot": 482424897,
+            "id": "ed788ba4595cc5c8d3cbcb73db46c0d95cd6c529f5ba088ac4e8b585437a89bc",
+            "slot": 482426824,
             "f": "holo-f/1",
-            "body": "6feac2f5e352f582ed5b6cc1e59a75817c62b1d12e74edfe290ea7271d703609",
+            "body": "a3e0a3e48533098e36c3cac94e0c5f09dbf8d30c475d4bd5dd5226601c651e01",
             "payment": null,
             "verification": {
               "ref": null,
@@ -132,7 +311,7 @@
           "key_id": "aichat-edge",
           "signature_valid": true,
           "replay_http": 200,
-          "refetch_body_matches": false
+          "refetch_body_matches": true
         },
         "holo_gw_rpc": {
           "reachable": true,
@@ -153,14 +332,14 @@
             "x-holosol-wares"
           ],
           "x_holo_receipt": true,
-          "header_sample": "hr1.holo-gw.eyJib2R5IjoiMDc3YTRhMjE5MjY0MDY1ZWIyYjdiMjJlMDU4NzYwOWFmZGQxMTk5YmQxNDJkYzRmZTA5ZDlkYmViOTU5ZmZkZSIsImYiOiJob2xvLWYvMSIsImlkIjoiNTQ3NmExYzA2NmZhZTZi",
+          "header_sample": "hr1.holo-gw.eyJib2R5IjoiNWQwY2I0NDVmOTU5ZDZkZjZhZjg1YjliNGExNzFiZmU2MDFkNTdkOGE1NWY2MGU5NzU3MzM2ZjE3OWVlOWNhYyIsImYiOiJob2xvLWYvMSIsImlkIjoiMmMxMDI5MGJkNDk2ZTBl",
           "receipt": {
             "v": "holo/receipt/1",
             "kind": "rpc",
-            "id": "5476a1c066fae6b71e99193acc35987a03980aed78eacb8681644f49b36e2489",
-            "slot": 482424891,
+            "id": "2c10290bd496e0e72f4aae92286407c7d07695e5c95e8bc94dc59a048310d309",
+            "slot": 482426832,
             "f": "holo-f/1",
-            "body": "077a4a219264065eb2b7b22e0587609afdd1199bd142dc4fe09d9dbeb959ffde",
+            "body": "5d0cb445f959d6df6af85b9b4a171bfe601d57d8a55f60e9757336f179ee9cac",
             "payment": null,
             "verification": {
               "ref": null,
@@ -175,46 +354,215 @@
         "live_header_deployed": true,
         "live_receipts_valid_and_replayable": true
       },
-      "reason": "signed hr1 three-field receipts (payment, verification, slot, f, body commitment) with valid HMAC verified live on both gateways; Gate 5 remains blocked until /v1/models is gated on manifest(slot)",
+      "holoio1_endpoint_check": {
+        "url": "https://rpc.holosol.xyz/holoio/v1/run",
+        "checks": {
+          "pubkey_ed25519_published": true,
+          "all_reference_tasks_ok": true
+        },
+        "tasks": {
+          "ack": {
+            "task": "ack",
+            "ok": true,
+            "http": 200,
+            "header_present": true,
+            "checks": {
+              "hr1_and_fields": true,
+              "kind_inference": true,
+              "f_version": true,
+              "slot_finalized_int": true,
+              "sig_alg_ed25519": true,
+              "signature_valid_public_key": true,
+              "payment_honest": true,
+              "verification_unverified": true,
+              "model_sha_matches": true,
+              "input_sha_matches": true,
+              "output_sha_matches": true,
+              "body_sha_matches": true,
+              "output_hex_matches_reference_kernel": true,
+              "body_output_sha_matches": true,
+              "replay_same_input_output_sha": true
+            },
+            "receipt": {
+              "v": "holo/receipt/1",
+              "kind": "inference",
+              "f": "holo-f/1",
+              "slot": 482426832,
+              "sig_alg": "ed25519",
+              "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+              "input_sha": "7192385c3c0605de55bb9476ce1d90748190ecb32a8eed7f5207b30cf6a1fe89",
+              "output_sha": "198f523bbd579b8dc811033667c47740e1d2d4a5b7cce55463ad7c5ccce80ac2",
+              "body": "3957dd8c4b9c865ff6015c5bf3808f5aef4b33335649e65e0da458035b7549cb",
+              "payment": null,
+              "verification": {
+                "ref": null,
+                "status": "unverified"
+              }
+            },
+            "signature_error": null
+          },
+          "echo": {
+            "task": "echo",
+            "ok": true,
+            "http": 200,
+            "header_present": true,
+            "checks": {
+              "hr1_and_fields": true,
+              "kind_inference": true,
+              "f_version": true,
+              "slot_finalized_int": true,
+              "sig_alg_ed25519": true,
+              "signature_valid_public_key": true,
+              "payment_honest": true,
+              "verification_unverified": true,
+              "model_sha_matches": true,
+              "input_sha_matches": true,
+              "output_sha_matches": true,
+              "body_sha_matches": true,
+              "output_hex_matches_reference_kernel": true,
+              "body_output_sha_matches": true,
+              "replay_same_input_output_sha": true
+            },
+            "receipt": {
+              "v": "holo/receipt/1",
+              "kind": "inference",
+              "f": "holo-f/1",
+              "slot": 482426832,
+              "sig_alg": "ed25519",
+              "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+              "input_sha": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+              "output_sha": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+              "body": "d1b7aa4ebebf0433fd72447f41ed8db0cd2a55146f70bd36450a0e70f8e015de",
+              "payment": null,
+              "verification": {
+                "ref": null,
+                "status": "unverified"
+              }
+            },
+            "signature_error": null
+          },
+          "frame": {
+            "task": "frame",
+            "ok": true,
+            "http": 200,
+            "header_present": true,
+            "checks": {
+              "hr1_and_fields": true,
+              "kind_inference": true,
+              "f_version": true,
+              "slot_finalized_int": true,
+              "sig_alg_ed25519": true,
+              "signature_valid_public_key": true,
+              "payment_honest": true,
+              "verification_unverified": true,
+              "model_sha_matches": true,
+              "input_sha_matches": true,
+              "output_sha_matches": true,
+              "body_sha_matches": true,
+              "output_hex_matches_reference_kernel": true,
+              "body_output_sha_matches": true,
+              "replay_same_input_output_sha": true
+            },
+            "receipt": {
+              "v": "holo/receipt/1",
+              "kind": "inference",
+              "f": "holo-f/1",
+              "slot": 482426849,
+              "sig_alg": "ed25519",
+              "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+              "input_sha": "b7aa58dc5c1e63f4b11bc8d14684d7020353620c2f53b38a666a69caa8d89dc9",
+              "output_sha": "b1217e3cf9fde6d02f8114a52ef7808e55c2b41d700558c25649348d50a9084f",
+              "body": "e0d62ce01fd71f3c11dc88f8c6bb14251801e8934ecad26112761f9b864337f4",
+              "payment": null,
+              "verification": {
+                "ref": null,
+                "status": "unverified"
+              }
+            },
+            "signature_error": null
+          },
+          "dns_q": {
+            "task": "dns_q",
+            "ok": true,
+            "http": 200,
+            "header_present": true,
+            "checks": {
+              "hr1_and_fields": true,
+              "kind_inference": true,
+              "f_version": true,
+              "slot_finalized_int": true,
+              "sig_alg_ed25519": true,
+              "signature_valid_public_key": true,
+              "payment_honest": true,
+              "verification_unverified": true,
+              "model_sha_matches": true,
+              "input_sha_matches": true,
+              "output_sha_matches": true,
+              "body_sha_matches": true,
+              "output_hex_matches_reference_kernel": true,
+              "body_output_sha_matches": true,
+              "replay_same_input_output_sha": true
+            },
+            "receipt": {
+              "v": "holo/receipt/1",
+              "kind": "inference",
+              "f": "holo-f/1",
+              "slot": 482426849,
+              "sig_alg": "ed25519",
+              "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+              "input_sha": "a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947",
+              "output_sha": "902e9c464fa43fcab109d1a6b95ddf83338a8cbc3a52b4fbfe1a9d85f2246d0f",
+              "body": "047cbfd975cf81307009ed378c795d1c2f86f7dd958008a818147ea58f488dbf",
+              "payment": null,
+              "verification": {
+                "ref": null,
+                "status": "unverified"
+              }
+            },
+            "signature_error": null
+          }
+        },
+        "pubkey": {
+          "alg": "ed25519",
+          "endpoint": "/holoio/v1/run?task=<task>&src=<hex>",
+          "key_id": "holo-gw",
+          "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+          "public_key_hex": "f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087"
+        },
+        "local_pubkey_matches": true,
+        "live_replayable": true
+      },
+      "reason": "SPEC v0.19/21 Gate 1: named HoloIO-1 endpoint /holoio/v1/run on rpc.holosol.xyz returns hr1 receipt signed with Ed25519 (public key published at /holoio/v1/pubkey), fields model_sha, input_sha, output_sha, slot, f, body verified; reference kernel tasks ack/echo/frame/dns_q replay exact. aichat receipt is HMAC stub out of scope. Gate 5 remains blocked until /v1/models is gated on manifest(slot)",
       "gate1_named_checks_pass": true
     },
     {
       "step": 2,
-      "name": "qwg/cairn/1 + swarm keys on graph; stale vouch/tips ignored; fresh-cairn bond; paid relay",
+      "name": "holes: SPEC v0.22 any-transport holo/cairn/1 over holo-gw + second transport, two anchorers (old qwencoin-graph gate2 retired)",
       "worker": "w25_graph_vouch_stake",
-      "status": "PASS",
+      "status": "BLOCKED",
       "checks": {
         "tests_rc0": true,
         "evidence_all_true": true,
-        "independent_old_vouch_tip_zero_all_checks": true
+        "any_transport_cairns_all_checks": false
       },
       "location": "mac2",
-      "tests_tail": "----------------------------------------------------------------------\nRan 57 tests in 7.192s\n\nOK"
+      "tests_tail": "----------------------------------------------------------------------\nRan 57 tests in 7.002s\n\nOK",
+      "spec_v022_note": "SPEC v0.22 12: gate 2 must re-run on holo/cairn/1 signed JSON over holo-gw + second transport with two anchorers; old qwencoin-graph gate 2 run retired",
+      "reason": "named check not green (worker may still be running)"
     },
     {
       "step": 3,
       "name": "Anchor timer on chi-1 (1-min merkle root memo)",
       "worker": "w21_anchor_timer",
-      "status": "PASS",
-      "checks": {
-        "tests_rc0": true,
-        "evidence_all_true": true
-      },
-      "location": "mac2",
-      "tests_tail": "----------------------------------------------------------------------\nRan 35 tests in 0.035s\n\nOK"
+      "status": "BLOCKED",
+      "reason": "previous step (step 2) not PASS"
     },
     {
       "step": 4,
       "name": "FTL verify simulate-as-verify (first real measurement); gate = five SPEC 10 first-test checks",
       "worker": "w22_ftl_verify",
-      "status": "PASS",
-      "checks": {
-        "tests_rc0": true,
-        "evidence_all_true": true,
-        "spec10_first_test_all_checks_true": true
-      },
-      "location": "mac1",
-      "tests_tail": "----------------------------------------------------------------------\nRan 30 tests in 13.486s\n\nOK"
+      "status": "BLOCKED",
+      "reason": "previous step (step 3) not PASS; first_test_checks=True"
     },
     {
       "step": 5,
@@ -228,7 +576,7 @@
         "live_manifest_gating_evidence": false
       },
       "location": "mac1",
-      "tests_tail": "----------------------------------------------------------------------\nRan 23 tests in 0.004s\n\nOK",
+      "tests_tail": "----------------------------------------------------------------------\nRan 23 tests in 0.005s\n\nOK",
       "live_gateway_check": {
         "aichat_v1_models": {
           "reachable": true,
@@ -244,14 +592,14 @@
             "x-holo-receipt"
           ],
           "x_holo_receipt": true,
-          "header_sample": "hr1.aichat-edge.eyJib2R5IjoiNmZlYWMyZjVlMzUyZjU4MmVkNWI2Y2MxZTU5YTc1ODE3YzYyYjFkMTJlNzRlZGZlMjkwZWE3MjcxZDcwMzYwOSIsImYiOiJob2xvLWYvMSIsImlkIjoiNDc0N2I4ZTE5NmEz",
+          "header_sample": "hr1.aichat-edge.eyJib2R5IjoiYTNlMGEzZTQ4NTMzMDk4ZTM2YzNjYWM5NGUwYzVmMDlkYmY4ZDMwYzQ3NWQ0YmQ1ZGQ1MjI2NjAxYzY1MWUwMSIsImYiOiJob2xvLWYvMSIsImlkIjoiZWQ3ODhiYTQ1OTVj",
           "receipt": {
             "v": "holo/receipt/1",
             "kind": "inference",
-            "id": "4747b8e196a3a066379de74b9d04cc5f5c0b8e4c871716f48dc1bcc88d4471fd",
-            "slot": 482424897,
+            "id": "ed788ba4595cc5c8d3cbcb73db46c0d95cd6c529f5ba088ac4e8b585437a89bc",
+            "slot": 482426824,
             "f": "holo-f/1",
-            "body": "6feac2f5e352f582ed5b6cc1e59a75817c62b1d12e74edfe290ea7271d703609",
+            "body": "a3e0a3e48533098e36c3cac94e0c5f09dbf8d30c475d4bd5dd5226601c651e01",
             "payment": null,
             "verification": {
               "ref": null,
@@ -261,7 +609,7 @@
           "key_id": "aichat-edge",
           "signature_valid": true,
           "replay_http": 200,
-          "refetch_body_matches": false
+          "refetch_body_matches": true
         },
         "holo_gw_rpc": {
           "reachable": true,
@@ -282,14 +630,14 @@
             "x-holosol-wares"
           ],
           "x_holo_receipt": true,
-          "header_sample": "hr1.holo-gw.eyJib2R5IjoiMDc3YTRhMjE5MjY0MDY1ZWIyYjdiMjJlMDU4NzYwOWFmZGQxMTk5YmQxNDJkYzRmZTA5ZDlkYmViOTU5ZmZkZSIsImYiOiJob2xvLWYvMSIsImlkIjoiNTQ3NmExYzA2NmZhZTZi",
+          "header_sample": "hr1.holo-gw.eyJib2R5IjoiNWQwY2I0NDVmOTU5ZDZkZjZhZjg1YjliNGExNzFiZmU2MDFkNTdkOGE1NWY2MGU5NzU3MzM2ZjE3OWVlOWNhYyIsImYiOiJob2xvLWYvMSIsImlkIjoiMmMxMDI5MGJkNDk2ZTBl",
           "receipt": {
             "v": "holo/receipt/1",
             "kind": "rpc",
-            "id": "5476a1c066fae6b71e99193acc35987a03980aed78eacb8681644f49b36e2489",
-            "slot": 482424891,
+            "id": "2c10290bd496e0e72f4aae92286407c7d07695e5c95e8bc94dc59a048310d309",
+            "slot": 482426832,
             "f": "holo-f/1",
-            "body": "077a4a219264065eb2b7b22e0587609afdd1199bd142dc4fe09d9dbeb959ffde",
+            "body": "5d0cb445f959d6df6af85b9b4a171bfe601d57d8a55f60e9757336f179ee9cac",
             "payment": null,
             "verification": {
               "ref": null,
@@ -323,5 +671,5 @@
       "reason": "previous step (step 6) not PASS"
     }
   ],
-  "pass_count": 4
+  "pass_count": 1
 }

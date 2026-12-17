@@ -328,3 +328,14 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 - §17 Learning launch cell: no retrain until f can assign a verifier; self-signed check never counts as verified. Coin role: pump.fun mint, zero creator buy in create tx; no bond does anything yet.
 - Launch-day honesty: day one is trust-the-operator (including no-buy + fee-forwarding commitment 18.3) plus replay of HoloIO-1.
 - §18.3 zero initial supply: zero creator buy inside create tx is a fact in that tx; after it Stacc will not buy and will forward creator fees every window = operator commitment, enforced only when creator is vault PDA; otherwise missed crank is a broken promise visible on-chain, not a slash.
+
+## 20. Folding in SPEC v0.22 (SPEC_yay.md) — qwencoin graph cut; Solana only; cairns on any transport
+
+- v0.22: qwencoin graph cut. Solana is the only chain and Solana finality the only consensus; no second chain, no own graph, no mining/PoW.
+- §12: cairns are signed JSON (canonical sorted keys, no whitespace), schema `holo/cairn/1`, ed25519 signed by posting key; fields kind/task/prev/slot/body/lease/score/key/sig, max 2000 bytes; posted on any transport (holo-gw, HTTP, peer socket, IPFS, R2/HF). Transport carries cairns, decides nothing; only cairns under finalized Solana anchor exist for f.
+- Anchoring permissionless & plural: anyone gathers cairns, builds sorted Merkle root, writes Solana memo, publishes leaves at content address; f takes union deduped; unanchored cairn does not exist; censorship costs at most one window.
+- Flow: verifier must be f-assigned (2.9, 8), never worker key/owner; only verify cairns move trust/feed training. Sybil resistance = HOLOIO stake only, no PoW.
+- Specialists (routed/paid like experts, never hard-coded): Transport, Leanify (Lean 4 kernel proofs; Leanify-1 seed), Nash (deviation strategy/payoff or Lean proof for mechanism changes; change ships only with verified Nash cairn).
+- First test add-on: §10 cairns posted over holo-gw + second transport, anchored by two independent anchorers; f same manifest from either leaf list + union; replaces old gate 2 run on qwencoin graph, which must re-run.
+- §7 "Qwencoin behavior alone" -> "Matching outputs alone is weak proof".
+- §14 Sybil = HOLOIO stake only (no PoW/mining).

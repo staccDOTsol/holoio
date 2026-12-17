@@ -1,0 +1,8 @@
+{
+  "alg": "ed25519",
+  "key_id": "holo-gw",
+  "public_key_hex": "f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087",
+  "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+  "endpoint": "https://rpc.holosol.xyz/holoio/v1/run?task=<task>&src=<hex>",
+  "pubkey_endpoint": "https://rpc.holosol.xyz/holoio/v1/pubkey"
+}

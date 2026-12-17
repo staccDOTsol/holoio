@@ -18,7 +18,7 @@
         "v",
         "verification"
       ],
-      "slot": 482424991,
+      "slot": 482426636,
       "f": "holo-f/1",
       "signed_receipt_fields_valid": true
     },
@@ -35,14 +35,49 @@
         "id",
         "kind",
         "payment",
+        "sig_alg",
         "slot",
         "v",
         "verification"
       ],
-      "slot": 482425079,
+      "slot": 482426832,
       "f": "holo-f/1",
       "signed_receipt_fields_valid": true
     }
+  },
+  "holoio1_run": {
+    "url": "https://rpc.holosol.xyz/holoio/v1/run?task=ack&src=010203040506",
+    "key_id": "holo-gw",
+    "sig_alg": "ed25519",
+    "kind": "inference",
+    "f": "holo-f/1",
+    "slot": 482426832,
+    "fields": [
+      "body",
+      "f",
+      "id",
+      "input_sha",
+      "kind",
+      "model_sha",
+      "output_sha",
+      "payment",
+      "sig_alg",
+      "slot",
+      "v",
+      "verification"
+    ],
+    "canonical": true,
+    "body_match": true,
+    "model_sha_match": true,
+    "input_sha_match": true,
+    "output_sha_match": true,
+    "output_matches_reference": true,
+    "payment": null,
+    "verification": {
+      "ref": null,
+      "status": "unverified"
+    },
+    "valid_fields_reference_replay": true
   },
   "all_checks_true": true
 }

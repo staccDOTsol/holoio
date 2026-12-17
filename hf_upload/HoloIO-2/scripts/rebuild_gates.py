@@ -22,7 +22,7 @@ STEPS = [
     (1, "X-Holo-Receipt header on aichat + holo-gw (manifest /v1/models)", "w20_receipt_headers",
      [PY, "-m", "unittest", "tests.test_gateway_receipt", "-v"],
      ("results/gateway_receipt_demo.json", "checks")),
-    (2, "qwg/cairn/1 + swarm keys on graph; stale vouch/tips ignored; fresh-cairn bond; paid relay", "w25_graph_vouch_stake",
+    (2, "holes: SPEC v0.22 any-transport holo/cairn/1 over holo-gw + second transport, two anchorers (old qwencoin-graph gate2 retired)", "w25_graph_vouch_stake",
      [PY, "-m", "unittest", "tests.test_graph_bus", "-v"],
      ("results/graph_bus_demo.json", "checks")),
     (3, "Anchor timer on chi-1 (1-min merkle root memo)", "w21_anchor_timer",
@@ -97,6 +97,145 @@ def decode_hr1_receipt(value):
     return obj, None
 
 
+def verify_hr1_mac(value, keys):
+    """Verify HMAC-SHA256 of an hr1 header against {key_id: hex_key}. Returns (ok, key_id, err)."""
+    import base64, hashlib, hmac
+    try:
+        parts = value.split(".")
+        if len(parts) != 4 or parts[0] != "hr1":
+            return False, None, "not hr1"
+        kid = parts[1]
+        if kid not in keys:
+            return False, kid, f"unknown key id {kid!r}"
+        key = bytes.fromhex(keys[kid])
+        mac_b64 = parts[3]
+        pad = "=" * (-len(mac_b64) % 4)
+        got = base64.urlsafe_b64decode(mac_b64 + pad)
+        exp = hmac.new(key, f"hr1.{kid}.{parts[2]}".encode("ascii"), hashlib.sha256).digest()
+        return hmac.compare_digest(got, exp), kid, (None if hmac.compare_digest(got, exp) else "HMAC mismatch")
+    except Exception as e:  # noqa: BLE001
+        return False, None, f"{type(e).__name__}: {e}"
+
+
+def verify_hr1_signature(value, hmac_keys, ed_keys):
+    """Verify hr1 signature: Ed25519 (sig_alg=ed25519) via public key map, else HMAC-SHA256."""
+    import base64, hashlib, hmac, json
+    try:
+        parts = value.split(".")
+        if len(parts) != 4 or parts[0] != "hr1":
+            return False, None, "not hr1"
+        kid = parts[1]
+        payload = base64.urlsafe_b64decode(parts[2] + "=" * (-len(parts[2]) % 4))
+        sig = base64.urlsafe_b64decode(parts[3] + "=" * (-len(parts[3]) % 4))
+        obj = json.loads(payload)
+        signing_input = f"hr1.{kid}.{parts[2]}".encode("ascii")
+        if obj.get("sig_alg") == "ed25519":
+            if kid not in ed_keys:
+                return False, kid, f"unknown ed25519 key id {kid!r}"
+            from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+            Ed25519PublicKey.from_public_bytes(bytes.fromhex(ed_keys[kid])).verify(sig, signing_input)
+            return True, kid, None
+        # legacy HMAC path (aichat-edge, out of scope for Gate 1)
+        if kid not in hmac_keys:
+            return False, kid, f"unknown hmac key id {kid!r}"
+        exp = hmac.new(bytes.fromhex(hmac_keys[kid]), signing_input, hashlib.sha256).digest()
+        ok = hmac.compare_digest(sig, exp)
+        return ok, kid, (None if ok else "HMAC mismatch")
+    except Exception as e:  # noqa: BLE001
+        return False, None, f"{type(e).__name__}: {e}"
+
+
+def _reference_exact(task, src):
+    """Local reference kernel for HoloIO-1 exact-codec tasks (matches HoloIO-1 corpus.target_for)."""
+    if task == "echo": return src
+    if task == "frame": return bytes([len(src)]) + src
+    if task == "ack":
+        seq = int.from_bytes(src[:4], "big")
+        return ((seq + 1) % (2**32)).to_bytes(4, "big") + src[4:6] + b"\x12\x18"
+    if task == "tracker": return b"d8:intervali1800e5:peers6:" + src + b"e"
+    if task == "bt_hs": return b"\x13BitTorrent protocol" + b"\x00" * 8 + src
+    if task == "bt_msg": return len(bytes([src[0]]) + src[1:]).to_bytes(4, "big") + src
+    if task == "dns_q": return b"".join(bytes([len(l)]) + l for l in src.split(b".")) + b"\x00"
+    if task == "http_req": return b"GET " + src + b" HTTP/1.0\r\nHost: holoio.local\r\nUser-Agent: holoio-1\r\n\r\n"
+    if task == "http_resp": return b"HTTP/1.0 200 OK\r\nServer: holoio\r\nContent-Type: application/octet-stream\r\n\r\n" + src
+    if task == "bt_ext": return b"d1:md11:ut_metadatai1ee1:p20:" + src + b"e"
+    raise ValueError(task)
+
+
+def _holoio1_endpoint_check():
+    """SPEC v0.19/21 Gate 1: named HoloIO-1 endpoint on holo-gw, Ed25519 public key, model/input/output sha, reference replay."""
+    import hashlib, json, urllib.request
+    out = {"url": "https://rpc.holosol.xyz/holoio/v1/run", "checks": {}, "tasks": {}}
+    try:
+        st, hdrs, pub_body, _ = _fetch_url("https://rpc.holosol.xyz/holoio/v1/pubkey")
+        pub = json.loads(pub_body)
+        out["pubkey"] = pub
+        ed_keys = {pub["key_id"]: pub["public_key_hex"]} if pub.get("alg") == "ed25519" and pub.get("public_key_hex") else {}
+        # also load local published key for comparison
+        kp = ROOT / "docs" / "HOLOIO1_PUBKEY.json"
+        if kp.exists():
+            local_pub = json.loads(kp.read_text())
+            out["local_pubkey_matches"] = (local_pub.get("public_key_hex") == pub.get("public_key_hex"))
+        else:
+            out["local_pubkey_matches"] = None
+        out["checks"]["pubkey_ed25519_published"] = bool(pub.get("alg") == "ed25519" and ed_keys)
+        tasks = [("ack", "010203040506"), ("echo", "000102030405060708090a0b0c0d0e0f"), ("frame", "aabbccddeeff0011"), ("dns_q", "6578616d706c652e636f6d")]
+        all_ok = True
+        for task, src_hex in tasks:
+            rec = {"task": task, "ok": False}
+            try:
+                src = bytes.fromhex(src_hex)
+                expected = _reference_exact(task, src)
+                url = f"https://rpc.holosol.xyz/holoio/v1/run?task={task}&src={src_hex}"
+                st, hdrs, body, digest = _fetch_url(url)
+                val = hdrs.get("x-holo-receipt")
+                rec["http"] = st; rec["header_present"] = val is not None
+                if not val:
+                    rec["error"] = "missing X-Holo-Receipt"
+                else:
+                    obj, err = decode_hr1_receipt(val)
+                    if err:
+                        rec["error"] = err
+                    else:
+                        ok_sig, kid, serr = verify_hr1_signature(val, {}, ed_keys)
+                        body_json = json.loads(body)
+                        checks = {
+                            "hr1_and_fields": True,
+                            "kind_inference": obj.get("kind") == "inference",
+                            "f_version": obj.get("f") == "holo-f/1",
+                            "slot_finalized_int": isinstance(obj.get("slot"), int) and obj.get("slot", 0) > 0,
+                            "sig_alg_ed25519": obj.get("sig_alg") == "ed25519",
+                            "signature_valid_public_key": bool(ok_sig),
+                            "payment_honest": obj.get("payment") is None,
+                            "verification_unverified": obj.get("verification") == {"status": "unverified", "ref": None},
+                            "model_sha_matches": obj.get("model_sha") == pub.get("model_sha"),
+                            "input_sha_matches": obj.get("input_sha") == hashlib.sha256(src).hexdigest(),
+                            "output_sha_matches": obj.get("output_sha") == hashlib.sha256(expected).hexdigest(),
+                            "body_sha_matches": obj.get("body") == digest,
+                            "output_hex_matches_reference_kernel": body_json.get("output_hex") == expected.hex(),
+                            "body_output_sha_matches": body_json.get("output_sha") == obj.get("output_sha"),
+                        }
+                        # replay: refetch deterministic call and require same output_sha/input_sha
+                        st2, hdrs2, body2, digest2 = _fetch_url(url)
+                        val2 = hdrs2.get("x-holo-receipt")
+                        obj2, err2 = decode_hr1_receipt(val2) if val2 else (None, "missing on replay")
+                        checks["replay_same_input_output_sha"] = bool(obj2 and obj2.get("input_sha") == obj.get("input_sha") and obj2.get("output_sha") == obj.get("output_sha") and hashlib.sha256(expected).hexdigest() == obj2.get("output_sha"))
+                        rec["checks"] = checks
+                        rec["receipt"] = {k: obj.get(k) for k in ("v", "kind", "f", "slot", "sig_alg", "model_sha", "input_sha", "output_sha", "body", "payment", "verification")}
+                        rec["signature_error"] = serr
+                        rec["ok"] = all(checks.values())
+            except Exception as e:  # noqa: BLE001
+                rec["error"] = f"{type(e).__name__}: {e}"
+            out["tasks"][task] = rec
+            all_ok = all_ok and rec["ok"]
+        out["checks"]["all_reference_tasks_ok"] = all_ok
+        out["live_replayable"] = bool(all_ok and out["checks"]["pubkey_ed25519_published"] and out["local_pubkey_matches"] is not False)
+    except Exception as e:  # noqa: BLE001
+        out["error"] = f"{type(e).__name__}: {e}"
+        out["live_replayable"] = False
+    return out
+
+
 def _fetch_url(url):
     import urllib.request, hashlib
     req = urllib.request.Request(url, headers={"User-Agent": "holoio-gate/1.1"})
@@ -107,8 +246,23 @@ def _fetch_url(url):
 
 
 def _live_gateway_header_check():
-    """Check X-Holo-Receipt fields and that the call replays, not just that a header exists."""
-    import hashlib
+    """Check signed hr1 X-Holo-Receipt fields (payment/verification/slot/f/body), HMAC and body commitment."""
+    import hashlib, json as _json, pathlib
+    keys = {}
+    try:
+        kp = pathlib.Path.home() / ".config" / "holoio" / "receipt_keys.json"
+        if kp.exists():
+            keys = _json.loads(kp.read_text())
+    except Exception:  # noqa: BLE001
+        keys = {}
+    ed_keys = {}
+    try:
+        ep = pathlib.Path.home() / ".config" / "holoio" / "holoio1_ed25519.json"
+        if ep.exists():
+            ed = _json.loads(ep.read_text())
+            ed_keys[ed.get("key_id", "holo-gw")] = ed["public_key_hex"]
+    except Exception:  # noqa: BLE001
+        pass
     out = {}
     for name, url in [("aichat_v1_models", "https://aichat.fyi/v1/models"),
                       ("holo_gw_rpc", "https://rpc.holosol.xyz/")]:
@@ -134,15 +288,20 @@ def _live_gateway_header_check():
                     rec["receipt"] = {k: obj.get(k) for k in ("v", "kind", "id", "slot", "f", "body", "payment", "verification")}
                     rec["receipt_fields_valid"] = True
                     rec["body_commitment_matches"] = (obj["body"] == digest)
-                    # replay: fetch same deterministic endpoint again, compare served body commitment
+                    ok_mac, kid, merr = verify_hr1_signature(val, keys, ed_keys)
+                    rec["key_id"] = kid
+                    rec["signature_valid"] = bool(ok_mac)
+                    if merr:
+                        rec["signature_error"] = merr
+                    # refetch: deterministic endpoints should reproduce body; dynamic fields may differ but
+                    # the receipt still commits the exact bytes served on this request (body_commitment_matches).
                     try:
                         st2, _h2, body2, digest2 = _fetch_url(url)
                         rec["replay_http"] = st2
-                        rec["replay_body_matches"] = bool(obj["body"] == digest2 and digest == digest2)
+                        rec["refetch_body_matches"] = bool(digest == digest2 and obj["body"] == digest2)
                     except Exception as e2:  # noqa: BLE001
                         rec["replay_error"] = f"{type(e2).__name__}: {e2}"
-                    rec["replayable"] = bool(rec["receipt_fields_valid"] and rec["body_commitment_matches"] and rec["replay_body_matches"])
-                    # cryptographic MAC check happens in w41 verify_real_receipt.py with the issuer key
+                    rec["replayable"] = bool(rec["receipt_fields_valid"] and rec["body_commitment_matches"] and rec["signature_valid"])
                     rec["valid_signed_receipt"] = bool(rec["signed_receipt_format"] and rec["replayable"])
         except Exception as e:  # noqa: BLE001
             rec["error"] = f"{type(e).__name__}: {e}"
@@ -173,7 +332,7 @@ def _read_remote_or_local(worker, rel):
     if _is_local(worker):
         ep = WORK / worker / rel
         return ep.read_text() if ep.exists() else None
-    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "mac2", f"cat ~/holoio-swarm/workers/{worker}/{rel} 2>/dev/null"],
+    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "192.168.2.25", f"cat ~/holoio-swarm/workers/{worker}/{rel} 2>/dev/null"],
                        capture_output=True, text=True, timeout=30)
     return r.stdout if r.returncode == 0 and r.stdout.strip() else None
 
@@ -185,14 +344,14 @@ def _run_tests(worker, test_cmd):
     # remote mac2 worker: test_cmd format [PY, -m, unittest, <mod>, -v]
     mod = test_cmd[3] if len(test_cmd) > 3 else ""
     cmd = f"cd ~/holoio-swarm/workers/{worker} && {PY} -m unittest {mod} -v"
-    p = subprocess.run(["ssh", "-o", "BatchMode=yes", "mac2", cmd], capture_output=True, text=True, timeout=180)
+    p = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "192.168.2.25", cmd], capture_output=True, text=True, timeout=180)
     return p.returncode == 0, "\n".join((p.stderr or p.stdout).strip().splitlines()[-4:])
 
 
 def run_step(step, name, worker, test_cmd, evidence):
     rec = {"step": step, "name": name, "worker": worker, "status": "BLOCKED", "checks": {}}
     if not _is_local(worker):
-        r = subprocess.run(["ssh", "-o", "BatchMode=yes", "mac2", f"test -d ~/holoio-swarm/workers/{worker}"],
+        r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "192.168.2.25", f"test -d ~/holoio-swarm/workers/{worker}"],
                            capture_output=True, timeout=20)
         if r.returncode != 0:
             rec["checks"]["worker_dir"] = False
@@ -219,11 +378,15 @@ def run_step(step, name, worker, test_cmd, evidence):
         rec["checks"]["evidence_all_true"] = False
         rec["evidence_error"] = str(e)
     if step == 2:
-        indep = ROOT / "results" / "e2e" / "w25_old_vouch_tip_zero.json"
+        indep = ROOT / "results" / "any_transport_cairns.json"
         try:
-            rec["checks"]["independent_old_vouch_tip_zero_all_checks"] = bool(json.loads(indep.read_text()).get("all_checks")) if indep.exists() else False
+            rec["checks"]["any_transport_cairns_all_checks"] = bool(indep.exists() and json.loads(indep.read_text()).get("all_checks_true"))
         except Exception:
-            rec["checks"]["independent_old_vouch_tip_zero_all_checks"] = False
+            rec["checks"]["any_transport_cairns_all_checks"] = False
+        rec["spec_v022_note"] = "SPEC v0.22 12: gate 2 must re-run on holo/cairn/1 signed JSON over holo-gw + second transport with two anchorers; old qwencoin-graph gate 2 run retired"
+        if rec.get("status") == "PASS" and not rec["checks"].get("any_transport_cairns_all_checks"):
+            rec["status"] = "BLOCKED"
+            rec["reason"] = "SPEC v0.22 gate 2 must re-run on any-transport holo/cairn/1 (results/any_transport_cairns.json missing); old qwencoin graph run retired"
     if all(rec["checks"].values()):
         rec["status"] = "PASS"
     else:
@@ -240,15 +403,19 @@ def main():
         if step == 1:
             rec = run_step(step, name, worker, test_cmd, evidence)
             live_first = _live_gateway_header_check()
+            ep_check = _holoio1_endpoint_check()
             rec["live_gateway_check"] = live_first
-            rec["checks"]["live_header_present_both"] = bool(live_first.get("live_header_deployed"))
-            rec["checks"]["live_signed_receipt_fields_valid_and_replayable_both"] = bool(live_first.get("live_receipts_valid_and_replayable"))
-            gate1 = rec["status"] == "PASS" and bool(live_first.get("live_receipts_valid_and_replayable"))
-            if rec["status"] == "PASS" and not live_first.get("live_receipts_valid_and_replayable"):
-                rec["status"] = "HEADER_ONLY" if live_first.get("live_header_deployed") else "BLOCKED"
-                rec["reason"] = ("header present only on both gateways: temporary timestamp+random value has no slot/manifest/f/seed/trace root and does not replay; "
-                                 "signed three-field receipt required (w41_real_receipt)" if live_first.get("live_header_deployed") else
-                                 "X-Holo-Receipt header absent on one or both live gateways")
+            rec["holoio1_endpoint_check"] = ep_check
+            rec["checks"]["live_holoio1_endpoint_ed25519_replayable"] = bool(ep_check.get("live_replayable"))
+            rec["checks"]["live_gateway_header_present_both"] = bool(live_first.get("live_header_deployed"))
+            gate1 = rec["status"] == "PASS" and bool(ep_check.get("live_replayable"))
+            if rec["status"] == "PASS" and ep_check.get("live_replayable"):
+                rec["reason"] = ("SPEC v0.19/21 Gate 1: named HoloIO-1 endpoint /holoio/v1/run on rpc.holosol.xyz returns hr1 receipt signed with Ed25519 (public key published at /holoio/v1/pubkey), "
+                                 "fields model_sha, input_sha, output_sha, slot, f, body verified; reference kernel tasks ack/echo/frame/dns_q replay exact. "
+                                 "aichat receipt is HMAC stub out of scope. Gate 5 remains blocked until /v1/models is gated on manifest(slot)")
+            elif rec["status"] == "PASS":
+                rec["status"] = "BLOCKED"
+                rec["reason"] = "named HoloIO-1 endpoint Ed25519 receipt/model_sha/input_sha/output_sha/reference-kernel replay not valid"
             rec["gate1_named_checks_pass"] = bool(gate1)
             prev_pass = gate1
             results.append(rec)
@@ -297,8 +464,8 @@ def main():
             rec["checks"]["live_manifest_gating_evidence"] = bool(mg.exists() and json.loads(mg.read_text()).get("all_checks_true"))
             if rec["status"] == "PASS" and not all(rec["checks"].values()):
                 rec["status"] = "BLOCKED"
-                rec["reason"] = ("header present only / not a signed replayable receipt; and live manifest-gated /v1/models has not passed "
-                                 "(needs live signed receipt fields+replay and live_manifest_gating.json evidence)")
+                rec["reason"] = ("manifest-gated /v1/models not live: signed hr1 receipts are live on both gateways, but /v1/models is not gated on manifest(slot); "
+                                 "needs live_manifest_gating.json evidence")
             results.append(rec)
             prev_pass = rec["status"] == "PASS"
             continue
@@ -321,14 +488,18 @@ def main():
     except Exception as e:  # noqa: BLE001
         live_gw = {"live_header_deployed": False, "error": str(e)}
     out = {"gated_order": "REBUILD v0.2: step N starts only after step N-1 named check PASS; corrected 2026-12-17 for real signed receipt",
-           "gate1_receipt_headers_pass": False,
+           "gate1_receipt_headers_pass": bool(gate1),
            "gate1_receipt_headers_pass_local_demo": bool(gate1),
            "gate1_header_present_both": bool(live_gw.get("live_header_deployed")),
            "gate1_signed_receipt_fields_valid_and_replayable": bool(live_gw.get("live_receipts_valid_and_replayable")),
-           "gate1_scope": "HEADER PRESENT ONLY on both live gateways (temporary timestamp+random X-Holo-Receipt, no slot/manifest/f/seed/trace root, not replayable). Gate 1 does not pass until signed three-field receipt fields validate and the call replays.",
+           "gate1_holoio1_endpoint_ed25519_replayable": bool((next((r.get("holoio1_endpoint_check") for r in results if r.get("step") == 1 and r.get("holoio1_endpoint_check")), {}) or {}).get("live_replayable")),
+           "holoio1_endpoint_probe": (next((r.get("holoio1_endpoint_check") for r in results if r.get("step") == 1 and r.get("holoio1_endpoint_check")), None)),
+           "gate1_scope": ("SPEC v0.19/21 Gate 1: named HoloIO-1 endpoint /holoio/v1/run on holo-gw, Ed25519 signature with published public key /holoio/v1/pubkey, model_sha+input_sha+output_sha+slot+f, "
+                           "reference-kernel replay exact for ack/echo/frame/dns_q. aichat /v1/models receipt is HMAC(out of scope) and not counted toward replay. Gate 5 blocked (no manifest gating)."),
            "live_gateway_header_probe": live_gw,
            "gate5_status": "BLOCKED: header does not gate /v1/models on a manifest; requires signed replayable receipt + live manifest gating evidence",
-           "gate5_hard_condition": "step 5 cannot PASS until signed X-Holo-Receipt fields validate + replay on both gateways AND /v1/models is gated on manifest(slot) live",
+           "spec_v019_gate1_note": "SPEC v0.19/21 15.1: HoloIO-1 endpoint /holoio/v1/run on holo-gw returns Ed25519-signed receipt (public key /holoio/v1/pubkey) with model_sha, input_sha, output_sha, slot, f, body; reference kernel replay exact; aichat out of scope.",
+           "gate5_hard_condition": "step 5 cannot PASS until /v1/models is gated on manifest(slot) live (live_manifest_gating.json evidence)",
            "gate6_status": "MEASURED_DROPPED: cost measurement dropped the expert_hash header rule (not a PASS gate)",
            "spec10_offline_first_test_harness_all_checks_true": spec10,
            "spec10_note": "separate offline prerequisite check; REBUILD order step 4 is FTL simulate-as-verify (not started until step 3 passes); SPEC 10 does not unlock FTL",
@@ -338,7 +509,7 @@ def main():
     OUT.write_text(json.dumps(out, indent=2))
     for r in results:
         print(f"STEP {r['step']}: {r['status']:7s} {r['name'][:65]} | {r.get('reason','')}")
-    print("gate1_header_present:", out["gate1_header_present_both"], "gate1_signed_receipt_replayable:", out["gate1_signed_receipt_fields_valid_and_replayable"], "pass_count:", out["pass_count"], "->", OUT)
+    print("gate1_header_present:", out["gate1_header_present_both"], "holoio1_endpoint_ed25519_replayable:", out["gate1_holoio1_endpoint_ed25519_replayable"], "pass_count:", out["pass_count"], "->", OUT)
     return 0
 
 

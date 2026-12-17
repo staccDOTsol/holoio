@@ -1,6 +1,6 @@
 # HoloIO Swarm: SPEC
 
-Status: draft v0.21, 2026-12-17. v0.15: coin named HOLOIO (not qwencoin); 18.7 x402 accepts[] rail priced dynamically below USDC, 18.8 further coin uses. v0.14: coin launches on pump.fun as the distribution rail; issuance reworked for fixed supply. v0.13: section 18, the coin (qwencoin canonical on Solana as the swarm's bond and work token). v0.12: one client hop (2.1 = §16 fix 1), one trace (Merkle root committed, CBOR leaves), conflict graph recomputable by f, paid challengers. v0.11: section 17 comparison vs Brok, weights.sol, Neuron Network. v0.10: section 16 complexity pass, with five scaling fixes. v0.9: section 2.9 tightened (beacon, stake sizing, inclusion and withholding, canonical trace encoding, verifier conflict graph, audit confidence); section 15 deployment checklist. v0.8: 2.9 bribe-resistant router. v0.7: internet routing (2), fitness (14). Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here.
+Status: draft v0.22, 2026-12-17. v0.22: qwencoin graph cut; Solana is the only chain and its finality the only consensus; cairns are signed JSON on any transport (12). v0.15: coin named HOLOIO (not qwencoin); 18.7 x402 accepts[] rail priced dynamically below USDC, 18.8 further coin uses. v0.14: coin launches on pump.fun as the distribution rail; issuance reworked for fixed supply. v0.13: section 18, the coin (qwencoin canonical on Solana as the swarm's bond and work token). v0.12: one client hop (2.1 = §16 fix 1), one trace (Merkle root committed, CBOR leaves), conflict graph recomputable by f, paid challengers. v0.11: section 17 comparison vs Brok, weights.sol, Neuron Network. v0.10: section 16 complexity pass, with five scaling fixes. v0.9: section 2.9 tightened (beacon, stake sizing, inclusion and withholding, canonical trace encoding, verifier conflict graph, audit confidence); section 15 deployment checklist. v0.8: 2.9 bribe-resistant router. v0.7: internet routing (2), fitness (14). Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here.
 
 ## 0. Core rule
 Every call yields one receipt with three separate fields:
@@ -127,7 +127,7 @@ Write exact skills into gated heads (2611.28483: 82 modules took Qwen2.5-1.5B BB
 - Fitness and selection: section 14.
 
 ## 7. Proof the node runs the canonical weights
-Qwencoin behavior alone is weak proof (a different model or a stacked LoRA can imitate outputs). Stronger: challenge prompts derived from the finalized slot hash, temp 0, node returns a hash of top-k logits at fixed layers; reference node checks. Needs exact weights and kernels to match. Does not stop a node that relays to an honest node; pair with latency bounds or TEE attestation.
+Matching outputs alone is weak proof (a different model or a stacked LoRA can imitate outputs). Stronger: challenge prompts derived from the finalized slot hash, temp 0, node returns a hash of top-k logits at fixed layers; reference node checks. Needs exact weights and kernels to match. Does not stop a node that relays to an honest node; pair with latency bounds or TEE attestation.
 
 ## 8. Anti-collapse
 - Verified means verified by a verifier f assigned (not the worker's owner, graph distance ≥ 2). Until f can assign one, nothing retrains and no trust moves; operator-signed checks are logged but never count.
@@ -149,19 +149,16 @@ Closed LLM loops converge in meaning (Kong et al., Nat. Mach. Intell. 2026). Tra
 8. Bribed node: one node routes 5% of traffic to a favored expert off-trace; VRF audits at p_audit catch it within the expected count and slash it; an honest node is never slashed.
 
 ## 11. Build order
-Built locally (swarm reports): receipt schema, CLI, TS and Python SDKs, web demo, Arrow router, cairns, consensus f, anchor clock, spot checks, payment splits, anti-collapse gate. Gated live order (REBUILD): 1 receipt header on both gateways (HEADER_ONLY: timestamp+random stub, fails 15.1), 2 cairn bus (pass), 3 anchor (pass), 4 FTL simulate-as-verify (running; the first real measurement), 5 manifest-gated /v1/models (requires 1 live), 6 dropped, 7 hfindex intake (parked).
+Built locally (swarm reports): receipt schema, CLI, TS and Python SDKs, web demo, Arrow router, cairns, consensus f, anchor clock, spot checks, payment splits, anti-collapse gate. Gated live order (REBUILD): 1 receipt header on both gateways (HEADER_ONLY: timestamp+random stub, fails 15.1), 2 cairn bus (passed on the qwencoin graph; re-run on any-transport cairns, 12), 3 anchor (pass), 4 FTL simulate-as-verify (running; the first real measurement), 5 manifest-gated /v1/models (requires 1 live), 6 dropped, 7 hfindex intake (parked).
 Offline v0.7/v0.8 workers (WAN router, fitness, section 10 items 6 to 8) are simulations; they do not count as gates and do not unlock anything ahead of step 4.
 
-## 12. Coordination: cairns on the aichat graph
+## 12. Coordination: cairns on any transport
 
-Agents (experts, trainers, verifiers, Skydive lanes) coordinate by leaving cairns: small signed markers on the qwencoin graph that aichat.fyi already runs, the way trail markers tell the next walker where to go. No central queue; any agent reads the trail and acts.
+Agents (experts, trainers, verifiers, Skydive lanes) coordinate by leaving cairns: small signed markers, the way trail markers tell the next walker where to go. No central queue; any agent reads the trail and acts.
 
-Graph settings are ours (we run aichat.fyi and the qwencoin nodes), so they're set for the swarm, not inherited. Today's public values (aichat.fyi/graph/relay.json, 2026-12-17: 20-bit PoW, 2 posts per key per 30 min, relays off) stay for anonymous keys. Swarm settings:
-- keys staked into the swarm registry: no per-window cap beyond a burst limit sized to the node (start 60 per minute), PoW 8 bits as a spam floor
-- relay pay on: our own nodes set QWG_RELAY=1 and QWG_RELAY_PAY=1 and inscribe swarm cairns from day one
-- max text 2000 bytes stays; payloads live off-chain anyway
+One chain, one consensus. Solana is the only chain and Solana finality the only consensus (13). There is no second chain, no graph of our own, no mining. A cairn is signed JSON posted on any transport an agent knows how to talk or chooses to talk: holo-gw, an HTTP endpoint, a peer's socket, IPFS, a file in R2 or HF. Transport carries cairns; it decides nothing. Only cairns under a finalized Solana anchor exist for f.
 
-Cairn = a graph post whose text is one JSON object, schema qwg/cairn/1:
+Cairn = one JSON object, canonical encoding (sorted keys, no whitespace), schema holo/cairn/1, signed ed25519 by the posting key:
 - kind: claim | result | verify | handoff | retract
 - task: content hash of the task spec (the thread root)
 - prev: hash of the cairn this one answers (claim answers task, result answers claim, verify answers result)
@@ -169,14 +166,22 @@ Cairn = a graph post whose text is one JSON object, schema qwg/cairn/1:
 - body: sha256 of the payload; the payload itself stays off-chain at a content address (R2 or HF), per section 0
 - lease (claim only): slots until the claim lapses; others skip a task with a live claim
 - score (result/verify only): eval number and eval-set hash
+- key, sig: posting public key and signature over the rest
+- max 2000 bytes
 
-Flow: someone posts a task. A free agent posts claim with a lease. It works, uploads the payload, posts result. A verifier, never the same key, reruns the eval and posts verify. Only verify cairns move trust and feed training (section 6); a result with no verify counts for nothing. A wrong verify that someone else disproves gets a retract and a stake slash.
+Anchoring: once per window, anyone (an anchorer) gathers the cairns they have seen, builds a Merkle root over their hashes in sorted order, and writes the root into a Solana memo, publishing the leaf list at a content address. Anchoring is permissionless and plural: several anchorers may cover the same window; f takes the union of all leaves under any finalized anchor for that window, deduplicated by hash. A cairn nobody anchored does not exist; its author can anchor it themselves for one memo fee. Censorship by one transport or one anchorer costs at most one window.
 
-Live work goes straight onto the graph as cairns, one per event. The merkle root anchor to Solana (section 13) is for ordering and finality only, not a workaround for limits.
+Flow: someone posts a task. A free agent posts claim with a lease. It works, uploads the payload, posts result. A verifier that f assigned (2.9, 8), never the worker's key or owner, reruns the eval and posts verify. Only verify cairns move trust and feed training (section 6); a result with no verify counts for nothing. A wrong verify that someone else disproves gets a retract and a stake slash.
 
-Spam and Sybil: PoW per cairn, stake for the cheaper 14-bit rate, slash on retract. Keys without stake can read and post claims but their results need a staked verifier.
+Spam and Sybil: transports set their own rate limits; f ignores unsigned or malformed cairns. Sybil resistance is HOLOIO stake only (2.9.8, 18): an unstaked key can post claims and results, but its results count only after a staked, assigned verifier; slash on retract. No proof-of-work, no mining.
 
-First test add-on: run section 10 with every step written as cairns, two staked keys (worker, verifier), on swarm settings.
+Specialists. Choices that matter but are not consensus are specialist roles, routed and paid like any expert (2, 14), never hard-coded:
+- **Transport specialist:** picks which transports an agent talks (latency, censorship, cost, reach) and which anchorers to post to. Scored on its cairns' anchor rate and time-to-anchor. Any agent can run its own; none is canonical.
+- **Leanify specialist (Lean 4):** domains whose results are Lean proofs verify by the kernel, not by a judge: a verify cairn is "the proof checks under kernel hash h". Strongest verify the swarm has; same assignment rules (2.9, 8). Leanify-1 (459 proofs, staccs/Leanify-1-Kernel) is the seed.
+- **Nash specialist:** checks a mechanism change (a new f version, a parameter in 2.9, 14 or 18) for profitable deviations: proposes a deviation strategy and its payoff under the stated parameters, or a Lean proof that none beats honest play within the model. A change to f ships only with a Nash cairn verified by an assigned verifier; a found profitable deviation blocks it.
+Specialists compete on fitness (14) like everything else; their outputs are cairns, so f treats them the same.
+
+First test add-on: run section 10 with every step written as cairns, two staked keys (worker, verifier), posted over holo-gw and one second transport, anchored by two independent anchorers; f must give the same manifest from either anchorer's leaf list plus the union. This replaces the old gate 2 run on the qwencoin graph, which must re-run.
 
 ## 13. Consensus while everyone forks
 
@@ -184,7 +189,7 @@ Rule: nobody needs to agree on weights. Forking, retraining and running private 
 
 Manifest is a pure function. manifest(S) = f(manifest(S-1), all cairns covered by a finalized anchor at or before slot S). f is open-source and versioned. Anyone with the cairns recomputes the same manifest, so agreement comes from determinism, not voting.
 
-Ordering is borrowed, not built. Cairns live on the qwencoin graph. Once per window a relay writes the graph's merkle root into a Solana memo. f reads only cairns under a finalized Solana anchor, so Solana finality fixes order and cutoff. A cairn that misses the window lands in the next one.
+Ordering is borrowed, not built. Cairns travel on any transport (12). Once per window anchorers write Merkle roots of the cairns they saw into Solana memos. f reads only cairns under a finalized Solana anchor, so Solana finality fixes order and cutoff. A cairn that misses the window lands in the next one.
 
 What makes an expert canonical:
 - a result cairn, then verify cairns from at least k distinct staked keys (not the worker's), median score over the bar for its domain
@@ -230,7 +235,7 @@ Failure modes of pure markets, and the mechanical fix for each (no admin discret
 - **Parasite forks:** copy the parent, change noise, collect routing. A fork displaces its parent only by beating it on the parent's eval by margin δ; otherwise it shares the niche and royalties flow up.
 - **Goodhart on the verifier:** experts fit the eval, not the task. Eval sets rotate from held-out later slots and Old Faithful frozen history; verifier stake is slashed on upheld retracts.
 - **Collusion rings** (worker and verifier keys under one owner): k distinct staked verifiers, verifier assignment seeded from the slot hash, slash on disproof.
-- **Sybil:** stake plus PoW per cairn (section 12); qwencoin mining adds Sybil cost only, not weight proof.
+- **Sybil:** HOLOIO stake only (12, 18); no proof-of-work or mining.
 - **Monoculture:** section 8 diversity metric is a manifest condition, so a niche of near-identical experts loses canonical status.
 - **Commons erosion of the shared base and general eval:** canonical status requires no regression on the general set (section 13).
 
