@@ -119,3 +119,8 @@ Endpoint: signaling `POST https://rpc.holosol.xyz/holoio/rtc/offer`, health `/ho
 ## All-success hr1 receipts
 
 `Handler._send` in `scripts/holoio_openai_adapter.py` now signs every HTTP 200 adapter success with an Ed25519 hr1 receipt over exact response bytes when a route has not already signed a specific payload. Evidence: results/all_success_receipts_conformance.json 11/11 (health, api/tags, files lists, mcp spans/server card, A2A agent cards, ACP initialize/session/new, A2A tasks/get). Non-adapter infrastructure routes (holowire registry, cairn-server, holo-gw bench, WebRTC health/ping) remain unsigned and OR01 stays partial for that reason.
+
+## Structured output (18/18 conformance)
+
+- OpenAI response_format json_schema/json_object and Gemini responseSchema/responseMimeType json live via adapter with schema validation header and hr1 receipts.
+- HoloIO-1 ONNX grammar-constrained greedy decoding: /holoio/v1/onnx/constrained (GBNF) and /holoio/v1/onnx/json_schema (JSON Schema subset), deterministic, local replay byte-identical. See docs/CONSTRAINED_OUTPUT.md.

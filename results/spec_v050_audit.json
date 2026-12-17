@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797507673.934838,
+  "generated_at_unix": 1797507921.615942,
   "total_items": 258,
   "counts": {
-    "pass": 171,
-    "partial": 44,
-    "miss": 43
+    "pass": 173,
+    "partial": 43,
+    "miss": 42
   },
-  "fully_hit": 171,
-  "hit_rate": 0.6628,
-  "miss_rate_strict_partial_and_miss": 0.3372,
-  "miss_rate_miss_only": 0.1667,
+  "fully_hit": 173,
+  "hit_rate": 0.6705,
+  "miss_rate_strict_partial_and_miss": 0.3295,
+  "miss_rate_miss_only": 0.1628,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,9 +146,9 @@
       "total": 22
     },
     "20": {
-      "pass": 70,
-      "partial": 7,
-      "miss": 7,
+      "pass": 72,
+      "partial": 6,
+      "miss": 6,
       "total": 84
     }
   },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797507669, 'last_item': 1797507669, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797507670, 'last_item': 1797507670, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797507917, 'last_item': 1797507915, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797507918, 'last_item': 1797507916, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1899,9 +1899,9 @@
       "id": "IO20",
       "section": "20 Tool/agent",
       "title": "Structured output: JSON Schema (OpenAI response_format etc) + grammar-constrained decoding GBNF",
-      "status": "partial",
-      "evidence": "aichat has structured-output specialist model; no JSON Schema response_format adapter or GBNF constrained decode with exact replay",
-      "gap": "Not a real constrained-output adapter",
+      "status": "pass",
+      "evidence": "Structured output live: OpenAI /v1/chat/completions response_format json_schema and json_object (schema prompt + JSON parse + schema validation + retry, official openai 3.72.0 SDK response_format pass, X-Holoio-Schema-Validated true, hr1 receipt); Gemini generateContent/streamGenerateContent generationConfig responseSchema + responseMimeType application/json with schema validation; grammar-constrained greedy byte decoding over HoloIO-1 ONNX at /holoio/v1/onnx/constrained (GBNF parser + NFA masking) and /holoio/v1/onnx/json_schema (JSON Schema subset -> NFA); results/constrained_output_conformance.json 18/18 true",
+      "gap": "HoloIO-1 constrained decode supports the GBNF subset (rules, literals, char classes, alternation, sequence, * + ?, groups, non-recursive rule refs) and JSON Schema subset (object properties/required/additionalProperties, array items/min/max, string min/max/pattern ^[..]+$, integer/number ranges, boolean, null, enum, const); recursive GBNF rules, anyOf/oneOf/$ref unsupported",
       "priority": "med"
     },
     {
@@ -2169,9 +2169,9 @@
       "id": "OR11",
       "section": "20 20.1",
       "title": "Organ: JSON Schema 2020-12 + grammar-constrained output greedy",
-      "status": "miss",
-      "evidence": "Not built (structured-output specialist is not constrained decoder)",
-      "gap": "",
+      "status": "pass",
+      "evidence": "JSON Schema 2020-12 and grammar-constrained greedy output organ live on HoloIO-1 ONNX integer path: /holoio/v1/onnx/constrained and /json_schema decode greedily with NFA-constrained next-byte masks from exact ONNX logits, deterministic repeat, exact local onnxruntime replay byte-identical, outputs validated with jsonschema, hr1 receipts; adapter response_format json_schema/json_object and Gemini responseSchema verified with official SDK; results/constrained_output_conformance.json 18/18 true",
+      "gap": "Constrained decoding runs on HoloIO-1 ONNX; routed commercial chat models use prompt+parse+validate+retry rather than token-level grammar masks",
       "priority": "med"
     },
     {

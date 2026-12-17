@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -29,10 +30,18 @@ import holoio_openai_adapter as adapter  # noqa: E402
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("HOLOIO_ONNX_PORT", "17460"))
 BASE_DIR = pathlib.Path(os.environ.get("HOLOIO_ONNX_DIR", "/opt/holoio-onnx"))
-if not (BASE_DIR / "holoio1.onnx").exists() and (HERE.parent / "artifacts" / "holoio1.onnx").exists():
-    BASE_DIR = HERE.parent
-MODEL_PATH = BASE_DIR / "holoio1.onnx" if (BASE_DIR / "holoio1.onnx").exists() else HERE / "holoio1.onnx"
-MANIFEST_PATH = BASE_DIR / "holoio1_onnx_manifest.json" if (BASE_DIR / "holoio1_onnx_manifest.json").exists() else HERE / "results" / "holoio1_onnx_manifest.json"
+if (BASE_DIR / "holoio1.onnx").exists():
+    MODEL_PATH = BASE_DIR / "holoio1.onnx"
+elif (HERE.parent / "artifacts" / "holoio1.onnx").exists():
+    MODEL_PATH = HERE.parent / "artifacts" / "holoio1.onnx"
+else:
+    MODEL_PATH = HERE / "holoio1.onnx"
+if (BASE_DIR / "holoio1_onnx_manifest.json").exists():
+    MANIFEST_PATH = BASE_DIR / "holoio1_onnx_manifest.json"
+elif (HERE.parent / "results" / "holoio1_onnx_manifest.json").exists():
+    MANIFEST_PATH = HERE.parent / "results" / "holoio1_onnx_manifest.json"
+else:
+    MANIFEST_PATH = HERE / "holoio1_onnx_manifest.json"
 SESS = ort.InferenceSession(str(MODEL_PATH), providers=["CPUExecutionProvider"])
 MANIFEST = json.loads(MANIFEST_PATH.read_text()) if MANIFEST_PATH.exists() else {}
 
@@ -48,6 +57,417 @@ def sign_headers(path: str, body: bytes, extra: dict | None = None) -> dict:
     except Exception:
         pass
     return h
+
+
+
+
+# ---------------- Grammar / JSON Schema constrained greedy decoding ----------------
+# AST nodes: ("empty",) ("lit", bytes) ("class", frozenset[int]) ("seq", [nodes]) ("alt", [nodes]) ("star", node) ("plus", node) ("opt", node)
+def _lit(b: bytes):
+    return ("lit", b)
+
+
+def _seq(items):
+    flat = []
+    for it in items:
+        if it[0] == "empty":
+            continue
+        if it[0] == "seq":
+            flat.extend(it[1])
+        else:
+            flat.append(it)
+    if not flat:
+        return ("empty",)
+    return flat[0] if len(flat) == 1 else ("seq", flat)
+
+
+def _alt(items):
+    flat = []
+    for it in items:
+        if it[0] == "alt":
+            flat.extend(it[1])
+        else:
+            flat.append(it)
+    return flat[0] if len(flat) == 1 else ("alt", flat)
+
+
+def _tokenize_gbnf(text: str):
+    toks = []
+    i = 0
+    n = len(text)
+    while i < n:
+        c = text[i]
+        if c in " \t\r\n":
+            i += 1; continue
+        if c == "#":
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        if c == ":" and text[i:i + 3] == "::=":
+            toks.append(("::=", "::=")); i += 3; continue
+        if c in "|()*+?":
+            toks.append((c, c)); i += 1; continue
+        if c == '"':
+            j = i + 1; buf = bytearray()
+            while j < n and text[j] != '"':
+                if text[j] == "\\":
+                    j += 1
+                    if j >= n: raise ValueError("unterminated escape")
+                    esc = text[j]
+                    mapping = {"n": 10, "r": 13, "t": 9, '"': 34, "\\": 92, "[": 91, "]": 93}
+                    if esc in mapping:
+                        buf.append(mapping[esc]); j += 1
+                    elif esc == "x" and j + 2 < n:
+                        buf.append(int(text[j + 1:j + 3], 16)); j += 3
+                    else:
+                        buf.extend(esc.encode()); j += 1
+                else:
+                    buf.extend(text[j].encode("utf-8")); j += 1
+            if j >= n: raise ValueError("unterminated string")
+            toks.append(("STR", bytes(buf))); i = j + 1; continue
+        if c == "[":
+            j = i + 1; chars = set(); neg = False
+            if j < n and text[j] == "^":
+                neg = True; j += 1
+            while j < n and text[j] != "]":
+                if text[j] == "\\" and j + 1 < n:
+                    esc = text[j + 1]
+                    mp = {"n": 10, "r": 13, "t": 9, "]": 93, "[": 91, "\\": 92, "-": 45}
+                    if esc in mp:
+                        ch = mp[esc]; j += 2
+                    elif esc == "x" and j + 3 < n:
+                        ch = int(text[j + 2:j + 4], 16); j += 4
+                    else:
+                        ch = ord(esc); j += 2
+                else:
+                    ch = ord(text[j]); j += 1
+                if j + 1 < n and text[j] == "-" and text[j + 1] != "]":
+                    endc = ord(text[j + 1]); j += 2
+                    for x in range(ch, endc + 1):
+                        chars.add(x)
+                else:
+                    chars.add(ch)
+            if j >= n: raise ValueError("unterminated char class")
+            if neg:
+                chars = set(range(256)) - chars
+            toks.append(("CLASS", frozenset(chars))); i = j + 1; continue
+        m = re.match(r"[A-Za-z_][A-Za-z0-9_-]*", text[i:])
+        if not m:
+            raise ValueError("unexpected character in grammar: " + repr(c))
+        toks.append(("ID", m.group(0))); i += len(m.group(0))
+    return toks
+
+
+def parse_gbnf(text: str):
+    toks = _tokenize_gbnf(text)
+    rules = {}
+    pos = 0
+
+    def peek():
+        return toks[pos][0] if pos < len(toks) else None
+
+    def take():
+        nonlocal pos
+        t = toks[pos]; pos += 1; return t
+
+    def parse_alt():
+        items = [parse_seq()]
+        while peek() == "|":
+            take(); items.append(parse_seq())
+        return _alt(items)
+
+    def parse_seq():
+        items = []
+        while pos < len(toks) and peek() not in ("|", ")", "::=", "ID"):
+            items.append(parse_postfix())
+        return _seq(items)
+
+    def parse_postfix():
+        node = parse_atom()
+        while peek() in ("*", "+", "?"):
+            op = take()[0]
+            node = ({"*": "star", "+": "plus", "?": "opt"}[op], node)
+        return node
+
+    def parse_atom():
+        nonlocal pos
+        if pos >= len(toks):
+            raise ValueError("unexpected end of grammar")
+        kind, val = take()
+        if kind == "STR":
+            return _lit(val)
+        if kind == "CLASS":
+            return ("class", val)
+        if kind == "(":
+            node = parse_alt()
+            if peek() != ")":
+                raise ValueError("missing )")
+            take()
+            return node
+        if kind == "ID":
+            if val not in rules:
+                raise ValueError("unknown rule: " + val)
+            return rules[val]
+        raise ValueError("unexpected token: " + kind)
+
+    # split rules by "ID ::=" headers
+    segments = []
+    i = 0
+    while i < len(toks):
+        if toks[i][0] != "ID":
+            raise ValueError("rule name expected")
+        name = toks[i][1]
+        if i + 1 >= len(toks) or toks[i + 1][0] != "::=":
+            raise ValueError("expected ::= after rule name " + name)
+        i += 2
+        rtoks = []
+        while i < len(toks) and not (toks[i][0] == "ID" and i + 1 < len(toks) and toks[i + 1][0] == "::="):
+            rtoks.append(toks[i]); i += 1
+        if not rtoks:
+            raise ValueError("empty rule " + name)
+        segments.append((name, rtoks))
+    def parse_rule_tokens(rtoks):
+        nonlocal pos
+        old = toks
+        # use closure over rtoks by temporarily wrapping
+        class T:
+            pass
+        idx = 0
+        def peek_r():
+            return rtoks[idx][0] if idx < len(rtoks) else None
+        def take_r():
+            nonlocal idx
+            t = rtoks[idx]; idx += 1; return t
+        # Rules may reference earlier rules only for simplicity; do iterative resolution using raw rules AST with refs
+        # We'll handle ID refs via unresolved marker ("ref", name)
+        return None
+    # simpler parser with refs resolved in second pass
+    def parse_tokens(rtoks):
+        nonlocal pos, toks
+        saved_toks = toks
+        toks = rtoks; pos = 0
+        def p_alt():
+            items = [p_seq()]
+            while peek() == "|":
+                take(); items.append(p_seq())
+            return _alt(items)
+        def p_seq():
+            items = []
+            while pos < len(toks) and peek() not in ("|", ")"):
+                items.append(p_post())
+            return _seq(items)
+        def p_post():
+            node = p_atom()
+            while peek() in ("*", "+", "?"):
+                op = take()[0]
+                node = ({"*": "star", "+": "plus", "?": "opt"}[op], node)
+            return node
+        def p_atom():
+            nonlocal pos
+            if pos >= len(toks):
+                raise ValueError("unexpected end of rule")
+            kind, val = take()
+            if kind == "STR": return _lit(val)
+            if kind == "CLASS": return ("class", val)
+            if kind == "ID": return ("ref", val)
+            if kind == "(":
+                node = p_alt()
+                if peek() != ")": raise ValueError("missing )")
+                take(); return node
+            raise ValueError("unexpected token in rule: " + kind)
+        ast = p_alt()
+        if pos != len(toks):
+            raise ValueError("unexpected trailing grammar tokens")
+        toks = saved_toks
+        return ast
+    raw = {}
+    for name, rtoks in segments:
+        raw[name] = parse_tokens(rtoks)
+    if "root" not in raw:
+        raise ValueError("grammar must define root rule")
+    def resolve(node, stack=()):
+        k = node[0]
+        if k == "ref":
+            nm = node[1]
+            if nm in stack: raise ValueError("recursive rule refs not supported: " + nm)
+            if nm not in raw: raise ValueError("unknown rule: " + nm)
+            return resolve(raw[nm], stack + (nm,))
+        if k in ("lit", "class", "empty"): return node
+        if k in ("seq", "alt"): return (k, [resolve(x, stack) for x in node[1]])
+        if k in ("star", "plus", "opt"): return (k, resolve(node[1], stack))
+        raise ValueError("bad ast node")
+    resolved = {nm: resolve(ast, (nm,)) for nm, ast in raw.items()}
+    return resolved["root"]
+
+
+def compile_nfa(ast):
+    trans = []
+    def new():
+        trans.append([]); return len(trans) - 1
+    def build(node, start, end):
+        k = node[0]
+        if k == "empty":
+            trans[start].append((None, end))
+        elif k == "lit":
+            cur = start
+            for b in node[1]:
+                nxt = new(); trans[cur].append((frozenset([b]), nxt)); cur = nxt
+            trans[cur].append((None, end))
+        elif k == "class":
+            trans[start].append((node[1], end))
+        elif k == "seq":
+            cur = start; items = node[1]
+            if not items:
+                trans[start].append((None, end)); return
+            for idx, it in enumerate(items):
+                nxt = end if idx == len(items) - 1 else new()
+                build(it, cur, nxt); cur = nxt
+        elif k == "alt":
+            for it in node[1]:
+                build(it, start, end)
+        elif k == "star":
+            s2, e2 = new(), new()
+            trans[start].append((None, end)); trans[start].append((None, s2))
+            build(node[1], s2, e2)
+            trans[e2].append((None, s2)); trans[e2].append((None, end))
+        elif k == "plus":
+            s2, e2 = new(), new()
+            build(node[1], s2, e2)
+            trans[start].append((None, s2))
+            trans[e2].append((None, s2)); trans[e2].append((None, end))
+        elif k == "opt":
+            trans[start].append((None, end))
+            build(node[1], start, end)
+        else:
+            raise ValueError("bad ast: " + k)
+    start = new(); end = new()
+    build(ast, start, end)
+    return trans, start, end
+
+
+def eps_closure(trans, states):
+    seen = set(states); stack = list(states)
+    while stack:
+        s = stack.pop()
+        for bs, t in trans[s]:
+            if bs is None and t not in seen:
+                seen.add(t); stack.append(t)
+    return frozenset(seen)
+
+
+def nfa_step(trans, states, b):
+    nxt = set()
+    for s in states:
+        for bs, t in trans[s]:
+            if bs is not None and b in bs:
+                nxt.add(t)
+    return eps_closure(trans, nxt) if nxt else frozenset()
+
+
+def allowed_byte_transitions(trans, states):
+    out = set()
+    for s in states:
+        for bs, t in trans[s]:
+            if bs is not None:
+                out |= set(bs)
+    return out
+
+
+def decode_constrained(sess, ids, ast, max_tokens=64, max_len=128):
+    trans, start, accept = compile_nfa(ast)
+    states = eps_closure(trans, {start})
+    out = bytearray(); trace = []
+    cur_ids = [int(x) for x in ids]
+    for step_i in range(max_tokens):
+        if len(cur_ids) >= max_len:
+            break
+        logits = sess.run(None, {"ids": np.array(cur_ids, dtype=np.int64)})[0][-1]
+        allowed = allowed_byte_transitions(trans, states)
+        best_id = -1; best_val = -1e30
+        if accept in states and float(logits[257]) > best_val:
+            best_id = 257; best_val = float(logits[257])
+        for b in sorted(allowed):
+            v = float(logits[b])
+            if v > best_val:
+                best_val = v; best_id = b
+        if best_id < 0 or best_id == 257:
+            if best_id == 257:
+                trace.append({"step": step_i, "id": 257, "chosen": "eos"})
+            break
+        out.append(best_id)
+        trace.append({"step": step_i, "id": best_id, "value": round(best_val, 5)})
+        states = nfa_step(trans, states, best_id)
+        cur_ids.append(best_id)
+    return bytes(out), trace, accept in states
+
+
+def schema_to_ast(schema: dict):
+    if not isinstance(schema, dict):
+        raise ValueError("schema must be an object")
+    if "const" in schema:
+        return _lit(json.dumps(schema["const"], separators=(",", ":")).encode())
+    if "enum" in schema and isinstance(schema["enum"], list) and schema["enum"]:
+        return _alt([_lit(json.dumps(v, separators=(",", ":")).encode()) for v in schema["enum"]])
+    t = schema.get("type")
+    if isinstance(t, list):
+        t = next((x for x in t if x != "null"), t[0] if t else None)
+    if t == "object" or (t is None and "properties" in schema):
+        props = schema.get("properties") or {}
+        order = list(props.keys())
+        items = []
+        for idx, k in enumerate(order):
+            if idx > 0:
+                items.append(_lit(b","))
+            items.append(_lit(json.dumps(k).encode()))
+            items.append(_lit(b":"))
+            items.append(schema_to_ast(props[k]))
+        return _seq([_lit(b"{")] + items + [_lit(b"}")])
+    if t == "array":
+        items_schema = schema.get("items") or {"type": "string"}
+        min_i = int(schema.get("minItems", 0 if schema.get("maxItems") == 0 else 1))
+        max_i = int(schema.get("maxItems", min_i))
+        count = max(min_i, min(max_i, 1)) if max_i >= 1 else 0
+        elems = []
+        for i in range(count):
+            if i > 0:
+                elems.append(_lit(b","))
+            elems.append(schema_to_ast(items_schema))
+        return _seq([_lit(b"[")] + elems + [_lit(b"]")])
+    if t == "string":
+        mn = int(schema.get("minLength", 1)); mx = int(schema.get("maxLength", max(mn, 1)))
+        count = max(mn, min(mx, 1)) if mx >= 1 else 0
+        chars = schema.get("pattern")
+        if isinstance(chars, str) and chars.startswith("^[") and chars.endswith("]+$"):
+            inner = chars[2:-3]
+            chars_set = set()
+            j = 0
+            while j < len(inner):
+                if j + 2 < len(inner) and inner[j + 1] == "-":
+                    for x in range(ord(inner[j]), ord(inner[j + 2]) + 1):
+                        chars_set.add(x)
+                    j += 3
+                else:
+                    chars_set.add(ord(inner[j])); j += 1
+            atom = ("class", frozenset(chars_set))
+        else:
+            atom = ("class", frozenset(b"abcdefghijklmnopqrstuvwxyz0123456789_-"))
+        body = _seq([atom] * count) if count else ("empty",)
+        return _seq([_lit(b'"'), body, _lit(b'"')])
+    if t in ("integer", "number"):
+        mn = schema.get("minimum"); mx = schema.get("maximum")
+        if mn is not None or mx is not None:
+            lo = int(mn) if mn is not None else 0
+            hi = int(mx) if mx is not None else lo + 100
+            if 0 <= hi - lo <= 200:
+                return _alt([_lit(str(x).encode()) for x in range(lo, hi + 1)])
+            v = max(lo, min(hi, 0 if lo <= 0 <= hi else lo))
+            return _lit(str(v).encode())
+        return _alt([_lit(b"0"), _lit(b"1"), _lit(b"2"), _lit(b"3"), _lit(b"4"), _lit(b"5"), _lit(b"6"), _lit(b"7"), _lit(b"8"), _lit(b"9")])
+    if t == "boolean":
+        return _alt([_lit(b"true"), _lit(b"false")])
+    if t == "null":
+        return _lit(b"null")
+    raise ValueError("unsupported JSON schema: " + str(t))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -88,8 +508,49 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, body, sign_headers(path, body))
         return self._send(404, json.dumps({"error": {"message": "not found", "type": "not_found"}}).encode())
 
+    def _constrained_common(self, path: str, ast, req: dict, extra_meta: dict):
+        prompt_ids = req.get("prompt_ids")
+        if not isinstance(prompt_ids, list) or not prompt_ids:
+            prompt_ids = [259]
+        if len(prompt_ids) > 128 or not all(isinstance(x, int) and not isinstance(x, bool) and 0 <= x < 272 for x in prompt_ids):
+            raise ValueError("prompt_ids must be ints 0..271 and length <=128")
+        max_tokens = int(req.get("max_tokens") or 64)
+        max_tokens = max(1, min(max_tokens, 128 - len(prompt_ids)))
+        t0 = time.time()
+        out, trace, valid = decode_constrained(SESS, prompt_ids, ast, max_tokens=max_tokens)
+        ms = round((time.time() - t0) * 1000, 3)
+        out_sha = adapter.sha256_hex(out)
+        trace_sha = adapter.sha256_hex(json.dumps(trace, separators=(",", ":")))
+        obj = {"ok": True, "model": "HoloIO-1", "format": "onnx", "opset": 18, "mode": "grammar_constrained_greedy",
+               "prompt_ids": prompt_ids, "bytes": len(out), "byte_hex": out.hex(), "text": out.decode("utf-8", "replace"),
+               "valid": bool(valid), "output_sha256": out_sha, "trace": trace, "trace_sha256": trace_sha, "run_ms": ms}
+        obj.update(extra_meta)
+        body = json.dumps(obj, separators=(",", ":")).encode()
+        return self._send(200, body, sign_headers(path, body))
+
     def do_POST(self):
         path = self.path.split("?", 1)[0]
+        if path == "/holoio/v1/onnx/constrained":
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                req = json.loads(self.rfile.read(n)) if 0 < n <= 200_000 else {}
+                gram = req.get("grammar")
+                if not isinstance(gram, str) or not gram.strip():
+                    raise ValueError("grammar string required")
+                ast = parse_gbnf(gram)
+                return self._constrained_common(path, ast, req, {"grammar_sha256": adapter.sha256_hex(gram.strip())})
+            except Exception as e:
+                return self._send(400, json.dumps({"error": {"message": "grammar error: " + str(e)[:240], "type": "invalid_request_error"}}).encode())
+        if path == "/holoio/v1/onnx/json_schema":
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                req = json.loads(self.rfile.read(n)) if 0 < n <= 200_000 else {}
+                schema = req.get("schema")
+                ast = schema_to_ast(schema)
+                schema_sha = adapter.sha256_hex(adapter.canonical_json(schema))
+                return self._constrained_common(path, ast, req, {"schema_sha256": schema_sha})
+            except Exception as e:
+                return self._send(400, json.dumps({"error": {"message": "schema error: " + str(e)[:240], "type": "invalid_request_error"}}).encode())
         if path != "/holoio/v1/onnx/run":
             return self._send(404, json.dumps({"error": {"message": "not found", "type": "not_found"}}).encode())
         try:

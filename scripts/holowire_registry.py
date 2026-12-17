@@ -506,6 +506,8 @@ def _openapi_payload():
         "/holoio/v1/onnx/health": op("ONNX serving health (HoloIO-1 opset 18 onnxruntime)"),
         "/holoio/v1/onnx/manifest": op("ONNX export manifest: sha256, shapes, parity, runtime"),
         "/holoio/v1/onnx/run": op("ONNX forward run: ids int64[1..128] -> logits summary and last logits with hr1 receipt", "post", True),
+        "/holoio/v1/onnx/constrained": op("Grammar-constrained greedy byte decode over HoloIO-1 ONNX with GBNF grammar and hr1 receipt", "post", True),
+        "/holoio/v1/onnx/json_schema": op("JSON Schema 2020-12 constrained greedy decode over HoloIO-1 ONNX with hr1 receipt", "post", True),
         "/models/{model}": op("Hugging Face Inference task endpoint text-generation (JSON + SSE token stream)", "post", True, params=[{"name": "model", "in": "path", "required": True, "schema": {"type": "string"}}]),
         "/holoio/acp": op("Agent Client Protocol over HTTP NDJSON", "post", True),
     }

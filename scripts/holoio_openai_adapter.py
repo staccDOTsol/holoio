@@ -786,6 +786,128 @@ def parse_data_url(value: str):
     return unquote_to_bytes(payload), mime
 
 
+
+
+def _extract_json_candidate(text):
+    t = (text or "").strip()
+    if t.startswith("```"):
+        t = re.sub(r"^```[a-zA-Z0-9]*\s*", "", t)
+        t = re.sub(r"\s*```$", "", t)
+    try:
+        return json.loads(t), t
+    except Exception:
+        pass
+    for start_ch, end_ch in (("{", "}"), ("[", "]")):
+        i = t.find(start_ch)
+        if i < 0:
+            continue
+        depth = 0; in_str = False; esc = False
+        for k in range(i, len(t)):
+            ch = t[k]
+            if in_str:
+                if esc: esc = False
+                elif ch == "\\": esc = True
+                elif ch == '"': in_str = False
+            else:
+                if ch == '"': in_str = True
+                elif ch == start_ch: depth += 1
+                elif ch == end_ch:
+                    depth -= 1
+                    if depth == 0:
+                        cand = t[i:k + 1]
+                        try:
+                            return json.loads(cand), cand
+                        except Exception:
+                            break
+    return None, t
+
+
+def _schema_ok(obj, schema):
+    if not isinstance(schema, dict) or not schema:
+        return True
+    if "const" in schema and obj != schema["const"]:
+        return False
+    if "enum" in schema and obj not in schema["enum"]:
+        return False
+    t = schema.get("type")
+    if isinstance(t, list):
+        if not any(_schema_ok(obj, dict(schema, type=one)) for one in t):
+            return False
+    elif t == "object":
+        if not isinstance(obj, dict):
+            return False
+        props = schema.get("properties") or {}
+        for k in schema.get("required") or []:
+            if k not in obj:
+                return False
+        if schema.get("additionalProperties") is False and any(k not in props for k in obj):
+            return False
+        for k, v in obj.items():
+            if k in props and not _schema_ok(v, props[k]):
+                return False
+    elif t == "array":
+        if not isinstance(obj, list):
+            return False
+        if "minItems" in schema and len(obj) < schema["minItems"]:
+            return False
+        if "maxItems" in schema and len(obj) > schema["maxItems"]:
+            return False
+        if "items" in schema and not all(_schema_ok(x, schema["items"]) for x in obj):
+            return False
+    elif t == "string":
+        if not isinstance(obj, str):
+            return False
+        if "minLength" in schema and len(obj) < schema["minLength"]:
+            return False
+        if "maxLength" in schema and len(obj) > schema["maxLength"]:
+            return False
+        if "pattern" in schema:
+            try:
+                if not re.search(schema["pattern"], obj):
+                    return False
+            except Exception:
+                pass
+    elif t == "integer":
+        if isinstance(obj, bool) or not isinstance(obj, int):
+            return False
+        if "minimum" in schema and obj < schema["minimum"]:
+            return False
+        if "maximum" in schema and obj > schema["maximum"]:
+            return False
+    elif t == "number":
+        if isinstance(obj, bool) or not isinstance(obj, (int, float)):
+            return False
+        if "minimum" in schema and obj < schema["minimum"]:
+            return False
+        if "maximum" in schema and obj > schema["maximum"]:
+            return False
+    elif t == "boolean":
+        if not isinstance(obj, bool):
+            return False
+    elif t == "null":
+        if obj is not None:
+            return False
+    return True
+
+
+def structured_upstream(session, model, messages, max_tokens, schema, extra_req=None):
+    """Ask the routed model for JSON matching schema, retry once if parse/validation fails."""
+    instr = "Reply with ONLY valid JSON conforming to this JSON Schema, no prose and no code fences: " + json.dumps(schema, separators=(",", ":"))
+    msgs = merge_planner_system(messages, instr)
+    up = upstream_chat(session, model, msgs, max_tokens, extra_req)
+    content = ""
+    for attempt in range(2):
+        if up.get("status") != 200:
+            return up, "", False
+        content = (((up.get("json") or {}).get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+        obj, cand = _extract_json_candidate(content)
+        if obj is not None and _schema_ok(obj, schema):
+            return up, cand.strip(), True
+        retry_instr = instr + " Your previous reply was not valid JSON matching the schema. Reply ONLY with valid JSON."
+        up = upstream_chat(session, model, merge_planner_system(messages, retry_instr), max_tokens, extra_req)
+    return up, content.strip(), False
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -2288,6 +2410,48 @@ class Handler(BaseHTTPRequestHandler):
         extra["X-Holo-Receipt"] = hdr
         return self._send(200, body, extra_headers=extra)
 
+    def _handle_openai_structured_post(self, req: dict, session: str, model: str, rf: dict):
+        if rf.get("type") == "json_schema":
+            schema = (rf.get("json_schema") or {}).get("schema") if isinstance(rf.get("json_schema"), dict) else None
+        else:
+            schema = {"type": "object"}
+        if not isinstance(schema, dict) or not schema:
+            schema = {"type": "object"}
+        msgs_in = req.get("messages") or []
+        sys_parts, conv = normalize_chat_messages(msgs_in)
+        base_msgs = ([{"role": "system", "content": " ".join(sys_parts)}] if sys_parts else []) + conv
+        max_tokens = int(req.get("max_tokens") or req.get("max_completion_tokens") or 256)
+        up, content, ok = structured_upstream(session, model, base_msgs, max_tokens, schema, req)
+        if up.get("status") != 200:
+            return self._send(up["status"], json.dumps(up["json"]).encode())
+        uj = up["json"]
+        resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+        usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+        if not usage.get("total_tokens"):
+            usage["total_tokens"] = int(usage.get("prompt_tokens", 0)) + int(usage.get("completion_tokens", 0))
+        created = int(time.time())
+        cid = "chatcmpl-" + uuid.uuid4().hex[:24]
+        in_sha = sha256_hex(canonical_json({"model": model, "messages": msgs_in, "response_format": rf}))
+        out_sha = sha256_hex(content)
+        extra = {"X-Holoio-Adapter": "openai-structured", "X-Aichat-Resolved-Model": resolved, "X-Holoio-Schema-Validated": "true" if ok else "false"}
+        extra_base = dict(extra)
+        if up["headers"].get("x-holo-receipt"):
+            extra_base["X-Holoio-Upstream-Receipt-Sha256"] = sha256_hex(up["headers"]["x-holo-receipt"])
+        stream = bool(req.get("stream"))
+        if not stream:
+            obj = {"id": cid, "object": "chat.completion", "created": created, "model": resolved,
+                   "choices": [{"index": 0, "message": {"role": "assistant", "content": content}, "finish_reason": "stop"}], "usage": usage}
+            body = json.dumps(obj, separators=(",", ":")).encode()
+            hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, finalized_slot())
+            extra_base["X-Holo-Receipt"] = hdr
+            return self._send(200, body, extra_headers=extra_base)
+        c1 = {"id": cid, "object": "chat.completion.chunk", "created": created, "model": resolved, "choices": [{"index": 0, "delta": {"role": "assistant", "content": content}, "finish_reason": None}]}
+        c2 = {"id": cid, "object": "chat.completion.chunk", "created": created, "model": resolved, "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}], "usage": usage}
+        body = ("data: " + json.dumps(c1, separators=(",", ":")) + "\n\ndata: " + json.dumps(c2, separators=(",", ":")) + "\n\ndata: [DONE]\n\n").encode()
+        hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, finalized_slot())
+        extra_base["X-Holo-Receipt"] = hdr
+        return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra_base)
+
     def do_DELETE(self):
         path = self.path.split("?", 1)[0]
         if path.startswith("/v1/files/"):
@@ -2407,6 +2571,33 @@ class Handler(BaseHTTPRequestHandler):
         _gcfg = ((req.get("toolConfig") or {}).get("functionCallingConfig") or {}) if isinstance(req.get("toolConfig"), dict) else {}
         if isinstance(req.get("tools"), list) and req.get("tools") and str(_gcfg.get("mode") or "AUTO").upper() != "NONE":
             return self._handle_gemini_tools_post(req, model, action, session)
+        _gc = req.get("generationConfig") or req.get("generation_config") or {}
+        _gschema = _gc.get("responseSchema") or _gc.get("response_schema") if isinstance(_gc, dict) else None
+        _gmime = (_gc.get("responseMimeType") or _gc.get("response_mime_type")) if isinstance(_gc, dict) else None
+        if isinstance(_gschema, dict) or _gmime == "application/json":
+            if not isinstance(_gschema, dict):
+                _gschema = {"type": "object"}
+            up, content, ok = structured_upstream(session, model, msgs, max_tokens, _gschema, req)
+            if up.get("status") != 200:
+                return self._send(up["status"], json.dumps(up["json"]).encode())
+            uj = up["json"]
+            resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+            usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+            in_sha = sha256_hex(canonical_json({"model": model, "contents": req.get("contents"), "responseSchema": _gschema}))
+            out_sha = sha256_hex(content)
+            extra = {"X-Holoio-Adapter": "google-gemini-structured", "X-Aichat-Resolved-Model": resolved, "X-Holoio-Schema-Validated": "true" if ok else "false"}
+            if action == "streamGenerateContent":
+                c1 = gemini_response(content, resolved, usage, finish=None)
+                c2 = gemini_response("", resolved, usage, finish="STOP")
+                body = ("data: " + json.dumps(c1, separators=(",", ":")) + "\n\ndata: " + json.dumps(c2, separators=(",", ":")) + "\n\n").encode()
+                hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, finalized_slot())
+                extra["X-Holo-Receipt"] = hdr
+                return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
+            obj = gemini_response(content, resolved, usage)
+            body = json.dumps(obj, separators=(",", ":")).encode()
+            hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, finalized_slot())
+            extra["X-Holo-Receipt"] = hdr
+            return self._send(200, body, extra_headers=extra)
         slot = finalized_slot()
         if slot <= 0:
             return self._error(503, "Finalized Solana slot unavailable", "receipt_slot_unavailable", "service_unavailable_error")
@@ -2694,6 +2885,9 @@ class Handler(BaseHTTPRequestHandler):
             messages = req.get("messages")
             if not isinstance(messages, list) or not messages:
                 return self._error(400, "messages must be a non-empty list", "invalid_messages")
+            rf = req.get("response_format")
+            if isinstance(rf, dict) and rf.get("type") in ("json_schema", "json_object"):
+                return self._handle_openai_structured_post(req, session, model, rf)
             if isinstance(req.get("tools"), list) and len(req.get("tools") or []) > 0 and req.get("tool_choice") != "none":
                 return self._handle_openai_tools_post(req, session, model)
             output_kind = "chat"

@@ -1,0 +1,119 @@
+{
+  "schema": "holoio/constrained-output-conformance/1",
+  "generated_unix": 1797507865,
+  "checks": {
+    "gbnf_literal_valid": true,
+    "gbnf_literal_hashes": true,
+    "gbnf_literal_receipt": true,
+    "gbnf_literal_exact_local_replay": true,
+    "gbnf_literal_deterministic": true,
+    "gbnf_charset_valid": true,
+    "gbnf_charset_receipt_and_replay": true,
+    "json_schema_valid_instance": true,
+    "json_schema_hashes": true,
+    "json_schema_receipt": true,
+    "json_schema_exact_local_replay": true,
+    "json_schema_enum_const_pattern_valid": true,
+    "openai_response_format_json_schema": true,
+    "openai_sdk_response_format": true,
+    "openai_response_format_json_object": true,
+    "gemini_response_schema_json": true,
+    "gemini_response_schema_stream_json": true,
+    "validation_400s": true
+  },
+  "details": {
+    "gbnf_literal": {
+      "status": 200,
+      "text": "{\"ok\":true}",
+      "valid": true,
+      "bytes": 11,
+      "receipt": true,
+      "local_replay_match": true,
+      "trace_len": 12,
+      "local_trace_ids_match": true
+    },
+    "determinism": {
+      "same_text": true,
+      "same_byte_hex": true,
+      "same_trace": true,
+      "receipt": true
+    },
+    "gbnf_charset": {
+      "status": 200,
+      "text": "[4-7]",
+      "valid": true,
+      "receipt": true,
+      "local_replay_match": true
+    },
+    "json_schema": {
+      "status": 200,
+      "text": "{\"ok\":true,\"n\":3,\"name\":\"3m\",\"tags\":[\"j\",\"m\"]}",
+      "valid": true,
+      "parsed": {
+        "ok": true,
+        "n": 3,
+        "name": "3m",
+        "tags": [
+          "j",
+          "m"
+        ]
+      },
+      "schema_valid": true,
+      "receipt": true,
+      "local_replay_match": true,
+      "trace_ids_match": true
+    },
+    "json_schema2": {
+      "status": 200,
+      "text": "{\"mode\":\"c\",\"code\":\"cmw\",\"ok\":true}",
+      "valid": true,
+      "parsed": {
+        "mode": "c",
+        "code": "cmw",
+        "ok": true
+      },
+      "schema_valid": true,
+      "receipt": true,
+      "local_replay_match": true
+    },
+    "openai_response_format": {
+      "status": 200,
+      "content": "{\"ok\":true,\"n\":7}",
+      "validated_header": "true",
+      "receipt": true,
+      "schema_valid": true
+    },
+    "openai_sdk_response_format": {
+      "content": "{\"ok\":true,\"n\":7}",
+      "parsed": {
+        "ok": true,
+        "n": 7
+      }
+    },
+    "openai_json_object": {
+      "status": 200,
+      "content": "{\n  \"message\": \"Hello World\"\n}",
+      "validated_header": "true",
+      "receipt": true
+    },
+    "gemini_response_schema": {
+      "status": 200,
+      "content": "{\"ok\":true}",
+      "validated_header": "true",
+      "receipt": true
+    },
+    "gemini_response_schema_stream": {
+      "status": 200,
+      "content": "{\n  \"ok\": true\n}",
+      "receipt": true,
+      "schema_valid": true
+    },
+    "errors": {
+      "bad_grammar": 400,
+      "empty_grammar": 400,
+      "unsupported_schema": 400,
+      "bad_prompt_ids": 400
+    }
+  },
+  "all_checks_true": true
+}
