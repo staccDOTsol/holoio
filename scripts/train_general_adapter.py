@@ -13,7 +13,7 @@ def main():
     ap.add_argument("--seed", type=int, default=9301)
     ap.add_argument("--steps", type=int, default=300)
     ap.add_argument("--batch", type=int, default=4)
-    ap.add_argument("--lr", type=float, default=2e-4)
+    ap.add_argument("--lr", type=float, default=5e-5)
     ap.add_argument("--rank", type=int, default=8)
     ap.add_argument("--alpha", type=float, default=16.0)
     a = ap.parse_args()
@@ -22,12 +22,14 @@ def main():
     from transformers import AutoTokenizer, AutoModelForCausalLM
     from safetensors.numpy import save_file
     torch.manual_seed(a.seed)
+    if torch.cuda.is_available():
+        torch.backends.cuda.matmul.allow_tf32 = True
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     dur = time.time()
     print(json.dumps({"phase":"load","model":a.model,"device":str(device)}), flush=True)
     tok = AutoTokenizer.from_pretrained(a.model, trust_remote_code=True)
     if tok.pad_token is None: tok.pad_token = tok.eos_token
-    model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.float32, trust_remote_code=True)
+    model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.bfloat16, trust_remote_code=True)
     model.to(device).eval()
     rng = random.Random(a.seed)
     train_pool = []
