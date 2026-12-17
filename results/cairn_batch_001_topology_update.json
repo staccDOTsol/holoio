@@ -1,0 +1,25 @@
+{
+  "schema": "holoio/cairn-batch-001-topology-update/1",
+  "generated_unix": 1797519906,
+  "spaces": {
+    "staccs/cairn-batch-001": {
+      "commit": "4277c6c6640e5354f056d12c0bd008e4e2693bbf",
+      "bytes": 156237
+    },
+    "staccs/cairn-batch-002": {
+      "commit": "c5393af89270b56ff58e9c4f1d248359b3e29a22",
+      "bytes": 156237
+    }
+  },
+  "checks": {
+    "head_has_topology": true,
+    "head_has_swarm": true,
+    "head_has_gateway_services": true,
+    "head_has_audit": true,
+    "old_states_preserved": true,
+    "head_banned_words_absent": true
+  },
+  "old_states_preserved": 170,
+  "head_banned_words": [],
+  "all_checks_true": true
+}
