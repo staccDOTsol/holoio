@@ -138,8 +138,8 @@ Holograms are a **memory/blob organ in the same checkpoint and runtime**, not a 
 
 | Artifact | HF commit | Notes |
 |---|---|---|
-| `staccs/HoloIO-1` | latest truth-sync commit `fd46e9619667` (earlier `819b6c0e3930`) | Gate-report + truthfulness commit; supersedes earlier `10552c75`; later docs/evidence pushes advance HF repo HEAD (query HF API for current HEAD) |
-| `staccs/HoloIO-2` | `bda79b12f22d` | HOLOIO-2 polish2 packed 97-tensor checkpoint; fresh held-out seed 7007 90.37% (394/436); pre-polish seed 3003 89.68% |
+| `staccs/HoloIO-1` | latest truth-sync commit `a6a44aa0ab86` (earlier `fd46e9619667`, `819b6c0e3930`) | Gate-report + truthfulness commit; supersedes earlier `10552c75`; later docs/evidence pushes advance HF repo HEAD (query HF API for current HEAD) |
+| `staccs/HoloIO-2` | `c1442e5b6a7d` | HOLOIO-2 polish2 packed 97-tensor checkpoint; fresh held-out seed 7007 90.37% (394/436); pre-polish seed 3003 89.68% |
 | `staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e` | collection | HoloIO-1 + HoloIO-2 |
 
 - **GitHub:** [staccDOTsol/holoio](https://github.com/staccDOTsol/holoio)

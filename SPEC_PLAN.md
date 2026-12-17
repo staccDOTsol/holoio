@@ -321,3 +321,10 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 - §18.2: coin integral only when outside verifier exists (audits assignable) AND 7 days of pool trades exist (TWAP/p defined); until then only resale, unbonded serving key challenge seizes nothing, receipt only marked failed.
 - §18.4 warm-up: until pool has 7 days trades TWAP does not exist, p undefined, no domain lists; f never falls back to spot.
 - §18.5: launch after Gate 1 replayable HoloIO-1 URL; bonding opens but does nothing yet (no TWAP, no outside verifier); day one coin is a tape, check is HoloIO-1 replay.
+
+## 19. Folding in SPEC v0.21 (SPEC_021.md) — verified definition + commitment honesty
+
+- §8: "Verified" means verified by a verifier f assigned (not worker's owner, graph distance >= 2). Until f can assign one, nothing retrains and no trust moves; operator-signed checks are logged but never count.
+- §17 Learning launch cell: no retrain until f can assign a verifier; self-signed check never counts as verified. Coin role: pump.fun mint, zero creator buy in create tx; no bond does anything yet.
+- Launch-day honesty: day one is trust-the-operator (including no-buy + fee-forwarding commitment 18.3) plus replay of HoloIO-1.
+- §18.3 zero initial supply: zero creator buy inside create tx is a fact in that tx; after it Stacc will not buy and will forward creator fees every window = operator commitment, enforced only when creator is vault PDA; otherwise missed crank is a broken promise visible on-chain, not a slash.
