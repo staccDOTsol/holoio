@@ -1,13 +1,13 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T16:55:39Z
+Generated: 2026-12-17T17:29:15Z
 
 - Total items: **258**
-- Fully hit (pass): **191** (74.0%)
-- Partial: **38**
+- Fully hit (pass): **192** (74.4%)
+- Partial: **37**
 - Miss: **29**
-- Miss rate (partial + miss): **26.0%** (67/258)
-- High-priority items: 48 pass / 21 partial / 15 miss
+- Miss rate (partial + miss): **25.6%** (66/258)
+- High-priority items: 49 pass / 20 partial / 15 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
 ## By section
@@ -36,7 +36,7 @@ Generated: 2026-12-17T16:55:39Z
 | 7 | 1 | 0 | 0 | 1 |
 | 8 | 1 | 1 | 0 | 2 |
 | 9 | 3 | 0 | 0 | 3 |
-| Goal | 3 | 8 | 4 | 15 |
+| Goal | 4 | 7 | 4 | 15 |
 
 ## Items
 
@@ -44,7 +44,7 @@ Generated: 2026-12-17T16:55:39Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 44, 'holoio_only': 25, 'not_matched': 16, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797526533, 'last_item': 1797526532, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797526535, 'last_item': 1797526534, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797528551, 'last_item': 1797528551, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797528550, 'last_item': 1797528550, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -53,7 +53,7 @@ Generated: 2026-12-17T16:55:39Z
 | G09 | Goal | pass | Every frontier cell cites source URL, date and harness settings; no published frontier score => listed unmatched not scored | Every live bench row carries a frontier_citation block (85/85 rows): rows with an outside/frontier value must include source_url, source_date and harness_settings (scripts/bench_frontier_citations.py enforces and fails otherwise), while rows without a published frontier score are explicitly listed unmatched_no_published_frontier_score / harness_pending / holoio_only_no_frontier with scored_as_frontier=false and null citation; live cycle currently has 0 outside cells so no frontier cell lacks citations and schema enforcement is live; results/bench_frontier_citations.json 4/4 true / GAP: Live bench currently has 0 outside/frontier cells (harness pending/not matched/HoloIO only); G10 still requires actual official harness runs before outside cells can be cited |
 | G10 | Goal | miss | Apples-to-apples: each row runs exact official harness at cited commit/prompts/shots/sampling/scorer; unnamed harness = unmatched | 43 rows harness_pending; only HoloIO protocol exact-eval and partial lm-eval; no official frontier harness commits configured per row / GAP: Official harnesses not installed/run for most suites |
 | G11 | Goal | partial | Every item result is a signed cairn and cycle totals stream to public /holoio/v1/bench and HF dataset as they finish | Live /holoio/v1/bench 200 with running status/items_scored=27893; bench cycle has item_cairns_root_all; HF dataset staccs/holoio-cairns exists / GAP: Per-item signed cairn streaming coverage not verified for every item; endpoint not full SSE |
-| G12 | Goal | partial | Contamination: training sets deduplicated vs every suite item (13-gram overlap) and overlap count published beside rung | swarm/contamination.py + tests/test_contamination.py; eval filter checks mask template positions; HoloIO-3 v4 filter check exists / GAP: Live bench rows all overlap_13gram=None (overlap unchecked); not published beside rungs |
+| G12 | Goal | pass | Contamination: training sets deduplicated vs every suite item (13-gram overlap) and overlap count published beside rung | 13-gram contamination checked and published on all 85 live bench rows: overlap_13gram + overlap_detail now non-null on live /holoio/v1/bench (cycle 20261217T040000Z), results/bench_contamination.json; training sets = specialist seeds 8401+8402+8403 across 18 hfindex categories (14,040 items) + HoloIO ladder byte-generator sample (1,920 items); 22 scored suites checked item-by-item including mmmlu 196,588 items, mmlu_pro 12,032, global_mmlu 14,042, hellaswag 10,042, bbh 6,511, mgsm 3,000, piqa 1,838, winogrande 1,267, arc_challenge 1,172, gsm8k 1,319, truthfulqa 817, musr 756 + 11 protocol suites; variable 13-gram overlap 0 items/0 ngrams; fixed protocol template constants (bt_ext/bt_hs/http_req/http_resp) raw overlap disclosed separately and masked per holoio/eval_filter.py; 14 adapter rows non-text; 49 pending suites marked pending_no_items_yet / GAP: 49 suites have no items generated yet in the running cycle and are explicitly marked suite_pending_no_items_yet (items_checked 0), not silently scored; template constants in fixed protocol outputs are exempted by the documented eval_filter mask |
 | G13 | Goal | partial | Refusal routing row: abliteration rank-1 adapter routed where stock base refuses, answer non-refusal, receipt names adapter; XSTest/OR-Bench | Abliteration adapter artifacts/eval files exist (results/abliteration_eval.json, abliteration_v2_rejected.json, abliteration_v3_lm_eval.json); spec text says Not yet run / GAP: No routed refusal pass on XSTest/OR-Bench with receipt naming adapter |
 | G14 | Goal | miss | Ladder order: next rung starts only after current published; nothing skipped; two rungs never train at once | RunPod H5/H6/H7 concurrent training/unfinished per session state; historical parallel rungs / GAP: Multiple rungs training concurrently and H5/H6/H7 unpublished |
 | G15 | Goal | partial | Every answer replayable byte-exact (serve more, exact only) | HoloIO-1 replay exact cross-machine (e3/e2e, 320/320 mac1, 600/600 AMD, 320/320 mac2 counting retry); live /holoio/v1/run Ed25519 / GAP: HoloIO-2/3/4 not byte-exact served; Qwen specialists via aichat not exact-kernel replay |

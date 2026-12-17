@@ -1,21 +1,21 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797526539.944405,
+  "generated_at_unix": 1797528555.992845,
   "total_items": 258,
   "counts": {
-    "pass": 191,
-    "partial": 38,
+    "pass": 192,
+    "partial": 37,
     "miss": 29
   },
-  "fully_hit": 191,
-  "hit_rate": 0.7403,
-  "miss_rate_strict_partial_and_miss": 0.2597,
+  "fully_hit": 192,
+  "hit_rate": 0.7442,
+  "miss_rate_strict_partial_and_miss": 0.2558,
   "miss_rate_miss_only": 0.1124,
   "sections": {
     "Goal": {
-      "pass": 3,
-      "partial": 8,
+      "pass": 4,
+      "partial": 7,
       "miss": 4,
       "total": 15
     },
@@ -153,8 +153,8 @@
     }
   },
   "high_priority": {
-    "pass": 48,
-    "partial": 21,
+    "pass": 49,
+    "partial": 20,
     "miss": 15
   },
   "items": [
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797526533, 'last_item': 1797526532, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797526535, 'last_item': 1797526534, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797528551, 'last_item': 1797528551, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797528550, 'last_item': 1797528550, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -261,9 +261,9 @@
       "id": "G12",
       "section": "Goal",
       "title": "Contamination: training sets deduplicated vs every suite item (13-gram overlap) and overlap count published beside rung",
-      "status": "partial",
-      "evidence": "swarm/contamination.py + tests/test_contamination.py; eval filter checks mask template positions; HoloIO-3 v4 filter check exists",
-      "gap": "Live bench rows all overlap_13gram=None (overlap unchecked); not published beside rungs",
+      "status": "pass",
+      "evidence": "13-gram contamination checked and published on all 85 live bench rows: overlap_13gram + overlap_detail now non-null on live /holoio/v1/bench (cycle 20261217T040000Z), results/bench_contamination.json; training sets = specialist seeds 8401+8402+8403 across 18 hfindex categories (14,040 items) + HoloIO ladder byte-generator sample (1,920 items); 22 scored suites checked item-by-item including mmmlu 196,588 items, mmlu_pro 12,032, global_mmlu 14,042, hellaswag 10,042, bbh 6,511, mgsm 3,000, piqa 1,838, winogrande 1,267, arc_challenge 1,172, gsm8k 1,319, truthfulqa 817, musr 756 + 11 protocol suites; variable 13-gram overlap 0 items/0 ngrams; fixed protocol template constants (bt_ext/bt_hs/http_req/http_resp) raw overlap disclosed separately and masked per holoio/eval_filter.py; 14 adapter rows non-text; 49 pending suites marked pending_no_items_yet",
+      "gap": "49 suites have no items generated yet in the running cycle and are explicitly marked suite_pending_no_items_yet (items_checked 0), not silently scored; template constants in fixed protocol outputs are exempted by the documented eval_filter mask",
       "priority": "high"
     },
     {

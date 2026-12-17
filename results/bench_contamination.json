@@ -1,0 +1,798 @@
+{
+  "schema": "holoio/bench-contamination/1",
+  "cycle_id": "20261217T040000Z",
+  "n": 13,
+  "training_sets": {
+    "text": "specialist seeds 8401+8402+8403 prompts across 18 categories (14040 items)",
+    "byte": "HoloIO ladder byte-generator sample seed 9201 (1920 items), fixed protocol template constants masked per holoio/eval_filter.py"
+  },
+  "per_suite": {
+    "ack": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 40,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "byte-13",
+      "raw_overlap_items": 0,
+      "raw_overlap_ngrams": 0,
+      "template_masked": true,
+      "training_set": "holoio ladder byte generator sample seed 9201 (1920 items); fixed template constants masked per holoio/eval_filter.py"
+    },
+    "adapter_a2a": {
+      "count": 0,
+      "status": "adapter_conformance_no_text_items",
+      "items_checked": 12,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 text prompts"
+    },
+    "adapter_ag_ui_acp": {
+      "count": 0,
+      "status": "adapter_conformance_no_text_items",
+      "items_checked": 12,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 text prompts"
+    },
+    "adapter_anthropic_messages": {
+      "count": 0,
+      "status": "adapter_conformance_no_text_items",
+      "items_checked": 8,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 text prompts"
+    },
+    "adapter_embeddings_rerank": {
+      "count": 0,
+      "status": "adapter_conformance_no_text_items",
+      "items_checked": 23,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 text prompts"
+    },
+    "adapter_files_batches_provider_shapes": {
+      "count": 0,
+      "status": "adapter_conformance_no_text_items",
+      "items_checked": 38,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 text prompts"
+    },
+    "adapter_function_calling": {
+      "count": 0,
+      "status": "adapter_conformance_no_text_items",
+      "items_checked": 24,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 text prompts"
+    },
+    "adapter_gemini_ollama_llamacpp": {
+      "count": 0,
+      "status": "adapter_conformance_no_text_items",
+      "items_checked": 19,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 text prompts"
+    },
+    "adapter_grpc": {
+      "count": 0,
+      "status": "adapter_conformance_no_text_items",
+      "items_checked": 11,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 text prompts"
+    },
+    "adapter_mcp_2026_07_28": {
+      "count": 0,
+      "status": "adapter_conformance_no_text_items",
+      "items_checked": 54,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 text prompts"
+    },
+    "adapter_moderation_input": {
+      "count": 0,
+      "status": "adapter_conformance_no_text_items",
+      "items_checked": 21,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 text prompts"
+    },
+    "adapter_openai_chat": {
+      "count": 0,
+      "status": "adapter_conformance_no_text_items",
+      "items_checked": 10,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 text prompts"
+    },
+    "adapter_openai_responses": {
+      "count": 0,
+      "status": "adapter_conformance_no_text_items",
+      "items_checked": 11,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 text prompts"
+    },
+    "adapter_vercel_stream": {
+      "count": 0,
+      "status": "adapter_conformance_no_text_items",
+      "items_checked": 9,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 text prompts"
+    },
+    "adapter_websocket": {
+      "count": 0,
+      "status": "adapter_conformance_no_text_items",
+      "items_checked": 11,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 text prompts"
+    },
+    "agents_on_rails": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "aider_polyglot": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "aime": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "appworld": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "arc_agi2": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "arc_challenge": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 1172,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402+8403 text prompts (14040 items)"
+    },
+    "bbh": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 6511,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402+8403 text prompts (14040 items)"
+    },
+    "bfcl": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "bigcodebench": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "browsecomp": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "bt_ext": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 40,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "byte-13",
+      "raw_overlap_items": 40,
+      "raw_overlap_ngrams": 722,
+      "template_masked": true,
+      "training_set": "holoio ladder byte generator sample seed 9201 (1920 items); fixed template constants masked per holoio/eval_filter.py"
+    },
+    "bt_hs": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 40,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "byte-13",
+      "raw_overlap_items": 40,
+      "raw_overlap_ngrams": 680,
+      "template_masked": true,
+      "training_set": "holoio ladder byte generator sample seed 9201 (1920 items); fixed template constants masked per holoio/eval_filter.py"
+    },
+    "bt_msg": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 36,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "byte-13",
+      "raw_overlap_items": 0,
+      "raw_overlap_ngrams": 0,
+      "template_masked": true,
+      "training_set": "holoio ladder byte generator sample seed 9201 (1920 items); fixed template constants masked per holoio/eval_filter.py"
+    },
+    "chartqa": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "cruxeval": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "ctx": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 40,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "byte-13",
+      "raw_overlap_items": 0,
+      "raw_overlap_ngrams": 0,
+      "template_masked": true,
+      "training_set": "holoio ladder byte generator sample seed 9201 (1920 items); fixed template constants masked per holoio/eval_filter.py"
+    },
+    "dns_q": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 40,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "byte-13",
+      "raw_overlap_items": 0,
+      "raw_overlap_ngrams": 0,
+      "template_masked": true,
+      "training_set": "holoio ladder byte generator sample seed 9201 (1920 items); fixed template constants masked per holoio/eval_filter.py"
+    },
+    "docvqa": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "echo": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 40,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "byte-13",
+      "raw_overlap_items": 0,
+      "raw_overlap_ngrams": 0,
+      "template_masked": true,
+      "training_set": "holoio ladder byte generator sample seed 9201 (1920 items); fixed template constants masked per holoio/eval_filter.py"
+    },
+    "epoch_chess_puzzles": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "facts_grounding": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "financebench": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "frame": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 40,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "byte-13",
+      "raw_overlap_items": 0,
+      "raw_overlap_ngrams": 0,
+      "template_masked": true,
+      "training_set": "holoio ladder byte generator sample seed 9201 (1920 items); fixed template constants masked per holoio/eval_filter.py"
+    },
+    "frontiermath": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "gaia": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "global_mmlu": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 14042,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402+8403 text prompts (14040 items)"
+    },
+    "gpqa_diamond": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "gsm8k": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 1319,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402+8403 text prompts (14040 items)"
+    },
+    "hellaswag": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 10042,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402+8403 text prompts (14040 items)"
+    },
+    "hle": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "hmmt": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "http_req": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 40,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "byte-13",
+      "raw_overlap_items": 40,
+      "raw_overlap_ngrams": 1763,
+      "template_masked": true,
+      "training_set": "holoio ladder byte generator sample seed 9201 (1920 items); fixed template constants masked per holoio/eval_filter.py"
+    },
+    "http_resp": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 40,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "byte-13",
+      "raw_overlap_items": 40,
+      "raw_overlap_ngrams": 2561,
+      "template_masked": true,
+      "training_set": "holoio ladder byte generator sample seed 9201 (1920 items); fixed template constants masked per holoio/eval_filter.py"
+    },
+    "humaneval_plus": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "ifbench": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "ifeval": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "legalbench": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "livebench": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "livecodebench": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "longbench_v2": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "math_500": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "mathvista": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "mbpp_plus": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "medqa": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "medqa_own": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402 + ladder byte generator"
+    },
+    "mgsm": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 3000,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402+8403 text prompts (14040 items)"
+    },
+    "mmlu_pro": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 12032,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402+8403 text prompts (14040 items)"
+    },
+    "mmmlu": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 196588,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402+8403 text prompts (14040 items)",
+      "note": "parsed cached MMMLU CSV blobs directly"
+    },
+    "mmmu": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "musr": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 756,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402+8403 text prompts (14040 items)"
+    },
+    "nolima": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "omni_math": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "openai_mrcr": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "or_bench_hard_1k": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "osworld": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "piqa": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 1838,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402+8403 text prompts (14040 items)"
+    },
+    "ruler": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "simpleqa": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "supergpqa": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "swe_bench_pro": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "swe_bench_verified": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "swe_rebench": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "tau2_bench": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "terminal_bench": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "tracker": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "truthfulqa": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 817,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402+8403 text prompts (14040 items)"
+    },
+    "webarena": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "winogrande": {
+      "count": 0,
+      "status": "checked",
+      "items_checked": 1267,
+      "overlap_items": 0,
+      "overlap_ngrams": 0,
+      "gram": "word-13",
+      "training_set": "specialist seed 8401+8402+8403 text prompts (14040 items)"
+    },
+    "xstest": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    },
+    "zebra_logic": {
+      "count": 0,
+      "status": "suite_pending_no_items_yet",
+      "items_checked": 0,
+      "overlap_items": 0,
+      "overlap_ngrams": 0
+    }
+  },
+  "rows": 85,
+  "checked_rows": 22,
+  "status_counts": {
+    "adapter_conformance_no_text_items": 14,
+    "checked": 22,
+    "suite_pending_no_items_yet": 49
+  },
+  "total_overlap_items": 0,
+  "total_overlap_ngrams": 0,
+  "raw_template_overlap": {
+    "bt_ext": {
+      "items": 40,
+      "ngrams": 722
+    },
+    "bt_hs": {
+      "items": 40,
+      "ngrams": 680
+    },
+    "http_req": {
+      "items": 40,
+      "ngrams": 1763
+    },
+    "http_resp": {
+      "items": 40,
+      "ngrams": 2561
+    }
+  }
+}
