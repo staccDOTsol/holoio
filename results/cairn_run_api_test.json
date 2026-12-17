@@ -1,0 +1,557 @@
+{
+  "schema": "holoio/cairn-run-api-test/1",
+  "ts": 1797501667,
+  "plan_run": {
+    "schema": "holoio/cairn-run/1",
+    "run": {
+      "id": "run_063",
+      "project_id": "proj_068",
+      "title": "Plan run API test: 2 + 2",
+      "status": "completed",
+      "mode": "plan",
+      "plan_index": 2,
+      "plan_length": 2,
+      "step_count": 2,
+      "max_steps": 2,
+      "credit_budget": 20,
+      "credits_charged": 2,
+      "quote_micro_usd": 111,
+      "paid_calls": 1,
+      "credits_remaining": "19626",
+      "max_agents": 2,
+      "agent_count": 2,
+      "active_agents": 0,
+      "last_event": "Hint h002 added by api-test",
+      "last_error": null,
+      "created_at": "2026-12-17T10:01:08Z",
+      "updated_at": "2026-12-17T10:01:13Z",
+      "completed_at": "2026-12-17T10:01:12Z"
+    },
+    "project": {
+      "id": "proj_068",
+      "status": "completed",
+      "fact_count": 3,
+      "intent_count": 2,
+      "hint_count": 2
+    },
+    "workers": [
+      {
+        "name": "intake",
+        "role": "paid intake",
+        "status": "idle",
+        "joined_step": 1,
+        "steps_done": 1,
+        "current_intent": null,
+        "last_active": "2026-12-17T10:01:08Z",
+        "last_fact": "f001"
+      },
+      {
+        "name": "synthesizer",
+        "role": "goal completion",
+        "status": "idle",
+        "joined_step": 2,
+        "steps_done": 1,
+        "current_intent": null,
+        "last_active": "2026-12-17T10:01:12Z"
+      }
+    ],
+    "spend": {
+      "paid_calls": 1,
+      "credits_charged": 2,
+      "quote_micro_usd": 111,
+      "credit_budget": 20,
+      "credits_remaining": "19626",
+      "charges": [
+        {
+          "id": 65,
+          "step_no": 1,
+          "agent": "intake",
+          "purpose": "arithmetic",
+          "model": "qwen3.5-0.8b/finance",
+          "resolved_model": "qwen3.5-0.8b/finance",
+          "credits_charged": 2,
+          "quote_micro_usd": 111,
+          "credits_remaining": "19626",
+          "receipt_sha256": "e71fa5091105d7e1d920780e3f6ae7189bb00b4df6d9d53148d28d78b7397033",
+          "receipt": "hr1.aichat-edge.eyJib2R5IjoiOGM0ZTljMDVjYjAxODA1ZTlkM2U2ZjFiN2IzZGE5MjcyMjUxYThlYmFjYzhhZGMxMTI2YjRmMDU2NWU0NWJiOCIsImYiOiJob2xvLWYvMSIsImlkIjoiOTI5MzY4ZmE1YTA1Zjc4MGQ3ZWE2ZDJlNTg2ZGEwNmJhYzNhMGE1YTcwZTBlMmNkMTI4OTA3ODU4MDExOTM5MiIsImtpbmQiOiJpbmZlcmVuY2UiLCJwYXltZW50IjpudWxsLCJzbG90Ijo0ODI1NjQ0MTQsInYiOiJob2xvL3JlY2VpcHQvMSIsInZlcmlmaWNhdGlvbiI6eyJyZWYiOm51bGwsInN0YXR1cyI6InVudmVyaWZpZWQifX0.9e7WKYeWg057BAdw96VfYPBtmeowaCiqg1s-tsAOzoM",
+          "output": "4",
+          "output_sha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+          "http_status": 200,
+          "meta": {
+            "pricing": {
+              "mode": "scoped_bonding_curve",
+              "effective_price_micro_usd": 111,
+              "credits_equiv": "2.22",
+              "surges_bps": {
+                "base": 10204,
+                "global": 10843,
+                "node": 10001,
+                "variant": 10059
+              },
+              "charged_credits": 2,
+              "billing": "scoped_bonding_curve_charge",
+              "charge_rule": "half_up_nearest_whole_credit_from_micro_usd"
+            },
+            "route": "finance",
+            "rail": "holosol_prepaid_key",
+            "price_credits_equiv": "2.22",
+            "price_mode": "scoped_bonding_curve"
+          },
+          "created_at": "2026-12-17T10:01:12Z"
+        }
+      ]
+    },
+    "steps": [
+      {
+        "id": 241,
+        "run_id": "run_063",
+        "step_no": 1,
+        "agent": "intake",
+        "kind": "fact",
+        "intent_id": "i001",
+        "fact_id": "f001",
+        "summary": "intake concluded i001 as f001 via paid call (2 credits)",
+        "created_at": "2026-12-17T10:01:08Z"
+      },
+      {
+        "id": 242,
+        "run_id": "run_063",
+        "step_no": 2,
+        "agent": "synthesizer",
+        "kind": "complete",
+        "intent_id": "i002",
+        "fact_id": null,
+        "summary": "synthesizer completed project proj_068 from f001",
+        "created_at": "2026-12-17T10:01:12Z"
+      }
+    ],
+    "next_calls": [
+      {
+        "rel": "progress",
+        "method": "GET",
+        "url": "https://rpc.holosol.xyz/cairn/runs/run_063/progress",
+        "headers": {},
+        "body": null
+      },
+      {
+        "rel": "state",
+        "method": "GET",
+        "url": "https://rpc.holosol.xyz/cairn/runs/run_063",
+        "headers": {},
+        "body": null
+      },
+      {
+        "rel": "project",
+        "method": "GET",
+        "url": "https://rpc.holosol.xyz/cairn/projects/proj_068",
+        "headers": {},
+        "body": null
+      }
+    ],
+    "billing": "per paid model step: aichat.fyi charges the caller's HoloSol prepaid key (X-Holosol-Session) and records paid obligations; credits are never returned in responses"
+  },
+  "plan_charges": [
+    {
+      "step_no": 1,
+      "agent": "intake",
+      "credits_charged": 2,
+      "quote_micro_usd": 111,
+      "receipt_present": true,
+      "receipt_verified": true,
+      "receipt_sha256": "e71fa5091105d7e1d920780e3f6ae7189bb00b4df6d9d53148d28d78b7397033",
+      "err": null
+    }
+  ],
+  "plan_checks": {
+    "create_requires_session_400": true,
+    "plan_must_end_complete_422": true,
+    "plan_create_201": true,
+    "create_returns_next_calls": true,
+    "step_without_session_403": true,
+    "step_wrong_session_403": true,
+    "progress_endpoint": true,
+    "board_endpoint": true,
+    "workers_endpoint": true,
+    "charges_endpoint": true,
+    "plan_endpoint": true,
+    "events_endpoint": true,
+    "stats_endpoint": true,
+    "hints_endpoint_201": true,
+    "stream_endpoint_sse": true,
+    "plan_completed": true,
+    "plan_workers_grow": true,
+    "plan_one_paid_call": true,
+    "plan_project_completed": true,
+    "plan_final_next_calls_state_project": true,
+    "plan_receipt_verified": true,
+    "auto_completed": true,
+    "auto_workers_grew": true,
+    "auto_paid_calls_charged": true,
+    "auto_receipts_present": true,
+    "auto_next_calls_final": true
+  },
+  "auto_run": {
+    "schema": "holoio/cairn-run/1",
+    "run": {
+      "id": "run_002",
+      "project_id": "proj_007",
+      "title": "Auto run API smoke test: capital of France",
+      "status": "completed",
+      "mode": "auto",
+      "plan_index": 4,
+      "plan_length": 0,
+      "step_count": 4,
+      "max_steps": 5,
+      "credit_budget": 30,
+      "credits_charged": 8,
+      "quote_micro_usd": 415,
+      "paid_calls": 4,
+      "credits_remaining": "19858",
+      "max_agents": 3,
+      "agent_count": 3,
+      "active_agents": 0,
+      "last_event": "Project proj_007 completed toward goal by worker-3",
+      "last_error": null,
+      "created_at": "2026-12-17T09:50:42Z",
+      "updated_at": "2026-12-17T09:50:52Z",
+      "completed_at": "2026-12-17T09:50:52Z"
+    },
+    "project": {
+      "id": "proj_007",
+      "status": "missing",
+      "fact_count": 0,
+      "intent_count": 0,
+      "hint_count": 0
+    },
+    "workers": [
+      {
+        "name": "worker-1",
+        "role": "worker-1",
+        "status": "idle",
+        "joined_step": 1,
+        "steps_done": 1,
+        "current_intent": null,
+        "last_active": "2026-12-17T09:50:42Z",
+        "last_fact": "f001"
+      },
+      {
+        "name": "worker-2",
+        "role": "worker-2",
+        "status": "idle",
+        "joined_step": 2,
+        "steps_done": 1,
+        "current_intent": null,
+        "last_active": "2026-12-17T09:50:47Z",
+        "last_fact": "f002"
+      },
+      {
+        "name": "worker-3",
+        "role": "worker-3",
+        "status": "idle",
+        "joined_step": 3,
+        "steps_done": 2,
+        "current_intent": null,
+        "last_active": "2026-12-17T09:50:52Z",
+        "last_fact": "f003"
+      }
+    ],
+    "spend": {
+      "paid_calls": 4,
+      "credits_charged": 8,
+      "quote_micro_usd": 415,
+      "credit_budget": 30,
+      "credits_remaining": "19858",
+      "charges": [
+        {
+          "id": 1,
+          "step_no": 1,
+          "agent": "worker-1",
+          "purpose": "auto-fact",
+          "model": "qwen3.5-0.8b/finance",
+          "resolved_model": "qwen3.5-0.8b/finance",
+          "credits_charged": 2,
+          "quote_micro_usd": 101,
+          "credits_remaining": "19864",
+          "receipt_sha256": "a1391ad868a230392040cdefebbae6e2b99d750b28a9b7a4d14f292ab6965fab",
+          "receipt": "hr1.aichat-edge.eyJib2R5IjoiNjcwZjJlYmY0ODNmNWZkNDExZGMzNjNmNjVhZmNhMDc5NzgxZWI1N2JlOTEzZDFjNmUwOWYwOWJhMmQyMWQ5ZiIsImYiOiJob2xvLWYvMSIsImlkIjoiNjFjYjI0NzBkODBiYjJjMjE4ZGRmZmRiYjRkODlmMTBhZjViZWYwMjQ4OWU2OGVlOTlhMjlmMTIzYTA1OGYyZSIsImtpbmQiOiJpbmZlcmVuY2UiLCJwYXltZW50IjpudWxsLCJzbG90Ijo0ODI1NjE0OTYsInYiOiJob2xvL3JlY2VpcHQvMSIsInZlcmlmaWNhdGlvbiI6eyJyZWYiOm51bGwsInN0YXR1cyI6InVudmVyaWZpZWQifX0.SyvlhejMIWyUhayHuk5Oz-xCqjhlqnKh4SfsuLtcRLE",
+          "output": "Paris is the capital of France, derived from the Latin word \"Paris\" meaning \"city of the gods\".",
+          "output_sha256": "d0609c55f17a7a5892b55d53ee392261d453b59cb62fb2169f92122036df8d32",
+          "http_status": 200,
+          "meta": {
+            "pricing": {
+              "mode": "scoped_bonding_curve",
+              "effective_price_micro_usd": 101,
+              "credits_equiv": "2.02",
+              "surges_bps": {
+                "base": 10012,
+                "global": 10095,
+                "node": 10000,
+                "variant": 10002
+              },
+              "charged_credits": 2,
+              "billing": "scoped_bonding_curve_charge",
+              "charge_rule": "half_up_nearest_whole_credit_from_micro_usd"
+            },
+            "route": "finance",
+            "rail": "holosol_prepaid_key",
+            "price_credits_equiv": "2.02",
+            "price_mode": "scoped_bonding_curve"
+          },
+          "created_at": "2026-12-17T09:50:47Z"
+        },
+        {
+          "id": 2,
+          "step_no": 2,
+          "agent": "worker-2",
+          "purpose": "auto-fact",
+          "model": "qwen3.5-0.8b/finance",
+          "resolved_model": "qwen3.5-0.8b/finance",
+          "credits_charged": 2,
+          "quote_micro_usd": 112,
+          "credits_remaining": "19862",
+          "receipt_sha256": "33dff5ebd9f0afd2018af21eb2ce609e3721663101ac08130f58dcfc2e46c1c8",
+          "receipt": "hr1.aichat-edge.eyJib2R5IjoiYTk5MWQ0ZDY3MzQzMDBmNmI5ZTY5MGFlOWZkYjA2NDRjNDc5NWYxOTQzY2MzZTY3MDIwOTcxNDBmNjkwNWIyZSIsImYiOiJob2xvLWYvMSIsImlkIjoiZTQ0NWMxNDQ1Mzg3NDlkMjI4M2JkYjkzNDQyZDM2YmY4YTQzZTMxZDc3ZTA0YmM0YmIzMGVlMTUxODAzNTQ2ZCIsImtpbmQiOiJpbmZlcmVuY2UiLCJwYXltZW50IjpudWxsLCJzbG90Ijo0ODI1NjE1MTQsInYiOiJob2xvL3JlY2VpcHQvMSIsInZlcmlmaWNhdGlvbiI6eyJyZWYiOm51bGwsInN0YXR1cyI6InVudmVyaWZpZWQifX0.aLJXbLRwPIW_VDdSQAK6NefLvVR5iFUIV8SjLM1dhIo",
+          "output": "The capital of France is Paris, which is the seat of the French monarchy and the capital of the region of \u00cele-de-France.",
+          "output_sha256": "0ce8c5695d9db3773436ab6b583cc1709dca7954ffd450287f2bcbecc14b0af7",
+          "http_status": 200,
+          "meta": {
+            "pricing": {
+              "mode": "scoped_bonding_curve",
+              "effective_price_micro_usd": 112,
+              "credits_equiv": "2.24",
+              "surges_bps": {
+                "base": 10110,
+                "global": 10144,
+                "node": 10653,
+                "variant": 10292
+              },
+              "charged_credits": 2,
+              "billing": "scoped_bonding_curve_charge",
+              "charge_rule": "half_up_nearest_whole_credit_from_micro_usd"
+            },
+            "route": "finance",
+            "rail": "holosol_prepaid_key",
+            "price_credits_equiv": "2.24",
+            "price_mode": "scoped_bonding_curve"
+          },
+          "created_at": "2026-12-17T09:50:51Z"
+        },
+        {
+          "id": 3,
+          "step_no": 3,
+          "agent": "worker-3",
+          "purpose": "auto-fact",
+          "model": "qwen3.5-0.8b/finance",
+          "resolved_model": "qwen3.5-0.8b/finance",
+          "credits_charged": 2,
+          "quote_micro_usd": 101,
+          "credits_remaining": "19860",
+          "receipt_sha256": "97b8633a84ad7b02478e6eb4cadd7096b9dd20da7ea038db006d115c0161ca78",
+          "receipt": "hr1.aichat-edge.eyJib2R5IjoiZmRlZDNiZjkxZGMxOGQ0ZjAzYmU2MjViZWJjYmU1NWVmMDgwNTE3ZjkzZDMyMWNlMjFhNDJhZjVjOTcxNjc2MCIsImYiOiJob2xvLWYvMSIsImlkIjoiMmQ1Y2JjNDliY2E4NjFkNTFmZDMwOWViYjFiY2U0OWIxNzliZDJjNWEyMWNmMDAzZmZhMWViZjk5NmFlMTc1NiIsImtpbmQiOiJpbmZlcmVuY2UiLCJwYXltZW50IjpudWxsLCJzbG90Ijo0ODI1NjE1MjIsInYiOiJob2xvL3JlY2VpcHQvMSIsInZlcmlmaWNhdGlvbiI6eyJyZWYiOm51bGwsInN0YXR1cyI6InVudmVyaWZpZWQifX0.0Lqfnswb5BHFxAfqUuBZkpuFZxSLfJHOLojMtFgfwrU",
+          "output": "The capital of France is Paris, which is the seat of the French monarchy and the capital of the region of \u00cele-de-France.",
+          "output_sha256": "0ce8c5695d9db3773436ab6b583cc1709dca7954ffd450287f2bcbecc14b0af7",
+          "http_status": 200,
+          "meta": {
+            "pricing": {
+              "mode": "scoped_bonding_curve",
+              "effective_price_micro_usd": 101,
+              "credits_equiv": "2.02",
+              "surges_bps": {
+                "base": 10012,
+                "global": 10095,
+                "node": 10000,
+                "variant": 10002
+              },
+              "charged_credits": 2,
+              "billing": "scoped_bonding_curve_charge",
+              "charge_rule": "half_up_nearest_whole_credit_from_micro_usd"
+            },
+            "route": "finance",
+            "rail": "holosol_prepaid_key",
+            "price_credits_equiv": "2.02",
+            "price_mode": "scoped_bonding_curve"
+          },
+          "created_at": "2026-12-17T09:50:52Z"
+        },
+        {
+          "id": 4,
+          "step_no": 4,
+          "agent": "worker-3",
+          "purpose": "auto-complete",
+          "model": "qwen3.5-0.8b/finance",
+          "resolved_model": "qwen3.5-0.8b/finance",
+          "credits_charged": 2,
+          "quote_micro_usd": 101,
+          "credits_remaining": "19858",
+          "receipt_sha256": "30d985e7dcf88cb595ce0aa76f327f86637d0fc07d9745ccb6e070c7c19ac43b",
+          "receipt": "hr1.aichat-edge.eyJib2R5IjoiMTc0ODE0ZDRlZDVlYWVkYTQ0MTgwZjUzMDU1NDZiMGViNzNmZWNjYjIzMDFiOWI5ZjRjODFjOTg4OGU0MmVhNCIsImYiOiJob2xvLWYvMSIsImlkIjoiMWJhOWI5OWIzMGFmYTk5NjVmNmNlMmU1Y2ZkNWI4MTg0NmI4NDc5ODE0NjY2YzI5Njc3NjJlZTU3OWEzZDA2YiIsImtpbmQiOiJpbmZlcmVuY2UiLCJwYXltZW50IjpudWxsLCJzbG90Ijo0ODI1NjE1MjIsInYiOiJob2xvL3JlY2VpcHQvMSIsInZlcmlmaWNhdGlvbiI6eyJyZWYiOm51bGwsInN0YXR1cyI6InVudmVyaWZpZWQifX0.gQIBisZlLMvFA8jrCVn2fYE1iin5TdFwmaBgLuK6fr4",
+          "output": "Paris is the capital of France.",
+          "output_sha256": "557be7eca214f1889cdb6dfa348eb7c937648c9d6be72bfc1b8204adf7552a43",
+          "http_status": 200,
+          "meta": {
+            "pricing": {
+              "mode": "scoped_bonding_curve",
+              "effective_price_micro_usd": 101,
+              "credits_equiv": "2.02",
+              "surges_bps": {
+                "base": 10012,
+                "global": 10095,
+                "node": 10000,
+                "variant": 10002
+              },
+              "charged_credits": 2,
+              "billing": "scoped_bonding_curve_charge",
+              "charge_rule": "half_up_nearest_whole_credit_from_micro_usd"
+            },
+            "route": "finance",
+            "rail": "holosol_prepaid_key",
+            "price_credits_equiv": "2.02",
+            "price_mode": "scoped_bonding_curve"
+          },
+          "created_at": "2026-12-17T09:50:52Z"
+        }
+      ]
+    },
+    "steps": [
+      {
+        "id": 1,
+        "run_id": "run_002",
+        "step_no": 1,
+        "agent": "worker-1",
+        "kind": "fact",
+        "intent_id": "i001",
+        "fact_id": "f001",
+        "summary": "worker-1 derived f001: Paris is the capital of France, derived from the Latin word \"Paris\" meaning \"city of the gods\".",
+        "created_at": "2026-12-17T09:50:42Z"
+      },
+      {
+        "id": 2,
+        "run_id": "run_002",
+        "step_no": 2,
+        "agent": "worker-2",
+        "kind": "fact",
+        "intent_id": "i002",
+        "fact_id": "f002",
+        "summary": "worker-2 derived f002: The capital of France is Paris, which is the seat of the French monarchy and the capital of the region of \u00cele-de-France.",
+        "created_at": "2026-12-17T09:50:47Z"
+      },
+      {
+        "id": 3,
+        "run_id": "run_002",
+        "step_no": 3,
+        "agent": "worker-3",
+        "kind": "fact",
+        "intent_id": "i003",
+        "fact_id": "f003",
+        "summary": "worker-3 derived f003: The capital of France is Paris, which is the seat of the French monarchy and the capital of the region of \u00cele-de-France.",
+        "created_at": "2026-12-17T09:50:51Z"
+      },
+      {
+        "id": 4,
+        "run_id": "run_002",
+        "step_no": 4,
+        "agent": "worker-3",
+        "kind": "complete",
+        "intent_id": "i004",
+        "fact_id": null,
+        "summary": "worker-3 completed project: Paris is the capital of France.",
+        "created_at": "2026-12-17T09:50:52Z"
+      }
+    ],
+    "next_calls": [
+      {
+        "rel": "progress",
+        "method": "GET",
+        "url": "https://rpc.holosol.xyz/cairn/runs/run_002/progress",
+        "headers": {},
+        "body": null
+      },
+      {
+        "rel": "state",
+        "method": "GET",
+        "url": "https://rpc.holosol.xyz/cairn/runs/run_002",
+        "headers": {},
+        "body": null
+      },
+      {
+        "rel": "project",
+        "method": "GET",
+        "url": "https://rpc.holosol.xyz/cairn/projects/proj_007",
+        "headers": {},
+        "body": null
+      }
+    ],
+    "billing": "per paid model step: aichat.fyi charges the caller's HoloSol prepaid key (X-Holosol-Session) and records paid obligations; credits are never returned in responses"
+  },
+  "auto_charges": [
+    {
+      "step_no": 1,
+      "agent": "worker-1",
+      "credits_charged": 2,
+      "quote_micro_usd": 101,
+      "receipt_present": true,
+      "receipt_verified": false,
+      "receipt_sha256": "a1391ad868a230392040cdefebbae6e2b99d750b28a9b7a4d14f292ab6965fab",
+      "err": null
+    },
+    {
+      "step_no": 2,
+      "agent": "worker-2",
+      "credits_charged": 2,
+      "quote_micro_usd": 112,
+      "receipt_present": true,
+      "receipt_verified": false,
+      "receipt_sha256": "33dff5ebd9f0afd2018af21eb2ce609e3721663101ac08130f58dcfc2e46c1c8",
+      "err": null
+    },
+    {
+      "step_no": 3,
+      "agent": "worker-3",
+      "credits_charged": 2,
+      "quote_micro_usd": 101,
+      "receipt_present": true,
+      "receipt_verified": false,
+      "receipt_sha256": "97b8633a84ad7b02478e6eb4cadd7096b9dd20da7ea038db006d115c0161ca78",
+      "err": null
+    },
+    {
+      "step_no": 4,
+      "agent": "worker-3",
+      "credits_charged": 2,
+      "quote_micro_usd": 101,
+      "receipt_present": true,
+      "receipt_verified": false,
+      "receipt_sha256": "30d985e7dcf88cb595ce0aa76f327f86637d0fc07d9745ccb6e070c7c19ac43b",
+      "err": null
+    }
+  ],
+  "checks": {
+    "create_requires_session_400": true,
+    "plan_must_end_complete_422": true,
+    "plan_create_201": true,
+    "create_returns_next_calls": true,
+    "step_without_session_403": true,
+    "step_wrong_session_403": true,
+    "progress_endpoint": true,
+    "board_endpoint": true,
+    "workers_endpoint": true,
+    "charges_endpoint": true,
+    "plan_endpoint": true,
+    "events_endpoint": true,
+    "stats_endpoint": true,
+    "hints_endpoint_201": true,
+    "stream_endpoint_sse": true,
+    "plan_completed": true,
+    "plan_workers_grow": true,
+    "plan_one_paid_call": true,
+    "plan_project_completed": true,
+    "plan_final_next_calls_state_project": true,
+    "plan_receipt_verified": true,
+    "auto_completed": true,
+    "auto_workers_grew": true,
+    "auto_paid_calls_charged": true,
+    "auto_receipts_present": true,
+    "auto_next_calls_final": true
+  },
+  "all_checks_true": true
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "holoio/cairn-batch-repair/1",
+  "repair": {
+    "item_id": "C07",
+    "run_id": "run_062",
+    "project_id": "proj_067",
+    "run_status": "completed",
+    "agent": "intake",
+    "model": "qwen3.5-0.8b/reasoning-decision",
+    "resolved_model": "qwen3.5-0.8b/reasoning-decision",
+    "credits_charged": 2,
+    "quote_micro_usd": 112,
+    "credits_remaining": "19628",
+    "receipt_sha256": "e7ee1c87749b6e52faeef2a3fc76b3e3fc43cc0c5482fe7717930dafb4c86996",
+    "receipt_verified": true,
+    "receipt": "hr1.aichat-edge.eyJib2R5IjoiZjk0ZjBkMmI2YzU1N2Q2YmUwYmU5M2ExYzgyMTE2MzFlZDhlNThmZGNiOWE4NzExZjM3YzRkODQyNWIwMjJiOSIsImYiOiJob2xvLWYvMSIsImlkIjoiNjE1OWExMThlZjU5Y2U1YTcyNDMzOGFkZWY0NTg2MTMwZWE1Zjc5YmY1NzIwMTAyMTA5OGFjYjM3NjY0MjM5ZCIsImtpbmQiOiJpbmZlcmVuY2UiLCJwYXltZW50IjpudWxsLCJzbG90Ijo0ODI1NjQzMjAsInYiOiJob2xvL3JlY2VpcHQvMSIsInZlcmlmaWNhdGlvbiI6eyJyZWYiOm51bGwsInN0YXR1cyI6InVudmVyaWZpZWQifX0.RmUDuVLRdQ3h5DzCSTqs_IWKyY02cbCrktOZxbU_WtE",
+    "output_sha256": "0b6c6aabe44cc1a8d1c9fa2e69a49c2a18cbbbadbd514dfdb9a81da4a0c44cf9",
+    "output": "Claim Type: False  \nRubric Verdict: False",
+    "note": "C07 primary receipt was missing after aichat-edge cold-isolate Solana slot timeout; worker fixed to retry/cache slot; repair paid run receipt verified.",
+    "at": "2026-12-17T10:01:01Z"
+  },
+  "totals_with_repair": {
+    "total": 57,
+    "items_done": 57,
+    "paid_calls": 57,
+    "receipts_verified": 56,
+    "credits_charged": 224,
+    "quote_micro_usd": 10629,
+    "agents_grown": 228,
+    "protocol_posts": 171,
+    "protocol_verified": 57,
+    "credits_remaining": "19630",
+    "paid_calls_total": 58,
+    "receipts_verified_total": 57,
+    "items_verified": 57,
+    "items_total": 57,
+    "credits_charged_total": 226,
+    "quote_micro_usd_total": 10741
+  }
+}

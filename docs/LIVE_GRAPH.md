@@ -117,6 +117,12 @@ TS: `fetchGraphModels()`, `selectChatModel()`, `chatGraph()`, `routePrompt()`,
   - `GET /cairn/projects/{id}/export`, `GET/PUT /cairn/settings`
   - static UI at `/cairn/`
 - Live project `proj_001` ("HoloIO Cairn": origin -> ship all spec items) with hint + intent verified.
+- Recursive persistent run API at `/cairn/runs` (see `docs/CAIRN_RUN_API.md`):
+  - `POST /cairn/runs` creates a project + persistent run with plan/auto mode, caller `X-Holosol-Session`, credit budget and `next_calls` in every response.
+  - Server keeper `cairn-keeper.service` on lt-1 follows returned `next_calls` recursively until each project is completed; run state persists in SQLite (`runs`, `run_charges`, `run_steps`) and resumes after restart.
+  - Workers are a growing agent roster per run; each agent claims its intent by heartbeat, concludes facts, and is charged to the caller via aichat `X-Holosol-Session` on paid steps.
+  - Caller inspection: `/runs/{id}/progress`, `/stream` (SSE), `/board`, `/workers`, `/charges`, `/plan`, `/events`, `/hints`, `/stats`.
+  - 57-item batch and C07 receipt repair evidence: `docs/CAIRN_BATCH_RUN.md`, `results/cairn_batch/`, Space `staccs/cairn-batch-001`.
 - Python SDK: `cairn_engine_projects()`, `cairn_engine_project()`,
   `cairn_engine_create_project()`, `cairn_engine_add_hint()`,
   `cairn_engine_add_intent()`, `cairn_engine_export()`.

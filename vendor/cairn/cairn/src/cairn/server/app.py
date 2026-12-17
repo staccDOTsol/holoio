@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from cairn import __version__
 from cairn.server import db
-from cairn.server.routers import export, hints, intents, projects, settings
+from cairn.server.routers import export, hints, intents, projects, runs, settings
 
 STATIC_DIR = Path(__file__).parent / "static"
 
@@ -15,6 +15,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     db.configure(db.DEFAULT_DB)
+    runs.ensure_schema()
     yield
 
 
@@ -30,6 +31,7 @@ app.include_router(projects.router)
 app.include_router(hints.router)
 app.include_router(intents.router)
 app.include_router(export.router)
+app.include_router(runs.router)
 
 
 @app.get("/", include_in_schema=False)
