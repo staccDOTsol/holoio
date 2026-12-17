@@ -1,12 +1,12 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T18:04:20Z
+Generated: 2026-12-17T18:07:04Z
 
 - Total items: **258**
-- Fully hit (pass): **199** (77.1%)
-- Partial: **33**
+- Fully hit (pass): **200** (77.5%)
+- Partial: **32**
 - Miss: **26**
-- Miss rate (partial + miss): **22.9%** (59/258)
+- Miss rate (partial + miss): **22.5%** (58/258)
 - High-priority items: 50 pass / 20 partial / 14 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
@@ -34,7 +34,7 @@ Generated: 2026-12-17T18:04:20Z
 | 5 | 1 | 0 | 0 | 1 |
 | 6 | 3 | 2 | 0 | 5 |
 | 7 | 1 | 0 | 0 | 1 |
-| 8 | 1 | 1 | 0 | 2 |
+| 8 | 2 | 0 | 0 | 2 |
 | 9 | 3 | 0 | 0 | 3 |
 | Goal | 6 | 5 | 4 | 15 |
 
@@ -44,7 +44,7 @@ Generated: 2026-12-17T18:04:20Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 44, 'holoio_only': 25, 'not_matched': 16, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530656, 'last_item': 1797530655, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530654, 'last_item': 1797530654, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530818, 'last_item': 1797530818, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530819, 'last_item': 1797530819, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -119,7 +119,7 @@ Generated: 2026-12-17T18:04:20Z
 | PT5 | 6 | pass | Fitness and selection per section 14 | swarm/fitness.py + results/fitness_sim.json + tests / GAP: Simulation/local only |
 | CW1 | 7 | pass | Proof node runs canonical weights: slot-hash-derived challenge prompts temp 0 + hash of top-k logits at fixed layers, reference node checks | Live weight-challenge endpoint at POST https://rpc.holosol.xyz/holoio/v1/onnx/challenge: derives deterministic 17-token prompt from finalized Solana slot blockhash sha256('holoio-challenge:'+slot+':'+blockhash)[:16] prefixed with T_ECHO(259), runs HoloIO-1 challenge ONNX (opset 18, artifact sha256 a360f456..., outputs final + layer_2 + layer_4 logits) temp 0 greedy for 4 steps, returns top-5 logits at fixed layers 2/4/6 (quantized 2dp), layer hashes and challenge_hash, signed with hr1 receipt; reference verify endpoint /holoio/v1/onnx/challenge/verify recomputes and matches, tampered challenge rejected; independent local onnxruntime reference replay matches live exactly; conformance 9/9 (results/weight_challenge_conformance.json) / GAP: top-k values quantized to 2 decimals for cross-CPU hash stability; relay-to-honest-node limitation remains per spec (pair with latency bounds/TEE) |
 | AC1 | 8 | pass | Verified means assigned verifier (not owner, graph distance >=2); until then nothing retrains and no trust moves; operator checks never count | swarm/diversity.py + anti-collapse gate tests; marketing/docs state no retrain until assigned verifier |
-| AC2 | 8 | partial | Train on outside evidence only; track per-pool semantic diversity vs held-out external sets; market traffic not assumed to fix | swarm/diversity.py + tests/test_swarm_diversity.py; no live per-pool diversity tracking in production registry / GAP: Live monitoring missing |
+| AC2 | 8 | pass | Train on outside evidence only; track per-pool semantic diversity vs held-out external sets; market traffic not assumed to fix | Live per-pool semantic diversity monitor at GET https://rpc.holosol.xyz/holoio/v1/diversity (holowire-registry, hr1 Ed25519 receipt): tracks deterministic hfindex generator pools for qwen3.5-0.8b-specialists (216 texts seeds 8401/8402/8403 x 18 cats) and qwen4-35b-a3b-specialists (108 texts seed 8401 x 18 cats) against held-out external lm-evaluation-harness public doc snapshot (125 items across arc_challenge, gsm8k, piqa, truthfulqa_mc2, winogrande; sha256 26f9ed2e...); uses swarm/diversity.py measure_pool + should_train gate; reports market_traffic_assumed=false and training policy outside deterministic generator only; current live state honestly reports qwen4 pool passed gate and qwen3.5 pool blocked (effective_rank_norm 0.184 < 0.287 external ratio) in blocked_pools; local recomputation matches live metrics/external_stats/gate exactly (mismatches []); results/ac2_diversity_conformance.json 6/6 true; docs/DIVERSITY.md / GAP: qwen3.5 pool gate currently blocked on effective_rank_norm vs held-out external; monitor surfaces this and training should diversify/stop until gate passes |
 | NC1 | 9 | pass | Do not claim cross-base transfer moves LoRA weights; research only (16-25% recall) | Docs/site no such claim; results/marketing_claims.json all_checks_true |
 | NC2 | 9 | pass | Do not claim hallucination theorem makes swarm an oracle | Docs/site no such claim; marketing guard clean |
 | NC3 | 9 | pass | Respect Lim-PO SFT reduction scope (constrained recommenders only) | Docs no overclaim; marketing guard clean |

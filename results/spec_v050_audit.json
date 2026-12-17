@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797530660.833058,
+  "generated_at_unix": 1797530824.2553,
   "total_items": 258,
   "counts": {
-    "pass": 199,
-    "partial": 33,
+    "pass": 200,
+    "partial": 32,
     "miss": 26
   },
-  "fully_hit": 199,
-  "hit_rate": 0.7713,
-  "miss_rate_strict_partial_and_miss": 0.2287,
+  "fully_hit": 200,
+  "hit_rate": 0.7752,
+  "miss_rate_strict_partial_and_miss": 0.2248,
   "miss_rate_miss_only": 0.1008,
   "sections": {
     "Goal": {
@@ -68,8 +68,8 @@
       "total": 1
     },
     "8": {
-      "pass": 1,
-      "partial": 1,
+      "pass": 2,
+      "partial": 0,
       "miss": 0,
       "total": 2
     },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530656, 'last_item': 1797530655, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530654, 'last_item': 1797530654, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530818, 'last_item': 1797530818, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530819, 'last_item': 1797530819, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -855,9 +855,9 @@
       "id": "AC2",
       "section": "8",
       "title": "Train on outside evidence only; track per-pool semantic diversity vs held-out external sets; market traffic not assumed to fix",
-      "status": "partial",
-      "evidence": "swarm/diversity.py + tests/test_swarm_diversity.py; no live per-pool diversity tracking in production registry",
-      "gap": "Live monitoring missing",
+      "status": "pass",
+      "evidence": "Live per-pool semantic diversity monitor at GET https://rpc.holosol.xyz/holoio/v1/diversity (holowire-registry, hr1 Ed25519 receipt): tracks deterministic hfindex generator pools for qwen3.5-0.8b-specialists (216 texts seeds 8401/8402/8403 x 18 cats) and qwen4-35b-a3b-specialists (108 texts seed 8401 x 18 cats) against held-out external lm-evaluation-harness public doc snapshot (125 items across arc_challenge, gsm8k, piqa, truthfulqa_mc2, winogrande; sha256 26f9ed2e...); uses swarm/diversity.py measure_pool + should_train gate; reports market_traffic_assumed=false and training policy outside deterministic generator only; current live state honestly reports qwen4 pool passed gate and qwen3.5 pool blocked (effective_rank_norm 0.184 < 0.287 external ratio) in blocked_pools; local recomputation matches live metrics/external_stats/gate exactly (mismatches []); results/ac2_diversity_conformance.json 6/6 true; docs/DIVERSITY.md",
+      "gap": "qwen3.5 pool gate currently blocked on effective_rank_norm vs held-out external; monitor surfaces this and training should diversify/stop until gate passes",
       "priority": "med"
     },
     {

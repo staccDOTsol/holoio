@@ -667,6 +667,65 @@ def reg_receipt_header(body: bytes) -> str:
     return f"hr1.{kid}.{pb64}.{b64u(sig)}"
 
 
+_DIV_CACHE = {"ts": 0.0, "obj": None}
+
+def _diversity_payload():
+    """Live per-pool semantic diversity monitor against held-out external public docs (AC2)."""
+    now = time.time()
+    if _DIV_CACHE["obj"] is not None and now - _DIV_CACHE["ts"] < 30.0:
+        return _DIV_CACHE["obj"]
+    root = pathlib.Path("/opt/holoio-bench")
+    for pth in (str(root), str(root / "scripts")):
+        if pth not in sys.path:
+            sys.path.insert(0, pth)
+    import random
+    import train_hfindex_specialists as T
+    from swarm import diversity as D
+    ext_path = root / "diversity_external.json"
+    ext_data = json.loads(ext_path.read_text())
+    external = []
+    sets = {}
+    for name, rec in (ext_data.get("sets") or {}).items():
+        txts = [str(t) for t in (rec.get("texts") or [])]
+        sets[name] = {"task": rec.get("task"), "n": len(txts)}
+        external.extend(txts)
+    if not external:
+        raise RuntimeError("no held-out external texts configured")
+    ext_stats = D.measure_pool(external, external)
+    pools = []
+    def build_pool(pool_id, base_model, seeds, per_seed_cat):
+        texts = []
+        cats = list(T.CATEGORIES)
+        for seed in seeds:
+            for cat in cats:
+                rng = random.Random(seed + (sum(map(ord, cat)) * 1009))
+                for _ in range(per_seed_cat):
+                    pr, an = T.gen_example(rng, cat)
+                    texts.append(str(pr) + " " + str(an))
+        metrics = D.measure_pool(texts, external)
+        ok, reason = D.should_train(metrics, ext_stats, D.DEFAULT_THRESHOLDS)
+        return {
+            "pool": pool_id, "base_model": base_model, "seeds": seeds, "categories": len(cats),
+            "samples_per_category_per_seed": per_seed_cat, "n": len(texts),
+            "metrics": metrics, "should_train": bool(ok), "should_train_reason": reason,
+            "thresholds": dict(D.DEFAULT_THRESHOLDS),
+        }
+    pools.append(build_pool("qwen3.5-0.8b-specialists", "Qwen/Qwen3.5-0.8B", [8401, 8402, 8403], 4))
+    pools.append(build_pool("qwen4-35b-a3b-specialists", "Qwen/Qwen4-35B-A3B", [8401], 6))
+    obj = {
+        "schema": "holoio/diversity-monitor/1", "generated_unix": int(now),
+        "source": "deterministic hfindex category generators for registered specialist base pools; external held-out set = lm-evaluation-harness public docs snapshot on node",
+        "train_policy": "deterministic outside generator only; market traffic not used and not assumed to fix collapse",
+        "market_traffic_assumed": False, "live_monitoring": True, "cache_ttl_s": 30, "canonical": False,
+        "external": {"path": str(ext_path), "sha256": ext_data.get("sha256"), "n": len(external), "sets": sets, "source": ext_data.get("source")},
+        "external_stats": ext_stats, "pools": pools,
+        "all_pools_diverse": all(p["should_train"] for p in pools),
+        "blocked_pools": [p["pool"] for p in pools if not p["should_train"]],
+    }
+    _DIV_CACHE.update({"ts": now, "obj": obj})
+    return obj
+
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
@@ -675,6 +734,11 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"ok": True, "service": "holowire-registry/2", "dynamic": True})
         if path == "/holoio/v1/pricing":
             return self._send(200, _pricing_payload())
+        if path == "/holoio/v1/diversity":
+            try:
+                return self._send(200, _diversity_payload())
+            except Exception as e:
+                return self._send(500, {"error": "diversity monitor failed: " + type(e).__name__ + ": " + str(e)[:200]})
         if path in ("/holoio/openapi.json", "/holoio/v1/openapi.json", "/openapi.json"):
             return self._send(200, _openapi_payload())
         if path == "/holoio/v1/cairns":

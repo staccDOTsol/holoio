@@ -1,0 +1,91 @@
+{
+  "schema": "holoio/ac2-diversity-conformance/1",
+  "generated_unix": 1797530812,
+  "url": "https://rpc.holosol.xyz/holoio/v1/diversity",
+  "checks": {
+    "diversity_endpoint_http_200_signed_receipt": true,
+    "schema_and_live_monitoring": true,
+    "external_held_out_sets_present": true,
+    "market_traffic_not_assumed": true,
+    "per_pool_metrics_and_gate_status": true,
+    "live_reproducible_locally": true
+  },
+  "details": {
+    "http": {
+      "status": 200,
+      "bytes": 3401,
+      "receipt": {
+        "ok": true,
+        "kid": "holo-gw",
+        "sig_len": 64,
+        "body_ok": true,
+        "slot": 482700127,
+        "f": "holo-f/1",
+        "reason": null
+      }
+    },
+    "external": {
+      "n": 125,
+      "sha256": "26f9ed2e951047175d792c0d257b56da5ad530dee81120e79a498ee1ce1c538a",
+      "sets": {
+        "arc_challenge": 25,
+        "truthfulqa": 25,
+        "gsm8k": 25,
+        "winogrande": 25,
+        "piqa": 25
+      }
+    },
+    "pools": {
+      "qwen3.5-0.8b-specialists": {
+        "n": 216,
+        "base_model": "Qwen/Qwen3.5-0.8B",
+        "should_train": false,
+        "reason": "blocked: effective_rank_norm=0.184 < 0.60*external(0.478)=0.287 | passed: mean_pairwise_cosine=0.174, duplicate_rate=0.144, effective_rank=39.675, semantic_entropy=0.828, bigram_novelty=0.962, trigram_novelty=0.997, semantic_entropy=0.828>=0.492",
+        "metrics": {
+          "bigram_external_coverage": 0.00941,
+          "bigram_novelty": 0.961661,
+          "duplicate_rate": 0.143519,
+          "effective_rank": 39.67535,
+          "effective_rank_norm": 0.183682,
+          "external_n": 125,
+          "max_pairwise_cosine": 1.0,
+          "mean_pairwise_cosine": 0.173522,
+          "min_pairwise_cosine": -0.211341,
+          "n": 216,
+          "num_semantic_clusters": 110,
+          "semantic_entropy": 0.828208,
+          "trigram_external_coverage": 0.000645,
+          "trigram_novelty": 0.997342
+        }
+      },
+      "qwen4-35b-a3b-specialists": {
+        "n": 108,
+        "base_model": "Qwen/Qwen4-35B-A3B",
+        "should_train": true,
+        "reason": "passed: mean_pairwise_cosine=0.176, duplicate_rate=0.102, effective_rank=32.721, semantic_entropy=0.876, bigram_novelty=0.951, trigram_novelty=0.998, effective_rank_norm=0.303>=0.287, semantic_entropy=0.876>=0.492",
+        "metrics": {
+          "bigram_external_coverage": 0.008234,
+          "bigram_novelty": 0.951106,
+          "duplicate_rate": 0.101852,
+          "effective_rank": 32.721252,
+          "effective_rank_norm": 0.302975,
+          "external_n": 125,
+          "max_pairwise_cosine": 1.0,
+          "mean_pairwise_cosine": 0.175734,
+          "min_pairwise_cosine": -0.159182,
+          "n": 108,
+          "num_semantic_clusters": 70,
+          "semantic_entropy": 0.875544,
+          "trigram_external_coverage": 0.000323,
+          "trigram_novelty": 0.997947
+        }
+      }
+    },
+    "all_pools_diverse": false,
+    "blocked_pools": [
+      "qwen3.5-0.8b-specialists"
+    ],
+    "mismatches": []
+  },
+  "all_checks_true": true
+}
