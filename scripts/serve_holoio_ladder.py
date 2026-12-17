@@ -311,7 +311,7 @@ def arrow_route(prompt: str, top_k: int = 1) -> dict:
             order = [str(c) for c in classes[np.argsort(-scores)]]
             ranked = [c for c in order if c in router.active_ids]
             if ranked:
-                cand_ids = ranked[: max(1, min(3, len(ranked)))]
+                cand_ids = ranked[: max(1, min(2, len(ranked)))]
                 hop1 = {"method": "ridge-text-hash", "candidates": cand_ids,
                         "top": [{"id": c, "score": round(float(scores[list(classes).index(c)]), 6)} for c in order[:5]]}
         except Exception as e:
@@ -327,6 +327,7 @@ def arrow_route(prompt: str, top_k: int = 1) -> dict:
         store["capture"] = prev
     mods = STATE.get("arrow_modules", {})
     votes = {c: 0 for c in cand_ids}
+    z_sum = {c: 0.0 for c in cand_ids}
     score_sum = {c: 0.0 for c in cand_ids}
     modules_used = 0
     layer_decisions = {}
@@ -339,17 +340,21 @@ def arrow_route(prompt: str, top_k: int = 1) -> dict:
         Pc = P[cand_idx]  # candidates x d_in
         S = np.abs(np.asarray(x, dtype=np.float64) @ Pc.T)  # tokens x candidates
         tok_sc = S.max(axis=0)  # Arrow score per candidate: max over tokens |x.v|
-        vk = min(3, len(cand_ids))
-        top_local = np.argsort(-tok_sc, kind="stable")[:vk]
-        for j in top_local:
-            votes[cand_ids[int(j)]] += 1
-        for c, sc in zip(cand_ids, tok_sc):
-            score_sum[c] += float(sc)
-        layer_decisions[name] = {"expert": cand_ids[int(top_local[0])]}
+        if len(cand_ids) > 1:
+            mu = float(tok_sc.mean()); sd = float(tok_sc.std())
+            z = (tok_sc - mu) / (sd if sd > 1e-12 else 1.0)
+        else:
+            z = np.zeros_like(tok_sc)
+        winner = int(np.argmax(tok_sc))
+        votes[cand_ids[winner]] += 1
+        for c, sc, zz in zip(cand_ids, tok_sc, z):
+            score_sum[c] += float(sc); z_sum[c] += float(zz)
+        layer_decisions[name] = {"expert": cand_ids[winner]}
     raw_scores = {c: (score_sum[c] / modules_used if modules_used else 0.0) for c in cand_ids}
+    z_scores = {c: (z_sum[c] / modules_used if modules_used else 0.0) for c in cand_ids}
     trust = {c: float(router.trust_vector[router._index[c]]) for c in cand_ids}
-    # Final selection: module votes (Arrow inside bucket), tie-break by mean Arrow score * trust.
-    ordered = sorted(cand_ids, key=lambda c: (-votes[c], -(raw_scores[c] * trust[c]), c))
+    # Final selection inside the top-2 bucket: mean per-module z-scored Arrow score * trust.
+    ordered = sorted(cand_ids, key=lambda c: (-(z_scores[c] * trust[c]), -(raw_scores[c] * trust[c]), c))
     k = max(1, min(int(top_k), len(ordered)))
     sel = ordered[:k]
     tot_votes = sum(votes.values()) or 1
@@ -361,6 +366,7 @@ def arrow_route(prompt: str, top_k: int = 1) -> dict:
         "chosen": ordered[0],
         "weights": weights,
         "votes": {c: votes[c] for c in ordered},
+        "z_scores": {c: round(z_scores[c] * trust[c], 8) for c in ordered},
         "scores": all_scores,
         "raw_arrow_scores": {c: round(raw_scores[c], 8) for c in cand_ids},
         "trust": trust,
@@ -370,7 +376,7 @@ def arrow_route(prompt: str, top_k: int = 1) -> dict:
         "gks": bool(router.gks),
         "two_hop": hop1,
         "token_agg": "max",
-        "module_vote_k": 3,
+        "inside_bucket": "mean_per_module_z_arrow",
         "base": STATE.get("specialist_base_id"),
         "layer_choices": layer_decisions,
     }
