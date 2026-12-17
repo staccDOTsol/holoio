@@ -30,11 +30,7 @@ export function ReceiptPage() {
         <h2 className="text-meta font-medium text-muted">Replay</h2>
         <div className="mt-3 flex flex-col gap-2 pl-4 text-body">
           <p className="text-text">the swarm's run matched</p>
-          <ul className="flex flex-col gap-1 text-muted">
-            <li>320/320 mac</li>
-            <li>600/600 AMD</li>
-            <li>319/320 mac2, one UDP timeout</li>
-          </ul>
+          <p className="text-muted">320/320 mac, 600/600 AMD, 320/320 mac2 after one retry. Scheme is hr1.</p>
         </div>
       </section>
 
@@ -43,7 +39,7 @@ export function ReceiptPage() {
         <ul className="mt-3 flex flex-col gap-2 pl-4 text-body text-muted">
           <li>a check by someone else</li>
           <li>a router trace</li>
-          <li>a stub header from any other URL</li>
+          <li>a stub or a signer-only HMAC from any other URL</li>
         </ul>
       </section>
     </>

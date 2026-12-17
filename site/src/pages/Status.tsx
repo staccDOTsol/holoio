@@ -40,7 +40,7 @@ const rows: StatusRow[] = [
     value: (
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Badge tone="neutral">On Hugging Face</Badge>
-        <span className="text-muted">Not served. Not exact.</span>
+        <span className="text-muted">Not served. Not exact. 394/436 on seed 7007.</span>
       </div>
     ),
   },
@@ -77,6 +77,12 @@ const rows: StatusRow[] = [
     label: "aichat.fyi",
     value: <span className="text-muted">A different model.</span>,
   },
+  {
+    label: "/v1/models",
+    value: (
+      <span className="text-muted">holoio-1 listed, canonical false. Memo 2XQFMZ7b… is a hash list, not a manifest.</span>
+    ),
+  },
 ];
 
 export function StatusPage() {
@@ -100,7 +106,7 @@ export function StatusPage() {
         </table>
       </div>
 
-      <p className="mt-4 text-meta text-muted">Stale manifest slot returns 409.</p>
+      <p className="mt-4 text-meta text-muted">Stale slot returns 409.</p>
     </>
   );
 }
