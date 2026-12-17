@@ -1,3 +1,8 @@
+<!-- holoio-bookend-top -->
+> **HoloIO Lab — byte-native, verifiable I/O.** One live check: [`/holoio/v1/run?task=ack&src=000000070040`](https://rpc.holosol.xyz/holoio/v1/run?task=ack&src=000000070040) — Ed25519 receipt, key pinned in Solana memo `4PQxcE6w…`, verify with [`scripts/verify_holoio1.py`](scripts/verify_holoio1.py).
+> **Models:** [HoloIO-1](https://huggingface.co/staccs/HoloIO-1) · [HoloIO-2](https://huggingface.co/staccs/HoloIO-2) · **Collection:** [HoloIO Lab](https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e) · **Gates:** 1–5 + 7 PASS (self-run), 6 measured/dropped · **No outside verifier yet · Coin not minted**
+<!-- /holoio-bookend-top -->
+
 # leCore provenance & truthfulness audit (CAPABILITIES.md crosswalk)
 
 Source of truth checked: [leCore `CAPABILITIES.md`](https://github.com/AnOversizedMooseWithSocks/leCore/blob/main/CAPABILITIES.md) (local copy cloned 2026-12-17) and `holoio/hologram.py` / `tests/test_units.py::test_hologram`.
@@ -35,3 +40,14 @@ leCore is MIT-licensed (AnOversizedMooseWithSocks). HOLOIO's FHRR/VSA hologram o
 ```bash
 PYTHONPATH=. /Users/stacc/holoio/.venv/bin/python -m unittest tests.test_units -v   # test_hologram section
 ```
+
+<!-- holoio-bookend-bottom -->
+---
+### HoloIO Lab — verify everything, trust nothing you can't replay
+- **Live call:** `curl -sD- "https://rpc.holosol.xyz/holoio/v1/run?task=ack&src=000000070040"` → hr1 Ed25519 receipt (`model_sha`, `input_sha`, `output_sha`, finalized `slot`, `f`, `body` hash)
+- **Verify locally:** `python scripts/verify_holoio1.py --task ack --src 000000070040 --checkpoint model.safetensors` (checks pinned key from Solana memo via holosol + independent RPC, reruns HoloIO-1, compares output sha)
+- **Models:** HoloIO-1 5.25M exact codec/byte model · HoloIO-2 14.37M fresh seed 7007 **394/436 = 90.37%** (not exact; original seed 3003 391/436 = 89.68%)
+- **Truth:** Gates 1–5 + 7 PASS self-run, Gate 6 measured/dropped; `/v1/models` is slot-pinned `listed: true, canonical: false` signed hash list; no outside verifier yet; coin not minted.
+- **Links:** [GitHub](https://github.com/staccDOTsol/holoio) · [Collection](https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e) · [HoloIO-1](https://huggingface.co/staccs/HoloIO-1) · [HoloIO-2](https://huggingface.co/staccs/HoloIO-2) · [endpoint brief](docs/HOLOIO1_ENDPOINT.md) · [marketing collateral](docs/MARKETING_COLLATERAL.md)
+*MIT. Experimental research software — verify everything, trust nothing you can't replay.*
+<!-- /holoio-bookend-bottom -->

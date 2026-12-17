@@ -1,3 +1,8 @@
+<!-- holoio-bookend-top -->
+> **HoloIO Lab — byte-native, verifiable I/O.** One live check: [`/holoio/v1/run?task=ack&src=000000070040`](https://rpc.holosol.xyz/holoio/v1/run?task=ack&src=000000070040) — Ed25519 receipt, key pinned in Solana memo `4PQxcE6w…`, verify with [`scripts/verify_holoio1.py`](scripts/verify_holoio1.py).
+> **Models:** [HoloIO-1](https://huggingface.co/staccs/HoloIO-1) · [HoloIO-2](https://huggingface.co/staccs/HoloIO-2) · **Collection:** [HoloIO Lab](https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e) · **Gates:** 1–5 + 7 PASS (self-run), 6 measured/dropped · **No outside verifier yet · Coin not minted**
+<!-- /holoio-bookend-top -->
+
 # HOLOIO-1 — engineering report & obstacle log
 
 **Goal:** abstract all I/O (text/image/video/audio/anything) into raw bits/bytes; train/test/validate a byte-native base; represent arbitrary objects as n-dimensional FHRR/VSA blobs (inspired by public concepts in leCore CAPABILITIES.md; independent implementation, not leCore engine); do TCP, UDP, BitTorrent, Tor v3 and resident in-weight persistent/temporary read/write mid-thought without external tools; run on mac1, mac2 and amd across Wi-Fi/Tailscale; document weird results and how problems were overcome.
@@ -118,3 +123,13 @@ Checked against leCore `CAPABILITIES.md` (2026-12-17):
 | `staccs/HoloIO-2` | `0304aee87097` | HOLOIO-2 polish2 packed 97-tensor checkpoint; fresh held-out seed 7007 90.37% (394/436); pre-polish seed 3003 89.68% |
 | `staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e` | collection | HoloIO-1 + HoloIO-2 |
 
+<!-- holoio-bookend-bottom -->
+---
+### HoloIO Lab — verify everything, trust nothing you can't replay
+- **Live call:** `curl -sD- "https://rpc.holosol.xyz/holoio/v1/run?task=ack&src=000000070040"` → hr1 Ed25519 receipt (`model_sha`, `input_sha`, `output_sha`, finalized `slot`, `f`, `body` hash)
+- **Verify locally:** `python scripts/verify_holoio1.py --task ack --src 000000070040 --checkpoint model.safetensors` (checks pinned key from Solana memo via holosol + independent RPC, reruns HoloIO-1, compares output sha)
+- **Models:** HoloIO-1 5.25M exact codec/byte model · HoloIO-2 14.37M fresh seed 7007 **394/436 = 90.37%** (not exact; original seed 3003 391/436 = 89.68%)
+- **Truth:** Gates 1–5 + 7 PASS self-run, Gate 6 measured/dropped; `/v1/models` is slot-pinned `listed: true, canonical: false` signed hash list; no outside verifier yet; coin not minted.
+- **Links:** [GitHub](https://github.com/staccDOTsol/holoio) · [Collection](https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e) · [HoloIO-1](https://huggingface.co/staccs/HoloIO-1) · [HoloIO-2](https://huggingface.co/staccs/HoloIO-2) · [endpoint brief](docs/HOLOIO1_ENDPOINT.md) · [marketing collateral](docs/MARKETING_COLLATERAL.md)
+*MIT. Experimental research software — verify everything, trust nothing you can't replay.*
+<!-- /holoio-bookend-bottom -->

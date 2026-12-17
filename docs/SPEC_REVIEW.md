@@ -1,3 +1,8 @@
+<!-- holoio-bookend-top -->
+> **HoloIO Lab — byte-native, verifiable I/O.** One live check: [`/holoio/v1/run?task=ack&src=000000070040`](https://rpc.holosol.xyz/holoio/v1/run?task=ack&src=000000070040) — Ed25519 receipt, key pinned in Solana memo `4PQxcE6w…`, verify with [`scripts/verify_holoio1.py`](scripts/verify_holoio1.py).
+> **Models:** [HoloIO-1](https://huggingface.co/staccs/HoloIO-1) · [HoloIO-2](https://huggingface.co/staccs/HoloIO-2) · **Collection:** [HoloIO Lab](https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e) · **Gates:** 1–5 + 7 PASS (self-run), 6 measured/dropped · **No outside verifier yet · Coin not minted**
+<!-- /holoio-bookend-top -->
+
 # SPEC.md Review — HoloIO Swarm
 
 **Reviewer:** w8_docs_evidence (parallel swarm worker)
@@ -269,3 +274,14 @@ Not available in this workdir. Main agent must review these against the full SPE
 | Swarm trust / gating / receipt / anti-collapse | — | **Not in this worker's results; must come from w1–w4** |
 
 **Honest limitation:** this worker did not re-run the cluster, Tor, BitTorrent, GPU, or unit runs (they depend on the three-machine setup and would overwrite canonical evidence). All numbers above are read directly from the JSON artifacts; a local evidence-lint script (`scripts/verify_evidence.py`) checks that every metric asserted in the docs matches those JSON files.
+
+<!-- holoio-bookend-bottom -->
+---
+### HoloIO Lab — verify everything, trust nothing you can't replay
+- **Live call:** `curl -sD- "https://rpc.holosol.xyz/holoio/v1/run?task=ack&src=000000070040"` → hr1 Ed25519 receipt (`model_sha`, `input_sha`, `output_sha`, finalized `slot`, `f`, `body` hash)
+- **Verify locally:** `python scripts/verify_holoio1.py --task ack --src 000000070040 --checkpoint model.safetensors` (checks pinned key from Solana memo via holosol + independent RPC, reruns HoloIO-1, compares output sha)
+- **Models:** HoloIO-1 5.25M exact codec/byte model · HoloIO-2 14.37M fresh seed 7007 **394/436 = 90.37%** (not exact; original seed 3003 391/436 = 89.68%)
+- **Truth:** Gates 1–5 + 7 PASS self-run, Gate 6 measured/dropped; `/v1/models` is slot-pinned `listed: true, canonical: false` signed hash list; no outside verifier yet; coin not minted.
+- **Links:** [GitHub](https://github.com/staccDOTsol/holoio) · [Collection](https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e) · [HoloIO-1](https://huggingface.co/staccs/HoloIO-1) · [HoloIO-2](https://huggingface.co/staccs/HoloIO-2) · [endpoint brief](docs/HOLOIO1_ENDPOINT.md) · [marketing collateral](docs/MARKETING_COLLATERAL.md)
+*MIT. Experimental research software — verify everything, trust nothing you can't replay.*
+<!-- /holoio-bookend-bottom -->

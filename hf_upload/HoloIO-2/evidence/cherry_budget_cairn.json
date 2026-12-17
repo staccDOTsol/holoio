@@ -1,0 +1,30 @@
+{
+  "budget": {
+    "schema": "holoio/ladder_budget/1",
+    "read_at_unix": 1797473914,
+    "cherry_team_id": 159427,
+    "cherry_balance_eur": 649.84,
+    "cap_half_balance_eur": 324.92,
+    "live_servers_30d_reserve_eur": 425.95,
+    "usable_cap_eur": 223.89,
+    "note": "cap picks hours never rung; provisioning refuses over cap or if remaining < 30d live reserve"
+  },
+  "cairn": {
+    "kind": "claim",
+    "task": "ececc0a11208a5d38722df68c15cf6f673657cb7c1a41bbdf738f9823e053c7a",
+    "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+    "slot": 482434858,
+    "body": "2fee367a3049c06b5a9001df0512079e0f37643e2f7f009838c18b4062b17860",
+    "lease": 150,
+    "key": "a7520e8fb0c2385ae2422224fb7d30fb378647c702b3753c76c71b3cb8f4f450",
+    "sig": "fe1ba0df9385b670282fbcbe81dc3d50201c4905f8024789d73413e9e5d0ccc5ec8bb8583fad3d0c254ac1a0f4022f01b087a9c65ac1b4c2e5bdc6ea17053403"
+  },
+  "claim_hash": "4c784031af12295806525cfb11b90e9374b4d25e66eef465e2f810a3566c9458",
+  "transport_response": {
+    "hash": "4c784031af12295806525cfb11b90e9374b4d25e66eef465e2f810a3566c9458",
+    "ok": true,
+    "schema": "holo/cairn/1",
+    "stored": 5
+  },
+  "cairn_valid": true
+}

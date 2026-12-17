@@ -1,0 +1,126 @@
+{
+  "schema": "holoio/hfindex_intake/1",
+  "generated_at_unix": 1797473815,
+  "slot": 482434385,
+  "hf_index_models_returned": 30,
+  "hf_index_snapshot_ids": [
+    "staccs/DeepSeek-V4.1-Flash-1017-abliterated-mrfakename-lecore-vq11cal-GGUF",
+    "staccs/Ergo-Uncensored-Qwencoin",
+    "staccs/lecore-hrr-gpt2",
+    "staccs/holo-llm-hrr-attention",
+    "staccs/lecore-qwen35-9b-assimilated",
+    "staccs/lecore-deepseek-v4-flash-hrr",
+    "staccs/lecore-303m-rerun",
+    "staccs/lecore-bge-assimilated",
+    "staccs/Qwen3.5-0.8B-lecore-assimilated",
+    "staccs/Llama-3_3-Nemotron-Super-49B-v1_5-lecore-mlx"
+  ],
+  "adapters": {
+    "domain_a": {
+      "path": "results/adapters_lora/domain_a.safetensors",
+      "file_sha256": "1e07667bf461b269caf69ac7137dd0d129e7f9a10f67308b0ad9bb5059d265cf",
+      "n_pairs": 42,
+      "fingerprint_digest": "9982875cfa7f8e6f6d733be57b916c4d11717aa28531cc3c0d8b41975e223e73",
+      "max_norm_error_sample": 4.755399407585514e-09
+    },
+    "domain_b": {
+      "path": "results/adapters_lora/domain_b.safetensors",
+      "file_sha256": "4703dc9da6a459391a44b06260d7aaddb4c4d250edb89f869d739335edcd8937",
+      "n_pairs": 42,
+      "fingerprint_digest": "9d93d71df51f95e8473f60957ceb2c9b5979416b2b3a25f983d31b38740f6e68",
+      "max_norm_error_sample": 2.205770455177003e-09
+    }
+  },
+  "candidates": {
+    "accepted": [
+      {
+        "model_id": "staccs/holoio-lora-domain-a",
+        "commit": "local-1e07667bf461b269caf69ac7137dd0d1",
+        "base_hash": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+        "fingerprint_digest": "9982875cfa7f8e6f6d733be57b916c4d11717aa28531cc3c0d8b41975e223e73",
+        "claim_hash": "527a376637dbf241ea99e04939f2bc048f776cf501a8797917b1475244815bfa",
+        "claim_cairn": {
+          "kind": "claim",
+          "task": "f11243583949fca26ec2e4fde471c2b3bcf6676333c1e5575a39e7fcbfa0ddfb",
+          "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+          "slot": 482434385,
+          "body": "d702819fe9a989d2855990970c28e8777227997121e202ca4a6f9aafa05b64ec",
+          "lease": 150,
+          "key": "c8bd55217bf956d82c533f0e36a4c1facdde29721485be284dae8ff4d0787274",
+          "sig": "6a75fab883029da088df7ffc9fd1c7ca40f35353c97e96ec4c05c747a02d5bce4ff7ddf2603fc3f2ce8406107e2befa4dd748114bcb199c9ab813464b16f8a0a"
+        }
+      },
+      {
+        "model_id": "staccs/holoio-lora-domain-b",
+        "commit": "local-4703dc9da6a459391a44b06260d7aadd",
+        "base_hash": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+        "fingerprint_digest": "9d93d71df51f95e8473f60957ceb2c9b5979416b2b3a25f983d31b38740f6e68",
+        "claim_hash": "114a79d25007c1bb5c5af8a2f91e3e694b22668706b42824c0840d1a16040d93",
+        "claim_cairn": {
+          "kind": "claim",
+          "task": "4624c65f02199eb6cef0b6b9cfc9cf2bb9f35d905ff133a59e84d132e99fab4c",
+          "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+          "slot": 482434385,
+          "body": "e97a9df5c896354ce3bb15545a8e3238f0deb2b62dd8b209c8071eebc2470a6f",
+          "lease": 150,
+          "key": "c8bd55217bf956d82c533f0e36a4c1facdde29721485be284dae8ff4d0787274",
+          "sig": "2aac000bdcf1dbe74e2a2c76f8401edba20259c344aa4dfa2d8756a6d117586e62a5a5a8bc564b0fa215488b31c267ea287643e50f523d4e42744c1b36328606"
+        }
+      }
+    ],
+    "rejected": [
+      {
+        "model_id": "staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF",
+        "commit": "unknown",
+        "reasons": [
+          "quantized_weights_rejected"
+        ]
+      },
+      {
+        "model_id": "staccs/base-mismatch-test",
+        "commit": "bad-00000000000000000000",
+        "reasons": [
+          "base_hash_not_in_pool"
+        ]
+      }
+    ]
+  },
+  "transport_posts": [
+    {
+      "claim_hash": "527a376637dbf241ea99e04939f2bc048f776cf501a8797917b1475244815bfa",
+      "kind": "claim",
+      "slot": 482434385,
+      "status": 200,
+      "response": {
+        "hash": "527a376637dbf241ea99e04939f2bc048f776cf501a8797917b1475244815bfa",
+        "ok": true,
+        "schema": "holo/cairn/1",
+        "stored": 3
+      }
+    },
+    {
+      "claim_hash": "114a79d25007c1bb5c5af8a2f91e3e694b22668706b42824c0840d1a16040d93",
+      "kind": "claim",
+      "slot": 482434385,
+      "status": 200,
+      "response": {
+        "hash": "114a79d25007c1bb5c5af8a2f91e3e694b22668706b42824c0840d1a16040d93",
+        "ok": true,
+        "schema": "holo/cairn/1",
+        "stored": 4
+      }
+    }
+  ],
+  "checks": {
+    "hf_index_live_query_ok": true,
+    "real_adapter_fingerprints_computed": true,
+    "arrow_fingerprint_matches_direct_svd": true,
+    "accepted_real_adapters_have_signed_claim_cairns": true,
+    "rejected_quantized_real_hf_candidate": true,
+    "rejected_base_hash_mismatch": true,
+    "claim_cairns_posted_to_holo_gw_transport": true,
+    "transport_rejects_tampered_claim": true
+  },
+  "all_checks": true,
+  "honest_scope": "live HF index query + real local LoRA Arrow fingerprints + signed claim cairns posted to holo-gw transport; no expert trained/activated or marked canonical; verification requires f-assigned verifier"
+}
