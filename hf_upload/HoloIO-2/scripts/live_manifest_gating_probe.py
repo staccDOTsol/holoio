@@ -80,7 +80,8 @@ def main():
     data = json.loads(body)
     models = data.get("data", [])
     ids = [m.get("id") for m in models]
-    checks["lists_only_canonical_served_holoio1"] = (len(models) == 1 and ids == ["holoio-1"] and models[0].get("model_sha") == "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f" and models[0].get("canonical") is True and models[0].get("manifest_slot") == slot)
+    checks["lists_only_listed_holoio1_canonical_false"] = (len(models) == 1 and ids == ["holoio-1"] and models[0].get("model_sha") == "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f" and models[0].get("listed") is True and models[0].get("canonical") is False and models[0].get("manifest_slot") == slot and "signed hash list until f can assign verifiers" in str(models[0].get("canonical_status", "")))
+    checks["manifest_rule_signed_hash_list_not_canonical"] = ("signed hash list until f can assign verifiers" in str(data.get("manifest", {}).get("rule", "")) and "canonical" in str(data.get("manifest", {}).get("rule", "")))
     checks["excludes_noncanonical_holoio2_and_aichat_qwen"] = all(x not in ids for x in ["holoio-2", "staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF", "qwen3.5-9b-aichat"])
     checks["response_manifest_meta_matches"] = (data.get("manifest", {}).get("sha256") == mhash and data.get("manifest", {}).get("slot") == slot and data.get("manifest", {}).get("f") == "holo-f/1")
     # signed hr1 receipt on /v1/models

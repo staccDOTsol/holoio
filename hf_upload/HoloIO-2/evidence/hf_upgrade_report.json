@@ -1,21 +1,21 @@
 {
   "schema": "holoio/rolling_hf_upgrade/1",
   "probe_host": "DESKTOP-F7JEG1T",
-  "checked_at_unix": 1797472956,
+  "checked_at_unix": 1797473261,
   "repos": {
     "staccs/HoloIO-1": {
       "baseline_commit": "8a00ee184c83068c49620654cd9cd38a3cc6c9a5",
-      "latest_commit": "8a00ee184c83068c49620654cd9cd38a3cc6c9a5",
-      "date": "2026-12-17T02:00:55.000Z",
-      "title": "SPEC v0.23 two-witness RPC rule; Gate1 pin memo 4PQxcE6... dual-RPC verified; Gate5 manifest-gated /v1/models PASS; gates1-5 PASS pass_count5",
-      "newer_than_baseline": false
+      "latest_commit": "82443b8af0c04cc7b3e64e6f1bd92a1068c902a7",
+      "date": "2026-12-17T02:02:45.000Z",
+      "title": "Rolling HF upgrade monitor (AMD report) + latest dual-witness gate evidence pass_count5; SPEC v0.23",
+      "newer_than_baseline": true
     },
     "staccs/HoloIO-2": {
       "baseline_commit": "9e638f5b94e91b1d62f9ddbb5296c6fd8ab995e5",
-      "latest_commit": "9e638f5b94e91b1d62f9ddbb5296c6fd8ab995e5",
-      "date": "2026-12-17T02:00:56.000Z",
-      "title": "Gate5 manifest-gated /v1/models PASS + evidence; SPEC v0.23; dual-RPC verification; pass_count5",
-      "newer_than_baseline": false
+      "latest_commit": "a87d0b9297273330b0746b59058568c66503a963",
+      "date": "2026-12-17T02:02:46.000Z",
+      "title": "Rolling HF upgrade monitor report + updated gate/manifest evidence pass_count5",
+      "newer_than_baseline": true
     },
     "staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF": {
       "baseline_commit": null,
@@ -25,7 +25,56 @@
       "newer_than_baseline": false
     }
   },
-  "candidates": [],
+  "candidates": [
+    {
+      "repo": "staccs/HoloIO-1",
+      "latest_commit": "82443b8af0c04cc7b3e64e6f1bd92a1068c902a7",
+      "checks": {
+        "readme_present": true,
+        "no_false_6_pass_claim": false,
+        "eval_evidence_present": true,
+        "gate_evidence_present": true,
+        "gates_1_to_5_pass": true,
+        "pubkey_doc_present": true,
+        "verify_script_present": true,
+        "model_present": true
+      },
+      "detail": {
+        "files_count": 134,
+        "gate_pass_count": 5
+      },
+      "rollout_ready": false,
+      "rollout_action": "none",
+      "date": "2026-12-17T02:02:45.000Z"
+    },
+    {
+      "repo": "staccs/HoloIO-2",
+      "latest_commit": "a87d0b9297273330b0746b59058568c66503a963",
+      "checks": {
+        "readme_present": true,
+        "no_false_6_pass_claim": false,
+        "fresh_seed7007_eval_evidence_present": true,
+        "fresh_seed7007_valid": true,
+        "gate_evidence_present": true,
+        "gates_1_to_5_pass": true,
+        "card_states_fresh_seed_headline": true,
+        "card_states_not_exact": true
+      },
+      "detail": {
+        "files_count": 65,
+        "fresh_eval": {
+          "seed": 7007,
+          "overall": 0.9037,
+          "ok": 394,
+          "n": 436
+        },
+        "gate_pass_count": 5
+      },
+      "rollout_ready": false,
+      "rollout_action": "none",
+      "date": "2026-12-17T02:02:46.000Z"
+    }
+  ],
   "live_checks": {
     "v1_models_ids": [
       "holoio-1"
@@ -36,12 +85,14 @@
     "holoio1_receipt": {
       "prefix_ok": true,
       "sig_alg": "ed25519",
-      "slot": 482430361,
+      "slot": 482431800,
       "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
       "output_sha": "9484da1098f2368ce4cb512eebe2ccc09b4ed2d3e64d0973d7be9026f0010fcc",
       "output_matches": true
     }
   },
-  "upgrade_available": false,
-  "status": "up_to_date"
+  "upgrade_available": true,
+  "rollout_ready_candidates": [],
+  "status": "candidate_blocked",
+  "rollout_policy": "no automatic manifest/weight rollout; candidate must pass all gate/evidence checks and be deployed with pinned Solana manifest memo + rerun of rebuild_gates.py/live_manifest_gating_probe.py/verify_holoio1.py"
 }

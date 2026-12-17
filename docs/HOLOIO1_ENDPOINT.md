@@ -32,9 +32,10 @@ It fetches the pin memo tx through holosol + one independent RPC (require same t
 > `curl -sD- "https://rpc.holosol.xyz/holoio/v1/run?task=ack&src=010203040506"`
 > Verify it yourself with my public key (`f73172f0…cc087`, `https://rpc.holosol.xyz/holoio/v1/pubkey`) and `scripts/verify_holoio1.py`: fetch → Ed25519 signature → rerun HoloIO-1 locally → same output sha. `payment: null`, `verification: unverified`; no audits are live. Coin not launched.
 
-## Manifest-gated /v1/models (Gate 5)
+## Manifest-gated /v1/models (Gate 5 — slot-pinned gating against a signed hash list)
 
 - URL: `https://rpc.holosol.xyz/v1/models` (slot-pinned with `?slot=<slot>`; wrong slot returns 409).
-- Manifest: `docs/HOLOIO_MANIFEST.json`, sha256 `63afc82844d4c4b942383749a4a9dcfcd4f015245a46edb83395d6d80bc7de70`, slot `482428532`, f `holo-f/1`, pinned in Solana memo tx `6Ct3knHXWfZYro6b6Q1tR3WvSW6k7e1djvhBfKrkEFX8WqHDsVQCiVwTPqzsUiejnKxNgdBmBgfPA4pAshj5BV3`.
-- Lists only canonical served experts: `holoio-1` (model_sha `4cad7640…`); excludes non-canonical `holoio-2` and aichat's non-HoloIO Qwen model. Response carries `X-Holo-Manifest-Slot`, `X-Holo-Manifest-Sha256`, `X-Holo-Manifest-F` and an Ed25519-signed hr1 `X-Holo-Receipt`.
+- Manifest: `docs/HOLOIO_MANIFEST.json`, sha256 `1506e0ed4244e06dbafbe934fd1660b7629d73283e2b5aa4733f2373ac373cf5`, slot `482428532`, f `holo-f/1`, pinned in Solana memo tx `2XQFMZ7bthAvZvVGTDR6CrY3bnnd6Ji3jAg6RgUvahMzfjWD291GSrw9JHtTNZifwqnAQUj3nWfd2zjqWWWA74w7`.
+- Response labels: **`listed: true`, `canonical: false`** for `holoio-1`; rule says it is a **signed hash list until f can assign verifiers** (canonical requires verify cairns from k distinct staked keys not the worker, impossible on day one with only operator keys). Excludes non-listed `holoio-2` and aichat's non-HoloIO Qwen model.
+- Gate 5 passes as **slot-pinned gating against a signed list**, not as a canonical manifest.
 - Evidence: `results/live_manifest_gating.json` (`all_checks_true: true`), verified through holosol + independent RPC agreement.
