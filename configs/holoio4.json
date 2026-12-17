@@ -1,0 +1,36 @@
+{
+  "rung": "holoio-4",
+  "target_params_approx": "150M",
+  "config": {
+    "vocab_size": 272,
+    "dim": 864,
+    "n_layers": 16,
+    "n_heads": 12,
+    "n_kv_heads": 12,
+    "ff_dim": 2304,
+    "max_len": 176,
+    "rope_base": 10000.0
+  },
+  "expected_params": 143825760,
+  "corpus": "v2",
+  "previous_rung": {
+    "rung": "holoio-3",
+    "fresh_eval_seed": 9109,
+    "overall": null,
+    "ok": null,
+    "n": 436,
+    "note": "fill from results/eval_holoio3_v4_seed9109.json"
+  },
+  "fresh_eval_seed": 9109,
+  "required_hardware_families": [
+    "apple_metal",
+    "amd_vulkan"
+  ],
+  "publish_requirements": [
+    "fresh held-out seed 9109 beats HoloIO-3 v4 result at equal or wider v2 task coverage",
+    "exact replay: identical output bytes across apple_metal + amd_vulkan on two different machines; transport retry allowed only if retry bytes identical",
+    "served via /run with model_sha in receipt and listed in /v1/models under new manifest slot",
+    "model_sha and serving key pinned in Solana memo read through two RPC witnesses",
+    "HF card and GitHub pushed before rung called published"
+  ]
+}
