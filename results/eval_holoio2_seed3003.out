@@ -1,0 +1,304 @@
+{
+  "checkpoint": "results/holoio-2-polish2.safetensors",
+  "meta": {
+    "max_len": "176",
+    "circuits": "sha256,sha512,sha1,sha3_256,base32,ed25519,tor_v3,inet_checksum",
+    "seed": "11",
+    "train_steps": "8000",
+    "trained_on": "mac1 M5 Pro (8000 steps, corpus v2) -> AMD Radeon 8060S torch-directml polish1 (2000 steps, lr 8e-5) -> polish2 (1500 steps, lr 5e-5)",
+    "delta_ram_width": "32",
+    "polish2_source_sha256": "2eec6990de84b5e872f138ac6f01965952fe2f5fa9eb4c9312fde2c3dac4eb7b",
+    "amd_directml_from": "holoio2_phase1.safetensors -> holoio2_amd_polish.safetensors",
+    "format": "holoio-1",
+    "holo_dim": "2048",
+    "amd_polish2_steps": "1500",
+    "delta_ram_slots": "1024",
+    "step": "11500",
+    "config": "{\"vocab_size\": 272, \"dim\": 384, \"n_layers\": 8, \"n_heads\": 6, \"n_kv_heads\": 6, \"ff_dim\": 1024, \"max_len\": 176, \"rope_base\": 10000.0}",
+    "data_seed": "1101",
+    "amd_directml_device": "privateuseone:0",
+    "corpus": "v2",
+    "loss": "0.005",
+    "amd_directml_steps": "2000+1500",
+    "amd_polish1_steps": "2000",
+    "amd_directml_lr": "8e-05+5e-05",
+    "holo_slots": "64",
+    "notes": "Polish2 weights re-evaluated on fresh held-out seed 7007 (headline) and seed 3003 before republishing; extras unchanged from polish1 pack.",
+    "phase": "phase1 mac1 8000 + amd DirectML polish1 2000 + polish2 1500"
+  },
+  "params": 14371200,
+  "heldout_exact": {
+    "overall": 0.8968,
+    "ok": 391,
+    "n": 436,
+    "per_task": {
+      "ack": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_ext": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_hs": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_msg": {
+        "ok": 35,
+        "n": 36,
+        "acc": 0.9722
+      },
+      "ctx": {
+        "ok": 20,
+        "n": 40,
+        "acc": 0.5
+      },
+      "dns_q": {
+        "ok": 17,
+        "n": 40,
+        "acc": 0.425
+      },
+      "echo": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "frame": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "http_req": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "http_resp": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "tracker": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      }
+    },
+    "sample_misses": [
+      {
+        "task": "frame",
+        "src": "d2a451a370b13aa31a5bb7ec2c23eaa8",
+        "want": "10d2a451a370b13aa31a5bb7ec2c23eaa8",
+        "got": "10d2a451a31a5bb7ec2c23eaa8"
+      },
+      {
+        "task": "bt_msg",
+        "src": "0636397cf38f3dd7514b4b8e40",
+        "want": "0000000d0636397cf38f3dd7514b4b8e40",
+        "got": "0000000d0636397cf38f3dd7514b8e40"
+      },
+      {
+        "task": "ctx",
+        "src": "8d793042c3672f7247438d",
+        "want": "793042c3",
+        "got": "2f724743"
+      },
+      {
+        "task": "ctx",
+        "src": "c0acb01940f52d8280eef5",
+        "want": "2d8280ee",
+        "got": "acb01940"
+      },
+      {
+        "task": "ctx",
+        "src": "8f6fe91822ba7a7c31b0ba",
+        "want": "7a7c31b0",
+        "got": "6fe91822"
+      },
+      {
+        "task": "ctx",
+        "src": "7041cabf3ca01fb166b8a0",
+        "want": "1fb166b8",
+        "got": "41cabf3c"
+      },
+      {
+        "task": "ctx",
+        "src": "63dc2f911c9a3a633c1e9a",
+        "want": "3a633c1e",
+        "got": "dc2f911c"
+      },
+      {
+        "task": "ctx",
+        "src": "bfe82903498ed7f44000bf",
+        "want": "e8290349",
+        "got": "d7f44000"
+      },
+      {
+        "task": "ctx",
+        "src": "fc43e9099b36d74c9f3936",
+        "want": "d74c9f39",
+        "got": "43e9099b"
+      },
+      {
+        "task": "ctx",
+        "src": "9ede07b28be6a25f98cf9e",
+        "want": "de07b28b",
+        "got": "a25f98cf"
+      },
+      {
+        "task": "ctx",
+        "src": "4ce27c63e8f922a9cf014c",
+        "want": "e27c63e8",
+        "got": "22a9cf01"
+      },
+      {
+        "task": "ctx",
+        "src": "e760bf2022e42db91cd3e7",
+        "want": "60bf2022",
+        "got": "2db91cd3"
+      },
+      {
+        "task": "ctx",
+        "src": "7ae0ae239c9c846410507a",
+        "want": "e0ae239c",
+        "got": "84641050"
+      },
+      {
+        "task": "ctx",
+        "src": "bc5acf2d85106e09650fbc",
+        "want": "5acf2d85",
+        "got": "6e09650f"
+      },
+      {
+        "task": "ctx",
+        "src": "f85660a38a778d5acf5ff8",
+        "want": "5660a38a",
+        "got": "8d5acf5f"
+      },
+      {
+        "task": "ctx",
+        "src": "9e91a4180cf5755ada27f5",
+        "want": "755ada27",
+        "got": "91a4180c"
+      },
+      {
+        "task": "ctx",
+        "src": "a8559238d530ef2b289ea8",
+        "want": "559238d5",
+        "got": "ef2b289e"
+      },
+      {
+        "task": "ctx",
+        "src": "281ca3a1ad7454604b8e28",
+        "want": "1ca3a1ad",
+        "got": "54604b8e"
+      },
+      {
+        "task": "ctx",
+        "src": "2ebd314482858821301785",
+        "want": "88213017",
+        "got": "bd314482"
+      },
+      {
+        "task": "ctx",
+        "src": "133f21a1014c883721784c",
+        "want": "88372178",
+        "got": "3f21a101"
+      },
+      {
+        "task": "ctx",
+        "src": "c621fb16ab8315c00aeb83",
+        "want": "15c00aeb",
+        "got": "21fb16ab"
+      },
+      {
+        "task": "ctx",
+        "src": "5fda4de23f86e7e0f6555f",
+        "want": "da4de23f",
+        "got": "e7e0f655"
+      },
+      {
+        "task": "dns_q",
+        "src": "7165797977672e756866736678",
+        "want": "067165797977670675686673667800",
+        "got": "067165797977670575686673667800"
+      },
+      {
+        "task": "dns_q",
+        "src": "6261746d69772e656968757170",
+        "want": "066261746d69770665696875717000",
+        "got": "066261746d69770565696875717000"
+      },
+      {
+        "task": "dns_q",
+        "src": "716c7a686c6a2e6d786a64796d",
+        "want": "06716c7a686c6a066d786a64796d00",
+        "got": "06716c7a686c6a056d786a64796d00"
+      },
+      {
+        "task": "dns_q",
+        "src": "7667707379772e61747a77656f",
+        "want": "067667707379770661747a77656f00",
+        "got": "067667707379770561747a77656f00"
+      },
+      {
+        "task": "dns_q",
+        "src": "6f7775776b722e696f6e6f66722e61696e786d63",
+        "want": "066f7775776b7206696f6e6f66720661696e786d6300",
+        "got": "066f7775776b7206696f6e6f66720561696e786d6300"
+      },
+      {
+        "task": "dns_q",
+        "src": "74626a676d702e77616d6a66682e62686a626561",
+        "want": "0674626a676d700677616d6a66680662686a62656100",
+        "got": "0674626a676d700677616d6a66680762686a62656100"
+      },
+      {
+        "task": "dns_q",
+        "src": "76716c776a792e7077646c6c682e75746a736b68",
+        "want": "0676716c776a79067077646c6c680675746a736b6800",
+        "got": "0676716c776a79067077646c6c680775746a736b6800"
+      },
+      {
+        "task": "dns_q",
+        "src": "7975647362652e697479776f662e796c6c656874",
+        "want": "0679756473626506697479776f6606796c6c65687400",
+        "got": "0679756473626506697479776f6607796c6c65687400"
+      }
+    ]
+  },
+  "heldout_byte_loss": {
+    "target_tokens": 12351,
+    "target_loss_nats": 0.00742,
+    "target_perplexity": 1.00744,
+    "target_token_accuracy": 0.99709
+  },
+  "heldout_seed": 3003,
+  "ablations": {
+    "sha256_circuit_ablation": {
+      "good": "b2194431d3b1e474b71f5b13cf442eb1...",
+      "corrupted": "5663dda5cc6f25f7bcf04eeb8bf8528c...",
+      "changed": true,
+      "restored_matches": true
+    },
+    "delta_ram_ablation": {
+      "key": 7,
+      "value_hex": "696e2d7765696768742d7365637265742d303030302d30303030303030303030",
+      "read_before": "696e2d7765696768742d7365637265742d303030302d30303030303030303030",
+      "read_when_weights_zeroed": "0000000000000000000000000000000000000000000000000000000000000000",
+      "value_matches": true,
+      "ablation_zeroes_read": true
+    },
+    "tor_circuit_ablation": {
+      "good": "aoqqpp7tzyil4hlq3umoos6atft6jvrqtosq2xy53sdgiesvgg4bqead.onion",
+      "corrupted": "avht5pyipgvm4gtubjtpgay2genvrgemfqt23ebcrkoi5uapzw4233yd.onion",
+      "changed": true,
+      "restored": true
+    }
+  },
+  "elapsed_s": 25.8
+}
