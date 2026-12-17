@@ -1,0 +1,122 @@
+{
+  "schema": "holoio/webrtc-conformance/1",
+  "generated_unix": 1797507085,
+  "offer_url": "https://rpc.holosol.xyz/holoio/rtc/offer",
+  "checks": {
+    "webrtc_health_ok": true,
+    "webrtc_missing_key_401": true,
+    "webrtc_invalid_offer_400": true,
+    "webrtc_offer_answer": true,
+    "webrtc_datachannel_opened": true,
+    "webrtc_ice_connected": true,
+    "webrtc_ping_pong": true,
+    "webrtc_frames_sequence": true,
+    "webrtc_content_assembled": true,
+    "webrtc_transcript_sha256": true,
+    "webrtc_hr1_receipt_verified": true,
+    "webrtc_usage_and_credits": true,
+    "webrtc_second_turn": true
+  },
+  "details": {
+    "health": {
+      "ok": true,
+      "service": "holoio-webrtc/1",
+      "active_peers": 0,
+      "transport": "webrtc-datachannel"
+    },
+    "missing_key": {
+      "status": 401,
+      "error": {
+        "code": "missing_api_key",
+        "message": "Provide Authorization: Bearer hs_... or X-Holosol-Session"
+      }
+    },
+    "invalid_offer": {
+      "status": 400,
+      "error": {
+        "code": "invalid_offer",
+        "message": "sdp and type=offer required"
+      }
+    },
+    "client_sdp": {
+      "candidates": 3,
+      "has_public_ip": false,
+      "sample": [
+        "a=candidate:101ba137d14884f5674c4a841d366702 1 udp 2130706431 192.168.2.15 52988 typ host",
+        "a=candidate:07dd1f6bd7698077214bc16cf3ec53f4 1 udp 2130706431 100.108.126.3 59546 typ host"
+      ]
+    },
+    "answer": {
+      "status": 200,
+      "type": "answer",
+      "connection_id": "rtc_74c152fed3ef45bd",
+      "adapter": "holoio-webrtc",
+      "server_sdp": {
+        "candidates": 2,
+        "has_public_ip": true,
+        "sample": [
+          "a=candidate:162967947750e8095d18047b1263a1c0 1 udp 2130706431 84.32.151.122 20000 typ host",
+          "a=candidate:7a4cb9f41fc4a4616de09f3f1a4c5a19 1 udp 2130706431 10.204.85.50 20001 typ host"
+        ]
+      },
+      "error": null
+    },
+    "connection": {
+      "pc_state": "connected",
+      "ice_state": "completed",
+      "channel_ready": "open",
+      "opened": true,
+      "time_to_open_s": 1.49
+    },
+    "pong": {
+      "type": "pong",
+      "ts": 1797507089
+    },
+    "chat1": {
+      "ms": 7813.47,
+      "frames": 2,
+      "seqs": [
+        0,
+        1
+      ],
+      "content": "hello",
+      "done": {
+        "type": "done",
+        "id": "rtc-8538b483cb4a4a0ea76c",
+        "model": "holowire-qwen3.5-9b",
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7,
+          "completion_tokens": 2,
+          "total_tokens": 9
+        },
+        "sequence_number": 2,
+        "content_sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+        "transcript_sha256": "61988a5da86dcd57e6a96bdf8e9aaa669e93ec480d7921604e7e4af1b19b079a",
+        "credits_charged": 3,
+        "quote_micro_usd": 127,
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiNjE5ODhh...",
+        "adapter": "holoio-webrtc"
+      },
+      "transcript_sha_match": true,
+      "receipt": {
+        "ok": true,
+        "body_ok": true,
+        "slot": 482589671,
+        "kid": "holo-gw"
+      }
+    },
+    "chat2": {
+      "ms": 7245.34,
+      "content": "world",
+      "receipt": {
+        "ok": true,
+        "body_ok": true,
+        "slot": 482589705,
+        "kid": "holo-gw"
+      },
+      "id_differs": true
+    }
+  },
+  "all_checks_true": true
+}

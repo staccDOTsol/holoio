@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797506936.833055,
+  "generated_at_unix": 1797507129.4891388,
   "total_items": 258,
   "counts": {
-    "pass": 165,
+    "pass": 167,
     "partial": 45,
-    "miss": 48
+    "miss": 46
   },
-  "fully_hit": 165,
-  "hit_rate": 0.6395,
-  "miss_rate_strict_partial_and_miss": 0.3605,
-  "miss_rate_miss_only": 0.186,
+  "fully_hit": 167,
+  "hit_rate": 0.6473,
+  "miss_rate_strict_partial_and_miss": 0.3527,
+  "miss_rate_miss_only": 0.1783,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,16 +146,16 @@
       "total": 22
     },
     "20": {
-      "pass": 64,
+      "pass": 66,
       "partial": 8,
-      "miss": 12,
+      "miss": 10,
       "total": 84
     }
   },
   "high_priority": {
-    "pass": 41,
+    "pass": 42,
     "partial": 24,
-    "miss": 19
+    "miss": 18
   },
   "items": [
     {
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797506932, 'last_item': 1797506932, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797506933, 'last_item': 1797506931, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797507126, 'last_item': 1797507125, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797507124, 'last_item': 1797507124, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1980,9 +1980,9 @@
       "id": "IO29",
       "section": "20 Transport",
       "title": "WebRTC transport",
-      "status": "miss",
-      "evidence": "No WebRTC adapter",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "WebRTC data-channel transport live: signaling POST https://rpc.holosol.xyz/holoio/rtc/offer (aiortc answer with public host candidate 84.32.151.122 UDP 20000-20099, ufw scoped), client aiortc 1.17.2 + DataChannel opens over live ICE (connected/completed in 1.49s), ping/pong, two chat turns with start/delta/done frames, canonical transcript sha256, Ed25519 hr1 receipt over transcript bytes verified against pinned holo-gw pubkey, usage tokens and credits_charged/quote_micro_usd; missing key 401, invalid SDP 400; results/webrtc_conformance.json 13/13 checks true",
+      "gap": "Data-channel JSON transport only; no WebRTC audio/video media tracks; UDP media constrained to ports 20000-20099",
       "priority": "high"
     },
     {
@@ -2080,8 +2080,8 @@
       "section": "20 20.1 Organ",
       "title": "Organ: hr1 receipt on every success, on every adapter and transport",
       "status": "partial",
-      "evidence": "Ed25519 hr1 receipts verified over exact response bytes/payloads on every live adapter and transport: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens + Live WS transcript, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket transcript receipt, Vercel AI SDK streams, gRPC Chat/ChatStream/Embed canonical payload + trailing metadata receipts, MCP 2026-07-28 responses, embeddings/rerank, Cohere chat, provider aliases, Azure, Bedrock Converse/ConverseStream, Vertex, Gemini Files, A2A/AG-UI/ACP (results/*_conformance.json)",
-      "gap": "Transports not yet built: WebRTC; SSE receipts are headers (WebSocket done frame, Live WS final message, and gRPC trailing metadata carry receipts)",
+      "evidence": "Ed25519 hr1 receipts verified over exact response bytes/payloads on every live adapter and transport: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens + Live WS transcript, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket transcript receipt, WebRTC DataChannel transcript receipt, Vercel AI SDK streams, gRPC Chat/ChatStream/Embed canonical payload + trailing metadata receipts, MCP 2026-07-28 responses, embeddings/rerank, Cohere chat, provider aliases, Azure, Bedrock Converse/ConverseStream, Vertex, Gemini Files, A2A/AG-UI/ACP, HF Inference, moderation/input (results/*_conformance.json)",
+      "gap": "All transports now live with receipts, but some read-only utility routes are unsigned: /health, registry /v1/models, files/batches GET list/metadata, /api/tags, A2A tasks/get, ACP initialize/session/new/close, /holoio/mcp/spans; SSE receipts are headers rather than in-stream final events",
       "priority": "high"
     },
     {
@@ -2106,9 +2106,9 @@
       "id": "OR04",
       "section": "20 20.1",
       "title": "Organ: WebRTC transport",
-      "status": "miss",
-      "evidence": "No WebRTC",
-      "gap": "",
+      "status": "pass",
+      "evidence": "WebRTC transport organ live (signaling via Caddy HTTPS, ICE UDP 20000-20099 on lt-1/chi-1 with public host candidates, holoio-webrtc.service on both nodes, hr1 receipt in done frame); conformance 13/13 (results/webrtc_conformance.json)",
+      "gap": "JSON data channel only; audio/video media tracks not implemented",
       "priority": "med"
     },
     {

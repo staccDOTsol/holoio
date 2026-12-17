@@ -501,6 +501,8 @@ def _openapi_payload():
         "/holoio/a2a": op("A2A JSON-RPC endpoint (message/send, message/stream, tasks/get, tasks/cancel)", "post", True),
         "/holoio/.well-known/agent-card.json": op("HoloIO A2A agent card"),
         "/holoio/ag-ui": op("AG-UI event stream (SSE)", "post", True),
+        "/holoio/rtc/offer": op("WebRTC SDP offer/answer signaling for the HoloIO data-channel transport (ICE UDP 20000-20099)", "post", True),
+        "/holoio/rtc/health": op("WebRTC transport health and active peers"),
         "/models/{model}": op("Hugging Face Inference task endpoint text-generation (JSON + SSE token stream)", "post", True, params=[{"name": "model", "in": "path", "required": True, "schema": {"type": "string"}}]),
         "/holoio/acp": op("Agent Client Protocol over HTTP NDJSON", "post", True),
     }
