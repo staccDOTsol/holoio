@@ -1,0 +1,36 @@
+{
+  "schema": "holoio/cairn-research-gate-probe/1",
+  "run_id": "run_065",
+  "project_id": "proj_070",
+  "status": "failed",
+  "last_error": "research_gate_failed: no live primary source fetched at step 1: https://example.com/holoio-nonexistent-404-path: HTTPError: HTTP Error 404: Not Found",
+  "project_status": "active",
+  "paid_calls": 0,
+  "sources": [
+    {
+      "id": 2,
+      "run_id": "run_065",
+      "step_no": 1,
+      "agent": "intake",
+      "tool": "fetch",
+      "target": "https://example.com/holoio-nonexistent-404-path",
+      "final_url": null,
+      "purpose": "",
+      "http_status": 404,
+      "ok": 0,
+      "content_type": "",
+      "fetched_at": 1797502316,
+      "sha256": null,
+      "bytes": 0,
+      "title": null,
+      "excerpt": "",
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    }
+  ],
+  "checks": {
+    "failed_closed": true,
+    "project_not_completed": true,
+    "no_charge_on_failed_tool": true
+  },
+  "all_checks_true": true
+}

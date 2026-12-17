@@ -7369,8 +7369,8 @@ var __holoSlotCache = { slot: 0, ts: 0 };
 async function __holoFinalizedSlot() {
   const now = Date.now();
   if (__holoSlotCache.slot > 0 && now - __holoSlotCache.ts < 4000) return __holoSlotCache.slot;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    for (const url of ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com"]) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    for (const url of ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com", "https://solana.drpc.org"]) {
       try {
         const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getSlot", params: [{ commitment: "finalized" }] }), signal: AbortSignal.timeout(2200) });
         if (r.ok) {
@@ -7436,11 +7436,15 @@ async function __holoioGetManifest() {
 }
 async function __holoioGetPricing() {
   const now = Date.now();
-  if (__holoioBridgeCache.pricing && now - __holoioBridgeCache.pricingTs < 15000) return __holoioBridgeCache.pricing;
-  try {
-    const j = await __holoioFetchJson("https://rpc.holosol.xyz/holoio/v1/pricing");
-    __holoioBridgeCache.pricing = j; __holoioBridgeCache.pricingTs = now; return j;
-  } catch (e) { return __holoioBridgeCache.pricing || null; }
+  if (__holoioBridgeCache.pricing && now - __holoioBridgeCache.pricingTs < 30000) return __holoioBridgeCache.pricing;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const j = await __holoioFetchJson("https://rpc.holosol.xyz/holoio/v1/pricing", 4000);
+      if (j && j.models) { __holoioBridgeCache.pricing = j; __holoioBridgeCache.pricingTs = now; return j; }
+    } catch (e) {}
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  return __holoioBridgeCache.pricing || null;
 }
 function __holoioChatChargeCredits(pricing) {
   try {
@@ -7709,6 +7713,7 @@ async function __holoioChatIntercept(request, env, ctx) {
         const __gHdrs = new Headers(Object.assign({ "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", "X-Aichat-Resolved-Model": __gModel, "X-Holoio-Helper": __gModel, "X-Holoio-Specialists": "none", "X-Holoio-Layers": __gLayers, "X-Holoio-Route-Method": __gRouteMethod, "X-Holoio-Route-Chosen": __gModel, "X-Holoio-Value-Add": (raw.__autoGraphChat ? "arrow-routed,specialist-gated-by-confidence," : "") + "registry-discovery,no-outside-fallback,server-side-credits,paid-obligation,20%-burn" }, __gArrowHdr, { "access-control-allow-origin": "*", "access-control-expose-headers": "X-Aichat-Resolved-Model,X-Holoio-Helper,X-Holoio-Specialists,X-Holoio-Layers,X-Holoio-Route-Method,X-Holoio-Route-Chosen,X-Holoio-Arrow-Chosen,X-Holoio-Arrow-Margin,X-Holoio-Arrow-Gks,X-Holoio-Arrow-Candidates,X-Holoio-Arrow-Gated,X-Holoio-Value-Add,X-Holoio-Price-Micro-USD,X-Holoio-Price-Credits,X-Holoio-Price-Mode,X-Aichat-Rail,X-Holosol-Credits-Remaining" }));
         let __gPricing = null;
         try { const __pj = await __holoioGetPricing(); const __pm = __pj && __pj.models ? __pj.models[__gModel] : null; if (__pm) { __gPricing = { mode: __pj.mode, effective_price_micro_usd: __pm.effective_price_micro_usd, credits_equiv: __pm.credits_equiv, surges_bps: __pm.surges_bps, charged_credits: null, billing: "scoped_bonding_curve_charge" }; } } catch (e) {}
+        if (!__gPricing) return __holoioChatError(route, 503, "pricing_unavailable", "Live pricing quote unavailable; retry.", __gModel);
         const __gCost = __holoioChatChargeCredits(__gPricing);
         let __gCharged = null;
         try {
@@ -7777,6 +7782,7 @@ async function __holoioChatIntercept(request, env, ctx) {
         const __sHdrs = new Headers({ "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", "X-Aichat-Resolved-Model": __sModel, "X-Holoio-Helper": "specialist:" + __sCatOut + " (" + __sSpec.base + ")", "X-Holoio-Specialists": __sCatOut, "X-Holoio-Layers": "registry,arrow-router,arrow-route,specialist=" + __sCatOut + ",holosol-prepaid-key,paid-obligation,20%-burn", "X-Holoio-Route-Chosen": __sCatOut, "X-Holoio-Route-Method": __sRouteMethod, "X-Holoio-Route-Candidates": __sCands, "X-Holoio-Route-Gated": __sGated, "X-Holoio-Arrow-Chosen": __sCatOut, "X-Holoio-Arrow-Margin": __sMor, "X-Holoio-Arrow-Gks": String(__sRoute.gks === true), "X-Holoio-Arrow-Candidates": __sCands, "X-Holoio-Arrow-Gated": __sGated, "X-Holoio-Value-Add": "arrow-routing,gated-unverified,two-hop-bucket,server-side-credits,paid-obligation,20%-burn", "access-control-allow-origin": "*", "access-control-expose-headers": "X-Aichat-Resolved-Model,X-Holoio-Helper,X-Holoio-Specialists,X-Holoio-Layers,X-Holoio-Route-Chosen,X-Holoio-Route-Method,X-Holoio-Route-Candidates,X-Holoio-Route-Gated,X-Holoio-Arrow-Chosen,X-Holoio-Arrow-Margin,X-Holoio-Arrow-Gks,X-Holoio-Arrow-Candidates,X-Holoio-Arrow-Gated,X-Holoio-Value-Add,X-Holoio-Price-Micro-USD,X-Holoio-Price-Credits,X-Holoio-Price-Mode,X-Aichat-Rail,X-Holosol-Credits-Remaining" });
         let __sPricing = null;
         try { const __pj = await __holoioGetPricing(); const __pm = __pj && __pj.models ? __pj.models[__sModel] : null; if (__pm) { __sPricing = { mode: __pj.mode, effective_price_micro_usd: __pm.effective_price_micro_usd, credits_equiv: __pm.credits_equiv, surges_bps: __pm.surges_bps, charged_credits: null, billing: "scoped_bonding_curve_charge" }; } } catch (e) {}
+        if (!__sPricing) return __holoioChatError(route, 503, "pricing_unavailable", "Live pricing quote unavailable; retry.", __sModel);
         const __sCost = __holoioChatChargeCredits(__sPricing);
         let __sCharged = null;
         try {

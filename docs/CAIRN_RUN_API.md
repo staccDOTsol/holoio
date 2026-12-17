@@ -73,6 +73,24 @@ Workers are dynamic. A run starts with no agents and grows a roster as plan step
 
 Auto mode (no plan) derives facts with paid model calls and eventually completes the project; plan mode executes caller-supplied `fact`/`complete` steps with optional paid calls (`paid_call: true`), so a caller can pay for one step or many.
 
+
+
+## Live research tools, citation gate, and billing guards
+
+Plan steps now support `tools` and `use_model_output`, and `POST /cairn/runs` accepts `research_mode` and `require_sources`.
+
+- Tool types: `{"type":"fetch","url":"https://..."}` (public HTTP/S only, DNS + per-redirect SSRF guard, 1.5 MB cap, HTML text extraction) and `{"type":"rpc","method":"getInflationRate","params":[]}` (whitelisted Solana JSON-RPC via public mainnet endpoints).
+- Every tool execution is stored in `run_sources` with url, final_url, http status, content type, fetched_at, sha256, bytes, title, excerpt, content. Successful sources are recorded in `run_citations`.
+- Citation gate: when `research_mode` is true or any step has tools, a fact step fails closed (`research_gate_failed`) if no live source was fetched successfully. Research mode also requires every plan step to have `paid_call: true` and every fact step to have tools. Completion fails closed unless every fact step has at least one live citation and a valid paid call receipt, and the complete step has a valid paid call.
+- Model prompts include fetched source excerpts with URLs and sha256; fact/completion descriptions append the live source citation line. `use_model_output` allows a step conclusion to use the model response (still citation-appended).
+- New endpoints: `GET /cairn/runs/{id}/sources` (`?full=1` includes text) and `GET /cairn/runs/{id}/citations`; `next_calls` adds a `sources` call.
+- Billing guards: aichat worker now retries pricing fetch 3x with a 30s cache and returns HTTP 503 `pricing_unavailable` instead of charging without a quote; Solana slot fetch retries 4x across 3 RPC endpoints before signing. The run API records a charge as a billing anomaly and fails the run if `credits_charged <= 0`, `quote_micro_usd <= 0`, or `X-Holo-Receipt` is missing, so a run can never complete with a null receipt or zero-micro-USD quote.
+
+Live verification:
+
+- `results/cairn_research_tool_probe.json`: run_064/proj_069 research_mode run: live `getInflationRate` RPC fetched (sha256 recorded), 2 paid calls (intake + synthesizer) each 2 credits at 101 and 112 micro-USD quotes, both receipts verified, 1 source + 1 citation, facts cite source URL + sha256, all checks true.
+- `results/cairn_research_gate_probe.json`: run_065 negative probe with a 404 fetch: failed closed with `research_gate_failed`, project stayed active, 0 credits charged, all checks true.
+
 ## Failure and fix history
 
 - `run_001` failed with `UnboundLocalError` in the paid-call helper closure (local `row` assignment). Fixed in `runs.py` and redeployed.

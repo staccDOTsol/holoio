@@ -16,13 +16,18 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import html as html_lib
+import ipaddress
 import json
 import os
 import pathlib
 import re
+import socket
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+from html.parser import HTMLParser
 from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException, Request
@@ -94,6 +99,36 @@ CREATE TABLE IF NOT EXISTS run_steps (
     summary TEXT,
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS run_sources (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id TEXT NOT NULL,
+    step_no INTEGER,
+    agent TEXT,
+    tool TEXT NOT NULL,
+    target TEXT NOT NULL,
+    final_url TEXT,
+    purpose TEXT,
+    http_status INTEGER,
+    ok INTEGER NOT NULL DEFAULT 0,
+    content_type TEXT,
+    fetched_at INTEGER NOT NULL,
+    sha256 TEXT,
+    bytes INTEGER,
+    title TEXT,
+    excerpt TEXT,
+    content_text TEXT,
+    error TEXT
+);
+CREATE TABLE IF NOT EXISTS run_citations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id TEXT NOT NULL,
+    step_no INTEGER,
+    source_id INTEGER,
+    url TEXT,
+    sha256 TEXT,
+    quote TEXT,
+    created_at TEXT NOT NULL
+);
 """
 
 
@@ -147,6 +182,8 @@ class PlanStep(BaseModel):
     model: Optional[str] = None
     prompt: Optional[str] = None
     purpose: Optional[str] = None
+    tools: list[dict[str, Any]] = Field(default_factory=list)
+    use_model_output: bool = False
 
     model_config = {"populate_by_name": True}
 
@@ -163,6 +200,8 @@ class CreateRunRequest(BaseModel):
     credit_budget: int = Field(default=100, ge=1, le=1_000_000)
     model: Optional[str] = None
     prompt: Optional[str] = None
+    research_mode: bool = False
+    require_sources: Optional[bool] = None
 
 
 class ResumeRunRequest(BaseModel):
@@ -231,6 +270,237 @@ def _sync_agent(workers: list[dict], name: str, role: Optional[str], step_no: in
     }
     workers.append(w)
     return w
+
+
+# ---------------------------------------------------------------------------
+# Live research tools: web fetch + Solana JSON-RPC + citation storage
+# ---------------------------------------------------------------------------
+RPC_ENDPOINTS = [
+    "https://api.mainnet-beta.solana.com",
+    "https://solana-rpc.publicnode.com",
+]
+RPC_METHODS = {
+    "getSlot", "getEpochInfo", "getInflationRate", "getSupply", "getRecentPerformanceSamples",
+    "getVersion", "getBlockTime", "getAccountInfo", "getTokenSupply", "getVoteAccounts",
+    "getClusterNodes", "getHealth", "getStakeMinimumDelegation", "getLatestBlockhash",
+    "getEpochSchedule", "getBlocks", "getBlock",
+}
+MAX_FETCH_BYTES = 1_500_000
+MAX_TEXT_CHARS = 20000
+
+
+class _TextExtract(HTMLParser):
+    SKIP = {"script", "style", "noscript", "svg", "template"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.skip = 0
+        self.in_title = False
+        self.title_parts: list[str] = []
+        self.text_parts: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        t = tag.lower()
+        if t in self.SKIP:
+            self.skip += 1
+        if t == "title":
+            self.in_title = True
+
+    def handle_endtag(self, tag):
+        t = tag.lower()
+        if t in self.SKIP and self.skip > 0:
+            self.skip -= 1
+        if t == "title":
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.skip:
+            return
+        if self.in_title:
+            self.title_parts.append(data)
+        else:
+            self.text_parts.append(data)
+
+    def title(self) -> str:
+        return re.sub(r"\s+", " ", " ".join(self.title_parts)).strip()[:300]
+
+    def text(self) -> str:
+        return re.sub(r"\s+", " ", " ".join(self.text_parts)).strip()
+
+
+def _assert_public_url(url: str) -> urllib.parse.ParseResult:
+    if not isinstance(url, str) or len(url) > 2000:
+        raise ValueError("invalid url")
+    p = urllib.parse.urlparse(url)
+    if p.scheme not in ("http", "https") or not p.hostname:
+        raise ValueError("only http/https urls with a hostname are allowed")
+    host = p.hostname.lower().rstrip(".")
+    if host in ("localhost", "localhost.localdomain") or host.endswith((".local", ".internal", ".lan", ".home")):
+        raise ValueError("private hostname blocked")
+    port = p.port or (443 if p.scheme == "https" else 80)
+    try:
+        infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
+    except Exception as e:
+        raise ValueError(f"dns resolution failed: {type(e).__name__}")
+    if not infos:
+        raise ValueError("no dns records")
+    for info in infos:
+        ip_str = info[4][0].split("%")[0]
+        ip = ipaddress.ip_address(ip_str)
+        if not ip.is_global:
+            raise ValueError(f"non-public ip blocked: {ip}")
+    return p
+
+
+class _SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if newurl.startswith("/"):
+            newurl = urllib.parse.urljoin(req.full_url, newurl)
+        _assert_public_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def fetch_web_source(url: str) -> dict:
+    _assert_public_url(url)
+    opener = urllib.request.build_opener(_SafeRedirect())
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; holoio-cairn-research/1; +https://holoio.app)",
+        "Accept": "text/html,application/json,application/xml,text/plain,*/*;q=0.8",
+    })
+    t0 = time.time()
+    try:
+        with opener.open(req, timeout=20) as r:
+            status = r.status
+            final_url = r.geturl()
+            hdrs = {k.lower(): v for k, v in r.headers.items()}
+            raw = r.read(MAX_FETCH_BYTES + 1)
+        truncated = len(raw) > MAX_FETCH_BYTES
+        raw = raw[:MAX_FETCH_BYTES]
+        ctype = hdrs.get("content-type", "")
+        m = re.search(r"charset=([A-Za-z0-9._-]+)", ctype)
+        enc = m.group(1) if m else "utf-8"
+        try:
+            text_raw = raw.decode(enc, "replace")
+        except Exception:
+            text_raw = raw.decode("utf-8", "replace")
+        title = final_url
+        if "html" in ctype.lower() or text_raw.lstrip().lower().startswith(("<!doctype html", "<html")):
+            ex = _TextExtract()
+            try:
+                ex.feed(text_raw)
+            except Exception:
+                pass
+            if ex.title():
+                title = ex.title()
+            body_text = ex.text()
+        else:
+            body_text = text_raw.strip()
+        content_text = body_text[:MAX_TEXT_CHARS]
+        ok = 200 <= status < 300 and len(content_text) >= 40
+        return {
+            "ok": ok, "tool": "fetch", "target": url, "final_url": final_url, "http_status": status,
+            "content_type": ctype, "title": title[:300], "bytes": len(raw), "truncated": truncated,
+            "sha256": hashlib.sha256(raw).hexdigest(), "excerpt": content_text[:800],
+            "content_text": content_text, "error": None if ok else f"http_{status}_or_empty",
+        }
+    except Exception as e:
+        return {
+            "ok": False, "tool": "fetch", "target": url, "final_url": None, "http_status": getattr(e, "code", 0) or 0,
+            "content_type": "", "title": None, "bytes": 0, "sha256": None, "excerpt": "",
+            "content_text": "", "error": f"{type(e).__name__}: {str(e)[:200]}",
+        }
+
+
+def solana_rpc_source(method: str, params: list) -> dict:
+    if method not in RPC_METHODS:
+        return {"ok": False, "tool": "rpc", "target": f"solana-rpc://{method}", "final_url": None, "http_status": 0,
+                "content_type": "application/json", "title": method, "bytes": 0, "sha256": None, "excerpt": "",
+                "content_text": "", "error": "rpc_method_not_allowed"}
+    payload = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
+    last_err = None
+    for endpoint in RPC_ENDPOINTS:
+        try:
+            req = urllib.request.Request(endpoint, data=payload, headers={"Content-Type": "application/json", "User-Agent": "holoio-cairn-research/1"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                raw = r.read(MAX_FETCH_BYTES)
+                status = r.status
+            parsed = json.loads(raw)
+            ok = isinstance(parsed, dict) and "result" in parsed and "error" not in parsed
+            text = json.dumps(parsed.get("result") if ok else parsed, sort_keys=True)
+            return {
+                "ok": ok, "tool": "rpc", "target": f"solana-rpc://{method}", "final_url": endpoint,
+                "http_status": status, "content_type": "application/json", "title": f"Solana RPC {method}",
+                "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
+                "excerpt": text[:800], "content_text": text[:MAX_TEXT_CHARS],
+                "error": None if ok else str(parsed.get("error"))[:200],
+            }
+        except Exception as e:
+            last_err = f"{type(e).__name__}: {str(e)[:160]}"
+            continue
+    return {"ok": False, "tool": "rpc", "target": f"solana-rpc://{method}", "final_url": None, "http_status": 0,
+            "content_type": "application/json", "title": f"Solana RPC {method}", "bytes": 0, "sha256": None,
+            "excerpt": "", "content_text": "", "error": last_err or "rpc_failed"}
+
+
+def _validate_tool(tool: Any) -> dict:
+    if not isinstance(tool, dict):
+        raise ValueError("tool must be an object")
+    t = str(tool.get("type") or "").strip().lower()
+    if t == "fetch":
+        url = str(tool.get("url") or "").strip()
+        if not url.startswith(("http://", "https://")):
+            raise ValueError("fetch tool requires http/https url")
+        return {"type": "fetch", "url": url, "purpose": str(tool.get("purpose") or "")[:200]}
+    if t == "rpc":
+        method = str(tool.get("method") or "").strip()
+        params = tool.get("params") or []
+        if method not in RPC_METHODS:
+            raise ValueError(f"rpc method not allowed: {method}")
+        if not isinstance(params, list):
+            raise ValueError("rpc params must be a list")
+        return {"type": "rpc", "method": method, "params": params, "purpose": str(tool.get("purpose") or "")[:200]}
+    raise ValueError(f"unknown tool type: {t}")
+
+
+def _execute_tools(conn, run_id: str, step_no: int, agent: str, tools: list[dict]) -> list[dict]:
+    out = []
+    now = _now()
+    for tool in tools:
+        t = str(tool.get("type") or "").lower()
+        if t == "fetch":
+            res = fetch_web_source(tool.get("url", ""))
+        elif t == "rpc":
+            res = solana_rpc_source(tool.get("method", ""), tool.get("params") or [])
+        else:
+            res = {"ok": False, "tool": t, "target": str(tool)[:300], "final_url": None, "http_status": 0,
+                   "content_type": "", "title": None, "bytes": 0, "sha256": None, "excerpt": "", "content_text": "",
+                   "error": "unknown_tool"}
+        cur = conn.execute(
+            "INSERT INTO run_sources (run_id, step_no, agent, tool, target, final_url, purpose, http_status, ok, content_type, fetched_at, sha256, bytes, title, excerpt, content_text, error) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (run_id, step_no, agent, res.get("tool") or t, res.get("target") or "", res.get("final_url"), tool.get("purpose", ""),
+             int(res.get("http_status") or 0), 1 if res.get("ok") else 0, res.get("content_type") or "", int(time.time()),
+             res.get("sha256"), int(res.get("bytes") or 0), res.get("title"), res.get("excerpt"), res.get("content_text"), res.get("error")),
+        )
+        res["id"] = cur.lastrowid
+        if res.get("ok"):
+            conn.execute(
+                "INSERT INTO run_citations (run_id, step_no, source_id, url, sha256, quote, created_at) VALUES (?,?,?,?,?,?,?)",
+                (run_id, step_no, res["id"], res.get("final_url") or res.get("target"), res.get("sha256"), (res.get("excerpt") or "")[:400], now),
+            )
+        out.append(res)
+    return out
+
+
+def _source_context(sources: list[dict], budget: int = 6000) -> str:
+    parts = []
+    used = 0
+    for i, s in enumerate([x for x in sources if x.get("ok")], start=1):
+        block = f"[source {i}] {s.get('final_url') or s.get('target')} sha256={s.get('sha256')} title={s.get('title')}\n{(s.get('content_text') or '')[:1600]}"
+        if used + len(block) > budget:
+            break
+        parts.append(block)
+        used += len(block)
+    return "\n\n".join(parts)
 
 
 def do_paid_call(session_token: str, model: str, prompt: str, system: str = "You are a concise Cairn worker. Reply with one short useful finding.") -> dict:
@@ -353,6 +623,13 @@ def _next_calls_for(row, keeper: bool, note: str = "") -> list[dict]:
             "body": None,
         })
     calls.append({
+        "rel": "sources",
+        "method": "GET",
+        "url": f"{PUBLIC_BASE}/runs/{rid}/sources",
+        "headers": {},
+        "body": None,
+    })
+    calls.append({
         "rel": "state",
         "method": "GET",
         "url": f"{PUBLIC_BASE}/runs/{rid}",
@@ -380,6 +657,8 @@ def serialize_run(row, keeper: bool = False) -> dict:
             "intent_count": conn.execute("SELECT COUNT(*) AS n FROM intents WHERE project_id = ?", (row["project_id"],)).fetchone()["n"],
             "hint_count": conn.execute("SELECT COUNT(*) AS n FROM hints WHERE project_id = ?", (row["project_id"],)).fetchone()["n"],
         }
+        src_n = conn.execute("SELECT COUNT(*) AS n FROM run_sources WHERE run_id = ? AND ok = 1", (row["id"],)).fetchone()["n"]
+        cit_n = conn.execute("SELECT COUNT(*) AS n FROM run_citations WHERE run_id = ?", (row["id"],)).fetchone()["n"]
     workers = _workers(row)
     plan = _plan_doc(row)
     steps_list = plan.get("steps") if isinstance(plan.get("steps"), list) else []
@@ -404,6 +683,8 @@ def serialize_run(row, keeper: bool = False) -> dict:
         "active_agents": sum(1 for w in workers if w.get("status") == "working"),
         "last_event": row["last_event"], "last_error": row["last_error"],
         "created_at": row["created_at"], "updated_at": row["updated_at"], "completed_at": row["completed_at"],
+        "research_mode": bool(plan.get("research_mode")), "require_sources": bool(plan.get("require_sources")),
+        "sources_ok": src_n, "citations": cit_n,
     }
     return {
         "schema": "holoio/cairn-run/1",
@@ -419,6 +700,8 @@ def serialize_run(row, keeper: bool = False) -> dict:
             "credits_remaining": charges[-1]["credit_remaining"] if charges else None,
             "charges": charge_public,
         },
+        "research": {"research_mode": bool(plan.get("research_mode")), "require_sources": bool(plan.get("require_sources")),
+                     "sources_ok": src_n, "citations": cit_n},
         "steps": steps,
         "next_calls": _next_calls_for(row, keeper, "Top up via /runs/{id}/resume if payment_blocked or budget_blocked." if row["status"] in ("payment_blocked", "budget_blocked") else ""),
         "billing": "per paid model step: aichat.fyi charges the caller's HoloSol prepaid key (X-Holosol-Session) and records paid obligations; credits are never returned in responses",
@@ -451,10 +734,21 @@ def _execute_step(conn, row, keeper: bool) -> None:
             st = "payment_blocked" if call.get("http_status") in (401, 402) else "failed"
             fail_step(err, st)
             return None
+        credits = int(call.get("credits_charged") or 0)
+        quote = int(call.get("quote_micro_usd") or 0)
+        receipt = call.get("receipt") or ""
+        if credits <= 0 or quote <= 0 or not receipt:
+            _insert_charge(conn, rid, step_no + 1, purpose["agent"], purpose["purpose"], call)
+            conn.execute(
+                "UPDATE runs SET credits_charged = credits_charged + ?, quote_micro_usd = quote_micro_usd + ?, paid_calls = paid_calls + 1, updated_at = ? WHERE id = ?",
+                (credits, quote, _now(), rid),
+            )
+            fail_step(f"billing_anomaly: credits={credits} quote_micro_usd={quote} receipt={'present' if receipt else 'missing'}", "failed")
+            return None
         _insert_charge(conn, rid, step_no + 1, purpose["agent"], purpose["purpose"], call)
         conn.execute(
             "UPDATE runs SET credits_charged = credits_charged + ?, quote_micro_usd = quote_micro_usd + ?, paid_calls = paid_calls + 1, last_error = NULL WHERE id = ?",
-            (int(call.get("credits_charged") or 0), int(call.get("quote_micro_usd") or 0), rid),
+            (credits, quote, rid),
         )
         return call
 
@@ -569,10 +863,57 @@ def _execute_step(conn, row, keeper: bool) -> None:
                 w["status"] = "working"
                 w["last_active"] = now
         from_ids = entry.get("from") or ["origin"]
+        step_tools = entry.get("tools") or []
+        require_sources = bool(plan.get("require_sources") or plan.get("research_mode"))
+        sources = []
+        if step_tools:
+            sources = _execute_tools(conn, rid, step_no + 1, agent, step_tools)
+            if (require_sources or plan.get("research_mode")) and not any(x.get("ok") for x in sources):
+                errs = "; ".join(f"{x.get('target')}: {x.get('error')}" for x in sources)[:350]
+                fail_step(f"research_gate_failed: no live primary source fetched at step {step_no + 1}: {errs}", "failed")
+                return
+        ctx = _source_context(sources)
+        src_line = ""
+        if sources:
+            ok_src = [x for x in sources if x.get("ok")]
+            if ok_src:
+                src_line = " Live sources: " + "; ".join(f"{x.get('final_url') or x.get('target')} (sha256 {x.get('sha256')})" for x in ok_src)
+
         if kind == "complete":
+            call = None
+            if entry.get("paid_call"):
+                prompt = entry.get("prompt") or f"Task: {row['title']}\nSynthesize the final answer from verified findings.\n{entry.get('description', '')}"
+                if ctx:
+                    prompt += "\n\nLIVE PRIMARY SOURCES FETCHED:\n" + ctx + "\nCite source URLs and sha256 in the final answer."
+                call = paid({"agent": agent, "purpose": entry.get("purpose") or "final synthesis"},
+                            entry.get("model") or plan.get("model") or DEFAULT_MODEL, prompt)
+                if call is None:
+                    return
             desc = entry.get("description") or "Goal reached."
+            if call and entry.get("use_model_output"):
+                desc = (call.get("output") or "").strip()[:4000] or desc
+            if src_line:
+                desc = desc + src_line
+            if require_sources or plan.get("research_mode"):
+                fact_steps = [i for i, st in enumerate(steps) if st.get("kind") == "fact"]
+                problems = []
+                for i in fact_steps:
+                    c = conn.execute("SELECT COUNT(*) AS n FROM run_citations WHERE run_id = ? AND step_no = ?", (rid, i + 1)).fetchone()["n"]
+                    if c < 1:
+                        problems.append(f"fact step {i + 1} has no live source citations")
+                    if plan.get("research_mode"):
+                        ch = conn.execute("SELECT COUNT(*) AS n FROM run_charges WHERE run_id = ? AND step_no = ? AND credits_charged > 0 AND quote_micro_usd > 0 AND receipt IS NOT NULL AND receipt != ''", (rid, i + 1)).fetchone()["n"]
+                        if ch < 1:
+                            problems.append(f"fact step {i + 1} has no valid paid model call")
+                if plan.get("research_mode"):
+                    ch = conn.execute("SELECT COUNT(*) AS n FROM run_charges WHERE run_id = ? AND step_no = ? AND credits_charged > 0 AND quote_micro_usd > 0 AND receipt IS NOT NULL AND receipt != ''", (rid, step_no + 1)).fetchone()["n"]
+                    if ch < 1:
+                        problems.append(f"complete step {step_no + 1} has no valid paid model call")
+                if problems:
+                    fail_step("research_gate_failed: " + "; ".join(problems), "failed")
+                    return
             iid = complete_project(agent, from_ids, desc)
-            record_step(agent, "complete", iid, None, f"{agent} completed project {pid} from {','.join(from_ids)}")
+            record_step(agent, "complete", iid, None, f"{agent} completed project {pid} from {','.join(from_ids)}" + (f" with {len(sources)} source(s)" if sources else ""))
             for w in workers:
                 if w["name"] == agent:
                     w.update({"status": "idle", "steps_done": int(w.get("steps_done", 0)) + 1, "current_intent": None, "last_active": now})
@@ -583,14 +924,24 @@ def _execute_step(conn, row, keeper: bool) -> None:
         # fact step
         call = None
         if entry.get("paid_call"):
+            prompt = entry.get("prompt") or f"Task: {row['title']}\n{entry.get('intent', '')}"
+            if ctx:
+                prompt += "\n\nLIVE PRIMARY SOURCES FETCHED:\n" + ctx + "\nUse these live sources and cite their URLs and sha256 in your finding."
             call = paid({"agent": agent, "purpose": entry.get("purpose") or entry.get("intent", "")[:60]},
-                        entry.get("model") or plan.get("model") or DEFAULT_MODEL,
-                        entry.get("prompt") or f"Task: {row['title']}\n{entry.get('intent', '')}")
+                        entry.get("model") or plan.get("model") or DEFAULT_MODEL, prompt)
             if call is None:
                 return
-        iid = claim_and_create_intent(agent, from_ids, entry.get("intent") or f"Derive fact {entry.get('fact', '')}")
-        fid = conclude_intent(agent, iid, entry.get("fact") or "")
-        summary = f"{agent} concluded {iid} as {fid}" + (f" via paid call ({call.get('credits_charged', 0)} credits)" if call else "")
+        fact_text = entry.get("fact") or ""
+        if entry.get("use_model_output") and call:
+            fact_text = (call.get("output") or "").strip()[:4000] or fact_text
+        if src_line and fact_text:
+            fact_text = fact_text + src_line
+        if not fact_text.strip():
+            fail_step(f"empty_fact_at_step_{step_no + 1}")
+            return
+        iid = claim_and_create_intent(agent, from_ids, entry.get("intent") or f"Derive fact {entry.get('fact', '')}"[:200])
+        fid = conclude_intent(agent, iid, fact_text)
+        summary = f"{agent} concluded {iid} as {fid}" + (f" via paid call ({call.get('credits_charged', 0)} credits)" if call else "") + (f" with {len([x for x in sources if x.get('ok')])} live source(s)" if sources else "")
         record_step(agent, "fact", iid, fid, summary)
         for w in workers:
             if w["name"] == agent:
@@ -601,6 +952,31 @@ def _execute_step(conn, row, keeper: bool) -> None:
         fail_step(f"HTTP {e.status_code}: {e.detail}")
     except Exception as e:
         fail_step(f"{type(e).__name__}: {str(e)[:300]}")
+
+
+def _research_counts(run_id: str) -> dict:
+    with get_conn() as conn:
+        src_ok = conn.execute("SELECT COUNT(*) AS n FROM run_sources WHERE run_id = ? AND ok = 1", (run_id,)).fetchone()["n"]
+        src_all = conn.execute("SELECT COUNT(*) AS n FROM run_sources WHERE run_id = ?", (run_id,)).fetchone()["n"]
+        cit = conn.execute("SELECT COUNT(*) AS n FROM run_citations WHERE run_id = ?", (run_id,)).fetchone()["n"]
+    return {"sources_total": src_all, "sources_ok": src_ok, "citations": cit}
+
+
+def _run_sources(conn, run_id: str, full: bool = False) -> list[dict]:
+    rows = conn.execute("SELECT * FROM run_sources WHERE run_id = ? ORDER BY id", (run_id,)).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        if not full:
+            d.pop("content_text", None)
+        else:
+            d["content_text"] = (d.get("content_text") or "")[:4000]
+        out.append(d)
+    return out
+
+
+def _run_citations(conn, run_id: str) -> list[dict]:
+    return [dict(r) for r in conn.execute("SELECT * FROM run_citations WHERE run_id = ? ORDER BY id", (run_id,)).fetchall()]
 
 
 def _board(conn, project_id: str) -> dict:
@@ -657,6 +1033,7 @@ def _progress_payload(run_id: str) -> dict:
             "credits_remaining": charges[-1]["credit_remaining"] if charges else None,
             "latest_receipt_sha256": charges[-1]["receipt_sha256"] if charges else None,
         },
+        "research": _research_counts(run_id),
         "recent_steps": [dict(x) for x in reversed(steps)],
         "next_calls": _next_calls_for(row, keeper=False),
     }
@@ -693,6 +1070,7 @@ def create_run(body: CreateRunRequest, request: Request):
             raise HTTPException(422, "plan must end with a complete step")
         agents = []
         steps_json = []
+        any_tools = False
         for st in body.plan:
             if st.kind not in ("fact", "complete"):
                 raise HTTPException(422, f"unknown plan step kind {st.kind}")
@@ -700,19 +1078,38 @@ def create_run(body: CreateRunRequest, request: Request):
                 raise HTTPException(422, "plan step agent must be non-empty")
             if st.agent not in agents:
                 agents.append(st.agent)
-            if st.kind == "fact" and not st.fact.strip():
-                raise HTTPException(422, "fact step requires fact text")
-            if st.kind == "complete" and not st.description.strip():
-                raise HTTPException(422, "complete step requires description")
+            tools = []
+            for tool in st.tools or []:
+                try:
+                    tools.append(_validate_tool(tool))
+                except ValueError as e:
+                    raise HTTPException(422, str(e))
+            if tools:
+                any_tools = True
+            if body.research_mode:
+                if not st.paid_call:
+                    raise HTTPException(422, "research_mode requires paid_call=true on every plan step")
+                if st.kind == "fact" and not tools:
+                    raise HTTPException(422, "research_mode requires at least one live source tool on every fact step")
+            if st.kind == "fact" and not st.fact.strip() and not st.use_model_output:
+                raise HTTPException(422, "fact step requires fact text or use_model_output=true")
+            if st.kind == "complete" and not st.description.strip() and not st.use_model_output:
+                raise HTTPException(422, "complete step requires description or use_model_output=true")
             steps_json.append({
                 "kind": st.kind, "agent": st.agent.strip(), "role": st.role or st.agent.strip(),
                 "from": list(st.from_), "intent": st.intent, "fact": st.fact, "description": st.description,
                 "paid_call": bool(st.paid_call), "model": st.model or body.model or DEFAULT_MODEL,
                 "prompt": st.prompt or "", "purpose": st.purpose or "",
+                "tools": tools, "use_model_output": bool(st.use_model_output),
             })
         if len(agents) > body.max_agents:
             raise HTTPException(422, f"plan names {len(agents)} agents but max_agents is {body.max_agents}")
-        plan_doc = {"mode": "plan", "steps": steps_json, "worker_prefix": body.worker_prefix}
+        research_mode = bool(body.research_mode)
+        if research_mode and not any(s.get("kind") == "fact" for s in steps_json):
+            raise HTTPException(422, "research_mode requires at least one fact step")
+        require_sources = bool(body.require_sources) if body.require_sources is not None else bool(research_mode or any_tools)
+        plan_doc = {"mode": "plan", "steps": steps_json, "worker_prefix": body.worker_prefix,
+                    "research_mode": research_mode, "require_sources": require_sources}
         plan_len = len(steps_json)
 
     with get_conn() as conn:
@@ -798,6 +1195,32 @@ def get_run_board(run_id: str):
         proj = conn.execute("SELECT status FROM projects WHERE id = ?", (row["project_id"],)).fetchone()
     return {"schema": "holoio/cairn-run-board/1", "run_id": run_id, "project_id": row["project_id"],
             "project_status": proj["status"] if proj else "missing", **board}
+
+
+@router.get("/{run_id}/sources")
+def get_run_sources(run_id: str, full: int = 0):
+    with get_conn() as conn:
+        row = _get_run(conn, run_id)
+        srcs = _run_sources(conn, run_id, full=bool(full))
+        cits = _run_citations(conn, run_id)
+    return {"schema": "holoio/cairn-run-sources/1", "run_id": run_id, "project_id": row["project_id"],
+            "sources_total": len(srcs), "sources_ok": sum(1 for s in srcs if s.get("ok")),
+            "citations": len(cits), "sources": srcs}
+
+
+@router.get("/{run_id}/citations")
+def get_run_citations(run_id: str):
+    with get_conn() as conn:
+        row = _get_run(conn, run_id)
+        cits = _run_citations(conn, run_id)
+        srcs = {s["id"]: s for s in _run_sources(conn, run_id, full=False)}
+    out = []
+    for c in cits:
+        s = srcs.get(c.get("source_id"), {})
+        out.append({"id": c["id"], "step_no": c["step_no"], "source_id": c["source_id"], "url": c["url"],
+                    "sha256": c["sha256"], "quote": c["quote"], "title": s.get("title"),
+                    "final_url": s.get("final_url"), "fetched_at": s.get("fetched_at"), "created_at": c["created_at"]})
+    return {"schema": "holoio/cairn-run-citations/1", "run_id": run_id, "project_id": row["project_id"], "citations": out}
 
 
 @router.get("/{run_id}/workers")
