@@ -76,5 +76,16 @@
     },
     "amd_local_run": "killed PID 15084/32364/26312 at step ~340 per v0.31 no-duplicate rule; AMD kept free for replay check + first specialist claim",
     "eval_replay": "pending checkpoint copy-off; run fresh seed 8008 on Mac apple_metal + AMD amd_vulkan; also run HoloIO-2 baseline seed 8008 for same-seed comparison"
+  },
+  "specialist_training": {
+    "status": "started_on_amd_cpu",
+    "pid": 27328,
+    "claim_hash": "5bd90bbcd8d947b23ac16d52b9091ba5fe019f055f816674a9170365c8a19dce",
+    "base": "Qwen/Qwen3.5-0.8B",
+    "family": "knowledge-citation",
+    "seed": 8101,
+    "steps_bounded": 10,
+    "script": "scripts/train_specialist_lora.py",
+    "deps": "uv pip install transformers peft accelerate safetensors into .venv-gpu"
   }
 }

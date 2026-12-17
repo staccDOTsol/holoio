@@ -1,0 +1,23 @@
+{
+  "schema": "holoio/budget_policy/1",
+  "generated_at_unix": 1797474546,
+  "provider_budgets": {
+    "cherry": {
+      "balance_eur": 649.84,
+      "half_balance_eur": 324.92,
+      "live_30d_reserve_eur": 425.95,
+      "effective_cap_eur": 223.89,
+      "rule": "min(half balance, balance - 30d live reserve)"
+    },
+    "runpod": {
+      "balance_usd": null,
+      "half_balance_usd": null,
+      "rule": "half RunPod balance",
+      "api_note": "RunPod v2 API /billing exposes 31-day spend totals ($137.18) but no balance field; set RUNPOD_BALANCE_USD env when known and enforce half via provisioner",
+      "current_pod_cost_usd_hr": 0.89,
+      "pod_id": "jqa3cnepcz8p7c",
+      "spend_31d_usd": 137.18
+    }
+  },
+  "status": "cherry_cap_recorded_runpod_balance_api_unavailable"
+}
