@@ -7617,6 +7617,7 @@ async function __holoioChatIntercept(request, env, ctx) {
             const hk = extractHolosolSessionToken(request, null);
             const cres = await env.HOLOSOL_BILLING.consume(hk.token, false);
             if (!cres.valid || cres.charged !== 2) return __holoioChatError(route, 402, "insufficient_balance", "Check your key balance at /api/v1/key.", requested);
+            await __holoRecordPaidCall(0.0001, "holoio-vision", "aichat edge", "stacc", "prepay_credits");
             __vHdrs["X-Holosol-Credits-Charged"] = "2";
             if (cres.remaining !== undefined) __vHdrs["X-Holosol-Credits-Remaining"] = String(cres.remaining);
           } catch (e) { return unavailable(); }
@@ -7638,6 +7639,7 @@ async function __holoioChatIntercept(request, env, ctx) {
             const hk = extractHolosolSessionToken(request, null);
             const cres = await env.HOLOSOL_BILLING.consume(hk.token, false);
             if (!cres.valid || cres.charged !== 2) return __holoioChatError(route, 402, "insufficient_balance", "Check your key balance at /api/v1/key.", requested);
+            await __holoRecordPaidCall(0.0001, "holoio-chat", "aichat edge", "stacc", "prepay_credits");
             const hh2 = new Headers(__qResp.headers);
             hh2.set("X-Aichat-Rail", "holosol_prepaid_key");
             hh2.set("X-Holosol-Credits-Charged", "2");
@@ -7759,6 +7761,7 @@ async function __holoioChatIntercept(request, env, ctx) {
       const hkey = extractHolosolSessionToken(request, null);
       const result = await env.HOLOSOL_BILLING.consume(hkey.token, false);
       if (!result.valid || result.charged !== 2) return __holoioChatError(route, 402, "insufficient_balance", "Check your key balance at /api/v1/key.", modelId, receipt);
+      await __holoRecordPaidCall(0.0001, modelId, "chi-1/lt-1", "stacc", "prepay_credits");
       sess.trial = result.trial; sess.creditsCharged = String(result.charged); sess.creditsRemaining = String(result.remaining);
     } catch (e) { return unavailable(); }
   }
@@ -7855,6 +7858,17 @@ const __RPC_FALLBACKS = {
   arbitrum: ["https://arbitrum-one-rpc.publicnode.com", "https://arb1.arbitrum.io/rpc"],
   bnb: ["https://bsc-rpc.publicnode.com", "https://bsc-dataseed.binance.org"]
 };
+async function __holoRecordPaidCall(amountUsd, model, node, operator, railId) {
+  try {
+    const ref = "model=" + String(model || "unknown") + ";node=" + String(node || "unknown") + ";operator=" + String(operator || "stacc");
+    const headers = { "content-type": "application/json", accept: "application/json", "user-agent": "aichat.fyi-ledger/1" };
+    const or = await fetch("https://rpc.holosol.xyz/holoio/v1/obligations", { method: "POST", headers, body: JSON.stringify({ plan_id: "payg", rail_id: railId || "prepay_credits", rail_ref: ref, amount_usd: amountUsd }) });
+    const oj = await or.json().catch(() => null);
+    if (or.ok && oj && oj.id) {
+      await fetch("https://rpc.holosol.xyz/holoio/v1/obligations/" + encodeURIComponent(oj.id) + "/paid", { method: "POST", headers, body: JSON.stringify({ rail_ref: ref }) });
+    }
+  } catch (e) {}
+}
 async function __holoGrantPrepaid(credits, usd, grantId, sourceChain, payerLabel, topUpToken) {
   try {
     const body = { op: "grant", credits, usd, grantId, sourceChain, payerLabel };

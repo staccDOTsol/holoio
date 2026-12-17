@@ -371,6 +371,27 @@ async function handleEarnings(request, env) {
   const paidUsd = paid.reduce((sum, o) => sum + (Number(o.paid_usd) || 0), 0);
   const pendingBurn = obligations.filter((o) => o && (o.settlement_state === "pending_burn" || o.settlement_state === "paid_pending_burn")).reduce((sum, o) => sum + (Number(o.burn_usd) || 0), 0);
   const verifiedBurn = obligations.filter((o) => o && o.burn_verified === true).reduce((sum, o) => sum + (Number(o.burn_usd) || 0), 0);
+  const parseRef = (ref) => {
+    const out = {};
+    String(ref || "").split(";").forEach((part) => {
+      const ix = part.indexOf("=");
+      if (ix > 0) out[part.slice(0, ix).trim()] = part.slice(ix + 1).trim();
+    });
+    return out;
+  };
+  const nodeAgg = {}, modelAgg = {};
+  for (const o of paid) {
+    const a = parseRef(o.rail_ref);
+    const mkey = a.model || "unattributed", nkey = a.node || "unattributed";
+    for (const [bucket, key] of [[nodeAgg, nkey], [modelAgg, mkey]]) {
+      if (!bucket[key]) bucket[key] = { paid_calls: 0, paid_usd: 0, verified_usd: 0, experts_usd: 0, burn_usd: 0 };
+      bucket[key].paid_calls += 1;
+      bucket[key].paid_usd += Number(o.paid_usd) || 0;
+      bucket[key].verified_usd += Number(o.verified_usd) || 0;
+      bucket[key].experts_usd += Number(o.experts_usd) || 0;
+      bucket[key].burn_usd += Number(o.burn_usd) || 0;
+    }
+  }
   const modelsList = Array.isArray(models?.data) ? models.data.filter((m) => m && m.listed !== false).map((m) => String(m.id)) : [];
   const payload = {
     service: "holoio-earnings/1",
@@ -392,9 +413,15 @@ async function handleEarnings(request, env) {
       runners: Array.isArray(bench.runners) ? bench.runners.map((r) => ({ box: r.box, last_heartbeat_unix: r.last_heartbeat_unix ?? null })) : []
     } : null,
     listed_models: modelsList,
-    nodes: EARNINGS_NODES.map((n) => ({ ...n, paid_calls: 0, earned_verified_usd: 0, pending_burn_usd: 0 })),
-    models: EARNINGS_MODELS.map((m) => ({ ...m, operator: "stacc", paid_calls: 0, earned_verified_usd: 0, pending_burn_usd: 0 })),
-    note: "Payment ledger is real. 0 paid obligations so far, so every operator, node and model has earned $0 verified. Free chat and free helpers earn nothing. Bench work is shown separately and is self-run."
+    nodes: EARNINGS_NODES.map((n) => {
+      const a = nodeAgg[n.node] || { paid_calls: 0, paid_usd: 0, verified_usd: 0, experts_usd: 0, burn_usd: 0 };
+      return { ...n, paid_calls: a.paid_calls, paid_usd: a.paid_usd, earned_verified_usd: a.verified_usd, experts_usd: a.experts_usd, pending_burn_usd: a.burn_usd };
+    }).concat(Object.keys(nodeAgg).filter((k) => !EARNINGS_NODES.some((n) => n.node === k)).map((k) => ({ operator: "unattributed", node: k, region: "ledger", role: "paid call", models: [], status: "ledger", ...nodeAgg[k] }))),
+    models: EARNINGS_MODELS.map((m) => {
+      const a = modelAgg[m.id] || { paid_calls: 0, paid_usd: 0, verified_usd: 0, experts_usd: 0, burn_usd: 0 };
+      return { ...m, operator: "stacc", paid_calls: a.paid_calls, paid_usd: a.paid_usd, earned_verified_usd: a.verified_usd, experts_usd: a.experts_usd, pending_burn_usd: a.burn_usd };
+    }).concat(Object.keys(modelAgg).filter((k) => !EARNINGS_MODELS.some((m) => m.id === k)).map((k) => ({ id: k, domain: "ledger", nodes: [], status: "ledger", operator: "unattributed", work: "paid ledger calls", ...modelAgg[k] }))),
+    note: "Payment ledger is real and paid calls are attributed by model, node and operator. Free chat and free helpers earn nothing; Cheap mode and paid API calls spend 2 credits ($0.0001) and create a paid obligation (20% burn, 15% verified work, 50% experts/lineage, 15% operator treasury). Bench work is separate and self-run."
   };
   const body = JSON.stringify(payload);
   await storeCache(cache, cacheKey, body, 20, false, null);

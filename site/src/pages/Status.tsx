@@ -274,7 +274,9 @@ export function StatusPage() {
                     <th scope="col" className="text-left font-medium text-muted">Models</th>
                     <th scope="col" className="text-left font-medium text-muted">Status</th>
                     <th scope="col" className="text-left font-medium text-muted">Paid calls</th>
-                    <th scope="col" className="text-left font-medium text-muted">Earned verified</th>
+                    <th scope="col" className="text-left font-medium text-muted">Paid USD</th>
+                    <th scope="col" className="text-left font-medium text-muted">Work pool</th>
+                    <th scope="col" className="text-left font-medium text-muted">Lineage pool</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -287,7 +289,9 @@ export function StatusPage() {
                       <td className="text-muted">{n.models.join(", ")}</td>
                       <td className="text-muted">{n.status}</td>
                       <td className="text-muted">{n.paid_calls}</td>
+                      <td className="text-muted">{fmtUsd(n.paid_usd ?? 0)}</td>
                       <td className="text-muted">{fmtUsd(n.earned_verified_usd)}</td>
+                      <td className="text-muted">{fmtUsd(n.experts_usd ?? 0)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -303,7 +307,9 @@ export function StatusPage() {
                     <th scope="col" className="text-left font-medium text-muted">Nodes</th>
                     <th scope="col" className="text-left font-medium text-muted">Status</th>
                     <th scope="col" className="text-left font-medium text-muted">Paid calls</th>
-                    <th scope="col" className="text-left font-medium text-muted">Earned verified</th>
+                    <th scope="col" className="text-left font-medium text-muted">Paid USD</th>
+                    <th scope="col" className="text-left font-medium text-muted">Work pool</th>
+                    <th scope="col" className="text-left font-medium text-muted">Lineage pool</th>
                     <th scope="col" className="text-left font-medium text-muted">Work / evidence</th>
                   </tr>
                 </thead>
@@ -315,7 +321,9 @@ export function StatusPage() {
                       <td className="text-muted">{m.nodes.join(", ")}</td>
                       <td className="text-muted">{m.status}</td>
                       <td className="text-muted">{m.paid_calls}</td>
+                      <td className="text-muted">{fmtUsd(m.paid_usd ?? 0)}</td>
                       <td className="text-muted">{fmtUsd(m.earned_verified_usd)}</td>
+                      <td className="text-muted">{fmtUsd(m.experts_usd ?? 0)}</td>
                       <td className="text-muted">{m.work}</td>
                     </tr>
                   ))}

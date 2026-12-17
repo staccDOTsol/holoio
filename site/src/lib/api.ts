@@ -147,8 +147,8 @@ export type EarningsInfo = {
   ledger: { obligations: number; paid_obligations: number; paid_usd: number; pending_burn_usd: number; burned_verified_usd: number; split_bps?: Record<string, number> | null; live_status?: string | null } | null;
   bench: { cycle_id: string | null; model: string | null; items_scored: number | null; suites_done: number | null; total_suites: number | null; protocol_ok: number | null; protocol_n: number | null; usd_so_far: number | null; counts?: Record<string, number> | null; runners?: Array<{ box: string; last_heartbeat_unix: number | null }> } | null;
   listed_models: string[];
-  nodes: Array<{ operator: string; node: string; region: string; role: string; models: string[]; status: string; paid_calls: number; earned_verified_usd: number; pending_burn_usd: number }>;
-  models: Array<{ id: string; domain: string; nodes: string[]; status: string; operator: string; paid_calls: number; earned_verified_usd: number; pending_burn_usd: number; work: string }>;
+  nodes: Array<{ operator: string; node: string; region: string; role: string; models: string[]; status: string; paid_calls: number; paid_usd?: number; earned_verified_usd: number; experts_usd?: number; pending_burn_usd: number }>;
+  models: Array<{ id: string; domain: string; nodes: string[]; status: string; operator: string; paid_calls: number; paid_usd?: number; earned_verified_usd: number; experts_usd?: number; pending_burn_usd: number; work: string }>;
   note: string | null;
   updated_unix?: number | null;
 };
