@@ -1,0 +1,312 @@
+{
+  "schema": "holoio/aichat_chat_receipt_probe/1",
+  "generated_unix": 1797497144,
+  "endpoint": "https://aichat.fyi/v1/chat/completions",
+  "header_name": "X-Holo-Receipt",
+  "receipt_format": "hr1.<kid>.<b64u(canonical-json receipt)>.<b64u(HMAC-SHA256)>",
+  "key_id": "aichat-edge",
+  "cases": {
+    "auto_specialist_json": {
+      "model_requested": "auto",
+      "stream": false,
+      "prompt": "Convert hex 0xff to decimal. Answer with the integer only.",
+      "first": {
+        "http": 200,
+        "content_type": "application/json; charset=utf-8",
+        "resolved_model": "qwen4-35b-a3b/crypto",
+        "specialists": "crypto",
+        "rail": "holosol_prepaid_key",
+        "credits_charged": "2",
+        "credits_remaining": "19918",
+        "response_model": "qwen4-35b-a3b/crypto",
+        "output_preview": "255",
+        "route_chosen": "crypto",
+        "receipt": {
+          "header_present": true,
+          "header_prefix_ok": true,
+          "header_bytes": 439,
+          "body_sha256": "aa8a24b981e678ef2db2653e1e8df0ba9d51a05819a562fd30f60ed2fc1a46c0",
+          "replay": {
+            "ok": true,
+            "checks": {
+              "header_decodes": true,
+              "mac_valid": true,
+              "body_hash_matches": true,
+              "kind_ok": true,
+              "slot_ok": true,
+              "f_ok": true
+            },
+            "error": null
+          },
+          "receipt": {
+            "v": "holo/receipt/1",
+            "kind": "inference",
+            "id": "e8467dfe99db5db97305b28e1dd6b37e30a5ebeb4fdee4d347947a7b8260579a",
+            "slot": 482543162,
+            "f": "holo-f/1",
+            "body": "aa8a24b981e678ef2db2653e1e8df0ba9d51a05819a562fd30f60ed2fc1a46c0",
+            "payment": null,
+            "verification": {
+              "ref": null,
+              "status": "unverified"
+            }
+          },
+          "ok": true,
+          "error": null,
+          "receipt_body_matches_response": true
+        },
+        "error": null
+      },
+      "repeat": {
+        "http": 200,
+        "content_type": "application/json; charset=utf-8",
+        "resolved_model": "qwen4-35b-a3b/crypto",
+        "specialists": "crypto",
+        "rail": "holosol_prepaid_key",
+        "credits_charged": "2",
+        "credits_remaining": "19916",
+        "response_model": "qwen4-35b-a3b/crypto",
+        "output_preview": "255",
+        "route_chosen": "crypto",
+        "receipt": {
+          "header_present": true,
+          "header_prefix_ok": true,
+          "header_bytes": 439,
+          "body_sha256": "43cb999713c1e0ee3455e6729f0c49fe8646b5ae4ce140e15f4642cc5dba32f2",
+          "replay": {
+            "ok": true,
+            "checks": {
+              "header_decodes": true,
+              "mac_valid": true,
+              "body_hash_matches": true,
+              "kind_ok": true,
+              "slot_ok": true,
+              "f_ok": true
+            },
+            "error": null
+          },
+          "receipt": {
+            "v": "holo/receipt/1",
+            "kind": "inference",
+            "id": "09903a01f84f3c18efd0f6646d6d6fd24b5a25ab5e8a714e1161614c8abc82a8",
+            "slot": 482542980,
+            "f": "holo-f/1",
+            "body": "43cb999713c1e0ee3455e6729f0c49fe8646b5ae4ce140e15f4642cc5dba32f2",
+            "payment": null,
+            "verification": {
+              "ref": null,
+              "status": "unverified"
+            }
+          },
+          "ok": true,
+          "error": null,
+          "receipt_body_matches_response": true
+        },
+        "error": null
+      },
+      "ok": true
+    },
+    "graph_chat_json": {
+      "model_requested": "holowire-qwen3.5-9b",
+      "stream": false,
+      "prompt": "Say hi in one word.",
+      "first": {
+        "http": 200,
+        "content_type": "application/json; charset=utf-8",
+        "resolved_model": "holowire-qwen3.5-9b",
+        "specialists": "none",
+        "rail": "holosol_prepaid_key",
+        "credits_charged": "2",
+        "credits_remaining": "19914",
+        "response_model": "holowire-qwen3.5-9b",
+        "output_preview": "Hello",
+        "route_chosen": "holowire-qwen3.5-9b",
+        "receipt": {
+          "header_present": true,
+          "header_prefix_ok": true,
+          "header_bytes": 439,
+          "body_sha256": "b0b58d5e4c6398490d507463f72b5888136a4ebdecc8550d9d4bad763b63799a",
+          "replay": {
+            "ok": true,
+            "checks": {
+              "header_decodes": true,
+              "mac_valid": true,
+              "body_hash_matches": true,
+              "kind_ok": true,
+              "slot_ok": true,
+              "f_ok": true
+            },
+            "error": null
+          },
+          "receipt": {
+            "v": "holo/receipt/1",
+            "kind": "inference",
+            "id": "a8d058ddcb48958e37ed93df3c67ffe7008863b47fd6799e4aeb6f18840d8d25",
+            "slot": 482543203,
+            "f": "holo-f/1",
+            "body": "b0b58d5e4c6398490d507463f72b5888136a4ebdecc8550d9d4bad763b63799a",
+            "payment": null,
+            "verification": {
+              "ref": null,
+              "status": "unverified"
+            }
+          },
+          "ok": true,
+          "error": null,
+          "receipt_body_matches_response": true
+        },
+        "error": null
+      },
+      "repeat": {
+        "http": 200,
+        "content_type": "application/json; charset=utf-8",
+        "resolved_model": "holowire-qwen3.5-9b",
+        "specialists": "none",
+        "rail": "holosol_prepaid_key",
+        "credits_charged": "2",
+        "credits_remaining": "19912",
+        "response_model": "holowire-qwen3.5-9b",
+        "output_preview": "Hello",
+        "route_chosen": "holowire-qwen3.5-9b",
+        "receipt": {
+          "header_present": true,
+          "header_prefix_ok": true,
+          "header_bytes": 439,
+          "body_sha256": "d5f2af86ec7dc3f1129d3931a9e3b323db8b15b9651296b189bb8accbe876ff0",
+          "replay": {
+            "ok": true,
+            "checks": {
+              "header_decodes": true,
+              "mac_valid": true,
+              "body_hash_matches": true,
+              "kind_ok": true,
+              "slot_ok": true,
+              "f_ok": true
+            },
+            "error": null
+          },
+          "receipt": {
+            "v": "holo/receipt/1",
+            "kind": "inference",
+            "id": "42e38628351c7ba9ba946b860443d0132c95f819292647f60a9b520b7aecc4b0",
+            "slot": 482543225,
+            "f": "holo-f/1",
+            "body": "d5f2af86ec7dc3f1129d3931a9e3b323db8b15b9651296b189bb8accbe876ff0",
+            "payment": null,
+            "verification": {
+              "ref": null,
+              "status": "unverified"
+            }
+          },
+          "ok": true,
+          "error": null,
+          "receipt_body_matches_response": true
+        },
+        "error": null
+      },
+      "ok": true
+    },
+    "auto_specialist_stream": {
+      "model_requested": "auto",
+      "stream": true,
+      "prompt": "Convert hex 0xff to decimal. Answer with the integer only.",
+      "first": {
+        "http": 200,
+        "content_type": "text/event-stream; charset=utf-8",
+        "resolved_model": "qwen4-35b-a3b/crypto",
+        "specialists": "crypto",
+        "rail": "holosol_prepaid_key",
+        "credits_charged": "2",
+        "credits_remaining": "19910",
+        "response_model": "qwen4-35b-a3b/crypto",
+        "output_preview": "255",
+        "route_chosen": "crypto",
+        "receipt": {
+          "header_present": true,
+          "header_prefix_ok": true,
+          "header_bytes": 439,
+          "body_sha256": "95c8ce9751698be3fa0b0e5dfa99f72b9a597720cb450c64156d56dce2c0a348",
+          "replay": {
+            "ok": true,
+            "checks": {
+              "header_decodes": true,
+              "mac_valid": true,
+              "body_hash_matches": true,
+              "kind_ok": true,
+              "slot_ok": true,
+              "f_ok": true
+            },
+            "error": null
+          },
+          "receipt": {
+            "v": "holo/receipt/1",
+            "kind": "inference",
+            "id": "e39144197fbb7dc557c4d422172067b0d1484e1814edf9b364f1eb65c11929e2",
+            "slot": 482543243,
+            "f": "holo-f/1",
+            "body": "95c8ce9751698be3fa0b0e5dfa99f72b9a597720cb450c64156d56dce2c0a348",
+            "payment": null,
+            "verification": {
+              "ref": null,
+              "status": "unverified"
+            }
+          },
+          "ok": true,
+          "error": null,
+          "receipt_body_matches_response": true
+        },
+        "error": null
+      },
+      "repeat": {
+        "http": 200,
+        "content_type": "text/event-stream; charset=utf-8",
+        "resolved_model": "qwen4-35b-a3b/crypto",
+        "specialists": "crypto",
+        "rail": "holosol_prepaid_key",
+        "credits_charged": "2",
+        "credits_remaining": "19908",
+        "response_model": "qwen4-35b-a3b/crypto",
+        "output_preview": "255",
+        "route_chosen": "crypto",
+        "receipt": {
+          "header_present": true,
+          "header_prefix_ok": true,
+          "header_bytes": 439,
+          "body_sha256": "3a82bbf886a0d544735d66332fed6b5d3b9364cbaf392e1350be420c290638d8",
+          "replay": {
+            "ok": true,
+            "checks": {
+              "header_decodes": true,
+              "mac_valid": true,
+              "body_hash_matches": true,
+              "kind_ok": true,
+              "slot_ok": true,
+              "f_ok": true
+            },
+            "error": null
+          },
+          "receipt": {
+            "v": "holo/receipt/1",
+            "kind": "inference",
+            "id": "6b599bd605cbce024369a1448345fbc056e7408d634bfa2ea4ab9ead78f23654",
+            "slot": 482543273,
+            "f": "holo-f/1",
+            "body": "3a82bbf886a0d544735d66332fed6b5d3b9364cbaf392e1350be420c290638d8",
+            "payment": null,
+            "verification": {
+              "ref": null,
+              "status": "unverified"
+            }
+          },
+          "ok": true,
+          "error": null,
+          "receipt_body_matches_response": true
+        },
+        "error": null
+      },
+      "ok": true
+    }
+  },
+  "all_ok": true,
+  "note": "self-run live probe; canonical false; payment:null verification:unverified; key from ~/.config/holoio/receipt_keys.json"
+}

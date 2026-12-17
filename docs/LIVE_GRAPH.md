@@ -121,3 +121,11 @@ TS: `fetchGraphModels()`, `selectChatModel()`, `chatGraph()`, `routePrompt()`,
   `cairn_engine_create_project()`, `cairn_engine_add_hint()`,
   `cairn_engine_add_intent()`, `cairn_engine_export()`.
 - CLI: `holo cairn engine projects|show|create|hint|intent|export`.
+
+
+## aichat chat/specialist receipts
+
+- `POST https://aichat.fyi/v1/chat/completions` now returns a signed `X-Holo-Receipt` (`hr1.aichat-edge.<b64u canonical receipt>.<b64u HMAC-SHA256>`) on Auto-routed specialist responses, explicit graph-chat responses, and synthesized SSE stream responses.
+- Receipt fields: `kind: inference`, `slot` finalized Solana slot, `f: holo-f/1`, `body` sha256 of exact response bytes, `payment: null`, `verification: {status: unverified, ref: null}`.
+- Non-streaming intercepted responses now return `content-type: application/json; charset=utf-8` (previously inherited the SSE header).
+- Live replay evidence: `results/aichat_chat_receipt_probe.json` (`scripts/verify_chat_receipt.py`): auto specialist JSON (`qwen4-35b-a3b/crypto` -> `255`), graph chat JSON (`holowire-qwen3.5-9b`), auto specialist stream; each verified twice (first + repeat) with `swarm.real_receipt.replay_check` decode + HMAC (key from `~/.config/holoio/receipt_keys.json`) + body hash + slot + f + kind all true.

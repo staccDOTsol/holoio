@@ -7385,6 +7385,38 @@ function __holoHex(bytes) {
   for (let i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, "0");
   return out;
 }
+async function __holoReceiptHeader(buf, env) {
+  try {
+    const keyHex = (env && env.HOLO_RECEIPT_KEY_HEX) ? String(env.HOLO_RECEIPT_KEY_HEX).trim() : "";
+    if (!keyHex) return null;
+    const slot = await __holoFinalizedSlot();
+    if (!(slot > 0)) return null;
+    const bodyHex = __holoHex(new Uint8Array(await crypto.subtle.digest("SHA-256", buf)));
+    const idBytes = new TextEncoder().encode(bodyHex + "|" + String(slot) + "|" + String(Date.now()) + "|" + Math.random());
+    const id = __holoHex(new Uint8Array(await crypto.subtle.digest("SHA-256", idBytes)));
+    const receipt = { body: bodyHex, f: "holo-f/1", id: id, kind: "inference", payment: null, slot: slot, v: "holo/receipt/1", verification: { ref: null, status: "unverified" } };
+    const payloadB64 = __holoB64u(new TextEncoder().encode(JSON.stringify(receipt)));
+    const kid = (env && env.HOLO_RECEIPT_KEY_ID) ? String(env.HOLO_RECEIPT_KEY_ID) : "aichat-edge";
+    const signingInput = "hr1." + kid + "." + payloadB64;
+    const rawKey = new Uint8Array(keyHex.match(/.{2}/g).map((x) => parseInt(x, 16)));
+    const ck = await crypto.subtle.importKey("raw", rawKey, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const mac = new Uint8Array(await crypto.subtle.sign("HMAC", ck, new TextEncoder().encode(signingInput)));
+    return signingInput + "." + __holoB64u(mac);
+  } catch (e) { return null; }
+}
+async function __holoSignResponse(resp, env) {
+  try {
+    const buf = await resp.arrayBuffer();
+    const h = new Headers(resp.headers);
+    h.delete("X-Holo-Receipt");
+    const rh = await __holoReceiptHeader(buf, env);
+    if (rh) h.set("X-Holo-Receipt", rh);
+    const ex = h.get("Access-Control-Expose-Headers");
+    if (!ex) h.set("Access-Control-Expose-Headers", "X-Holo-Receipt");
+    else if (!/x-holo-receipt/i.test(ex)) h.set("Access-Control-Expose-Headers", ex + ", X-Holo-Receipt");
+    return new Response(buf, { status: resp.status, statusText: resp.statusText, headers: h });
+  } catch (e) { return resp; }
+}
 
 // ---- HoloIO migration bridge: live manifest + payment index + proxy routes ----
 var __holoioBridgeCache = { manifest: null, manifestTs: 0, payments: null, paymentsTs: 0 };
@@ -7688,9 +7720,10 @@ async function __holoioChatIntercept(request, env, ctx) {
         const __gHolo = { source: "holoio", pricing: __gPricing, model: __gModel, specialists: [], route: { chosen: __gModel, method: __gRouteMethod, arrow: __gArrow }, arrow: __gArrow, layers: __gLayers.split(","), value_add: { arrow_routed: Boolean(__gArrow), auto_routed: Boolean(raw.__autoGraphChat), specialist_gated_by_confidence: Boolean(__gArrow && !__gArrow.specialist_used), registry_discovery: true, no_outside_fallback: true, server_side_credits: true, paid_obligation: true, burn_share: "20%" }, canonical: false, self_run: true, verification: { status: "unverified", ref: null } };
         if (raw.stream === true) {
           const __gChunk = { id: __gId, object: "chat.completion.chunk", created: __gNow, model: __gModel, choices: [{ index: 0, delta: { role: "assistant", content: __gContent }, finish_reason: "stop" }], usage: __gUsage, holoio: __gHolo };
-          return new Response("data: " + JSON.stringify(__gChunk) + "\n\ndata: [DONE]\n\n", { status: 200, headers: __gCharged });
+          return await __holoSignResponse(new Response("data: " + JSON.stringify(__gChunk) + "\n\ndata: [DONE]\n\n", { status: 200, headers: __gCharged }), env);
         }
-        return new Response(JSON.stringify({ id: __gId, object: "chat.completion", created: __gNow, model: __gModel, choices: [{ index: 0, message: { role: "assistant", content: __gContent }, finish_reason: "stop" }], usage: __gUsage, holoio: __gHolo }), { status: 200, headers: __gCharged });
+        __gCharged.set("content-type", "application/json; charset=utf-8");
+        return await __holoSignResponse(new Response(JSON.stringify({ id: __gId, object: "chat.completion", created: __gNow, model: __gModel, choices: [{ index: 0, message: { role: "assistant", content: __gContent }, finish_reason: "stop" }], usage: __gUsage, holoio: __gHolo }), { status: 200, headers: __gCharged }), env);
       }
       const __isSpecialist = Boolean(/^specialist:/.test(String(entry.domain || "")) || /\/specialist\/?$/.test(String(entry.endpoint || "")));
       if (__isSpecialist) {
@@ -7749,9 +7782,10 @@ async function __holoioChatIntercept(request, env, ctx) {
         const __sUsage = { prompt_tokens: Math.max(1, Math.ceil(__sPrompt.length / 4)), completion_tokens: Math.max(1, Math.ceil(__sContent.length / 4)) }; __sUsage.total_tokens = __sUsage.prompt_tokens + __sUsage.completion_tokens;
         if (raw.stream === true) {
           const __sChunk = { id: __sId, object: "chat.completion.chunk", created: __sNow, model: __sModel, choices: [{ index: 0, delta: { role: "assistant", content: __sContent }, finish_reason: "stop" }], usage: __sUsage, holoio: __sHolo };
-          return new Response("data: " + JSON.stringify(__sChunk) + "\n\ndata: [DONE]\n\n", { status: 200, headers: __sCharged });
+          return await __holoSignResponse(new Response("data: " + JSON.stringify(__sChunk) + "\n\ndata: [DONE]\n\n", { status: 200, headers: __sCharged }), env);
         }
-        return new Response(JSON.stringify({ id: __sId, object: "chat.completion", created: __sNow, model: __sModel, choices: [{ index: 0, message: { role: "assistant", content: __sContent }, finish_reason: "stop" }], usage: __sUsage, holoio: __sHolo }), { status: 200, headers: __sCharged });
+        __sCharged.set("content-type", "application/json; charset=utf-8");
+        return await __holoSignResponse(new Response(JSON.stringify({ id: __sId, object: "chat.completion", created: __sNow, model: __sModel, choices: [{ index: 0, message: { role: "assistant", content: __sContent }, finish_reason: "stop" }], usage: __sUsage, holoio: __sHolo }), { status: 200, headers: __sCharged }), env);
       }
       const __helperId = String(entry.holoio_id || entry.id || requested);
       const __isHelper = Boolean(entry.helper || /helper/.test(String(entry.domain || "")) || String(entry.model || "").indexOf("cloudflare/") === 0 || String(entry.id || "").indexOf("cloudflare/") === 0);
@@ -8453,21 +8487,8 @@ var worker_default = {
     }
     h.delete("X-Holo-Receipt");
     try {
-      const keyHex = (env && env.HOLO_RECEIPT_KEY_HEX) ? String(env.HOLO_RECEIPT_KEY_HEX).trim() : "";
-      const slot = await __holoFinalizedSlot();
-      if (keyHex && slot > 0) {
-        const bodyHex = __holoHex(new Uint8Array(await crypto.subtle.digest("SHA-256", buf)));
-        const idBytes = new TextEncoder().encode(bodyHex + "|" + String(slot) + "|" + String(Date.now()) + "|" + Math.random());
-        const id = __holoHex(new Uint8Array(await crypto.subtle.digest("SHA-256", idBytes)));
-        const receipt = { body: bodyHex, f: "holo-f/1", id: id, kind: "inference", payment: null, slot: slot, v: "holo/receipt/1", verification: { ref: null, status: "unverified" } };
-        const payloadB64 = __holoB64u(new TextEncoder().encode(JSON.stringify(receipt)));
-        const kid = (env && env.HOLO_RECEIPT_KEY_ID) ? String(env.HOLO_RECEIPT_KEY_ID) : "aichat-edge";
-        const signingInput = "hr1." + kid + "." + payloadB64;
-        const rawKey = new Uint8Array(keyHex.match(/.{2}/g).map((x) => parseInt(x, 16)));
-        const ck = await crypto.subtle.importKey("raw", rawKey, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-        const mac = new Uint8Array(await crypto.subtle.sign("HMAC", ck, new TextEncoder().encode(signingInput)));
-        h.set("X-Holo-Receipt", signingInput + "." + __holoB64u(mac));
-      }
+      const rh = await __holoReceiptHeader(buf, env);
+      if (rh) h.set("X-Holo-Receipt", rh);
     } catch (e) {
       h.delete("X-Holo-Receipt");
     }
