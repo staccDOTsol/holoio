@@ -421,7 +421,7 @@ def build():
     add("M07", "19", "HoloIO-5/6/7 finish training, fetch checkpoints, eval fresh seed, publish per rung", "miss",
         "H5/H6/H7 training incomplete; no final checkpoints/evals/published cards", "Rungs unfinished", "high")
     add("M08", "19", "Compute/budget rules: base conditions, cap=min(half Cherry balance, balance-30d live reserve); RunPod half balance; provision/train/copy/delete; kill empty log 15m; record server id/hours/cost", "partial",
-        "results/budget_policy.json + cherry_budget_cairn.json + runpod_reaper.log/reaper script; pods show multiple concurrent train servers; no full per-rung cost records on all cards",
+        "results/budget_policy.json + cherry_budget_cairn.json + runpod_reaper.log/reaper script; results/pod_cost_ledger.json live GraphQL 4 pods (2 running $1.47/hr; 2 exited cost unknown), Cherry cap formula validated (223.89 EUR), RunPod balance null and 31d spend mismatch noted; no full per-rung historical cost records",
         "Multiple concurrent rented servers; budget/cost records incomplete", "high")
     add("M09", "19", "Base default abliterated (rank-1 refusal adapter on stock base); quantized repos never bases; receipt names base+adapter", "partial",
         "Abliteration artifacts/evals (results/abliteration_eval.json etc); quantized GGUF rejected as base in intake; live served HoloIO-1 no adapter field; Qwen ablit adapter not served exact",
@@ -446,7 +446,7 @@ def build():
     add("M17", "19", "Runner watchdog: systemd Restart=always; runner publishing nothing 10min while items wait is killed/restarted and restart logged on bench page", "partial",
         "site Bench.tsx stale heartbeat threshold 600s; systemd services exist; restart log on page not verified", "Watchdog kill/restart log not proven", "med")
     add("M18", "19", "Cherry boxes run HoloIO work on spare capacity; hourly rentals cap; generator check distinct examples published before train; stop step10k if fixed-seed under bar; keys on servers only signer+memo wallet", "partial",
-        "results/budget_policy.json, holoio3_v2_generator_check.json, runpod_reaper; H5/H6/H7 still running; keys on servers not audited recently",
+        "results/budget_policy.json, holoio3_v2_generator_check.json, runpod_reaper; results/server_key_audit.json audits lt-1/chi-1: /etc/holoio/keys only signer holo-gw, memo-pin wallet 331n... (dust 0.0089 SOL), HMAC receipt keys, HF token; no /etc/holio or /root/.config/solana wallets; H5/H6/H7 incomplete",
         "Generator/keys/server budget compliance partial; H5/H6/H7 incomplete", "high")
     add("M19", "19", "Whole bench index every cycle, all suites started in parallel across chi-1/lt-1/fullstacc-radio; missing harness still row (harness pending); other side HoloIO only for protocol rows/unmatched otherwise", "partial",
         "Live bench: index_suites=71, harness_pending=43, holoio_only=11, not_matched=17, status running; runners only chi-1+lt-1 visible (no fullstacc-radio)",

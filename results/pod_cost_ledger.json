@@ -1,0 +1,262 @@
+{
+  "schema": "holoio/pod_cost_ledger/1",
+  "generated_unix": 1797532098,
+  "generated_at_utc": "2026-12-17T18:28:18Z",
+  "sources": {
+    "runpod_graphql": "https://api.runpod.io/graphql (query myself.pods; auth from ~/.runpod.key, key not recorded)",
+    "runpod_v2_billing": "https://api.runpod.io/v2/billing (auth from ~/.runpod.key)",
+    "local_files": [
+      "results/budget_policy.json",
+      "results/cherry_budget_cairn.json",
+      "results/runpod_reaper.log",
+      "results/runpod_reaper.json (absent)",
+      "results/holoio3_pipeline.json",
+      "results/holoio3_runpod_log.json",
+      "results/holoio3_runpod_train.jsonl",
+      "results/holoio3_v2_runpod_train.jsonl",
+      "results/holoio3_v4_train_final.jsonl",
+      "results/specialist_train.log",
+      "results/train_phase1.log",
+      "results/train_holoio2.log"
+    ]
+  },
+  "pods": [
+    {
+      "server_id": "8b6pdgugxkfep5",
+      "name": "aichat-fyi-web-recovery",
+      "status": "RUNNING",
+      "desired_status": "RUNNING",
+      "cost_per_hr": 0.08,
+      "cost_per_hr_usd": 0.08,
+      "created_at": "2026-12-12T19:05:51.654Z",
+      "last_started_at": "2026-12-17T15:17:43.142Z",
+      "machine": {
+        "id": "bcavontgzrae",
+        "pod_host_id": "8b6pdgugxkfep5-64411eec",
+        "gpu_type_id": "unknown",
+        "location": "US",
+        "data_center_id": "US-NC-1"
+      },
+      "runtime_uptime_seconds": 11408,
+      "uptime_hours": 3.169,
+      "estimated_cost_usd": 0.25,
+      "cost_basis": "runtime.uptimeInSeconds / 3600 * costPerHr; current runtime instance since lastStartedAt only, not lifetime/historical billing"
+    },
+    {
+      "server_id": "xcsnm6iagj9323",
+      "name": "holoio-qwen4-specialists",
+      "status": "RUNNING",
+      "desired_status": "RUNNING",
+      "cost_per_hr": 1.39,
+      "cost_per_hr_usd": 1.39,
+      "created_at": "2026-12-17T15:52:05.059Z",
+      "last_started_at": "2026-12-17T15:52:05.054Z",
+      "machine": {
+        "id": "xo9qi88ralrm",
+        "pod_host_id": "xcsnm6iagj9323-6441236c",
+        "gpu_type_id": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+        "location": "US",
+        "data_center_id": "US-NE-1"
+      },
+      "runtime_uptime_seconds": 9235,
+      "uptime_hours": 2.565,
+      "estimated_cost_usd": 3.57,
+      "cost_basis": "runtime.uptimeInSeconds / 3600 * costPerHr; current runtime instance since lastStartedAt only, not lifetime/historical billing"
+    },
+    {
+      "server_id": "6ns12lqv6v9ca2",
+      "name": "interim_amethyst_smelt",
+      "status": "EXITED",
+      "desired_status": "EXITED",
+      "cost_per_hr": 0.16,
+      "cost_per_hr_usd": 0.16,
+      "created_at": "2026-11-15T17:45:17.312Z",
+      "last_started_at": "2026-11-15T17:45:17.293Z",
+      "machine": {
+        "id": "kr0g6hc8c6uv",
+        "pod_host_id": "6ns12lqv6v9ca2-6441140c",
+        "gpu_type_id": "unknown",
+        "location": "IS",
+        "data_center_id": "EUR-IS-1"
+      },
+      "runtime_uptime_seconds": null,
+      "uptime_hours": "unknown",
+      "estimated_cost_usd": "unknown",
+      "cost_basis": "runtime is null for exited pod; API exposes no uptime/hours; historical cost unknown (not assumed zero)"
+    },
+    {
+      "server_id": "8cywqp6adpe5oc",
+      "name": "qwencoin-seed",
+      "status": "EXITED",
+      "desired_status": "EXITED",
+      "cost_per_hr": 0.14,
+      "cost_per_hr_usd": 0.14,
+      "created_at": "2026-11-24T14:46:02.200Z",
+      "last_started_at": "2026-11-24T14:46:02.194Z",
+      "machine": {
+        "id": "20735s8jbxmx",
+        "pod_host_id": "8cywqp6adpe5oc-64411824",
+        "gpu_type_id": "unknown",
+        "location": "IS",
+        "data_center_id": "EUR-IS-1"
+      },
+      "runtime_uptime_seconds": null,
+      "uptime_hours": "unknown",
+      "estimated_cost_usd": "unknown",
+      "cost_basis": "runtime is null for exited pod; API exposes no uptime/hours; historical cost unknown (not assumed zero)"
+    }
+  ],
+  "totals": {
+    "pods_returned_by_api": 4,
+    "running_pods": 2,
+    "running_cost_per_hr_usd": 1.47,
+    "running_current_runtime_estimated_cost_usd": 3.82,
+    "exited_pods": 2,
+    "exited_pods_total_cost_usd": "unknown",
+    "exited_pods_note": "2 exited pods have runtime=null in GraphQL; uptime_hours and estimated_cost_usd are marked unknown, not zero"
+  },
+  "referenced_pods_not_in_current_api": [
+    {
+      "server_id": "jqa3cnepcz8p7c",
+      "name": "holoio-3 RunPod RTX 4090 (per results/holoio3_pipeline.json)",
+      "status": "not present in current API (terminated/removed)",
+      "cost_per_hr_usd": 0.89,
+      "created_at": "2026-12-17T02:23:01Z",
+      "uptime_hours": "unknown",
+      "estimated_cost_usd": "unknown",
+      "evidence": "results/holoio3_pipeline.json (training.runpod_pod_id, cost_per_hr_usd=0.89, created_at=2026-12-17T02:23:01Z, pod terminated after step 2500); results/budget_policy.json snapshot pod_id=jqa3cnepcz8p7c",
+      "note": "Pod no longer returned by RunPod; no runtime/uptime or per-pod billing available; cost not invented."
+    },
+    {
+      "server_id": "4u58rnujjosxjx",
+      "name": "HoloIO-3 v2 reaper target",
+      "status": "not present in current API (terminated/removed)",
+      "cost_per_hr_usd": "unknown",
+      "created_at": "unknown",
+      "uptime_hours": "unknown",
+      "estimated_cost_usd": "unknown",
+      "evidence": "results/runpod_reaper.log reaper_start 2026-12-17T03:04:44Z, last poll 2026-12-17T03:24:27Z step 11560; results/runpod_reaper.json absent; final v2 train log absent",
+      "note": "Pod not in current API; reaper log incomplete (no reaper_done/terminate lines); cost not invented."
+    }
+  ],
+  "budget_policy": {
+    "path": "results/budget_policy.json",
+    "present": true,
+    "schema": "holoio/budget_policy/1",
+    "generated_at_unix": 1797474546,
+    "generated_at_utc": "2026-12-17T02:29:06Z",
+    "age_hours_at_audit": 15.99,
+    "status_field": "cherry_cap_recorded_runpod_balance_api_unavailable",
+    "cherry": {
+      "balance_eur": 649.84,
+      "half_balance_eur": 324.92,
+      "live_30d_reserve_eur": 425.95,
+      "effective_cap_eur": 223.89,
+      "rule": "min(half balance, balance - 30d live reserve)",
+      "recomputed_min_half_balance_balance_minus_reserve_eur": 223.89,
+      "cap_arithmetic_valid": true
+    },
+    "cherry_budget_cairn": {
+      "path": "results/cherry_budget_cairn.json",
+      "schema": "holoio/ladder_budget/1",
+      "read_at_unix": 1797473914,
+      "cherry_team_id": 159427,
+      "cherry_balance_eur": 649.84,
+      "cap_half_balance_eur": 324.92,
+      "live_servers_30d_reserve_eur": 425.95,
+      "usable_cap_eur": 223.89,
+      "cairn_valid_recorded": true,
+      "claim_hash_matches_transport_hash": true,
+      "values_match_policy": true,
+      "claim_hash": "4c784031af12295806525cfb11b90e9374b4d25e66eef465e2f810a3566c9458",
+      "note": "cairn_valid is the recorded field; signature/lease freshness not independently re-verified in this audit"
+    },
+    "runpod": {
+      "balance_usd": null,
+      "half_balance_usd": null,
+      "half_balance_cap_verifiable": false,
+      "rule": "half RunPod balance",
+      "api_note": "RunPod v2 API /billing exposes 31-day spend totals ($137.18) but no balance field; set RUNPOD_BALANCE_USD env when known and enforce half via provisioner",
+      "snapshot_pod_id": "jqa3cnepcz8p7c",
+      "snapshot_pod_present_in_current_api": false,
+      "snapshot_current_pod_cost_usd_hr": 0.89,
+      "live_running_pods_cost_usd_hr": 1.47,
+      "current_pod_cost_snapshot_matches_live": false,
+      "live_v2_billing": {
+        "endpoint": "https://api.runpod.io/v2/billing",
+        "window_start": "2026-11-17T00:00:00Z",
+        "window_end": "2026-12-18T00:00:00Z",
+        "bucket_size": "day",
+        "record_count": 31,
+        "totals_usd": {
+          "total_amount": 302.90703122144987,
+          "pod_gpu_amount": 204.39355241311932,
+          "pod_cpu_amount": 90.22431194316596,
+          "pod_disk_amount": 2.9625000931482646,
+          "storage_standard_amount": 5.326666772016324,
+          "storage_high_performance_amount": 0,
+          "serverless_fee_amount": 0,
+          "endpoint_amount": 0
+        },
+        "balance_field_present": false,
+        "per_pod_breakdown_present": false
+      },
+      "policy_spend_31d_usd": 137.18,
+      "live_31d_total_usd": 302.90703122144987,
+      "spend_31d_matches_live_billing": false,
+      "spend_31d_delta_usd": 165.73
+    },
+    "validity": {
+      "schema_present": true,
+      "cherry_cap_formula_and_arithmetic_valid": true,
+      "cherry_cairn_values_consistent": true,
+      "runpod_half_balance_rule_present_but_not_verifiable": true,
+      "runpod_pod_cost_snapshot_current": false,
+      "runpod_31d_spend_matches_live_billing": false,
+      "overall": "cherry_cap_valid; runpod_half_balance_unverifiable; runpod_pod_cost_and_31d_spend_snapshot_stale_vs_live_api"
+    }
+  },
+  "evidence_files": {
+    "runpod_reaper_log": {
+      "path": "results/runpod_reaper.log",
+      "present": true,
+      "line_count": 55,
+      "poll_line_count": 54,
+      "first_line": "2026-12-17T03:04:44Z reaper_start 4u58rnujjosxjx expected_steps 20000",
+      "last_line": "2026-12-17T03:24:27Z poll pod RUNNING last_step 11560 loss 0.00042",
+      "reaper_done_seen": false,
+      "checkpoint_copied_seen": false,
+      "terminate_action_seen": false,
+      "associated_pod_id": "4u58rnujjosxjx",
+      "associated_pod_in_current_api": false,
+      "objective_note": "log last poll at step 11560 (expected 20000); no reaper_done/terminate/checkpoint_copied lines; results/runpod_reaper.json missing"
+    },
+    "runpod_reaper_json_present": false,
+    "runpod_reaper_json_note": "absent; reaper script writes it only after checkpoint copy + terminate",
+    "runpod_training_logs": [],
+    "other_training_logs": [
+      {
+        "path": "results/specialist_train.log",
+        "present": true,
+        "line_count": 144,
+        "first_line": "{\"phase\": \"load\", \"model\": \"Qwen/Qwen3.5-0.8B\", \"device\": \"cuda\", \"categories\": [\"reasoning-decision\", \"coding\", \"structured-output\", \"science-medical\", \"security\", \"language\", \"crypto\", \"finance\", \"agent-harness\", \"knowledge-citation\"]}",
+        "last_line": "{\"phase\": \"done\", \"out_dir\": \"/workspace/specialists/qwen3.5-0.8b\", \"summary\": \"/workspace/specialist_speedrun.json\", \"improved\": 10, \"total\": 10, \"elapsed_s\": 185.3}",
+        "estimated_cost_usd": "unknown",
+        "cost_note": "specialist training log has GPU/cuda device and elapsed 185.3s but no pod id, $/hr, or billing interval; cost unknown"
+      }
+    ]
+  },
+  "honest_checks": [
+    "RunPod GraphQL returned 4 pods: 2 RUNNING, 2 EXITED. Exited pods have runtime=null; uptime_hours and estimated_cost_usd are recorded as \"unknown\", not fabricated.",
+    "Running pod estimated_cost_usd uses runtime.uptimeInSeconds/3600 * costPerHr; this reflects current runtime instance since lastStartedAt only and is not total lifetime/historical pod billing.",
+    "Two referenced pods (jqa3cnepcz8p7c, 4u58rnujjosxjx) are absent from the current RunPod API; their uptime/cost are unknown and recorded as such.",
+    "results/runpod_reaper.json is missing; runpod_reaper.log ends mid-run at 2026-12-17T03:24:27Z step 11560 of expected 20000 with no reaper_done/terminate_action/checkpoint_copied lines.",
+    "budget_policy.json cherry cap formula checks out: min(649.84/2=324.92, 649.84-425.95=223.89) = 223.89 EUR and matches cherry_budget_cairn.json.",
+    "budget_policy.json RunPod balance is null so half-balance cap cannot be verified from the API; policy itself notes /billing exposes no balance field.",
+    "budget_policy.json RunPod pod snapshot (pod jqa3cnepcz8p7c, $0.89/hr) is stale: that pod is no longer in the API; live RUNNING pods total $1.47/hr (aichat-fyi-web-recovery $0.08 + holoio-qwen4-specialists $1.39).",
+    "budget_policy.json recorded 31d RunPod spend $137.18, while live /v2/billing 2026-11-17..2026-12-18 totals $302.91 (podGpu $204.39, podCpu $90.22, storage $5.33, podDisk $2.96); the snapshot is stale or different-window and does not match live billing.",
+    "Per-pod historical billing breakdown is not exposed by /v2/billing response (only aggregate daily/total records).",
+    "Training logs record elapsed_s but not authoritative pod runtime or per-pod dollar cost; no cost was invented for them.",
+    "budget_policy.json generated_at_unix=1797474546 is 2026-12-17T02:29:06Z, about 15.99 hours before this audit at 2026-12-17T18:28:18Z."
+  ]
+}

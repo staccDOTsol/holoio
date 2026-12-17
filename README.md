@@ -10,6 +10,15 @@ pipeline_tag: text-generation
 > **Models:** [HoloIO-1](https://huggingface.co/staccs/HoloIO-1) · [HoloIO-2](https://huggingface.co/staccs/HoloIO-2) · **Collection:** [HoloIO Lab](https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e) · **Gates:** 1–5 + 7 PASS (self-run), 6 measured/dropped · **No outside verifier yet · Coin not minted**
 <!-- /holoio-bookend-top -->
 
+## Downloads (torrent first, Tor mirror, GitHub fallback)
+
+- Site: https://holoio.app/downloads
+- Tor hidden service mirror: `http://inx57hht3cakte4ym427ob2d5zwswen72hjahjquthvymonzvgf6lzad.onion/`
+- GitHub release: https://github.com/staccDOTsol/holoio/releases/tag/holoio-ladder-20261217
+- Desktop client: `desktop/holoio_desktop.py` (macOS/Linux/Windows packages in the release)
+- Sharded files and torrents: 28 release artifacts in 16 MiB shards with manifests, 56 torrents seeded on lt-1
+- Details: `docs/DOWNLOADS.md`
+
 ## Live gateway update (2026-12-17)
 
 - **158 models / 149 specialist entries** live at `https://rpc.holosol.xyz/v1/models` (availability-discovered, hr1 Ed25519 receipts)

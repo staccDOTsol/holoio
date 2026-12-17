@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Badge } from "@/components/ui/badge";
 import { PAGE_META } from "@/lib/meta";
 import { BenchPage } from "@/pages/Bench";
+import { DownloadsPage } from "@/pages/Downloads";
 import { HomePage } from "@/pages/Home";
 import { ReceiptPage } from "@/pages/Receipt";
 import { RunPage } from "@/pages/Run";
@@ -35,7 +36,7 @@ function RouteEffects() {
 
 export function App() {
   const { pathname } = useLocation();
-  const wide = pathname === "/bench" || pathname === "/why" || pathname === "/whitepaper";
+  const wide = pathname === "/bench" || pathname === "/why" || pathname === "/whitepaper" || pathname === "/downloads";
 
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text">
@@ -56,6 +57,7 @@ export function App() {
             <Route path="/bench" element={<BenchPage />} />
             <Route path="/why" element={<WhyPage />} />
             <Route path="/whitepaper" element={<WhitepaperPage />} />
+            <Route path="/downloads" element={<DownloadsPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>
         </div>

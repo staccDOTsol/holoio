@@ -510,6 +510,23 @@ const PAGES = {
     ],
     absent: ["qwencoin", "Stub"],
   },
+  "/downloads": {
+    title: "Downloads - Holo",
+    h1: "Downloads",
+    required: [
+      "Torrent first. Tor mirror. GitHub release fallback.",
+      "Tor mirror",
+      "Desktop clients",
+      "SDK packages",
+      "Release artifacts",
+      "Magnet",
+      "Torrent",
+      "Shards",
+      "Onion",
+      "GitHub",
+    ],
+    absent: ["aichat", "coin", "holoio.v1", "Stub", "Not yet", "Cherry", "ladder", "5.25M", "weights", "Scored"],
+  },
   "/why": {
     title: "Why us - Holo",
     h1: "Why us",
@@ -638,6 +655,7 @@ const NAV = [
   ["/bench", "Bench"],
   ["/why", "Why us"],
   ["/whitepaper", "Whitepaper"],
+  ["/downloads", "Downloads"],
 ];
 
 const browser = await chromium.launch({
@@ -895,6 +913,12 @@ const mobile = { width: 375, height: 812 };
     const pumpAllowed = route === "/" || route === "/status";
     const allowedExternal = (href) => {
       if (href === PUMP_URL) return pumpAllowed || route === "/whitepaper";
+      if (route === "/downloads") {
+        return /^https:\/\/github\.com\/staccDOTsol\/holoio\/releases\/(tag|download)\/holoio-ladder-20261217\//.test(href) ||
+          href === "https://github.com/staccDOTsol/holoio/releases/tag/holoio-ladder-20261217" ||
+          /^https?:\/\/[a-z2-7]{56}\.onion(\/|$)/.test(href) ||
+          /^magnet:\?/.test(href);
+      }
       if (route === "/whitepaper") {
         return /^https:\/\/(github\.com\/staccDOTsol\/holoio|rpc\.holosol\.xyz\/(v1\/models|holoio\/v1\/payments)|aichat\.fyi\/v1\/models|pump\.fun\/coin\/|holoio\.app\/(bench|whitepaper))/.test(href);
       }
@@ -1198,6 +1222,7 @@ const mobile = { width: 375, height: 812 };
     ["/bench", "Bench", "Bench"],
     ["/why", "Why us", "Why us"],
     ["/whitepaper", "Whitepaper", "Whitepaper"],
+    ["/downloads", "Downloads", "Downloads"],
   ]) {
     await page.locator(`nav a[href="${href}"]`).click();
     await page.waitForURL(`**${href}`);
@@ -1209,8 +1234,8 @@ const mobile = { width: 375, height: 812 };
   record("Footer Holo -> Home", (await page.locator("h1").innerText()) === "Holo" && (await page.locator("nav a[aria-current]").count()) === 0 && (await page.title()) === "Holo");
 
   await page.goBack();
-  await page.waitForURL("**/whitepaper");
-  record("Browser back returns to Whitepaper", (await page.locator("h1").innerText()) === "Whitepaper");
+  await page.waitForURL("**/downloads");
+  record("Browser back returns to Downloads", (await page.locator("h1").innerText()) === "Downloads");
   await page.goForward();
   await page.waitForURL(`${base}/`);
   record("Browser back/forward", (await page.locator("h1").innerText()) === "Holo");
@@ -1219,7 +1244,7 @@ const mobile = { width: 375, height: 812 };
   record("Reload home keeps content & styles", (await page.locator("h1").innerText()) === "Holo" && (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)) === "rgb(10, 10, 11)");
 
   // Deep links load hydrated and match route.
-  for (const route of ["/run", "/specialize", "/receipt", "/status", "/bench", "/why", "/whitepaper"]) {
+  for (const route of ["/run", "/specialize", "/receipt", "/status", "/bench", "/why", "/whitepaper", "/downloads"]) {
     await page.goto(`${base}${route}`, { waitUntil: "load" });
     record(`Deep link ${route}`, (await page.locator("h1").innerText()) === PAGES[route].h1 && (await page.locator('nav a[aria-current="page"]').count()) === 1);
   }

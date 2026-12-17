@@ -1,0 +1,378 @@
+{
+  "schema": "holoio/server_key_audit/1",
+  "generated_unix": 1797532098,
+  "generated_at_utc": "2026-12-17T18:28:18Z",
+  "method": {
+    "transport": "read-only SSH as root to lt-1 and chi-1",
+    "targets": [
+      "root@84.32.151.122 (lt-1)",
+      "root@185.8.107.229 (chi-1)"
+    ],
+    "secrets_policy": "Only file names, modes/owners/sizes, public key ids, derived public keys, and consistency booleans were read out; seed/secret values were never printed or written to results."
+  },
+  "servers": [
+    {
+      "server": "lt-1",
+      "name": "holosol-lt-1",
+      "host": "84.32.151.122",
+      "ssh_ok": true,
+      "remote_hostname": "holosol-lt-1",
+      "checked_at_unix": 1797532101,
+      "key_directories": {
+        "/etc/holio": {
+          "exists": false
+        },
+        "/etc/holoio": {
+          "exists": true,
+          "mode": "0o700",
+          "owner_uid": 0,
+          "entries": [
+            "env",
+            "keys"
+          ]
+        },
+        "/etc/holio/keys": {
+          "exists": false
+        },
+        "/etc/holoio/keys": {
+          "exists": true,
+          "mode": "0o700",
+          "owner_uid": 0,
+          "entries": [
+            "hf_token",
+            "holoio1_ed25519.json",
+            "hooked.json",
+            "receipt_keys.json"
+          ]
+        },
+        "/root/.config/solana": {
+          "exists": false
+        },
+        "/root/.ssh": {
+          "exists": true,
+          "mode": "0o700",
+          "owner_uid": 0,
+          "entries": [
+            "authorized_keys"
+          ]
+        }
+      },
+      "key_files": [
+        {
+          "name": "hf_token",
+          "mode": "0o600",
+          "owner_uid": 0,
+          "size_bytes": 37,
+          "classification": "huggingface_api_token",
+          "secret_material_recorded": false
+        },
+        {
+          "name": "holoio1_ed25519.json",
+          "mode": "0o600",
+          "owner_uid": 0,
+          "size_bytes": 187,
+          "classification": "receipt_signer_ed25519",
+          "key_id": "holo-gw",
+          "public_key_hex": "f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087",
+          "seed_matches_public_key": true,
+          "secret_material_recorded": false
+        },
+        {
+          "name": "hooked.json",
+          "mode": "0o600",
+          "owner_uid": 0,
+          "size_bytes": 230,
+          "classification": "solana_memo_pin_wallet_keypair",
+          "format": "solana_cli_keypair_64_bytes_json",
+          "derived_public_key_base58": "331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth",
+          "seed_matches_public_key": true,
+          "secret_material_recorded": false
+        },
+        {
+          "name": "receipt_keys.json",
+          "mode": "0o600",
+          "owner_uid": 0,
+          "size_bytes": 162,
+          "classification": "hmac_receipt_keys",
+          "key_ids": [
+            "aichat-edge",
+            "holo-gw"
+          ],
+          "secret_material_recorded": false
+        }
+      ],
+      "env_var_names_in_etc_holoio_env": [
+        "CHERRY_API_KEY",
+        "CHERRY_TOKEN",
+        "DEEPSEEK_API_KEY",
+        "HOLOSOL_API_KEY",
+        "OPENROUTER_API_KEY",
+        "RUNPOD_API_KEY"
+      ],
+      "env_values_recorded": false,
+      "wallet_keypair_scan": {
+        "paths_found": [
+          "/etc/holoio/keys/hooked.json"
+        ],
+        "memo_pin_wallet_key_file": "/etc/holoio/keys/hooked.json",
+        "other_wallet_keypair_files": [],
+        "root_config_solana_exists": false
+      },
+      "wallet_keys_exist": true,
+      "memo_wallet": {
+        "present": true,
+        "file": "/etc/holoio/keys/hooked.json",
+        "derived_public_key_base58": "331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth",
+        "seed_matches_public_key": true,
+        "matches_docs_pinned_solana_wallet": true,
+        "role": "memo-pin wallet (docs/HOLOIO1_PUBKEY.json solana_pin_wallet, docs/HOLOIO_MANIFEST_PIN.json solana_wallet)"
+      },
+      "receipt_signer": {
+        "present": true,
+        "file": "/etc/holoio/keys/holoio1_ed25519.json",
+        "key_id": "holo-gw",
+        "public_key_hex": "f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087",
+        "seed_matches_public_key": true,
+        "matches_expected_holo_gw_pubkey": true
+      },
+      "other_key_material_on_server": {
+        "hmac_receipt_keys_file": "/etc/holoio/keys/receipt_keys.json",
+        "hmac_key_ids": [
+          "aichat-edge",
+          "holo-gw"
+        ],
+        "hf_token_file_present": true,
+        "env_api_token_var_names": [
+          "CHERRY_API_KEY",
+          "CHERRY_TOKEN",
+          "DEEPSEEK_API_KEY",
+          "HOLOSOL_API_KEY",
+          "OPENROUTER_API_KEY",
+          "RUNPOD_API_KEY"
+        ],
+        "secret_values_recorded": false
+      },
+      "ssh": {
+        "files": [
+          "authorized_keys"
+        ],
+        "private_key_files": [],
+        "fingerprints": {
+          "authorized_keys": [
+            "256 SHA256:kLL/6xIRchGaUJSg1ujsyuugPXvBGb4HsUEpkcgT+k0 stacc@Jaretts-MacBook-Pro.local (ED25519)",
+            "256 SHA256:Rib1BuI2O7vfC9ogVFgPYqO/Zu5/NyA/5BJt8qwRUms root@holosol-chi-1 (ED25519)"
+          ]
+        }
+      }
+    },
+    {
+      "server": "chi-1",
+      "name": "holosol-chi-1",
+      "host": "185.8.107.229",
+      "ssh_ok": true,
+      "remote_hostname": "holosol-chi-1",
+      "checked_at_unix": 1797532102,
+      "key_directories": {
+        "/etc/holio": {
+          "exists": false
+        },
+        "/etc/holoio": {
+          "exists": true,
+          "mode": "0o700",
+          "owner_uid": 0,
+          "entries": [
+            "env",
+            "keys"
+          ]
+        },
+        "/etc/holio/keys": {
+          "exists": false
+        },
+        "/etc/holoio/keys": {
+          "exists": true,
+          "mode": "0o700",
+          "owner_uid": 0,
+          "entries": [
+            "hf_token",
+            "holoio1_ed25519.json",
+            "hooked.json",
+            "receipt_keys.json"
+          ]
+        },
+        "/root/.config/solana": {
+          "exists": false
+        },
+        "/root/.ssh": {
+          "exists": true,
+          "mode": "0o700",
+          "owner_uid": 0,
+          "entries": [
+            "authorized_keys",
+            "bench_lt1",
+            "bench_lt1.pub",
+            "known_hosts",
+            "known_hosts.old"
+          ]
+        }
+      },
+      "key_files": [
+        {
+          "name": "hf_token",
+          "mode": "0o600",
+          "owner_uid": 0,
+          "size_bytes": 37,
+          "classification": "huggingface_api_token",
+          "secret_material_recorded": false
+        },
+        {
+          "name": "holoio1_ed25519.json",
+          "mode": "0o600",
+          "owner_uid": 0,
+          "size_bytes": 187,
+          "classification": "receipt_signer_ed25519",
+          "key_id": "holo-gw",
+          "public_key_hex": "f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087",
+          "seed_matches_public_key": true,
+          "secret_material_recorded": false
+        },
+        {
+          "name": "hooked.json",
+          "mode": "0o600",
+          "owner_uid": 0,
+          "size_bytes": 230,
+          "classification": "solana_memo_pin_wallet_keypair",
+          "format": "solana_cli_keypair_64_bytes_json",
+          "derived_public_key_base58": "331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth",
+          "seed_matches_public_key": true,
+          "secret_material_recorded": false
+        },
+        {
+          "name": "receipt_keys.json",
+          "mode": "0o600",
+          "owner_uid": 0,
+          "size_bytes": 162,
+          "classification": "hmac_receipt_keys",
+          "key_ids": [
+            "aichat-edge",
+            "holo-gw"
+          ],
+          "secret_material_recorded": false
+        }
+      ],
+      "env_var_names_in_etc_holoio_env": [
+        "CHERRY_API_KEY",
+        "CHERRY_TOKEN",
+        "DEEPSEEK_API_KEY",
+        "HOLOSOL_API_KEY",
+        "OPENROUTER_API_KEY",
+        "RUNPOD_API_KEY"
+      ],
+      "env_values_recorded": false,
+      "wallet_keypair_scan": {
+        "paths_found": [
+          "/etc/holoio/keys/hooked.json"
+        ],
+        "memo_pin_wallet_key_file": "/etc/holoio/keys/hooked.json",
+        "other_wallet_keypair_files": [],
+        "root_config_solana_exists": false
+      },
+      "wallet_keys_exist": true,
+      "memo_wallet": {
+        "present": true,
+        "file": "/etc/holoio/keys/hooked.json",
+        "derived_public_key_base58": "331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth",
+        "seed_matches_public_key": true,
+        "matches_docs_pinned_solana_wallet": true,
+        "role": "memo-pin wallet (docs/HOLOIO1_PUBKEY.json solana_pin_wallet, docs/HOLOIO_MANIFEST_PIN.json solana_wallet)"
+      },
+      "receipt_signer": {
+        "present": true,
+        "file": "/etc/holoio/keys/holoio1_ed25519.json",
+        "key_id": "holo-gw",
+        "public_key_hex": "f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087",
+        "seed_matches_public_key": true,
+        "matches_expected_holo_gw_pubkey": true
+      },
+      "other_key_material_on_server": {
+        "hmac_receipt_keys_file": "/etc/holoio/keys/receipt_keys.json",
+        "hmac_key_ids": [
+          "aichat-edge",
+          "holo-gw"
+        ],
+        "hf_token_file_present": true,
+        "env_api_token_var_names": [
+          "CHERRY_API_KEY",
+          "CHERRY_TOKEN",
+          "DEEPSEEK_API_KEY",
+          "HOLOSOL_API_KEY",
+          "OPENROUTER_API_KEY",
+          "RUNPOD_API_KEY"
+        ],
+        "secret_values_recorded": false
+      },
+      "ssh": {
+        "files": [
+          "authorized_keys",
+          "bench_lt1",
+          "bench_lt1.pub",
+          "known_hosts",
+          "known_hosts.old"
+        ],
+        "private_key_files": [
+          "bench_lt1"
+        ],
+        "fingerprints": {
+          "authorized_keys": [
+            "256 SHA256:kLL/6xIRchGaUJSg1ujsyuugPXvBGb4HsUEpkcgT+k0 stacc@Jaretts-MacBook-Pro.local (ED25519)"
+          ],
+          "bench_lt1.pub": [
+            "256 SHA256:Rib1BuI2O7vfC9ogVFgPYqO/Zu5/NyA/5BJt8qwRUms root@holosol-chi-1 (ED25519)"
+          ]
+        }
+      }
+    }
+  ],
+  "memo_wallet_public_balance": {
+    "rpc": "https://api.mainnet-beta.solana.com",
+    "method": "getBalance",
+    "address": "331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth",
+    "slot": 482706120,
+    "lamports": 8942161,
+    "sol": 0.008942161
+  },
+  "cross_server_findings": {
+    "ssh_ok_all_servers": true,
+    "identical_key_inventory_and_public_ids": true,
+    "wallet_keys_exist_on_servers": true,
+    "wallet_key_files": [
+      "/etc/holoio/keys/hooked.json (memo-pin wallet 331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth)"
+    ],
+    "receipt_signer_keys": [
+      "/etc/holoio/keys/holoio1_ed25519.json (key_id holo-gw, pubkey f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087)"
+    ],
+    "no_other_solana_wallet_keypairs_found": true,
+    "no_seed_or_secret_material_in_this_report": true
+  },
+  "scope_verdict": {
+    "signer_key_scope_ok": true,
+    "memo_wallet_scope_ok": true,
+    "verdict": "pass_wallet_keys_scoped_to_signer_and_memo_pin_wallet_with_notes",
+    "notes": [
+      "Both servers hold exactly two Solana-related key materials: receipt signer holoio1_ed25519.json (holo-gw) and memo-pin wallet hooked.json (331nEBz...), matching the spec allowance.",
+      "No /root/.config/solana directory and no other Solana id.json/wallet/keypair JSON found on either server (targeted scan /root /etc /home /mnt depth<=5).",
+      "Non-wallet secrets also present on both servers: /etc/holioio/keys/receipt_keys.json (HMAC keys for holo-gw and aichat-edge), /etc/holioio/keys/hf_token (HF token), and /etc/holioio/env variable names CHERRY_API_KEY, CHERRY_TOKEN, DEEPSEEK_API_KEY, HOLOSOL_API_KEY, OPENROUTER_API_KEY, RUNPOD_API_KEY (values not recorded). These are API/HMAC secrets, not Solana wallet keypairs.",
+      "Memo-pin wallet hooked.json has non-zero on-chain balance 0.008942161 SOL (dust) at public RPC slot 482705859; it is the sanctioned memo-pin wallet, but note spec wording that a keypair holding funds stays off every server.",
+      "Both holoio1_ed25519.json seed and hooked.json keypair seed derive to their stated public keys (consistency check true on both servers).",
+      "chi-1 /root/.ssh contains private key bench_lt1 plus bench_lt1.pub (bench runner key); lt-1 /root/.ssh contains only authorized_keys. Neither server has /root/.config/solana.",
+      "/etc/holio does not exist on either server; keys live under /etc/holioio/keys with 0600 root-owned files in 0700 root-owned dirs."
+    ]
+  },
+  "honest_checks": [
+    "SSH succeeded to both hosts; commands were read-only and no files were modified on servers.",
+    "Secret values were parsed only inside remote Python to derive public keys/booleans; output JSON contains no seed/secret values.",
+    "Solana balance query is a public RPC read at the reported slot and can lag; it is not a full account/token audit.",
+    "The key inventory scan was bounded (max depth 5, excluded cargo/model/node_modules caches); an exhaustive filesystem-wide secret scan was not performed.",
+    "hooked.json matches docs/HOLOIO1_PUBKEY.json and docs/HOLOIO_MANIFEST_PIN.json pinned Solana wallet; holoio1_ed25519.json matches docs/README pinned holo-gw public key.",
+    "HMAC receipt keys and API tokens are present on servers in addition to the signer+memo-pin wallet keys; they are not wallet keypairs but are secret material worth noting for M18 scope review."
+  ]
+}

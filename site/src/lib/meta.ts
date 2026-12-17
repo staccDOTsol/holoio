@@ -36,4 +36,8 @@ export const PAGE_META: Record<string, PageMeta> = {
     title: "Whitepaper - Holo",
     description: "HoloWire economics: every paid call carries the token buy-and-burn.",
   },
+  "/downloads": {
+    title: "Downloads - Holo",
+    description: "Torrent first. Tor mirror. GitHub release fallback.",
+  },
 };

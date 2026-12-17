@@ -39,6 +39,11 @@ const routes = [
     title: "Whitepaper - Holo",
     description: "HoloWire economics: every paid call carries the token buy-and-burn.",
   },
+  {
+    path: "/downloads",
+    title: "Downloads - Holo",
+    description: "Torrent first. Tor mirror. GitHub release fallback.",
+  },
 ];
 
 const escapeHtml = (value) =>

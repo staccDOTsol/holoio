@@ -1,7 +1,7 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797531435.690241,
+  "generated_at_unix": 1797532136.429413,
   "total_items": 258,
   "counts": {
     "pass": 205,
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797531431, 'last_item': 1797531430, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797531429, 'last_item': 1797531427, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797532132, 'last_item': 1797532131, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797532132, 'last_item': 1797532129, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1594,7 +1594,7 @@
       "section": "19",
       "title": "Compute/budget rules: base conditions, cap=min(half Cherry balance, balance-30d live reserve); RunPod half balance; provision/train/copy/delete; kill empty log 15m; record server id/hours/cost",
       "status": "partial",
-      "evidence": "results/budget_policy.json + cherry_budget_cairn.json + runpod_reaper.log/reaper script; pods show multiple concurrent train servers; no full per-rung cost records on all cards",
+      "evidence": "results/budget_policy.json + cherry_budget_cairn.json + runpod_reaper.log/reaper script; results/pod_cost_ledger.json live GraphQL 4 pods (2 running $1.47/hr; 2 exited cost unknown), Cherry cap formula validated (223.89 EUR), RunPod balance null and 31d spend mismatch noted; no full per-rung historical cost records",
       "gap": "Multiple concurrent rented servers; budget/cost records incomplete",
       "priority": "high"
     },
@@ -1684,7 +1684,7 @@
       "section": "19",
       "title": "Cherry boxes run HoloIO work on spare capacity; hourly rentals cap; generator check distinct examples published before train; stop step10k if fixed-seed under bar; keys on servers only signer+memo wallet",
       "status": "partial",
-      "evidence": "results/budget_policy.json, holoio3_v2_generator_check.json, runpod_reaper; H5/H6/H7 still running; keys on servers not audited recently",
+      "evidence": "results/budget_policy.json, holoio3_v2_generator_check.json, runpod_reaper; results/server_key_audit.json audits lt-1/chi-1: /etc/holoio/keys only signer holo-gw, memo-pin wallet 331n... (dust 0.0089 SOL), HMAC receipt keys, HF token; no /etc/holio or /root/.config/solana wallets; H5/H6/H7 incomplete",
       "gap": "Generator/keys/server budget compliance partial; H5/H6/H7 incomplete",
       "priority": "high"
     },
