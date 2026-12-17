@@ -1,0 +1,33 @@
+{
+  "ts": 1797466463.080866,
+  "action": "mem_rp",
+  "key": 42,
+  "checks": {
+    "mac1": true,
+    "mac2": true,
+    "amd": true
+  },
+  "results": {
+    "mac1": {
+      "status": 0,
+      "value_hex": "686f6c6f696f2d63617272792d616d642d323032363132313600000000000000",
+      "value_text": "holoio-carry-amd-20261216",
+      "ms": 21.4,
+      "matches_expect": true
+    },
+    "mac2": {
+      "status": 0,
+      "value_hex": "686f6c6f696f2d63617272792d616d642d323032363132313600000000000000",
+      "value_text": "holoio-carry-amd-20261216",
+      "ms": 34.06,
+      "matches_expect": true
+    },
+    "amd": {
+      "status": 0,
+      "value_hex": "686f6c6f696f2d63617272792d616d642d323032363132313600000000000000",
+      "value_text": "holoio-carry-amd-20261216",
+      "ms": 31.94,
+      "matches_expect": true
+    }
+  }
+}

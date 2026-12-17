@@ -1,0 +1,21 @@
+{
+  "format": "holoio-1",
+  "model_type": "holoio_byte_llama",
+  "vocab_size": 272,
+  "dim": 384,
+  "n_layers": 8,
+  "n_heads": 6,
+  "n_kv_heads": 6,
+  "ff_dim": 1024,
+  "max_len": 176,
+  "rope_base": 10000.0,
+  "holo_dim": 2048,
+  "holo_slots": 64,
+  "delta_ram_slots": 1024,
+  "delta_ram_width": 32,
+  "tensors": 97,
+  "params_learned": 14371200,
+  "corpus": "v2",
+  "checkpoint_sha256": "91617f66028d28f065c7e27b1bb6bd8cc0abae19ce9d251a5a329cc990a220ae",
+  "training": "mac1 M5 Pro 8000 steps corpus v2 + AMD Radeon 8060S torch-directml polish 2000 steps"
+}

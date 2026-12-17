@@ -1,0 +1,676 @@
+{
+  "task": "w24_expert_hash_header / PoW cost measurement only (REBUILD v0.2 step 6 gate)",
+  "generated_unix": 1797469151,
+  "environment": {
+    "machine": "arm64",
+    "platform": "macOS-26.4.1-arm64-arm-64bit",
+    "processor": "Apple M5 Pro",
+    "cpu_count": 18,
+    "python": "3.12.13",
+    "numpy": "2.5.5",
+    "mlx_forward_available": true,
+    "mlx_forward_error": null,
+    "checkpoint": "/Users/stacc/holoio/hf_upload/HoloIO-1/model.safetensors",
+    "ideal_cpu_workers_for_projection": 18
+  },
+  "parameters": {
+    "manifest_slot": 350000000,
+    "seed": 20261217,
+    "baseline_seconds_per_block": 1.0,
+    "expert_counts": [
+      10,
+      100
+    ],
+    "header_bytes_per_expert": 32,
+    "watt_assumptions": {
+      "cpu_core_w": 10.0,
+      "gpu_w": 20.0
+    },
+    "stub_calibration_hashes": 120000,
+    "forward_calibration_hashes": 96,
+    "stub_measure_bits_cap": 12,
+    "forward_measure_bits_cap": 5
+  },
+  "honesty": {
+    "measurement_only": true,
+    "header_rule_implemented": false,
+    "manifest": "MOCK manifest(S): synthetic expert hashes (sha256 of mock adapter ids), not real HF commit hashes or signed manifests",
+    "pow_variants": {
+      "sha256_stub": "hashlib sha256 over domain||expert_hash||prev_block||nonce; a hash stub, NOT a model forward",
+      "holoio_forward": "sha256(preimage||quantized top-k logits of the real HoloIO-1 5.25M byte model forward on MLX); realistic per-hash cost, still only proves work at mining time"
+    },
+    "serving_proof": "SPEC 7 remains the serving proof: slot-seeded challenge prompts, top-k logit hash at fixed layers on pinned kernels, latency bound, checked on the endpoint that answers users. PoW proves work at mining time, NOT that a server uses those weights.",
+    "energy": "No power meter was read. CPU/wall seconds and GPU forward-seconds are reported as an energy proxy; joule figures are rough estimates from stated watt assumptions only.",
+    "hardware": "single Apple M5 Pro (18 cores, MLX GPU); no cross-machine or multi-GPU attack measurement",
+    "floats": "holoio_forward logits are float32 from MLX on this machine; cross-kernel/GPU logit drift means exact-hash PoW needs pinned kernels/quantization (same fragility as SPEC 7)",
+    "statistics": "block times are geometric random variables; projections use expected work 2^bits/hashrate, real blocks vary exponentially"
+  },
+  "variants": {
+    "sha256_stub": {
+      "name": "sha256_stub",
+      "kind": "hash_stub_not_model_forward",
+      "description": "sha256(domain||expert_hash||prev_block||nonce); hash stub, NOT a model forward",
+      "accelerator": "cpu",
+      "hashrate": {
+        "hashes": 120000,
+        "wall_s": 0.025167,
+        "cpu_s": 0.025137,
+        "hashrate_hps": 4768156.724,
+        "hashrate_wall": 2.1e-07
+      },
+      "baseline_difficulty_bits_per_expert": 22,
+      "measured_difficulty_bits_cap": 12,
+      "preimage": "domain||expert_hash||prev_block||nonce(8B big-endian)",
+      "prev_block_hash": "455eabc40d9952fc76ee0ebb0d4388405d68d7466f235855d631222d64ae3073",
+      "overhead": {
+        "10": {
+          "n_experts": 10,
+          "manifest_build_ms": 0.0418,
+          "manifest_lookup_total_us": 0.834,
+          "manifest_lookup_per_expert_us": 0.0834,
+          "target_derivation_total_us": 22.458,
+          "target_derivation_per_expert_us": 2.2458,
+          "stateless_rebuild_per_lookup_total_ms": 0.1495,
+          "header_bytes": 320,
+          "lookup_ok": true,
+          "manifest_hash": "0796274cb317dd2b751f6e25e4a64872fb3eb93496603f13967f684b6d08d307"
+        },
+        "100": {
+          "n_experts": 100,
+          "manifest_build_ms": 0.2265,
+          "manifest_lookup_total_us": 3.209,
+          "manifest_lookup_per_expert_us": 0.0321,
+          "target_derivation_total_us": 141.959,
+          "target_derivation_per_expert_us": 1.4196,
+          "stateless_rebuild_per_lookup_total_ms": 10.4806,
+          "header_bytes": 3200,
+          "lookup_ok": true,
+          "manifest_hash": "ed33c2e83199e0e73dd3eaa5ad09dff99c65ebb300f3b864293ab36ed14b5fdc"
+        }
+      },
+      "measured": {
+        "10": {
+          "n_experts": 10,
+          "difficulty_bits_measured": 12,
+          "difficulty_bits_calibrated_baseline": 22,
+          "pow_expected_attempts_geometric": 4096.0,
+          "pow_wall_s_total": 0.019415,
+          "pow_cpu_s_total": 0.019404,
+          "pow_mean_wall_s_per_expert": 0.001942,
+          "pow_min_wall_s_per_expert": 8.7e-05,
+          "pow_max_wall_s_per_expert": 0.004946,
+          "pow_total_attempts": 53174,
+          "pow_mean_attempts_per_expert": 5317.4,
+          "pow_hashes_per_sec_effective": 2738769.007,
+          "verify_all_wall_s": 2e-05,
+          "verify_one_digest_wall_us": 1.992,
+          "verify_all_valid": true,
+          "header_bytes": 320,
+          "samples": [
+            {
+              "expert_id": "mock-expert-0000",
+              "nonce": 13503,
+              "attempts": 13504,
+              "wall_s": 0.004946,
+              "digest_prefix": "00018a79895fb93f"
+            },
+            {
+              "expert_id": "mock-expert-0001",
+              "nonce": 10326,
+              "attempts": 10327,
+              "wall_s": 0.003774,
+              "digest_prefix": "000c7fd8246514d9"
+            },
+            {
+              "expert_id": "mock-expert-0002",
+              "nonce": 2029,
+              "attempts": 2030,
+              "wall_s": 0.000772,
+              "digest_prefix": "0006e111680e2ec7"
+            }
+          ]
+        },
+        "100": {
+          "n_experts": 100,
+          "difficulty_bits_measured": 12,
+          "difficulty_bits_calibrated_baseline": 22,
+          "pow_expected_attempts_geometric": 4096.0,
+          "pow_wall_s_total": 0.188218,
+          "pow_cpu_s_total": 0.18793,
+          "pow_mean_wall_s_per_expert": 0.001882,
+          "pow_min_wall_s_per_expert": 1.9e-05,
+          "pow_max_wall_s_per_expert": 0.009952,
+          "pow_total_attempts": 514404,
+          "pow_mean_attempts_per_expert": 5144.04,
+          "pow_hashes_per_sec_effective": 2733015.696,
+          "verify_all_wall_s": 0.000166,
+          "verify_one_digest_wall_us": 1.662,
+          "verify_all_valid": true,
+          "header_bytes": 3200,
+          "samples": [
+            {
+              "expert_id": "mock-expert-0000",
+              "nonce": 13503,
+              "attempts": 13504,
+              "wall_s": 0.004918,
+              "digest_prefix": "00018a79895fb93f"
+            },
+            {
+              "expert_id": "mock-expert-0001",
+              "nonce": 10326,
+              "attempts": 10327,
+              "wall_s": 0.003652,
+              "digest_prefix": "000c7fd8246514d9"
+            },
+            {
+              "expert_id": "mock-expert-0002",
+              "nonce": 2029,
+              "attempts": 2030,
+              "wall_s": 0.000732,
+              "digest_prefix": "0006e111680e2ec7"
+            }
+          ]
+        }
+      },
+      "projections": {
+        "per_expert_fixed": {
+          "10": {
+            "n_experts": 10,
+            "mode": "per_expert_fixed",
+            "accelerator": "cpu",
+            "difficulty_bits_per_expert": 22,
+            "expected_hashes_per_expert": 4194304.0,
+            "per_expert_seconds": 0.879649,
+            "serial_block_seconds": 8.796489,
+            "serial_block_time_multiplier_vs_baseline": 8.7965,
+            "ideal_parallel_block_seconds": 0.879649,
+            "ideal_parallel_workers": 10,
+            "total_expected_hashes_per_block": 41943040.0,
+            "verifier_digests_per_block": 10,
+            "verifier_seconds_per_block": 2e-06,
+            "verifier_ok_under_10pct_block": true,
+            "header_bytes": 320,
+            "energy_proxy": {
+              "basis": "accelerator-seconds per serial block",
+              "accelerator_seconds_per_block": 8.796489,
+              "assumed_watts": 10.0,
+              "rough_joules_per_block": 87.9649,
+              "note": "estimate only; no power meter read"
+            }
+          },
+          "100": {
+            "n_experts": 100,
+            "mode": "per_expert_fixed",
+            "accelerator": "cpu",
+            "difficulty_bits_per_expert": 22,
+            "expected_hashes_per_expert": 4194304.0,
+            "per_expert_seconds": 0.879649,
+            "serial_block_seconds": 87.964894,
+            "serial_block_time_multiplier_vs_baseline": 87.9649,
+            "ideal_parallel_block_seconds": 4.886939,
+            "ideal_parallel_workers": 18,
+            "total_expected_hashes_per_block": 419430400.0,
+            "verifier_digests_per_block": 100,
+            "verifier_seconds_per_block": 2.1e-05,
+            "verifier_ok_under_10pct_block": true,
+            "header_bytes": 3200,
+            "energy_proxy": {
+              "basis": "accelerator-seconds per serial block",
+              "accelerator_seconds_per_block": 87.964894,
+              "assumed_watts": 10.0,
+              "rough_joules_per_block": 879.6489,
+              "note": "estimate only; no power meter read"
+            }
+          }
+        },
+        "aggregate_fixed": {
+          "10": {
+            "n_experts": 10,
+            "mode": "aggregate_fixed",
+            "accelerator": "cpu",
+            "difficulty_bits_per_expert": 18,
+            "expected_hashes_per_expert": 262144.0,
+            "per_expert_seconds": 0.054978,
+            "serial_block_seconds": 0.549781,
+            "serial_block_time_multiplier_vs_baseline": 0.5498,
+            "ideal_parallel_block_seconds": 0.054978,
+            "ideal_parallel_workers": 10,
+            "total_expected_hashes_per_block": 2621440.0,
+            "verifier_digests_per_block": 10,
+            "verifier_seconds_per_block": 2e-06,
+            "verifier_ok_under_10pct_block": true,
+            "header_bytes": 320,
+            "energy_proxy": {
+              "basis": "accelerator-seconds per serial block",
+              "accelerator_seconds_per_block": 0.549781,
+              "assumed_watts": 10.0,
+              "rough_joules_per_block": 5.4978,
+              "note": "estimate only; no power meter read"
+            }
+          },
+          "100": {
+            "n_experts": 100,
+            "mode": "aggregate_fixed",
+            "accelerator": "cpu",
+            "difficulty_bits_per_expert": 15,
+            "expected_hashes_per_expert": 32768.0,
+            "per_expert_seconds": 0.006872,
+            "serial_block_seconds": 0.687226,
+            "serial_block_time_multiplier_vs_baseline": 0.6872,
+            "ideal_parallel_block_seconds": 0.038179,
+            "ideal_parallel_workers": 18,
+            "total_expected_hashes_per_block": 3276800.0,
+            "verifier_digests_per_block": 100,
+            "verifier_seconds_per_block": 2.1e-05,
+            "verifier_ok_under_10pct_block": true,
+            "header_bytes": 3200,
+            "energy_proxy": {
+              "basis": "accelerator-seconds per serial block",
+              "accelerator_seconds_per_block": 0.687226,
+              "assumed_watts": 10.0,
+              "rough_joules_per_block": 6.8723,
+              "note": "estimate only; no power meter read"
+            }
+          }
+        }
+      },
+      "all_pow_valid": true
+    },
+    "holoio_forward": {
+      "name": "holoio_forward",
+      "kind": "real_model_forward_plus_sha256_logits",
+      "description": "real 5.25M HoloIO-1 forward on MLX: 32-token prompt seeded from sha256(preimage), last-position logits -> top-8 float32 + argmax -> sha256(preimage||logits payload)",
+      "accelerator": "gpu",
+      "hashrate": {
+        "hashes": 96,
+        "wall_s": 0.076544,
+        "cpu_s": 0.050111,
+        "hashrate_hps": 1254.184,
+        "hashrate_wall": 0.000797331
+      },
+      "baseline_difficulty_bits_per_expert": 10,
+      "measured_difficulty_bits_cap": 5,
+      "preimage": "domain||expert_hash||prev_block||nonce(8B big-endian)",
+      "prev_block_hash": "455eabc40d9952fc76ee0ebb0d4388405d68d7466f235855d631222d64ae3073",
+      "overhead": {
+        "10": {
+          "n_experts": 10,
+          "manifest_build_ms": 0.0284,
+          "manifest_lookup_total_us": 0.458,
+          "manifest_lookup_per_expert_us": 0.0458,
+          "target_derivation_total_us": 18.25,
+          "target_derivation_per_expert_us": 1.825,
+          "stateless_rebuild_per_lookup_total_ms": 0.1398,
+          "header_bytes": 320,
+          "lookup_ok": true,
+          "manifest_hash": "0796274cb317dd2b751f6e25e4a64872fb3eb93496603f13967f684b6d08d307"
+        },
+        "100": {
+          "n_experts": 100,
+          "manifest_build_ms": 0.28,
+          "manifest_lookup_total_us": 3.958,
+          "manifest_lookup_per_expert_us": 0.0396,
+          "target_derivation_total_us": 155.166,
+          "target_derivation_per_expert_us": 1.5517,
+          "stateless_rebuild_per_lookup_total_ms": 10.8364,
+          "header_bytes": 3200,
+          "lookup_ok": true,
+          "manifest_hash": "ed33c2e83199e0e73dd3eaa5ad09dff99c65ebb300f3b864293ab36ed14b5fdc"
+        }
+      },
+      "measured": {
+        "10": {
+          "n_experts": 10,
+          "difficulty_bits_measured": 5,
+          "difficulty_bits_calibrated_baseline": 10,
+          "pow_expected_attempts_geometric": 32.0,
+          "pow_wall_s_total": 0.248413,
+          "pow_cpu_s_total": 0.181402,
+          "pow_mean_wall_s_per_expert": 0.024841,
+          "pow_min_wall_s_per_expert": 0.001342,
+          "pow_max_wall_s_per_expert": 0.050085,
+          "pow_total_attempts": 360,
+          "pow_mean_attempts_per_expert": 36.0,
+          "pow_hashes_per_sec_effective": 1449.197,
+          "verify_all_wall_s": 0.006761,
+          "verify_one_digest_wall_us": 676.117,
+          "verify_all_valid": true,
+          "header_bytes": 320,
+          "samples": [
+            {
+              "expert_id": "mock-expert-0000",
+              "nonce": 61,
+              "attempts": 62,
+              "wall_s": 0.042897,
+              "digest_prefix": "02596e430dcf33c0"
+            },
+            {
+              "expert_id": "mock-expert-0001",
+              "nonce": 1,
+              "attempts": 2,
+              "wall_s": 0.001342,
+              "digest_prefix": "020dc976445c477e"
+            },
+            {
+              "expert_id": "mock-expert-0002",
+              "nonce": 12,
+              "attempts": 13,
+              "wall_s": 0.008905,
+              "digest_prefix": "037663f99b073bf2"
+            }
+          ]
+        },
+        "100": {
+          "n_experts": 100,
+          "difficulty_bits_measured": 5,
+          "difficulty_bits_calibrated_baseline": 10,
+          "pow_expected_attempts_geometric": 32.0,
+          "pow_wall_s_total": 2.586896,
+          "pow_cpu_s_total": 1.825524,
+          "pow_mean_wall_s_per_expert": 0.025869,
+          "pow_min_wall_s_per_expert": 0.000722,
+          "pow_max_wall_s_per_expert": 0.111048,
+          "pow_total_attempts": 3563,
+          "pow_mean_attempts_per_expert": 35.63,
+          "pow_hashes_per_sec_effective": 1377.326,
+          "verify_all_wall_s": 0.069029,
+          "verify_one_digest_wall_us": 690.292,
+          "verify_all_valid": true,
+          "header_bytes": 3200,
+          "samples": [
+            {
+              "expert_id": "mock-expert-0000",
+              "nonce": 61,
+              "attempts": 62,
+              "wall_s": 0.043905,
+              "digest_prefix": "02596e430dcf33c0"
+            },
+            {
+              "expert_id": "mock-expert-0001",
+              "nonce": 1,
+              "attempts": 2,
+              "wall_s": 0.001392,
+              "digest_prefix": "020dc976445c477e"
+            },
+            {
+              "expert_id": "mock-expert-0002",
+              "nonce": 12,
+              "attempts": 13,
+              "wall_s": 0.008709,
+              "digest_prefix": "037663f99b073bf2"
+            }
+          ]
+        }
+      },
+      "projections": {
+        "per_expert_fixed": {
+          "10": {
+            "n_experts": 10,
+            "mode": "per_expert_fixed",
+            "accelerator": "gpu",
+            "difficulty_bits_per_expert": 10,
+            "expected_hashes_per_expert": 1024.0,
+            "per_expert_seconds": 0.816467,
+            "serial_block_seconds": 8.164671,
+            "serial_block_time_multiplier_vs_baseline": 8.1647,
+            "ideal_parallel_block_seconds": 8.164671,
+            "ideal_parallel_workers": 1,
+            "total_expected_hashes_per_block": 10240.0,
+            "verifier_digests_per_block": 10,
+            "verifier_seconds_per_block": 0.007973,
+            "verifier_ok_under_10pct_block": true,
+            "header_bytes": 320,
+            "energy_proxy": {
+              "basis": "accelerator-seconds per serial block",
+              "accelerator_seconds_per_block": 8.164671,
+              "assumed_watts": 20.0,
+              "rough_joules_per_block": 163.2934,
+              "note": "estimate only; no power meter read"
+            }
+          },
+          "100": {
+            "n_experts": 100,
+            "mode": "per_expert_fixed",
+            "accelerator": "gpu",
+            "difficulty_bits_per_expert": 10,
+            "expected_hashes_per_expert": 1024.0,
+            "per_expert_seconds": 0.816467,
+            "serial_block_seconds": 81.646712,
+            "serial_block_time_multiplier_vs_baseline": 81.6467,
+            "ideal_parallel_block_seconds": 81.646712,
+            "ideal_parallel_workers": 1,
+            "total_expected_hashes_per_block": 102400.0,
+            "verifier_digests_per_block": 100,
+            "verifier_seconds_per_block": 0.079733,
+            "verifier_ok_under_10pct_block": true,
+            "header_bytes": 3200,
+            "energy_proxy": {
+              "basis": "accelerator-seconds per serial block",
+              "accelerator_seconds_per_block": 81.646712,
+              "assumed_watts": 20.0,
+              "rough_joules_per_block": 1632.9342,
+              "note": "estimate only; no power meter read"
+            }
+          }
+        },
+        "aggregate_fixed": {
+          "10": {
+            "n_experts": 10,
+            "mode": "aggregate_fixed",
+            "accelerator": "gpu",
+            "difficulty_bits_per_expert": 6,
+            "expected_hashes_per_expert": 64.0,
+            "per_expert_seconds": 0.051029,
+            "serial_block_seconds": 0.510292,
+            "serial_block_time_multiplier_vs_baseline": 0.5103,
+            "ideal_parallel_block_seconds": 0.510292,
+            "ideal_parallel_workers": 1,
+            "total_expected_hashes_per_block": 640.0,
+            "verifier_digests_per_block": 10,
+            "verifier_seconds_per_block": 0.007973,
+            "verifier_ok_under_10pct_block": true,
+            "header_bytes": 320,
+            "energy_proxy": {
+              "basis": "accelerator-seconds per serial block",
+              "accelerator_seconds_per_block": 0.510292,
+              "assumed_watts": 20.0,
+              "rough_joules_per_block": 10.2058,
+              "note": "estimate only; no power meter read"
+            }
+          },
+          "100": {
+            "n_experts": 100,
+            "mode": "aggregate_fixed",
+            "accelerator": "gpu",
+            "difficulty_bits_per_expert": 3,
+            "expected_hashes_per_expert": 8.0,
+            "per_expert_seconds": 0.006379,
+            "serial_block_seconds": 0.637865,
+            "serial_block_time_multiplier_vs_baseline": 0.6379,
+            "ideal_parallel_block_seconds": 0.637865,
+            "ideal_parallel_workers": 1,
+            "total_expected_hashes_per_block": 800.0,
+            "verifier_digests_per_block": 100,
+            "verifier_seconds_per_block": 0.079733,
+            "verifier_ok_under_10pct_block": true,
+            "header_bytes": 3200,
+            "energy_proxy": {
+              "basis": "accelerator-seconds per serial block",
+              "accelerator_seconds_per_block": 0.637865,
+              "assumed_watts": 20.0,
+              "rough_joules_per_block": 12.7573,
+              "note": "estimate only; no power meter read"
+            }
+          }
+        }
+      },
+      "all_pow_valid": true
+    }
+  },
+  "overhead_by_experts": {
+    "10": {
+      "n_experts": 10,
+      "manifest_build_ms": 0.0418,
+      "manifest_lookup_total_us": 0.834,
+      "manifest_lookup_per_expert_us": 0.0834,
+      "target_derivation_total_us": 22.458,
+      "target_derivation_per_expert_us": 2.2458,
+      "stateless_rebuild_per_lookup_total_ms": 0.1495,
+      "header_bytes": 320,
+      "lookup_ok": true,
+      "manifest_hash": "0796274cb317dd2b751f6e25e4a64872fb3eb93496603f13967f684b6d08d307"
+    },
+    "100": {
+      "n_experts": 100,
+      "manifest_build_ms": 0.2265,
+      "manifest_lookup_total_us": 3.209,
+      "manifest_lookup_per_expert_us": 0.0321,
+      "target_derivation_total_us": 141.959,
+      "target_derivation_per_expert_us": 1.4196,
+      "stateless_rebuild_per_lookup_total_ms": 10.4806,
+      "header_bytes": 3200,
+      "lookup_ok": true,
+      "manifest_hash": "ed33c2e83199e0e73dd3eaa5ad09dff99c65ebb300f3b864293ab36ed14b5fdc"
+    }
+  },
+  "decision": {
+    "decision": "drop_expert_hash_header_rule",
+    "step_6_header_rule_exists": false,
+    "overhead_ok": true,
+    "overhead_ratio_of_block_budget": 0.000371668,
+    "overhead_budget_ratio": 0.01,
+    "any_variant_mode_scales": false,
+    "criteria": {
+      "sha256_stub:per_expert_fixed": {
+        "n_experts": 100,
+        "serial_block_seconds": 87.964894,
+        "serial_block_time_multiplier_vs_baseline": 87.9649,
+        "per_expert_seconds": 0.879649,
+        "block_time_criterion": {
+          "max_multiplier": 2.0,
+          "pass": false
+        },
+        "per_expert_sybil_criterion": {
+          "min_seconds": 0.5,
+          "pass": true
+        },
+        "passes": false
+      },
+      "sha256_stub:aggregate_fixed": {
+        "n_experts": 100,
+        "serial_block_seconds": 0.687226,
+        "serial_block_time_multiplier_vs_baseline": 0.6872,
+        "per_expert_seconds": 0.006872,
+        "block_time_criterion": {
+          "max_multiplier": 2.0,
+          "pass": true
+        },
+        "per_expert_sybil_criterion": {
+          "min_seconds": 0.5,
+          "pass": false
+        },
+        "passes": false
+      },
+      "holoio_forward:per_expert_fixed": {
+        "n_experts": 100,
+        "serial_block_seconds": 81.646712,
+        "serial_block_time_multiplier_vs_baseline": 81.6467,
+        "per_expert_seconds": 0.816467,
+        "block_time_criterion": {
+          "max_multiplier": 2.0,
+          "pass": false
+        },
+        "per_expert_sybil_criterion": {
+          "min_seconds": 0.5,
+          "pass": true
+        },
+        "passes": false
+      },
+      "holoio_forward:aggregate_fixed": {
+        "n_experts": 100,
+        "serial_block_seconds": 0.637865,
+        "serial_block_time_multiplier_vs_baseline": 0.6379,
+        "per_expert_seconds": 0.006379,
+        "block_time_criterion": {
+          "max_multiplier": 2.0,
+          "pass": true
+        },
+        "per_expert_sybil_criterion": {
+          "min_seconds": 0.5,
+          "pass": false
+        },
+        "passes": false
+      }
+    },
+    "failing_variant_modes": [
+      "sha256_stub:per_expert_fixed",
+      "sha256_stub:aggregate_fixed",
+      "holoio_forward:per_expert_fixed",
+      "holoio_forward:aggregate_fixed"
+    ],
+    "reasons": [
+      "sha256_stub:per_expert_fixed: serial block 87.96s (88.0x baseline), per-expert work 0.8796s -> block_time_pass=False, sybil_pass=True",
+      "sha256_stub:aggregate_fixed: serial block 0.69s (0.7x baseline), per-expert work 0.0069s -> block_time_pass=True, sybil_pass=False",
+      "holoio_forward:per_expert_fixed: serial block 81.65s (81.6x baseline), per-expert work 0.8165s -> block_time_pass=False, sybil_pass=True",
+      "holoio_forward:aggregate_fixed: serial block 0.64s (0.6x baseline), per-expert work 0.0064s -> block_time_pass=True, sybil_pass=False"
+    ]
+  },
+  "recommendation": {
+    "decision": "drop_expert_hash_header_rule",
+    "step_6_header_rule_exists": false,
+    "plain": "DROP the expert_hash header rule; do not add step 6 to the qwencoin header at any height. Keep manifest(S) as the only anchor of expert hashes (Solana/cairn order) and SPEC 7 as the serving proof. An optional non-consensus expert_hash metadata field buys nothing the manifest does not already give.",
+    "numbers": {
+      "stub_hashrate_hps": 4768156.724,
+      "stub_baseline_bits": 22,
+      "forward_hashrate_hps": 1254.184,
+      "forward_baseline_bits": 10,
+      "overhead_100_us": 371.668,
+      "header_bytes_100": 3200,
+      "serial_block_seconds_100_per_expert_fixed": {
+        "sha256_stub": 87.964894,
+        "holoio_forward": 81.646712
+      },
+      "per_expert_seconds_100_aggregate_fixed": {
+        "sha256_stub": 0.006872,
+        "holoio_forward": 0.006379
+      },
+      "verifier_seconds_100_per_block": {
+        "sha256_stub": 2.1e-05,
+        "holoio_forward": 0.079733
+      }
+    },
+    "caveats": [
+      "sha256_stub is a fast hash stub, NOT a model forward; it measures manifest/header/hash overhead only.",
+      "holoio_forward runs the real 5.25M HoloIO-1 byte model on MLX (one PoW hash == one forward) so its hashrate is the realistic qwencoin cost; both variants still only prove work at mining time.",
+      "PoW proves work at mining time, NOT that a serving node uses those weights. Serving proof stays SPEC 7 (slot-seeded challenge, top-k logit hash on pinned kernels, latency bound, checked on the answering endpoint).",
+      "Exact-hash PoW over float logits is kernel/GPU dependent (SPEC 7 pinned-kernel issue); cross-machine reproducibility was not tested here.",
+      "Single Apple M5 Pro only; multi-GPU / botnet parallel mining lowers effective per-block Sybil cost further (sequential per-expert projection is the miner-friendly upper bound).",
+      "No power meter was read; CPU/wall/GPU seconds are the energy proxy and joule values are rough watt-assumption estimates.",
+      "Mock manifest(S) uses synthetic expert hashes (sha256 of mock adapter ids), not real HF commit hashes or signed manifests.",
+      "Block times are geometric random variables; projections use expected work 2^bits/hashrate.",
+      "Verifier cost (1 forward per expert per block for holoio_forward) is feasible on one machine but forces every validator to run the expert model on matching kernels."
+    ]
+  },
+  "checks": {
+    "mock_manifest_deterministic": true,
+    "mock_manifest_lookup_all_experts": true,
+    "manifest_overhead_negligible": true,
+    "sha256_stub_pow_valid_all_experts": true,
+    "stub_hashrate_measured_positive": true,
+    "stub_baseline_calibrated_within_factor_2": true,
+    "real_forward_variant_measured": true,
+    "real_forward_pow_valid_all_experts": true,
+    "real_forward_baseline_calibrated_within_factor_2": true,
+    "sequential_per_expert_block_scales_linearly_with_N": true,
+    "aggregate_fixed_per_expert_work_dilutes_1_over_N": true,
+    "header_bytes_linear_in_experts": true,
+    "verifier_cost_measured": true,
+    "decision_computed": true,
+    "honesty_marks_stub_vs_real_forward": true,
+    "decision_matches_criteria": true
+  },
+  "passed": 16,
+  "total": 16,
+  "all_checks_true": true,
+  "runtime_s": 3.314
+}

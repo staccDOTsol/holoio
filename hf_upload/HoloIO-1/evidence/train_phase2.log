@@ -1,0 +1,50 @@
+resumed from results/holoio_phase1.safetensors meta={'loss': '0.0001', 'format': 'holoio-1', 'step': '8000', 'data_seed': '1001', 'config': '{"vocab_size": 272, "dim": 256, "n_layers": 6, "n_heads": 4, "n_kv_heads": 4, "ff_dim": 768, "max_len": 128, "rope_base": 10000.0}', 'seed': '1', 'train_steps': '8000'}
+params=5,254,400 steps=4000 batch=64 lr=0.0003
+{"step": 100, "loss": 0.0158, "ema": 0.0116, "lr": 0.0003, "elapsed_s": 14.2}
+{"step": 200, "loss": 0.0126, "ema": 0.011, "lr": 0.0002995, "elapsed_s": 27.9}
+{"step": 300, "loss": 0.0008, "ema": 0.0059, "lr": 0.0002982, "elapsed_s": 41.6}
+{"step": 400, "loss": 0.0017, "ema": 0.0046, "lr": 0.0002959, "elapsed_s": 55.2}
+{"step": 500, "loss": 0.0094, "ema": 0.0045, "lr": 0.0002928, "elapsed_s": 68.9}
+{"step": 600, "loss": 0.0033, "ema": 0.0036, "lr": 0.0002888, "elapsed_s": 83.0}
+{"step": 700, "loss": 0.0059, "ema": 0.003, "lr": 0.000284, "elapsed_s": 96.8}
+{"step": 800, "loss": 0.0005, "ema": 0.0025, "lr": 0.0002783, "elapsed_s": 111.1}
+{"step": 900, "loss": 0.0002, "ema": 0.0021, "lr": 0.0002719, "elapsed_s": 135.7}
+{"step": 1000, "loss": 0.0003, "ema": 0.002, "lr": 0.0002648, "elapsed_s": 150.7}
+EVAL {"overall": 1.0, "per_task": {"ack": 1.0, "bt_hs": 1.0, "bt_msg": 1.0, "ctx": 1.0, "echo": 1.0, "frame": 1.0, "tracker": 1.0}, "ok": 54, "n": 54, "step": 1000, "kind": "eval_exact"}
+saved results/holoio_phase2.safetensors at step 1000
+{"step": 1100, "loss": 0.0002, "ema": 0.0023, "lr": 0.000257, "elapsed_s": 166.2}
+{"step": 1200, "loss": 0.0004, "ema": 0.002, "lr": 0.0002485, "elapsed_s": 180.5}
+{"step": 1300, "loss": 0.0002, "ema": 0.0019, "lr": 0.0002395, "elapsed_s": 197.0}
+{"step": 1400, "loss": 0.0019, "ema": 0.002, "lr": 0.00023, "elapsed_s": 217.3}
+{"step": 1500, "loss": 0.001, "ema": 0.0014, "lr": 0.00022, "elapsed_s": 231.4}
+{"step": 1600, "loss": 0.0001, "ema": 0.0021, "lr": 0.0002096, "elapsed_s": 245.1}
+{"step": 1700, "loss": 0.0006, "ema": 0.0012, "lr": 0.000199, "elapsed_s": 259.0}
+{"step": 1800, "loss": 0.001, "ema": 0.0014, "lr": 0.000188, "elapsed_s": 272.7}
+{"step": 1900, "loss": 0.0001, "ema": 0.0009, "lr": 0.0001769, "elapsed_s": 286.3}
+{"step": 2000, "loss": 0.0002, "ema": 0.0008, "lr": 0.0001656, "elapsed_s": 300.2}
+EVAL {"overall": 1.0, "per_task": {"ack": 1.0, "bt_hs": 1.0, "bt_msg": 1.0, "ctx": 1.0, "echo": 1.0, "frame": 1.0, "tracker": 1.0}, "ok": 54, "n": 54, "step": 2000, "kind": "eval_exact"}
+saved results/holoio_phase2.safetensors at step 2000
+{"step": 2100, "loss": 0.0011, "ema": 0.0011, "lr": 0.0001544, "elapsed_s": 314.6}
+{"step": 2200, "loss": 0.0001, "ema": 0.0009, "lr": 0.0001431, "elapsed_s": 328.3}
+{"step": 2300, "loss": 0.0004, "ema": 0.0011, "lr": 0.000132, "elapsed_s": 341.9}
+{"step": 2400, "loss": 0.0001, "ema": 0.0008, "lr": 0.000121, "elapsed_s": 355.6}
+{"step": 2500, "loss": 0.0001, "ema": 0.0005, "lr": 0.0001104, "elapsed_s": 369.2}
+{"step": 2600, "loss": 0.0001, "ema": 0.0006, "lr": 0.0001, "elapsed_s": 382.8}
+{"step": 2700, "loss": 0.01, "ema": 0.0012, "lr": 9e-05, "elapsed_s": 396.4}
+{"step": 2800, "loss": 0.0001, "ema": 0.0004, "lr": 8.05e-05, "elapsed_s": 410.1}
+{"step": 2900, "loss": 0.0001, "ema": 0.0003, "lr": 7.15e-05, "elapsed_s": 423.8}
+{"step": 3000, "loss": 0.0001, "ema": 0.0004, "lr": 6.3e-05, "elapsed_s": 437.5}
+EVAL {"overall": 1.0, "per_task": {"ack": 1.0, "bt_hs": 1.0, "bt_msg": 1.0, "ctx": 1.0, "echo": 1.0, "frame": 1.0, "tracker": 1.0}, "ok": 54, "n": 54, "step": 3000, "kind": "eval_exact"}
+saved results/holoio_phase2.safetensors at step 3000
+{"step": 3100, "loss": 0.0004, "ema": 0.0005, "lr": 5.52e-05, "elapsed_s": 451.6}
+{"step": 3200, "loss": 0.0031, "ema": 0.0006, "lr": 4.81e-05, "elapsed_s": 465.4}
+{"step": 3300, "loss": 0.0002, "ema": 0.0009, "lr": 4.17e-05, "elapsed_s": 479.7}
+{"step": 3400, "loss": 0.0, "ema": 0.0007, "lr": 3.6e-05, "elapsed_s": 494.8}
+{"step": 3500, "loss": 0.0001, "ema": 0.0002, "lr": 3.12e-05, "elapsed_s": 509.8}
+{"step": 3600, "loss": 0.0046, "ema": 0.0008, "lr": 2.72e-05, "elapsed_s": 524.8}
+{"step": 3700, "loss": 0.0, "ema": 0.0003, "lr": 2.41e-05, "elapsed_s": 540.2}
+{"step": 3800, "loss": 0.0, "ema": 0.0003, "lr": 2.18e-05, "elapsed_s": 555.3}
+{"step": 3900, "loss": 0.0001, "ema": 0.0002, "lr": 2.05e-05, "elapsed_s": 570.1}
+{"step": 4000, "loss": 0.0001, "ema": 0.0003, "lr": 2e-05, "elapsed_s": 585.3}
+EVAL {"overall": 1.0, "per_task": {"ack": 1.0, "bt_hs": 1.0, "bt_msg": 1.0, "ctx": 1.0, "echo": 1.0, "frame": 1.0, "tracker": 1.0}, "ok": 54, "n": 54, "step": 4000, "kind": "eval_exact"}
+saved results/holoio_phase2.safetensors at step 4000

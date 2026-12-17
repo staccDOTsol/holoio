@@ -1,0 +1,699 @@
+{
+  "suite": "w19_spec_conformance",
+  "spec": "SPEC.md",
+  "spec_status": "draft v0.6 (SPEC v4)",
+  "generated_at": "2026-12-17T00:57:00Z",
+  "total_clauses": 80,
+  "passed": 80,
+  "failed": 0,
+  "all_pass": true,
+  "sections": {
+    "0": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    "1": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0
+    },
+    "2": {
+      "total": 7,
+      "passed": 7,
+      "failed": 0
+    },
+    "3": {
+      "total": 14,
+      "passed": 14,
+      "failed": 0
+    },
+    "6": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0
+    },
+    "7": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0
+    },
+    "8": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0
+    },
+    "12": {
+      "total": 16,
+      "passed": 16,
+      "failed": 0
+    },
+    "13": {
+      "total": 23,
+      "passed": 23,
+      "failed": 0
+    }
+  },
+  "matrix": [
+    {
+      "clause_id": "0.1",
+      "section": "0",
+      "description": "Every call yields one receipt with three separate fields: payment, verification, slot",
+      "result": true,
+      "evidence": "receipt requires payment/verification/slot; missing-field rejections raise; SPEC text confirmed",
+      "elapsed_ms": 0.154
+    },
+    {
+      "clause_id": "0.2",
+      "section": "0",
+      "description": "Payment is a demand signal: never a truth label, never router trust",
+      "result": true,
+      "evidence": "huge paid-but-wrong receipt has trust delta 0; only independent schema/replay/circuit verification counts",
+      "elapsed_ms": 0.007
+    },
+    {
+      "clause_id": "0.3",
+      "section": "0",
+      "description": "Verification is the only field feeding training and trust",
+      "result": true,
+      "evidence": "trust/train helpers read only verification; payment-only receipt leaves trust 0 and is untrainable",
+      "elapsed_ms": 0.111
+    },
+    {
+      "clause_id": "0.4",
+      "section": "0",
+      "description": "Slot fixes which expert manifest was eligible for the call",
+      "result": true,
+      "evidence": "receipt.slot selects manifest(slot); slot 251 and 300 manifests hash differently",
+      "elapsed_ms": 1.399
+    },
+    {
+      "clause_id": "0.5",
+      "section": "0",
+      "description": "Prompts and transcripts stay off-chain and out of shared training by default",
+      "result": true,
+      "evidence": "prompt store keeps text at content address; receipt/manifest/cairn text contain no prompt bytes",
+      "elapsed_ms": 0.127
+    },
+    {
+      "clause_id": "0.6",
+      "section": "0",
+      "description": "Only public or explicitly opted-in, verified examples train shared experts",
+      "result": true,
+      "evidence": "default (not public, no opt-in, verified) rejected; public or opt_in with verified accepted",
+      "elapsed_ms": 0.061
+    },
+    {
+      "clause_id": "1.1",
+      "section": "1",
+      "description": "Lane table defines Compiled, Specialist, Personal, Router with honest statuses",
+      "result": true,
+      "evidence": "four lanes present with statuses; Specialist/Router not built; Compiled seed = HoloIO-1 5.25M/6.6M",
+      "elapsed_ms": 0.062
+    },
+    {
+      "clause_id": "1.2",
+      "section": "1",
+      "description": "No claim that HoloIO-1 is evidence of learning from Holosol traffic",
+      "result": true,
+      "evidence": "lane registry marks holosol traffic evidence False; SPEC boundary sentence verbatim",
+      "elapsed_ms": 0.053
+    },
+    {
+      "clause_id": "1.3",
+      "section": "1",
+      "description": "No claim that HoloIO-1 is evidence of per-token routing",
+      "result": true,
+      "evidence": "per-token routing evidence False for all lanes; Router lane status not built",
+      "elapsed_ms": 0.052
+    },
+    {
+      "clause_id": "2.1",
+      "section": "2",
+      "description": "Arrow fingerprint = top right singular vector of B*A via QR+SVD (SPEC snippet)",
+      "result": true,
+      "evidence": "QR+SVD fingerprint unit norm, |cos|=1.000000000000 vs direct SVD of B@A; spec snippet present",
+      "elapsed_ms": 5.21
+    },
+    {
+      "clause_id": "2.2",
+      "section": "2",
+      "description": "Arrow scores tokens |x.v|, top-k per token, softmax over the top-k",
+      "result": true,
+      "evidence": "4 tokens x 5 prototypes, k=2: scores equal |x.v|, exactly top-2 nonzero, row softmax sums to 1",
+      "elapsed_ms": 0.169
+    },
+    {
+      "clause_id": "2.3",
+      "section": "2",
+      "description": "GenKnowSub subtracts a trained general adapter update before computing prototypes",
+      "result": true,
+      "evidence": "GenKnowSub prototype matches SVD of (B_eA_e - B_gA_g), |cos|=1.000000000000; differs from raw (0.3028)",
+      "elapsed_ms": 0.183
+    },
+    {
+      "clause_id": "2.4",
+      "section": "2",
+      "description": "Unverified experts are gated out entirely before trust weighting",
+      "result": true,
+      "evidence": "unverified expert with trust 1.0 absent from eligible ids/topk/weights under both trust modes",
+      "elapsed_ms": 0.128
+    },
+    {
+      "clause_id": "2.5",
+      "section": "2",
+      "description": "Trust weighting (score x trust) is a separate extension benchmarked after gating",
+      "result": true,
+      "evidence": "gating fixed; score-only vs score\u00d7trust weights differ only within verified set (a=1.0 > b=0.1)",
+      "elapsed_ms": 0.107
+    },
+    {
+      "clause_id": "2.6",
+      "section": "2",
+      "description": "Two hops: request classifier picks pool + domain bucket, then Arrow inside",
+      "result": true,
+      "evidence": "classifier selected (poolA, solana-idl) -> only poolA-x; bittorrent request -> poolB-x only",
+      "elapsed_ms": 0.098
+    },
+    {
+      "clause_id": "2.7",
+      "section": "2",
+      "description": "Batched apply (S-LoRA/Punica grouped matmul) matches sequential per-token apply",
+      "result": true,
+      "evidence": "7 tokens x 3 adapters grouped vs sequential max|diff|=6.94e-18",
+      "elapsed_ms": 0.156
+    },
+    {
+      "clause_id": "3.1",
+      "section": "3",
+      "description": "Ingestion stages run in order: validate, verify, train, eval, fingerprint, manifest, serve",
+      "result": true,
+      "evidence": "pipeline event log exactly matches 7 ordered stages from SPEC section 3",
+      "elapsed_ms": 0.183
+    },
+    {
+      "clause_id": "3.2",
+      "section": "3",
+      "description": "Inputs accepted: jsonl, opt-in signed Holosol capture, LoRA on pool base, full fine-tune",
+      "result": true,
+      "evidence": "all 4 input doors accept valid artifacts; Holosol capture rejects unless opt-in=True and signed=True",
+      "elapsed_ms": 0.236
+    },
+    {
+      "clause_id": "3.3",
+      "section": "3",
+      "description": "Ingestion rejects quantized artifacts",
+      "result": true,
+      "evidence": "gguf-q4, quantized flag and int4_quant artifacts all rejected at validate",
+      "elapsed_ms": 0.084
+    },
+    {
+      "clause_id": "3.4",
+      "section": "3",
+      "description": "Ingestion rejects base_hash mismatch",
+      "result": true,
+      "evidence": "artifact base_hash != expected base_hash raises RejectError('base_hash mismatch')",
+      "elapsed_ms": 0.078
+    },
+    {
+      "clause_id": "3.5",
+      "section": "3",
+      "description": "validate stage: schema, base_hash, dedupe, PII strip, opt-in flag",
+      "result": true,
+      "evidence": "duplicate collapsed, email/phone redacted, missing completion rejected",
+      "elapsed_ms": 0.076
+    },
+    {
+      "clause_id": "3.6",
+      "section": "3",
+      "description": "verify stage drops unverified and paid-but-wrong examples before training",
+      "result": true,
+      "evidence": "paid ($500) wrong example dropped before train: dropped=1, 2 verified remain",
+      "elapsed_ms": 0.117
+    },
+    {
+      "clause_id": "3.7",
+      "section": "3",
+      "description": "train stage: weighted SFT on checked examples, LoRA by default, HERA only A/B arm",
+      "result": true,
+      "evidence": "default training method lora; only lora / hera_ab accepted; stage receives verified examples only",
+      "elapsed_ms": 0.151
+    },
+    {
+      "clause_id": "3.8",
+      "section": "3",
+      "description": "eval stage: held-out later slots + pool canaries, drift < 2% on existing experts",
+      "result": true,
+      "evidence": "drift 0.5% accepted, 2.0%/3% rejected; held-out slot must exceed train slots; canaries required",
+      "elapsed_ms": 0.11
+    },
+    {
+      "clause_id": "3.9",
+      "section": "3",
+      "description": "fingerprint stage produces GenKnowSub + Arrow prototypes",
+      "result": true,
+      "evidence": "fingerprint stage emits 64-hex router fingerprint; GenKnowSub + Arrow helpers present",
+      "elapsed_ms": 0.105
+    },
+    {
+      "clause_id": "3.10",
+      "section": "3",
+      "description": "manifest stage: signed {adapter_hash, base_hash, parent, owner, domain, eval_report}, promoted at finalized slot",
+      "result": true,
+      "evidence": "all six manifest fields present, ed25519 signature verifies, tamper fails, promotion slot 777 recorded",
+      "elapsed_ms": 0.21
+    },
+    {
+      "clause_id": "3.11",
+      "section": "3",
+      "description": "serve stage: in-flight requests finish on the manifest they started on",
+      "result": true,
+      "evidence": "request pinned to manifest h1 across promotion to h2; new request pins h2",
+      "elapsed_ms": 0.146
+    },
+    {
+      "clause_id": "3.12",
+      "section": "3",
+      "description": "CLI door verbs present in SPEC and parseable: holo expert add/status/pull",
+      "result": true,
+      "evidence": "SPEC contains exact add/status|pull usage; parser accepts all 3 verbs and rejects malformed invocations",
+      "elapsed_ms": 0.063
+    },
+    {
+      "clause_id": "3.13",
+      "section": "3",
+      "description": "SDK door: TS/Python same verbs with job handle and stage events",
+      "result": true,
+      "evidence": "SPEC states SDK (TS, Python) exposes same add/status/pull verbs with job handle + stage events",
+      "elapsed_ms": 0.053
+    },
+    {
+      "clause_id": "3.14",
+      "section": "3",
+      "description": "Web + WebGPU door: drop file, zeroth-order small bases, paid node for bigger, wallet-signed manifest",
+      "result": true,
+      "evidence": "SPEC Web+WebGPU door includes file drop, zeroth-order (GaNsZO) small bases, paid node fallback, wallet manifest signing",
+      "elapsed_ms": 0.07
+    },
+    {
+      "clause_id": "6.1",
+      "section": "6",
+      "description": "Trust is EMA of verified-correct results, not dollars",
+      "result": true,
+      "evidence": "EMA alpha=0.2: paid wrong stays 0.0; two verified-correct -> 0.20 -> 0.3600",
+      "elapsed_ms": 0.056
+    },
+    {
+      "clause_id": "6.2",
+      "section": "6",
+      "description": "Spot checks: slot-hash-seeded sample replayed on a reference node",
+      "result": true,
+      "evidence": "selection deterministic and order-independent for slot hash, changes with new slot hash; reference replay",
+      "elapsed_ms": 0.131
+    },
+    {
+      "clause_id": "6.3",
+      "section": "6",
+      "description": "Deterministic spot-check mismatch slashes stake; match does not",
+      "result": true,
+      "evidence": "selected r3: matching replay stake 100.0; mismatching replay slashed to 75.0",
+      "elapsed_ms": 0.09
+    },
+    {
+      "clause_id": "6.4",
+      "section": "6",
+      "description": "No verified calls for N epochs: weight decays to 0, nothing deleted",
+      "result": true,
+      "evidence": "trust 0.8 decays monotonically over 4 idle epochs then hits exactly 0 at N=5; entry/stake retained and revivable",
+      "elapsed_ms": 0.06
+    },
+    {
+      "clause_id": "6.5",
+      "section": "6",
+      "description": "x402 via PayAI split by routed weight, royalties up lineage",
+      "result": true,
+      "evidence": "routed-weight split sums to 1.0 and matches weights; zero-weight total safe; spec mentions x402/PayAI/royalties",
+      "elapsed_ms": 0.059
+    },
+    {
+      "clause_id": "7.1",
+      "section": "7",
+      "description": "Challenge prompts derived from finalized slot hash, temp 0",
+      "result": true,
+      "evidence": "prompts are deterministic function of finalized slot hash; temp != 0 raises",
+      "elapsed_ms": 0.143
+    },
+    {
+      "clause_id": "7.2",
+      "section": "7",
+      "description": "Node returns hash of top-k logits at fixed layers; reference node checks",
+      "result": true,
+      "evidence": "canonical weights agree on 4 prompt logit hashes; altered weights fail; top-k hash depends on k/layers",
+      "elapsed_ms": 0.223
+    },
+    {
+      "clause_id": "7.3",
+      "section": "7",
+      "description": "Needs exact weights and kernels; logit-hash challenge runs on pinned reference kernel set (or CPU)",
+      "result": true,
+      "evidence": "identical weights/kernels reproduce byte-identical logit hashes; SPEC pins reference kernels/CPU for \u00a77",
+      "elapsed_ms": 0.148
+    },
+    {
+      "clause_id": "7.4",
+      "section": "7",
+      "description": "Relay/TEE caveat acknowledged: logit hashes alone do not stop a relaying node",
+      "result": true,
+      "evidence": "spec caveat verbatim; helper reports logit-hash-only proof insufficient, latency or TEE required",
+      "elapsed_ms": 0.054
+    },
+    {
+      "clause_id": "8.1",
+      "section": "8",
+      "description": "Outside evidence only; per-pool semantic diversity tracked against held-out external sets",
+      "result": true,
+      "evidence": "collapsed pool ratio=0.17 rejected; diverse pool ratio=1.00 accepted vs held-out external set",
+      "elapsed_ms": 0.166
+    },
+    {
+      "clause_id": "8.2",
+      "section": "8",
+      "description": "Market traffic is not assumed to fix collapse",
+      "result": true,
+      "evidence": "SPEC explicitly disclaims market traffic as a fix; implementation constant False",
+      "elapsed_ms": 0.054
+    },
+    {
+      "clause_id": "12.1",
+      "section": "12",
+      "description": "Swarm staked keys: burst limit 60 posts/min, no per-window cap beyond burst",
+      "result": true,
+      "evidence": "token bucket capacity=60, refill=60/min: 60 burst accepted, 61st denied, 1s later one refilled",
+      "elapsed_ms": 0.066
+    },
+    {
+      "clause_id": "12.2",
+      "section": "12",
+      "description": "Swarm staked keys use 8-bit PoW as spam floor",
+      "result": true,
+      "evidence": "staked swarm difficulty=8 bits; mined nonce=176 digest=00a45dfb08b4... verifies",
+      "elapsed_ms": 0.123
+    },
+    {
+      "clause_id": "12.3",
+      "section": "12",
+      "description": "Anonymous keys keep 20-bit PoW, 2 posts per key per 30 min, relays off",
+      "result": true,
+      "evidence": "anonymous: 20-bit PoW, 2 posts/30min token bucket (3rd denied, refill after 1800s), relay default off",
+      "elapsed_ms": 0.054
+    },
+    {
+      "clause_id": "12.4",
+      "section": "12",
+      "description": "Staked keys get the cheaper 14-bit PoW rate",
+      "result": true,
+      "evidence": "staked non-swarm class difficulty=14 bits; threshold checks 14 pass / 16 fail",
+      "elapsed_ms": 0.05
+    },
+    {
+      "clause_id": "12.5",
+      "section": "12",
+      "description": "Relay pay on: QWG_RELAY=1 + QWG_RELAY_PAY=1 with coins inscribes queued cairns",
+      "result": true,
+      "evidence": "drain requires RELAY=1 AND PAY=1 AND coins>0; only then 2 queued cairns inscribed",
+      "elapsed_ms": 0.055
+    },
+    {
+      "clause_id": "12.6",
+      "section": "12",
+      "description": "Max text 2000 bytes stays; payloads live off-chain at content address",
+      "result": true,
+      "evidence": "exact 2000-byte text accepted, 2001 rejected; 6000-byte payload stored off-chain, cairn text stays <2000 with sha256 body",
+      "elapsed_ms": 0.437
+    },
+    {
+      "clause_id": "12.7",
+      "section": "12",
+      "description": "Live work goes straight on graph one cairn per event; merkle anchor only ordering/finality",
+      "result": true,
+      "evidence": "3 events -> 3 immediate JSON cairns (no batch wrapper); merkle anchor references all 3 hashes for ordering only",
+      "elapsed_ms": 0.662
+    },
+    {
+      "clause_id": "12.8",
+      "section": "12",
+      "description": "First-test add-on runs on swarm settings with two staked keys (worker, verifier)",
+      "result": true,
+      "evidence": "exactly two distinct ed25519 keys, both staked+swarm-registered; all 3 cairns mined at 8-bit swarm difficulty",
+      "elapsed_ms": 0.631
+    },
+    {
+      "clause_id": "12.9",
+      "section": "12",
+      "description": "Cairn text is one JSON object schema qwg/cairn/1 with kinds claim|result|verify|handoff|retract",
+      "result": true,
+      "evidence": "schema+5 kinds validated; wrong schema, unknown kind and JSON array text rejected",
+      "elapsed_ms": 0.718
+    },
+    {
+      "clause_id": "12.10",
+      "section": "12",
+      "description": "Cairn fields: task content hash, prev answers target, slot finalized Solana slot, body sha256 payload",
+      "result": true,
+      "evidence": "task=sha256(task spec); prev chain task<-claim<-result<-verify; slots 100/101/102; body=sha256(off-chain payload)",
+      "elapsed_ms": 0.684
+    },
+    {
+      "clause_id": "12.11",
+      "section": "12",
+      "description": "Claim lease is claim-only, lapses after N slots; others skip live claims",
+      "result": true,
+      "evidence": "claim lease=10 live at slot 109 (second claim rejected), lapsed at slot 110 (accepted); lease on result rejected",
+      "elapsed_ms": 0.408
+    },
+    {
+      "clause_id": "12.12",
+      "section": "12",
+      "description": "Score is result/verify only, carrying eval number + eval-set hash",
+      "result": true,
+      "evidence": "score accepted on result/verify, required there, forbidden on claim/handoff/retract; eval + eval_set_hash validated",
+      "elapsed_ms": 0.095
+    },
+    {
+      "clause_id": "12.13",
+      "section": "12",
+      "description": "Cairn flow: task -> claim -> upload payload -> result -> independent verifier (never same key) posts verify; signed ed25519 + PoW",
+      "result": true,
+      "evidence": "4-step trail produces claim->result->verify; self-verify rejected; ed25519 + 8-bit PoW verified for all posts",
+      "elapsed_ms": 0.826
+    },
+    {
+      "clause_id": "12.14",
+      "section": "12",
+      "description": "Only verify cairns move trust and feed training; result without verify counts for nothing",
+      "result": true,
+      "evidence": "trust-feeding set is exactly verify cairns; result-only trail contributes 0 training/trust",
+      "elapsed_ms": 1.15
+    },
+    {
+      "clause_id": "12.15",
+      "section": "12",
+      "description": "A wrong verify disproved by someone else gets a retract and a stake slash",
+      "result": true,
+      "evidence": "retract targets wrong verify, payload carries disputer score; k=2 supporters uphold and slash bad verifier stake 100->75",
+      "elapsed_ms": 0.526
+    },
+    {
+      "clause_id": "12.16",
+      "section": "12",
+      "description": "Unstaked keys can read and post claims, but their results need a staked verifier",
+      "result": true,
+      "evidence": "unstaked key posts claim/result at 20-bit PoW; unstaked verify rejected; staked verifier succeeds at 8-bit PoW",
+      "elapsed_ms": 1937.767
+    },
+    {
+      "clause_id": "13.1",
+      "section": "13",
+      "description": "Consensus covers the manifest only: hashes, lineage, trust, router fingerprints at a slot",
+      "result": true,
+      "evidence": "manifest carries expert hashes/lineage/trust/fingerprints; contains no weight matrices; weights/forks stay free",
+      "elapsed_ms": 0.979
+    },
+    {
+      "clause_id": "13.2",
+      "section": "13",
+      "description": "Manifest is a pure deterministic function manifest(S)=f(manifest(S-1), anchored cairns); agreement by determinism not voting",
+      "result": true,
+      "evidence": "two computations + reversed record order give identical manifest hash 5f8f87e78c0d...; inputs unmutated",
+      "elapsed_ms": 2.009
+    },
+    {
+      "clause_id": "13.3",
+      "section": "13",
+      "description": "Ordering borrowed: relay writes graph merkle root into Solana memo once per window; f reads only finalized anchors",
+      "result": true,
+      "evidence": "anchor merkle root recomputed from cairn hashes and written in Solana memo; manifest reads the finalized anchor only",
+      "elapsed_ms": 0.645
+    },
+    {
+      "clause_id": "13.4",
+      "section": "13",
+      "description": "Finalized anchor cutoff: unfinalized/future anchors ignored; a cairn that misses the window lands in the next",
+      "result": true,
+      "evidence": "unfinalized anchor ignored; anchor at slot 300 excluded at S=251 and included at S=300 (missed window -> next)",
+      "elapsed_ms": 1.082
+    },
+    {
+      "clause_id": "13.5",
+      "section": "13",
+      "description": "Canonical expert needs result + verify from at least k=2 distinct staked non-worker keys",
+      "result": true,
+      "evidence": "1 verify, worker self-verify, and duplicate same-key verify all fail k=2; 2 distinct staked verifiers canonical",
+      "elapsed_ms": 3.336
+    },
+    {
+      "clause_id": "13.6",
+      "section": "13",
+      "description": "Median score over the domain bar chooses canonicality (outliers ignored)",
+      "result": true,
+      "evidence": "median(0.6,0.61)=0.605 below bar rejected; median(0.6,0.95,0.96)=0.95 above bar accepted despite outlier",
+      "elapsed_ms": 1.92
+    },
+    {
+      "clause_id": "13.7",
+      "section": "13",
+      "description": "Challenge window W=150 slots with no upheld retract before canonicality",
+      "result": true,
+      "evidence": "result at slot 101: pending at S=250, canonical at S=251 (101+W=251) with no upheld retract",
+      "elapsed_ms": 1.091
+    },
+    {
+      "clause_id": "13.8",
+      "section": "13",
+      "description": "Availability: at least m=2 nodes attest they hold weights and answer section 7 challenge",
+      "result": true,
+      "evidence": "1 attestation insufficient, 2 distinct challenge-passing nodes canonical, failed challenge attestation not counted",
+      "elapsed_ms": 0.783
+    },
+    {
+      "clause_id": "13.9",
+      "section": "13",
+      "description": "Anti-collapse gate: expert must not hurt general set beyond tolerance",
+      "result": true,
+      "evidence": "diversity delta 0.03 rejected, 0.01 and 0.02 tolerance boundary accepted",
+      "elapsed_ms": 0.866
+    },
+    {
+      "clause_id": "13.10",
+      "section": "13",
+      "description": "Canonical happy path enters manifest with hash, lineage, trust and router fingerprint",
+      "result": true,
+      "evidence": "all five canonicality criteria met: expert entry carries hash/lineage/trust/fingerprint and wins routing",
+      "elapsed_ms": 0.58
+    },
+    {
+      "clause_id": "13.11",
+      "section": "13",
+      "description": "Fork new adapter/retrain: new hash + parent, beats parent -> routing shifts, parent stays, lineage kept",
+      "result": true,
+      "evidence": "child 0.93 > parent 0.875 shifts routing to child; parent still listed; lineage [parent, child] preserved at slot 400",
+      "elapsed_ms": 1.153
+    },
+    {
+      "clause_id": "13.12",
+      "section": "13",
+      "description": "Fork new base model: new pool + manifest branch; pools never mix weights",
+      "result": true,
+      "evidence": "poolA@baseA and poolB@baseB are disjoint branches/expert sets; routing keyed per pool; no weight mixing",
+      "elapsed_ms": 1.171
+    },
+    {
+      "clause_id": "13.13",
+      "section": "13",
+      "description": "Private fork never enters the manifest and earns no routing or trust",
+      "result": true,
+      "evidence": "private flag on result payload excludes hash from experts, pools and routing at canonical slot",
+      "elapsed_ms": 0.724
+    },
+    {
+      "clause_id": "13.14",
+      "section": "13",
+      "description": "Rule fork: new f activates at named slot; non-upgraded nodes compute old manifest",
+      "result": true,
+      "evidence": "f-v5 activates exactly at slot 400; un-upgraded node at slot 400 computes f-v4.0 manifest with different hash",
+      "elapsed_ms": 0.938
+    },
+    {
+      "clause_id": "13.15",
+      "section": "13",
+      "description": "Receipts carry the f version and slot so users/routers see which side served them",
+      "result": true,
+      "evidence": "receipt fields include f_version=f-v4.0 and manifest_slot=251/slot=251; validates as receipt",
+      "elapsed_ms": 0.691
+    },
+    {
+      "clause_id": "13.16",
+      "section": "13",
+      "description": "Nondeterminism: verifiers report eval-set hash + tolerance band; f takes median of k",
+      "result": true,
+      "evidence": "band accepts 1e-7 drift; median(0.9000001,0.9000002)=0.90000015; score requires eval_set_hash",
+      "elapsed_ms": 0.731
+    },
+    {
+      "clause_id": "13.17",
+      "section": "13",
+      "description": "Dispute inside W: retract with own score + payload, k supporters slash bad verifiers and drop expert next manifest",
+      "result": true,
+      "evidence": "1 supporter -> no effect; 2 supporters -> expert dropped from manifest, both bad verifiers slashed 100->75",
+      "elapsed_ms": 1.316
+    },
+    {
+      "clause_id": "13.18",
+      "section": "13",
+      "description": "After W the result is final unless f changes; late retract ignored",
+      "result": true,
+      "evidence": "retract at slot 252 (result 101 + 150 + 1) anchored at 260 is ignored; expert canonical at S=300, no slash",
+      "elapsed_ms": 1.2
+    },
+    {
+      "clause_id": "13.19",
+      "section": "13",
+      "description": "Serving honesty: every request and receipt names the manifest slot and f version",
+      "result": true,
+      "evidence": "request/receipt carries manifest_slot=251 and f_version=f-v4.0; manifest itself stores slot+f_version",
+      "elapsed_ms": 0.679
+    },
+    {
+      "clause_id": "13.20",
+      "section": "13",
+      "description": "Node serving mismatched weights fails section 7 challenge and loses trust",
+      "result": true,
+      "evidence": "canonical weights pass \u00a77 challenge; mismatched weights fail and trust penalty 0.8 -> 0.4 recorded",
+      "elapsed_ms": 0.368
+    },
+    {
+      "clause_id": "13.21",
+      "section": "13",
+      "description": "A user can always pin an older slot",
+      "result": true,
+      "evidence": "pinned slot 251 serves old manifest hash while current slot 400 manifest differs; both f_versions named",
+      "elapsed_ms": 0.926
+    },
+    {
+      "clause_id": "13.22",
+      "section": "13",
+      "description": "v4 open parameters: k=2, W=150 slots, m=2, anchor window 1 min (~150 slots)",
+      "result": true,
+      "evidence": "constants k=2 W=150 m=2 anchor_window_slots=150=1min; v4 text replaces old 30 min window",
+      "elapsed_ms": 0.116
+    },
+    {
+      "clause_id": "13.23",
+      "section": "13",
+      "description": "Anchor window 1 min (~150 slots): one anchor per window, merkle root memo",
+      "result": true,
+      "evidence": "window index slot//150; same-window slots share window 0 and identical merkle root memo; 150 starts window 1",
+      "elapsed_ms": 0.075
+    }
+  ]
+}

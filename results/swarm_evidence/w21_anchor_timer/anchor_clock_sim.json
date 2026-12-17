@@ -1,0 +1,264 @@
+{
+  "schema": "qwg/anchor-clock-sim/1",
+  "step": "REBUILD v2 step 3 \u2014 anchor timer on holo-agave (chi-1)",
+  "params": {
+    "anchor_window_slots": 150,
+    "anchor_window_seconds": 60.0,
+    "slots_per_second": 2.5,
+    "f_version": "f1",
+    "first_test_params": {
+      "anchor_window_slots": 150,
+      "anchor_window_seconds": 60.0,
+      "slots_per_second": 2.5,
+      "f_version": "f1",
+      "k": 2,
+      "W_slots": 150,
+      "m": 2
+    }
+  },
+  "sim_scope": {
+    "windows_simulated": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "slots_simulated": [
+      149,
+      299,
+      599,
+      749
+    ],
+    "initial_cairns": 8,
+    "late_rollover_cairns": 1,
+    "non_cairn_noise_posts": 7,
+    "missed_window_tick": 2,
+    "nodes": 2
+  },
+  "checks": {
+    "params_1min_150_slots": true,
+    "collects_only_qwg_cairn_1_posts": true,
+    "anchor_record_has_required_fields": true,
+    "anchor_memo_tx_signed_by_anchor_key": true,
+    "finalized_slot_read_vs_processed": true,
+    "unfinalized_anchor_not_usable_until_finalized": true,
+    "cutoff_only_finalized_anchor_at_or_before_S": true,
+    "late_cairn_rolls_to_next_window": true,
+    "missed_tick_recovery": true,
+    "empty_window_anchor": true,
+    "one_anchor_per_window_idempotent": true,
+    "node_rejects_double_anchor": true,
+    "merkle_inclusion_proofs_verify": true,
+    "tampered_root_rejected": true,
+    "tampered_cairn_rejected": true,
+    "tampered_signature_rejected": true,
+    "conflicting_double_anchor_rejected": true,
+    "f_version_filter": true,
+    "two_nodes_identical_covered_set_and_manifest_input": true,
+    "non_cairn_posts_never_covered": true
+  },
+  "checks_passed": 20,
+  "checks_total": 20,
+  "all_checks": true,
+  "anchors": [
+    {
+      "window_id": 0,
+      "slot": 149,
+      "window_start_slot": 0,
+      "window_end_slot": 149,
+      "cairn_count": 2,
+      "merkle_root": "c4f3ba63b36e098ed0003905f723e93075498f15c0990bcef0c010103089d62d",
+      "f_version": "f1",
+      "signature": "5fbd57d4d7e13e6ef52e8518e76c526ee53c88ae2388dcf4970418275e3c6d2db1435aa5e207b62c6b7e5cf121a154d9c44ac16b95e22acb10326a77c6bcb803",
+      "tx_sig": "0e05d7c12da18ef89b1788002657e908f11009af2d3465de1cc55ca2f67871cb",
+      "finalized_slot_at_write": 140
+    },
+    {
+      "window_id": 1,
+      "slot": 299,
+      "window_start_slot": 150,
+      "window_end_slot": 299,
+      "cairn_count": 3,
+      "merkle_root": "94e881f6a3d94adc31fc623e623f76d6419860e8ef6f6ffa27d0ec3e3442dfeb",
+      "f_version": "f1",
+      "signature": "75ae0d57e0680e0b1d36ac0bd42aa550d72c56350ef3eb29ac5d7056796192cbef1bb78f7926c1b41ecc35e519cbb18efd92685f400738bca3214e4f135d0f09",
+      "tx_sig": "cf208d854205129f51aade6e14e8129ddef47d253a635cf51a8864e1b60a6d6f",
+      "finalized_slot_at_write": 299
+    },
+    {
+      "window_id": 2,
+      "slot": 599,
+      "window_start_slot": 300,
+      "window_end_slot": 449,
+      "cairn_count": 2,
+      "merkle_root": "f3febd7deeb60076fd5b96bbe719864dda1695fe2235cdef0877af59ff55a62b",
+      "f_version": "f1",
+      "signature": "a3a2082031d8fd767a2d14d8896447b5bf9680c8a8f466ae1bcae2e8e9808d905101464a2e94268c815f24a2d906c78a5f8574e8033b529072bba05d08873309",
+      "tx_sig": "04b3d03c0d5d46356723b8231d9184373176dbc1c425547e7d1d1e0d4c1c2c56",
+      "finalized_slot_at_write": 599
+    },
+    {
+      "window_id": 3,
+      "slot": 599,
+      "window_start_slot": 450,
+      "window_end_slot": 599,
+      "cairn_count": 2,
+      "merkle_root": "9c658dbbcc624709e1c2c07ecc7dc607e53765329c09dfd579729bd4b85c8b60",
+      "f_version": "f1",
+      "signature": "61254a50628aed68e3aaa7f06eac9ccf40c882343ba913af4f7a9f796c2cfdf570cd962059f4cff57e74af3cc5620c8e3aff1052d621a8264bfaf37eb0bd230d",
+      "tx_sig": "e47cbf165736c72999fba94f4272c3298c37ebebca4a9f885351e914d459877d",
+      "finalized_slot_at_write": 599
+    },
+    {
+      "window_id": 4,
+      "slot": 749,
+      "window_start_slot": 600,
+      "window_end_slot": 749,
+      "cairn_count": 0,
+      "merkle_root": "b14c9882e1eae6397ccd0271b48ed5bc94e4a43d33a287ed75b63114f48ede7b",
+      "f_version": "f1",
+      "signature": "71381a42caf5d73326a8f9a913ca7b2ee62215b75e7331141b4bdb4fac1f856e990feda240290f2efe8fbfe446b1fd3ba32f7db59bab96fbfd69e7bd63108208",
+      "tx_sig": "ddb840e33d73205cae0157c2a98bd2d2058e0838aab055bb9ab4c331c3fd1e94",
+      "finalized_slot_at_write": 749
+    }
+  ],
+  "node": {
+    "processed_slot": 749,
+    "confirmed_slot": 749,
+    "finalized_slot": 749,
+    "tx_count": 5,
+    "memo_windows": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "cutoff_curve": [
+    {
+      "slot": 148,
+      "covered_cairn_count": 0,
+      "manifest_input_hash": "0818ce47586761c261d0a37c0407986f3f6ae54da478f4a3bdb2da959fced6bf"
+    },
+    {
+      "slot": 149,
+      "covered_cairn_count": 2,
+      "manifest_input_hash": "b88eabba560b823d3f81078b12e30da01d0e7342fc76b6dab778c76aa2d51adc"
+    },
+    {
+      "slot": 299,
+      "covered_cairn_count": 5,
+      "manifest_input_hash": "28033bc8e5c0671adadad90a4a86ffd528ffa050fe53516f02e9f2ccfa178153"
+    },
+    {
+      "slot": 449,
+      "covered_cairn_count": 5,
+      "manifest_input_hash": "678c2abf552feced60dddd482d25c5ca80fc889cefbcd3f99244ec0501204ef2"
+    },
+    {
+      "slot": 599,
+      "covered_cairn_count": 9,
+      "manifest_input_hash": "0be59dc5c0f3d46d9bf9ac242dade89f10e6cae69bc606ce41985696cac01878"
+    },
+    {
+      "slot": 700,
+      "covered_cairn_count": 9,
+      "manifest_input_hash": "f1c58d4bfa6681f67327e35cd87e0316c3b5f012744932a06f6ab4947169c0e9"
+    },
+    {
+      "slot": 749,
+      "covered_cairn_count": 9,
+      "manifest_input_hash": "2d242cddeadd9c2013ccc5a3f865619d1eec10c42ae52578079233b65910a0e6"
+    }
+  ],
+  "replays": {
+    "at_149_unfinalized": 0,
+    "at_149_confirmed": 0,
+    "at_149_finalized": 2,
+    "at_299": 5,
+    "at_449": 5,
+    "at_599": 9,
+    "at_749": 9,
+    "manifest_input_hash_at_749": "2d242cddeadd9c2013ccc5a3f865619d1eec10c42ae52578079233b65910a0e6"
+  },
+  "tamper_checks": {
+    "bad_root_invalid_anchors": 1,
+    "forged_root_invalid_proofs": 3,
+    "tampered_cairn_invalid_proofs": 1,
+    "tampered_proof_invalid_proofs": 1,
+    "bad_signature_invalid_anchors": 1,
+    "conflict_windows": 1,
+    "f_version_mismatch_anchors": 1,
+    "node_rejected_double_anchors": 1
+  },
+  "details": {
+    "late_cairn_rollover": {
+      "window0_cairn_count": 2,
+      "window1_cairn_count": 3,
+      "late_post_hash": "8319c46d4d85aa107520055f62844d4595df23b6f605b97616c3aa5e77232e71",
+      "late_anchor_window_id": 1
+    },
+    "missed_tick_recovery": {
+      "recovered_windows": [
+        2
+      ],
+      "windows": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "window_cairn_counts": {
+        "0": 2,
+        "1": 3,
+        "2": 2,
+        "3": 2,
+        "4": 0
+      }
+    },
+    "idempotency": {
+      "idempotent_anchor_equal": true,
+      "tx_count_before_idem": 5,
+      "tx_count_after_idem": 5,
+      "memo_submissions": 5,
+      "idempotent_replays": 2,
+      "again_tick_new_anchors": 0,
+      "again_tick_reused_anchors": 0
+    },
+    "two_node_replay": {
+      "nodeA_manifest_input_hash": "2d242cddeadd9c2013ccc5a3f865619d1eec10c42ae52578079233b65910a0e6",
+      "nodeB_manifest_input_hash": "2d242cddeadd9c2013ccc5a3f865619d1eec10c42ae52578079233b65910a0e6",
+      "covered_cairn_count": 9,
+      "covered_post_hashes": [
+        "08722d7df632ae69c16cfddb9f9a8240617d241e5debed2a1a9665276afd6c4a",
+        "0f37f440d5c674c0918eb16b5b33c90fbfdc92bc009f9dcb1aa32eac1f46b0c9",
+        "60682bd52d0fb79d2e02de2fc269c346124f1e5b766678a48e487d3dc1360120",
+        "6ccc40bdac7ac55619b956a15b59effba15dde1733c5dc890b66cbaa86c053bf",
+        "7292ceac071f73be79fafd13928b25cfb6572f26d8e3110d11cd1504e2e10d58",
+        "7826e0e1f272126e92cfba4c05a05887f8242ea005139c14a2c49fb375360c38",
+        "8319c46d4d85aa107520055f62844d4595df23b6f605b97616c3aa5e77232e71",
+        "964809db933f4d3dd396763ea9eefc4088670e73245dc46c5a56394264bcbc9f",
+        "d78db29dd971c4b81c853cbe7457ac9020cdfe129a8e1e44bd6b84192f7c2670"
+      ],
+      "records_order_differs_between_nodes": true,
+      "anchor_tx_sigs": [
+        "0e05d7c12da18ef89b1788002657e908f11009af2d3465de1cc55ca2f67871cb",
+        "cf208d854205129f51aade6e14e8129ddef47d253a635cf51a8864e1b60a6d6f",
+        "04b3d03c0d5d46356723b8231d9184373176dbc1c425547e7d1d1e0d4c1c2c56",
+        "e47cbf165736c72999fba94f4272c3298c37ebebca4a9f885351e914d459877d",
+        "ddb840e33d73205cae0157c2a98bd2d2058e0838aab055bb9ab4c331c3fd1e94"
+      ]
+    }
+  },
+  "notes": [
+    "Anchor window defaults are SPEC v4 first-test params: 1 min ~ 150 slots (2.5 slots/s, 400ms/slot).",
+    "Only graph posts whose text is one JSON object with exact schema qwg/cairn/1 are collected; old vouches/tips/social text are ignored and never enter a merkle root or manifest input.",
+    "An anchor is usable at slot S only if its ed25519 signature verifies under a trusted/anchor pubkey, anchor.slot <= S, anchor is finalized (anchor.slot <= finalized head at S), and anchor.f_version matches the requested f.",
+    "Conflicting signed anchors for one window id exclude that window (equivocation); identical duplicate inputs dedupe. The mock Solana node itself refuses a second memo tx for an already-anchored window.",
+    "A cairn inscribed after its window's anchor was written stays unanchored and rolls into the next anchor; missed timer ticks are recovered in order (bounded by max_recovery_windows) and older skipped-window cairns roll forward.",
+    "Mock node / mock graph only: no live Solana RPC, no live aichat/qwencoin posts, no wallet spend."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "ts": 1797466370.857994,
+  "action": "mem_wp",
+  "key": 42,
+  "checks": {
+    "write_read_matches": true
+  },
+  "results": {
+    "write": {
+      "status": 0,
+      "prev_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "ms": 58.8
+    },
+    "read_after": {
+      "status": 0,
+      "value_hex": "686f6c6f696f2d63617272792d616d642d323032363132313600000000000000",
+      "ms": 3.39,
+      "matches": true
+    }
+  },
+  "checkpoint_sha256_before": "98d08e5ec8845d905beb145668f63012311335da729c4844138d4492706235b3",
+  "checkpoint_sha256_after": "3519248f962e82adffe9c4dde87f31e7edab15881988c8402143171522b42c2d",
+  "checkpoint_changed": true
+}

@@ -1,0 +1,241 @@
+{
+  "all_gates_passed": true,
+  "base_hash": "df073eeab6bd662a5e992d31714c020acabe0af968b560e3035a6f5f08783174",
+  "capture_slice_door": {
+    "expert_id": "exp_ff354cbcaab63a22",
+    "gates": {
+      "canary": true,
+      "drift": true,
+      "held_out": true
+    },
+    "kept": 12,
+    "mock": true,
+    "promotion_slot": 1004,
+    "signature_verified": true
+  },
+  "experts_in_store": [
+    {
+      "adapter_hash": "cde355508ca4e27b37a30030b7ec4a0eaeaaed1f1bb3d1990a657b6ba59c358c",
+      "base_hash": "df073eeab6bd662a5e992d31714c020acabe0af968b560e3035a6f5f08783174",
+      "created_at": "2026-12-17T00:54:15.639176Z",
+      "domain": "solana-idl",
+      "expert_id": "exp_856a8ab8ddb27c8e",
+      "job_id": "job_9e47d2a907ed6ac9",
+      "manifest_hash": "a86144fe21076c77d6958cea500808dac3b81f98aa453efb1ea8dbd38e1c245c",
+      "promotion_slot": 1000,
+      "status": "promoted"
+    }
+  ],
+  "full_ft_diff_door": {
+    "adapter_hash": "e467265f567520245aab5dcbd3c9182c0e975fc1fdbc09fef2826a7588370d8a",
+    "canary_drift": 3.2e-05,
+    "drift": 4e-06,
+    "expert_id": "exp_d2bbdaed825f223d",
+    "fit_rank": 4,
+    "gates": {
+      "canary": true,
+      "drift": true,
+      "held_out": true
+    },
+    "promotion_slot": 1003,
+    "recomputed_fit_rel_error": 5e-08,
+    "reported_fit_rel_error": 0.0,
+    "train_method": "full_ft_diff_low_rank_fit"
+  },
+  "home": "/Users/stacc/holoio-swarm/workers/w2_ingest/results/demo_home",
+  "jsonl_door": {
+    "adapter_hash": "cde355508ca4e27b37a30030b7ec4a0eaeaaed1f1bb3d1990a657b6ba59c358c",
+    "canary": {
+      "abs_drift": 0.01029,
+      "adapter_loss": 5.543668,
+      "base_loss": 5.601308,
+      "n": 6,
+      "passed": true,
+      "signed_drift": -0.01029
+    },
+    "drift": {
+      "abs_drift": 0.003988,
+      "adapter_loss": 5.601314,
+      "base_loss": 5.623742,
+      "n": 5,
+      "passed": true,
+      "signed_drift": -0.003988,
+      "threshold": 0.02
+    },
+    "expert_id": "exp_856a8ab8ddb27c8e",
+    "fingerprint_method": "placeholder.svd_ba",
+    "gates": {
+      "canary": true,
+      "drift": true,
+      "held_out": true
+    },
+    "held_out": {
+      "adapter_loss": 5.456105,
+      "base_loss": 5.616607,
+      "delta_loss": -0.160502,
+      "improved": true,
+      "n": 3,
+      "passed": true,
+      "relative_change": -0.028576
+    },
+    "job_status": "succeeded",
+    "manifest_hash": "a86144fe21076c77d6958cea500808dac3b81f98aa453efb1ea8dbd38e1c245c",
+    "promotion_slot": 1000,
+    "stages": [
+      "validate",
+      "verify",
+      "train",
+      "eval",
+      "fingerprint",
+      "manifest",
+      "serve"
+    ],
+    "verify": {
+      "dropped_failed_verification": 1,
+      "dropped_unverified": 2,
+      "input": 44,
+      "kept": 41,
+      "paid_but_wrong_dropped": 2,
+      "rule": "only verification.passed == true enters training; payment/paid receipts never count"
+    }
+  },
+  "lora_file_door": {
+    "adapter_hash": "cde355508ca4e27b37a30030b7ec4a0eaeaaed1f1bb3d1990a657b6ba59c358c",
+    "expert_id": "exp_65fc1827f7bbb356",
+    "gates": {
+      "canary": true,
+      "drift": true,
+      "held_out": true
+    },
+    "matches_source_adapter": true,
+    "promotion_slot": 1002,
+    "source_hash": "cde355508ca4e27b37a30030b7ec4a0eaeaaed1f1bb3d1990a657b6ba59c358c",
+    "train_method": "lora_file",
+    "training_skipped": true
+  },
+  "promotion_and_inflight": {
+    "expert_a": {
+      "adapter_hash": "cde355508ca4e27b37a30030b7ec4a0eaeaaed1f1bb3d1990a657b6ba59c358c",
+      "expert_id": "exp_856a8ab8ddb27c8e",
+      "manifest_hash": "a86144fe21076c77d6958cea500808dac3b81f98aa453efb1ea8dbd38e1c245c",
+      "slot": 1000
+    },
+    "expert_b": {
+      "adapter_hash": "dccb8392402d1ca1877048939e5d049498c6d640d7d2780d9d3667fdf641e697",
+      "canary_drift": 0.010352,
+      "drift": 0.004034,
+      "expert_id": "exp_84e12c97a23e9aa7",
+      "gates": {
+        "canary": true,
+        "drift": true,
+        "held_out": true
+      },
+      "held_out_rel_change": -0.027456,
+      "lineage": [
+        "exp_856a8ab8ddb27c8e"
+      ],
+      "manifest_hash": "5be2546b940ca97435e378116d95e977db6c0dcd197f642281afcfe7ba7f55d5",
+      "parent": "exp_856a8ab8ddb27c8e",
+      "slot": 1001
+    },
+    "inflight_request": {
+      "finish_receipt": {
+        "adapter_hash": "cde355508ca4e27b37a30030b7ec4a0eaeaaed1f1bb3d1990a657b6ba59c358c",
+        "base_hash": "df073eeab6bd662a5e992d31714c020acabe0af968b560e3035a6f5f08783174",
+        "domain": "solana-idl",
+        "expert_id": "exp_856a8ab8ddb27c8e",
+        "finished_at": "2026-12-17T00:54:15.771653Z",
+        "manifest_hash": "a86144fe21076c77d6958cea500808dac3b81f98aa453efb1ea8dbd38e1c245c",
+        "pinned_at": "2026-12-17T00:54:15.647318Z",
+        "result": {
+          "check": "inflight_stayed_on_old_manifest"
+        },
+        "slot": 1000
+      },
+      "pinned_expert_id": "exp_856a8ab8ddb27c8e",
+      "pinned_manifest_hash": "a86144fe21076c77d6958cea500808dac3b81f98aa453efb1ea8dbd38e1c245c",
+      "pinned_slot": 1000,
+      "predict_next": {
+        "adapter_hash": "cde355508ca4e27b37a30030b7ec4a0eaeaaed1f1bb3d1990a657b6ba59c358c",
+        "byte": 97,
+        "expert_id": "exp_856a8ab8ddb27c8e",
+        "manifest_hash": "a86144fe21076c77d6958cea500808dac3b81f98aa453efb1ea8dbd38e1c245c",
+        "slot": 1000,
+        "token": 97
+      },
+      "score_after_promotion": {
+        "adapter_hash": "cde355508ca4e27b37a30030b7ec4a0eaeaaed1f1bb3d1990a657b6ba59c358c",
+        "expert_id": "exp_856a8ab8ddb27c8e",
+        "loss": 5.459142,
+        "manifest_hash": "a86144fe21076c77d6958cea500808dac3b81f98aa453efb1ea8dbd38e1c245c",
+        "slot": 1000
+      },
+      "score_before_promotion": {
+        "adapter_hash": "cde355508ca4e27b37a30030b7ec4a0eaeaaed1f1bb3d1990a657b6ba59c358c",
+        "expert_id": "exp_856a8ab8ddb27c8e",
+        "loss": 5.459142,
+        "manifest_hash": "a86144fe21076c77d6958cea500808dac3b81f98aa453efb1ea8dbd38e1c245c",
+        "slot": 1000
+      },
+      "stayed_on_old_manifest": true
+    },
+    "new_request_after_promotion": {
+      "expert_id": "exp_84e12c97a23e9aa7",
+      "manifest_hash": "5be2546b940ca97435e378116d95e977db6c0dcd197f642281afcfe7ba7f55d5",
+      "score": {
+        "adapter_hash": "dccb8392402d1ca1877048939e5d049498c6d640d7d2780d9d3667fdf641e697",
+        "expert_id": "exp_84e12c97a23e9aa7",
+        "loss": 5.457914,
+        "manifest_hash": "5be2546b940ca97435e378116d95e977db6c0dcd197f642281afcfe7ba7f55d5",
+        "slot": 1001
+      },
+      "uses_new_manifest": true
+    },
+    "slot_ledger": [
+      {
+        "domain": "solana-idl",
+        "expert_id": "exp_856a8ab8ddb27c8e",
+        "finality": "mock",
+        "finalized": true,
+        "finalized_at": "2026-12-17T00:54:15.643995Z",
+        "manifest_hash": "a86144fe21076c77d6958cea500808dac3b81f98aa453efb1ea8dbd38e1c245c",
+        "slot": 1000
+      },
+      {
+        "domain": "solana-idl",
+        "expert_id": "exp_84e12c97a23e9aa7",
+        "finality": "mock",
+        "finalized": true,
+        "finalized_at": "2026-12-17T00:54:15.768561Z",
+        "manifest_hash": "5be2546b940ca97435e378116d95e977db6c0dcd197f642281afcfe7ba7f55d5",
+        "slot": 1001
+      }
+    ],
+    "slot_resolution": {
+      "active_now": "exp_84e12c97a23e9aa7",
+      "slot_1000": "exp_856a8ab8ddb27c8e",
+      "slot_1001": "exp_84e12c97a23e9aa7"
+    }
+  },
+  "pull": {
+    "adapter_hash": "cde355508ca4e27b37a30030b7ec4a0eaeaaed1f1bb3d1990a657b6ba59c358c",
+    "adapter_hash_verified": true,
+    "expert_id": "exp_856a8ab8ddb27c8e",
+    "manifest_hash": "a86144fe21076c77d6958cea500808dac3b81f98aa453efb1ea8dbd38e1c245c",
+    "manifest_signature_verified": true,
+    "promotion_slot": 1000,
+    "pulled_dir": "/Users/stacc/holoio-swarm/workers/w2_ingest/results/demo_home/pulled/exp_856a8ab8ddb27c8e"
+  },
+  "rejected_experts_registered": [],
+  "rejections": {
+    "base_mismatch": {
+      "error": "BaseHashMismatch",
+      "message": "base_hash mismatch: artifact declares df073eeab6bd662a\u2026 but --base is 0000000000000000\u2026"
+    },
+    "quant": {
+      "error": "QuantRejected",
+      "message": "quantized artifact filename: evil.q4_0.gguf"
+    }
+  },
+  "stages_ok": true
+}

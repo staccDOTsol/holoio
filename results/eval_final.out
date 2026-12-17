@@ -1,0 +1,90 @@
+{
+  "checkpoint": "results/holoio-1.safetensors",
+  "meta": {
+    "polish_step": "2000",
+    "holo_dim": "2048",
+    "circuits": "sha256,sha512,sha1,sha3_256,base32,ed25519,tor_v3,inet_checksum",
+    "delta_ram_slots": "1024",
+    "step": "19500",
+    "polish_from": "holoio_phase3.safetensors",
+    "delta_ram_width": "32",
+    "format": "holoio-1",
+    "config": "{\"vocab_size\": 272, \"dim\": 256, \"n_layers\": 6, \"n_heads\": 4, \"n_kv_heads\": 4, \"ff_dim\": 768, \"max_len\": 128, \"rope_base\": 10000.0}",
+    "holo_slots": "64",
+    "trained_on": "mac1 M5 Pro (8000) -> mac2 M3 Pro (4000) -> mac1 polish (1500 echo-pairs, 2000 echo+frame-pairs)",
+    "phase": "mac1-8000+mac2-4000+polish-1500+polish2-2000"
+  },
+  "params": 5254400,
+  "heldout_exact": {
+    "overall": 1.0,
+    "ok": 276,
+    "n": 276,
+    "per_task": {
+      "ack": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_hs": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_msg": {
+        "ok": 36,
+        "n": 36,
+        "acc": 1.0
+      },
+      "ctx": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "echo": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "frame": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "tracker": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      }
+    },
+    "sample_misses": []
+  },
+  "heldout_byte_loss": {
+    "target_tokens": 5058,
+    "target_loss_nats": 0.00194,
+    "target_perplexity": 1.00194,
+    "target_token_accuracy": 0.9998
+  },
+  "ablations": {
+    "sha256_circuit_ablation": {
+      "good": "b2194431d3b1e474b71f5b13cf442eb1...",
+      "corrupted": "5663dda5cc6f25f7bcf04eeb8bf8528c...",
+      "changed": true,
+      "restored_matches": true
+    },
+    "delta_ram_ablation": {
+      "key": 7,
+      "value_hex": "696e2d7765696768742d7365637265742d303030302d30303030303030303030",
+      "read_before": "696e2d7765696768742d7365637265742d303030302d30303030303030303030",
+      "read_when_weights_zeroed": "0000000000000000000000000000000000000000000000000000000000000000",
+      "value_matches": true,
+      "ablation_zeroes_read": true
+    },
+    "tor_circuit_ablation": {
+      "good": "aoqqpp7tzyil4hlq3umoos6atft6jvrqtosq2xy53sdgiesvgg4bqead.onion",
+      "corrupted": "avht5pyipgvm4gtubjtpgay2genvrgemfqt23ebcrkoi5uapzw4233yd.onion",
+      "changed": true,
+      "restored": true
+    }
+  },
+  "elapsed_s": 18.9
+}

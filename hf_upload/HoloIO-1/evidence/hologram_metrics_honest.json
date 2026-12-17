@@ -1,0 +1,92 @@
+{
+  "exact_shipped_codec": {
+    "1": [
+      100,
+      100
+    ],
+    "8": [
+      100,
+      100
+    ],
+    "16": [
+      100,
+      100
+    ],
+    "32": [
+      100,
+      100
+    ],
+    "48": [
+      100,
+      100
+    ],
+    "64": [
+      100,
+      100
+    ]
+  },
+  "damage_20_payloads": {
+    "0.0": {
+      "byte_acc_mean": 1.0,
+      "byte_acc_min": 1.0,
+      "cosine_mean": 1.0
+    },
+    "0.1": {
+      "byte_acc_mean": 1.0,
+      "byte_acc_min": 1.0,
+      "cosine_mean": 0.95
+    },
+    "0.2": {
+      "byte_acc_mean": 1.0,
+      "byte_acc_min": 1.0,
+      "cosine_mean": 0.8964
+    },
+    "0.4": {
+      "byte_acc_mean": 0.9992,
+      "byte_acc_min": 0.9844,
+      "cosine_mean": 0.7735
+    },
+    "0.6": {
+      "byte_acc_mean": 0.982,
+      "byte_acc_min": 0.9531,
+      "cosine_mean": 0.6344
+    },
+    "0.8": {
+      "byte_acc_mean": 0.7734,
+      "byte_acc_min": 0.6875,
+      "cosine_mean": 0.4506
+    },
+    "0.9": {
+      "byte_acc_mean": 0.3961,
+      "byte_acc_min": 0.2812,
+      "cosine_mean": 0.3205
+    }
+  },
+  "capacity_synthetic_fresh_keys_50_trials": {
+    "32": {
+      "ok": 50,
+      "n": 50,
+      "rate": 1.0
+    },
+    "64": {
+      "ok": 50,
+      "n": 50,
+      "rate": 1.0
+    },
+    "96": {
+      "ok": 47,
+      "n": 50,
+      "rate": 0.94
+    },
+    "128": {
+      "ok": 30,
+      "n": 50,
+      "rate": 0.6
+    },
+    "192": {
+      "ok": 0,
+      "n": 50,
+      "rate": 0.0
+    }
+  }
+}

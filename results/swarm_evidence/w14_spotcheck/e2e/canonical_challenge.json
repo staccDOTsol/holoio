@@ -1,0 +1,1142 @@
+{
+  "generated_at": "2026-12-17T00:58:18.978693+00:00",
+  "worker": "w14_spotcheck",
+  "spec_sections": [
+    "6",
+    "7",
+    "13"
+  ],
+  "task": "canonical weights challenge (section 7) + spot checks (section 6 / 13)",
+  "machine": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "python": "3.12.14",
+    "numpy": "2.5.5",
+    "mlx_available": true,
+    "mlx_version": "0.32.5"
+  },
+  "checkpoint": {
+    "path": "/Users/stacc/holoio-swarm/workers/w14_spotcheck/model.safetensors",
+    "bytes": 26417386,
+    "sha256_before": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+    "sha256_after": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+    "unchanged_on_disk": true,
+    "metadata": {
+      "delta_ram_slots": "1024",
+      "config": "{\"vocab_size\": 272, \"dim\": 256, \"n_layers\": 6, \"n_heads\": 4, \"n_kv_heads\": 4, \"ff_dim\": 768, \"max_len\": 128, \"rope_base\": 10000.0}",
+      "step": "15500",
+      "total_steps": "15500",
+      "format": "holoio-1",
+      "holo_slots": "64",
+      "holo_dim": "2048",
+      "delta_ram_width": "32"
+    },
+    "nparams": 5254400
+  },
+  "slot": 314159265,
+  "slot_hash": "39277e373db563a224c0419e6f2af13f353e791c5adca373e71dfd0b3567e455",
+  "slot_hash_derivation": "sha256('holoio-slot|314159265|demo-finalized-anchor-2026-12-17') deterministic offline stand-in for a finalized Solana slot blockhash / memo anchor",
+  "challenge": {
+    "name": "HOLOIO-1 canonical-weights logit hash challenge",
+    "documentation": "Challenge prompts are derived from the slot hash (see config.prompt_derivation). The runtime decodes greedily at temperature 0 through its normal command path (CMD_ECHO/CMD_FRAME/CMD_BT_HS/CMD_BT_MSG/CMD_TRACKER/CMD_CTX; ack via runtime lm_generate because the daemon API has no CMD_ACK). For each prompt we hash: (a) greedy output bytes, (b) top-8 final logits: token ids + logit values quantized to a 1/16 grid, (c) hidden-state projections at layers 0, 2, 5: 8 deterministic +-1 projections quantized to a 1/4 grid, and (d) DeltaRAM probe rows read at 4 keys derived from the slot hash. The aggregate canonical_hash is SHA-256 over the canonical JSON of config + per-prompt observation hashes + ram probe hash.",
+    "config": {
+      "spec_sections": [
+        "7",
+        "13"
+      ],
+      "challenge_domain": "holoio-challenge",
+      "slot_hash": "39277e373db563a224c0419e6f2af13f353e791c5adca373e71dfd0b3567e455",
+      "n_prompts": 7,
+      "decoding": {
+        "temperature": 0.0,
+        "strategy": "greedy_argmax"
+      },
+      "top_k": 8,
+      "fixed_layers": [
+        0,
+        2,
+        5
+      ],
+      "logit_value_quantization": {
+        "scale": 16,
+        "grid": "1/16",
+        "rule": "floor(x*scale + 0.5)"
+      },
+      "hidden_projection": {
+        "domain": "holoio-layer-proj",
+        "dims": 8,
+        "signs": "sha256(domain|layer) counter-stream: even byte -> +1, odd -> -1",
+        "quantization": {
+          "scale": 4,
+          "grid": "1/4",
+          "rule": "floor(x*scale + 0.5)"
+        }
+      },
+      "ram_probe": {
+        "domain": "holoio-challenge-ram",
+        "n_keys": 4,
+        "slots": 1024,
+        "key_derivation": "int.from_bytes(sha256(domain|slot_hash|j)[:2],'big') % 1024"
+      },
+      "prompt_derivation": {
+        "seed": "sha256(f'{domain}|{slot_hash}|{i}')",
+        "task_order": "tasks sorted by sha256(f'{domain}|{slot_hash}|order|{task}'); prompt i uses order[i % 7]",
+        "src_bytes": "SHA-256 counter stream seeded with seed_i || b'|src'"
+      }
+    },
+    "prompts": [
+      {
+        "index": 0,
+        "task": "tracker",
+        "seed_hex": "e01bd2c827e56663a71197d5ec8399f7474ed4309f0bce4339202bff80d69d72",
+        "src_hex": "604221ca49da",
+        "src_len": 6,
+        "prompt_ids": [
+          256,
+          263,
+          96,
+          66,
+          33,
+          202,
+          73,
+          218,
+          258
+        ],
+        "prompt_digest": "d5165f1ba6ebfc767724d612baafb1f915d155ad483f81aa94de9c611f50703a",
+        "greedy_output_hex": "64383a696e74657276616c693138303065353a7065657273363a604221ca49da65",
+        "greedy_output_len": 33,
+        "greedy_output_sha256": "7dcd1651eea00919373098ae75f768434d39ca2f3829ef9beb10f38bbbdb1b14",
+        "greedy_matches_expected_target": true,
+        "topk_ids": [
+          100,
+          131,
+          179,
+          58,
+          91,
+          107,
+          73,
+          28
+        ],
+        "topk_logits_q": [
+          363,
+          105,
+          96,
+          93,
+          90,
+          89,
+          86,
+          86
+        ],
+        "layers": [
+          {
+            "layer": 0,
+            "proj_q": [
+              81,
+              557,
+              -161,
+              316,
+              -359,
+              303,
+              -387,
+              -334
+            ]
+          },
+          {
+            "layer": 2,
+            "proj_q": [
+              34,
+              682,
+              -372,
+              457,
+              -400,
+              -189,
+              -138,
+              715
+            ]
+          },
+          {
+            "layer": 5,
+            "proj_q": [
+              539,
+              -606,
+              -144,
+              710,
+              -400,
+              65,
+              -37,
+              665
+            ]
+          }
+        ],
+        "logit_hash": "6fa2bb7ca9ba5d8a0c96485a23dcc75755a5f49f498902857f9ff5ba0d7760fd",
+        "layers_hash": "8a6397ada3167c3e9a4b2c7b4813d0acf343abe21f010d6421f1fbee1ab297c7",
+        "observation_hash": "e97deaa2d6955f900f3cc68c866c986179a08f11cf723b7ab6cad4dbb15a3682",
+        "latencies_ms": {
+          "greedy": 370.3738,
+          "forward": 5.1718
+        }
+      },
+      {
+        "index": 1,
+        "task": "bt_hs",
+        "seed_hex": "9367ec0678de876ae6ef8482baf123c619681ea4c835dc107b282d6d15959ce8",
+        "src_hex": "b5cd3ea64448e99b141f5518bb65f5728ebd0deb99e5eb08f1e9f5b0d56ea157d0fdfdf8dc46a994",
+        "src_len": 40,
+        "prompt_ids": [
+          256,
+          261,
+          181,
+          205,
+          62,
+          166,
+          68,
+          72,
+          233,
+          155,
+          20,
+          31,
+          85,
+          24,
+          187,
+          101,
+          245,
+          114,
+          142,
+          189,
+          13,
+          235,
+          153,
+          229,
+          235,
+          8,
+          241,
+          233,
+          245,
+          176,
+          213,
+          110,
+          161,
+          87,
+          208,
+          253,
+          253,
+          248,
+          220,
+          70,
+          169,
+          148,
+          258
+        ],
+        "prompt_digest": "fc5a828fa746d0359de97a5258d8e422541d49940b2baf43bc6603851876048c",
+        "greedy_output_hex": "13426974546f7272656e742070726f746f636f6c0000000000000000b5cd3ea64448e99b141f5518bb65f5728ebd0deb99e5eb08f1e9f5b0d56ea157d0fdfdf8dc46a994",
+        "greedy_output_len": 68,
+        "greedy_output_sha256": "018b0f78f058a3940c969642eb0531772812a147d330b8c9ec4ffa1e7d8ecea3",
+        "greedy_matches_expected_target": true,
+        "topk_ids": [
+          19,
+          105,
+          65,
+          116,
+          25,
+          155,
+          131,
+          20
+        ],
+        "topk_logits_q": [
+          384,
+          125,
+          118,
+          96,
+          94,
+          86,
+          74,
+          74
+        ],
+        "layers": [
+          {
+            "layer": 0,
+            "proj_q": [
+              68,
+              420,
+              169,
+              132,
+              -255,
+              300,
+              124,
+              -393
+            ]
+          },
+          {
+            "layer": 2,
+            "proj_q": [
+              92,
+              67,
+              81,
+              61,
+              -188,
+              311,
+              151,
+              575
+            ]
+          },
+          {
+            "layer": 5,
+            "proj_q": [
+              -82,
+              -114,
+              -34,
+              -636,
+              -807,
+              102,
+              103,
+              -579
+            ]
+          }
+        ],
+        "logit_hash": "ac379182a0d608a0e7a57beff8a35c0ce9fd98d1db3500000be153b1f6f99c3f",
+        "layers_hash": "3dfa16cb33fa06ee6fcc7c7f80f9757e62fe8b6ada2cd006ec59f93800775b4b",
+        "observation_hash": "2b1e99452dc722c72e5be2fb978fbe3c2a8ce50197c0e7cae422d19341d2c655",
+        "latencies_ms": {
+          "greedy": 352.4028,
+          "forward": 3.8095
+        }
+      },
+      {
+        "index": 2,
+        "task": "ctx",
+        "seed_hex": "8dacc8f296619d0d2fe6e80813cc5b9454c88c1ffd2cb273274e7e24c599571f",
+        "src_hex": "5073b1202934b35a387450",
+        "src_len": 11,
+        "prompt_ids": [
+          256,
+          264,
+          80,
+          115,
+          177,
+          32,
+          41,
+          52,
+          179,
+          90,
+          56,
+          116,
+          80,
+          258
+        ],
+        "prompt_digest": "dffad0400ca4e0ca39d07e8973f514506bad17c64540e5922532d6b0690ea9b1",
+        "greedy_output_hex": "73b12029",
+        "greedy_output_len": 4,
+        "greedy_output_sha256": "370ac134e116dd3efee20194c32b926ea4e915d568d0da580cf24178ab9e78d0",
+        "greedy_matches_expected_target": true,
+        "topk_ids": [
+          115,
+          179,
+          118,
+          100,
+          226,
+          68,
+          41,
+          98
+        ],
+        "topk_logits_q": [
+          339,
+          156,
+          141,
+          140,
+          136,
+          135,
+          134,
+          130
+        ],
+        "layers": [
+          {
+            "layer": 0,
+            "proj_q": [
+              -130,
+              -138,
+              96,
+              -41,
+              34,
+              212,
+              -3,
+              -213
+            ]
+          },
+          {
+            "layer": 2,
+            "proj_q": [
+              110,
+              260,
+              481,
+              237,
+              202,
+              -464,
+              -212,
+              -506
+            ]
+          },
+          {
+            "layer": 5,
+            "proj_q": [
+              34,
+              712,
+              1333,
+              -789,
+              21,
+              414,
+              -736,
+              401
+            ]
+          }
+        ],
+        "logit_hash": "48468ad1f171621e5e0505f08a5fd0d333945c39ac6cae89e561bc796a10338f",
+        "layers_hash": "f57ef4c5c3eaf89f072d8692bfa4f4230faefcc672a3616f479184330a74c419",
+        "observation_hash": "ff74dd5fc8b554591d5e9fccba93c2e79b98b8e3dd2852fdb7aaa3b608d79ce1",
+        "latencies_ms": {
+          "greedy": 10.3348,
+          "forward": 3.8127
+        }
+      },
+      {
+        "index": 3,
+        "task": "echo",
+        "seed_hex": "732ee166934c348b8d676f4fe82c256a25cc30345ed7d7e2ae13490b96693b92",
+        "src_hex": "9c70eae423166aa4",
+        "src_len": 8,
+        "prompt_ids": [
+          256,
+          259,
+          156,
+          112,
+          234,
+          228,
+          35,
+          22,
+          106,
+          164,
+          258
+        ],
+        "prompt_digest": "6f2989694955714e5d6a48600e4f398bdd24444801a1c893e78bbbd07aaa6112",
+        "greedy_output_hex": "9c70eae423166aa4",
+        "greedy_output_len": 8,
+        "greedy_output_sha256": "ca8f776675c5e9a2ae0c4a3ed578d42080b2786c234d24b26d1d8a676c01b19d",
+        "greedy_matches_expected_target": true,
+        "topk_ids": [
+          156,
+          148,
+          112,
+          6,
+          205,
+          146,
+          21,
+          219
+        ],
+        "topk_logits_q": [
+          350,
+          147,
+          128,
+          122,
+          121,
+          120,
+          120,
+          120
+        ],
+        "layers": [
+          {
+            "layer": 0,
+            "proj_q": [
+              -37,
+              -217,
+              464,
+              60,
+              80,
+              -175,
+              179,
+              140
+            ]
+          },
+          {
+            "layer": 2,
+            "proj_q": [
+              -122,
+              130,
+              -292,
+              -807,
+              -875,
+              -1561,
+              -16,
+              -771
+            ]
+          },
+          {
+            "layer": 5,
+            "proj_q": [
+              230,
+              -678,
+              -977,
+              286,
+              215,
+              33,
+              -712,
+              711
+            ]
+          }
+        ],
+        "logit_hash": "6107d2dd19ed03cf9bc2115631c6787676530f9cbc9a4637dfbd3c768dc28b1a",
+        "layers_hash": "08c4fdbe113ab066fbc04880fa0d53350f364dc552f80d67fe789e0295e48d4e",
+        "observation_hash": "e255b17d17e26689cc3b82e0b50238fab4fcb5f79d9dbe47af31030bebcb682d",
+        "latencies_ms": {
+          "greedy": 15.8516,
+          "forward": 1.7279
+        }
+      },
+      {
+        "index": 4,
+        "task": "ack",
+        "seed_hex": "412c6710c8f975da90949f5382f4de9a9e48e85c4b83a31c0616b5e1634407a8",
+        "src_hex": "72b386ba109a",
+        "src_len": 6,
+        "prompt_ids": [
+          256,
+          265,
+          114,
+          179,
+          134,
+          186,
+          16,
+          154,
+          258
+        ],
+        "prompt_digest": "52e1768b0c98405a08891a9c5bd287d76b776470d4b26b76473344e90ff62dce",
+        "greedy_output_hex": "72b386bb109a1218",
+        "greedy_output_len": 8,
+        "greedy_output_sha256": "234fea8cbe12295457cb44c614113bcf6ad7110c79a38b6c7e9b15e9339c28b8",
+        "greedy_matches_expected_target": true,
+        "topk_ids": [
+          114,
+          100,
+          68,
+          118,
+          21,
+          43,
+          199,
+          15
+        ],
+        "topk_logits_q": [
+          372,
+          125,
+          107,
+          94,
+          89,
+          87,
+          85,
+          84
+        ],
+        "layers": [
+          {
+            "layer": 0,
+            "proj_q": [
+              -76,
+              -97,
+              -62,
+              228,
+              4,
+              118,
+              -418,
+              -279
+            ]
+          },
+          {
+            "layer": 2,
+            "proj_q": [
+              35,
+              171,
+              440,
+              298,
+              -420,
+              -405,
+              -600,
+              7
+            ]
+          },
+          {
+            "layer": 5,
+            "proj_q": [
+              557,
+              -380,
+              -561,
+              -3,
+              211,
+              224,
+              -1045,
+              530
+            ]
+          }
+        ],
+        "logit_hash": "02b56136ebc6935fe1cc4aad4aac1086b0a178177c50a1fbeb92f88c2657f019",
+        "layers_hash": "2f9bfab8fce775a4b2a6f057cb9b78ff818776c70607fe52bba96b53998dd471",
+        "observation_hash": "40f3aea916942c1871a41bc3b37cc211201cea87e795f76e0b6c5cbfc3958dcb",
+        "latencies_ms": {
+          "greedy": 9.2905,
+          "forward": 1.747
+        }
+      },
+      {
+        "index": 5,
+        "task": "bt_msg",
+        "seed_hex": "33bc14ab72b1a5b8e71cd10beaf900ae2dd647ce4b5a72b00baf87f6a6af8e77",
+        "src_hex": "08ce28e6e8f220db8b2483046d",
+        "src_len": 13,
+        "prompt_ids": [
+          256,
+          262,
+          8,
+          206,
+          40,
+          230,
+          232,
+          242,
+          32,
+          219,
+          139,
+          36,
+          131,
+          4,
+          109,
+          258
+        ],
+        "prompt_digest": "f9d95ce037b70337f08c5b15c4855d145c72873b21f75703a7d1b2bbeb15c7dd",
+        "greedy_output_hex": "0000000d08ce28e6e8f220db8b2483046d",
+        "greedy_output_len": 17,
+        "greedy_output_sha256": "4864ca71ba8f75fdb3118c793a1441eda000c696ba89f461ccbcfb4987179eb7",
+        "greedy_matches_expected_target": true,
+        "topk_ids": [
+          0,
+          32,
+          111,
+          10,
+          64,
+          209,
+          203,
+          103
+        ],
+        "topk_logits_q": [
+          317,
+          99,
+          94,
+          88,
+          87,
+          86,
+          86,
+          78
+        ],
+        "layers": [
+          {
+            "layer": 0,
+            "proj_q": [
+              301,
+              487,
+              -130,
+              92,
+              -35,
+              186,
+              -558,
+              -409
+            ]
+          },
+          {
+            "layer": 2,
+            "proj_q": [
+              194,
+              483,
+              -790,
+              563,
+              -135,
+              -956,
+              -735,
+              46
+            ]
+          },
+          {
+            "layer": 5,
+            "proj_q": [
+              285,
+              1495,
+              330,
+              835,
+              -427,
+              531,
+              597,
+              -821
+            ]
+          }
+        ],
+        "logit_hash": "eebd1a552c4dcf7c3343dc74a640ddb5dfee2fe4cbe7df44c3148e5eb3fdfe7a",
+        "layers_hash": "bb900140542bfebd2dc67547d2c6b3adcd99fe3b5c89cc6a0f13d67c1e22c18a",
+        "observation_hash": "7940256dbf76d9f1f88716e7cb4ca327b45bb2fb8de27ff5e1b19c6b30ed772a",
+        "latencies_ms": {
+          "greedy": 36.628,
+          "forward": 1.7752
+        }
+      },
+      {
+        "index": 6,
+        "task": "frame",
+        "seed_hex": "26cd18f1ace5ee0f0bc774c5d71b3307114fd0d57fcf081c8e8cc5bdb31f767c",
+        "src_hex": "98ad919075224e1e8aaf58e5d52c",
+        "src_len": 14,
+        "prompt_ids": [
+          256,
+          260,
+          152,
+          173,
+          145,
+          144,
+          117,
+          34,
+          78,
+          30,
+          138,
+          175,
+          88,
+          229,
+          213,
+          44,
+          258
+        ],
+        "prompt_digest": "587e3cb490a3caa7ee18332dd77ac6e904958524e3b3d2c4bdf568fdc1c865bc",
+        "greedy_output_hex": "0e98ad919075224e1e8aaf58e5d52c",
+        "greedy_output_len": 15,
+        "greedy_output_sha256": "1a4afd453d70b7cdb9ca23e2094835892c465c9a646307ef06c638e6a3354a3b",
+        "greedy_matches_expected_target": true,
+        "topk_ids": [
+          14,
+          13,
+          21,
+          15,
+          27,
+          182,
+          8,
+          132
+        ],
+        "topk_logits_q": [
+          326,
+          148,
+          137,
+          136,
+          129,
+          118,
+          114,
+          114
+        ],
+        "layers": [
+          {
+            "layer": 0,
+            "proj_q": [
+              355,
+              160,
+              14,
+              -56,
+              77,
+              172,
+              8,
+              216
+            ]
+          },
+          {
+            "layer": 2,
+            "proj_q": [
+              -89,
+              502,
+              27,
+              -963,
+              -108,
+              -852,
+              -704,
+              -232
+            ]
+          },
+          {
+            "layer": 5,
+            "proj_q": [
+              -319,
+              -826,
+              -236,
+              15,
+              -62,
+              149,
+              241,
+              1136
+            ]
+          }
+        ],
+        "logit_hash": "c2d773f5c33512ce1edeb928a4b835dce9f1846d8ad5e90ca98f19f1de1ab363",
+        "layers_hash": "8bea71b524d28cf3612191b6536d18ccc5f90bb2a01fba44cdf8eed9c8ea8946",
+        "observation_hash": "3ae2d11b215e22fab830391e6848021dbe08061fde7a70672bcdfe058f813a7d",
+        "latencies_ms": {
+          "greedy": 18.0937,
+          "forward": 9.2843
+        }
+      }
+    ],
+    "ram_probe": {
+      "keys": [
+        729,
+        528,
+        641,
+        545
+      ],
+      "rows_hex": [
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "ram_hash": "00f8056a53e3ef1d33783f6937b36bb45541027c016bf0e9d6ab984fdcc9c8bd"
+    },
+    "canonical_hash": "c7a506382efe0c44761f552d79489621deadc8373ac06e07dc65b7006ebbd808",
+    "target_exact_count": 7,
+    "prompt_count": 7,
+    "latencies_ms": {
+      "total": 844.084,
+      "ram_probe": 0.1794,
+      "per_prompt": [
+        {
+          "index": 0,
+          "task": "tracker",
+          "greedy": 370.3738,
+          "forward": 5.1718
+        },
+        {
+          "index": 1,
+          "task": "bt_hs",
+          "greedy": 352.4028,
+          "forward": 3.8095
+        },
+        {
+          "index": 2,
+          "task": "ctx",
+          "greedy": 10.3348,
+          "forward": 3.8127
+        },
+        {
+          "index": 3,
+          "task": "echo",
+          "greedy": 15.8516,
+          "forward": 1.7279
+        },
+        {
+          "index": 4,
+          "task": "ack",
+          "greedy": 9.2905,
+          "forward": 1.747
+        },
+        {
+          "index": 5,
+          "task": "bt_msg",
+          "greedy": 36.628,
+          "forward": 1.7752
+        },
+        {
+          "index": 6,
+          "task": "frame",
+          "greedy": 18.0937,
+          "forward": 9.2843
+        }
+      ]
+    }
+  },
+  "canonical_hash": "c7a506382efe0c44761f552d79489621deadc8373ac06e07dc65b7006ebbd808",
+  "reference_node": {
+    "name": "reference-local-fresh-runtime",
+    "description": "independent HoloIO runtime instance loaded from the same canonical checkpoint; in production this is a separate reference node running the pinned kernel set/CPU",
+    "backend": "mlx",
+    "load_latency_ms": 168.843,
+    "verified_latency_ms": 340.3184,
+    "computed_hash": "c7a506382efe0c44761f552d79489621deadc8373ac06e07dc65b7006ebbd808",
+    "claimed_hash": "c7a506382efe0c44761f552d79489621deadc8373ac06e07dc65b7006ebbd808",
+    "matches": true
+  },
+  "repeat_check": {
+    "same_runtime_hash": "c7a506382efe0c44761f552d79489621deadc8373ac06e07dc65b7006ebbd808",
+    "matches_primary": true,
+    "temp_0_greedy_repeat_match": true,
+    "prompt_observation_repeat_match": true,
+    "latency_ms": {
+      "total": 248.4621,
+      "ram_probe": 0.0607,
+      "per_prompt": [
+        {
+          "index": 0,
+          "task": "tracker",
+          "greedy": 53.8238,
+          "forward": 1.6984
+        },
+        {
+          "index": 1,
+          "task": "bt_hs",
+          "greedy": 101.7135,
+          "forward": 1.9487
+        },
+        {
+          "index": 2,
+          "task": "ctx",
+          "greedy": 5.489,
+          "forward": 1.6779
+        },
+        {
+          "index": 3,
+          "task": "echo",
+          "greedy": 9.1895,
+          "forward": 1.5984
+        },
+        {
+          "index": 4,
+          "task": "ack",
+          "greedy": 12.8504,
+          "forward": 2.0219
+        },
+        {
+          "index": 5,
+          "task": "bt_msg",
+          "greedy": 35.0567,
+          "forward": 1.7258
+        },
+        {
+          "index": 6,
+          "task": "frame",
+          "greedy": 16.8464,
+          "forward": 1.658
+        }
+      ]
+    }
+  },
+  "backend_parity": {
+    "mlx_backend": "mlx",
+    "numpy_backend": "numpy",
+    "mlx_hash": "c7a506382efe0c44761f552d79489621deadc8373ac06e07dc65b7006ebbd808",
+    "numpy_hash": "c7a506382efe0c44761f552d79489621deadc8373ac06e07dc65b7006ebbd808",
+    "match": true,
+    "all_prompt_observations_match": true,
+    "prompt_matches": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "ram_probe_match": true,
+    "raw_logit_max_abs_diff_per_prompt": [
+      5.25e-06,
+      4.29e-06,
+      6.2e-06,
+      5.72e-06,
+      9.54e-06,
+      5.25e-06,
+      1.812e-05
+    ],
+    "raw_logit_max_abs_diff": 1.812e-05,
+    "quantization": {
+      "scale": 16,
+      "grid": "1/16",
+      "rule": "floor(x*scale + 0.5)"
+    },
+    "hidden_projection": {
+      "domain": "holoio-layer-proj",
+      "dims": 8,
+      "signs": "sha256(domain|layer) counter-stream: even byte -> +1, odd -> -1",
+      "quantization": {
+        "scale": 4,
+        "grid": "1/4",
+        "rule": "floor(x*scale + 0.5)"
+      }
+    },
+    "numpy_latencies_ms": {
+      "total": 1406.6262,
+      "ram_probe": 1.2092,
+      "per_prompt": [
+        {
+          "index": 0,
+          "task": "tracker",
+          "greedy": 231.4895,
+          "forward": 8.8621
+        },
+        {
+          "index": 1,
+          "task": "bt_hs",
+          "greedy": 787.3692,
+          "forward": 7.5084
+        },
+        {
+          "index": 2,
+          "task": "ctx",
+          "greedy": 28.2425,
+          "forward": 5.7022
+        },
+        {
+          "index": 3,
+          "task": "echo",
+          "greedy": 50.4855,
+          "forward": 5.6599
+        },
+        {
+          "index": 4,
+          "task": "ack",
+          "greedy": 48.0,
+          "forward": 5.3605
+        },
+        {
+          "index": 5,
+          "task": "bt_msg",
+          "greedy": 113.9615,
+          "forward": 6.0597
+        },
+        {
+          "index": 6,
+          "task": "frame",
+          "greedy": 98.9093,
+          "forward": 5.8536
+        }
+      ]
+    },
+    "load_latency_ms": {
+      "mlx": 19.5764,
+      "numpy": 122.9108
+    }
+  },
+  "tamper_tests": [
+    {
+      "name": "delta_ram_weight_in_memory",
+      "target": "delta_ram.weight[729,0] += 4.0",
+      "backend": "numpy",
+      "baseline_hash": "c7a506382efe0c44761f552d79489621deadc8373ac06e07dc65b7006ebbd808",
+      "tampered_hash": "816cc171928f49211de83dc518cae90e061ca8ac57fb3f4aa6cba5f5f1b618a9",
+      "restored_hash": "c7a506382efe0c44761f552d79489621deadc8373ac06e07dc65b7006ebbd808",
+      "hash_changed": true,
+      "detected": true,
+      "restore_matches": true,
+      "changed_prompt_count": 0,
+      "changed_prompt_indices": [],
+      "ram_hash_changed": true,
+      "latency_ms": {
+        "tampered_challenge": 1263.3429,
+        "restored_challenge": 1290.078
+      }
+    },
+    {
+      "name": "transformer_weight_in_memory_numpy",
+      "target": "blocks.5.w_down.weight[0,0] += 1.0 (backend='numpy')",
+      "backend": "numpy",
+      "baseline_hash": "c7a506382efe0c44761f552d79489621deadc8373ac06e07dc65b7006ebbd808",
+      "tampered_hash": "72b39738ddaf08ad7b1b8a65213a33c552594eecbd7a3abfcf48b59697fe962b",
+      "restored_hash": "c7a506382efe0c44761f552d79489621deadc8373ac06e07dc65b7006ebbd808",
+      "hash_changed": true,
+      "detected": true,
+      "restore_matches": true,
+      "changed_prompt_count": 7,
+      "changed_prompt_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "ram_hash_changed": false,
+      "latency_ms": {
+        "tampered_challenge": 1235.7111,
+        "restored_challenge": 1207.2111
+      }
+    },
+    {
+      "name": "transformer_weight_in_memory_mlx",
+      "target": "blocks.5.w_down.weight[0,0] += 1.0 (backend='auto'/MLX)",
+      "backend": "mlx",
+      "baseline_hash": "c7a506382efe0c44761f552d79489621deadc8373ac06e07dc65b7006ebbd808",
+      "tampered_hash": "72b39738ddaf08ad7b1b8a65213a33c552594eecbd7a3abfcf48b59697fe962b",
+      "restored_hash": "c7a506382efe0c44761f552d79489621deadc8373ac06e07dc65b7006ebbd808",
+      "hash_changed": true,
+      "detected": true,
+      "restore_matches": true,
+      "changed_prompt_count": 7,
+      "changed_prompt_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "ram_hash_changed": false,
+      "latency_ms": {
+        "tampered_challenge": 191.8696,
+        "restored_challenge": 192.7961
+      }
+    }
+  ],
+  "latencies_ms": {
+    "script_total": 10295.8088,
+    "load_primary_runtime": 19.5764,
+    "load_numpy_runtime": 122.9108,
+    "primary_challenge": 844.084,
+    "reference_node_verified": 340.3184,
+    "repeat_same_runtime": 248.4621,
+    "numpy_challenge": 1406.6262,
+    "tamper_checks": {
+      "delta_ram_numpy": 2553.4566,
+      "transformer_weight_numpy": 2442.9499,
+      "transformer_weight_mlx": 612.7122
+    }
+  },
+  "relay_caveat": "Relay caveat (SPEC section 7): a node that does not hold the canonical weights can forward challenge requests to an honest node and return that node's hash. The logit-hash challenge proves the weights behind the answering process match the canonical checkpoint; it does not prove that the process serving ordinary receipts is the same process. Mitigations: latency/RTT bounds (a relay adds a network hop), pinned challenge timing, query co-location, and TEE attestation.",
+  "tee_note": "TEE note: attestation would bind the challenge response to a measured runtime (e.g. a hardware quote over canonical checkpoint digest + slot_hash + challenge_hash signed by an enclave-bound key); a verifier checks the quote measurement against the published canonical kernel/checkpoint digest before trusting the response. TEE attestation is NOT implemented in this offline evidence; non-TEE nodes remain subject to the relay caveat. Per SPEC section 13, production challenge hashes should run on a pinned reference kernel set (or CPU) so hashes match exactly; this evidence pins the local MLX runtime and shows exact hash parity with the pure-NumPy backend at the documented quantization grids (top-k logits 1/16 grid, hidden projections 1/4 grid).",
+  "challenge_notes": {
+    "temperature": 0.0,
+    "decoding": "greedy argmax",
+    "fixed_layers": [
+      0,
+      2,
+      5
+    ],
+    "top_k": 8,
+    "challenge_domain": "holoio-challenge",
+    "ram_probe_domain": "holoio-challenge-ram",
+    "ram_probe_keys": [
+      729,
+      528,
+      641,
+      545
+    ],
+    "nondeterminism_tolerance": "None for this hash: quantization grids (1/16 logits, 1/4 hidden projections) are documented and MLX/NumPy parity is exact on this checkpoint. SPEC section 13 pins the reference kernel set (or CPU) for production verifiers."
+  },
+  "checks": {
+    "challenge_prompts_derived_from_slot_hash": true,
+    "challenge_derivation_deterministic": true,
+    "challenge_differs_for_different_slot_hash": true,
+    "challenge_prompts_cover_all_7_tasks": true,
+    "challenge_prompts_valid_lengths": true,
+    "temp_0_greedy_deterministic": true,
+    "canonical_hash_repeatable": true,
+    "reference_node_matches": true,
+    "fresh_runtime_matches": true,
+    "mlx_backend_used": true,
+    "mlx_numpy_parity": true,
+    "ram_probe_matches_across_backends": true,
+    "tamper_delta_ram_detected": true,
+    "tamper_delta_ram_restore_matches": true,
+    "tamper_numpy_weight_detected": true,
+    "tamper_numpy_weight_restore_matches": true,
+    "tamper_mlx_weight_detected": true,
+    "tamper_mlx_weight_restore_matches": true,
+    "checkpoint_unchanged_on_disk": true,
+    "latencies_recorded": true,
+    "relay_caveat_recorded": true,
+    "tee_note_recorded": true
+  },
+  "all_checks": true
+}

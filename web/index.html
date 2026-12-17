@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HoloIO Lab — byte-native I/O, in-weight circuits, holograms</title>
+<meta name="description" content="HoloIO Lab: a 5.25M byte-native model with in-weight circuits, 2048-D holograms, DeltaRAM, xMemory, live Tor/BitTorrent/Vulkan results, and the HoloIO Swarm. Try the offline demos.">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --bg:#050914; --bg2:#0a1124; --panel:#0d1730; --panel2:#111d3b;
+    --line:rgba(125,190,255,.14); --line2:rgba(125,190,255,.26);
+    --ink:#eef5ff; --dim:#93a6c4; --faint:#64748f;
+    --cyan:#53e6ff; --lime:#9cff6b; --violet:#b79bff; --amber:#ffd166; --pink:#ff7ab8;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); font-family:var(--sans); line-height:1.45;
+    background:
+      radial-gradient(1100px 520px at 82% -6%, rgba(83,230,255,.16), transparent 62%),
+      radial-gradient(900px 520px at 6% 6%, rgba(183,155,255,.15), transparent 60%),
+      radial-gradient(800px 600px at 50% 105%, rgba(156,255,107,.07), transparent 65%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--cyan); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 20px}
+  .mono{font-family:var(--mono)}
+
+  /* top bar */
+  .top{display:flex; align-items:center; gap:12px; padding:16px 0; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:9px; font-weight:800; letter-spacing:.02em; font-size:15px}
+  .mark{width:22px; height:22px; border-radius:7px; background:conic-gradient(from 210deg,var(--cyan),var(--violet),var(--lime),var(--cyan)); box-shadow:0 0 18px rgba(83,230,255,.35)}
+  .top .spacer{flex:1}
+  .pill{display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:5px 10px; border-radius:999px; border:1px solid var(--line2); background:rgba(13,23,48,.7); color:var(--dim); white-space:nowrap}
+  .pill .dot{width:7px; height:7px; border-radius:50%; background:var(--lime); box-shadow:0 0 8px var(--lime)}
+  .pill.cy{color:var(--cyan)} .pill.vi{color:var(--violet)} .pill.am{color:var(--amber)} .pill.li{color:var(--lime)}
+
+  /* hero */
+  .hero{padding:38px 0 18px; display:grid; grid-template-columns:1.25fr .9fr; gap:34px; align-items:center}
+  .eyebrow{font-size:12px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; color:var(--cyan); margin-bottom:10px}
+  h1{font-size:clamp(32px,4.6vw,54px); line-height:1.03; letter-spacing:-.025em; margin:0 0 14px; font-weight:850}
+  h1 .grad{background:linear-gradient(100deg,var(--cyan) 0%,var(--violet) 55%,var(--lime) 100%); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .lede{color:var(--dim); font-size:16.5px; max-width:58ch; margin:0 0 22px}
+  .cta-row{display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+  .cta{display:inline-flex; align-items:center; gap:9px; background:linear-gradient(100deg,var(--cyan),#7cf0c8); color:#03131c; font-weight:850; font-size:15.5px; padding:12px 20px; border-radius:12px; border:0; cursor:pointer; box-shadow:0 8px 30px rgba(83,230,255,.28); transition:transform .12s ease, box-shadow .12s ease}
+  .cta:hover{transform:translateY(-1px); box-shadow:0 12px 36px rgba(83,230,255,.4); text-decoration:none}
+  .cta:active{transform:translateY(0)}
+  .ghost{font-size:14px; font-weight:700; color:var(--dim); border-bottom:1px dashed var(--line2); padding-bottom:2px}
+  .ghost:hover{color:var(--cyan); text-decoration:none}
+
+  .hero-card{border:1px solid var(--line2); border-radius:18px; background:linear-gradient(160deg,rgba(17,29,59,.92),rgba(8,14,30,.94)); padding:18px; box-shadow:0 24px 70px rgba(0,0,0,.4)}
+  .hero-card .row{display:flex; justify-content:space-between; gap:10px; padding:8px 2px; border-bottom:1px dashed var(--line); font-size:13px}
+  .hero-card .row:last-child{border-bottom:0}
+  .hero-card .k{color:var(--faint); font-family:var(--mono); font-size:11.5px; letter-spacing:.02em}
+  .hero-card .v{font-family:var(--mono); font-weight:700; color:var(--ink); text-align:right}
+  .hero-card .v.ok{color:var(--lime)} .hero-card .v.cy{color:var(--cyan)}
+
+  /* proof strip */
+  .strip{display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin:22px 0 8px}
+  .stat{border:1px solid var(--line); border-radius:var(--r); background:rgba(13,23,48,.68); padding:12px 12px 11px}
+  .stat b{display:block; font-size:21px; letter-spacing:-.02em; font-weight:850; line-height:1.1}
+  .stat span{display:block; font-size:11.5px; color:var(--dim); margin-top:3px; line-height:1.25}
+  .stat.c b{color:var(--cyan)} .stat.l b{color:var(--lime)} .stat.v b{color:var(--violet)} .stat.a b{color:var(--amber)}
+
+  /* sections */
+  section{padding:34px 0 6px}
+  .sec-head{display:flex; align-items:baseline; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:14px}
+  h2{font-size:clamp(22px,2.6vw,30px); letter-spacing:-.02em; margin:0; font-weight:820}
+  .sec-sub{color:var(--dim); font-size:14px; margin:4px 0 0; max-width:72ch}
+  .hint{font-size:12px; color:var(--faint); font-family:var(--mono)}
+
+  /* lab */
+  .lab{border:1px solid var(--line2); border-radius:20px; background:linear-gradient(180deg,rgba(17,29,59,.88),rgba(7,12,26,.92)); overflow:hidden; box-shadow:0 26px 80px rgba(0,0,0,.35)}
+  .tabs{display:flex; gap:6px; padding:10px; border-bottom:1px solid var(--line); background:rgba(5,9,20,.45); flex-wrap:wrap}
+  .tab{appearance:none; border:1px solid transparent; background:transparent; color:var(--dim); font:inherit; font-weight:750; font-size:13.5px; padding:9px 14px; border-radius:10px; cursor:pointer; display:flex; align-items:center; gap:8px}
+  .tab .n{font-family:var(--mono); font-size:10.5px; color:var(--faint)}
+  .tab:hover{color:var(--ink); background:rgba(125,190,255,.06)}
+  .tab[aria-selected="true"]{color:var(--ink); background:rgba(83,230,255,.12); border-color:rgba(83,230,255,.35)}
+  .tab[aria-selected="true"] .n{color:var(--cyan)}
+  .panel{display:none; padding:18px}
+  .panel.on{display:block}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  label.fl{display:block; font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--faint); margin:0 0 6px}
+  input[type=text], textarea{width:100%; background:#060c1c; color:var(--ink); border:1px solid var(--line2); border-radius:11px; padding:11px 12px; font:13.5px/1.45 var(--mono); outline:none; resize:vertical}
+  input[type=text]:focus, textarea:focus{border-color:rgba(83,230,255,.6); box-shadow:0 0 0 3px rgba(83,230,255,.12)}
+  textarea{min-height:168px}
+  input[type=number]{width:86px; background:#060c1c; color:var(--ink); border:1px solid var(--line2); border-radius:10px; padding:8px 10px; font:13px var(--mono)}
+  .out{border:1px solid var(--line); border-radius:12px; background:rgba(5,9,20,.6); padding:13px}
+  .kv{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:7px 0; border-bottom:1px dashed var(--line); font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .kv .k{color:var(--faint); font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding-top:2px}
+  .kv .v{font-family:var(--mono); font-size:12.5px; text-align:right; word-break:break-word; max-width:78%}
+  .big{font-size:clamp(22px,3.2vw,34px); font-weight:850; letter-spacing:-.02em; line-height:1.1}
+  .good{color:var(--lime)} .cyan{color:var(--cyan)} .amber{color:var(--amber)} .violet{color:var(--violet)} .pink{color:var(--pink)}
+  .badge{display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; padding:4px 9px; border-radius:999px; background:rgba(156,255,107,.12); color:var(--lime); border:1px solid rgba(156,255,107,.3)}
+  .badge.warn{background:rgba(255,209,102,.12); color:var(--amber); border-color:rgba(255,209,102,.32)}
+  .badge.neu{background:rgba(125,190,255,.1); color:var(--dim); border-color:var(--line2)}
+  .chips{display:flex; gap:7px; flex-wrap:wrap; margin-top:9px}
+  .chip{appearance:none; cursor:pointer; border:1px solid var(--line2); background:rgba(125,190,255,.06); color:var(--dim); font:12px var(--mono); padding:6px 10px; border-radius:999px}
+  .chip:hover{color:var(--ink); border-color:rgba(83,230,255,.5)}
+  .btn{appearance:none; cursor:pointer; border:0; border-radius:11px; background:linear-gradient(100deg,var(--violet),var(--cyan)); color:#06101f; font:800 13.5px var(--sans); padding:10px 16px; display:inline-flex; align-items:center; gap:8px}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.sec{background:transparent; border:1px solid var(--line2); color:var(--dim)}
+  .row-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px}
+  .bars{display:flex; align-items:flex-end; gap:4px; height:92px; padding:10px; border:1px solid var(--line); border-radius:12px; background:rgba(5,9,20,.55)}
+  .bars i{flex:1; min-width:6px; border-radius:4px 4px 2px 2px; background:linear-gradient(180deg,var(--cyan),rgba(183,155,255,.45)); display:block}
+  .note{font-size:11.5px; color:var(--faint); margin-top:8px; line-height:1.4}
+
+  /* cards */
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+  .card{border:1px solid var(--line); border-radius:var(--r); background:rgba(13,23,48,.62); padding:14px}
+  .card h3{margin:0 0 6px; font-size:14px; font-weight:800; display:flex; align-items:center; gap:8px; justify-content:space-between}
+  .card .num{font-family:var(--mono); font-size:21px; font-weight:800; letter-spacing:-.02em; color:var(--cyan); display:block; margin:2px 0 4px}
+  .card p{margin:0; font-size:12.5px; color:var(--dim)}
+  .card .ev{display:block; margin-top:8px; font:11px/1.45 var(--mono); color:var(--faint); word-break:break-word}
+  .card .ev b{color:var(--dim); font-weight:600}
+  .wide{grid-column:span 2}
+  .organs{display:grid; grid-template-columns:repeat(5,1fr); gap:10px}
+  .organ{border:1px solid var(--line); border-radius:var(--r); background:rgba(13,23,48,.58); padding:13px}
+  .organ h3{margin:0 0 4px; font-size:13.5px; font-weight:800}
+  .organ .tag{font:10.5px var(--mono); color:var(--faint); display:block; margin-bottom:7px}
+  .organ p{margin:0; font-size:12px; color:var(--dim)}
+  .live{margin-top:9px; padding-top:8px; border-top:1px dashed var(--line); font:11px/1.45 var(--mono); color:var(--lime)}
+
+  /* swarm */
+  .swarm{display:grid; grid-template-columns:1fr 1.15fr 1.2fr; gap:12px}
+  .swarm .card{background:linear-gradient(165deg,rgba(17,29,59,.72),rgba(9,15,32,.78))}
+  .lane{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:12.5px}
+  .lane:last-child{border-bottom:0}
+  .lane .nm{font-weight:700}
+  .flow{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:8px 0 10px}
+  .node{font:11.5px var(--mono); border:1px solid var(--line2); border-radius:8px; padding:5px 8px; background:rgba(5,9,20,.55); color:var(--dim)}
+  .node.v{border-color:rgba(156,255,107,.4); color:var(--lime)}
+  .node.r{border-color:rgba(255,122,184,.45); color:var(--pink)}
+  .arrow{color:var(--faint); font-size:12px}
+  .rule{display:grid; grid-template-columns:auto 1fr; gap:4px 10px; font-size:12.5px; margin:6px 0 0}
+  .rule dt{font:11px var(--mono); color:var(--cyan); padding-top:1px}
+  .rule dd{margin:0; color:var(--dim)}
+  .klist{margin:0; padding-left:16px; color:var(--dim); font-size:12.5px}
+  .klist li{margin:3px 0}
+  .klist b{color:var(--ink)}
+  .receipt{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px}
+  .rc{border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:rgba(5,9,20,.5)}
+  .rc b{display:block; font:12px var(--mono); color:var(--cyan); margin-bottom:2px}
+  .rc span{font-size:12px; color:var(--dim)}
+
+  /* boundaries + footer */
+  .bounds{border:1px solid var(--line); border-radius:var(--r); background:rgba(13,23,48,.5); padding:14px 16px; display:grid; grid-template-columns:1fr 1fr; gap:4px 26px}
+  .bounds p{margin:4px 0; font-size:12px; color:var(--dim); padding-left:14px; position:relative}
+  .bounds p:before{content:"–"; position:absolute; left:2px; color:var(--faint)}
+  footer{padding:30px 0 38px; color:var(--faint); font-size:12px; display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; border-top:1px solid var(--line); margin-top:30px}
+  footer a{font-weight:700}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+  @media (max-width:940px){
+    .hero{grid-template-columns:1fr; gap:22px}
+    .strip{grid-template-columns:repeat(3,1fr)}
+    .cards{grid-template-columns:1fr 1fr}
+    .organs{grid-template-columns:1fr 1fr}
+    .swarm{grid-template-columns:1fr}
+    .wide{grid-column:span 2}
+  }
+  @media (max-width:640px){
+    .grid2{grid-template-columns:1fr}
+    .cards{grid-template-columns:1fr}
+    .wide{grid-column:span 1}
+    .organs{grid-template-columns:1fr}
+    .strip{grid-template-columns:repeat(2,1fr)}
+    .bounds{grid-template-columns:1fr}
+    .receipt{grid-template-columns:1fr}
+    .kv .v{max-width:100%; text-align:left}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand"><span class="mark"></span>HoloIO Lab</div>
+    <span class="pill"><span class="dot"></span>offline · zero deps</span>
+    <span class="spacer"></span>
+    <a class="ghost" href="https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e" target="_blank" rel="noopener">HF collection ↗</a>
+  </header>
+
+  <section class="hero" aria-label="Overview">
+    <div>
+      <div class="eyebrow">HOLOIO-1 · 5.25M params · 272 byte tokens</div>
+      <h1>All input is bytes.<br><span class="grad">All output is bytes.</span></h1>
+      <p class="lede">A byte-native transformer that runs crypto, wire formats, holograms and memory <b>in-weight</b> — and ships a swarm that agrees on manifests, never on weights.</p>
+      <div class="cta-row">
+        <a class="cta" href="#lab">Open the lab <span aria-hidden="true">↓</span></a>
+        <a class="ghost" href="https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e" target="_blank" rel="noopener">Models, code &amp; evidence ↗</a>
+      </div>
+    </div>
+    <aside class="hero-card" aria-label="Live checkpoint numbers">
+      <div class="row"><span class="k">checkpoint</span><span class="v cy">model.safetensors · 79 tensors</span></div>
+      <div class="row"><span class="k">held-out exact</span><span class="v ok">276 / 276 · 100%</span></div>
+      <div class="row"><span class="k">target loss / ppl</span><span class="v">0.00194 nats · 1.00194</span></div>
+      <div class="row"><span class="k">cluster E2E</span><span class="v ok">13/13 · mac1 · mac2 · amd</span></div>
+      <div class="row"><span class="k">daemon requests</span><span class="v">653 · 0 errors</span></div>
+      <div class="row"><span class="k">certified today</span><span class="v ok">in-browser, no network</span></div>
+    </aside>
+  </section>
+
+  <div class="strip" aria-label="Proof numbers">
+    <div class="stat c"><b>276/276</b><span>held-out byte tasks exact</span></div>
+    <div class="stat l"><b>100%</b><span>xMemory acc · vs 63.9% best RAG</span></div>
+    <div class="stat v"><b>2048-D</b><span>hologram · 100% ≤64 B roundtrip</span></div>
+    <div class="stat a"><b>6/6</b><span>AMD Vulkan exact · 170–1074 tok/s</span></div>
+    <div class="stat c"><b>3/3</b><span>Tor v3 live HTTP 200 · 4.17 s</span></div>
+    <div class="stat l"><b>3</b><span>live BitTorrent handshakes / 25 peers</span></div>
+  </div>
+
+  <!-- LAB -->
+  <section id="lab">
+    <div class="sec-head">
+      <div>
+        <h2>Try it now</h2>
+        <p class="sec-sub">Runs in this tab. No network, no build, no libraries. Outputs update as you type.</p>
+      </div>
+      <span class="hint">3 demos · preselected defaults</span>
+    </div>
+    <div class="lab">
+      <div class="tabs" role="tablist" aria-label="Interactive demos">
+        <button class="tab" role="tab" id="tab-echo" aria-controls="panel-echo" aria-selected="true" data-tab="echo"><span class="n">01</span>Byte echo</button>
+        <button class="tab" role="tab" id="tab-xm" aria-controls="panel-xm" aria-selected="false" data-tab="xm"><span class="n">02</span>xMemory toy</button>
+        <button class="tab" role="tab" id="tab-zo" aria-controls="panel-zo" aria-selected="false" data-tab="zo"><span class="n">03</span>Zero-order trainer</button>
+      </div>
+
+      <!-- byte echo -->
+      <div class="panel on" role="tabpanel" id="panel-echo" aria-labelledby="tab-echo">
+        <div class="grid2">
+          <div>
+            <label class="fl" for="echo-in">Input bytes (UTF-8)</label>
+            <input type="text" id="echo-in" value="HoloIO · bits n bytes → 0x00 0xFF" spellcheck="false" autocomplete="off">
+            <div class="chips">
+              <button class="chip" type="button" data-echo="HoloIO · bits n bytes → 0x00 0xFF">default</button>
+              <button class="chip" type="button" data-echo="[BOS][TASK]echo[SEP]HoloIO[EOS]">task frame</button>
+              <button class="chip" type="button" data-echo="13426974546f7272656e742070726f746f636f6c">bt handshake prefix</button>
+              <button class="chip" type="button" data-echo="hello">short</button>
+            </div>
+            <p class="note">The model sees <b>raw bytes</b>: text, PNG, WAV, MP4 and binary are one lane. Echo copies every byte back unchanged — including <span class="mono">00</span> and <span class="mono">FF</span>.</p>
+          </div>
+          <div class="out" aria-live="polite">
+            <div class="kv"><span class="k">status</span><span class="v"><span class="badge" id="echo-status">lossless ✓</span></span></div>
+            <div class="kv"><span class="k">length</span><span class="v" id="echo-len">—</span></div>
+            <div class="kv"><span class="k">echo · hex</span><span class="v" id="echo-hex">—</span></div>
+            <div class="kv"><span class="k">echo · text</span><span class="v" id="echo-text">—</span></div>
+            <div class="kv"><span class="k">frame · len-prefix hex</span><span class="v" id="echo-frame">—</span></div>
+            <div class="kv"><span class="k">RFC 1071 checksum</span><span class="v cyan" id="echo-ck">—</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- xmemory -->
+      <div class="panel" role="tabpanel" id="panel-xm" aria-labelledby="tab-xm">
+        <div class="grid2">
+          <div>
+            <label class="fl" for="xm-in">Message stream · one fact per line</label>
+            <textarea id="xm-in" spellcheck="false">Alice coffee = flat white
+Alice project = helios
+Alice lives = lisbon
+detail: Alice seat = 14C
+Alice coffee = matcha latte
+Diego passcode = 1525
+Diego project = Delta
+Diego coffee = flat white
+detail: Diego seat = 14C
+Bob project = atlas
+Bob project = beacon</textarea>
+            <label class="fl" for="xm-q" style="margin-top:12px">Query</label>
+            <input type="text" id="xm-q" value="What is Alice's current coffee?" spellcheck="false" autocomplete="off">
+            <div class="chips">
+              <button class="chip" type="button" data-xmq="What is Alice's current coffee?">Alice coffee</button>
+              <button class="chip" type="button" data-xmq="What is Diego's passcode?">Diego passcode</button>
+              <button class="chip" type="button" data-xmq="Where does Alice live?">Alice location</button>
+              <button class="chip" type="button" data-xmq="What is Farid's ring size?">Farid ring size (abstain)</button>
+            </div>
+          </div>
+          <div class="out" aria-live="polite">
+            <div class="kv"><span class="k">answer</span><span class="v"><span class="big" id="xm-answer">—</span></span></div>
+            <div class="kv"><span class="k">status</span><span class="v"><span class="badge" id="xm-badge">—</span></span></div>
+            <div class="kv"><span class="k">minimal context</span><span class="v cyan" id="xm-context">—</span></div>
+            <div class="kv"><span class="k">context tokens</span><span class="v" id="xm-tokens">—</span></div>
+            <div class="kv"><span class="k">decoupled components</span><span class="v" id="xm-comps">—</span></div>
+            <div class="kv"><span class="k">groups · superseded</span><span class="v" id="xm-groups">—</span></div>
+          </div>
+        </div>
+        <p class="note"><b>Decouple then aggregate:</b> each message becomes a component grouped by entity + attribute; newer values supersede older ones; retrieval returns only the active components the question needs, or abstains. Measured on 36 queries: <b class="good">100%</b> accuracy at 22.6–35.8 context tokens vs best flat RAG hybrid@5 <b>63.9%</b> at 101.4 tokens.</p>
+      </div>
+
+      <!-- zero order -->
+      <div class="panel" role="tabpanel" id="panel-zo" aria-labelledby="tab-zo">
+        <div class="grid2">
+          <div>
+            <div class="row-actions" style="margin-top:0">
+              <button class="btn" type="button" id="zo-run">Train zero-order ▶</button>
+              <label class="fl" for="zo-seed" style="margin:0">seed</label>
+              <input type="number" id="zo-seed" value="7" min="1" max="99999" step="1">
+            </div>
+            <div class="bars" id="zo-bars" aria-hidden="true" style="margin-top:12px"></div>
+            <p class="note"><b>Forward-only training:</b> no backprop, no gradients stored. Two forward passes at <span class="mono">w ± εu</span> estimate the update; <span class="mono">ε = 0.05</span>, 300 steps, 600 evals. Target weights <span class="mono">[3, -2, 1.5, 0.5]</span>.</p>
+          </div>
+          <div class="out" aria-live="polite">
+            <div class="kv"><span class="k">loss</span><span class="v"><span class="big good" id="zo-loss">—</span></span></div>
+            <div class="kv"><span class="k">loss · start → end</span><span class="v" id="zo-range">—</span></div>
+            <div class="kv"><span class="k">learned weights</span><span class="v cyan" id="zo-w">—</span></div>
+            <div class="kv"><span class="k">target weights</span><span class="v" id="zo-target">—</span></div>
+            <div class="kv"><span class="k">forward evals</span><span class="v" id="zo-evals">—</span></div>
+            <div class="kv"><span class="k">status</span><span class="v"><span class="badge" id="zo-badge">—</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROOF -->
+  <section id="proof">
+    <div class="sec-head">
+      <div>
+        <h2>Live results, not slides</h2>
+        <p class="sec-sub">Everything below was measured on real machines and real networks. Evidence JSON ships in the repo.</p>
+      </div>
+      <span class="hint">results/*.json</span>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <h3>Tor v3 · live onion <span class="pill li">200 OK</span></h3>
+        <span class="num">4.17 s</span>
+        <p>Real Tor 0.4.9.8 bootstrapped 100%, HTTP GET through a v3 onion to the mac1 daemon.</p>
+        <span class="ev"><b>onion</b> htgsihh7zgzwdacexf6qg3mgcrmt3cybpq2a6hpoq5ztqvixmvfsolyd.onion<br><b>reply</b> {"holoio":"onion-http-greeting","message":"bits n bytes over tor v3"}</span>
+      </article>
+      <article class="card">
+        <h3>BitTorrent · live swarm <span class="pill cy">3 handshakes</span></h3>
+        <span class="num">3 / 25 peers</span>
+        <p>68-byte handshake generated by the model (AMD daemon) accepted by real peers on two public torrents.</p>
+        <span class="ev"><b>torrents</b> ubuntu-24.04.5 · Sintel<br><b>valid handshake</b> all_model_handshakes_valid: true</span>
+      </article>
+      <article class="card">
+        <h3>AMD Vulkan GGUF <span class="pill li">6/6 exact</span></h3>
+        <span class="num">170–1074 tok/s</span>
+        <p>HOLOIO-1 GGUF on Radeon 8060S via llama.cpp Vulkan, every test task exact.</p>
+        <span class="ev"><b>burst</b> 20/20 requests in 0.756 s = 26.47 req/s<br><b>backend</b> Vulkan0 · -ngl 99</span>
+      </article>
+      <article class="card">
+        <h3>3-machine cluster <span class="pill li">all green</span></h3>
+        <span class="num">13/13 × 3</span>
+        <p>mac1 M5 Pro · mac2 M3 Pro · amd Ryzen AI Max+ 395. Cross-node probes 10/10 from every origin.</p>
+        <span class="ev"><b>daemons</b> 653 requests · 0 errors<br><b>onion</b> identical on all 3 nodes</span>
+      </article>
+      <article class="card">
+        <h3>xMemory <span class="pill vi">100% acc</span></h3>
+        <span class="num">−77.7% tokens</span>
+        <p>Decouple-then-aggregate memory on an 83-message stream; 46 active components, 34 superseded, 22 groups.</p>
+        <span class="ev"><b>vs best flat RAG</b> 63.9% → 100% (+36.1 pts), 101.4 → 22.6 ctx tokens<br><b>throughput</b> 4.49× at equal decode speed</span>
+      </article>
+      <article class="card">
+        <h3>Byte model <span class="pill cy">from scratch</span></h3>
+        <span class="num">276/276</span>
+        <p>7 tasks: echo, frame, bt_hs, bt_msg, tracker, ctx, ack. 15,500 steps across M5 Pro → M3 Pro → M5 Pro.</p>
+        <span class="ev"><b>loss</b> 0.00194 nats · ppl 1.00194 · token acc 99.98%<br><b>ablation</b> zero circ.sha256.k → digest changes; restore → repaired</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- ORGANS -->
+  <section id="organs">
+    <div class="sec-head">
+      <div>
+        <h2>Five organs, one checkpoint</h2>
+        <p class="sec-sub">Compiled fixed-weight layers stored as tensors beside the learned transformer. No hashlib, no crypto lib, no sockets in the inference path.</p>
+      </div>
+      <span class="hint">79 tensors · embed / blocks / circ.* / holo.* / delta_ram.weight</span>
+    </div>
+    <div class="organs">
+      <article class="organ">
+        <h3>Byte-native I/O</h3>
+        <span class="tag">vocab 272 · 256 bytes + 16 ctrl</span>
+        <p><span class="mono">[BOS][TASK]…[SEP]…[EOS]</span>; HIOB blob envelope with CRC-32. Text, PNG, WAV, MP4, binary — all bytes.</p>
+      </article>
+      <article class="organ">
+        <h3>In-weight circuits</h3>
+        <span class="tag">circ.* · compiled layers</span>
+        <p>SHA-256/512/1/SHA3, Base32, Ed25519, Tor v3 hostname, RFC 1071, IPv4/TCP/UDP builders.</p>
+      </article>
+      <article class="organ">
+        <h3>Holograms</h3>
+        <span class="tag">2048-D FHRR · holo.*</span>
+        <p>Exact roundtrip ≤64 B (96 B→1.0, 128 B→0.45); 60% slot damage → 98.4% byte accuracy; cross-modal retrieval cosine 1.0.</p>
+        <div class="live" id="holo-live">running…</div>
+      </article>
+      <article class="organ">
+        <h3>DeltaRAM</h3>
+        <span class="tag">1024 × 32 · delta_ram.weight</span>
+        <p>One-hot <span class="mono">q @ M</span> reads, delta-rule overwrite writes. Persistent write carried to 3 nodes; temp write vanished on restart.</p>
+        <div class="live" id="ram-live">running…</div>
+      </article>
+      <article class="organ">
+        <h3>xMemory</h3>
+        <span class="tag">decouple → aggregate</span>
+        <p>83 messages · 2,745 tokens → 48 events, 46 active, 34 superseded, 22 groups. Ingest 51 ms; reload identical.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- SWARM -->
+  <section id="swarm">
+    <div class="sec-head">
+      <div>
+        <h2>HoloIO Swarm</h2>
+        <p class="sec-sub">One rule: every call yields a receipt with three separate fields. Payment is demand; verification is the only truth; the slot fixes eligibility.</p>
+      </div>
+      <span class="hint">SPEC draft v0.5 · §0 · §12 · §13</span>
+    </div>
+    <div class="receipt">
+      <div class="rc"><b>payment</b><span>what someone wanted — demand signal only. Never a truth label, never router trust.</span></div>
+      <div class="rc"><b>verification</b><span>independent check: schema, reference replay or exact circuit. The only input to training and trust.</span></div>
+      <div class="rc"><b>slot</b><span>finalized slot fixing which expert manifest was eligible. Pinned per request.</span></div>
+    </div>
+    <div class="swarm" style="margin-top:12px">
+      <article class="card">
+        <h3>Lanes</h3>
+        <div class="lane"><span class="nm">Compiled</span><span class="pill li">seed · HoloIO-1</span></div>
+        <div class="lane"><span class="nm">Specialist</span><span class="pill">not built</span></div>
+        <div class="lane"><span class="nm">Personal</span><span class="pill">later</span></div>
+        <div class="lane"><span class="nm">Router</span><span class="pill">not built</span></div>
+        <p class="note">One artifact in → one gated expert out. Quants and base-hash mismatches are rejected. Unverified experts are gated out before any trust weighting.</p>
+      </article>
+      <article class="card">
+        <h3>Cairns <span class="pill cy">qwg/cairn/1</span></h3>
+        <div class="flow">
+          <span class="node">task</span><span class="arrow">→</span>
+          <span class="node">claim</span><span class="arrow">→</span>
+          <span class="node">result</span><span class="arrow">→</span>
+          <span class="node v">verify</span><span class="arrow">→</span>
+          <span class="node r">retract</span>
+        </div>
+        <ul class="klist">
+          <li><b>Only verify moves trust</b> — and only verify feeds training. A result with no verify counts for nothing.</li>
+          <li><b>Verifier ≠ worker.</b> Wrong verify gets a retract + stake slash.</li>
+          <li>Fields: <span class="mono">kind · task · prev · slot · body · lease · score</span>.</li>
+          <li>Signed graph posts, one per event, 2000 B cap. Staked: 60 posts/min burst, 8-bit PoW. Anonymous: 2 / 30 min, 20-bit PoW.</li>
+          <li>Merkle root anchored to a Solana memo once per <b>1-min window (~150 slots)</b> for ordering only.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Consensus <span class="pill vi">manifest only</span></h3>
+        <p class="mono" style="font-size:11.5px; color:var(--cyan); margin:2px 0 8px">manifest(S) = f(manifest(S-1), cairns under finalized anchor ≤ S)</p>
+        <ul class="klist">
+          <li><b>Weights fork freely.</b> Consensus covers the manifest: canonical expert hashes, lineage, trust, router fingerprints.</li>
+          <li><b>Canonical:</b> result + <b>k = 2</b> distinct staked verifies (not worker), median score ≥ bar, <b>W = 150</b> slot challenge window, <b>m = 2</b> availability attestations, anti-collapse tolerance.</li>
+          <li><b>New adapter/retrain</b> keeps a parent hash forever; <b>new base</b> = new pool, pools never mix; private forks never enter the manifest.</li>
+          <li><b>Rule fork</b> (new f) activates at a named slot. Receipts and requests carry f version + slot; users can pin an older slot.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- BOUNDARIES -->
+  <section id="bounds">
+    <div class="sec-head" style="margin-bottom:10px">
+      <h2 style="font-size:19px">Honest boundaries</h2>
+      <span class="hint">read this before quoting a number</span>
+    </div>
+    <div class="bounds">
+      <p>The 5.25M transformer is trained from scratch on a synthetic byte-task corpus; crypto/wire/RAM/hologram organs are compiled fixed-weight layers, not gradient-learned.</p>
+      <p>Raw IPv4/TCP/UDP packets are synthesized as bytes and scapy-validated; real sockets carry protocol bytes. No raw-socket/root capture.</p>
+      <p>BitTorrent handshakes were validated against live peers (3 of 25 tried); full piece transfer was not part of that test.</p>
+      <p>Tor validation includes a live bootstrapped onion HTTP fetch as well as offline hidden-service identity/key validation accepted by real Tor 0.4.9.8.</p>
+      <p>AMD runs the runtime on pure NumPy; Vulkan serves the exported GGUF via llama.cpp (6/6 exact, 170–1074 tok/s). Multi-token NumPy LM is slower (~0.1–1.5 s).</p>
+      <p>Hologram exact decoding holds ≤64–96 B per vector; larger objects use chunk descriptors with exact bytes as the source of truth.</p>
+      <p>Swarm Specialist and Router lanes are not built. Local cairn/consensus tests are mock-only: no live posts, inscriptions or wallet spends.</p>
+      <p>Paper results (Arrow, GenKnowSub, SpillKV, GaNsZO, xMemory) are reported and tested as toy/bench components here, not claimed as reproduced research.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>HoloIO Lab · single-file static page · all demo logic runs offline in your browser</span>
+    <span><a href="https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e" target="_blank" rel="noopener">Hugging Face collection: staccs/holoio-lab ↗</a></span>
+  </footer>
+</div>
+
+<!-- =====================================================================
+     CORE DEMO LOGIC — pure JS, no DOM, no network. Unit-tested by test.mjs
+     ===================================================================== -->
+<script id="holo-core">
+(function (root) {
+  'use strict';
+
+  var DEFAULTS = {
+    echoText: 'HoloIO · bits n bytes \u2192 0x00 0xFF',
+    xmStream: 'Alice coffee = flat white\nAlice project = helios\nAlice lives = lisbon\ndetail: Alice seat = 14C\nAlice coffee = matcha latte\nDiego passcode = 1525\nDiego project = Delta\nDiego coffee = flat white\ndetail: Diego seat = 14C\nBob project = atlas\nBob project = beacon',
+    xmQuery: "What is Alice's current coffee?",
+    zoSeed: 7,
+    zoSteps: 300,
+    zoLr: 0.006,
+    zoEps: 0.05
+  };
+
+  // ---------- deterministic PRNG ----------
+  function mulberry32(a) {
+    a = a | 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------- byte-native I/O ----------
+  function utf8Encode(str) {
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c >= 0xD800 && c <= 0xDBFF && i + 1 < str.length) {
+        var c2 = str.charCodeAt(i + 1);
+        if (c2 >= 0xDC00 && c2 <= 0xDFFF) {
+          c = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00);
+          i++;
+        }
+      }
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0x10000) out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else out.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return out;
+  }
+
+  function utf8Decode(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; ) {
+      var b = bytes[i] & 255;
+      if (b < 0x80) { s += String.fromCharCode(b); i++; }
+      else if (b >= 0xF0 && i + 3 < bytes.length) {
+        var cp = ((b & 7) << 18) | ((bytes[i + 1] & 63) << 12) | ((bytes[i + 2] & 63) << 6) | (bytes[i + 3] & 63);
+        s += String.fromCodePoint(cp); i += 4;
+      } else if (b >= 0xE0 && i + 2 < bytes.length) {
+        s += String.fromCharCode(((b & 15) << 12) | ((bytes[i + 1] & 63) << 6) | (bytes[i + 2] & 63)); i += 3;
+      } else if (b >= 0xC0 && i + 1 < bytes.length) {
+        s += String.fromCharCode(((b & 31) << 6) | (bytes[i + 1] & 63)); i += 2;
+      } else { s += '\uFFFD'; i++; }
+    }
+    return s;
+  }
+
+  function toHex(bytes) {
+    var h = '';
+    for (var i = 0; i < bytes.length; i++) {
+      var v = bytes[i] & 255;
+      h += (v < 16 ? '0' : '') + v.toString(16);
+    }
+    return h;
+  }
+
+  function fromHex(hex) {
+    var s = String(hex).replace(/[^0-9a-fA-F]/g, '');
+    if (s.length % 2) s = '0' + s;
+    var out = [];
+    for (var i = 0; i < s.length; i += 2) out.push(parseInt(s.substr(i, 2), 16));
+    return out;
+  }
+
+  function printable(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) {
+      var b = bytes[i] & 255;
+      s += (b >= 32 && b < 127) ? String.fromCharCode(b) : '\u00B7';
+    }
+    return s;
+  }
+
+  // Byte echo: identity on raw bytes, including 0x00 and 0xFF.
+  function byteEcho(bytes) {
+    var out = new Array(bytes.length);
+    for (var i = 0; i < bytes.length; i++) out[i] = bytes[i] & 255;
+    return out;
+  }
+
+  // 2-byte big-endian length prefix frame.
+  function frameBytes(bytes) {
+    var n = bytes.length;
+    return [(n >> 8) & 255, n & 255].concat(byteEcho(bytes));
+  }
+
+  // RFC 1071 internet checksum (16-bit one's complement sum).
+  function inetChecksum(bytes) {
+    var sum = 0;
+    for (var i = 0; i < bytes.length; i += 2) {
+      var hi = bytes[i] & 255;
+      var lo = (i + 1 < bytes.length) ? (bytes[i + 1] & 255) : 0;
+      sum += (hi << 8) | lo;
+      while (sum > 0xFFFF) sum = (sum & 0xFFFF) + (sum >>> 16);
+    }
+    return (~sum) & 0xFFFF;
+  }
+
+  function hex16(n) {
+    return ('0000' + (n & 0xFFFF).toString(16)).slice(-4);
+  }
+
+  function echoDemo(text) {
+    var bytes = utf8Encode(String(text));
+    var echoed = byteEcho(bytes);
+    var exact = echoed.length === bytes.length && echoed.every(function (v, i) { return v === bytes[i]; });
+    return {
+      inputBytes: bytes,
+      echoedBytes: echoed,
+      exact: exact,
+      hex: toHex(echoed),
+      text: printable(echoed),
+      decoded: utf8Decode(echoed),
+      frameHex: toHex(frameBytes(bytes)),
+      checksum: inetChecksum(bytes),
+      checksumHex: hex16(inetChecksum(bytes)),
+      length: bytes.length,
+      byteCount: echoed.length
+    };
+  }
+
+  // ---------- xMemory toy: decouple -> aggregate ----------
+  var ATTR_ALIASES = {
+    live: 'location', lives: 'location', location: 'location',
+    'coffee order': 'coffee', coffee: 'coffee',
+    project: 'project', passcode: 'passcode', seat: 'seat',
+    'ring size': 'ring size'
+  };
+
+  function normAttr(a) {
+    var s = String(a || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    s = s.replace(/^current\s+/, '').replace(/^the\s+/, '');
+    return ATTR_ALIASES[s] || s;
+  }
+
+  function xmDecouple(messages) {
+    var lines = Array.isArray(messages) ? messages : String(messages == null ? '' : messages).split(/\r?\n/);
+    var components = [];
+    var groups = {};
+    var superseded = 0;
+    for (var idx = 0; idx < lines.length; idx++) {
+      var line = String(lines[idx]).trim();
+      if (!line) continue;
+      var kind = null;
+      var dm = /^detail:\s*/i.exec(line);
+      if (dm) { kind = 'detail'; line = line.slice(dm[0].length); }
+      var eq = line.indexOf('=');
+      if (eq < 0) continue;
+      var left = line.slice(0, eq).trim().split(/\s+/);
+      if (!left.length || !left[0]) continue;
+      var entity = left[0].toLowerCase();
+      var attr = normAttr(left.slice(1).join(' ') || 'value');
+      var value = line.slice(eq + 1).trim();
+      if (!value) continue;
+      var key = entity + '|' + attr;
+      var g = groups[key];
+      if (!g) g = groups[key] = { key: key, entity: entity, attr: attr, activeId: null, history: [] };
+      if (!kind) kind = g.history.length ? 'update' : 'fact';
+      for (var h = 0; h < components.length; h++) {
+        if (components[h].id === g.activeId) { components[h].active = false; superseded++; break; }
+      }
+      var id = entity + '#' + attr + '@' + idx;
+      components.push({ id: id, entity: entity, attr: attr, value: value, kind: kind, active: true, line: idx });
+      g.history.push(id);
+      g.activeId = id;
+    }
+    var active = 0;
+    for (var i = 0; i < components.length; i++) if (components[i].active) active++;
+    return {
+      components: components,
+      groups: groups,
+      total: components.length,
+      active: active,
+      superseded: superseded,
+      groupCount: Object.keys(groups).length
+    };
+  }
+
+  function xmParseQuery(query) {
+    var s = String(query == null ? '' : query).toLowerCase().trim().replace(/[?!.]+$/, '');
+    var m;
+    if ((m = /^where does (.+?) live$/.exec(s))) return { entity: m[1].trim(), attr: 'location' };
+    if ((m = /^where is (.+?) located$/.exec(s))) return { entity: m[1].trim(), attr: 'location' };
+    if ((m = /^what is (.+?)(?:'s|\u2019s) (?:current )?(.+)$/.exec(s))) return { entity: m[1].trim(), attr: normAttr(m[2]) };
+    if ((m = /^what are (.+?)(?:'s|\u2019s) (?:current )?(.+)$/.exec(s))) return { entity: m[1].trim(), attr: normAttr(m[2]) };
+    return null;
+  }
+
+  function xmQuery(messages, query) {
+    var dec = xmDecouple(messages);
+    var q = xmParseQuery(query);
+    var hit = null;
+    if (q) {
+      for (var i = dec.components.length - 1; i >= 0; i--) {
+        var c = dec.components[i];
+        if (c.active && c.entity === q.entity && c.attr === q.attr) { hit = c; break; }
+      }
+    }
+    var stats = { total: dec.total, active: dec.active, superseded: dec.superseded, groups: dec.groupCount };
+    if (!hit) {
+      return {
+        answer: null, abstain: true, context: '', contextTokens: 0, confidence: 0,
+        query: q, kind: null, groupsSelected: [], stats: stats
+      };
+    }
+    var context = (hit.kind === 'detail' ? 'detail: ' : 'current ') + hit.entity + "'s " + hit.attr + ' is ' + hit.value;
+    var toks = context.trim().split(/\s+/).filter(Boolean).length;
+    return {
+      answer: hit.value,
+      abstain: false,
+      context: context,
+      contextTokens: toks,
+      confidence: 0.95,
+      query: q,
+      kind: hit.kind,
+      groupsSelected: [hit.entity + '|' + hit.attr],
+      stats: stats
+    };
+  }
+
+  // ---------- zero-order tiny trainer (forward-only, seeded) ----------
+  var ZO_X = [
+    [1, 2, -1, 0.5], [2, -1, 3, 1], [-1, 1, 0, -2], [3, 0.5, 1, -1],
+    [-2, -2, 2, 1], [0.5, 3, -1, 2], [-1.5, 0.5, 2, -3], [2, 2, 1, 1]
+  ];
+  var ZO_TARGET = [3, -2, 1.5, 0.5];
+  var ZO_Y = ZO_X.map(function (row) {
+    var s = 0;
+    for (var j = 0; j < 4; j++) s += row[j] * ZO_TARGET[j];
+    return s;
+  });
+
+  function zoLoss(w) {
+    var s = 0;
+    for (var i = 0; i < ZO_X.length; i++) {
+      var pred = 0;
+      for (var j = 0; j < 4; j++) pred += ZO_X[i][j] * w[j];
+      var d = pred - ZO_Y[i];
+      s += d * d;
+    }
+    return s / ZO_X.length;
+  }
+
+  function zeroOrderTrainer(opts) {
+    opts = opts || {};
+    var seed = opts.seed == null ? DEFAULTS.zoSeed : (opts.seed | 0);
+    if (!seed) seed = 1;
+    var steps = opts.steps == null ? DEFAULTS.zoSteps : (opts.steps | 0);
+    var lr = opts.lr == null ? DEFAULTS.zoLr : +opts.lr;
+    var eps = opts.eps == null ? DEFAULTS.zoEps : +opts.eps;
+    var w = [0, 0, 0, 0];
+    var rng = mulberry32(seed);
+    var history = [zoLoss(w)];
+    var evals = 0;
+    for (var t = 0; t < steps; t++) {
+      var u = [0, 0, 0, 0];
+      for (var j = 0; j < 4; j++) u[j] = rng() < 0.5 ? -1 : 1;
+      var wp = [w[0] + eps * u[0], w[1] + eps * u[1], w[2] + eps * u[2], w[3] + eps * u[3]];
+      var wm = [w[0] - eps * u[0], w[1] - eps * u[1], w[2] - eps * u[2], w[3] - eps * u[3]];
+      var lp = zoLoss(wp), lm = zoLoss(wm);
+      evals += 2;
+      var ghat = (lp - lm) / (2 * eps);
+      for (var j2 = 0; j2 < 4; j2++) w[j2] -= lr * ghat * u[j2];
+      if ((t + 1) % 20 === 0) history.push(zoLoss(w));
+    }
+    var finalLoss = zoLoss(w);
+    var maxErr = 0;
+    for (var k = 0; k < 4; k++) maxErr = Math.max(maxErr, Math.abs(w[k] - ZO_TARGET[k]));
+    return {
+      seed: seed, steps: steps, lr: lr, eps: eps,
+      initialLoss: history[0], finalLoss: finalLoss,
+      weights: w, target: ZO_TARGET.slice(),
+      maxErr: maxErr, matched: maxErr < 0.1,
+      history: history, evaluations: evals,
+      datasetSize: ZO_X.length, targetY: ZO_Y.slice()
+    };
+  }
+
+  // ---------- hologram toy (2048-D real VSA) ----------
+  var HOLO_DIM = 2048;
+  var HOLO_SEED = 20261217;
+  var HOLO_MAX_SLOTS = 64;
+  var _holo = null;
+
+  function holoInit() {
+    if (_holo) return _holo;
+    var rng = mulberry32(HOLO_SEED);
+    var codebook = [];
+    for (var b = 0; b < 256; b++) {
+      var v = new Int8Array(HOLO_DIM);
+      for (var d = 0; d < HOLO_DIM; d++) v[d] = rng() < 0.5 ? -1 : 1;
+      codebook.push(v);
+    }
+    var pos = [];
+    for (var i = 0; i < HOLO_MAX_SLOTS; i++) {
+      var p = new Int8Array(HOLO_DIM);
+      for (var d2 = 0; d2 < HOLO_DIM; d2++) p[d2] = rng() < 0.5 ? -1 : 1;
+      pos.push(p);
+    }
+    _holo = { codebook: codebook, pos: pos };
+    return _holo;
+  }
+
+  function holoEncode(bytes) {
+    var H = holoInit();
+    var n = Math.min(bytes.length, HOLO_MAX_SLOTS);
+    var h = new Int32Array(HOLO_DIM);
+    for (var i = 0; i < n; i++) {
+      var c = H.codebook[bytes[i] & 255];
+      var p = H.pos[i];
+      for (var d = 0; d < HOLO_DIM; d++) h[d] += p[d] * c[d];
+    }
+    return h;
+  }
+
+  function holoDecode(h, n) {
+    var H = holoInit();
+    var out = [];
+    var q = new Int32Array(HOLO_DIM);
+    n = Math.min(n, HOLO_MAX_SLOTS);
+    for (var i = 0; i < n; i++) {
+      var p = H.pos[i];
+      for (var d = 0; d < HOLO_DIM; d++) q[d] = h[d] * p[d];
+      var best = 0, bestScore = -Infinity;
+      for (var b = 0; b < 256; b++) {
+        var c = H.codebook[b];
+        var s = 0;
+        for (var d2 = 0; d2 < HOLO_DIM; d2++) s += q[d2] * c[d2];
+        if (s > bestScore) { bestScore = s; best = b; }
+      }
+      out.push(best);
+    }
+    return out;
+  }
+
+  function holoCosine(a, b) {
+    var dot = 0, na = 0, nb = 0;
+    for (var d = 0; d < a.length; d++) { dot += a[d] * b[d]; na += a[d] * a[d]; nb += b[d] * b[d]; }
+    return (na && nb) ? dot / Math.sqrt(na * nb) : 0;
+  }
+
+  function holoRoundtrip(bytes) {
+    var n = Math.min(bytes.length, HOLO_MAX_SLOTS);
+    var enc = holoEncode(bytes);
+    var dec = holoDecode(enc, n);
+    var exactCount = 0;
+    for (var i = 0; i < n; i++) if (dec[i] === (bytes[i] & 255)) exactCount++;
+    var clean = holoEncode(bytes);
+    return {
+      dim: HOLO_DIM, n: n, encoded: enc, decoded: dec,
+      exactBytes: exactCount, totalBytes: n,
+      exact: exactCount === n,
+      cosine: holoCosine(enc, clean)
+    };
+  }
+
+  function holoDamage(bytes, zeroFraction, seed) {
+    var n = Math.min(bytes.length, HOLO_MAX_SLOTS);
+    var enc = holoEncode(bytes);
+    var damaged = new Int32Array(enc);
+    var target = Math.floor(HOLO_DIM * (zeroFraction == null ? 0.6 : zeroFraction));
+    var rng = mulberry32(seed == null ? 99 : seed);
+    var zeroed = 0, guard = 0;
+    while (zeroed < target && guard < HOLO_DIM * 20) {
+      guard++;
+      var idx = Math.floor(rng() * HOLO_DIM);
+      if (damaged[idx] !== 0) { damaged[idx] = 0; zeroed++; }
+    }
+    var dec = holoDecode(damaged, n);
+    var ok = 0;
+    for (var i = 0; i < n; i++) if (dec[i] === (bytes[i] & 255)) ok++;
+    return {
+      dim: HOLO_DIM, n: n, zeroFraction: zeroFraction == null ? 0.6 : zeroFraction,
+      zeroed: zeroed, decoded: dec, exactBytes: ok, totalBytes: n,
+      exact: ok === n
+    };
+  }
+
+  // ---------- DeltaRAM toy (one-hot read, delta-rule overwrite) ----------
+  function deltaRamCreate(slots, width) {
+    slots = slots || 1024; width = width || 32;
+    var rows = [];
+    for (var i = 0; i < slots; i++) rows.push(new Array(width).fill(0));
+    return { slots: slots, width: width, rows: rows };
+  }
+
+  function deltaRamRead(M, key) {
+    if (key < 0 || key >= M.slots) return new Array(M.width).fill(0);
+    return M.rows[key].slice();
+  }
+
+  function deltaRamWrite(M, key, value, rate) {
+    if (key < 0 || key >= M.slots) return M;
+    var r = rate == null ? 1 : rate;
+    var row = M.rows[key];
+    for (var j = 0; j < M.width; j++) {
+      var v = (value[j] == null ? 0 : value[j]);
+      row[j] = row[j] + r * (v - row[j]);
+    }
+    return M;
+  }
+
+  function deltaRamDemo() {
+    var M = deltaRamCreate(1024, 32);
+    var value = utf8Encode('holoio-carry-amd-20261216');
+    while (value.length < 32) value.push(0);
+    deltaRamWrite(M, 42, value.slice(0, 32), 1);
+    var read = deltaRamRead(M, 42);
+    var neighbor = deltaRamRead(M, 41);
+    return {
+      slots: 1024, width: 32, key: 42,
+      read: read, readHex: toHex(read),
+      neighbor: neighbor, neighborHex: toHex(neighbor),
+      match: read.every(function (v, i) { return v === value[i]; }),
+      neighborZero: neighbor.every(function (v) { return v === 0; })
+    };
+  }
+
+  var HoloCore = {
+    VERSION: '1.0.0',
+    DEFAULTS: DEFAULTS,
+    mulberry32: mulberry32,
+    utf8Encode: utf8Encode,
+    utf8Decode: utf8Decode,
+    toHex: toHex,
+    fromHex: fromHex,
+    printable: printable,
+    byteEcho: byteEcho,
+    frameBytes: frameBytes,
+    inetChecksum: inetChecksum,
+    hex16: hex16,
+    echoDemo: echoDemo,
+    xmDecouple: xmDecouple,
+    xmParseQuery: xmParseQuery,
+    xmQuery: xmQuery,
+    zeroOrderTrainer: zeroOrderTrainer,
+    HOLO_DIM: HOLO_DIM,
+    HOLO_MAX_SLOTS: HOLO_MAX_SLOTS,
+    holoEncode: holoEncode,
+    holoDecode: holoDecode,
+    holoRoundtrip: holoRoundtrip,
+    holoDamage: holoDamage,
+    deltaRamCreate: deltaRamCreate,
+    deltaRamRead: deltaRamRead,
+    deltaRamWrite: deltaRamWrite,
+    deltaRamDemo: deltaRamDemo
+  };
+
+  root.HoloCore = HoloCore;
+  if (typeof module !== 'undefined' && module.exports) module.exports = HoloCore;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+
+<!-- =====================================================================
+     UI WIRING — only runs in a browser; safe to ignore in Node
+     ===================================================================== -->
+<script id="holo-ui">
+(function () {
+  'use strict';
+  if (typeof document === 'undefined' || !document.getElementById) return;
+  var C = window.HoloCore;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+
+  // ----- tabs -----
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = { echo: $('panel-echo'), xm: $('panel-xm'), zo: $('panel-zo') };
+  function showTab(name) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) t.removeAttribute('tabindex'); else t.setAttribute('tabindex', '-1');
+    });
+    Object.keys(panels).forEach(function (k) { panels[k].classList.toggle('on', k === name); });
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { showTab(t.getAttribute('data-tab')); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var i = tabs.indexOf(t);
+      var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      showTab(next.getAttribute('data-tab')); next.focus();
+    });
+  });
+
+  // ----- byte echo -----
+  function renderEcho() {
+    var r = C.echoDemo($('echo-in').value);
+    $('echo-len').textContent = r.length + ' bytes';
+    $('echo-hex').textContent = r.hex || '(empty)';
+    $('echo-text').textContent = r.text || '(empty)';
+    $('echo-frame').textContent = r.frameHex.length > 120 ? r.frameHex.slice(0, 120) + '…' : r.frameHex;
+    $('echo-ck').textContent = '0x' + r.checksumHex;
+    var st = $('echo-status');
+    st.textContent = r.exact ? 'lossless ✓ · byte-for-byte' : 'mismatch';
+    st.className = 'badge' + (r.exact ? '' : ' warn');
+  }
+  $('echo-in').addEventListener('input', renderEcho);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-echo]'), function (btn) {
+    btn.addEventListener('click', function () {
+      $('echo-in').value = btn.getAttribute('data-echo');
+      renderEcho(); $('echo-in').focus();
+    });
+  });
+
+  // ----- xMemory toy -----
+  function renderXm() {
+    var r = C.xmQuery($('xm-in').value, $('xm-q').value);
+    $('xm-answer').textContent = r.abstain ? 'ABSTAIN' : r.answer;
+    $('xm-answer').className = 'big ' + (r.abstain ? 'amber' : 'good');
+    var b = $('xm-badge');
+    b.textContent = r.abstain ? 'no active component · 0 tokens' : (r.kind === 'detail' ? 'detail hit' : 'verified active value');
+    b.className = 'badge' + (r.abstain ? ' warn' : '');
+    $('xm-context').textContent = r.abstain ? '(nothing injected)' : r.context;
+    $('xm-tokens').textContent = r.contextTokens + ' tokens';
+    $('xm-comps').textContent = r.stats.total + ' statements → ' + r.stats.active + ' active · ' + r.stats.superseded + ' superseded';
+    $('xm-groups').textContent = r.stats.groups + ' groups · ' + (r.groupsSelected[0] || 'none');
+  }
+  $('xm-in').addEventListener('input', renderXm);
+  $('xm-q').addEventListener('input', renderXm);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-xmq]'), function (btn) {
+    btn.addEventListener('click', function () {
+      $('xm-q').value = btn.getAttribute('data-xmq');
+      renderXm(); $('xm-q').focus();
+    });
+  });
+
+  // ----- zero-order trainer -----
+  function renderZo(res) {
+    $('zo-loss').textContent = res.finalLoss < 0.001 ? res.finalLoss.toExponential(2) : res.finalLoss.toFixed(4);
+    $('zo-range').textContent = res.initialLoss.toFixed(2) + ' → ' + res.finalLoss.toFixed(5) + ' (' + res.steps + ' steps)';
+    $('zo-w').textContent = '[' + res.weights.map(function (v) { return v.toFixed(2); }).join(', ') + ']';
+    $('zo-target').textContent = '[' + res.target.map(function (v) { return v.toFixed(2); }).join(', ') + ']';
+    $('zo-evals').textContent = res.evaluations + ' forward passes · 0 backward';
+    var badge = $('zo-badge');
+    badge.textContent = res.matched ? 'matched target ✓ · seed ' + res.seed : 'seed ' + res.seed + ' · still training';
+    badge.className = 'badge' + (res.matched ? '' : ' warn');
+    var maxH = Math.max.apply(null, res.history) || 1;
+    var bars = res.history.map(function (h) {
+      var frac = Math.sqrt(Math.max(0, h) / maxH);
+      var pct = Math.max(3, Math.round(frac * 100));
+      return '<i style="height:' + pct + '%"></i>';
+    }).join('');
+    $('zo-bars').innerHTML = bars;
+  }
+  function runZo() {
+    var seed = parseInt($('zo-seed').value, 10);
+    if (!seed || seed < 1) seed = 7;
+    renderZo(C.zeroOrderTrainer({ seed: seed }));
+  }
+  $('zo-run').addEventListener('click', runZo);
+  $('zo-seed').addEventListener('change', runZo);
+
+  // ----- live organ readouts -----
+  function renderOrgans() {
+    try {
+      var sample = C.utf8Encode('HoloIO Lab');
+      var rt = C.holoRoundtrip(sample);
+      var dmg = C.holoDamage(sample, 0.6, 99);
+      $('holo-live').textContent = 'live: ' + rt.exactBytes + '/' + rt.totalBytes + ' exact · cos ' +
+        rt.cosine.toFixed(4) + ' · 60% damage → ' + dmg.exactBytes + '/' + dmg.totalBytes + ' bytes';
+    } catch (e) {
+      $('holo-live').textContent = 'live: unavailable';
+    }
+    try {
+      var ram = C.deltaRamDemo();
+      $('ram-live').textContent = 'live: key 42 read ' + (ram.match ? '✓' : '✗') +
+        ' · neighbor 41 all-zero ' + (ram.neighborZero ? '✓' : '✗') + ' · ' + ram.readHex.slice(0, 16) + '…';
+    } catch (e2) {
+      $('ram-live').textContent = 'live: unavailable';
+    }
+  }
+
+  // ----- boot: instant state on first paint -----
+  if (!$('echo-in').value) $('echo-in').value = C.DEFAULTS.echoText;
+  if (!$('xm-in').value) $('xm-in').value = C.DEFAULTS.xmStream;
+  if (!$('xm-q').value) $('xm-q').value = C.DEFAULTS.xmQuery;
+  if (!$('zo-seed').value) $('zo-seed').value = String(C.DEFAULTS.zoSeed);
+  renderEcho();
+  renderXm();
+  runZo();
+  renderOrgans();
+})();
+</script>
+</body>
+</html>

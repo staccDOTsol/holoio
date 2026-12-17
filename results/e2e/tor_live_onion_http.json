@@ -1,0 +1,28 @@
+{
+  "ts": 1797468258.6593971,
+  "tor_version": "0.4.9.8",
+  "bootstrap": "Bootstrapped 100% (done)",
+  "socks": "127.0.0.1:9053",
+  "hidden_service_port": "80 -> 127.0.0.1:17401 (mac1 HOLOIO daemon)",
+  "seed_hex": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
+  "onion": "htgsihh7zgzwdacexf6qg3mgcrmt3cybpq2a6hpoq5ztqvixmvfsolyd.onion",
+  "command": "curl -sS -m 45 --socks5-hostname 127.0.0.1:9053 http://htgsihh7zgzwdacexf6qg3mgcrmt3cybpq2a6hpoq5ztqvixmvfsolyd.onion/",
+  "http_code": 200,
+  "time_total_s": 4.169657,
+  "response": {
+    "holoio": "onion-http-greeting",
+    "node": {
+      "name": "mac1",
+      "format": "holoio-1",
+      "backend": "mlx",
+      "params": 5254400,
+      "holo_dim": 2048,
+      "ram_slots": 1024,
+      "ram_width": 32,
+      "step": 15500,
+      "requests": 3
+    },
+    "message": "bits n bytes over tor v3"
+  },
+  "live_circuit": true
+}

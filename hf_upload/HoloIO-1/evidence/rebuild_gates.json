@@ -1,0 +1,78 @@
+{
+  "gated_order": "REBUILD v0.2: step N starts only after step N-1 named check PASS",
+  "gate1_receipt_headers_pass": true,
+  "gate1_scope": "LOCAL DEMO ONLY \u2014 not deployed to live aichat.fyi / rpc.holosol.xyz",
+  "spec10_offline_first_test_harness_all_checks_true": true,
+  "spec10_note": "separate offline prerequisite check; REBUILD order step 4 is FTL simulate-as-verify (not started until step 3 passes); SPEC 10 does not unlock FTL",
+  "steps": [
+    {
+      "step": 1,
+      "name": "X-Holo-Receipt header on aichat + holo-gw (manifest /v1/models)",
+      "worker": "w20_receipt_headers",
+      "status": "PASS",
+      "checks": {
+        "tests_rc0": true,
+        "evidence_all_true": true
+      },
+      "location": "mac1",
+      "tests_tail": "----------------------------------------------------------------------\nRan 23 tests in 0.005s\n\nOK"
+    },
+    {
+      "step": 2,
+      "name": "qwg/cairn/1 + swarm keys on graph; stale vouch/tips ignored; fresh-cairn bond; paid relay",
+      "worker": "w25_graph_vouch_stake",
+      "status": "PASS",
+      "checks": {
+        "tests_rc0": true,
+        "evidence_all_true": true,
+        "independent_old_vouch_tip_zero_all_checks": true
+      },
+      "location": "mac2",
+      "tests_tail": "----------------------------------------------------------------------\nRan 57 tests in 7.207s\n\nOK"
+    },
+    {
+      "step": 3,
+      "name": "Anchor timer on chi-1 (1-min merkle root memo)",
+      "worker": "w21_anchor_timer",
+      "status": "BLOCKED",
+      "checks": {
+        "tests_rc0": false,
+        "evidence_all_true": false
+      },
+      "location": "mac2",
+      "tests_tail": "----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)",
+      "reason": "named check not green (worker may still be running)"
+    },
+    {
+      "step": 4,
+      "name": "FTL verify simulate-as-verify (first real measurement); gate = five SPEC 10 first-test checks",
+      "worker": "w22_ftl_verify",
+      "status": "BLOCKED",
+      "reason": "previous step (step 3) not PASS; first_test_checks=True"
+    },
+    {
+      "step": 5,
+      "name": "Manifest-driven /v1/models (Arrow over manifest(S))",
+      "worker": "w20_receipt_headers",
+      "status": "BLOCKED",
+      "reason": "previous step (step 4) not PASS"
+    },
+    {
+      "step": 6,
+      "name": "qwencoin expert_hash: cost measurement at 10 vs 100 experts first; header rule only if scales",
+      "worker": "w24_expert_hash_header",
+      "status": "BLOCKED",
+      "reason": "previous step (step 5) not PASS",
+      "measurement_decision": "drop_expert_hash_header_rule",
+      "measurement_note": "measurement complete; header rule dropped per recommendation; gated behind steps 1-5"
+    },
+    {
+      "step": 7,
+      "name": "hfindex intake: Arrow fingerprint + claim cairns",
+      "worker": "w23_hfindex_intake",
+      "status": "BLOCKED",
+      "reason": "previous step (step 6) not PASS"
+    }
+  ],
+  "pass_count": 2
+}

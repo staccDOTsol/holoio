@@ -1,0 +1,1941 @@
+{
+  "calls": {
+    "call-1": {
+      "payload": {
+        "idempotency_key": "idem-call-1",
+        "network": "mock-solana",
+        "payload": {
+          "amount_sats": 1049,
+          "asset": "SATS",
+          "challenge_id": "d01bff58eca9321767d67ab7efb0521f5709c951e8af88d41e8a246b71f1ee89",
+          "nonce": "cf353ff5f54513d545eb6133065e5425d579099ca414217842e0154e836234a6",
+          "pay_to": "payai-mock:holoio-swarm",
+          "payer": "payer:alice",
+          "tx_sig": "5ea7ea73d131e2f18dd52eb6d3b52b28418088d860985373f3ffac469129f0f9"
+        },
+        "scheme": "exact",
+        "x402_version": 1
+      },
+      "receipt": {
+        "payment": {
+          "amount_sats": 1049,
+          "asset": "SATS",
+          "challenge_id": "d01bff58eca9321767d67ab7efb0521f5709c951e8af88d41e8a246b71f1ee89",
+          "expires_at_slot": 1350,
+          "idempotency_key": "idem-call-1",
+          "network": "mock-solana",
+          "nonce": "cf353ff5f54513d545eb6133065e5425d579099ca414217842e0154e836234a6",
+          "pay_to": "payai-mock:holoio-swarm",
+          "payer": "payer:alice",
+          "quote_id": "c002b47f46578562b44c687c8d7fe0c79acaf17b76a11379935e036b0d5e8ce7",
+          "resource": "holo://experts/exp-b/infer",
+          "scheme": "exact",
+          "split": {
+            "amount_sats": 1049,
+            "cap_overflow_sats": 0,
+            "caps_applied": [],
+            "chains": {
+              "exp-a": [
+                {
+                  "capped": false,
+                  "child": "exp-a",
+                  "effective_bps": 250,
+                  "parent": "owner-root",
+                  "requested_bps": 250
+                }
+              ],
+              "exp-b": [
+                {
+                  "capped": false,
+                  "child": "exp-b",
+                  "effective_bps": 600,
+                  "parent": "exp-a",
+                  "requested_bps": 600
+                },
+                {
+                  "capped": true,
+                  "child": "exp-a",
+                  "effective_bps": 200,
+                  "parent": "owner-root",
+                  "requested_bps": 250
+                }
+              ]
+            },
+            "conserved": true,
+            "gross_by_expert": {
+              "exp-a": 315,
+              "exp-b": 734
+            },
+            "lines": [
+              {
+                "capped": false,
+                "effective_bps": 600,
+                "from": "exp-b",
+                "kind": "royalty",
+                "requested_bps": 600,
+                "sats": 44,
+                "to": "exp-a"
+              },
+              {
+                "capped": true,
+                "effective_bps": 200,
+                "from": "exp-b",
+                "kind": "royalty",
+                "requested_bps": 250,
+                "sats": 14,
+                "to": "owner-root"
+              },
+              {
+                "from": "exp-b",
+                "gross_sats": 734,
+                "kind": "direct",
+                "royalty_out_sats": 58,
+                "sats": 676,
+                "to": "exp-b"
+              },
+              {
+                "capped": false,
+                "effective_bps": 250,
+                "from": "exp-a",
+                "kind": "royalty",
+                "requested_bps": 250,
+                "sats": 7,
+                "to": "owner-root"
+              },
+              {
+                "from": "exp-a",
+                "gross_sats": 315,
+                "kind": "direct",
+                "royalty_out_sats": 7,
+                "sats": 308,
+                "to": "exp-a"
+              }
+            ],
+            "payouts": {
+              "exp-a": 352,
+              "exp-b": 676,
+              "owner-root": 21,
+              "treasury": 0
+            },
+            "remainder_recipients": [
+              "exp-a"
+            ],
+            "remainder_sats": 1,
+            "routed_weights": [
+              [
+                "exp-b",
+                7
+              ],
+              [
+                "exp-a",
+                3
+              ]
+            ],
+            "total_payout_sats": 1049,
+            "total_royalty_sats": 65,
+            "treasury_sats": 0
+          },
+          "tx_sig": "5ea7ea73d131e2f18dd52eb6d3b52b28418088d860985373f3ffac469129f0f9",
+          "units": 333
+        },
+        "receipt_id": "4ad53f560481ab9767bd4cc8894eadbc54ef136feea2893bf362d15a06f40b87",
+        "schema_version": "holoio-swarm-payment-receipt-v1",
+        "slot": {
+          "expert_id": "exp-b",
+          "f_version": "f/1",
+          "manifest_slot": 1150,
+          "slot": 1210
+        },
+        "verification": {
+          "checked_at_slot": null,
+          "correct": null,
+          "method": null,
+          "reference_hash": null,
+          "result_hash": null,
+          "status": "pending",
+          "verified": null,
+          "verifier": null
+        }
+      },
+      "split": {
+        "amount_sats": 1049,
+        "cap_overflow_sats": 0,
+        "caps_applied": [],
+        "chains": {
+          "exp-a": [
+            {
+              "capped": false,
+              "child": "exp-a",
+              "effective_bps": 250,
+              "parent": "owner-root",
+              "requested_bps": 250
+            }
+          ],
+          "exp-b": [
+            {
+              "capped": false,
+              "child": "exp-b",
+              "effective_bps": 600,
+              "parent": "exp-a",
+              "requested_bps": 600
+            },
+            {
+              "capped": true,
+              "child": "exp-a",
+              "effective_bps": 200,
+              "parent": "owner-root",
+              "requested_bps": 250
+            }
+          ]
+        },
+        "conserved": true,
+        "gross_by_expert": {
+          "exp-a": 315,
+          "exp-b": 734
+        },
+        "lines": [
+          {
+            "capped": false,
+            "effective_bps": 600,
+            "from": "exp-b",
+            "kind": "royalty",
+            "requested_bps": 600,
+            "sats": 44,
+            "to": "exp-a"
+          },
+          {
+            "capped": true,
+            "effective_bps": 200,
+            "from": "exp-b",
+            "kind": "royalty",
+            "requested_bps": 250,
+            "sats": 14,
+            "to": "owner-root"
+          },
+          {
+            "from": "exp-b",
+            "gross_sats": 734,
+            "kind": "direct",
+            "royalty_out_sats": 58,
+            "sats": 676,
+            "to": "exp-b"
+          },
+          {
+            "capped": false,
+            "effective_bps": 250,
+            "from": "exp-a",
+            "kind": "royalty",
+            "requested_bps": 250,
+            "sats": 7,
+            "to": "owner-root"
+          },
+          {
+            "from": "exp-a",
+            "gross_sats": 315,
+            "kind": "direct",
+            "royalty_out_sats": 7,
+            "sats": 308,
+            "to": "exp-a"
+          }
+        ],
+        "payouts": {
+          "exp-a": 352,
+          "exp-b": 676,
+          "owner-root": 21,
+          "treasury": 0
+        },
+        "remainder_recipients": [
+          "exp-a"
+        ],
+        "remainder_sats": 1,
+        "routed_weights": [
+          [
+            "exp-b",
+            7
+          ],
+          [
+            "exp-a",
+            3
+          ]
+        ],
+        "total_payout_sats": 1049,
+        "total_royalty_sats": 65,
+        "treasury_sats": 0
+      },
+      "verified_receipt": {
+        "payment": {
+          "amount_sats": 1049,
+          "asset": "SATS",
+          "challenge_id": "d01bff58eca9321767d67ab7efb0521f5709c951e8af88d41e8a246b71f1ee89",
+          "expires_at_slot": 1350,
+          "idempotency_key": "idem-call-1",
+          "network": "mock-solana",
+          "nonce": "cf353ff5f54513d545eb6133065e5425d579099ca414217842e0154e836234a6",
+          "pay_to": "payai-mock:holoio-swarm",
+          "payer": "payer:alice",
+          "quote_id": "c002b47f46578562b44c687c8d7fe0c79acaf17b76a11379935e036b0d5e8ce7",
+          "resource": "holo://experts/exp-b/infer",
+          "scheme": "exact",
+          "split": {
+            "amount_sats": 1049,
+            "cap_overflow_sats": 0,
+            "caps_applied": [],
+            "chains": {
+              "exp-a": [
+                {
+                  "capped": false,
+                  "child": "exp-a",
+                  "effective_bps": 250,
+                  "parent": "owner-root",
+                  "requested_bps": 250
+                }
+              ],
+              "exp-b": [
+                {
+                  "capped": false,
+                  "child": "exp-b",
+                  "effective_bps": 600,
+                  "parent": "exp-a",
+                  "requested_bps": 600
+                },
+                {
+                  "capped": true,
+                  "child": "exp-a",
+                  "effective_bps": 200,
+                  "parent": "owner-root",
+                  "requested_bps": 250
+                }
+              ]
+            },
+            "conserved": true,
+            "gross_by_expert": {
+              "exp-a": 315,
+              "exp-b": 734
+            },
+            "lines": [
+              {
+                "capped": false,
+                "effective_bps": 600,
+                "from": "exp-b",
+                "kind": "royalty",
+                "requested_bps": 600,
+                "sats": 44,
+                "to": "exp-a"
+              },
+              {
+                "capped": true,
+                "effective_bps": 200,
+                "from": "exp-b",
+                "kind": "royalty",
+                "requested_bps": 250,
+                "sats": 14,
+                "to": "owner-root"
+              },
+              {
+                "from": "exp-b",
+                "gross_sats": 734,
+                "kind": "direct",
+                "royalty_out_sats": 58,
+                "sats": 676,
+                "to": "exp-b"
+              },
+              {
+                "capped": false,
+                "effective_bps": 250,
+                "from": "exp-a",
+                "kind": "royalty",
+                "requested_bps": 250,
+                "sats": 7,
+                "to": "owner-root"
+              },
+              {
+                "from": "exp-a",
+                "gross_sats": 315,
+                "kind": "direct",
+                "royalty_out_sats": 7,
+                "sats": 308,
+                "to": "exp-a"
+              }
+            ],
+            "payouts": {
+              "exp-a": 352,
+              "exp-b": 676,
+              "owner-root": 21,
+              "treasury": 0
+            },
+            "remainder_recipients": [
+              "exp-a"
+            ],
+            "remainder_sats": 1,
+            "routed_weights": [
+              [
+                "exp-b",
+                7
+              ],
+              [
+                "exp-a",
+                3
+              ]
+            ],
+            "total_payout_sats": 1049,
+            "total_royalty_sats": 65,
+            "treasury_sats": 0
+          },
+          "tx_sig": "5ea7ea73d131e2f18dd52eb6d3b52b28418088d860985373f3ffac469129f0f9",
+          "units": 333
+        },
+        "receipt_id": "4ad53f560481ab9767bd4cc8894eadbc54ef136feea2893bf362d15a06f40b87",
+        "schema_version": "holoio-swarm-payment-receipt-v1",
+        "slot": {
+          "expert_id": "exp-b",
+          "f_version": "f/1",
+          "manifest_slot": 1150,
+          "slot": 1210
+        },
+        "verification": {
+          "checked_at_slot": 1412,
+          "correct": true,
+          "method": "reference_replay",
+          "reference_hash": "a919e9ebd7f43d70e74ff35db5f68a63a41c226302cbae40624457c30ff98aef",
+          "result_hash": "a919e9ebd7f43d70e74ff35db5f68a63a41c226302cbae40624457c30ff98aef",
+          "status": "verified",
+          "verified": true,
+          "verifier": "verifier-1"
+        }
+      }
+    },
+    "call-2": {
+      "payload": {
+        "idempotency_key": "idem-call-2",
+        "network": "mock-solana",
+        "payload": {
+          "amount_sats": 3050,
+          "asset": "SATS",
+          "challenge_id": "f449674058ab036eed9dbea532da47c5f806b36cfe55f942c152680a6f108fae",
+          "nonce": "6aa86aac92361465ae685eab1ac5e156e78d1bc278f7e774c63f3adf01fe1843",
+          "pay_to": "payai-mock:holoio-swarm",
+          "payer": "payer:bob",
+          "tx_sig": "b4489fbd161b9b4ef9b41793d3b596a781e6af78e0691029e86971ad35ce930b"
+        },
+        "scheme": "exact",
+        "x402_version": 1
+      },
+      "receipt": {
+        "payment": {
+          "amount_sats": 3050,
+          "asset": "SATS",
+          "challenge_id": "f449674058ab036eed9dbea532da47c5f806b36cfe55f942c152680a6f108fae",
+          "expires_at_slot": 1450,
+          "idempotency_key": "idem-call-2",
+          "network": "mock-solana",
+          "nonce": "6aa86aac92361465ae685eab1ac5e156e78d1bc278f7e774c63f3adf01fe1843",
+          "pay_to": "payai-mock:holoio-swarm",
+          "payer": "payer:bob",
+          "quote_id": "d9f84931f9667bf0219bdc86f0a410ac7796dbb21db962c3df1ae74996250c10",
+          "resource": "holo://experts/exp-a/infer",
+          "scheme": "exact",
+          "split": {
+            "amount_sats": 3050,
+            "cap_overflow_sats": 1078,
+            "caps_applied": [
+              {
+                "account": "exp-a",
+                "cap_sats": 500,
+                "overflow_sats": 1078,
+                "requested_sats": 1578
+              }
+            ],
+            "chains": {
+              "exp-a": [
+                {
+                  "capped": false,
+                  "child": "exp-a",
+                  "effective_bps": 250,
+                  "parent": "owner-root",
+                  "requested_bps": 250
+                }
+              ],
+              "exp-b": [
+                {
+                  "capped": false,
+                  "child": "exp-b",
+                  "effective_bps": 600,
+                  "parent": "exp-a",
+                  "requested_bps": 600
+                },
+                {
+                  "capped": true,
+                  "child": "exp-a",
+                  "effective_bps": 200,
+                  "parent": "owner-root",
+                  "requested_bps": 250
+                }
+              ]
+            },
+            "conserved": true,
+            "gross_by_expert": {
+              "exp-a": 1525,
+              "exp-b": 1525
+            },
+            "lines": [
+              {
+                "capped": false,
+                "effective_bps": 600,
+                "from": "exp-b",
+                "kind": "royalty",
+                "requested_bps": 600,
+                "sats": 91,
+                "to": "exp-a"
+              },
+              {
+                "capped": true,
+                "effective_bps": 200,
+                "from": "exp-b",
+                "kind": "royalty",
+                "requested_bps": 250,
+                "sats": 30,
+                "to": "owner-root"
+              },
+              {
+                "from": "exp-b",
+                "gross_sats": 1525,
+                "kind": "direct",
+                "royalty_out_sats": 121,
+                "sats": 1404,
+                "to": "exp-b"
+              },
+              {
+                "capped": false,
+                "effective_bps": 250,
+                "from": "exp-a",
+                "kind": "royalty",
+                "requested_bps": 250,
+                "sats": 38,
+                "to": "owner-root"
+              },
+              {
+                "from": "exp-a",
+                "gross_sats": 1525,
+                "kind": "direct",
+                "royalty_out_sats": 38,
+                "sats": 1487,
+                "to": "exp-a"
+              },
+              {
+                "cap_sats": 500,
+                "from": "exp-a",
+                "kind": "cap_overflow",
+                "sats": 1078,
+                "to": "treasury"
+              }
+            ],
+            "payouts": {
+              "exp-a": 500,
+              "exp-b": 1404,
+              "owner-root": 68,
+              "treasury": 1078
+            },
+            "remainder_recipients": [],
+            "remainder_sats": 0,
+            "routed_weights": [
+              [
+                "exp-b",
+                1
+              ],
+              [
+                "exp-a",
+                1
+              ]
+            ],
+            "total_payout_sats": 3050,
+            "total_royalty_sats": 159,
+            "treasury_sats": 1078
+          },
+          "tx_sig": "b4489fbd161b9b4ef9b41793d3b596a781e6af78e0691029e86971ad35ce930b",
+          "units": 1000
+        },
+        "receipt_id": "479d578813373037594fd3d865330848c73c75a1a869c093bc91f5f6b058571e",
+        "schema_version": "holoio-swarm-payment-receipt-v1",
+        "slot": {
+          "expert_id": "exp-a",
+          "f_version": "f/1",
+          "manifest_slot": 1150,
+          "slot": 1310
+        },
+        "verification": {
+          "checked_at_slot": null,
+          "correct": null,
+          "method": null,
+          "reference_hash": null,
+          "result_hash": null,
+          "status": "pending",
+          "verified": null,
+          "verifier": null
+        }
+      },
+      "split": {
+        "amount_sats": 3050,
+        "cap_overflow_sats": 1078,
+        "caps_applied": [
+          {
+            "account": "exp-a",
+            "cap_sats": 500,
+            "overflow_sats": 1078,
+            "requested_sats": 1578
+          }
+        ],
+        "chains": {
+          "exp-a": [
+            {
+              "capped": false,
+              "child": "exp-a",
+              "effective_bps": 250,
+              "parent": "owner-root",
+              "requested_bps": 250
+            }
+          ],
+          "exp-b": [
+            {
+              "capped": false,
+              "child": "exp-b",
+              "effective_bps": 600,
+              "parent": "exp-a",
+              "requested_bps": 600
+            },
+            {
+              "capped": true,
+              "child": "exp-a",
+              "effective_bps": 200,
+              "parent": "owner-root",
+              "requested_bps": 250
+            }
+          ]
+        },
+        "conserved": true,
+        "gross_by_expert": {
+          "exp-a": 1525,
+          "exp-b": 1525
+        },
+        "lines": [
+          {
+            "capped": false,
+            "effective_bps": 600,
+            "from": "exp-b",
+            "kind": "royalty",
+            "requested_bps": 600,
+            "sats": 91,
+            "to": "exp-a"
+          },
+          {
+            "capped": true,
+            "effective_bps": 200,
+            "from": "exp-b",
+            "kind": "royalty",
+            "requested_bps": 250,
+            "sats": 30,
+            "to": "owner-root"
+          },
+          {
+            "from": "exp-b",
+            "gross_sats": 1525,
+            "kind": "direct",
+            "royalty_out_sats": 121,
+            "sats": 1404,
+            "to": "exp-b"
+          },
+          {
+            "capped": false,
+            "effective_bps": 250,
+            "from": "exp-a",
+            "kind": "royalty",
+            "requested_bps": 250,
+            "sats": 38,
+            "to": "owner-root"
+          },
+          {
+            "from": "exp-a",
+            "gross_sats": 1525,
+            "kind": "direct",
+            "royalty_out_sats": 38,
+            "sats": 1487,
+            "to": "exp-a"
+          },
+          {
+            "cap_sats": 500,
+            "from": "exp-a",
+            "kind": "cap_overflow",
+            "sats": 1078,
+            "to": "treasury"
+          }
+        ],
+        "payouts": {
+          "exp-a": 500,
+          "exp-b": 1404,
+          "owner-root": 68,
+          "treasury": 1078
+        },
+        "remainder_recipients": [],
+        "remainder_sats": 0,
+        "routed_weights": [
+          [
+            "exp-b",
+            1
+          ],
+          [
+            "exp-a",
+            1
+          ]
+        ],
+        "total_payout_sats": 3050,
+        "total_royalty_sats": 159,
+        "treasury_sats": 1078
+      },
+      "verified_receipt": {
+        "payment": {
+          "amount_sats": 3050,
+          "asset": "SATS",
+          "challenge_id": "f449674058ab036eed9dbea532da47c5f806b36cfe55f942c152680a6f108fae",
+          "expires_at_slot": 1450,
+          "idempotency_key": "idem-call-2",
+          "network": "mock-solana",
+          "nonce": "6aa86aac92361465ae685eab1ac5e156e78d1bc278f7e774c63f3adf01fe1843",
+          "pay_to": "payai-mock:holoio-swarm",
+          "payer": "payer:bob",
+          "quote_id": "d9f84931f9667bf0219bdc86f0a410ac7796dbb21db962c3df1ae74996250c10",
+          "resource": "holo://experts/exp-a/infer",
+          "scheme": "exact",
+          "split": {
+            "amount_sats": 3050,
+            "cap_overflow_sats": 1078,
+            "caps_applied": [
+              {
+                "account": "exp-a",
+                "cap_sats": 500,
+                "overflow_sats": 1078,
+                "requested_sats": 1578
+              }
+            ],
+            "chains": {
+              "exp-a": [
+                {
+                  "capped": false,
+                  "child": "exp-a",
+                  "effective_bps": 250,
+                  "parent": "owner-root",
+                  "requested_bps": 250
+                }
+              ],
+              "exp-b": [
+                {
+                  "capped": false,
+                  "child": "exp-b",
+                  "effective_bps": 600,
+                  "parent": "exp-a",
+                  "requested_bps": 600
+                },
+                {
+                  "capped": true,
+                  "child": "exp-a",
+                  "effective_bps": 200,
+                  "parent": "owner-root",
+                  "requested_bps": 250
+                }
+              ]
+            },
+            "conserved": true,
+            "gross_by_expert": {
+              "exp-a": 1525,
+              "exp-b": 1525
+            },
+            "lines": [
+              {
+                "capped": false,
+                "effective_bps": 600,
+                "from": "exp-b",
+                "kind": "royalty",
+                "requested_bps": 600,
+                "sats": 91,
+                "to": "exp-a"
+              },
+              {
+                "capped": true,
+                "effective_bps": 200,
+                "from": "exp-b",
+                "kind": "royalty",
+                "requested_bps": 250,
+                "sats": 30,
+                "to": "owner-root"
+              },
+              {
+                "from": "exp-b",
+                "gross_sats": 1525,
+                "kind": "direct",
+                "royalty_out_sats": 121,
+                "sats": 1404,
+                "to": "exp-b"
+              },
+              {
+                "capped": false,
+                "effective_bps": 250,
+                "from": "exp-a",
+                "kind": "royalty",
+                "requested_bps": 250,
+                "sats": 38,
+                "to": "owner-root"
+              },
+              {
+                "from": "exp-a",
+                "gross_sats": 1525,
+                "kind": "direct",
+                "royalty_out_sats": 38,
+                "sats": 1487,
+                "to": "exp-a"
+              },
+              {
+                "cap_sats": 500,
+                "from": "exp-a",
+                "kind": "cap_overflow",
+                "sats": 1078,
+                "to": "treasury"
+              }
+            ],
+            "payouts": {
+              "exp-a": 500,
+              "exp-b": 1404,
+              "owner-root": 68,
+              "treasury": 1078
+            },
+            "remainder_recipients": [],
+            "remainder_sats": 0,
+            "routed_weights": [
+              [
+                "exp-b",
+                1
+              ],
+              [
+                "exp-a",
+                1
+              ]
+            ],
+            "total_payout_sats": 3050,
+            "total_royalty_sats": 159,
+            "treasury_sats": 1078
+          },
+          "tx_sig": "b4489fbd161b9b4ef9b41793d3b596a781e6af78e0691029e86971ad35ce930b",
+          "units": 1000
+        },
+        "receipt_id": "479d578813373037594fd3d865330848c73c75a1a869c093bc91f5f6b058571e",
+        "schema_version": "holoio-swarm-payment-receipt-v1",
+        "slot": {
+          "expert_id": "exp-a",
+          "f_version": "f/1",
+          "manifest_slot": 1150,
+          "slot": 1310
+        },
+        "verification": {
+          "checked_at_slot": 1413,
+          "correct": true,
+          "method": "reference_replay",
+          "reference_hash": "00079db9fa9ded9e1343f4a200743d959c38cc8b68522e5af55a31d14e889011",
+          "result_hash": "00079db9fa9ded9e1343f4a200743d959c38cc8b68522e5af55a31d14e889011",
+          "status": "verified",
+          "verified": true,
+          "verifier": "verifier-1"
+        }
+      }
+    },
+    "call-bad": {
+      "payload": {
+        "idempotency_key": "idem-call-bad",
+        "network": "mock-solana",
+        "payload": {
+          "amount_sats": 6000050,
+          "asset": "SATS",
+          "challenge_id": "792e0b2c5dcb0c6b25105a5d267dd69c97ce3e3249ff25e2803e16d8b2e66faf",
+          "nonce": "cb156b7252a663a952c2e6154cecd954a85a669e8fecb4cbe507c936ef8c487a",
+          "pay_to": "payai-mock:holoio-swarm",
+          "payer": "payer:carol",
+          "tx_sig": "ce718a7090dcd581963f4c91d7f701db5e7df6ca97fd6c36a81322086e512754"
+        },
+        "scheme": "exact",
+        "x402_version": 1
+      },
+      "receipt": {
+        "payment": {
+          "amount_sats": 6000050,
+          "asset": "SATS",
+          "challenge_id": "792e0b2c5dcb0c6b25105a5d267dd69c97ce3e3249ff25e2803e16d8b2e66faf",
+          "expires_at_slot": 1550,
+          "idempotency_key": "idem-call-bad",
+          "network": "mock-solana",
+          "nonce": "cb156b7252a663a952c2e6154cecd954a85a669e8fecb4cbe507c936ef8c487a",
+          "pay_to": "payai-mock:holoio-swarm",
+          "payer": "payer:carol",
+          "quote_id": "9d4c66b38a6bda04ae387b229aa978005a58652dc7391703965272f35fd5b7cc",
+          "resource": "holo://experts/exp-b/infer",
+          "scheme": "exact",
+          "split": {
+            "amount_sats": 6000050,
+            "cap_overflow_sats": 0,
+            "caps_applied": [],
+            "chains": {
+              "exp-b": [
+                {
+                  "capped": false,
+                  "child": "exp-b",
+                  "effective_bps": 600,
+                  "parent": "exp-a",
+                  "requested_bps": 600
+                },
+                {
+                  "capped": true,
+                  "child": "exp-a",
+                  "effective_bps": 200,
+                  "parent": "owner-root",
+                  "requested_bps": 250
+                }
+              ]
+            },
+            "conserved": true,
+            "gross_by_expert": {
+              "exp-b": 6000050
+            },
+            "lines": [
+              {
+                "capped": false,
+                "effective_bps": 600,
+                "from": "exp-b",
+                "kind": "royalty",
+                "requested_bps": 600,
+                "sats": 360003,
+                "to": "exp-a"
+              },
+              {
+                "capped": true,
+                "effective_bps": 200,
+                "from": "exp-b",
+                "kind": "royalty",
+                "requested_bps": 250,
+                "sats": 120001,
+                "to": "owner-root"
+              },
+              {
+                "from": "exp-b",
+                "gross_sats": 6000050,
+                "kind": "direct",
+                "royalty_out_sats": 480004,
+                "sats": 5520046,
+                "to": "exp-b"
+              }
+            ],
+            "payouts": {
+              "exp-a": 360003,
+              "exp-b": 5520046,
+              "owner-root": 120001,
+              "treasury": 0
+            },
+            "remainder_recipients": [],
+            "remainder_sats": 0,
+            "routed_weights": [
+              [
+                "exp-b",
+                1
+              ]
+            ],
+            "total_payout_sats": 6000050,
+            "total_royalty_sats": 480004,
+            "treasury_sats": 0
+          },
+          "tx_sig": "ce718a7090dcd581963f4c91d7f701db5e7df6ca97fd6c36a81322086e512754",
+          "units": 2000000
+        },
+        "receipt_id": "0e93571fac303a3e9e9caca0ad4c1a005dc76579cd4de7ff889c0145b0d581ed",
+        "schema_version": "holoio-swarm-payment-receipt-v1",
+        "slot": {
+          "expert_id": "exp-b",
+          "f_version": "f/1",
+          "manifest_slot": 1150,
+          "slot": 1410
+        },
+        "verification": {
+          "checked_at_slot": null,
+          "correct": null,
+          "method": null,
+          "reference_hash": null,
+          "result_hash": null,
+          "status": "pending",
+          "verified": null,
+          "verifier": null
+        }
+      },
+      "split": {
+        "amount_sats": 6000050,
+        "cap_overflow_sats": 0,
+        "caps_applied": [],
+        "chains": {
+          "exp-b": [
+            {
+              "capped": false,
+              "child": "exp-b",
+              "effective_bps": 600,
+              "parent": "exp-a",
+              "requested_bps": 600
+            },
+            {
+              "capped": true,
+              "child": "exp-a",
+              "effective_bps": 200,
+              "parent": "owner-root",
+              "requested_bps": 250
+            }
+          ]
+        },
+        "conserved": true,
+        "gross_by_expert": {
+          "exp-b": 6000050
+        },
+        "lines": [
+          {
+            "capped": false,
+            "effective_bps": 600,
+            "from": "exp-b",
+            "kind": "royalty",
+            "requested_bps": 600,
+            "sats": 360003,
+            "to": "exp-a"
+          },
+          {
+            "capped": true,
+            "effective_bps": 200,
+            "from": "exp-b",
+            "kind": "royalty",
+            "requested_bps": 250,
+            "sats": 120001,
+            "to": "owner-root"
+          },
+          {
+            "from": "exp-b",
+            "gross_sats": 6000050,
+            "kind": "direct",
+            "royalty_out_sats": 480004,
+            "sats": 5520046,
+            "to": "exp-b"
+          }
+        ],
+        "payouts": {
+          "exp-a": 360003,
+          "exp-b": 5520046,
+          "owner-root": 120001,
+          "treasury": 0
+        },
+        "remainder_recipients": [],
+        "remainder_sats": 0,
+        "routed_weights": [
+          [
+            "exp-b",
+            1
+          ]
+        ],
+        "total_payout_sats": 6000050,
+        "total_royalty_sats": 480004,
+        "treasury_sats": 0
+      },
+      "verified_receipt": {
+        "payment": {
+          "amount_sats": 6000050,
+          "asset": "SATS",
+          "challenge_id": "792e0b2c5dcb0c6b25105a5d267dd69c97ce3e3249ff25e2803e16d8b2e66faf",
+          "expires_at_slot": 1550,
+          "idempotency_key": "idem-call-bad",
+          "network": "mock-solana",
+          "nonce": "cb156b7252a663a952c2e6154cecd954a85a669e8fecb4cbe507c936ef8c487a",
+          "pay_to": "payai-mock:holoio-swarm",
+          "payer": "payer:carol",
+          "quote_id": "9d4c66b38a6bda04ae387b229aa978005a58652dc7391703965272f35fd5b7cc",
+          "resource": "holo://experts/exp-b/infer",
+          "scheme": "exact",
+          "split": {
+            "amount_sats": 6000050,
+            "cap_overflow_sats": 0,
+            "caps_applied": [],
+            "chains": {
+              "exp-b": [
+                {
+                  "capped": false,
+                  "child": "exp-b",
+                  "effective_bps": 600,
+                  "parent": "exp-a",
+                  "requested_bps": 600
+                },
+                {
+                  "capped": true,
+                  "child": "exp-a",
+                  "effective_bps": 200,
+                  "parent": "owner-root",
+                  "requested_bps": 250
+                }
+              ]
+            },
+            "conserved": true,
+            "gross_by_expert": {
+              "exp-b": 6000050
+            },
+            "lines": [
+              {
+                "capped": false,
+                "effective_bps": 600,
+                "from": "exp-b",
+                "kind": "royalty",
+                "requested_bps": 600,
+                "sats": 360003,
+                "to": "exp-a"
+              },
+              {
+                "capped": true,
+                "effective_bps": 200,
+                "from": "exp-b",
+                "kind": "royalty",
+                "requested_bps": 250,
+                "sats": 120001,
+                "to": "owner-root"
+              },
+              {
+                "from": "exp-b",
+                "gross_sats": 6000050,
+                "kind": "direct",
+                "royalty_out_sats": 480004,
+                "sats": 5520046,
+                "to": "exp-b"
+              }
+            ],
+            "payouts": {
+              "exp-a": 360003,
+              "exp-b": 5520046,
+              "owner-root": 120001,
+              "treasury": 0
+            },
+            "remainder_recipients": [],
+            "remainder_sats": 0,
+            "routed_weights": [
+              [
+                "exp-b",
+                1
+              ]
+            ],
+            "total_payout_sats": 6000050,
+            "total_royalty_sats": 480004,
+            "treasury_sats": 0
+          },
+          "tx_sig": "ce718a7090dcd581963f4c91d7f701db5e7df6ca97fd6c36a81322086e512754",
+          "units": 2000000
+        },
+        "receipt_id": "0e93571fac303a3e9e9caca0ad4c1a005dc76579cd4de7ff889c0145b0d581ed",
+        "schema_version": "holoio-swarm-payment-receipt-v1",
+        "slot": {
+          "expert_id": "exp-b",
+          "f_version": "f/1",
+          "manifest_slot": 1150,
+          "slot": 1410
+        },
+        "verification": {
+          "checked_at_slot": 1414,
+          "correct": false,
+          "method": "reference_replay",
+          "reference_hash": "b9e58fd66f0d0f2a2917405cebfc3a5b8a270f1d7dba98d1b83726a643bc1c23",
+          "result_hash": "7fcfd563791367dcfc95deb50568a13b1edcbd2cb7cbd0538e2e766f3f58ce94",
+          "status": "failed",
+          "verified": false,
+          "verifier": "verifier-1"
+        }
+      }
+    }
+  },
+  "challenges": {
+    "call-1": {
+      "accepts": [
+        {
+          "asset": "SATS",
+          "description": "w16 demo good call 1",
+          "expires_at_slot": 1350,
+          "extra": {
+            "challenge_id": "d01bff58eca9321767d67ab7efb0521f5709c951e8af88d41e8a246b71f1ee89",
+            "nonce": "cf353ff5f54513d545eb6133065e5425d579099ca414217842e0154e836234a6",
+            "quote_id": "c002b47f46578562b44c687c8d7fe0c79acaf17b76a11379935e036b0d5e8ce7"
+          },
+          "max_amount_required_sats": 1049,
+          "max_timeout_slots": 150,
+          "network": "mock-solana",
+          "pay_to": "payai-mock:holoio-swarm",
+          "resource": "holo://experts/exp-b/infer",
+          "scheme": "exact",
+          "units": 333
+        }
+      ],
+      "challenge_id": "d01bff58eca9321767d67ab7efb0521f5709c951e8af88d41e8a246b71f1ee89",
+      "error": "payment_required",
+      "x402_version": 1
+    },
+    "call-2": {
+      "accepts": [
+        {
+          "asset": "SATS",
+          "description": "w16 demo good call 2 (capped)",
+          "expires_at_slot": 1450,
+          "extra": {
+            "challenge_id": "f449674058ab036eed9dbea532da47c5f806b36cfe55f942c152680a6f108fae",
+            "nonce": "6aa86aac92361465ae685eab1ac5e156e78d1bc278f7e774c63f3adf01fe1843",
+            "quote_id": "d9f84931f9667bf0219bdc86f0a410ac7796dbb21db962c3df1ae74996250c10"
+          },
+          "max_amount_required_sats": 3050,
+          "max_timeout_slots": 150,
+          "network": "mock-solana",
+          "pay_to": "payai-mock:holoio-swarm",
+          "resource": "holo://experts/exp-a/infer",
+          "scheme": "exact",
+          "units": 1000
+        }
+      ],
+      "challenge_id": "f449674058ab036eed9dbea532da47c5f806b36cfe55f942c152680a6f108fae",
+      "error": "payment_required",
+      "x402_version": 1
+    },
+    "call-bad": {
+      "accepts": [
+        {
+          "asset": "SATS",
+          "description": "w16 demo paid-but-wrong receipt",
+          "expires_at_slot": 1550,
+          "extra": {
+            "challenge_id": "792e0b2c5dcb0c6b25105a5d267dd69c97ce3e3249ff25e2803e16d8b2e66faf",
+            "nonce": "cb156b7252a663a952c2e6154cecd954a85a669e8fecb4cbe507c936ef8c487a",
+            "quote_id": "9d4c66b38a6bda04ae387b229aa978005a58652dc7391703965272f35fd5b7cc"
+          },
+          "max_amount_required_sats": 6000050,
+          "max_timeout_slots": 150,
+          "network": "mock-solana",
+          "pay_to": "payai-mock:holoio-swarm",
+          "resource": "holo://experts/exp-b/infer",
+          "scheme": "exact",
+          "units": 2000000
+        }
+      ],
+      "challenge_id": "792e0b2c5dcb0c6b25105a5d267dd69c97ce3e3249ff25e2803e16d8b2e66faf",
+      "error": "payment_required",
+      "x402_version": 1
+    },
+    "conflict-attempt": {
+      "accepts": [
+        {
+          "asset": "SATS",
+          "description": "w16 demo idempotency conflict attempt",
+          "expires_at_slot": 1350,
+          "extra": {
+            "challenge_id": "24c6cfec4ef31118e4aa9ef8935dc3609f174553eb3cd65496ed92bf59144603",
+            "nonce": "2dc8a3b7de17d97506395daedc850933f9fc5083521437b42e16eef92547ecf4",
+            "quote_id": "7bafaebb3c93e5c470f9e18aa25068c0ba2f07385ae37ff0dbf4b6d19bf2e9f0"
+          },
+          "max_amount_required_sats": 1250,
+          "max_timeout_slots": 150,
+          "network": "mock-solana",
+          "pay_to": "payai-mock:holoio-swarm",
+          "resource": "holo://experts/exp-b/infer",
+          "scheme": "exact",
+          "units": 400
+        }
+      ],
+      "challenge_id": "24c6cfec4ef31118e4aa9ef8935dc3609f174553eb3cd65496ed92bf59144603",
+      "error": "payment_required",
+      "x402_version": 1
+    },
+    "expired-attempt": {
+      "accepts": [
+        {
+          "asset": "SATS",
+          "description": "w16 demo expired challenge",
+          "expires_at_slot": 1210,
+          "extra": {
+            "challenge_id": "f9785370c0c4e58921d1e5b987a6727dd87537e19445b906627b7f45d83e40e4",
+            "nonce": "fd9111d3850eea7ffa7b2a48a55c44269654a926894fe54a3c460a96d6af660f",
+            "quote_id": "4433c6cbd1f376e77c8b2be14cc46480667aae43eba153422f7807d5a6c66e43"
+          },
+          "max_amount_required_sats": 80,
+          "max_timeout_slots": 10,
+          "network": "mock-solana",
+          "pay_to": "payai-mock:holoio-swarm",
+          "resource": "holo://experts/exp-a/infer",
+          "scheme": "exact",
+          "units": 10
+        }
+      ],
+      "challenge_id": "f9785370c0c4e58921d1e5b987a6727dd87537e19445b906627b7f45d83e40e4",
+      "error": "payment_required",
+      "x402_version": 1
+    },
+    "tx-replay-attempt": {
+      "accepts": [
+        {
+          "asset": "SATS",
+          "description": "w16 demo tx replay attempt",
+          "expires_at_slot": 1270,
+          "extra": {
+            "challenge_id": "e3a79375879fc4ccc41adca655b35c07a0c79db3f10e0da8f4fa2805f52ef2a8",
+            "nonce": "12c615a0b384107ff465106f2f35a6a684effb241417edfc1464b5fa6e21da3f",
+            "quote_id": "6c9b39d826a2d47d4a23e3fb9d22811dc211c5d6ef8dd7935273b97a52dc93d5"
+          },
+          "max_amount_required_sats": 80,
+          "max_timeout_slots": 50,
+          "network": "mock-solana",
+          "pay_to": "payai-mock:holoio-swarm",
+          "resource": "holo://experts/exp-a/infer",
+          "scheme": "exact",
+          "units": 10
+        }
+      ],
+      "challenge_id": "e3a79375879fc4ccc41adca655b35c07a0c79db3f10e0da8f4fa2805f52ef2a8",
+      "error": "payment_required",
+      "x402_version": 1
+    }
+  },
+  "checks": {
+    "bad_receipt_never_raises_trust": true,
+    "bad_receipt_not_training_eligible": true,
+    "charges_accounted": true,
+    "deterministic_integer_quote": true,
+    "idempotent_retry_single_charge": true,
+    "payment_mutation_probe_identical": true,
+    "payment_never_mutates_trust": true,
+    "per_expert_cap_enforced": true,
+    "receipt_three_separate_fields": true,
+    "remainder_handled": true,
+    "replay_and_conflict_rejected": true,
+    "royalty_chain_cap_enforced": true,
+    "slot_pinned_to_manifest": true,
+    "split_integer_only": true,
+    "split_sum_conservation": true,
+    "training_selection_ignores_payment": true,
+    "trust_only_from_verification": true
+  },
+  "deterministic": true,
+  "gateway_stats": {
+    "challenges_issued": 6,
+    "idempotent_replays": 1,
+    "payments_settled": 3,
+    "rejected_idempotency_conflicts": 1,
+    "rejected_replays": 2,
+    "total_charged_sats": 6004149,
+    "unique_payers": 3
+  },
+  "idempotency": {
+    "first_receipt_id": "4ad53f560481ab9767bd4cc8894eadbc54ef136feea2893bf362d15a06f40b87",
+    "idempotency_key": "idem-call-1",
+    "idempotent_replays": 1,
+    "payments_settled_after_retry": 1,
+    "payments_settled_before_retry": 1,
+    "retry_receipt_id": "4ad53f560481ab9767bd4cc8894eadbc54ef136feea2893bf362d15a06f40b87",
+    "same_receipt": true,
+    "total_charged_after_retry_sats": 1049,
+    "total_charged_before_retry_sats": 1049
+  },
+  "params": {
+    "experts": [
+      "exp-a",
+      "exp-b"
+    ],
+    "f_version": "f/1",
+    "gateway_seed": "w16-payment-split-demo-v1",
+    "lineage": {
+      "exp-a": "owner-root",
+      "exp-b": "exp-a",
+      "owner-root": null
+    },
+    "manifest_slot": 1150,
+    "max_total_royalty_bps": 800,
+    "per_expert_caps_call2": {
+      "exp-a": 500
+    },
+    "pricing": {
+      "asset": "SATS",
+      "base_fee_sats": 50,
+      "max_amount_sats": 10000000000,
+      "min_amount_sats": 50,
+      "network": "mock-solana",
+      "pay_to": "payai-mock:holoio-swarm",
+      "sats_per_unit": 3
+    },
+    "royalty_bps": {
+      "exp-a": 250,
+      "exp-b": 600
+    },
+    "trust_alpha": 0.5,
+    "trust_bootstrap": 0.5
+  },
+  "quotes": {
+    "call-1": {
+      "amount_sats": 1049,
+      "asset": "SATS",
+      "expires_at_slot": 1350,
+      "network": "mock-solana",
+      "pay_to": "payai-mock:holoio-swarm",
+      "quote_id": "c002b47f46578562b44c687c8d7fe0c79acaf17b76a11379935e036b0d5e8ce7",
+      "resource": "holo://experts/exp-b/infer",
+      "units": 333
+    },
+    "deterministic_quote_id_matches_challenge": true
+  },
+  "rejections": {
+    "expired_challenge": {
+      "error": "ChallengeExpired",
+      "message": "challenge expired at slot 1210, paid at 1250",
+      "rejected": true
+    },
+    "idempotency_conflict": {
+      "error": "IdempotencyConflict",
+      "message": "idempotency_key 'idem-call-1' already used for a different request",
+      "rejected": true
+    },
+    "nonce_replay": {
+      "error": "ReplayError",
+      "message": "challenge nonce replay: challenge already consumed",
+      "rejected": true
+    },
+    "tx_replay": {
+      "error": "ReplayError",
+      "message": "tx_sig replay: transaction already settled",
+      "rejected": true
+    }
+  },
+  "schema": "holoio/swarm-payments-demo/v1",
+  "splits": {
+    "call-1": {
+      "amount_sats": 1049,
+      "cap_overflow_sats": 0,
+      "caps_applied": [],
+      "chains": {
+        "exp-a": [
+          {
+            "capped": false,
+            "child": "exp-a",
+            "effective_bps": 250,
+            "parent": "owner-root",
+            "requested_bps": 250
+          }
+        ],
+        "exp-b": [
+          {
+            "capped": false,
+            "child": "exp-b",
+            "effective_bps": 600,
+            "parent": "exp-a",
+            "requested_bps": 600
+          },
+          {
+            "capped": true,
+            "child": "exp-a",
+            "effective_bps": 200,
+            "parent": "owner-root",
+            "requested_bps": 250
+          }
+        ]
+      },
+      "conserved": true,
+      "gross_by_expert": {
+        "exp-a": 315,
+        "exp-b": 734
+      },
+      "lines": [
+        {
+          "capped": false,
+          "effective_bps": 600,
+          "from": "exp-b",
+          "kind": "royalty",
+          "requested_bps": 600,
+          "sats": 44,
+          "to": "exp-a"
+        },
+        {
+          "capped": true,
+          "effective_bps": 200,
+          "from": "exp-b",
+          "kind": "royalty",
+          "requested_bps": 250,
+          "sats": 14,
+          "to": "owner-root"
+        },
+        {
+          "from": "exp-b",
+          "gross_sats": 734,
+          "kind": "direct",
+          "royalty_out_sats": 58,
+          "sats": 676,
+          "to": "exp-b"
+        },
+        {
+          "capped": false,
+          "effective_bps": 250,
+          "from": "exp-a",
+          "kind": "royalty",
+          "requested_bps": 250,
+          "sats": 7,
+          "to": "owner-root"
+        },
+        {
+          "from": "exp-a",
+          "gross_sats": 315,
+          "kind": "direct",
+          "royalty_out_sats": 7,
+          "sats": 308,
+          "to": "exp-a"
+        }
+      ],
+      "payouts": {
+        "exp-a": 352,
+        "exp-b": 676,
+        "owner-root": 21,
+        "treasury": 0
+      },
+      "remainder_recipients": [
+        "exp-a"
+      ],
+      "remainder_sats": 1,
+      "routed_weights": [
+        [
+          "exp-b",
+          7
+        ],
+        [
+          "exp-a",
+          3
+        ]
+      ],
+      "total_payout_sats": 1049,
+      "total_royalty_sats": 65,
+      "treasury_sats": 0
+    },
+    "call-2": {
+      "amount_sats": 3050,
+      "cap_overflow_sats": 1078,
+      "caps_applied": [
+        {
+          "account": "exp-a",
+          "cap_sats": 500,
+          "overflow_sats": 1078,
+          "requested_sats": 1578
+        }
+      ],
+      "chains": {
+        "exp-a": [
+          {
+            "capped": false,
+            "child": "exp-a",
+            "effective_bps": 250,
+            "parent": "owner-root",
+            "requested_bps": 250
+          }
+        ],
+        "exp-b": [
+          {
+            "capped": false,
+            "child": "exp-b",
+            "effective_bps": 600,
+            "parent": "exp-a",
+            "requested_bps": 600
+          },
+          {
+            "capped": true,
+            "child": "exp-a",
+            "effective_bps": 200,
+            "parent": "owner-root",
+            "requested_bps": 250
+          }
+        ]
+      },
+      "conserved": true,
+      "gross_by_expert": {
+        "exp-a": 1525,
+        "exp-b": 1525
+      },
+      "lines": [
+        {
+          "capped": false,
+          "effective_bps": 600,
+          "from": "exp-b",
+          "kind": "royalty",
+          "requested_bps": 600,
+          "sats": 91,
+          "to": "exp-a"
+        },
+        {
+          "capped": true,
+          "effective_bps": 200,
+          "from": "exp-b",
+          "kind": "royalty",
+          "requested_bps": 250,
+          "sats": 30,
+          "to": "owner-root"
+        },
+        {
+          "from": "exp-b",
+          "gross_sats": 1525,
+          "kind": "direct",
+          "royalty_out_sats": 121,
+          "sats": 1404,
+          "to": "exp-b"
+        },
+        {
+          "capped": false,
+          "effective_bps": 250,
+          "from": "exp-a",
+          "kind": "royalty",
+          "requested_bps": 250,
+          "sats": 38,
+          "to": "owner-root"
+        },
+        {
+          "from": "exp-a",
+          "gross_sats": 1525,
+          "kind": "direct",
+          "royalty_out_sats": 38,
+          "sats": 1487,
+          "to": "exp-a"
+        },
+        {
+          "cap_sats": 500,
+          "from": "exp-a",
+          "kind": "cap_overflow",
+          "sats": 1078,
+          "to": "treasury"
+        }
+      ],
+      "payouts": {
+        "exp-a": 500,
+        "exp-b": 1404,
+        "owner-root": 68,
+        "treasury": 1078
+      },
+      "remainder_recipients": [],
+      "remainder_sats": 0,
+      "routed_weights": [
+        [
+          "exp-b",
+          1
+        ],
+        [
+          "exp-a",
+          1
+        ]
+      ],
+      "total_payout_sats": 3050,
+      "total_royalty_sats": 159,
+      "treasury_sats": 1078
+    },
+    "call-bad": {
+      "amount_sats": 6000050,
+      "cap_overflow_sats": 0,
+      "caps_applied": [],
+      "chains": {
+        "exp-b": [
+          {
+            "capped": false,
+            "child": "exp-b",
+            "effective_bps": 600,
+            "parent": "exp-a",
+            "requested_bps": 600
+          },
+          {
+            "capped": true,
+            "child": "exp-a",
+            "effective_bps": 200,
+            "parent": "owner-root",
+            "requested_bps": 250
+          }
+        ]
+      },
+      "conserved": true,
+      "gross_by_expert": {
+        "exp-b": 6000050
+      },
+      "lines": [
+        {
+          "capped": false,
+          "effective_bps": 600,
+          "from": "exp-b",
+          "kind": "royalty",
+          "requested_bps": 600,
+          "sats": 360003,
+          "to": "exp-a"
+        },
+        {
+          "capped": true,
+          "effective_bps": 200,
+          "from": "exp-b",
+          "kind": "royalty",
+          "requested_bps": 250,
+          "sats": 120001,
+          "to": "owner-root"
+        },
+        {
+          "from": "exp-b",
+          "gross_sats": 6000050,
+          "kind": "direct",
+          "royalty_out_sats": 480004,
+          "sats": 5520046,
+          "to": "exp-b"
+        }
+      ],
+      "payouts": {
+        "exp-a": 360003,
+        "exp-b": 5520046,
+        "owner-root": 120001,
+        "treasury": 0
+      },
+      "remainder_recipients": [],
+      "remainder_sats": 0,
+      "routed_weights": [
+        [
+          "exp-b",
+          1
+        ]
+      ],
+      "total_payout_sats": 6000050,
+      "total_royalty_sats": 480004,
+      "treasury_sats": 0
+    },
+    "cap_demonstration": {
+      "account": "exp-a",
+      "cap_sats": 500,
+      "overflow_to_treasury_sats": 1078,
+      "paid_sats": 500,
+      "requested_sats": 1578
+    },
+    "chain_cap_demonstration": {
+      "cap_bps": 800,
+      "chain": [
+        {
+          "capped": false,
+          "child": "exp-b",
+          "effective_bps": 600,
+          "parent": "exp-a",
+          "requested_bps": 600
+        },
+        {
+          "capped": true,
+          "child": "exp-a",
+          "effective_bps": 200,
+          "parent": "owner-root",
+          "requested_bps": 250
+        }
+      ],
+      "effective_total_bps": 800,
+      "requested_total_bps": 850,
+      "routed_expert": "exp-b"
+    },
+    "conservation": {
+      "call-1": true,
+      "call-2": true,
+      "call-bad": true
+    }
+  },
+  "summary": {
+    "all_checks_pass": true,
+    "bad_receipt_in_training": false,
+    "bad_receipt_paid_sats": 6000050,
+    "calls_settled": 3,
+    "experts": [
+      "exp-a",
+      "exp-b"
+    ],
+    "final_trust": {
+      "exp-a": 0.75,
+      "exp-b": 0.375
+    },
+    "royalty_chain_capped_from_bps": 850,
+    "royalty_chain_capped_to_bps": 800,
+    "total_paid_sats": 6004149,
+    "training_receipt_count": 2,
+    "treasury_sats_call_2": 1078
+  },
+  "trust_separation": {
+    "after_payments_only": {
+      "payment_records": [
+        {
+          "amount_sats": 1049,
+          "duplicate_idempotent_replay": false,
+          "receipt_id": "4ad53f560481ab9767bd4cc8894eadbc54ef136feea2893bf362d15a06f40b87",
+          "recorded": true,
+          "training_changed": false,
+          "trust_changed": false
+        },
+        {
+          "amount_sats": 3050,
+          "duplicate_idempotent_replay": false,
+          "receipt_id": "479d578813373037594fd3d865330848c73c75a1a869c093bc91f5f6b058571e",
+          "recorded": true,
+          "training_changed": false,
+          "trust_changed": false
+        },
+        {
+          "amount_sats": 6000050,
+          "duplicate_idempotent_replay": false,
+          "receipt_id": "0e93571fac303a3e9e9caca0ad4c1a005dc76579cd4de7ff889c0145b0d581ed",
+          "recorded": true,
+          "training_changed": false,
+          "trust_changed": false
+        },
+        {
+          "duplicate_idempotent_replay": true,
+          "receipt_id": "4ad53f560481ab9767bd4cc8894eadbc54ef136feea2893bf362d15a06f40b87",
+          "recorded": false,
+          "training_changed": false,
+          "trust_changed": false
+        }
+      ],
+      "training_receipt_ids": [],
+      "trust": {
+        "exp-a": 0.5,
+        "exp-b": 0.5
+      }
+    },
+    "bad_receipt": {
+      "expert_id": "exp-b",
+      "in_training_set": false,
+      "paid_sats": 6000050,
+      "receipt_id": "0e93571fac303a3e9e9caca0ad4c1a005dc76579cd4de7ff889c0145b0d581ed",
+      "training_eligible": false,
+      "trust_after": 0.375,
+      "trust_before": 0.75,
+      "trust_delta": -0.375,
+      "verification": {
+        "checked_at_slot": 1414,
+        "correct": false,
+        "method": "reference_replay",
+        "reference_hash": "b9e58fd66f0d0f2a2917405cebfc3a5b8a270f1d7dba98d1b83726a643bc1c23",
+        "result_hash": "7fcfd563791367dcfc95deb50568a13b1edcbd2cb7cbd0538e2e766f3f58ce94",
+        "status": "failed",
+        "verified": false,
+        "verifier": "verifier-1"
+      }
+    },
+    "demand": {
+      "bad_receipt_share_bps": 9993,
+      "by_expert_sats": {
+        "exp-a": 3050,
+        "exp-b": 6001099
+      },
+      "call_count": 3,
+      "total_paid_sats": 6004149,
+      "training_eligible_count": 2
+    },
+    "duplicate_verification_event": {
+      "applied": false,
+      "checked_at_slot": 1412,
+      "duplicate": true,
+      "epoch": 1210,
+      "expert_id": "exp-b",
+      "method": "reference_replay",
+      "passed": true,
+      "receipt_id": "4ad53f560481ab9767bd4cc8894eadbc54ef136feea2893bf362d15a06f40b87",
+      "reference_hash": "a919e9ebd7f43d70e74ff35db5f68a63a41c226302cbae40624457c30ff98aef",
+      "result_hash": "a919e9ebd7f43d70e74ff35db5f68a63a41c226302cbae40624457c30ff98aef",
+      "trust_after": 0.75,
+      "trust_before": 0.5,
+      "trust_delta": 0.25,
+      "verifier": "verifier-1"
+    },
+    "final_training_receipt_ids": [
+      "4ad53f560481ab9767bd4cc8894eadbc54ef136feea2893bf362d15a06f40b87",
+      "479d578813373037594fd3d865330848c73c75a1a869c093bc91f5f6b058571e"
+    ],
+    "final_trust": {
+      "exp-a": 0.75,
+      "exp-b": 0.375
+    },
+    "good_receipt_trust_deltas": {
+      "exp-a": 0.25,
+      "exp-b": 0.25
+    },
+    "initial_trust": {
+      "exp-a": 0.5,
+      "exp-b": 0.5
+    },
+    "payment_mutation_probe": {
+      "mutated_demand_sats": 2999999999997,
+      "mutated_payment_trust": {
+        "exp-a": 0.75,
+        "exp-b": 0.375
+      },
+      "original_demand_sats": 6004149,
+      "original_trust": {
+        "exp-a": 0.75,
+        "exp-b": 0.375
+      },
+      "training_identical": true,
+      "trust_identical": true
+    },
+    "rejected_verifications": [
+      {
+        "correct": false,
+        "expert_id": "exp-b",
+        "reason": "verification_not_passed",
+        "receipt_id": "0e93571fac303a3e9e9caca0ad4c1a005dc76579cd4de7ff889c0145b0d581ed",
+        "verified": false
+      }
+    ],
+    "training_selection_without_payment": {
+      "bad_selected": false,
+      "good_selected": true,
+      "selected_ids": [
+        "4ad53f560481ab9767bd4cc8894eadbc54ef136feea2893bf362d15a06f40b87"
+      ]
+    },
+    "verification_events": [
+      {
+        "applied": true,
+        "checked_at_slot": 1412,
+        "duplicate": false,
+        "epoch": 1210,
+        "expert_id": "exp-b",
+        "method": "reference_replay",
+        "passed": true,
+        "receipt_id": "4ad53f560481ab9767bd4cc8894eadbc54ef136feea2893bf362d15a06f40b87",
+        "reference_hash": "a919e9ebd7f43d70e74ff35db5f68a63a41c226302cbae40624457c30ff98aef",
+        "result_hash": "a919e9ebd7f43d70e74ff35db5f68a63a41c226302cbae40624457c30ff98aef",
+        "trust_after": 0.75,
+        "trust_before": 0.5,
+        "trust_delta": 0.25,
+        "verifier": "verifier-1"
+      },
+      {
+        "applied": true,
+        "checked_at_slot": 1413,
+        "duplicate": false,
+        "epoch": 1310,
+        "expert_id": "exp-a",
+        "method": "reference_replay",
+        "passed": true,
+        "receipt_id": "479d578813373037594fd3d865330848c73c75a1a869c093bc91f5f6b058571e",
+        "reference_hash": "00079db9fa9ded9e1343f4a200743d959c38cc8b68522e5af55a31d14e889011",
+        "result_hash": "00079db9fa9ded9e1343f4a200743d959c38cc8b68522e5af55a31d14e889011",
+        "trust_after": 0.75,
+        "trust_before": 0.5,
+        "trust_delta": 0.25,
+        "verifier": "verifier-1"
+      },
+      {
+        "applied": true,
+        "checked_at_slot": 1414,
+        "duplicate": false,
+        "epoch": 1410,
+        "expert_id": "exp-b",
+        "method": "reference_replay",
+        "passed": false,
+        "receipt_id": "0e93571fac303a3e9e9caca0ad4c1a005dc76579cd4de7ff889c0145b0d581ed",
+        "reference_hash": "b9e58fd66f0d0f2a2917405cebfc3a5b8a270f1d7dba98d1b83726a643bc1c23",
+        "result_hash": "7fcfd563791367dcfc95deb50568a13b1edcbd2cb7cbd0538e2e766f3f58ce94",
+        "trust_after": 0.375,
+        "trust_before": 0.75,
+        "trust_delta": -0.375,
+        "verifier": "verifier-1"
+      }
+    ]
+  }
+}

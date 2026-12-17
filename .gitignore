@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyc
+*.safetensors
+model.safetensors
+hf_upload/*/model.safetensors
+results/w25_probe/
+results/adapters_lora/
+results/e2e/*.out
+results/e2e/*.err
+results/e2e/*.pid
+*.tmp
+.DS_Store

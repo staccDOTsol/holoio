@@ -1,0 +1,4 @@
+{"ts": 1797441299.879877, "node": "mac1", "proto": "udp", "peer": "127.0.0.1:57830", "cmd": "info", "in_len": 0, "in_sha": "e3b0c44298fc1c14", "out_len": 158, "out_sha": "5aea3e7633acb467", "status": 0, "ms": 0.14, "err": null}
+{"ts": 1797441299.914573, "node": "mac1", "proto": "udp", "peer": "127.0.0.1:62401", "cmd": "echo", "in_len": 11, "in_sha": "e4593ac6e7bde546", "out_len": 11, "out_sha": "e4593ac6e7bde546", "status": 0, "ms": 34.15, "err": null}
+{"ts": 1797441299.999609, "node": "mac1", "proto": "tcp", "peer": "127.0.0.1:51989", "cmd": "bt_hs", "in_len": 40, "in_sha": "5faa4eec36115568", "out_len": 68, "out_sha": "cc2bbceaa435e185", "status": 0, "ms": 83.34, "err": null}
+{"ts": 1797441300.0015922, "node": "mac1", "proto": "tcp", "peer": "127.0.0.1:51991", "cmd": "onion", "in_len": 32, "in_sha": "630dcd2966c43366", "out_len": 159, "out_sha": "e8fbf698c4b3618a", "status": 0, "ms": 1.49, "err": null}

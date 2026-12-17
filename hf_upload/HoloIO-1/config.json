@@ -1,0 +1,21 @@
+{
+  "format": "holoio-1",
+  "model_type": "holoio_byte_llama",
+  "vocab_size": 272,
+  "byte_tokens": "0..255",
+  "control_tokens": {"BOS": 256, "EOS": 257, "SEP": 258, "T_ECHO": 259, "T_FRAME": 260, "T_BT_HS": 261, "T_BT_MSG": 262, "T_TRACKER": 263, "T_CTX": 264, "T_ACK": 265, "PAD": 266},
+  "dim": 256,
+  "n_layers": 6,
+  "n_heads": 4,
+  "n_kv_heads": 4,
+  "ff_dim": 768,
+  "max_len": 128,
+  "rope_base": 10000.0,
+  "holo_dim": 2048,
+  "holo_slots": 64,
+  "delta_ram_slots": 1024,
+  "delta_ram_width": 32,
+  "tensors": 79,
+  "params_learned": 5254400,
+  "checkpoint_sha256": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f"
+}

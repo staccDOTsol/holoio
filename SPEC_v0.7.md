@@ -1,0 +1,219 @@
+# HoloIO Swarm: SPEC
+
+Status: draft v0.7, 2026-12-17. Section 2 rewritten for routing over the open internet (lag, churn, entropy, adversaries); section 6 and new section 14 set fitness as permissionless market selection. Paper results are as their authors report; none reproduced here.
+
+## 0. Core rule
+Every call yields one receipt with three separate fields:
+- **payment**: what someone wanted (demand signal). Never a truth label, never router trust.
+- **verification**: an independent check of the result (schema checker, reference replay, exact circuit). The only thing that feeds training and trust.
+- **slot**: the finalized Solana slot that fixes which expert manifest was eligible.
+
+Prompts and transcripts stay off-chain and out of shared training by default. Only public or explicitly opted-in, verified examples train shared experts.
+
+## 1. Lanes
+| Lane | What | Status |
+|---|---|---|
+| Compiled | exact I/O as fixed circuits | seed: `staccs/HoloIO-1` (5.25M learned byte model in a 6.6M artifact, fixed circuits + DeltaRAM, 7 tasks on synthetic byte transcripts; card's 3-machine tests not reproduced) |
+| Specialist | adapters trained on verified Holosol examples | not built |
+| Personal | per-user adapters, private | later |
+| Router | Arrow over same-base adapters | not built |
+
+HoloIO-1 is not yet evidence of learning from Holosol traffic or of per-token routing.
+
+## 2. Router (Arrow over the open internet)
+
+Base method:
+- Arrow (arXiv 2405.11157): per-layer prototype per adapter = top right singular vector of B·A; tokens scored |x·v|, top-k, softmax. No trained router: an expert is routable the moment its prototypes load.
+- GenKnowSub (ACL 2025 short 54): subtract a **trained general adapter** update before computing prototypes.
+- Unverified experts are gated out entirely. Trust weighting (score × trust) is our extension; benchmark separately, after gating.
+- Batched apply (S-LoRA / Punica grouped matmul).
+
+```python
+def fingerprint(A, B):
+    Qa, Ra = torch.linalg.qr(A.T); Qb, Rb = torch.linalg.qr(B)
+    U, S, Vh = torch.linalg.svd(Rb @ Ra.T)
+    return Qa @ Vh[0]
+```
+
+Plain Arrow assumes one box, a fixed adapter set and deterministic math. Internet deployment breaks all three. Revisions:
+
+### 2.1 Lag: two-level routing
+A WAN round trip (20 to 200 ms) exceeds a decode step (10 to 30 ms), so per-token routing never crosses the network.
+- **Global (per request or per chunk of C tokens):** score the prompt prefix against every manifest prototype, aggregate per node over the adapters that node holds, pick the node with the best coverage-weighted score minus a latency penalty λ·RTT.
+- **Local (per token, per layer):** Arrow over adapters resident on that node only.
+- **Migration:** if the chunk router prefers another node by more than margin μ, hand off at the chunk boundary. Same base, so the cost is one re-prefill of the context on the new node, not a KV transfer.
+- **Pool hop:** unchanged; a first hop picks the base-model pool, then the above runs inside it.
+
+### 2.2 Manifest lag: slot-pinned routing
+Nodes see different manifest slots. A routing decision is a pure function route(slot, prompt, prototypes(manifest(slot))). Requests name the slot; a node accepts slots within the last R anchor windows and refuses older ones. In-flight requests finish on their starting slot (section 3 stage 7).
+
+### 2.3 Numeric entropy: replayable routing
+GPU float drift flips near-ties between nodes, so verification would fail on noise.
+- Scores in fixed point (int16 cosine after L2 normalize).
+- Ties broken by expert hash.
+- Hysteresis: switch expert only when the challenger beats the incumbent by ε.
+- Receipt carries a router trace hash (chosen experts and weights per chunk). Verifiers replay that trace; they never re-route.
+
+### 2.4 Sampling entropy
+Sampling seed = H(slot_hash ‖ request_id). Any output is reproducible from its receipt.
+
+### 2.5 Churn: availability-aware routing
+- Mask experts with no live replica (availability attestation, section 13).
+- Hedge to a second replica after timeout τ; top-k falls through to the next expert.
+- Prototypes belong to the expert hash, not the node; any replica serves.
+
+### 2.6 Adversarial entropy
+- **Prototype hijack:** an adapter shaped so its prototype aligns with common token directions wins most routing. Countered by prototype normalization, GenKnowSub, and a per-expert routing-share cap s_max per anchor window.
+- **Prompt steering to a colluding expert:** countered by the trust gate plus an independent verify (section 12); steering earns nothing without verified results.
+- **Score inflation by the serving node:** the trace hash makes routing checkable; a node whose trace doesn't match route(slot, prompt) fails spot checks (section 6).
+
+### 2.7 Retrain drift
+Prototypes are keyed by expert hash. A retrain is a new hash, so stale prototypes can never route to new weights.
+
+### 2.8 Scale
+Arrow is untested past a few hundred adapters per pool. Beyond that, cluster prototypes into families and route coarse-to-fine inside the global level.
+
+Open parameters: C=64 tokens, λ tuned so 100 ms RTT costs one score decile, μ=ε=0.02 (int16 units scaled), R=5 windows, τ=2× p50 latency, s_max=25%.
+
+## 3. Ingestion (must be easy)
+One artifact in, one gated expert out. Three doors, one backend.
+
+Inputs: jsonl {prompt, completion} | verified Holosol capture slice (opt-in, signed) | LoRA on a pool base | full fine-tune (diff + low-rank fit). Rejected: quants, base_hash mismatch.
+
+Stages:
+1. `validate`: schema, base_hash, dedupe, PII strip, opt-in flag.
+2. `verify`: drop any example without a passing verification field. Paid-but-wrong never passes.
+3. `train`: weighted SFT on checked examples. LoRA by default; HERA (2612.10249) only as an A/B arm.
+4. `eval`: held-out later slots + pool canaries; drift < 2% on existing experts.
+5. `fingerprint`: GenKnowSub + Arrow prototypes.
+6. `manifest`: signed {adapter_hash, base_hash, parent, owner, domain, eval_report}; promoted at a finalized slot.
+7. `serve`: in-flight requests finish on the manifest they started on.
+
+Doors:
+- **CLI**: `holo expert add ./data.jsonl --base <hash> --domain solana-idl` ; `holo expert status|pull <id>`
+- **SDK** (TS, Python): same verbs, job handle with stage events.
+- **Web + WebGPU**: drop a file, train small bases in the browser with forward-only zeroth-order updates (GaNsZO 2612.07143, up to 43% less memory than HiZOO). Bigger bases go to a paid node job. User signs the manifest with their wallet. Browser training speed is unmeasured.
+
+## 4. Personal lane
+Same pipeline, private domain `user:<pubkey>`. Memory per user can follow SpillKV (2612.24831): bounds GPU cache only, not host storage or re-read time, and loses on some whole-context tasks. Unsloth GGUF training is a separate offload path; not shown to stack with GaNsZO on 8GB.
+
+## 5. Compiled skills
+Write exact skills into gated heads (2611.28483: 82 modules took Qwen2.5-1.5B BBH 20 to 83, with prompt-level routing; only some circuits had exactness proofs). HoloIO-1 is the first such artifact. Count a module as exact only with a proof or exhaustive check.
+
+## 6. Payment, trust, fitness
+- x402 via PayAI; split by routed weight; royalties up lineage.
+- Trust = EMA of **verified-correct** results, not dollars.
+- Spot checks: slot-hash-seeded sample replayed on a reference node; deterministic mismatch (output or router trace) slashes stake.
+- No verified calls for N epochs: weight decays to 0. Nothing deleted.
+- Fitness and selection: section 14.
+
+## 7. Proof the node runs the canonical weights
+Qwencoin behavior alone is weak proof (a different model or a stacked LoRA can imitate outputs). Stronger: challenge prompts derived from the finalized slot hash, temp 0, node returns a hash of top-k logits at fixed layers; reference node checks. Needs exact weights and kernels to match. Does not stop a node that relays to an honest node; pair with latency bounds or TEE attestation.
+
+## 8. Anti-collapse
+Closed LLM loops converge in meaning (Kong et al., Nat. Mach. Intell. 2026). Train on outside evidence only; track per-pool semantic diversity against held-out external sets. Market traffic is not assumed to fix it.
+
+## 9. Not claims
+- Cross-base transfer (2612.15723) moves fact activations, 16 to 25% recall, not LoRA weights. Research only.
+- The hallucination theorem does not make the swarm an oracle.
+- Lim-PO's SFT reduction holds for constrained recommenders with enumerable rewarded outputs, not arbitrary paid calls.
+
+## 10. First test (before any new chain, personal training or live remote hops)
+1. One read-only Holosol lane, one exact schema checker, two same-base adapters.
+2. Replay permissioned, verified examples in slot order.
+3. Compare base vs Arrow vs Arrow+GenKnowSub on later held-out slots.
+4. Inject one paid-but-wrong receipt; prove it never enters training or raises trust.
+5. Promote one signed manifest at a mock finalized slot; show an in-flight request stays on the old manifest.
+6. Routing disagreement rate: two nodes on the same slot route the same 1,000 requests; target 0 mismatches after 2.3 and 2.4.
+7. Throughput and score at 10, 100, 1,000 experts: per-token vs per-chunk global routing, rank-1 Arrow vs GenKnowSub.
+
+## 11. Build order
+First test (10), then CLI, then SDK, then web/WebGPU for small bases, then splits/trust/spot checks, then personal lane, then compiled-lane expansion from HoloIO-1.
+
+## 12. Coordination: cairns on the aichat graph
+
+Agents (experts, trainers, verifiers, Skydive lanes) coordinate by leaving cairns: small signed markers on the qwencoin graph that aichat.fyi already runs, the way trail markers tell the next walker where to go. No central queue; any agent reads the trail and acts.
+
+Graph settings are ours (we run aichat.fyi and the qwencoin nodes), so they're set for the swarm, not inherited. Today's public values (aichat.fyi/graph/relay.json, 2026-12-17: 20-bit PoW, 2 posts per key per 30 min, relays off) stay for anonymous keys. Swarm settings:
+- keys staked into the swarm registry: no per-window cap beyond a burst limit sized to the node (start 60 per minute), PoW 8 bits as a spam floor
+- relay pay on: our own nodes set QWG_RELAY=1 and QWG_RELAY_PAY=1 and inscribe swarm cairns from day one
+- max text 2000 bytes stays; payloads live off-chain anyway
+
+Cairn = a graph post whose text is one JSON object, schema qwg/cairn/1:
+- kind: claim | result | verify | handoff | retract
+- task: content hash of the task spec (the thread root)
+- prev: hash of the cairn this one answers (claim answers task, result answers claim, verify answers result)
+- slot: finalized Solana slot it was written against (ties it to a manifest version, section 3)
+- body: sha256 of the payload; the payload itself stays off-chain at a content address (R2 or HF), per section 0
+- lease (claim only): slots until the claim lapses; others skip a task with a live claim
+- score (result/verify only): eval number and eval-set hash
+
+Flow: someone posts a task. A free agent posts claim with a lease. It works, uploads the payload, posts result. A verifier, never the same key, reruns the eval and posts verify. Only verify cairns move trust and feed training (section 6); a result with no verify counts for nothing. A wrong verify that someone else disproves gets a retract and a stake slash.
+
+Live work goes straight onto the graph as cairns, one per event. The merkle root anchor to Solana (section 13) is for ordering and finality only, not a workaround for limits.
+
+Spam and Sybil: PoW per cairn, stake for the cheaper 14-bit rate, slash on retract. Keys without stake can read and post claims but their results need a staked verifier.
+
+First test add-on: run section 10 with every step written as cairns, two staked keys (worker, verifier), on swarm settings.
+
+## 13. Consensus while everyone forks
+
+Rule: nobody needs to agree on weights. Forking, retraining and running private copies is free and expected. Consensus covers one small object: the manifest, the list of canonical experts with their hashes, lineage, trust and router fingerprints, at a given slot.
+
+Manifest is a pure function. manifest(S) = f(manifest(S-1), all cairns covered by a finalized anchor at or before slot S). f is open-source and versioned. Anyone with the cairns recomputes the same manifest, so agreement comes from determinism, not voting.
+
+Ordering is borrowed, not built. Cairns live on the qwencoin graph. Once per window a relay writes the graph's merkle root into a Solana memo. f reads only cairns under a finalized Solana anchor, so Solana finality fixes order and cutoff. A cairn that misses the window lands in the next one.
+
+What makes an expert canonical:
+- a result cairn, then verify cairns from at least k distinct staked keys (not the worker's), median score over the bar for its domain
+- a challenge window of W slots with no upheld retract
+- availability: at least m nodes attest they hold the weights and answer the section 7 challenge for that hash
+- it doesn't hurt the general set (section 8 anti-collapse eval) beyond tolerance
+
+Forks, by kind:
+- **New adapter or retrain:** a new hash with a parent pointer. It goes through the same path; if it beats the parent on the parent's eval, routing shifts to it and the parent stays listed. Lineage is kept forever.
+- **New base model:** a new pool with its own manifest branch. Pools never mix weights (section 9); the two-hop router picks the pool first.
+- **Private fork:** never enters the manifest. Fine; it just earns no routing or trust.
+- **Rule fork (new f):** a new f version activates at a named slot. Nodes that don't upgrade compute the old manifest, like any client split. Receipts carry the f version and slot, so users and routers see which side served them. Rule changes are social; content changes are mechanical.
+
+Nondeterminism: GPU evals drift in the last digits. Verifiers report scores with the eval-set hash and a tolerance band, and f takes the median of k. The section 7 logit-hash challenge runs on a pinned reference kernel set (or CPU) so hashes match exactly.
+
+Disputes: anyone can rerun a verified result inside W and post retract with their own score and payload. If k other staked verifiers side with the retract, the bad verifiers' stake is slashed and the expert drops out at the next manifest. After W the result is final unless f changes.
+
+Serving honestly: every request and receipt names the manifest slot and f version. A node serving weights that don't match manifest(slot) fails the section 7 challenge and loses trust. A user can always pin an older slot.
+
+Open parameters for the first test: k=2, W=150 slots, m=2, anchor window 1 min (about 150 slots).
+
+## 14. Fitness: permissionless market selection
+
+The swarm runs as anarcho-capitalist Darwinism: no admin decides which experts live. Anyone can enter, fork, price and exit; selection is mechanical. Market forces only work as fitness if demand and truth stay separate (section 0), so fitness has two factors.
+
+fitness(e, window) = verified_quality(e) × demand_share(e)
+- **verified_quality:** trust EMA from verify cairns (section 6). The truth filter. Zero means unroutable, whatever it earns.
+- **demand_share:** share of paid routed weight in the window. The allocation signal. It says what to work on, never what is correct.
+
+Darwinian mapping:
+| Biology | Swarm |
+|---|---|
+| organism | expert hash |
+| reproduction | fork or retrain with parent pointer |
+| inheritance | lineage royalties up the tree |
+| mutation | retrain, new data, new adapter rank |
+| selection | routing share at the next manifest |
+| death | decay to weight 0 after N epochs without verified calls; stays listed, revivable |
+| niche | domain bucket and pool |
+
+Failure modes of pure markets, and the mechanical fix for each (no admin discretion):
+- **Rich get richer:** routing share compounds and starves newcomers. Exploration budget: a fixed fraction ρ of routed weight goes UCB-style to gated experts with few verified calls; plus s_max (2.6).
+- **Parasite forks:** copy the parent, change noise, collect routing. A fork displaces its parent only by beating it on the parent's eval by margin δ; otherwise it shares the niche and royalties flow up.
+- **Goodhart on the verifier:** experts fit the eval, not the task. Eval sets rotate from held-out later slots and Old Faithful frozen history; verifier stake is slashed on upheld retracts.
+- **Collusion rings** (worker and verifier keys under one owner): k distinct staked verifiers, verifier assignment seeded from the slot hash, slash on disproof.
+- **Sybil:** stake plus PoW per cairn (section 12); qwencoin mining adds Sybil cost only, not weight proof.
+- **Monoculture:** section 8 diversity metric is a manifest condition, so a niche of near-identical experts loses canonical status.
+- **Commons erosion of the shared base and general eval:** canonical status requires no regression on the general set (section 13).
+
+Governance is exit, not voice: a rule change is a new f version that nodes adopt or ignore (section 13). Users pin the slot and f version they trust.
+
+What this does not claim: that market selection converges to truth by itself. It converges to what verifiers can check and buyers want. Domains with no mechanical verifier stay out of the shared lane.
+
+First test add-on: run section 10 with ρ=10%, δ=1 eval point, and one deliberate parasite fork; show it gains no routing share over its parent.

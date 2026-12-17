@@ -1,0 +1,697 @@
+{
+  "assertions": {
+    "artifact_hash_matches_disk": true,
+    "base_mismatch_rejected_at_validate": true,
+    "eval_drift_under_2pct": true,
+    "fingerprint_shape": true,
+    "fresh_client_pull_verifies": true,
+    "fresh_client_sees_status": true,
+    "fresh_slot_for_new_manifest": true,
+    "inflight_request_stays_on_old_manifest": true,
+    "manager_manifest_hash": true,
+    "manifest_shape": true,
+    "manifest_signature_valid": true,
+    "missing_verification_rejected_at_verify": true,
+    "new_request_uses_new_manifest": true,
+    "no_raw_prompt_in_state": true,
+    "older_slot_pin_serves_old_manifest": true,
+    "paid_but_wrong_dropped": true,
+    "paid_wrong_alone_never_trains": true,
+    "paid_wrong_does_not_change_adapter": true,
+    "parent_lineage": true,
+    "pull_artifact_hash_matches": true,
+    "pull_manifest_matches": true,
+    "quant_rejected_at_validate": true,
+    "seven_ok_events": true,
+    "signer_is_owner_key": true,
+    "stages_ordered": true,
+    "state_persisted_json": true,
+    "training_ids_are_verified_only": true
+  },
+  "happy_path_job": {
+    "adapter_example_ids_match_verified": true,
+    "artifact_bytes": 755,
+    "artifact_example_ids": [
+      "sha256:164d51d44316a257b36d3619debb41f3b1934880a142f79fc85f0777c839da1e",
+      "sha256:2fa22cd62e55d454b31724629bffbfc68fbb4147c9bf7350895cfb243322a0b4",
+      "sha256:f8eccbc7966eb28530efe153bb6e9273f47a269abaf0e88578c5d034b70da49e"
+    ],
+    "artifact_hash": "sha256:7d23e610eeb4a96555057e333a4836db774a7b4c002e13ccba7de77d9ea7f17b",
+    "artifact_path": "artifacts/7d23e610eeb4a96555057e333a4836db774a7b4c002e13ccba7de77d9ea7f17b.json",
+    "dropped": [
+      {
+        "example_id": "sha256:553339a0883f180a65e41f47a57e1876e4dd7e64dc234862e3ec3a08cff5f4ce",
+        "paid": true,
+        "reason": "verification_failed"
+      },
+      {
+        "example_id": "sha256:553339a0883f180a65e41f47a57e1876e4dd7e64dc234862e3ec3a08cff5f4ce",
+        "paid": true,
+        "reason": "verification_failed"
+      }
+    ],
+    "eval_report": {
+      "baseline": null,
+      "canary_accuracy": 0.923778,
+      "canary_passed": true,
+      "drift_checked_experts": [],
+      "drift_tolerance": 0.02,
+      "drift_vs_existing": 0.0,
+      "eval_seed_hash": "05c119e25f91020ffd3e801d9a161571c5408ecd33e59a7832b07a19a7921e29",
+      "eval_set_hash": "sha256:d57072e740cbdead62d98d5fbcd878d10283b443a1250ae32c5d9bbb461a55ad",
+      "eval_version": "mock-eval/1",
+      "held_out_accuracy": 0.660103,
+      "held_out_later_slots": [
+        151,
+        152,
+        153
+      ],
+      "n_eval_examples": 3,
+      "passed": true
+    },
+    "expert_id": "exp_e881400ba94e66d8",
+    "fingerprint": {
+      "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "dim": 6,
+      "general_adapter_hash": "sha256:2175a826ba4130c503bb5a169a2e8f091b86b1d3563c56c27d27596ec8f12e95",
+      "method": "genknowsub+arrow-mock/1",
+      "prototype": [
+        0.61874738,
+        -0.1876682,
+        -0.55389692,
+        0.20108052,
+        -0.4843485,
+        -0.0101823
+      ],
+      "prototype_hash": "sha256:7f1945ae49f40dbd4f53cb69485c0eb000b87b9d0235386b26804b6568325359",
+      "rank": 2
+    },
+    "job_id": "job_0001",
+    "manifest": {
+      "adapter_hash": "sha256:7d23e610eeb4a96555057e333a4836db774a7b4c002e13ccba7de77d9ea7f17b",
+      "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "domain": "solana-idl",
+      "eval_report": {
+        "baseline": null,
+        "canary_accuracy": 0.923778,
+        "canary_passed": true,
+        "drift_checked_experts": [],
+        "drift_tolerance": 0.02,
+        "drift_vs_existing": 0.0,
+        "eval_seed_hash": "05c119e25f91020ffd3e801d9a161571c5408ecd33e59a7832b07a19a7921e29",
+        "eval_set_hash": "sha256:d57072e740cbdead62d98d5fbcd878d10283b443a1250ae32c5d9bbb461a55ad",
+        "eval_version": "mock-eval/1",
+        "held_out_accuracy": 0.660103,
+        "held_out_later_slots": [
+          151,
+          152,
+          153
+        ],
+        "n_eval_examples": 3,
+        "passed": true
+      },
+      "manifest_hash": "sha256:7d77990a8d5b224d3ad9ebe39fa68e628ed83194ea90b6b6972bac2e8144590a",
+      "owner": "alice",
+      "parent": null,
+      "signature": "49887dd96da0df4eaa31ec96805ef791e1b79e44c6fe543bf4b92a5f4daa2f0d140c450dfe321bbe4620da08c43caabfa36c5639e09291664b73a7150686640d",
+      "signer": "93aaa3b8cc1154b425f70fd3824d1ed8e9905187f22ec25424406e826470386e",
+      "slot": 1001
+    },
+    "manifest_signature_valid": true,
+    "pulled_summary": {
+      "adapter_hash": "sha256:7d23e610eeb4a96555057e333a4836db774a7b4c002e13ccba7de77d9ea7f17b",
+      "artifact_hash": "sha256:7d23e610eeb4a96555057e333a4836db774a7b4c002e13ccba7de77d9ea7f17b",
+      "expert_id": "exp_e881400ba94e66d8",
+      "signature_verified": true,
+      "slot": 1001,
+      "slot_finalized": true
+    },
+    "stage_events": [
+      {
+        "detail": {
+          "accepted": 4,
+          "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+          "base_hash_check": "pass",
+          "domain": "solana-idl",
+          "dropped_duplicate": 0,
+          "dropped_not_opted_in": 0,
+          "n_records": 4,
+          "owner": "alice",
+          "pii_redactions": 0,
+          "quant_check": "pass",
+          "source": "data.jsonl"
+        },
+        "seq": 1,
+        "stage": "validate",
+        "status": "ok"
+      },
+      {
+        "detail": {
+          "dropped_examples": [
+            {
+              "example_id": "sha256:553339a0883f180a65e41f47a57e1876e4dd7e64dc234862e3ec3a08cff5f4ce",
+              "paid": true,
+              "reason": "verification_failed"
+            }
+          ],
+          "dropped_unverified": 1,
+          "paid_but_unverified_dropped": 1,
+          "submitted": 4,
+          "verified": 3,
+          "verified_example_ids": [
+            "sha256:164d51d44316a257b36d3619debb41f3b1934880a142f79fc85f0777c839da1e",
+            "sha256:2fa22cd62e55d454b31724629bffbfc68fbb4147c9bf7350895cfb243322a0b4",
+            "sha256:f8eccbc7966eb28530efe153bb6e9273f47a269abaf0e88578c5d034b70da49e"
+          ]
+        },
+        "seq": 2,
+        "stage": "verify",
+        "status": "ok"
+      },
+      {
+        "detail": {
+          "adapter": "mock-lora",
+          "adapter_hash": "sha256:7d23e610eeb4a96555057e333a4836db774a7b4c002e13ccba7de77d9ea7f17b",
+          "artifact_bytes": 755,
+          "artifact_path": "artifacts/7d23e610eeb4a96555057e333a4836db774a7b4c002e13ccba7de77d9ea7f17b.json",
+          "n_examples": 3,
+          "training_example_ids": [
+            "sha256:164d51d44316a257b36d3619debb41f3b1934880a142f79fc85f0777c839da1e",
+            "sha256:2fa22cd62e55d454b31724629bffbfc68fbb4147c9bf7350895cfb243322a0b4",
+            "sha256:f8eccbc7966eb28530efe153bb6e9273f47a269abaf0e88578c5d034b70da49e"
+          ]
+        },
+        "seq": 3,
+        "stage": "train",
+        "status": "ok"
+      },
+      {
+        "detail": {
+          "baseline": null,
+          "canary_accuracy": 0.923778,
+          "canary_passed": true,
+          "drift_checked_experts": [],
+          "drift_tolerance": 0.02,
+          "drift_vs_existing": 0.0,
+          "eval_seed_hash": "05c119e25f91020ffd3e801d9a161571c5408ecd33e59a7832b07a19a7921e29",
+          "eval_set_hash": "sha256:d57072e740cbdead62d98d5fbcd878d10283b443a1250ae32c5d9bbb461a55ad",
+          "eval_version": "mock-eval/1",
+          "held_out_accuracy": 0.660103,
+          "held_out_later_slots": [
+            151,
+            152,
+            153
+          ],
+          "n_eval_examples": 3,
+          "passed": true
+        },
+        "seq": 4,
+        "stage": "eval",
+        "status": "ok"
+      },
+      {
+        "detail": {
+          "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+          "dim": 6,
+          "general_adapter_hash": "sha256:2175a826ba4130c503bb5a169a2e8f091b86b1d3563c56c27d27596ec8f12e95",
+          "method": "genknowsub+arrow-mock/1",
+          "prototype": [
+            0.61874738,
+            -0.1876682,
+            -0.55389692,
+            0.20108052,
+            -0.4843485,
+            -0.0101823
+          ],
+          "prototype_hash": "sha256:7f1945ae49f40dbd4f53cb69485c0eb000b87b9d0235386b26804b6568325359",
+          "rank": 2
+        },
+        "seq": 5,
+        "stage": "fingerprint",
+        "status": "ok"
+      },
+      {
+        "detail": {
+          "expert_id": "exp_e881400ba94e66d8",
+          "manifest_fields": [
+            "adapter_hash",
+            "base_hash",
+            "parent",
+            "owner",
+            "domain",
+            "eval_report",
+            "slot"
+          ],
+          "manifest_hash": "sha256:7d77990a8d5b224d3ad9ebe39fa68e628ed83194ea90b6b6972bac2e8144590a",
+          "reused_existing": false,
+          "signature": "49887dd96da0df4eaa31ec96805ef791e1b79e44c6fe543bf4b92a5f4daa2f0d140c450dfe321bbe4620da08c43caabfa36c5639e09291664b73a7150686640d",
+          "signer": "93aaa3b8cc1154b425f70fd3824d1ed8e9905187f22ec25424406e826470386e",
+          "slot": 1001,
+          "slot_finalized": true
+        },
+        "seq": 6,
+        "stage": "manifest",
+        "status": "ok"
+      },
+      {
+        "detail": {
+          "available": true,
+          "expert_id": "exp_e881400ba94e66d8",
+          "manifest_hash": "sha256:7d77990a8d5b224d3ad9ebe39fa68e628ed83194ea90b6b6972bac2e8144590a",
+          "pinned_requests_use": "manifest_hash at request start",
+          "slot": 1001,
+          "slot_finalized": true
+        },
+        "seq": 7,
+        "stage": "serve",
+        "status": "ok"
+      }
+    ],
+    "stages": [
+      "validate",
+      "verify",
+      "train",
+      "eval",
+      "fingerprint",
+      "manifest",
+      "serve"
+    ],
+    "status": "completed",
+    "training_example_ids": [
+      "sha256:164d51d44316a257b36d3619debb41f3b1934880a142f79fc85f0777c839da1e",
+      "sha256:2fa22cd62e55d454b31724629bffbfc68fbb4147c9bf7350895cfb243322a0b4",
+      "sha256:f8eccbc7966eb28530efe153bb6e9273f47a269abaf0e88578c5d034b70da49e"
+    ]
+  },
+  "inputs": {
+    "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+    "domain": "solana-idl",
+    "jsonl_records": 4,
+    "owner": "alice",
+    "paid_but_wrong_receipts": 1,
+    "verified_examples": 3,
+    "wrong_receipt_example_id": "sha256:553339a0883f180a65e41f47a57e1876e4dd7e64dc234862e3ec3a08cff5f4ce"
+  },
+  "manifest_promotion_and_inflight_pinning": {
+    "in_flight_stayed_on_v1": true,
+    "manifest_v1": {
+      "expert_id": "exp_e881400ba94e66d8",
+      "manifest_hash": "sha256:7d77990a8d5b224d3ad9ebe39fa68e628ed83194ea90b6b6972bac2e8144590a",
+      "parent": null,
+      "slot": 1001
+    },
+    "manifest_v2": {
+      "expert_id": "exp_56c9160028f5be76",
+      "lineage": [
+        "sha256:7d77990a8d5b224d3ad9ebe39fa68e628ed83194ea90b6b6972bac2e8144590a"
+      ],
+      "manifest_hash": "sha256:e9140621a1314eb9caf16f1b86cb686d0a711efbe55cb02aea1d59cdb6a35745",
+      "parent": "sha256:7d77990a8d5b224d3ad9ebe39fa68e628ed83194ea90b6b6972bac2e8144590a",
+      "slot": 1002
+    },
+    "receipt_after_promotion": {
+      "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "completed_seq": 24,
+      "domain": "solana-idl",
+      "expert_id": "exp_56c9160028f5be76",
+      "latest_pool_manifest_hash": "sha256:e9140621a1314eb9caf16f1b86cb686d0a711efbe55cb02aea1d59cdb6a35745",
+      "latest_pool_slot": 1002,
+      "manifest_hash": "sha256:e9140621a1314eb9caf16f1b86cb686d0a711efbe55cb02aea1d59cdb6a35745",
+      "output_hash": "sha256:8f99503b63d1c831c1c94cf936648d5b03189f8454ff2621956631d0ccbc0255",
+      "pinned_seq": 23,
+      "pinned_to_older_manifest": false,
+      "prompt_hash": "sha256:f58ccdb42aaa45b15a0c507293b02043388cea2410c2fea7d358314fdcc44daf",
+      "request_id": "req_0002",
+      "served_manifest_hash": "sha256:e9140621a1314eb9caf16f1b86cb686d0a711efbe55cb02aea1d59cdb6a35745",
+      "served_slot": 1002,
+      "slot": 1002,
+      "status": "completed"
+    },
+    "receipt_finished_after_promotion": {
+      "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "completed_seq": 22,
+      "domain": "solana-idl",
+      "expert_id": "exp_e881400ba94e66d8",
+      "latest_pool_manifest_hash": "sha256:e9140621a1314eb9caf16f1b86cb686d0a711efbe55cb02aea1d59cdb6a35745",
+      "latest_pool_slot": 1002,
+      "manifest_hash": "sha256:7d77990a8d5b224d3ad9ebe39fa68e628ed83194ea90b6b6972bac2e8144590a",
+      "output_hash": "sha256:dea8c2d37edfbaa5fddb15b452d7ec3b019c6c908f40eb1442d198b2ceb43c04",
+      "pinned_seq": 14,
+      "pinned_to_older_manifest": true,
+      "prompt_hash": "sha256:f58ccdb42aaa45b15a0c507293b02043388cea2410c2fea7d358314fdcc44daf",
+      "request_id": "req_0001",
+      "served_manifest_hash": "sha256:7d77990a8d5b224d3ad9ebe39fa68e628ed83194ea90b6b6972bac2e8144590a",
+      "served_slot": 1001,
+      "slot": 1001,
+      "status": "completed"
+    },
+    "request_pinned_to_old_slot": {
+      "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "completed_seq": 26,
+      "domain": "solana-idl",
+      "expert_id": "exp_e881400ba94e66d8",
+      "latest_pool_manifest_hash": "sha256:e9140621a1314eb9caf16f1b86cb686d0a711efbe55cb02aea1d59cdb6a35745",
+      "latest_pool_slot": 1002,
+      "manifest_hash": "sha256:7d77990a8d5b224d3ad9ebe39fa68e628ed83194ea90b6b6972bac2e8144590a",
+      "output_hash": "sha256:f91cf755e0ac4588c80354ccf5370a70515a02a33dc7fcb12df9ef097f454413",
+      "pinned_seq": 25,
+      "pinned_to_older_manifest": true,
+      "prompt_hash": "sha256:193c79d1cc2ab4035a77f423dc6bda5d8e1de0df4a6987ef2aacef554fd403fa",
+      "request_id": "req_0003",
+      "served_manifest_hash": "sha256:7d77990a8d5b224d3ad9ebe39fa68e628ed83194ea90b6b6972bac2e8144590a",
+      "served_slot": 1001,
+      "slot": 1001,
+      "status": "completed"
+    },
+    "request_started_after_promotion": {
+      "_manifest_verified": true,
+      "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "completed_seq": null,
+      "domain": "solana-idl",
+      "expert_id": "exp_56c9160028f5be76",
+      "latest_pool_manifest_hash": null,
+      "latest_pool_slot": null,
+      "manifest_hash": "sha256:e9140621a1314eb9caf16f1b86cb686d0a711efbe55cb02aea1d59cdb6a35745",
+      "output_hash": null,
+      "pinned_seq": 23,
+      "prompt_hash": "sha256:f58ccdb42aaa45b15a0c507293b02043388cea2410c2fea7d358314fdcc44daf",
+      "request_id": "req_0002",
+      "slot": 1002,
+      "status": "in_flight"
+    },
+    "request_started_before_promotion": {
+      "_manifest_verified": true,
+      "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "completed_seq": null,
+      "domain": "solana-idl",
+      "expert_id": "exp_e881400ba94e66d8",
+      "latest_pool_manifest_hash": null,
+      "latest_pool_slot": null,
+      "manifest_hash": "sha256:7d77990a8d5b224d3ad9ebe39fa68e628ed83194ea90b6b6972bac2e8144590a",
+      "output_hash": null,
+      "pinned_seq": 14,
+      "prompt_hash": "sha256:f58ccdb42aaa45b15a0c507293b02043388cea2410c2fea7d358314fdcc44daf",
+      "request_id": "req_0001",
+      "slot": 1001,
+      "status": "in_flight"
+    }
+  },
+  "paid_but_wrong": {
+    "clean_training_adapter_hash": "sha256:7d23e610eeb4a96555057e333a4836db774a7b4c002e13ccba7de77d9ea7f17b",
+    "dropped_entry": {
+      "example_id": "sha256:553339a0883f180a65e41f47a57e1876e4dd7e64dc234862e3ec3a08cff5f4ce",
+      "paid": true,
+      "reason": "verification_failed"
+    },
+    "in_artifact_example_ids": false,
+    "in_training_ids": false,
+    "same_adapter_as_clean_training": true,
+    "wrong_example_id": "sha256:553339a0883f180a65e41f47a57e1876e4dd7e64dc234862e3ec3a08cff5f4ce",
+    "wrong_only_job": {
+      "code": "missing_verification",
+      "error": {
+        "code": "missing_verification",
+        "reason": "no example has a passing independent verification field",
+        "stage": "verify"
+      },
+      "events": [
+        {
+          "detail": {
+            "accepted": 1,
+            "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+            "base_hash_check": "pass",
+            "domain": "solana-idl",
+            "dropped_duplicate": 0,
+            "dropped_not_opted_in": 0,
+            "n_records": 1,
+            "owner": "alice",
+            "pii_redactions": 0,
+            "quant_check": "pass",
+            "source": "list:1"
+          },
+          "seq": 12,
+          "stage": "validate",
+          "status": "ok"
+        },
+        {
+          "detail": {
+            "code": "missing_verification",
+            "dropped_examples": [
+              {
+                "example_id": "sha256:553339a0883f180a65e41f47a57e1876e4dd7e64dc234862e3ec3a08cff5f4ce",
+                "paid": true,
+                "reason": "verification_failed"
+              }
+            ],
+            "paid_but_unverified_dropped": 1,
+            "reason": "no example has a passing independent verification field",
+            "submitted": 1,
+            "training_example_ids": [],
+            "verified": 0
+          },
+          "seq": 13,
+          "stage": "verify",
+          "status": "rejected"
+        }
+      ],
+      "exception": "MissingVerification",
+      "expert_id": null,
+      "job_id": "job_0005",
+      "job_status": "rejected",
+      "reason": "no example has a passing independent verification field",
+      "stage": "verify",
+      "stages": [
+        "validate",
+        "verify"
+      ],
+      "trained": false
+    }
+  },
+  "persistence": {
+    "backend_state_path": "state.json (temp root during demo)",
+    "experts": [
+      "exp_56c9160028f5be76",
+      "exp_e881400ba94e66d8"
+    ],
+    "finalized_slot": 1002,
+    "fresh_client_pull_ok": true,
+    "fresh_client_status_ok": true,
+    "jobs": [
+      "job_0001",
+      "job_0002",
+      "job_0003",
+      "job_0004",
+      "job_0005",
+      "job_0006"
+    ],
+    "manifests": [
+      "sha256:7d77990a8d5b224d3ad9ebe39fa68e628ed83194ea90b6b6972bac2e8144590a",
+      "sha256:e9140621a1314eb9caf16f1b86cb686d0a711efbe55cb02aea1d59cdb6a35745"
+    ],
+    "rejections": [
+      {
+        "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+        "code": "quant",
+        "domain": "solana-idl",
+        "job_id": "job_0002",
+        "reason": "quantized artifact rejected at record 0: record flagged quant/quantized",
+        "source": "list:1",
+        "stage": "validate"
+      },
+      {
+        "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+        "code": "base_hash_mismatch",
+        "domain": "solana-idl",
+        "job_id": "job_0003",
+        "reason": "record 1 base_hash 'sha256:2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b' != expected 'sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a'",
+        "source": "list:2",
+        "stage": "validate"
+      },
+      {
+        "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+        "code": "missing_verification",
+        "domain": "solana-idl",
+        "job_id": "job_0004",
+        "reason": "no example has a passing independent verification field",
+        "source": "list:2",
+        "stage": "verify"
+      },
+      {
+        "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+        "code": "missing_verification",
+        "domain": "solana-idl",
+        "job_id": "job_0005",
+        "reason": "no example has a passing independent verification field",
+        "source": "list:1",
+        "stage": "verify"
+      }
+    ],
+    "requests": [
+      "req_0001",
+      "req_0002",
+      "req_0003"
+    ],
+    "seq": 26,
+    "state_schema": "holoio-swarm-sdk-state/1"
+  },
+  "rejections": {
+    "base_hash_mismatch": {
+      "code": "base_hash_mismatch",
+      "error": {
+        "code": "base_hash_mismatch",
+        "reason": "record 1 base_hash 'sha256:2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b' != expected 'sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a'",
+        "stage": "validate"
+      },
+      "events": [
+        {
+          "detail": {
+            "code": "base_hash_mismatch",
+            "expected_base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+            "reason": "record 1 base_hash 'sha256:2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b' != expected 'sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a'",
+            "record_base_hash": "sha256:2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+            "record_index": 1
+          },
+          "seq": 9,
+          "stage": "validate",
+          "status": "rejected"
+        }
+      ],
+      "exception": "BaseHashMismatch",
+      "expert_id": null,
+      "job_id": "job_0003",
+      "job_status": "rejected",
+      "reason": "record 1 base_hash 'sha256:2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b' != expected 'sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a'",
+      "stage": "validate",
+      "stages": [
+        "validate"
+      ],
+      "trained": false
+    },
+    "missing_verification": {
+      "code": "missing_verification",
+      "error": {
+        "code": "missing_verification",
+        "reason": "no example has a passing independent verification field",
+        "stage": "verify"
+      },
+      "events": [
+        {
+          "detail": {
+            "accepted": 2,
+            "base_hash": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+            "base_hash_check": "pass",
+            "domain": "solana-idl",
+            "dropped_duplicate": 0,
+            "dropped_not_opted_in": 0,
+            "n_records": 2,
+            "owner": "alice",
+            "pii_redactions": 0,
+            "quant_check": "pass",
+            "source": "list:2"
+          },
+          "seq": 10,
+          "stage": "validate",
+          "status": "ok"
+        },
+        {
+          "detail": {
+            "code": "missing_verification",
+            "dropped_examples": [
+              {
+                "example_id": "sha256:56392633a9fd821172a69ca6fc1ba77d83b92fa629a2f016c04dee063ca52b61",
+                "paid": false,
+                "reason": "missing_verification"
+              },
+              {
+                "example_id": "sha256:553339a0883f180a65e41f47a57e1876e4dd7e64dc234862e3ec3a08cff5f4ce",
+                "paid": true,
+                "reason": "verification_failed"
+              }
+            ],
+            "paid_but_unverified_dropped": 1,
+            "reason": "no example has a passing independent verification field",
+            "submitted": 2,
+            "training_example_ids": [],
+            "verified": 0
+          },
+          "seq": 11,
+          "stage": "verify",
+          "status": "rejected"
+        }
+      ],
+      "exception": "MissingVerification",
+      "expert_id": null,
+      "job_id": "job_0004",
+      "job_status": "rejected",
+      "reason": "no example has a passing independent verification field",
+      "stage": "verify",
+      "stages": [
+        "validate",
+        "verify"
+      ],
+      "trained": false
+    },
+    "quant": {
+      "code": "quant",
+      "error": {
+        "code": "quant",
+        "reason": "quantized artifact rejected at record 0: record flagged quant/quantized",
+        "stage": "validate"
+      },
+      "events": [
+        {
+          "detail": {
+            "code": "quant",
+            "marker": "record flagged quant/quantized",
+            "reason": "quantized artifact rejected at record 0: record flagged quant/quantized",
+            "record_index": 0
+          },
+          "seq": 8,
+          "stage": "validate",
+          "status": "rejected"
+        }
+      ],
+      "exception": "QuantizedArtifactRejected",
+      "expert_id": null,
+      "job_id": "job_0002",
+      "job_status": "rejected",
+      "reason": "quantized artifact rejected at record 0: record flagged quant/quantized",
+      "stage": "validate",
+      "stages": [
+        "validate"
+      ],
+      "trained": false
+    }
+  },
+  "sdk": {
+    "client": "HoloClient(root, owner)",
+    "manifest_shape": [
+      "adapter_hash",
+      "base_hash",
+      "parent",
+      "owner",
+      "domain",
+      "eval_report",
+      "slot"
+    ],
+    "module": "swarm/sdk.py",
+    "pipeline": "deterministic self-contained mock (no real LoRA, no network)",
+    "stages": [
+      "validate",
+      "verify",
+      "train",
+      "eval",
+      "fingerprint",
+      "manifest",
+      "serve"
+    ],
+    "verbs": {
+      "add": "HoloClient.add(path, base, domain, owner=None, parent=None) -> JobHandle",
+      "pull": "HoloClient.pull(expert_id, dest=None) -> expert record",
+      "serving": "HoloClient.begin_request / finish_request (in-flight pinning)",
+      "status": "HoloClient.status(job_id) -> JobHandle"
+    }
+  },
+  "spec": "SPEC section 3 doors: Python SDK",
+  "worker": "w12_sdk_py"
+}

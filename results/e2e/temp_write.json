@@ -1,0 +1,21 @@
+{
+  "ts": 1797466469.678623,
+  "action": "mem_w",
+  "key": 51,
+  "checks": {
+    "write_read_matches": true
+  },
+  "results": {
+    "write": {
+      "status": 0,
+      "prev_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "ms": 19.55
+    },
+    "read_after": {
+      "status": 0,
+      "value_hex": "74656d702d6f6e2d6d6163322d657068656d6572616c00000000000000000000",
+      "ms": 22.21,
+      "matches": true
+    }
+  }
+}

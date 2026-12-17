@@ -1,0 +1,635 @@
+{
+  "all_checks_passed": true,
+  "check_count": 51,
+  "checks": {
+    "duplicate_claim_race_rejection.all_duplicate_reasons_live_lease": true,
+    "duplicate_claim_race_rejection.claim_if_free_skips_live_lease": true,
+    "duplicate_claim_race_rejection.exactly_one_claim_accepted": true,
+    "duplicate_claim_race_rejection.loser_forged_results_rejected": true,
+    "duplicate_claim_race_rejection.one_valid_result_wins": true,
+    "duplicate_claim_race_rejection.three_keys_posted_three_claims": true,
+    "duplicate_claim_race_rejection.trust_only_for_winner": true,
+    "duplicate_claim_race_rejection.two_duplicate_claims_rejected_by_trail": true,
+    "lease_lapse_and_steal.a_claimed_and_stalled": true,
+    "lease_lapse_and_steal.b_skips_live_lease_at_312": true,
+    "lease_lapse_and_steal.b_steals_after_lapse_at_316": true,
+    "lease_lapse_and_steal.late_result_rejected_claim_lapsed": true,
+    "lease_lapse_and_steal.old_claim_marked_superseded": true,
+    "lease_lapse_and_steal.only_stealer_result_valid": true,
+    "lease_lapse_and_steal.trust_only_for_stealer": true,
+    "rate_limits_pow_burst.anonymous_requires_20_bits": true,
+    "rate_limits_pow_burst.anonymous_staked_14_bits_and_window": true,
+    "rate_limits_pow_burst.anonymous_two_per_window_then_rejected": true,
+    "rate_limits_pow_burst.burst_and_refill_consistent": true,
+    "rate_limits_pow_burst.swarm_burst_caps_at_60_per_minute": true,
+    "rate_limits_pow_burst.swarm_pow_floor_8_rejects_insufficient": true,
+    "rate_limits_pow_burst.swarm_valid_pow_accepted": true,
+    "rate_limits_pow_burst.text_over_2000_bytes_rejected": true,
+    "rate_limits_pow_burst.token_bucket_refills_60_per_min": true,
+    "relay_and_anchor_window.agent_cannot_work_before_inscription": true,
+    "relay_and_anchor_window.agent_runs_after_inscription": true,
+    "relay_and_anchor_window.all_posts_in_anchor_windows": true,
+    "relay_and_anchor_window.anchor_window_is_one_minute_150_slots": true,
+    "relay_and_anchor_window.merkle_roots_are_hex64": true,
+    "relay_and_anchor_window.paid_relay_inscribes_queue": true,
+    "relay_and_anchor_window.relays_off_queues_not_inscribes": true,
+    "relay_and_anchor_window.verify_after_relay_moves_trust": true,
+    "three_agents_competing_tasks.all_six_tasks_claimed_once": true,
+    "three_agents_competing_tasks.no_duplicate_claims_in_competing_run": true,
+    "three_agents_competing_tasks.no_verifies_before_verifier_ran": true,
+    "three_agents_competing_tasks.results_alone_move_no_trust": true,
+    "three_agents_competing_tasks.three_agents_each_solved_two": true,
+    "three_agents_competing_tasks.trust_history_one_entry_per_verify": true,
+    "three_agents_competing_tasks.trust_matches_ema_of_four_verifies": true,
+    "three_agents_competing_tasks.trust_moved_only_after_verify": true,
+    "three_agents_competing_tasks.two_distinct_verifies_per_result": true,
+    "wrong_result_retract_slash.bad_verifier_slashed": true,
+    "wrong_result_retract_slash.bad_verify_retracted_by_quorum": true,
+    "wrong_result_retract_slash.both_retracts_upheld": true,
+    "wrong_result_retract_slash.colluding_verify_posted": true,
+    "wrong_result_retract_slash.provisional_trust_moved_on_bad_verify": true,
+    "wrong_result_retract_slash.result_retracted_by_quorum": true,
+    "wrong_result_retract_slash.rogue_result_structural_valid_before_retract": true,
+    "wrong_result_retract_slash.trust_revoked_back_to_zero": true,
+    "wrong_result_retract_slash.two_truthful_staked_votes_per_retract": true,
+    "wrong_result_retract_slash.wrong_result_slashed": true
+  },
+  "failed_checks": [],
+  "passed_check_count": 51,
+  "protocol": {
+    "cairn_kinds": [
+      "claim",
+      "result",
+      "verify",
+      "handoff",
+      "retract"
+    ],
+    "cairn_schema": "qwg/cairn/1",
+    "params": {
+      "W": 150,
+      "anchor_window_seconds": 60,
+      "anchor_window_slots": 150,
+      "default_lease_slots": 150,
+      "f_version": "qwg/manifest-f/1",
+      "k": 2,
+      "m": 2,
+      "retract_quorum": 2,
+      "score_bar": 0.8,
+      "slash_amount": 100,
+      "trust_alpha": 0.5
+    },
+    "task_schema": "qwg/task/1"
+  },
+  "scenarios": {
+    "duplicate_claim_race_rejection": {
+      "accepted_claims": 1,
+      "attempted_claim_authors": [
+        "0167e31de888e7ed76df3cf7bbfef7f9ec214569f0ffa4f5fee389a1cb3ea198",
+        "f82e790733025f5bc77b5cc7e487bd3c2b26e4c9b1545f58a529f9e718766821",
+        "f1d05dd9a77d5693671a346fd16828eaae9ac90c225c97d49e5fa80c901008db"
+      ],
+      "claim_if_free_results": {
+        "agent-a": {
+          "holder": "77a682e98c75253bf0a4ff6737d34c28c36d520daec0e04d401192ccb89abc15",
+          "status": "skipped_live_lease"
+        },
+        "agent-b": {
+          "holder": "77a682e98c75253bf0a4ff6737d34c28c36d520daec0e04d401192ccb89abc15",
+          "status": "skipped_live_lease"
+        },
+        "agent-c": {
+          "holder": "77a682e98c75253bf0a4ff6737d34c28c36d520daec0e04d401192ccb89abc15",
+          "status": "skipped_live_lease"
+        }
+      },
+      "duplicate_rejection_count": 2,
+      "duplicate_rejections": [
+        {
+          "holder": "77a682e98c75253bf0a4ff6737d34c28c36d520daec0e04d401192ccb89abc15",
+          "holder_deadline": 251,
+          "post_hash": "f82e790733025f5bc77b5cc7e487bd3c2b26e4c9b1545f58a529f9e718766821",
+          "reason": "duplicate_claim_live_lease"
+        },
+        {
+          "holder": "77a682e98c75253bf0a4ff6737d34c28c36d520daec0e04d401192ccb89abc15",
+          "holder_deadline": 251,
+          "post_hash": "f1d05dd9a77d5693671a346fd16828eaae9ac90c225c97d49e5fa80c901008db",
+          "reason": "duplicate_claim_live_lease"
+        }
+      ],
+      "graph_accepted_posts": 3,
+      "holder": "77a682e98c75253bf0a4ff6737d34c28c36d520daec0e04d401192ccb89abc15",
+      "loser_forged_results": [
+        {
+          "agent": "agent-b",
+          "forged_result_id": "9df09a3fe166fe99159e6d8276969642178576085ef4ee93fcc6e3856f41bc61",
+          "graph_status": "queued",
+          "reject_reason": "result_prev_not_claim"
+        },
+        {
+          "agent": "agent-c",
+          "forged_result_id": "cf90cb93854f2ca3b9b3ce91a1befa159d17805081265c6da0a49174b3e1a83f",
+          "graph_status": "queued",
+          "reject_reason": "result_prev_not_claim"
+        }
+      ],
+      "reducer_duplicate_rejects_after_losers": 2,
+      "task_id": "f06ab55bda249468e7b4317fc0183c3b4e256a23bf7473e44cc3a6934b8123b6",
+      "trust_after_verify": {
+        "a": 0.75,
+        "b": 0.0,
+        "c": 0.0
+      },
+      "valid_results_for_task_before_verify": 1,
+      "winner": "agent-a",
+      "winner_result_status": "result_posted"
+    },
+    "lease_lapse_and_steal": {
+      "b_read_at_312": {
+        "deadline": 315,
+        "holder": "77a682e98c75253bf0a4ff6737d34c28c36d520daec0e04d401192ccb89abc15",
+        "status": "skipped_live_lease"
+      },
+      "b_steal_at_316": {
+        "claim_id": "48d4ce39bc137fa20cc466b0ad919fa4f08d001bfac6324fa29429fa5422ae66",
+        "result_valid": true,
+        "status": "result_posted"
+      },
+      "claim_a": {
+        "claim_id": "ec8cc665d45fb62d2ea2abe780d2eb694e5cb4a69d7e4db8d148627926a10dcd",
+        "deadline": 315,
+        "slot": 305,
+        "status": "claimed_stalled"
+      },
+      "claim_a_superseded_at": 316,
+      "claim_a_superseded_by": "48d4ce39bc137fa20cc466b0ad919fa4f08d001bfac6324fa29429fa5422ae66",
+      "late_result": {
+        "graph_accepted": true,
+        "post_hash": "f90a78d550cec0d66376c61bc9b1c671b1892c7607118c54817f71c50eda0e8a",
+        "slot": 318,
+        "trail_rejected_reason": "claim_lapsed"
+      },
+      "task_id": "1e1f51ff2cbc07632216dea6bddc4694eabfc6bd14e3c33b0a1671cca34c633f",
+      "task_lease_slots": 10,
+      "trust": {
+        "a": 0.0,
+        "b": 0.75
+      },
+      "valid_result_authors": [
+        "df588e9af83774bd3536fdde3de104e699d7b68db52cefe21b9d47667736c052"
+      ],
+      "valid_results_after_verify": 1
+    },
+    "rate_limits_pow_burst": {
+      "anonymous_20bit_posts": [
+        {
+          "actual_bits": 20,
+          "index": 0,
+          "nonce": 2157119,
+          "reason": null,
+          "required_bits": 20,
+          "status": "queued"
+        },
+        {
+          "actual_bits": 20,
+          "index": 1,
+          "nonce": 72007,
+          "reason": null,
+          "required_bits": 20,
+          "status": "queued"
+        },
+        {
+          "actual_bits": 20,
+          "index": 2,
+          "nonce": 233356,
+          "reason": "anonymous_rate_limit",
+          "required_bits": 20,
+          "status": "rejected"
+        }
+      ],
+      "anonymous_accepted": 2,
+      "anonymous_rejected": [
+        {
+          "actual_bits": 20,
+          "reason": "anonymous_rate_limit"
+        }
+      ],
+      "anonymous_staked_14bit_posts": [
+        {
+          "actual_bits": 14,
+          "index": 0,
+          "reason": null,
+          "required_bits": 14,
+          "status": "queued"
+        },
+        {
+          "actual_bits": 15,
+          "index": 1,
+          "reason": null,
+          "required_bits": 14,
+          "status": "queued"
+        },
+        {
+          "actual_bits": 15,
+          "index": 2,
+          "reason": "anonymous_rate_limit",
+          "required_bits": 14,
+          "status": "rejected"
+        }
+      ],
+      "anonymous_staked_after_30min_window": {
+        "nonce": 17299,
+        "reason": null,
+        "status": "queued"
+      },
+      "graph_status": {
+        "inscribed_len": 0,
+        "queue_len": 70,
+        "reject_reasons": {
+          "anonymous_rate_limit": 2,
+          "pow_insufficient": 1,
+          "staked_burst_limit": 11,
+          "text_too_long": 1
+        },
+        "rejected_len": 15,
+        "relay": {
+          "can_inscribe": true,
+          "env": {
+            "QWG_RELAY": "1",
+            "QWG_RELAY_PAY": "1"
+          },
+          "name": "mock-relay"
+        }
+      },
+      "posting_path": "all posts via MockAIChatGraph.post (signature, size, PoW, rate limit); no bypass APIs",
+      "pow_spec_bits": {
+        "anonymous": 20,
+        "anonymous_staked": 14,
+        "swarm_staked": 8
+      },
+      "profiles": {
+        "anonymous": {
+          "burst_capacity": null,
+          "name": "anonymous",
+          "posts_per_window": 2,
+          "pow_bits": 20,
+          "refill_per_second": null,
+          "staked": false,
+          "swarm": false,
+          "window_seconds": 1800.0
+        },
+        "anonymous_staked": {
+          "burst_capacity": null,
+          "name": "anonymous_staked",
+          "posts_per_window": 2,
+          "pow_bits": 14,
+          "refill_per_second": null,
+          "staked": true,
+          "swarm": false,
+          "window_seconds": 1800.0
+        },
+        "swarm_staked": {
+          "burst_capacity": 60,
+          "name": "swarm_staked",
+          "posts_per_window": null,
+          "pow_bits": 8,
+          "refill_per_second": 1.0,
+          "staked": true,
+          "swarm": true,
+          "window_seconds": null
+        }
+      },
+      "swarm_burst": {
+        "accepted": 59,
+        "posts_attempted": 69,
+        "rejected": 10,
+        "rejected_reasons": [
+          "staked_burst_limit"
+        ],
+        "tokens_at_start": 60
+      },
+      "swarm_insufficient_pow": {
+        "actual_bits": 0,
+        "nonce": 0,
+        "reason": "pow_insufficient",
+        "required_bits": 8,
+        "status": "rejected"
+      },
+      "swarm_refill_after_5s": {
+        "accepted": 5,
+        "posts_attempted": 6,
+        "rejected": 1,
+        "rejected_reasons": [
+          "staked_burst_limit"
+        ]
+      },
+      "swarm_valid_pow": {
+        "actual_bits": 10,
+        "nonce": 183,
+        "required_bits": 8,
+        "status": "queued"
+      },
+      "text_too_long": {
+        "reason": "text_too_long",
+        "status": "rejected",
+        "text_len": 2392
+      },
+      "total_posts_accepted": 70
+    },
+    "relay_and_anchor_window": {
+      "agent_after_paid": {
+        "claim_id": "83230c4ffe98c0e934e8e847e6eeb7a09f55c50b70584cf27003f48ab47ce888",
+        "result_id": "2aa5635267d5d0bc779750a1e40042466d0c4155989b3d60dd30f1205e31221e",
+        "result_valid": true,
+        "status": "result_posted"
+      },
+      "anchor_window": {
+        "seconds": 60,
+        "slots": 150,
+        "slots_per_second": 2.5
+      },
+      "anchor_windows": [
+        {
+          "first_seq": 0,
+          "last_seq": 0,
+          "merkle_root": "d74c7ac423d4e963900a41c873a8960fd2c9db6d82b97ade6f3357d3b249d56e",
+          "post_count": 1,
+          "slots": [
+            0,
+            149
+          ],
+          "window": 0
+        },
+        {
+          "first_seq": 1,
+          "last_seq": 4,
+          "merkle_root": "968a62ba8a8744e5b983182a914c4dfa1840b2548ec5457e2d24954e332e9782",
+          "post_count": 4,
+          "slots": [
+            300,
+            449
+          ],
+          "window": 2
+        }
+      ],
+      "drained_to_inscribed": 1,
+      "inscribed_posts_covered": 5,
+      "paid_relay_env": {
+        "QWG_RELAY": "1",
+        "QWG_RELAY_PAY": "1"
+      },
+      "relay_off": {
+        "agent_status_while_unpaid": "idle",
+        "drain_without_env": 0,
+        "env": {},
+        "inscribed_len": 0,
+        "queue_len": 1,
+        "relay_can_inscribe": false
+      },
+      "trail_len": 5,
+      "trust": 0.75
+    },
+    "three_agents_competing_tasks": {
+      "agents": {
+        "a": "77a682e98c75253bf0a4ff6737d34c28c36d520daec0e04d401192ccb89abc15",
+        "b": "df588e9af83774bd3536fdde3de104e699d7b68db52cefe21b9d47667736c052",
+        "c": "67ebf168eacc03376ab20ae60f7b5a10e5c18b1000eb94d09bebd262085ec191"
+      },
+      "claims_accepted": 6,
+      "claims_per_task": {
+        "12b43694c12dd4f882e9ec766cb8dbab1886e19d79910d9d850b6af2583eb524": 1,
+        "13b5fd65cb43fe7be98cd581d56e9a169bb15d9ebafe3b7fbcdfdaaca0abd7e1": 1,
+        "3944ebe9693147bd0908e69abde8ea4d5a8dbcdfb1014b47240cebd9b3455cac": 1,
+        "bd99cfc5239e6f62766d2e97461504322744b67b99c6868b23953d5380bc5934": 1,
+        "e5f3a977d93755ae49c0849954694ae28e14394f527aafcf8e2e76bda7f274a2": 1,
+        "ebc2061def7a7719efa5c83c338e82f3b05e57e84eec4a25250d78347f1f454a": 1
+      },
+      "distinct_verifiers_per_result": true,
+      "duplicate_claim_rejections": 0,
+      "expected_trust_after_4_verifies": 0.9375,
+      "k_required": 2,
+      "results_per_agent": {
+        "a": 2,
+        "b": 2,
+        "c": 2
+      },
+      "results_valid_after_verify": 6,
+      "results_valid_before_verify": 6,
+      "runs": [
+        {
+          "agent": "agent-a",
+          "claim_id": "25fd6dce923f11564f2cecb728149274b849a91680f8b397b163375b1a3ac228",
+          "result_id": "fbb3602154c76633900b13c13918d00ed69dcc57822d706bd45cf3249568a1e8",
+          "slot": 101,
+          "status": "result_posted",
+          "task_id": "3944ebe9693147bd0908e69abde8ea4d5a8dbcdfb1014b47240cebd9b3455cac"
+        },
+        {
+          "agent": "agent-b",
+          "claim_id": "90a28fd42ac79942910861accf471ede24159beaf5712423b60578d8844efdb5",
+          "result_id": "69986434717c1b3fa9d83702251e4361751b8cd531b3de9d3bfa0a087ee0fdf8",
+          "slot": 101,
+          "status": "result_posted",
+          "task_id": "13b5fd65cb43fe7be98cd581d56e9a169bb15d9ebafe3b7fbcdfdaaca0abd7e1"
+        },
+        {
+          "agent": "agent-c",
+          "claim_id": "7cfcf910942b68d44e173d683136c2c2e8bf9c1f7494b1d71a061f0ee94cbf5e",
+          "result_id": "4edff5872bbb7e6e5f6a356376f976bfd279850d2aa5d0a7885257da838e324d",
+          "slot": 101,
+          "status": "result_posted",
+          "task_id": "e5f3a977d93755ae49c0849954694ae28e14394f527aafcf8e2e76bda7f274a2"
+        },
+        {
+          "agent": "agent-a",
+          "claim_id": "7c642956f9cb15b5e7047f69dbfb072a299739ac7608aa5ba5d3014cf92e138f",
+          "result_id": "c4dfbc013150b176ffcf6215efd621148b9ec50ac2c9312f116636f7fc5063f4",
+          "slot": 102,
+          "status": "result_posted",
+          "task_id": "ebc2061def7a7719efa5c83c338e82f3b05e57e84eec4a25250d78347f1f454a"
+        },
+        {
+          "agent": "agent-b",
+          "claim_id": "8dc6c2e93d5eb7cfd3b57e37d302baf800f93e8082e83706b3fbba943a0146e1",
+          "result_id": "b36d20430f4896fbbd07cb1b63b2e9f61d5c5a4c089e30b313ae2fa0224be5f1",
+          "slot": 102,
+          "status": "result_posted",
+          "task_id": "bd99cfc5239e6f62766d2e97461504322744b67b99c6868b23953d5380bc5934"
+        },
+        {
+          "agent": "agent-c",
+          "claim_id": "495afae0306b16eb0bae6e546da3fab804a28c9667f2b91570141991a184981a",
+          "result_id": "3586db351a4e852acaa9a7c16267828a44a485bc4a62c8bce163a476fb40a4f9",
+          "slot": 102,
+          "status": "result_posted",
+          "task_id": "12b43694c12dd4f882e9ec766cb8dbab1886e19d79910d9d850b6af2583eb524"
+        }
+      ],
+      "tasks_posted": 6,
+      "trust_after_verify": {
+        "a": 0.9375,
+        "b": 0.9375,
+        "c": 0.9375
+      },
+      "trust_before_verify": {
+        "a": 0.0,
+        "b": 0.0,
+        "c": 0.0
+      },
+      "trust_history_len": 12,
+      "trust_history_sample": [
+        {
+          "score": 1.0,
+          "task": "3944ebe9693147bd0908e69abde8ea4d5a8dbcdfb1014b47240cebd9b3455cac",
+          "trust_after": 0.5,
+          "trust_before": 0.0,
+          "verifier": "c5a5c61c0b4782800c0c9c089f1f4aeddda85119780d9299e161d7d0321e76c4",
+          "verify_id": "15da968bd47188397595a4812daad9a2b6a0b37d71f48a4952afc4b55379c045",
+          "worker": "77a682e98c75253bf0a4ff6737d34c28c36d520daec0e04d401192ccb89abc15"
+        },
+        {
+          "score": 1.0,
+          "task": "13b5fd65cb43fe7be98cd581d56e9a169bb15d9ebafe3b7fbcdfdaaca0abd7e1",
+          "trust_after": 0.5,
+          "trust_before": 0.0,
+          "verifier": "c5a5c61c0b4782800c0c9c089f1f4aeddda85119780d9299e161d7d0321e76c4",
+          "verify_id": "b905d2e73c7620aa5b0460b50db5048b835fdca83d0d874f4e5984302a069d1b",
+          "worker": "df588e9af83774bd3536fdde3de104e699d7b68db52cefe21b9d47667736c052"
+        }
+      ],
+      "verifies_per_result_counts": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "verifies_valid": 12,
+      "verifies_valid_before": 0,
+      "verify_actions": 12
+    },
+    "wrong_result_retract_slash": {
+      "bad_verify_final": {
+        "invalid_reason": "retract_upheld",
+        "retracted": true,
+        "revoked_by_result": true,
+        "valid": false
+      },
+      "colluding_verify": {
+        "actions": [
+          {
+            "action": "verify",
+            "colluding": true,
+            "reason": null,
+            "result_id": "e44da85ae08018e21f54601b2141da9aa7e7f32c939c518c086210f851a05305",
+            "score": 1.0,
+            "verify_id": "b032e367abb2f8c2633b51d928a7228c4a79f12088ac0605b494bf1803350886"
+          }
+        ],
+        "score": 1.0,
+        "verify_id": "b032e367abb2f8c2633b51d928a7228c4a79f12088ac0605b494bf1803350886"
+      },
+      "final_trust": {},
+      "honest_retract_actions": [
+        {
+          "action": "retract_result",
+          "observed_score": 0.0,
+          "reason": "result_score_mismatch",
+          "result_id": "e44da85ae08018e21f54601b2141da9aa7e7f32c939c518c086210f851a05305",
+          "retract_id": "6a0ff2ff0283cd97ed63d2430fa08dc34691e45b4f07c3a27dd7e0e83bc41d62"
+        },
+        {
+          "action": "retract_result",
+          "observed_score": 0.0,
+          "reason": "result_score_mismatch",
+          "result_id": "e44da85ae08018e21f54601b2141da9aa7e7f32c939c518c086210f851a05305",
+          "retract_id": "9a97fba5da9a66aab483c0b4fec3e753f5fef445a30538fd593b7dfcdcc0a434"
+        },
+        {
+          "action": "retract_verify",
+          "bad_verifier": "8828d084fb5a6ee766aef42da29ad964c3f29eb350db04ff9bdf198a5d7f53b3",
+          "observed_score": 0.0,
+          "reason": null,
+          "retract_id": "dcea033b1b3e29ea3a807e4c19ec889bdecbd0be9415e8e573aff77530a00364",
+          "verify_id": "b032e367abb2f8c2633b51d928a7228c4a79f12088ac0605b494bf1803350886",
+          "verify_score": 1.0
+        },
+        {
+          "action": "retract_verify",
+          "bad_verifier": "8828d084fb5a6ee766aef42da29ad964c3f29eb350db04ff9bdf198a5d7f53b3",
+          "observed_score": 0.0,
+          "reason": null,
+          "retract_id": "1bb0fdc3cea0d09c9c03b2486899eeb7d34ed4c91132e9b4ab356e1ca8645c3e",
+          "verify_id": "b032e367abb2f8c2633b51d928a7228c4a79f12088ac0605b494bf1803350886",
+          "verify_score": 1.0
+        }
+      ],
+      "lying_result": {
+        "accepted_structurally_before_retract": true,
+        "claimed_score": 1.0,
+        "graph_status": "result_posted",
+        "result_id": "e44da85ae08018e21f54601b2141da9aa7e7f32c939c518c086210f851a05305",
+        "true_score": 0.0
+      },
+      "params": {
+        "W": 150,
+        "retract_quorum": 2,
+        "slash_amount": 100
+      },
+      "rejected": [],
+      "result_final": {
+        "invalid_reason": "retract_upheld",
+        "retracted": true,
+        "valid": false
+      },
+      "rogue_verifier": "8828d084fb5a6ee766aef42da29ad964c3f29eb350db04ff9bdf198a5d7f53b3",
+      "rogue_worker": "eb7ef4fe46da1ed7d9b3c3068ec993ce30dc1927495b83c35c3bd8f05fb5b1f8",
+      "slashed": {
+        "8828d084fb5a6ee766aef42da29ad964c3f29eb350db04ff9bdf198a5d7f53b3": 100,
+        "eb7ef4fe46da1ed7d9b3c3068ec993ce30dc1927495b83c35c3bd8f05fb5b1f8": 100
+      },
+      "stakes": {
+        "8828d084fb5a6ee766aef42da29ad964c3f29eb350db04ff9bdf198a5d7f53b3": 0,
+        "eb7ef4fe46da1ed7d9b3c3068ec993ce30dc1927495b83c35c3bd8f05fb5b1f8": 0
+      },
+      "task_id": "ab3a194b1814b6c5b13710a70bfe94229cff0959354a16ff174c17f1765f7c8d",
+      "trust_trace": {
+        "after_colluding_verify_provisional": 0.5,
+        "after_result_no_verify": 0.0,
+        "after_retracts_quorum": 0.0
+      },
+      "upheld_retracts": [
+        {
+          "quorum": 2,
+          "slash_amount": 100,
+          "slashed": "eb7ef4fe46da1ed7d9b3c3068ec993ce30dc1927495b83c35c3bd8f05fb5b1f8",
+          "target_author": "eb7ef4fe46da1ed7d9b3c3068ec993ce30dc1927495b83c35c3bd8f05fb5b1f8",
+          "target_id": "e44da85ae08018e21f54601b2141da9aa7e7f32c939c518c086210f851a05305",
+          "target_kind": "result",
+          "truth_score": 0.0,
+          "vote_authors": [
+            "c5a5c61c0b4782800c0c9c089f1f4aeddda85119780d9299e161d7d0321e76c4",
+            "08add0b35f42d34a4b41e0a556363a50d5c6516a1532da8e1e4571d911bf50f0"
+          ]
+        },
+        {
+          "quorum": 2,
+          "slash_amount": 100,
+          "slashed": "8828d084fb5a6ee766aef42da29ad964c3f29eb350db04ff9bdf198a5d7f53b3",
+          "target_author": "8828d084fb5a6ee766aef42da29ad964c3f29eb350db04ff9bdf198a5d7f53b3",
+          "target_id": "b032e367abb2f8c2633b51d928a7228c4a79f12088ac0605b494bf1803350886",
+          "target_kind": "verify",
+          "truth_score": 0.0,
+          "vote_authors": [
+            "c5a5c61c0b4782800c0c9c089f1f4aeddda85119780d9299e161d7d0321e76c4",
+            "08add0b35f42d34a4b41e0a556363a50d5c6516a1532da8e1e4571d911bf50f0"
+          ]
+        }
+      ]
+    }
+  },
+  "schema": "qwg/agent-worker-sim/1",
+  "spec": "SPEC v4 sections 12+13 / REBUILD v0.1: Skydives/Antigravity/pi are ordinary cairn workers",
+  "worker": "w26_skydive_worker"
+}

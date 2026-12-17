@@ -1,0 +1,114 @@
+{
+  "name": "amd_vulkan",
+  "url": "http://127.0.0.1:8080/completion",
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 100,
+      "ok": 100,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 4.057,
+      "req_per_s": 24.65,
+      "gen_tokens_per_s": 640.6,
+      "latency_ms": {
+        "mean": 40.53,
+        "p50": 34.19,
+        "p95": 82.19,
+        "p99": 88.18,
+        "max": 145.93
+      },
+      "errors_sample": []
+    },
+    {
+      "concurrency": 4,
+      "requests": 100,
+      "ok": 100,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 1.829,
+      "req_per_s": 54.68,
+      "gen_tokens_per_s": 1381.8,
+      "latency_ms": {
+        "mean": 71.43,
+        "p50": 55.64,
+        "p95": 168.18,
+        "p99": 183.56,
+        "max": 191.46
+      },
+      "errors_sample": []
+    },
+    {
+      "concurrency": 8,
+      "requests": 100,
+      "ok": 100,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 1.401,
+      "req_per_s": 71.37,
+      "gen_tokens_per_s": 1754.4,
+      "latency_ms": {
+        "mean": 108.54,
+        "p50": 79.97,
+        "p95": 278.17,
+        "p99": 292.22,
+        "max": 307.82
+      },
+      "errors_sample": []
+    },
+    {
+      "concurrency": 16,
+      "requests": 100,
+      "ok": 100,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 1.226,
+      "req_per_s": 81.57,
+      "gen_tokens_per_s": 2008.2,
+      "latency_ms": {
+        "mean": 183.77,
+        "p50": 135.44,
+        "p95": 517.78,
+        "p99": 531.09,
+        "max": 539.48
+      },
+      "errors_sample": []
+    },
+    {
+      "concurrency": 32,
+      "requests": 100,
+      "ok": 100,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 1.28,
+      "req_per_s": 78.14,
+      "gen_tokens_per_s": 1990.3,
+      "latency_ms": {
+        "mean": 347.44,
+        "p50": 288.87,
+        "p95": 931.53,
+        "p99": 992.26,
+        "max": 993.81
+      },
+      "errors_sample": []
+    },
+    {
+      "concurrency": 64,
+      "requests": 100,
+      "ok": 100,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 0.917,
+      "req_per_s": 109.02,
+      "gen_tokens_per_s": 2714.7,
+      "latency_ms": {
+        "mean": 387.33,
+        "p50": 341.37,
+        "p95": 863.96,
+        "p99": 870.26,
+        "max": 871.31
+      },
+      "errors_sample": []
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "adapter_hash": "cde355508ca4e27b37a30030b7ec4a0eaeaaed1f1bb3d1990a657b6ba59c358c",
+  "base_hash": "df073eeab6bd662a5e992d31714c020acabe0af968b560e3035a6f5f08783174",
+  "domain": "solana-idl",
+  "eval": {
+    "canary": {
+      "abs_drift": 0.01029,
+      "adapter_loss": 5.543668,
+      "base_loss": 5.601308,
+      "n": 6,
+      "passed": true,
+      "signed_drift": -0.01029
+    },
+    "drift": {
+      "abs_drift": 0.003988,
+      "adapter_loss": 5.601314,
+      "base_loss": 5.623742,
+      "n": 5,
+      "passed": true,
+      "signed_drift": -0.003988,
+      "threshold": 0.02
+    },
+    "gates": {
+      "canary": true,
+      "drift": true,
+      "held_out": true
+    },
+    "held_out": {
+      "adapter_loss": 5.456105,
+      "base_loss": 5.616607,
+      "delta_loss": -0.160502,
+      "improved": true,
+      "n": 3,
+      "passed": true,
+      "relative_change": -0.028576
+    },
+    "passed": true
+  },
+  "expert_id": "exp_856a8ab8ddb27c8e",
+  "fingerprint": {
+    "hash": "a91e865ae6ac73101af4420e817ada7f9cadaeffad514dabd61f2f647f417956",
+    "method": "placeholder.svd_ba"
+  },
+  "job_id": "job_d81967bbdcedb4ad",
+  "job_status": "succeeded",
+  "manifest_hash": "cd6d3427234aa85781e1c06bb8b18b3bbea86602b427b425767bb00514ebc8df",
+  "ok": true,
+  "promoted": true,
+  "promotion_slot": 1000,
+  "stages": [
+    {
+      "ms": 0.96,
+      "ok": true,
+      "stage": "validate"
+    },
+    {
+      "ms": 0.01,
+      "ok": true,
+      "stage": "verify"
+    },
+    {
+      "ms": 232.05,
+      "ok": true,
+      "stage": "train"
+    },
+    {
+      "ms": 3.69,
+      "ok": true,
+      "stage": "eval"
+    },
+    {
+      "ms": 0.54,
+      "ok": true,
+      "stage": "fingerprint"
+    },
+    {
+      "ms": 6.58,
+      "ok": true,
+      "stage": "manifest"
+    },
+    {
+      "ms": 0.89,
+      "ok": true,
+      "stage": "serve"
+    }
+  ],
+  "stored_home": "/Users/stacc/holoio-swarm/workers/w2_ingest/results/cli_demo_home",
+  "train": {
+    "alpha": 4.0,
+    "arm": "lora",
+    "final_train_loss": 5.461422,
+    "initial_train_loss": 5.616387,
+    "lr": 0.004,
+    "method": "lora",
+    "n_held_out": 3,
+    "n_train": 38,
+    "rank": 4,
+    "seed": 7,
+    "steps": 25,
+    "weight_decay": 0.0
+  },
+  "verify": {
+    "dropped_failed_verification": 1,
+    "dropped_unverified": 2,
+    "input": 44,
+    "kept": 41,
+    "paid_but_wrong_dropped": 2,
+    "rule": "only verification.passed == true enters training; payment/paid receipts never count"
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "checkpoint": "results/holoio2_amd_polish.safetensors",
+  "passed": 5,
+  "total": 5,
+  "sections": {
+    "protocol_and_vocab": {
+      "pass": true,
+      "elapsed_s": 0.02,
+      "cmd_ids": {
+        "dns_q": 20,
+        "http_req": 21,
+        "http_resp": 22,
+        "bt_ext": 23
+      },
+      "reference_targets_checked": 48
+    },
+    "snapshot_load_checkpoint": {
+      "pass": true,
+      "elapsed_s": 0.07,
+      "params": 14371200,
+      "tensors": 75,
+      "config": {
+        "vocab_size": 272,
+        "dim": 384,
+        "n_layers": 8,
+        "n_heads": 6,
+        "n_kv_heads": 6,
+        "ff_dim": 1024,
+        "max_len": 176,
+        "rope_base": 10000.0
+      },
+      "corpus": "v2",
+      "step": "8000",
+      "max_len": "176"
+    },
+    "runtime_init_and_validation": {
+      "pass": true,
+      "elapsed_s": 0.44,
+      "info": {
+        "name": "holoio",
+        "format": "holoio-1",
+        "backend": "mlx",
+        "params": 14371200,
+        "holo_dim": null,
+        "ram_slots": 1024,
+        "ram_width": 32,
+        "step": 8000,
+        "corpus": "v2",
+        "has_circuits": false,
+        "has_holo": false,
+        "requests": 1
+      },
+      "invalid_payloads_rejected": 7,
+      "sanity_dns_q": "example.com -> \\x07example\\x03com\\x00"
+    },
+    "v2_commands_on_snapshot": {
+      "pass": true,
+      "elapsed_s": 13.6,
+      "per_task": {
+        "dns_q": {
+          "ok": 20,
+          "n": 40,
+          "exact_rate": 0.5,
+          "structural_ok": 39
+        },
+        "http_req": {
+          "ok": 40,
+          "n": 40,
+          "exact_rate": 1.0,
+          "structural_ok": 40
+        },
+        "http_resp": {
+          "ok": 40,
+          "n": 40,
+          "exact_rate": 1.0,
+          "structural_ok": 40
+        },
+        "bt_ext": {
+          "ok": 40,
+          "n": 40,
+          "exact_rate": 1.0,
+          "structural_ok": 40
+        },
+        "ctx": {
+          "ok": 12,
+          "n": 40,
+          "exact_rate": 0.3,
+          "structural_ok": 40
+        },
+        "frame": {
+          "ok": 40,
+          "n": 40,
+          "exact_rate": 1.0,
+          "structural_ok": 40
+        }
+      },
+      "overall_ok": 192,
+      "overall_n": 240,
+      "overall_exact_rate": 0.8,
+      "first_misses": {
+        "dns_q": {
+          "src": "7a7a7a736a692e6f78646a66752e616e7878776e",
+          "want": "067a7a7a736a69066f78646a667506616e7878776e00",
+          "got": "067a7a7a7a7a736a69056f78646a667507616e7878776e00"
+        },
+        "ctx": {
+          "src": "857822065fbac8f5833285",
+          "want": "7822065f",
+          "got": "c8f58332"
+        }
+      },
+      "note": "exact rates are greedy exact-match on fixed_eval_set(seed=3003, per_task=40)"
+    },
+    "backend_parity_v2": {
+      "pass": true,
+      "elapsed_s": 4.43,
+      "parity": "4/4",
+      "cases": {
+        "dns_q": {
+          "len": 13,
+          "equal": true
+        },
+        "http_req": {
+          "len": 70,
+          "equal": true
+        },
+        "http_resp": {
+          "len": 80,
+          "equal": true
+        },
+        "bt_ext": {
+          "len": 50,
+          "equal": true
+        }
+      }
+    }
+  }
+}

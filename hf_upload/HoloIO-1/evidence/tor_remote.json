@@ -1,0 +1,17 @@
+{
+  "ts": 1797466366.618332,
+  "source_node": "amd",
+  "source_host": "100.116.59.23",
+  "seed_hex": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
+  "circuit_hostname": "htgsihh7zgzwdacexf6qg3mgcrmt3cybpq2a6hpoq5ztqvixmvfsolyd.onion",
+  "pubkey_hex": "3ccd241cffc9b3618044b97d036d8614593d8b017c340f1dee8773385517654b",
+  "tor_written_hostname": "htgsihh7zgzwdacexf6qg3mgcrmt3cybpq2a6hpoq5ztqvixmvfsolyd.onion",
+  "accepted_by_real_tor": true,
+  "node_ms": 81.82,
+  "tor_log_tail": [
+    "Dec 16 20:12:46.000 [notice] Bootstrapped 0% (starting): Starting",
+    "Dec 16 20:12:46.000 [notice] Starting with guard context \"default\"",
+    "Dec 16 20:12:46.000 [notice] Delaying directory fetches: DisableNetwork is set.",
+    "Dec 16 20:12:46.000 [notice] Catching signal TERM, exiting cleanly."
+  ]
+}

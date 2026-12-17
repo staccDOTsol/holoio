@@ -1,0 +1,21 @@
+{
+  "adapter_hash": "cde355508ca4e27b37a30030b7ec4a0eaeaaed1f1bb3d1990a657b6ba59c358c",
+  "adapter_hash_verified": true,
+  "base_hash": "df073eeab6bd662a5e992d31714c020acabe0af968b560e3035a6f5f08783174",
+  "bytes": {
+    "adapter": 6316,
+    "manifest": 4773
+  },
+  "domain": "solana-idl",
+  "expert_id": "exp_856a8ab8ddb27c8e",
+  "files": {
+    "adapter": "/Users/stacc/holoio-swarm/workers/w2_ingest/results/cli_demo_home/pulled/exp_856a8ab8ddb27c8e/adapter.npz",
+    "manifest": "/Users/stacc/holoio-swarm/workers/w2_ingest/results/cli_demo_home/pulled/exp_856a8ab8ddb27c8e/manifest.json"
+  },
+  "manifest_hash": "cd6d3427234aa85781e1c06bb8b18b3bbea86602b427b425767bb00514ebc8df",
+  "manifest_signature_verified": true,
+  "promotion_slot": 1000,
+  "pulled_at": "2026-12-17T00:54:19.129323Z",
+  "pulled_dir": "/Users/stacc/holoio-swarm/workers/w2_ingest/results/cli_demo_home/pulled/exp_856a8ab8ddb27c8e",
+  "slot_checked": null
+}

@@ -1,0 +1,243 @@
+{
+  "active_expert_for_domain": "exp_856a8ab8ddb27c8e",
+  "adapter_hash": "cde355508ca4e27b37a30030b7ec4a0eaeaaed1f1bb3d1990a657b6ba59c358c",
+  "base_hash": "df073eeab6bd662a5e992d31714c020acabe0af968b560e3035a6f5f08783174",
+  "created_at": "2026-12-17T00:54:18.959074Z",
+  "domain": "solana-idl",
+  "eval": {
+    "canary": {
+      "abs_drift": 0.01029,
+      "adapter_loss": 5.543668,
+      "base_loss": 5.601308,
+      "n": 6,
+      "passed": true,
+      "signed_drift": -0.01029
+    },
+    "drift": {
+      "abs_drift": 0.003988,
+      "adapter_loss": 5.601314,
+      "base_loss": 5.623742,
+      "n": 5,
+      "passed": true,
+      "signed_drift": -0.003988,
+      "threshold": 0.02
+    },
+    "gates": {
+      "canary": true,
+      "drift": true,
+      "held_out": true
+    },
+    "held_out": {
+      "adapter_loss": 5.456105,
+      "base_loss": 5.616607,
+      "delta_loss": -0.160502,
+      "improved": true,
+      "n": 3,
+      "passed": true,
+      "relative_change": -0.028576
+    },
+    "passed": true
+  },
+  "expert_id": "exp_856a8ab8ddb27c8e",
+  "fingerprint": {
+    "dim": 48,
+    "hash": "a91e865ae6ac73101af4420e817ada7f9cadaeffad514dabd61f2f647f417956",
+    "method": "placeholder.svd_ba"
+  },
+  "found": true,
+  "is_active": true,
+  "job": null,
+  "lineage": [],
+  "manifest": {
+    "adapter_hash": "cde355508ca4e27b37a30030b7ec4a0eaeaaed1f1bb3d1990a657b6ba59c358c",
+    "artifact": {
+      "kind": "examples",
+      "name": "sample_solana_idl.jsonl",
+      "sha256": "a4398088d085d52537da4436bb69b01b59c643f83cb3728f69ce87d762e59589"
+    },
+    "base_hash": "df073eeab6bd662a5e992d31714c020acabe0af968b560e3035a6f5f08783174",
+    "created_at": "2026-12-17T00:54:18.959074Z",
+    "domain": "solana-idl",
+    "eval_report": {
+      "base_hash": "df073eeab6bd662a5e992d31714c020acabe0af968b560e3035a6f5f08783174",
+      "canary": {
+        "abs_drift": 0.01029,
+        "adapter_loss": 5.543668,
+        "base_loss": 5.601308,
+        "n": 6,
+        "passed": true,
+        "signed_drift": -0.01029
+      },
+      "drift": {
+        "abs_drift": 0.003988,
+        "adapter_loss": 5.601314,
+        "base_loss": 5.623742,
+        "n": 5,
+        "passed": true,
+        "signed_drift": -0.003988,
+        "threshold": 0.02
+      },
+      "drift_method": "drift = abs(after-before)/before on the pool reference probes and canaries; gate is faithful to the <2% SPEC budget",
+      "gates": {
+        "canary": true,
+        "drift": true,
+        "held_out": true
+      },
+      "held_out": {
+        "adapter_loss": 5.456105,
+        "base_loss": 5.616607,
+        "delta_loss": -0.160502,
+        "improved": true,
+        "n": 3,
+        "passed": true,
+        "relative_change": -0.028576
+      },
+      "max_drift": 0.02,
+      "notes": "tiny 272-vocab byte LM demo; base weights are deterministic from base_hash, so absolute losses are not a capability claim \u2014 gates only test trainability and bounded drift between base and adapter",
+      "passed": true,
+      "probes": {
+        "canary_probes_hash": "1074a4c218bc0b471b9038539881187a1a5355e0638d35df30e4df00606e49ea",
+        "reference_probes_hash": "e9bb2e8ed8904eeb1e55fa3f143c63fdc3b3ff8d649373e30abf8dc6f2ba801f"
+      },
+      "schema": "holoio.swarm.eval_report/1"
+    },
+    "expert_id": "exp_856a8ab8ddb27c8e",
+    "fingerprint": {
+      "adapter_hash": "cde355508ca4e27b37a30030b7ec4a0eaeaaed1f1bb3d1990a657b6ba59c358c",
+      "dim": 48,
+      "hash": "a91e865ae6ac73101af4420e817ada7f9cadaeffad514dabd61f2f647f417956",
+      "method": "placeholder.svd_ba",
+      "singular_values_top4": [
+        4.460106504677075,
+        0.13017860387671365,
+        0.030819730519201945,
+        0.019799100749943722
+      ],
+      "update_frobenius": 4.462156,
+      "vector": [
+        0.14161811769008636,
+        0.14376729726791382,
+        0.12420468777418137,
+        0.15155914425849915,
+        0.1432894915342331,
+        -0.15351344645023346,
+        0.157028928399086,
+        0.0028829469811171293,
+        -0.14733827114105225,
+        0.1444777250289917,
+        -0.046608518809080124,
+        -0.12865151464939117,
+        -0.131259948015213,
+        0.1651875376701355,
+        -0.15762017667293549,
+        -0.1383141130208969,
+        -0.12398373335599899,
+        -0.14817257225513458,
+        -0.15233810245990753,
+        0.15503405034542084,
+        -0.08747035264968872,
+        0.15624520182609558,
+        0.17419807612895966,
+        0.158564031124115,
+        0.15254780650138855,
+        -0.15246272087097168,
+        -0.013318164274096489,
+        0.1168484315276146,
+        -0.15160658955574036,
+        0.1555691808462143,
+        0.15590251982212067,
+        0.15746138989925385,
+        -0.16252563893795013,
+        0.1679677516222,
+        -0.16691584885120392,
+        -0.13636434078216553,
+        -0.14362461864948273,
+        -0.15595780313014984,
+        0.15901416540145874,
+        0.16729316115379333,
+        -0.15877284109592438,
+        -0.15732602775096893,
+        0.14900356531143188,
+        -0.16761840879917145,
+        0.12048313021659851,
+        -0.14594529569149017,
+        -0.14470650255680084,
+        0.13130728900432587
+      ]
+    },
+    "lineage": [],
+    "manifest_hash": "cd6d3427234aa85781e1c06bb8b18b3bbea86602b427b425767bb00514ebc8df",
+    "owner": "did:holo:dev",
+    "parent": null,
+    "promotion": {
+      "finality": "mock",
+      "finalized": true,
+      "promoted_at": "2026-12-17T00:54:18.963554Z",
+      "slot": 1000,
+      "status": "promoted"
+    },
+    "schema": "holoio.swarm.manifest/0.3",
+    "signature": {
+      "alg": "ed25519",
+      "key": "89ca9f555dad9925f2ca11b5019b8d97b25cd04c49f1cbadfbfc574023b0ed27",
+      "mock": true,
+      "value": "b94e2bd0c33d5250763f3f094ecb709aac75e0621277527b1b5041096d56d636de1a82f495bc729354c05fa7ad439c0f3424e012deac52235de376a150991605"
+    },
+    "train": {
+      "alpha": 4.0,
+      "arm": "lora",
+      "final_train_loss": 5.461422,
+      "initial_train_loss": 5.616387,
+      "lr": 0.004,
+      "method": "lora",
+      "n_held_out": 3,
+      "n_train": 38,
+      "rank": 4,
+      "seed": 7,
+      "steps": 25,
+      "weight_decay": 0.0
+    },
+    "trust": {
+      "bootstrap": true,
+      "ema_verified_correct": 0.0,
+      "note": "trust is updated only by verified-correct receipts (SPEC \u00a76); ingestion does not raise trust",
+      "verified_calls": 0
+    }
+  },
+  "manifest_hash": "cd6d3427234aa85781e1c06bb8b18b3bbea86602b427b425767bb00514ebc8df",
+  "owner": "did:holo:dev",
+  "parent": null,
+  "promotion": {
+    "finality": "mock",
+    "finalized": true,
+    "promoted_at": "2026-12-17T00:54:18.963554Z",
+    "slot": 1000,
+    "status": "promoted"
+  },
+  "signature": {
+    "alg": "ed25519",
+    "key": "89ca9f555dad9925f2ca11b5019b8d97b25cd04c49f1cbadfbfc574023b0ed27",
+    "mock": true,
+    "verified": true
+  },
+  "train": {
+    "alpha": 4.0,
+    "arm": "lora",
+    "final_train_loss": 5.461422,
+    "initial_train_loss": 5.616387,
+    "lr": 0.004,
+    "method": "lora",
+    "n_held_out": 3,
+    "n_train": 38,
+    "rank": 4,
+    "seed": 7,
+    "steps": 25,
+    "weight_decay": 0.0
+  },
+  "trust": {
+    "bootstrap": true,
+    "ema_verified_correct": 0.0,
+    "note": "trust is updated only by verified-correct receipts (SPEC \u00a76); ingestion does not raise trust",
+    "verified_calls": 0
+  }
+}

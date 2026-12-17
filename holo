@@ -1,0 +1,16 @@
+#!/bin/sh
+# holo — HoloIO Swarm CLI launcher (executable module 'holo').
+# Uses $HOLO_PYTHON if set, else the project venv, else python3.
+set -e
+DIR="$(cd "$(dirname "$0")" && pwd)"
+PY="${HOLO_PYTHON:-}"
+if [ -z "$PY" ]; then
+  if [ -x "/Users/stacc/holoio/.venv/bin/python" ]; then
+    PY="/Users/stacc/holoio/.venv/bin/python"
+  elif [ -x "$DIR/.venv/bin/python" ]; then
+    PY="$DIR/.venv/bin/python"
+  else
+    PY="$(command -v python3)"
+  fi
+fi
+PYTHONPATH="$DIR${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m swarm.cli "$@"

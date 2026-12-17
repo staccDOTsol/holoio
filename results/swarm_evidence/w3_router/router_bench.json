@@ -1,0 +1,84 @@
+{
+  "accuracy": {
+    "arrow": 0.754167,
+    "arrow_gks": 0.983333,
+    "base": 0.345833,
+    "delta_gks_minus_arrow": 0.229167,
+    "delta_gks_minus_base": 0.6375
+  },
+  "batched_grouped_correctness": {
+    "allclose_atol_1e-10": true,
+    "max_abs_diff_grouped_vs_sequential": 3.552713678800501e-15,
+    "total_tokens": 313,
+    "trials": 10
+  },
+  "config": {
+    "d": 24,
+    "gen_scale": 12.0,
+    "n_adapters": 4,
+    "n_classes": 4,
+    "n_domains": 4,
+    "n_test_per_domain": 60,
+    "n_train_per_domain": 120,
+    "noise": 0.28,
+    "seed": 20261217,
+    "task_scale": 4.0,
+    "test_slot_range": [
+      10000,
+      10239
+    ],
+    "top_k": 1,
+    "train_slot_range": [
+      0,
+      479
+    ]
+  },
+  "disclaimer": "Synthetic data; LoRA updates constructed from orthonormal directions, not gradient-trained. Held-out later slots; 4 same-base adapters.",
+  "gating_ablation": {
+    "accuracy_with_unverified_present": 0.983333,
+    "gated_ids": [
+      "unverified-adversary"
+    ],
+    "n_gated_out": 1,
+    "route_accuracy_with_unverified_present": 0.979167,
+    "same_as_arrow_gks": true,
+    "unverified_selected_count": 0
+  },
+  "kind": "synthetic-slot-benchmark",
+  "numpy_version": "2.5.5",
+  "prototype_diagnostics": {
+    "gks_mean_offdiag_abs_cos": 0.03388,
+    "raw_mean_offdiag_abs_cos": 0.968113
+  },
+  "routing_accuracy_top1": {
+    "arrow": 0.595833,
+    "arrow_gks": 0.979167
+  },
+  "top_k_2_sensitivity": {
+    "accuracy": {
+      "arrow": 0.7375,
+      "arrow_gks": 0.979167
+    },
+    "routing_accuracy_top1": {
+      "arrow": 0.595833,
+      "arrow_gks": 0.979167
+    }
+  },
+  "trust_ablation_after_gating": {
+    "delta_trust_on_minus_off": 0.133333,
+    "experts": [
+      "low-trust-noisy",
+      "adapter-0-overlap",
+      "adapter-1",
+      "adapter-2",
+      "adapter-3"
+    ],
+    "low_trust_selected_off": 33,
+    "low_trust_selected_on": 0,
+    "note": "All experts verified. Low-trust expert (trust=0.1) has the domain-0 prototype direction and a wrong-class update; tested as a separate extension with top_k=1.",
+    "trust_off_accuracy": 0.85,
+    "trust_off_route_accuracy": 0.85,
+    "trust_on_accuracy": 0.983333,
+    "trust_on_route_accuracy": 0.983333
+  }
+}

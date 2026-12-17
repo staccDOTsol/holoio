@@ -1,0 +1,174 @@
+{
+  "name": "holoio1_amd_128gb_numpy",
+  "host": "100.116.59.23",
+  "info": {
+    "name": "amd",
+    "format": "holoio-1",
+    "backend": "numpy",
+    "params": 5254400,
+    "holo_dim": 2048,
+    "ram_slots": 1024,
+    "ram_width": 32,
+    "step": 15500,
+    "requests": 1
+  },
+  "note": "",
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 48,
+      "ok": 48,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 23.682,
+      "req_per_s": 2.03,
+      "latency_ms": {
+        "mean": 493.25,
+        "p50": 105.72,
+        "p95": 3017.33,
+        "p99": 3248.48,
+        "max": 3402.36
+      },
+      "per_task": {
+        "bt_hs": "4/4",
+        "bt_msg": "4/4",
+        "ctx": "4/4",
+        "echo": "4/4",
+        "frame": "4/4",
+        "holo": "4/4",
+        "mem": "4/4",
+        "onion": "4/4",
+        "tcp_synack": "4/4",
+        "tracker": "4/4",
+        "udp_echo": "4/4",
+        "xmem_stats": "4/4"
+      },
+      "samples": []
+    },
+    {
+      "concurrency": 4,
+      "requests": 48,
+      "ok": 48,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 22.682,
+      "req_per_s": 2.12,
+      "latency_ms": {
+        "mean": 1889.34,
+        "p50": 1074.09,
+        "p95": 4699.09,
+        "p99": 4901.78,
+        "max": 5012.52
+      },
+      "per_task": {
+        "bt_hs": "4/4",
+        "bt_msg": "4/4",
+        "ctx": "4/4",
+        "echo": "4/4",
+        "frame": "4/4",
+        "holo": "4/4",
+        "mem": "4/4",
+        "onion": "4/4",
+        "tcp_synack": "4/4",
+        "tracker": "4/4",
+        "udp_echo": "4/4",
+        "xmem_stats": "4/4"
+      },
+      "samples": []
+    },
+    {
+      "concurrency": 16,
+      "requests": 48,
+      "ok": 48,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 20.191,
+      "req_per_s": 2.38,
+      "latency_ms": {
+        "mean": 6076.64,
+        "p50": 4536.68,
+        "p95": 15819.26,
+        "p99": 17346.37,
+        "max": 17352.72
+      },
+      "per_task": {
+        "bt_hs": "4/4",
+        "bt_msg": "4/4",
+        "ctx": "4/4",
+        "echo": "4/4",
+        "frame": "4/4",
+        "holo": "4/4",
+        "mem": "4/4",
+        "onion": "4/4",
+        "tcp_synack": "4/4",
+        "tracker": "4/4",
+        "udp_echo": "4/4",
+        "xmem_stats": "4/4"
+      },
+      "samples": []
+    },
+    {
+      "concurrency": 32,
+      "requests": 48,
+      "ok": 48,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 23.221,
+      "req_per_s": 2.07,
+      "latency_ms": {
+        "mean": 11916.59,
+        "p50": 10039.15,
+        "p95": 21623.94,
+        "p99": 22030.51,
+        "max": 22036.72
+      },
+      "per_task": {
+        "bt_hs": "4/4",
+        "bt_msg": "4/4",
+        "ctx": "4/4",
+        "echo": "4/4",
+        "frame": "4/4",
+        "holo": "4/4",
+        "mem": "4/4",
+        "onion": "4/4",
+        "tcp_synack": "4/4",
+        "tracker": "4/4",
+        "udp_echo": "4/4",
+        "xmem_stats": "4/4"
+      },
+      "samples": []
+    },
+    {
+      "concurrency": 64,
+      "requests": 48,
+      "ok": 48,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 18.536,
+      "req_per_s": 2.59,
+      "latency_ms": {
+        "mean": 11671.25,
+        "p50": 13117.1,
+        "p95": 18272.91,
+        "p99": 18529.84,
+        "max": 18530.81
+      },
+      "per_task": {
+        "bt_hs": "4/4",
+        "bt_msg": "4/4",
+        "ctx": "4/4",
+        "echo": "4/4",
+        "frame": "4/4",
+        "holo": "4/4",
+        "mem": "4/4",
+        "onion": "4/4",
+        "tcp_synack": "4/4",
+        "tracker": "4/4",
+        "udp_echo": "4/4",
+        "xmem_stats": "4/4"
+      },
+      "samples": []
+    }
+  ],
+  "total_wall_s": 108.32
+}

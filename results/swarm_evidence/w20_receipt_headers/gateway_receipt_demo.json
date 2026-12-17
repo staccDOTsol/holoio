@@ -1,0 +1,285 @@
+{
+  "aichat_inference": {
+    "dropped_model": {
+      "body": {
+        "error": "model_not_in_manifest",
+        "model": "qwen-draft-v3"
+      },
+      "receipt_header": null,
+      "requested": "qwen-draft-v3",
+      "status": 404
+    },
+    "micro_pow": {
+      "header_bytes": 532,
+      "payment_proof": {
+        "bits": 8,
+        "challenge": "e405583ae8bc812e658114fb48714b509f859a1403f3ef289e4478211f8793e6",
+        "nonce": 179
+      },
+      "receipt": {
+        "body": "117ad0ee750a530cb5b0b6635a32f5206c1b536be21ecc91c346c89eb317f65a",
+        "f": "holo-f/1",
+        "id": "inference-0002",
+        "kind": "inference",
+        "payment": {
+          "bits": 8,
+          "challenge": "e405583ae8bc812e658114fb48714b509f859a1403f3ef289e4478211f8793e6",
+          "method": "micro_pow",
+          "nonce": 179
+        },
+        "slot": 350000123,
+        "v": "holo/receipt/1",
+        "verification": {
+          "ref": null,
+          "status": "unverified"
+        }
+      },
+      "receipt_header": "hr1.node-w20-demo.eyJib2R5IjoiMTE3YWQwZWU3NTBhNTMwY2I1YjBiNjYzNWEzMmY1MjA2YzFiNTM2YmUyMWVjYzkxYzM0NmM4OWViMzE3ZjY1YSIsImYiOiJob2xvLWYvMSIsImlkIjoiaW5mZXJlbmNlLTAwMDIiLCJraW5kIjoiaW5mZXJlbmNlIiwicGF5bWVudCI6eyJiaXRzIjo4LCJjaGFsbGVuZ2UiOiJlNDA1NTgzYWU4YmM4MTJlNjU4MTE0ZmI0ODcxNGI1MDlmODU5YTE0MDNmM2VmMjg5ZTQ0NzgyMTFmODc5M2U2IiwibWV0aG9kIjoibWljcm9fcG93Iiwibm9uY2UiOjE3OX0sInNsb3QiOjM1MDAwMDEyMywidiI6ImhvbG8vcmVjZWlwdC8xIiwidmVyaWZpY2F0aW9uIjp7InJlZiI6bnVsbCwic3RhdHVzIjoidW52ZXJpZmllZCJ9fQ.n7SW2oxS-r0Nl5Bc_9JBU7Zf3ZEWYj60lEFFxhHHRpY",
+      "status": 200
+    },
+    "pinned_canonical": {
+      "model": "qwen-solana-v2",
+      "receipt": {
+        "body": "e8b9fe79865771a826a46f484ed9487a8a85abace648e250cf08e36732663946",
+        "f": "holo-f/1",
+        "id": "inference-0004",
+        "kind": "inference",
+        "payment": null,
+        "slot": 350000123,
+        "v": "holo/receipt/1",
+        "verification": {
+          "ref": null,
+          "status": "unverified"
+        }
+      },
+      "status": 200
+    },
+    "tamper_rejected": true,
+    "unpaid": {
+      "header_bytes": 374,
+      "model": "qwen-ftl-v1",
+      "receipt": {
+        "body": "0e55f00c0756824ec9157fef6585902b45c935e99d0a5c67b590a5d9a02063ae",
+        "f": "holo-f/1",
+        "id": "inference-0001",
+        "kind": "inference",
+        "payment": null,
+        "slot": 350000123,
+        "v": "holo/receipt/1",
+        "verification": {
+          "ref": null,
+          "status": "unverified"
+        }
+      },
+      "receipt_header": "hr1.node-w20-demo.eyJib2R5IjoiMGU1NWYwMGMwNzU2ODI0ZWM5MTU3ZmVmNjU4NTkwMmI0NWM5MzVlOTlkMGE1YzY3YjU5MGE1ZDlhMDIwNjNhZSIsImYiOiJob2xvLWYvMSIsImlkIjoiaW5mZXJlbmNlLTAwMDEiLCJraW5kIjoiaW5mZXJlbmNlIiwicGF5bWVudCI6bnVsbCwic2xvdCI6MzUwMDAwMTIzLCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.PFcIPxP1guyRiuV5dVNQcG-pUYAno_Vb0I3DZV-xBnA",
+      "route": {
+        "candidates": [
+          "qwen-ftl-v1",
+          "qwen-solana-v1",
+          "qwen-solana-v2"
+        ],
+        "expert": "qwen-ftl-v1",
+        "gated_out": [
+          "qwen-draft-v3"
+        ],
+        "method": "arrow_stub+trust",
+        "scores": {
+          "qwen-ftl-v1": 1.7334645895606882,
+          "qwen-solana-v1": 1.6854403302794156,
+          "qwen-solana-v2": 0.7109604116650572
+        },
+        "weights": {
+          "qwen-ftl-v1": 0.547877122524225,
+          "qwen-solana-v1": 0.4521228774757749
+        }
+      },
+      "status": 200
+    },
+    "wrong_key_rejected": true,
+    "x402": {
+      "header_bytes": 498,
+      "receipt": {
+        "body": "728adc28085d418ca92e1d06e02ebb850059660d50f7129eb49db6ae08729088",
+        "f": "holo-f/1",
+        "id": "inference-0003",
+        "kind": "inference",
+        "payment": {
+          "amount": "2500",
+          "method": "x402",
+          "payer": "0xalice",
+          "resource": "/v1/inference",
+          "tx": "mocktx-0001"
+        },
+        "slot": 350000123,
+        "v": "holo/receipt/1",
+        "verification": {
+          "ref": null,
+          "status": "unverified"
+        }
+      },
+      "receipt_header": "hr1.node-w20-demo.eyJib2R5IjoiNzI4YWRjMjgwODVkNDE4Y2E5MmUxZDA2ZTAyZWJiODUwMDU5NjYwZDUwZjcxMjllYjQ5ZGI2YWUwODcyOTA4OCIsImYiOiJob2xvLWYvMSIsImlkIjoiaW5mZXJlbmNlLTAwMDMiLCJraW5kIjoiaW5mZXJlbmNlIiwicGF5bWVudCI6eyJhbW91bnQiOiIyNTAwIiwibWV0aG9kIjoieDQwMiIsInBheWVyIjoiMHhhbGljZSIsInJlc291cmNlIjoiL3YxL2luZmVyZW5jZSIsInR4IjoibW9ja3R4LTAwMDEifSwic2xvdCI6MzUwMDAwMTIzLCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.PzkEPjktEFTkzpXSu3Vi2PoT7DUND7SPcTqNWUgzDZU",
+      "status": 200
+    }
+  },
+  "aichat_models": {
+    "headers": {
+      "X-Holo-F": "holo-f/1",
+      "X-Holo-Manifest-Digest": "dd31ae5a67aff612a7f81b5bbdf71d2883abae84be4aec248b425e0cf8115f19",
+      "X-Holo-Manifest-Slot": "350000123"
+    },
+    "manifest_digest_matches": true,
+    "returned_model_ids": [
+      "qwen-ftl-v1",
+      "qwen-solana-v1",
+      "qwen-solana-v2"
+    ],
+    "status": 200
+  },
+  "all_checks_pass": true,
+  "checks": {
+    "dropped_model_not_in_manifest": true,
+    "micro_pow_fills_payment_only": true,
+    "models_only_canonical": true,
+    "paid_but_wrong_rejected": true,
+    "payment_does_not_change_verified_trust": true,
+    "payment_does_not_move_unverified_trust": true,
+    "pinned_canonical_model_served": true,
+    "receipt_body_binds_response": true,
+    "rpc_idempotency_conflict_409": true,
+    "rpc_idempotency_no_double_charge": true,
+    "rpc_idempotent_replay_same_receipt": true,
+    "rpc_requires_x402": true,
+    "same_header_codec_decodes_both": true,
+    "same_schema_inference_and_rpc": true,
+    "single_line_compact_header": true,
+    "tampered_header_rejected": true,
+    "unpaid_inference_allowed": true,
+    "verification_independent_of_payment": true,
+    "wrong_key_rejected": true,
+    "x402_fills_payment_only": true,
+    "x402_proof_replay_rejected": true
+  },
+  "holo_gw_rpc": {
+    "header_bytes": 466,
+    "idempotency_conflict": {
+      "body": {
+        "error": "idempotency_conflict"
+      },
+      "status": 409
+    },
+    "idempotent_replay": {
+      "replayed_header": "true",
+      "same_receipt": true,
+      "same_receipt_header": true,
+      "x402_charges_after_replay": 1
+    },
+    "missing_payment": {
+      "body": {
+        "error": "payment_required"
+      },
+      "status": 402
+    },
+    "receipt": {
+      "body": "c54b9f2ca1e2f191b2eb01f1ca8593dc07043db74afc9c226de104c09cea6427",
+      "f": "holo-f/1",
+      "id": "rpc-0001",
+      "kind": "rpc",
+      "payment": {
+        "amount": "500",
+        "method": "x402",
+        "payer": "0xbob",
+        "resource": "/rpc",
+        "tx": "mocktx-0001"
+      },
+      "slot": 350000123,
+      "v": "holo/receipt/1",
+      "verification": {
+        "ref": null,
+        "status": "unverified"
+      }
+    },
+    "receipt_header": "hr1.node-w20-demo.eyJib2R5IjoiYzU0YjlmMmNhMWUyZjE5MWIyZWIwMWYxY2E4NTkzZGMwNzA0M2RiNzRhZmM5YzIyNmRlMTA0YzA5Y2VhNjQyNyIsImYiOiJob2xvLWYvMSIsImlkIjoicnBjLTAwMDEiLCJraW5kIjoicnBjIiwicGF5bWVudCI6eyJhbW91bnQiOiI1MDAiLCJtZXRob2QiOiJ4NDAyIiwicGF5ZXIiOiIweGJvYiIsInJlc291cmNlIjoiL3JwYyIsInR4IjoibW9ja3R4LTAwMDEifSwic2xvdCI6MzUwMDAwMTIzLCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.unrJIV7HNPND1ZVa_Bfa3OrNU8MtYJFrDIodIJE-k6w",
+    "result": 350000123,
+    "same_schema_as_inference": true,
+    "status": 200,
+    "x402_token_replay": {
+      "body": {
+        "detail": "x402 proof replay",
+        "error": "payment_required"
+      },
+      "status": 402
+    }
+  },
+  "manifest": {
+    "all_expert_ids": [
+      "qwen-solana-v1",
+      "qwen-solana-v2",
+      "qwen-ftl-v1",
+      "qwen-draft-v3"
+    ],
+    "canonical_expert_ids": [
+      "qwen-ftl-v1",
+      "qwen-solana-v1",
+      "qwen-solana-v2"
+    ],
+    "f": "holo-f/1",
+    "gated_out_ids": [
+      "qwen-draft-v3"
+    ],
+    "manifest_digest": "dd31ae5a67aff612a7f81b5bbdf71d2883abae84be4aec248b425e0cf8115f19",
+    "slot": 350000123
+  },
+  "rebuild_order": [
+    1,
+    5
+  ],
+  "schema": {
+    "canonical_json": "sorted keys, separators=(',',':'), UTF-8",
+    "f_version": "holo-f/1",
+    "header_format": "hr1.<key_id>.<base64url(canonical-json(receipt))>.<base64url(HMAC-SHA256)>",
+    "header_name": "X-Holo-Receipt",
+    "receipt_fields": [
+      "body",
+      "f",
+      "id",
+      "kind",
+      "payment",
+      "slot",
+      "v",
+      "verification"
+    ],
+    "receipt_version": "holo/receipt/1",
+    "slot": 350000123
+  },
+  "trust_separation": {
+    "ledger_paid_final_trust": 0.25,
+    "ledger_paid_rejected": [
+      {
+        "expert": "qwen-solana-v1",
+        "id": "inference-0003",
+        "paid": true,
+        "reason": "verification_unverified"
+      },
+      {
+        "expert": "qwen-solana-v1",
+        "id": "rpc-0001",
+        "paid": true,
+        "reason": "paid_but_wrong"
+      }
+    ],
+    "ledger_paid_training_ids": [
+      "inference-0003"
+    ],
+    "ledger_unpaid_final_trust": 0.5,
+    "paid_but_wrong_delta": -0.25,
+    "paid_but_wrong_training_eligible": false,
+    "paid_trust_after_verified": 0.5,
+    "unpaid_trust_after_verified": 0.5,
+    "unverified_paid_delta": 0.0,
+    "unverified_unpaid_delta": 0.0,
+    "verified_paid_delta": 0.5,
+    "verified_paid_training_eligible": true,
+    "verified_unpaid_delta": 0.5
+  },
+  "worker": "w20_receipt_headers"
+}

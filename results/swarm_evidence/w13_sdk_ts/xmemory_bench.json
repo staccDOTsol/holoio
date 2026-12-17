@@ -1,0 +1,3499 @@
+{
+  "paper": "Beyond RAG for Agent Memory: Retrieval by Decoupling and Aggregation (Hu et al.)",
+  "stream": {
+    "messages": 83,
+    "tokens": 2745,
+    "xmemory_stats": {
+      "messages": 83,
+      "events": 48,
+      "components_total": 80,
+      "components_active": 46,
+      "components_superseded": 34,
+      "groups": 22,
+      "by_kind": {
+        "fact": 3,
+        "update": 15,
+        "preference": 0,
+        "detail": 28
+      }
+    },
+    "ingest_ms": 51.07,
+    "persistence_reload_identical": true
+  },
+  "results": {
+    "flat_rag_bm25_k3": {
+      "name": "flat_rag_bm25_k3",
+      "n_queries": 36,
+      "accuracy": 0.6111,
+      "per_category": {
+        "state": {
+          "acc": 0.2222,
+          "n": 18,
+          "avg_tokens": 62.9
+        },
+        "detail": {
+          "acc": 1.0,
+          "n": 12,
+          "avg_tokens": 50.9
+        },
+        "abstention": {
+          "acc": 1.0,
+          "n": 6,
+          "avg_tokens": 53.5
+        }
+      },
+      "avg_context_tokens": 57.4,
+      "median_context_tokens": 54,
+      "p95_context_tokens": 85,
+      "total_context_tokens": 2065,
+      "avg_retrieval_ms": 0.952,
+      "expansion_rate": 0.0,
+      "abstain_rate": 0.0,
+      "queries_per_1m_prompt_tokens": 17433.4
+    },
+    "flat_rag_vec_k3": {
+      "name": "flat_rag_vec_k3",
+      "n_queries": 36,
+      "accuracy": 0.4167,
+      "per_category": {
+        "state": {
+          "acc": 0.2222,
+          "n": 18,
+          "avg_tokens": 33.2
+        },
+        "detail": {
+          "acc": 0.4167,
+          "n": 12,
+          "avg_tokens": 38.0
+        },
+        "abstention": {
+          "acc": 1.0,
+          "n": 6,
+          "avg_tokens": 31.0
+        }
+      },
+      "avg_context_tokens": 34.4,
+      "median_context_tokens": 25,
+      "p95_context_tokens": 57,
+      "total_context_tokens": 1239,
+      "avg_retrieval_ms": 1.007,
+      "expansion_rate": 0.0,
+      "abstain_rate": 0.0,
+      "queries_per_1m_prompt_tokens": 29055.7
+    },
+    "flat_rag_hybrid_k3": {
+      "name": "flat_rag_hybrid_k3",
+      "n_queries": 36,
+      "accuracy": 0.5833,
+      "per_category": {
+        "state": {
+          "acc": 0.2222,
+          "n": 18,
+          "avg_tokens": 50.2
+        },
+        "detail": {
+          "acc": 0.9167,
+          "n": 12,
+          "avg_tokens": 50.4
+        },
+        "abstention": {
+          "acc": 1.0,
+          "n": 6,
+          "avg_tokens": 66.8
+        }
+      },
+      "avg_context_tokens": 53.1,
+      "median_context_tokens": 53,
+      "p95_context_tokens": 84,
+      "total_context_tokens": 1910,
+      "avg_retrieval_ms": 0.977,
+      "expansion_rate": 0.0,
+      "abstain_rate": 0.0,
+      "queries_per_1m_prompt_tokens": 18848.2
+    },
+    "flat_rag_hybrid_k5": {
+      "name": "flat_rag_hybrid_k5",
+      "n_queries": 36,
+      "accuracy": 0.6389,
+      "per_category": {
+        "state": {
+          "acc": 0.2778,
+          "n": 18,
+          "avg_tokens": 84.1
+        },
+        "detail": {
+          "acc": 1.0,
+          "n": 12,
+          "avg_tokens": 112.6
+        },
+        "abstention": {
+          "acc": 1.0,
+          "n": 6,
+          "avg_tokens": 130.8
+        }
+      },
+      "avg_context_tokens": 101.4,
+      "median_context_tokens": 97,
+      "p95_context_tokens": 138,
+      "total_context_tokens": 3649,
+      "avg_retrieval_ms": 0.96,
+      "expansion_rate": 0.0,
+      "abstain_rate": 0.0,
+      "queries_per_1m_prompt_tokens": 9865.7
+    },
+    "flat_rag_hybrid_k10": {
+      "name": "flat_rag_hybrid_k10",
+      "n_queries": 36,
+      "accuracy": 0.5833,
+      "per_category": {
+        "state": {
+          "acc": 0.1667,
+          "n": 18,
+          "avg_tokens": 241.6
+        },
+        "detail": {
+          "acc": 1.0,
+          "n": 12,
+          "avg_tokens": 296.1
+        },
+        "abstention": {
+          "acc": 1.0,
+          "n": 6,
+          "avg_tokens": 267.0
+        }
+      },
+      "avg_context_tokens": 264.0,
+      "median_context_tokens": 272,
+      "p95_context_tokens": 329,
+      "total_context_tokens": 9503,
+      "avg_retrieval_ms": 0.991,
+      "expansion_rate": 0.0,
+      "abstain_rate": 0.0,
+      "queries_per_1m_prompt_tokens": 3788.3
+    },
+    "flat_rag_hybrid_k20": {
+      "name": "flat_rag_hybrid_k20",
+      "n_queries": 36,
+      "accuracy": 0.5833,
+      "per_category": {
+        "state": {
+          "acc": 0.1667,
+          "n": 18,
+          "avg_tokens": 594.6
+        },
+        "detail": {
+          "acc": 1.0,
+          "n": 12,
+          "avg_tokens": 605.0
+        },
+        "abstention": {
+          "acc": 1.0,
+          "n": 6,
+          "avg_tokens": 518.3
+        }
+      },
+      "avg_context_tokens": 585.4,
+      "median_context_tokens": 576,
+      "p95_context_tokens": 678,
+      "total_context_tokens": 21073,
+      "avg_retrieval_ms": 1.049,
+      "expansion_rate": 0.0,
+      "abstain_rate": 0.0,
+      "queries_per_1m_prompt_tokens": 1708.3
+    },
+    "xmemory_no_expand": {
+      "name": "xmemory_no_expand",
+      "n_queries": 36,
+      "accuracy": 1.0,
+      "per_category": {
+        "state": {
+          "acc": 1.0,
+          "n": 18,
+          "avg_tokens": 22.6
+        },
+        "detail": {
+          "acc": 1.0,
+          "n": 12,
+          "avg_tokens": 33.8
+        },
+        "abstention": {
+          "acc": 1.0,
+          "n": 6,
+          "avg_tokens": 0.0
+        }
+      },
+      "avg_context_tokens": 22.6,
+      "median_context_tokens": 17,
+      "p95_context_tokens": 44,
+      "total_context_tokens": 812,
+      "avg_retrieval_ms": 0.147,
+      "expansion_rate": 0.0,
+      "abstain_rate": 0.1667,
+      "queries_per_1m_prompt_tokens": 44335.0
+    },
+    "xmemory_topdown": {
+      "name": "xmemory_topdown",
+      "n_queries": 36,
+      "accuracy": 1.0,
+      "per_category": {
+        "state": {
+          "acc": 1.0,
+          "n": 18,
+          "avg_tokens": 49.0
+        },
+        "detail": {
+          "acc": 1.0,
+          "n": 12,
+          "avg_tokens": 33.8
+        },
+        "abstention": {
+          "acc": 1.0,
+          "n": 6,
+          "avg_tokens": 0.0
+        }
+      },
+      "avg_context_tokens": 35.8,
+      "median_context_tokens": 17,
+      "p95_context_tokens": 122,
+      "total_context_tokens": 1288,
+      "avg_retrieval_ms": 0.095,
+      "expansion_rate": 0.1667,
+      "abstain_rate": 0.1667,
+      "queries_per_1m_prompt_tokens": 27950.3
+    },
+    "comparison": {
+      "vs_flat_rag_hybrid_k3": {
+        "accuracy_gain_points": 41.67,
+        "context_token_reduction_pct": 32.58
+      },
+      "vs_best_flat_rag": {
+        "best_rag": "flat_rag_hybrid_k5",
+        "accuracy_gain_points": 36.11,
+        "token_reduction_pct_topdown": 64.69,
+        "token_reduction_pct_backbone": 77.71,
+        "throughput_multiplier_same_tokens_per_s_topdown": 2.83,
+        "throughput_multiplier_same_tokens_per_s_backbone": 4.49
+      },
+      "note": "At identical model decode tokens/s and no human in the loop, fewer prompt tokens per query means proportionally more queries answered per second (throughput multiplier)."
+    }
+  },
+  "sample_trace": {
+    "state_query": {
+      "question": "What is Alice's current coffee order?",
+      "expanded": false,
+      "confidence": 0.9662,
+      "abstain": false,
+      "tokens": 11,
+      "context": "current Alice's coffee order is matcha latte",
+      "groups_selected": [
+        "g0",
+        "g13"
+      ]
+    },
+    "detail_query": {
+      "question": "What is Diego's passcode?",
+      "expanded": false,
+      "confidence": 0.9292,
+      "abstain": false,
+      "tokens": 43,
+      "context": "detail: Diego's passcode is 1525\ncurrent Diego's project is Delta\ncurrent Diego's location is Austin\ncurrent Diego's coffee order is flat white\ndetail: Diego's seat is 14C",
+      "groups_selected": [
+        "g14"
+      ]
+    },
+    "abstention_query": {
+      "question": "What is Farid's ring size?",
+      "expanded": false,
+      "confidence": 0.0,
+      "abstain": true,
+      "tokens": 0,
+      "context": ""
+    }
+  },
+  "rows": {
+    "flat_rag_bm25_k3": [
+      {
+        "q": "What is Alice's current coffee order?",
+        "category": "state",
+        "gold": "matcha latte",
+        "pred": "mocha",
+        "ok": false,
+        "tokens": 85,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 19,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Alice live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "toronto",
+        "ok": false,
+        "tokens": 82,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's passcode?",
+        "category": "detail",
+        "gold": "2535",
+        "pred": "2535",
+        "ok": true,
+        "tokens": 54,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's seat?",
+        "category": "detail",
+        "gold": "19b",
+        "pred": "19b",
+        "ok": true,
+        "tokens": 81,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's current coffee order?",
+        "category": "state",
+        "gold": "mocha",
+        "pred": "drip coffee",
+        "ok": false,
+        "tokens": 75,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "cinder",
+        "ok": false,
+        "tokens": 79,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Bob live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "dublin",
+        "ok": false,
+        "tokens": 84,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the four-digit code for Bob?",
+        "category": "detail",
+        "gold": "2584",
+        "pred": "2584",
+        "ok": true,
+        "tokens": 59,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Bob sit?",
+        "category": "detail",
+        "gold": "27a",
+        "pred": "27a",
+        "ok": true,
+        "tokens": 49,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "cortado",
+        "ok": false,
+        "tokens": 84,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "delta",
+        "ok": false,
+        "tokens": 67,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Cara live now?",
+        "category": "state",
+        "gold": "toronto",
+        "pred": "montreal",
+        "ok": false,
+        "tokens": 18,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the entry code for Cara?",
+        "category": "detail",
+        "gold": "2654",
+        "pred": "2654",
+        "ok": true,
+        "tokens": 56,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's seat?",
+        "category": "detail",
+        "gold": "7c",
+        "pred": "7c",
+        "ok": true,
+        "tokens": 54,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's current coffee order?",
+        "category": "state",
+        "gold": "flat white",
+        "pred": "matcha latte",
+        "ok": false,
+        "tokens": 57,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's current project?",
+        "category": "state",
+        "gold": "delta",
+        "pred": "garnet",
+        "ok": false,
+        "tokens": 76,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Diego live now?",
+        "category": "state",
+        "gold": "austin",
+        "pred": "austin",
+        "ok": true,
+        "tokens": 53,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's passcode?",
+        "category": "detail",
+        "gold": "1525",
+        "pred": "1525",
+        "ok": true,
+        "tokens": 26,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Diego sit?",
+        "category": "detail",
+        "gold": "14c",
+        "pred": "14c",
+        "ok": true,
+        "tokens": 53,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "cold brew",
+        "ok": true,
+        "tokens": 58,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's current project?",
+        "category": "state",
+        "gold": "ember",
+        "pred": "ember",
+        "ok": true,
+        "tokens": 53,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Emma live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "berlin",
+        "ok": false,
+        "tokens": 82,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the four-digit code for Emma?",
+        "category": "detail",
+        "gold": "2489",
+        "pred": "2489",
+        "ok": true,
+        "tokens": 53,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's seat?",
+        "category": "detail",
+        "gold": "5b",
+        "pred": "5b",
+        "ok": true,
+        "tokens": 53,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's current coffee order?",
+        "category": "state",
+        "gold": "oat latte",
+        "pred": "cortado",
+        "ok": false,
+        "tokens": 87,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's current project?",
+        "category": "state",
+        "gold": "atlas",
+        "pred": "atlas",
+        "ok": true,
+        "tokens": 20,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Farid live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "montreal",
+        "ok": false,
+        "tokens": 54,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the entry code for Farid?",
+        "category": "detail",
+        "gold": "3591",
+        "pred": "3591",
+        "ok": true,
+        "tokens": 53,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Farid sit?",
+        "category": "detail",
+        "gold": "18a",
+        "pred": "18a",
+        "ok": true,
+        "tokens": 20,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's shoe size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 107,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's blood type?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 47,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's favorite planet?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 42,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's pet name?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 48,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's car model?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 57,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's ring size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 20,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      }
+    ],
+    "flat_rag_vec_k3": [
+      {
+        "q": "What is Alice's current coffee order?",
+        "category": "state",
+        "gold": "matcha latte",
+        "pred": "mocha",
+        "ok": false,
+        "tokens": 51,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 19,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Alice live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "toronto",
+        "ok": false,
+        "tokens": 53,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's passcode?",
+        "category": "detail",
+        "gold": "2535",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 23,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's seat?",
+        "category": "detail",
+        "gold": "19b",
+        "pred": "19b",
+        "ok": true,
+        "tokens": 51,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's current coffee order?",
+        "category": "state",
+        "gold": "mocha",
+        "pred": "mocha",
+        "ok": true,
+        "tokens": 25,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "cinder",
+        "ok": false,
+        "tokens": 19,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Bob live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "dublin",
+        "ok": false,
+        "tokens": 49,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the four-digit code for Bob?",
+        "category": "detail",
+        "gold": "2584",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 53,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Bob sit?",
+        "category": "detail",
+        "gold": "27a",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 23,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 25,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "delta",
+        "ok": false,
+        "tokens": 19,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Cara live now?",
+        "category": "state",
+        "gold": "toronto",
+        "pred": "montreal",
+        "ok": false,
+        "tokens": 18,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the entry code for Cara?",
+        "category": "detail",
+        "gold": "2654",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 60,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's seat?",
+        "category": "detail",
+        "gold": "7c",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 43,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's current coffee order?",
+        "category": "state",
+        "gold": "flat white",
+        "pred": "matcha latte",
+        "ok": false,
+        "tokens": 57,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's current project?",
+        "category": "state",
+        "gold": "delta",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 21,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Diego live now?",
+        "category": "state",
+        "gold": "austin",
+        "pred": "austin",
+        "ok": true,
+        "tokens": 50,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's passcode?",
+        "category": "detail",
+        "gold": "1525",
+        "pred": "1525",
+        "ok": true,
+        "tokens": 26,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Diego sit?",
+        "category": "detail",
+        "gold": "14c",
+        "pred": "14c",
+        "ok": true,
+        "tokens": 53,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "cold brew",
+        "ok": true,
+        "tokens": 28,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's current project?",
+        "category": "state",
+        "gold": "ember",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 21,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Emma live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "berlin",
+        "ok": false,
+        "tokens": 80,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the four-digit code for Emma?",
+        "category": "detail",
+        "gold": "2489",
+        "pred": "2489",
+        "ok": true,
+        "tokens": 53,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's seat?",
+        "category": "detail",
+        "gold": "5b",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 27,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's current coffee order?",
+        "category": "state",
+        "gold": "oat latte",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 23,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's current project?",
+        "category": "state",
+        "gold": "atlas",
+        "pred": "atlas",
+        "ok": true,
+        "tokens": 20,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Farid live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "montreal",
+        "ok": false,
+        "tokens": 19,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the entry code for Farid?",
+        "category": "detail",
+        "gold": "3591",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 24,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Farid sit?",
+        "category": "detail",
+        "gold": "18a",
+        "pred": "18a",
+        "ok": true,
+        "tokens": 20,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's shoe size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 20,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's blood type?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 46,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's favorite planet?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 19,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's pet name?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 55,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's car model?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 23,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's ring size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 23,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      }
+    ],
+    "flat_rag_hybrid_k3": [
+      {
+        "q": "What is Alice's current coffee order?",
+        "category": "state",
+        "gold": "matcha latte",
+        "pred": "mocha",
+        "ok": false,
+        "tokens": 85,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 19,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Alice live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "toronto",
+        "ok": false,
+        "tokens": 82,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's passcode?",
+        "category": "detail",
+        "gold": "2535",
+        "pred": "2535",
+        "ok": true,
+        "tokens": 54,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's seat?",
+        "category": "detail",
+        "gold": "19b",
+        "pred": "19b",
+        "ok": true,
+        "tokens": 81,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's current coffee order?",
+        "category": "state",
+        "gold": "mocha",
+        "pred": "mocha",
+        "ok": true,
+        "tokens": 52,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "cinder",
+        "ok": false,
+        "tokens": 19,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Bob live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "dublin",
+        "ok": false,
+        "tokens": 84,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the four-digit code for Bob?",
+        "category": "detail",
+        "gold": "2584",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 53,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Bob sit?",
+        "category": "detail",
+        "gold": "27a",
+        "pred": "27a",
+        "ok": true,
+        "tokens": 49,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "cortado",
+        "ok": false,
+        "tokens": 84,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "delta",
+        "ok": false,
+        "tokens": 19,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Cara live now?",
+        "category": "state",
+        "gold": "toronto",
+        "pred": "montreal",
+        "ok": false,
+        "tokens": 18,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the entry code for Cara?",
+        "category": "detail",
+        "gold": "2654",
+        "pred": "2654",
+        "ok": true,
+        "tokens": 56,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's seat?",
+        "category": "detail",
+        "gold": "7c",
+        "pred": "7c",
+        "ok": true,
+        "tokens": 54,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's current coffee order?",
+        "category": "state",
+        "gold": "flat white",
+        "pred": "matcha latte",
+        "ok": false,
+        "tokens": 57,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's current project?",
+        "category": "state",
+        "gold": "delta",
+        "pred": "garnet",
+        "ok": false,
+        "tokens": 48,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Diego live now?",
+        "category": "state",
+        "gold": "austin",
+        "pred": "austin",
+        "ok": true,
+        "tokens": 50,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's passcode?",
+        "category": "detail",
+        "gold": "1525",
+        "pred": "1525",
+        "ok": true,
+        "tokens": 26,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Diego sit?",
+        "category": "detail",
+        "gold": "14c",
+        "pred": "14c",
+        "ok": true,
+        "tokens": 53,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "cold brew",
+        "ok": true,
+        "tokens": 58,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's current project?",
+        "category": "state",
+        "gold": "ember",
+        "pred": "UNKNOWN",
+        "ok": false,
+        "tokens": 21,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Emma live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "berlin",
+        "ok": false,
+        "tokens": 80,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the four-digit code for Emma?",
+        "category": "detail",
+        "gold": "2489",
+        "pred": "2489",
+        "ok": true,
+        "tokens": 53,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's seat?",
+        "category": "detail",
+        "gold": "5b",
+        "pred": "5b",
+        "ok": true,
+        "tokens": 53,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's current coffee order?",
+        "category": "state",
+        "gold": "oat latte",
+        "pred": "cortado",
+        "ok": false,
+        "tokens": 54,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's current project?",
+        "category": "state",
+        "gold": "atlas",
+        "pred": "atlas",
+        "ok": true,
+        "tokens": 20,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Farid live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "montreal",
+        "ok": false,
+        "tokens": 54,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the entry code for Farid?",
+        "category": "detail",
+        "gold": "3591",
+        "pred": "3591",
+        "ok": true,
+        "tokens": 53,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Farid sit?",
+        "category": "detail",
+        "gold": "18a",
+        "pred": "18a",
+        "ok": true,
+        "tokens": 20,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's shoe size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 113,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's blood type?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 49,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's favorite planet?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 75,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's pet name?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 55,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's car model?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 57,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's ring size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 52,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      }
+    ],
+    "flat_rag_hybrid_k5": [
+      {
+        "q": "What is Alice's current coffee order?",
+        "category": "state",
+        "gold": "matcha latte",
+        "pred": "matcha latte",
+        "ok": true,
+        "tokens": 137,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "beacon",
+        "ok": false,
+        "tokens": 99,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Alice live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "toronto",
+        "ok": false,
+        "tokens": 94,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's passcode?",
+        "category": "detail",
+        "gold": "2535",
+        "pred": "2535",
+        "ok": true,
+        "tokens": 130,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's seat?",
+        "category": "detail",
+        "gold": "19b",
+        "pred": "19b",
+        "ok": true,
+        "tokens": 155,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's current coffee order?",
+        "category": "state",
+        "gold": "mocha",
+        "pred": "drip coffee",
+        "ok": false,
+        "tokens": 90,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "cinder",
+        "ok": false,
+        "tokens": 92,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Bob live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "dublin",
+        "ok": false,
+        "tokens": 97,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the four-digit code for Bob?",
+        "category": "detail",
+        "gold": "2584",
+        "pred": "2584",
+        "ok": true,
+        "tokens": 132,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Bob sit?",
+        "category": "detail",
+        "gold": "27a",
+        "pred": "27a",
+        "ok": true,
+        "tokens": 96,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "cortado",
+        "ok": false,
+        "tokens": 134,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "delta",
+        "ok": false,
+        "tokens": 80,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Cara live now?",
+        "category": "state",
+        "gold": "toronto",
+        "pred": "montreal",
+        "ok": false,
+        "tokens": 56,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the entry code for Cara?",
+        "category": "detail",
+        "gold": "2654",
+        "pred": "2654",
+        "ok": true,
+        "tokens": 136,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's seat?",
+        "category": "detail",
+        "gold": "7c",
+        "pred": "7c",
+        "ok": true,
+        "tokens": 120,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's current coffee order?",
+        "category": "state",
+        "gold": "flat white",
+        "pred": "matcha latte",
+        "ok": false,
+        "tokens": 106,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's current project?",
+        "category": "state",
+        "gold": "delta",
+        "pred": "garnet",
+        "ok": false,
+        "tokens": 61,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Diego live now?",
+        "category": "state",
+        "gold": "austin",
+        "pred": "austin",
+        "ok": true,
+        "tokens": 65,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's passcode?",
+        "category": "detail",
+        "gold": "1525",
+        "pred": "1525",
+        "ok": true,
+        "tokens": 93,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Diego sit?",
+        "category": "detail",
+        "gold": "14c",
+        "pred": "14c",
+        "ok": true,
+        "tokens": 99,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "cold brew",
+        "ok": true,
+        "tokens": 76,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's current project?",
+        "category": "state",
+        "gold": "ember",
+        "pred": "ember",
+        "ok": true,
+        "tokens": 65,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Emma live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "berlin",
+        "ok": false,
+        "tokens": 92,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the four-digit code for Emma?",
+        "category": "detail",
+        "gold": "2489",
+        "pred": "2489",
+        "ok": true,
+        "tokens": 130,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's seat?",
+        "category": "detail",
+        "gold": "5b",
+        "pred": "5b",
+        "ok": true,
+        "tokens": 100,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's current coffee order?",
+        "category": "state",
+        "gold": "oat latte",
+        "pred": "cortado",
+        "ok": false,
+        "tokens": 70,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's current project?",
+        "category": "state",
+        "gold": "atlas",
+        "pred": "atlas",
+        "ok": true,
+        "tokens": 33,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Farid live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "montreal",
+        "ok": false,
+        "tokens": 66,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the entry code for Farid?",
+        "category": "detail",
+        "gold": "3591",
+        "pred": "3591",
+        "ok": true,
+        "tokens": 67,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Farid sit?",
+        "category": "detail",
+        "gold": "18a",
+        "pred": "18a",
+        "ok": true,
+        "tokens": 93,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's shoe size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 192,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's blood type?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 117,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's favorite planet?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 120,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's pet name?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 124,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's car model?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 138,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's ring size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 94,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      }
+    ],
+    "flat_rag_hybrid_k10": [
+      {
+        "q": "What is Alice's current coffee order?",
+        "category": "state",
+        "gold": "matcha latte",
+        "pred": "mocha",
+        "ok": false,
+        "tokens": 301,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "beacon",
+        "ok": false,
+        "tokens": 272,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Alice live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "toronto",
+        "ok": false,
+        "tokens": 272,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's passcode?",
+        "category": "detail",
+        "gold": "2535",
+        "pred": "2535",
+        "ok": true,
+        "tokens": 323,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's seat?",
+        "category": "detail",
+        "gold": "19b",
+        "pred": "19b",
+        "ok": true,
+        "tokens": 347,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's current coffee order?",
+        "category": "state",
+        "gold": "mocha",
+        "pred": "drip coffee",
+        "ok": false,
+        "tokens": 248,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "cinder",
+        "ok": false,
+        "tokens": 226,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Bob live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "dublin",
+        "ok": false,
+        "tokens": 222,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the four-digit code for Bob?",
+        "category": "detail",
+        "gold": "2584",
+        "pred": "2584",
+        "ok": true,
+        "tokens": 285,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Bob sit?",
+        "category": "detail",
+        "gold": "27a",
+        "pred": "27a",
+        "ok": true,
+        "tokens": 280,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "cortado",
+        "ok": false,
+        "tokens": 278,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "delta",
+        "ok": false,
+        "tokens": 231,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Cara live now?",
+        "category": "state",
+        "gold": "toronto",
+        "pred": "montreal",
+        "ok": false,
+        "tokens": 243,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the entry code for Cara?",
+        "category": "detail",
+        "gold": "2654",
+        "pred": "2654",
+        "ok": true,
+        "tokens": 285,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's seat?",
+        "category": "detail",
+        "gold": "7c",
+        "pred": "7c",
+        "ok": true,
+        "tokens": 298,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's current coffee order?",
+        "category": "state",
+        "gold": "flat white",
+        "pred": "matcha latte",
+        "ok": false,
+        "tokens": 257,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's current project?",
+        "category": "state",
+        "gold": "delta",
+        "pred": "garnet",
+        "ok": false,
+        "tokens": 220,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Diego live now?",
+        "category": "state",
+        "gold": "austin",
+        "pred": "austin",
+        "ok": true,
+        "tokens": 213,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's passcode?",
+        "category": "detail",
+        "gold": "1525",
+        "pred": "1525",
+        "ok": true,
+        "tokens": 287,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Diego sit?",
+        "category": "detail",
+        "gold": "14c",
+        "pred": "14c",
+        "ok": true,
+        "tokens": 282,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "oat latte",
+        "ok": false,
+        "tokens": 260,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's current project?",
+        "category": "state",
+        "gold": "ember",
+        "pred": "ember",
+        "ok": true,
+        "tokens": 210,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Emma live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "berlin",
+        "ok": false,
+        "tokens": 226,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the four-digit code for Emma?",
+        "category": "detail",
+        "gold": "2489",
+        "pred": "2489",
+        "ok": true,
+        "tokens": 329,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's seat?",
+        "category": "detail",
+        "gold": "5b",
+        "pred": "5b",
+        "ok": true,
+        "tokens": 290,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's current coffee order?",
+        "category": "state",
+        "gold": "oat latte",
+        "pred": "cortado",
+        "ok": false,
+        "tokens": 247,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's current project?",
+        "category": "state",
+        "gold": "atlas",
+        "pred": "atlas",
+        "ok": true,
+        "tokens": 203,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Farid live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "montreal",
+        "ok": false,
+        "tokens": 219,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the entry code for Farid?",
+        "category": "detail",
+        "gold": "3591",
+        "pred": "3591",
+        "ok": true,
+        "tokens": 267,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Farid sit?",
+        "category": "detail",
+        "gold": "18a",
+        "pred": "18a",
+        "ok": true,
+        "tokens": 280,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's shoe size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 365,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's blood type?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 274,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's favorite planet?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 278,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's pet name?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 252,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's car model?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 203,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's ring size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 230,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      }
+    ],
+    "flat_rag_hybrid_k20": [
+      {
+        "q": "What is Alice's current coffee order?",
+        "category": "state",
+        "gold": "matcha latte",
+        "pred": "mocha",
+        "ok": false,
+        "tokens": 694,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "beacon",
+        "ok": false,
+        "tokens": 660,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Alice live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "toronto",
+        "ok": false,
+        "tokens": 678,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's passcode?",
+        "category": "detail",
+        "gold": "2535",
+        "pred": "2535",
+        "ok": true,
+        "tokens": 571,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's seat?",
+        "category": "detail",
+        "gold": "19b",
+        "pred": "19b",
+        "ok": true,
+        "tokens": 560,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's current coffee order?",
+        "category": "state",
+        "gold": "mocha",
+        "pred": "drip coffee",
+        "ok": false,
+        "tokens": 659,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "cinder",
+        "ok": false,
+        "tokens": 515,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Bob live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "dublin",
+        "ok": false,
+        "tokens": 589,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the four-digit code for Bob?",
+        "category": "detail",
+        "gold": "2584",
+        "pred": "2584",
+        "ok": true,
+        "tokens": 665,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Bob sit?",
+        "category": "detail",
+        "gold": "27a",
+        "pred": "27a",
+        "ok": true,
+        "tokens": 651,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "cortado",
+        "ok": false,
+        "tokens": 640,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "delta",
+        "ok": false,
+        "tokens": 530,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Cara live now?",
+        "category": "state",
+        "gold": "toronto",
+        "pred": "montreal",
+        "ok": false,
+        "tokens": 623,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the entry code for Cara?",
+        "category": "detail",
+        "gold": "2654",
+        "pred": "2654",
+        "ok": true,
+        "tokens": 615,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's seat?",
+        "category": "detail",
+        "gold": "7c",
+        "pred": "7c",
+        "ok": true,
+        "tokens": 540,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's current coffee order?",
+        "category": "state",
+        "gold": "flat white",
+        "pred": "matcha latte",
+        "ok": false,
+        "tokens": 640,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's current project?",
+        "category": "state",
+        "gold": "delta",
+        "pred": "garnet",
+        "ok": false,
+        "tokens": 528,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Diego live now?",
+        "category": "state",
+        "gold": "austin",
+        "pred": "austin",
+        "ok": true,
+        "tokens": 576,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's passcode?",
+        "category": "detail",
+        "gold": "1525",
+        "pred": "1525",
+        "ok": true,
+        "tokens": 527,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Diego sit?",
+        "category": "detail",
+        "gold": "14c",
+        "pred": "14c",
+        "ok": true,
+        "tokens": 629,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "oat latte",
+        "ok": false,
+        "tokens": 636,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's current project?",
+        "category": "state",
+        "gold": "ember",
+        "pred": "ember",
+        "ok": true,
+        "tokens": 502,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Emma live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "berlin",
+        "ok": false,
+        "tokens": 561,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the four-digit code for Emma?",
+        "category": "detail",
+        "gold": "2489",
+        "pred": "2489",
+        "ok": true,
+        "tokens": 724,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's seat?",
+        "category": "detail",
+        "gold": "5b",
+        "pred": "5b",
+        "ok": true,
+        "tokens": 484,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's current coffee order?",
+        "category": "state",
+        "gold": "oat latte",
+        "pred": "cortado",
+        "ok": false,
+        "tokens": 589,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's current project?",
+        "category": "state",
+        "gold": "atlas",
+        "pred": "atlas",
+        "ok": true,
+        "tokens": 531,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Farid live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "montreal",
+        "ok": false,
+        "tokens": 552,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is the entry code for Farid?",
+        "category": "detail",
+        "gold": "3591",
+        "pred": "3591",
+        "ok": true,
+        "tokens": 625,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "Where does Farid sit?",
+        "category": "detail",
+        "gold": "18a",
+        "pred": "18a",
+        "ok": true,
+        "tokens": 669,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Alice's shoe size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 554,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Bob's blood type?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 484,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Cara's favorite planet?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 483,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Diego's pet name?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 546,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Emma's car model?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 514,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      },
+      {
+        "q": "What is Farid's ring size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 529,
+        "expanded": false,
+        "confidence": null,
+        "abstain": null
+      }
+    ],
+    "xmemory_no_expand": [
+      {
+        "q": "What is Alice's current coffee order?",
+        "category": "state",
+        "gold": "matcha latte",
+        "pred": "matcha latte",
+        "ok": true,
+        "tokens": 11,
+        "expanded": false,
+        "confidence": 0.9662,
+        "abstain": false
+      },
+      {
+        "q": "What is Alice's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "helios",
+        "ok": true,
+        "tokens": 17,
+        "expanded": false,
+        "confidence": 1.0,
+        "abstain": false
+      },
+      {
+        "q": "Where does Alice live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "lisbon",
+        "ok": true,
+        "tokens": 44,
+        "expanded": false,
+        "confidence": 0.6,
+        "abstain": false
+      },
+      {
+        "q": "What is Alice's passcode?",
+        "category": "detail",
+        "gold": "2535",
+        "pred": "2535",
+        "ok": true,
+        "tokens": 44,
+        "expanded": false,
+        "confidence": 0.9166,
+        "abstain": false
+      },
+      {
+        "q": "What is Alice's seat?",
+        "category": "detail",
+        "gold": "19b",
+        "pred": "19b",
+        "ok": true,
+        "tokens": 44,
+        "expanded": false,
+        "confidence": 0.9292,
+        "abstain": false
+      },
+      {
+        "q": "What is Bob's current coffee order?",
+        "category": "state",
+        "gold": "mocha",
+        "pred": "mocha",
+        "ok": true,
+        "tokens": 9,
+        "expanded": false,
+        "confidence": 0.9744,
+        "abstain": false
+      },
+      {
+        "q": "What is Bob's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "helios",
+        "ok": true,
+        "tokens": 16,
+        "expanded": false,
+        "confidence": 1.0,
+        "abstain": false
+      },
+      {
+        "q": "Where does Bob live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "seoul",
+        "ok": true,
+        "tokens": 39,
+        "expanded": false,
+        "confidence": 0.6,
+        "abstain": false
+      },
+      {
+        "q": "What is the four-digit code for Bob?",
+        "category": "detail",
+        "gold": "2584",
+        "pred": "2584",
+        "ok": true,
+        "tokens": 33,
+        "expanded": false,
+        "confidence": 0.9025,
+        "abstain": false
+      },
+      {
+        "q": "Where does Bob sit?",
+        "category": "detail",
+        "gold": "27a",
+        "pred": "27a",
+        "ok": true,
+        "tokens": 39,
+        "expanded": false,
+        "confidence": 0.882,
+        "abstain": false
+      },
+      {
+        "q": "What is Cara's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "cold brew",
+        "ok": true,
+        "tokens": 10,
+        "expanded": false,
+        "confidence": 0.9606,
+        "abstain": false
+      },
+      {
+        "q": "What is Cara's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "helios",
+        "ok": true,
+        "tokens": 8,
+        "expanded": false,
+        "confidence": 1.0,
+        "abstain": false
+      },
+      {
+        "q": "Where does Cara live now?",
+        "category": "state",
+        "gold": "toronto",
+        "pred": "toronto",
+        "ok": true,
+        "tokens": 42,
+        "expanded": false,
+        "confidence": 0.6,
+        "abstain": false
+      },
+      {
+        "q": "What is the entry code for Cara?",
+        "category": "detail",
+        "gold": "2654",
+        "pred": "2654",
+        "ok": true,
+        "tokens": 8,
+        "expanded": false,
+        "confidence": 0.6662,
+        "abstain": false
+      },
+      {
+        "q": "What is Cara's seat?",
+        "category": "detail",
+        "gold": "7c",
+        "pred": "7c",
+        "ok": true,
+        "tokens": 42,
+        "expanded": false,
+        "confidence": 0.9292,
+        "abstain": false
+      },
+      {
+        "q": "What is Diego's current coffee order?",
+        "category": "state",
+        "gold": "flat white",
+        "pred": "flat white",
+        "ok": true,
+        "tokens": 11,
+        "expanded": false,
+        "confidence": 0.9662,
+        "abstain": false
+      },
+      {
+        "q": "What is Diego's current project?",
+        "category": "state",
+        "gold": "delta",
+        "pred": "delta",
+        "ok": true,
+        "tokens": 17,
+        "expanded": false,
+        "confidence": 1.0,
+        "abstain": false
+      },
+      {
+        "q": "Where does Diego live now?",
+        "category": "state",
+        "gold": "austin",
+        "pred": "austin",
+        "ok": true,
+        "tokens": 43,
+        "expanded": false,
+        "confidence": 0.6,
+        "abstain": false
+      },
+      {
+        "q": "What is Diego's passcode?",
+        "category": "detail",
+        "gold": "1525",
+        "pred": "1525",
+        "ok": true,
+        "tokens": 43,
+        "expanded": false,
+        "confidence": 0.9292,
+        "abstain": false
+      },
+      {
+        "q": "Where does Diego sit?",
+        "category": "detail",
+        "gold": "14c",
+        "pred": "14c",
+        "ok": true,
+        "tokens": 35,
+        "expanded": false,
+        "confidence": 0.8745,
+        "abstain": false
+      },
+      {
+        "q": "What is Emma's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "cold brew",
+        "ok": true,
+        "tokens": 10,
+        "expanded": false,
+        "confidence": 0.9662,
+        "abstain": false
+      },
+      {
+        "q": "What is Emma's current project?",
+        "category": "state",
+        "gold": "ember",
+        "pred": "ember",
+        "ok": true,
+        "tokens": 17,
+        "expanded": false,
+        "confidence": 1.0,
+        "abstain": false
+      },
+      {
+        "q": "Where does Emma live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "lisbon",
+        "ok": true,
+        "tokens": 41,
+        "expanded": false,
+        "confidence": 0.6,
+        "abstain": false
+      },
+      {
+        "q": "What is the four-digit code for Emma?",
+        "category": "detail",
+        "gold": "2489",
+        "pred": "2489",
+        "ok": true,
+        "tokens": 35,
+        "expanded": false,
+        "confidence": 0.8971,
+        "abstain": false
+      },
+      {
+        "q": "What is Emma's seat?",
+        "category": "detail",
+        "gold": "5b",
+        "pred": "5b",
+        "ok": true,
+        "tokens": 41,
+        "expanded": false,
+        "confidence": 0.9292,
+        "abstain": false
+      },
+      {
+        "q": "What is Farid's current coffee order?",
+        "category": "state",
+        "gold": "oat latte",
+        "pred": "oat latte",
+        "ok": true,
+        "tokens": 11,
+        "expanded": false,
+        "confidence": 0.9608,
+        "abstain": false
+      },
+      {
+        "q": "What is Farid's current project?",
+        "category": "state",
+        "gold": "atlas",
+        "pred": "atlas",
+        "ok": true,
+        "tokens": 17,
+        "expanded": false,
+        "confidence": 1.0,
+        "abstain": false
+      },
+      {
+        "q": "Where does Farid live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "seoul",
+        "ok": true,
+        "tokens": 43,
+        "expanded": false,
+        "confidence": 0.6,
+        "abstain": false
+      },
+      {
+        "q": "What is the entry code for Farid?",
+        "category": "detail",
+        "gold": "3591",
+        "pred": "3591",
+        "ok": true,
+        "tokens": 8,
+        "expanded": false,
+        "confidence": 0.6908,
+        "abstain": false
+      },
+      {
+        "q": "Where does Farid sit?",
+        "category": "detail",
+        "gold": "18a",
+        "pred": "18a",
+        "ok": true,
+        "tokens": 34,
+        "expanded": false,
+        "confidence": 0.8745,
+        "abstain": false
+      },
+      {
+        "q": "What is Alice's shoe size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 0,
+        "expanded": false,
+        "confidence": 0.0,
+        "abstain": true
+      },
+      {
+        "q": "What is Bob's blood type?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 0,
+        "expanded": false,
+        "confidence": 0.0,
+        "abstain": true
+      },
+      {
+        "q": "What is Cara's favorite planet?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 0,
+        "expanded": false,
+        "confidence": 0.0,
+        "abstain": true
+      },
+      {
+        "q": "What is Diego's pet name?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 0,
+        "expanded": false,
+        "confidence": 0.0,
+        "abstain": true
+      },
+      {
+        "q": "What is Emma's car model?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 0,
+        "expanded": false,
+        "confidence": 0.0,
+        "abstain": true
+      },
+      {
+        "q": "What is Farid's ring size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 0,
+        "expanded": false,
+        "confidence": 0.0,
+        "abstain": true
+      }
+    ],
+    "xmemory_topdown": [
+      {
+        "q": "What is Alice's current coffee order?",
+        "category": "state",
+        "gold": "matcha latte",
+        "pred": "matcha latte",
+        "ok": true,
+        "tokens": 11,
+        "expanded": false,
+        "confidence": 0.9662,
+        "abstain": false
+      },
+      {
+        "q": "What is Alice's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "helios",
+        "ok": true,
+        "tokens": 17,
+        "expanded": false,
+        "confidence": 1.0,
+        "abstain": false
+      },
+      {
+        "q": "Where does Alice live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "lisbon",
+        "ok": true,
+        "tokens": 122,
+        "expanded": true,
+        "confidence": 0.8,
+        "abstain": false
+      },
+      {
+        "q": "What is Alice's passcode?",
+        "category": "detail",
+        "gold": "2535",
+        "pred": "2535",
+        "ok": true,
+        "tokens": 44,
+        "expanded": false,
+        "confidence": 0.9166,
+        "abstain": false
+      },
+      {
+        "q": "What is Alice's seat?",
+        "category": "detail",
+        "gold": "19b",
+        "pred": "19b",
+        "ok": true,
+        "tokens": 44,
+        "expanded": false,
+        "confidence": 0.9292,
+        "abstain": false
+      },
+      {
+        "q": "What is Bob's current coffee order?",
+        "category": "state",
+        "gold": "mocha",
+        "pred": "mocha",
+        "ok": true,
+        "tokens": 9,
+        "expanded": false,
+        "confidence": 0.9744,
+        "abstain": false
+      },
+      {
+        "q": "What is Bob's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "helios",
+        "ok": true,
+        "tokens": 16,
+        "expanded": false,
+        "confidence": 1.0,
+        "abstain": false
+      },
+      {
+        "q": "Where does Bob live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "seoul",
+        "ok": true,
+        "tokens": 113,
+        "expanded": true,
+        "confidence": 0.8,
+        "abstain": false
+      },
+      {
+        "q": "What is the four-digit code for Bob?",
+        "category": "detail",
+        "gold": "2584",
+        "pred": "2584",
+        "ok": true,
+        "tokens": 33,
+        "expanded": false,
+        "confidence": 0.9025,
+        "abstain": false
+      },
+      {
+        "q": "Where does Bob sit?",
+        "category": "detail",
+        "gold": "27a",
+        "pred": "27a",
+        "ok": true,
+        "tokens": 39,
+        "expanded": false,
+        "confidence": 0.882,
+        "abstain": false
+      },
+      {
+        "q": "What is Cara's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "cold brew",
+        "ok": true,
+        "tokens": 10,
+        "expanded": false,
+        "confidence": 0.9606,
+        "abstain": false
+      },
+      {
+        "q": "What is Cara's current project?",
+        "category": "state",
+        "gold": "helios",
+        "pred": "helios",
+        "ok": true,
+        "tokens": 8,
+        "expanded": false,
+        "confidence": 1.0,
+        "abstain": false
+      },
+      {
+        "q": "Where does Cara live now?",
+        "category": "state",
+        "gold": "toronto",
+        "pred": "toronto",
+        "ok": true,
+        "tokens": 122,
+        "expanded": true,
+        "confidence": 0.6,
+        "abstain": false
+      },
+      {
+        "q": "What is the entry code for Cara?",
+        "category": "detail",
+        "gold": "2654",
+        "pred": "2654",
+        "ok": true,
+        "tokens": 8,
+        "expanded": false,
+        "confidence": 0.6662,
+        "abstain": false
+      },
+      {
+        "q": "What is Cara's seat?",
+        "category": "detail",
+        "gold": "7c",
+        "pred": "7c",
+        "ok": true,
+        "tokens": 42,
+        "expanded": false,
+        "confidence": 0.9292,
+        "abstain": false
+      },
+      {
+        "q": "What is Diego's current coffee order?",
+        "category": "state",
+        "gold": "flat white",
+        "pred": "flat white",
+        "ok": true,
+        "tokens": 11,
+        "expanded": false,
+        "confidence": 0.9662,
+        "abstain": false
+      },
+      {
+        "q": "What is Diego's current project?",
+        "category": "state",
+        "gold": "delta",
+        "pred": "delta",
+        "ok": true,
+        "tokens": 17,
+        "expanded": false,
+        "confidence": 1.0,
+        "abstain": false
+      },
+      {
+        "q": "Where does Diego live now?",
+        "category": "state",
+        "gold": "austin",
+        "pred": "austin",
+        "ok": true,
+        "tokens": 116,
+        "expanded": true,
+        "confidence": 0.8,
+        "abstain": false
+      },
+      {
+        "q": "What is Diego's passcode?",
+        "category": "detail",
+        "gold": "1525",
+        "pred": "1525",
+        "ok": true,
+        "tokens": 43,
+        "expanded": false,
+        "confidence": 0.9292,
+        "abstain": false
+      },
+      {
+        "q": "Where does Diego sit?",
+        "category": "detail",
+        "gold": "14c",
+        "pred": "14c",
+        "ok": true,
+        "tokens": 35,
+        "expanded": false,
+        "confidence": 0.8745,
+        "abstain": false
+      },
+      {
+        "q": "What is Emma's current coffee order?",
+        "category": "state",
+        "gold": "cold brew",
+        "pred": "cold brew",
+        "ok": true,
+        "tokens": 10,
+        "expanded": false,
+        "confidence": 0.9662,
+        "abstain": false
+      },
+      {
+        "q": "What is Emma's current project?",
+        "category": "state",
+        "gold": "ember",
+        "pred": "ember",
+        "ok": true,
+        "tokens": 17,
+        "expanded": false,
+        "confidence": 1.0,
+        "abstain": false
+      },
+      {
+        "q": "Where does Emma live now?",
+        "category": "state",
+        "gold": "lisbon",
+        "pred": "lisbon",
+        "ok": true,
+        "tokens": 136,
+        "expanded": true,
+        "confidence": 0.6,
+        "abstain": false
+      },
+      {
+        "q": "What is the four-digit code for Emma?",
+        "category": "detail",
+        "gold": "2489",
+        "pred": "2489",
+        "ok": true,
+        "tokens": 35,
+        "expanded": false,
+        "confidence": 0.8971,
+        "abstain": false
+      },
+      {
+        "q": "What is Emma's seat?",
+        "category": "detail",
+        "gold": "5b",
+        "pred": "5b",
+        "ok": true,
+        "tokens": 41,
+        "expanded": false,
+        "confidence": 0.9292,
+        "abstain": false
+      },
+      {
+        "q": "What is Farid's current coffee order?",
+        "category": "state",
+        "gold": "oat latte",
+        "pred": "oat latte",
+        "ok": true,
+        "tokens": 11,
+        "expanded": false,
+        "confidence": 0.9608,
+        "abstain": false
+      },
+      {
+        "q": "What is Farid's current project?",
+        "category": "state",
+        "gold": "atlas",
+        "pred": "atlas",
+        "ok": true,
+        "tokens": 17,
+        "expanded": false,
+        "confidence": 1.0,
+        "abstain": false
+      },
+      {
+        "q": "Where does Farid live now?",
+        "category": "state",
+        "gold": "seoul",
+        "pred": "seoul",
+        "ok": true,
+        "tokens": 119,
+        "expanded": true,
+        "confidence": 0.8,
+        "abstain": false
+      },
+      {
+        "q": "What is the entry code for Farid?",
+        "category": "detail",
+        "gold": "3591",
+        "pred": "3591",
+        "ok": true,
+        "tokens": 8,
+        "expanded": false,
+        "confidence": 0.6908,
+        "abstain": false
+      },
+      {
+        "q": "Where does Farid sit?",
+        "category": "detail",
+        "gold": "18a",
+        "pred": "18a",
+        "ok": true,
+        "tokens": 34,
+        "expanded": false,
+        "confidence": 0.8745,
+        "abstain": false
+      },
+      {
+        "q": "What is Alice's shoe size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 0,
+        "expanded": false,
+        "confidence": 0.0,
+        "abstain": true
+      },
+      {
+        "q": "What is Bob's blood type?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 0,
+        "expanded": false,
+        "confidence": 0.0,
+        "abstain": true
+      },
+      {
+        "q": "What is Cara's favorite planet?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 0,
+        "expanded": false,
+        "confidence": 0.0,
+        "abstain": true
+      },
+      {
+        "q": "What is Diego's pet name?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 0,
+        "expanded": false,
+        "confidence": 0.0,
+        "abstain": true
+      },
+      {
+        "q": "What is Emma's car model?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 0,
+        "expanded": false,
+        "confidence": 0.0,
+        "abstain": true
+      },
+      {
+        "q": "What is Farid's ring size?",
+        "category": "abstention",
+        "gold": "UNKNOWN",
+        "pred": "UNKNOWN",
+        "ok": true,
+        "tokens": 0,
+        "expanded": false,
+        "confidence": 0.0,
+        "abstain": true
+      }
+    ]
+  }
+}

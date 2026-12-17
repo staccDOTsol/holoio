@@ -1,0 +1,669 @@
+{
+  "ts": 1797468594.022298,
+  "ok": true,
+  "host": "127.0.0.1",
+  "ports": {
+    "udp": 17500,
+    "tcp": 17501
+  },
+  "checkpoint": "model.safetensors",
+  "transport": "tcp",
+  "conversation": [
+    "Alice's coffee order is flat white.",
+    "The weather in the office is sunny today.",
+    "Alice's coffee order changed to oat latte.",
+    "Alice's coffee order is flat white.",
+    "Detail: Alice's passcode is 4821.",
+    "Bob lives in Toronto.",
+    "Alice prefers oat milk.",
+    "Bob's project is Atlas.",
+    "Detail: Bob's seat is 12B."
+  ],
+  "state_files": {
+    "node_a": "results/e2e/xmem_cluster_state/node_a.xmem.json",
+    "node_b": "results/e2e/xmem_cluster_state/node_b.xmem.json"
+  },
+  "ingest": [
+    {
+      "text": "Alice's coffee order is flat white.",
+      "status": 0,
+      "latency_ms": 1.71,
+      "message_id": "m0",
+      "event_id": "e0",
+      "components": [
+        "c0"
+      ],
+      "stats": {
+        "messages": 1,
+        "events": 1,
+        "components_total": 1,
+        "components_active": 1,
+        "components_superseded": 0,
+        "groups": 1,
+        "by_kind": {
+          "fact": 1,
+          "update": 0,
+          "preference": 0,
+          "detail": 0
+        }
+      }
+    },
+    {
+      "text": "The weather in the office is sunny today.",
+      "status": 0,
+      "latency_ms": 2.24,
+      "message_id": "m1",
+      "event_id": "e1",
+      "components": [
+        "c1"
+      ],
+      "stats": {
+        "messages": 2,
+        "events": 2,
+        "components_total": 2,
+        "components_active": 2,
+        "components_superseded": 0,
+        "groups": 2,
+        "by_kind": {
+          "fact": 1,
+          "update": 0,
+          "preference": 0,
+          "detail": 1
+        }
+      }
+    },
+    {
+      "text": "Alice's coffee order changed to oat latte.",
+      "status": 0,
+      "latency_ms": 2.37,
+      "message_id": "m2",
+      "event_id": "e2",
+      "components": [
+        "c2"
+      ],
+      "stats": {
+        "messages": 3,
+        "events": 3,
+        "components_total": 3,
+        "components_active": 2,
+        "components_superseded": 1,
+        "groups": 2,
+        "by_kind": {
+          "fact": 0,
+          "update": 1,
+          "preference": 0,
+          "detail": 1
+        }
+      }
+    },
+    {
+      "text": "Alice's coffee order is flat white.",
+      "status": 0,
+      "latency_ms": 2.34,
+      "message_id": "m3",
+      "event_id": "e2",
+      "components": [
+        "c3"
+      ],
+      "stats": {
+        "messages": 4,
+        "events": 3,
+        "components_total": 4,
+        "components_active": 2,
+        "components_superseded": 2,
+        "groups": 2,
+        "by_kind": {
+          "fact": 0,
+          "update": 1,
+          "preference": 0,
+          "detail": 1
+        }
+      }
+    },
+    {
+      "text": "Detail: Alice's passcode is 4821.",
+      "status": 0,
+      "latency_ms": 2.73,
+      "message_id": "m4",
+      "event_id": "e3",
+      "components": [
+        "c4"
+      ],
+      "stats": {
+        "messages": 5,
+        "events": 4,
+        "components_total": 5,
+        "components_active": 3,
+        "components_superseded": 2,
+        "groups": 2,
+        "by_kind": {
+          "fact": 0,
+          "update": 1,
+          "preference": 0,
+          "detail": 2
+        }
+      }
+    },
+    {
+      "text": "Bob lives in Toronto.",
+      "status": 0,
+      "latency_ms": 2.96,
+      "message_id": "m5",
+      "event_id": "e4",
+      "components": [
+        "c5"
+      ],
+      "stats": {
+        "messages": 6,
+        "events": 5,
+        "components_total": 6,
+        "components_active": 4,
+        "components_superseded": 2,
+        "groups": 3,
+        "by_kind": {
+          "fact": 1,
+          "update": 1,
+          "preference": 0,
+          "detail": 2
+        }
+      }
+    },
+    {
+      "text": "Alice prefers oat milk.",
+      "status": 0,
+      "latency_ms": 3.26,
+      "message_id": "m6",
+      "event_id": "e5",
+      "components": [
+        "c6"
+      ],
+      "stats": {
+        "messages": 7,
+        "events": 6,
+        "components_total": 7,
+        "components_active": 5,
+        "components_superseded": 2,
+        "groups": 3,
+        "by_kind": {
+          "fact": 1,
+          "update": 1,
+          "preference": 1,
+          "detail": 2
+        }
+      }
+    },
+    {
+      "text": "Bob's project is Atlas.",
+      "status": 0,
+      "latency_ms": 3.48,
+      "message_id": "m7",
+      "event_id": "e6",
+      "components": [
+        "c7"
+      ],
+      "stats": {
+        "messages": 8,
+        "events": 7,
+        "components_total": 8,
+        "components_active": 6,
+        "components_superseded": 2,
+        "groups": 3,
+        "by_kind": {
+          "fact": 2,
+          "update": 1,
+          "preference": 1,
+          "detail": 2
+        }
+      }
+    },
+    {
+      "text": "Detail: Bob's seat is 12B.",
+      "status": 0,
+      "latency_ms": 3.65,
+      "message_id": "m8",
+      "event_id": "e6",
+      "components": [
+        "c8"
+      ],
+      "stats": {
+        "messages": 9,
+        "events": 7,
+        "components_total": 9,
+        "components_active": 7,
+        "components_superseded": 2,
+        "groups": 3,
+        "by_kind": {
+          "fact": 2,
+          "update": 1,
+          "preference": 1,
+          "detail": 3
+        }
+      }
+    }
+  ],
+  "stats": {
+    "messages": 9,
+    "events": 7,
+    "components_total": 9,
+    "components_active": 7,
+    "components_superseded": 2,
+    "groups": 3,
+    "by_kind": {
+      "fact": 2,
+      "update": 1,
+      "preference": 1,
+      "detail": 3
+    },
+    "persist_path": "/Users/stacc/holoio-swarm/workers/w6_xmem_cluster/results/e2e/xmem_cluster_state/node_a.xmem.json"
+  },
+  "queries": {
+    "state": {
+      "question": "What is Alice's current coffee order?",
+      "status": 0,
+      "latency_ms": 1.13,
+      "answer_extracted": "oat latte",
+      "checks": {
+        "answer_matches": true,
+        "tokens_match_expected": true,
+        "tokens_match_context": true,
+        "abstain_matches": true,
+        "expanded_matches": true,
+        "context_exact": true,
+        "context_forbidden_absent": true,
+        "confidence_ok": true
+      },
+      "all_ok": true,
+      "result": {
+        "question": "What is Alice's current coffee order?",
+        "backbone": [
+          {
+            "id": "c2",
+            "kind": "update",
+            "entity": "Alice",
+            "attr": "coffee order",
+            "value": "oat latte",
+            "text": "current Alice's coffee order is oat latte",
+            "ts": 1797468594.181685,
+            "score": 0.902,
+            "coverage": 1.0,
+            "source_messages": [
+              "m2"
+            ],
+            "event_id": "e2",
+            "groups_selected": [
+              "g0"
+            ]
+          }
+        ],
+        "expanded": false,
+        "expanded_events": [],
+        "expanded_messages": [],
+        "confidence": 0.9608,
+        "coverage": 1.0,
+        "abstain": false,
+        "tokens": 11,
+        "context": "current Alice's coffee order is oat latte",
+        "groups_selected": [
+          "g0"
+        ],
+        "groups_total": 3,
+        "active_components": 7,
+        "superseded_components": 2
+      }
+    },
+    "detail": {
+      "question": "What is Alice's passcode?",
+      "status": 0,
+      "latency_ms": 1.65,
+      "answer_extracted": "4821",
+      "checks": {
+        "answer_matches": true,
+        "tokens_match_expected": true,
+        "tokens_match_context": true,
+        "abstain_matches": true,
+        "expanded_matches": true,
+        "context_contains": true,
+        "context_forbidden_absent": true,
+        "confidence_ok": true
+      },
+      "all_ok": true,
+      "result": {
+        "question": "What is Alice's passcode?",
+        "backbone": [
+          {
+            "id": "c4",
+            "kind": "detail",
+            "entity": "Alice",
+            "attr": "detail",
+            "value": "Alice's passcode is 4821",
+            "text": "detail: Alice's passcode is 4821",
+            "ts": 1797468594.1865542,
+            "score": 0.8229,
+            "coverage": 1.0,
+            "source_messages": [
+              "m4"
+            ],
+            "event_id": "e3",
+            "groups_selected": [
+              "g0"
+            ]
+          },
+          {
+            "id": "c2",
+            "kind": "update",
+            "entity": "Alice",
+            "attr": "coffee order",
+            "value": "oat latte",
+            "text": "current Alice's coffee order is oat latte",
+            "ts": 1797468594.181685,
+            "score": 0.5919,
+            "coverage": 0.5,
+            "source_messages": [
+              "m2"
+            ],
+            "event_id": "e2",
+            "groups_selected": [
+              "g0"
+            ]
+          }
+        ],
+        "expanded": false,
+        "expanded_events": [],
+        "expanded_messages": [],
+        "confidence": 0.9292,
+        "coverage": 1.0,
+        "abstain": false,
+        "tokens": 19,
+        "context": "detail: Alice's passcode is 4821\ncurrent Alice's coffee order is oat latte",
+        "groups_selected": [
+          "g0"
+        ],
+        "groups_total": 3,
+        "active_components": 7,
+        "superseded_components": 2
+      }
+    },
+    "abstention": {
+      "question": "What is Alice's blood type?",
+      "status": 0,
+      "latency_ms": 2.12,
+      "answer_extracted": "UNKNOWN",
+      "checks": {
+        "answer_matches": true,
+        "tokens_match_expected": true,
+        "tokens_match_context": true,
+        "abstain_matches": true,
+        "expanded_matches": true,
+        "context_exact": true,
+        "confidence_ok": true
+      },
+      "all_ok": true,
+      "result": {
+        "question": "What is Alice's blood type?",
+        "backbone": [],
+        "expanded": false,
+        "expanded_events": [],
+        "expanded_messages": [],
+        "confidence": 0.0,
+        "coverage": 0.0,
+        "abstain": true,
+        "tokens": 0,
+        "context": "",
+        "groups_selected": [
+          "g0"
+        ],
+        "groups_total": 3,
+        "active_components": 7,
+        "superseded_components": 2
+      }
+    },
+    "topdown_expansion": {
+      "question": "Where does Bob live now?",
+      "status": 0,
+      "latency_ms": 1.13,
+      "answer_extracted": "Toronto",
+      "checks": {
+        "answer_matches": true,
+        "tokens_match_expected": true,
+        "tokens_match_context": true,
+        "abstain_matches": true,
+        "expanded_matches": true,
+        "context_contains": true,
+        "confidence_ok": true,
+        "expanded_messages_ok": true
+      },
+      "all_ok": true,
+      "result": {
+        "question": "Where does Bob live now?",
+        "backbone": [
+          {
+            "id": "c7",
+            "kind": "fact",
+            "entity": "Bob",
+            "attr": "project",
+            "value": "Atlas",
+            "text": "current Bob's project is Atlas",
+            "ts": 1797468594.195573,
+            "score": 0.4906,
+            "coverage": 0.5,
+            "source_messages": [
+              "m7"
+            ],
+            "event_id": "e6",
+            "groups_selected": [
+              "g2"
+            ]
+          },
+          {
+            "id": "c5",
+            "kind": "fact",
+            "entity": "Bob",
+            "attr": "location",
+            "value": "Toronto",
+            "text": "current Bob's location is Toronto",
+            "ts": 1797468594.189325,
+            "score": 0.4906,
+            "coverage": 0.5,
+            "source_messages": [
+              "m5"
+            ],
+            "event_id": "e4",
+            "groups_selected": [
+              "g2"
+            ]
+          },
+          {
+            "id": "c8",
+            "kind": "detail",
+            "entity": "Bob",
+            "attr": "detail",
+            "value": "Bob's seat is 12B",
+            "text": "detail: Bob's seat is 12B",
+            "ts": 1797468594.1990778,
+            "score": 0.4106,
+            "coverage": 0.5,
+            "source_messages": [
+              "m8"
+            ],
+            "event_id": "e6",
+            "groups_selected": [
+              "g2"
+            ]
+          }
+        ],
+        "expanded": true,
+        "expanded_events": [
+          {
+            "id": "e4",
+            "score": 0.7107,
+            "message_ids": [
+              "m5"
+            ],
+            "expanded_message_count": 1
+          },
+          {
+            "id": "e6",
+            "score": 0.3413,
+            "message_ids": [
+              "m7",
+              "m8"
+            ],
+            "expanded_message_count": 3
+          }
+        ],
+        "expanded_messages": [
+          {
+            "id": "m5",
+            "role": "user",
+            "text": "Bob lives in Toronto.",
+            "ts": 1797468594.189325,
+            "tokens": 6,
+            "score": 0.7107
+          },
+          {
+            "id": "m7",
+            "role": "user",
+            "text": "Bob's project is Atlas.",
+            "ts": 1797468594.195573,
+            "tokens": 6,
+            "score": 0.3333
+          },
+          {
+            "id": "m8",
+            "role": "user",
+            "text": "Detail: Bob's seat is 12B.",
+            "ts": 1797468594.1990778,
+            "tokens": 7,
+            "score": 0.3258
+          }
+        ],
+        "confidence": 0.8,
+        "coverage": 0.5,
+        "abstain": false,
+        "tokens": 41,
+        "context": "Bob lives in Toronto.\nBob's project is Atlas.\nDetail: Bob's seat is 12B.\ncurrent Bob's project is Atlas\ncurrent Bob's location is Toronto\ndetail: Bob's seat is 12B",
+        "groups_selected": [
+          "g2"
+        ],
+        "groups_total": 3,
+        "active_components": 7,
+        "superseded_components": 2
+      }
+    }
+  },
+  "persistence_copy": {
+    "source": "results/e2e/xmem_cluster_state/node_a.xmem.json",
+    "dest": "results/e2e/xmem_cluster_state/node_b.xmem.json",
+    "bytes": 48257,
+    "sha256": "f12872e264f580c45997f541439e12fcf6e4e1fc085f09c088a9258b7ea0b8e4",
+    "copy_sha256_equal": true
+  },
+  "second_runtime": {
+    "checkpoint": "model.safetensors",
+    "persist_path": "results/e2e/xmem_cluster_state/node_b.xmem.json",
+    "stats_match_daemon": true,
+    "stats": {
+      "messages": 9,
+      "events": 7,
+      "components_total": 9,
+      "components_active": 7,
+      "components_superseded": 2,
+      "groups": 3,
+      "by_kind": {
+        "fact": 2,
+        "update": 1,
+        "preference": 1,
+        "detail": 3
+      }
+    },
+    "queries": {
+      "state": {
+        "question": "What is Alice's current coffee order?",
+        "identical_response_bytes": true,
+        "identical_json_result": true,
+        "context": "current Alice's coffee order is oat latte",
+        "tokens": 11,
+        "confidence": 0.9608,
+        "abstain": false,
+        "expanded": false
+      },
+      "detail": {
+        "question": "What is Alice's passcode?",
+        "identical_response_bytes": true,
+        "identical_json_result": true,
+        "context": "detail: Alice's passcode is 4821\ncurrent Alice's coffee order is oat latte",
+        "tokens": 19,
+        "confidence": 0.9292,
+        "abstain": false,
+        "expanded": false
+      },
+      "abstention": {
+        "question": "What is Alice's blood type?",
+        "identical_response_bytes": true,
+        "identical_json_result": true,
+        "context": "",
+        "tokens": 0,
+        "confidence": 0.0,
+        "abstain": true,
+        "expanded": false
+      },
+      "topdown_expansion": {
+        "question": "Where does Bob live now?",
+        "identical_response_bytes": true,
+        "identical_json_result": true,
+        "context": "Bob lives in Toronto.\nBob's project is Atlas.\nDetail: Bob's seat is 12B.\ncurrent Bob's project is Atlas\ncurrent Bob's location is Toronto\ndetail: Bob's seat is 12B",
+        "tokens": 41,
+        "confidence": 0.8,
+        "abstain": false,
+        "expanded": true
+      }
+    },
+    "all_queries_identical": true
+  },
+  "daemon_log": {
+    "exists": true,
+    "entries": 15,
+    "errors": 0,
+    "commands": {
+      "info": 1,
+      "xmem_add": 9,
+      "xmem_stats": 1,
+      "xmem_query": 4
+    },
+    "all_status_ok": true,
+    "expected_requests": 15,
+    "all_requests_logged": true
+  },
+  "daemon_cmd": [
+    "/Users/stacc/holoio/.venv/bin/python",
+    "-m",
+    "holoio.daemon",
+    "--checkpoint",
+    "model.safetensors",
+    "--persist",
+    "/Users/stacc/holoio-swarm/workers/w6_xmem_cluster/results/e2e/xmem_cluster_state/node_a",
+    "--udp-port",
+    "17500",
+    "--tcp-port",
+    "17501",
+    "--name",
+    "xmem_node_a",
+    "--log",
+    "/Users/stacc/holoio-swarm/workers/w6_xmem_cluster/results/e2e/xmem_cluster_daemon.jsonl"
+  ],
+  "cwd": "/Users/stacc/holoio-swarm/workers/w6_xmem_cluster",
+  "daemon_info": {
+    "name": "xmem_node_a",
+    "format": "holoio-1",
+    "backend": "mlx",
+    "params": 5254400,
+    "holo_dim": 2048,
+    "ram_slots": 1024,
+    "ram_width": 32,
+    "step": 15500,
+    "requests": 1
+  },
+  "expected_daemon_requests": 15,
+  "daemon_returncode": -15,
+  "daemon_stdout_tail": "[xmem_node_a] model params=5,254,400 step=15500 holo_dim=2048 ram=1024x32 checkpoint=/Users/stacc/holoio-swarm/workers/w6_xmem_cluster/model.safetensors\n[xmem_node_a] UDP listening 0.0.0.0:17500\n[xmem_node_a] TCP listening 0.0.0.0:17501\n"
+}

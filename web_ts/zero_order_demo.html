@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HoloIO · Zero-order tiny trainer</title>
+<style>
+  :root {
+    --bg: #0a0e13;
+    --card: #111821;
+    --card2: #0d141c;
+    --line: #1e2a37;
+    --text: #e9f1f7;
+    --dim: #8ca0b3;
+    --accent: #57f2a4;
+    --accent-dim: #1f8a5c;
+    --warn: #ffc860;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
+  body { min-height: 100vh; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 22px 18px 40px; }
+  header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .badge { font: 600 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; border: 1px solid var(--accent-dim); color: var(--accent); background: #0e2018; }
+  .badge.grey { border-color: var(--line); color: var(--dim); background: var(--card2); }
+  h1 { font-size: clamp(22px, 4vw, 30px); margin: 0; letter-spacing: -0.02em; }
+  .sub { color: var(--dim); font-size: 13px; margin: 4px 0 18px; line-height: 1.45; }
+  .sub code { font-family: var(--mono); color: var(--text); }
+
+  .hero { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px 16px; margin-bottom: 14px; }
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .loss-label { font: 600 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .loss { font: 700 clamp(52px, 11vw, 92px)/0.95 var(--mono); letter-spacing: -0.04em; margin: 6px 0 4px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .loss.down { color: var(--accent); }
+  .loss-meta { font: 500 12px/1.5 var(--mono); color: var(--dim); }
+  .loss-meta b { color: var(--text); font-weight: 600; }
+  .pill { display: inline-block; font: 700 12px/1 var(--mono); padding: 6px 9px; border-radius: 999px; background: #0e2018; color: var(--accent); border: 1px solid var(--accent-dim); }
+  .pill.neutral { background: var(--card2); color: var(--dim); border-color: var(--line); }
+  canvas { width: 100%; height: 132px; display: block; margin-top: 12px; border-radius: 10px; background: var(--card2); border: 1px solid var(--line); }
+
+  .cta-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+  button.cta {
+    appearance: none; border: 0; cursor: pointer;
+    font: 700 15px/1 var(--sans); letter-spacing: -0.01em;
+    color: #04140c; background: var(--accent);
+    padding: 15px 22px; border-radius: 12px;
+    transition: transform .06s ease, filter .12s ease;
+  }
+  button.cta:hover { filter: brightness(1.08); }
+  button.cta:active { transform: translateY(1px) scale(.995); }
+  button.cta:disabled { opacity: .55; cursor: progress; }
+  .status { font: 500 12px/1.4 var(--mono); color: var(--dim); }
+  .status b { color: var(--text); }
+
+  .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .card h2 { font: 600 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin: 0 0 12px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { background: var(--card2); border: 1px solid var(--line); border-radius: 11px; padding: 10px 11px; }
+  .stat .k { font: 600 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .stat .v { font: 700 21px/1.25 var(--mono); margin-top: 5px; font-variant-numeric: tabular-nums; }
+  .stat .v small { font-size: 11px; color: var(--dim); font-weight: 500; }
+
+  .mem-row { margin-bottom: 12px; }
+  .mem-head { display: flex; justify-content: space-between; gap: 10px; font: 500 12px/1.4 var(--mono); margin-bottom: 5px; }
+  .mem-head .name { color: var(--text); }
+  .mem-head .val { color: var(--dim); white-space: nowrap; }
+  .bar { height: 12px; background: #0a1017; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: 999px; }
+  .bar .zo { background: var(--accent); width: 12.1%; min-width: 8px; }
+  .bar .bp { background: var(--warn); width: 17.1%; min-width: 10px; }
+  .bar .bpf { background: #8a6a2a; width: 100%; }
+  .legend { font: 500 11px/1.5 var(--mono); color: var(--dim); margin-top: 8px; }
+  .legend b { color: var(--text); font-weight: 600; }
+
+  .notes { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 760px) { .notes { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(3, 1fr); } }
+  .note { font: 500 11.5px/1.5 var(--sans); color: var(--dim); }
+  .note b { display: block; font: 600 10px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text); margin-bottom: 3px; }
+  .note code { font-family: var(--mono); color: var(--text); font-size: 11px; }
+  .warn { color: var(--warn); }
+  footer { margin-top: 14px; font: 500 11px/1.5 var(--mono); color: #63788b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">HoloIO Swarm · Web door</span>
+    <span class="badge grey">forward-only</span>
+    <span class="badge grey">no backprop</span>
+    <span class="badge grey">no deps</span>
+  </header>
+  <h1>Zero-order tiny trainer</h1>
+  <p class="sub">33-parameter MLP · 64 synthetic points · <code>θ ± σδ</code> perturbation + scalar loss only. No gradients from backprop.</p>
+
+  <section class="hero" aria-live="polite">
+    <div class="hero-top">
+      <div>
+        <div class="loss-label">MSE loss · live</div>
+        <div class="loss" id="loss">—</div>
+        <div class="loss-meta">initial <b id="loss0">—</b> → drop <b id="drop">—</b></div>
+      </div>
+      <div style="text-align:right">
+        <div class="pill" id="stagePill">booting</div>
+        <div class="loss-meta" style="margin-top:8px">steps <b id="steps">0</b> · evals <b id="evals">0</b></div>
+      </div>
+    </div>
+    <canvas id="chart" width="1000" height="264" aria-label="loss curve"></canvas>
+    <div class="cta-row">
+      <button class="cta" id="trainBtn" type="button">Train 100 more steps</button>
+      <div class="status" id="status">Auto-running first steps…</div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Run state</h2>
+      <div class="stats">
+        <div class="stat"><div class="k">Drop</div><div class="v" id="statDrop">—</div></div>
+        <div class="stat"><div class="k">Steps</div><div class="v" id="statSteps">0</div></div>
+        <div class="stat"><div class="k">Params</div><div class="v" id="statParams">33</div></div>
+        <div class="stat"><div class="k">Forward evals</div><div class="v" id="statEvals">0</div></div>
+        <div class="stat"><div class="k">Scalar losses</div><div class="v" id="statScalars">0</div></div>
+        <div class="stat"><div class="k">Backprop calls</div><div class="v" id="statBackprop">0</div></div>
+      </div>
+      <div class="legend" style="margin-top:12px">
+        Update: <b>θ ← θ − lr · ĝ / ‖ĝ‖</b> with <b>K=4</b> random directions, <b>σ=0.05</b>, <b>lr=0.08</b>.
+        Only two scalar losses per direction (±δ); no activation cache is kept.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Memory accounting · step floats</h2>
+      <div class="mem-row">
+        <div class="mem-head"><span class="name">Forward-only (this trainer)</span><span class="val" id="memZo">—</span></div>
+        <div class="bar"><i class="zo" id="barZo"></i></div>
+      </div>
+      <div class="mem-row">
+        <div class="mem-head"><span class="name">Backprop + Adam estimate · minibatch 1</span><span class="val" id="memBp">—</span></div>
+        <div class="bar"><i class="bp" id="barBp"></i></div>
+      </div>
+      <div class="mem-row">
+        <div class="mem-head"><span class="name">Backprop + Adam estimate · full batch 64</span><span class="val" id="memBpf">—</span></div>
+        <div class="bar"><i class="bpf" id="barBpf"></i></div>
+      </div>
+      <div class="legend">
+        <b>3P + 2</b> floats = params P + perturbation P + update accumulator P + 2 scalars.
+        Activation cache <b>0</b>. Backprop estimate <b>4P + activations</b>.
+        Accounted step floats, <b>not process RSS</b>.
+      </div>
+    </section>
+  </div>
+
+  <section class="notes">
+    <div class="note"><b>Task</b>Synthetic fit <code>y = 0.8x₀ − 0.5x₁ + 0.9x₀x₁</code> on 64 uniform points. Tiny by design, not language-model training.</div>
+    <div class="note"><b>Method</b>Antithetic finite differences over random Gaussian directions: parameter perturbation + scalar loss only. GaNsZO-like; <span class="warn">not a reproduction of paper numbers</span>.</div>
+    <div class="note"><b>Truth</b><span class="warn">Browser training speed is unmeasured.</span> CPU-JS functional demo; Node test asserts the &gt;50% loss drop. Run <code>node web/test_zero_order.mjs</code>.</div>
+  </section>
+  <footer>No WebGPU compute path here · no network requests · deterministic seed 1 (model 1234, data 7) · budget 100 steps on this page.</footer>
+</div>
+
+<script type="module">
+import { createTrainer, DEFAULTS, memoryAccounting } from './zero_order.mjs';
+
+const $ = (id) => document.getElementById(id);
+const fmt = (v, d = 4) => Number(v).toFixed(d);
+const trainer = createTrainer();
+const P = trainer.model.params.length;
+const mem = memoryAccounting({ paramCount: P, inDim: 2, hid: DEFAULTS.hid, batchSize: DEFAULTS.n, batchMode: 'minibatch1' });
+const memFull = memoryAccounting({ paramCount: P, inDim: 2, hid: DEFAULTS.hid, batchSize: DEFAULTS.n, batchMode: 'fullbatch' });
+
+// Render memory once (static accounting).
+const zo = mem.forward_only;
+const bp = mem.backprop_adam_estimate;
+const bpf = memFull.backprop_adam_estimate;
+$('memZo').textContent = `${zo.total_floats} floats · ${zo.total_bytes} B`;
+$('memBp').textContent = `${bp.total_floats} floats · ${bp.total_bytes} B`;
+$('memBpf').textContent = `${bpf.total_floats} floats · ${bpf.total_bytes} B`;
+$('barZo').style.width = '12.1%';
+$('barBp').style.width = ((bp.total_floats / bpf.total_floats) * 100).toFixed(1) + '%';
+$('statParams').textContent = String(P);
+
+let state = trainer.getState();
+let busy = false;
+
+function drawChart(history) {
+  const canvas = $('chart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height, pad = 22;
+  ctx.clearRect(0, 0, W, H);
+  const max = Math.max(...history, 1e-9);
+  const min = Math.min(...history, 0);
+  const span = Math.max(max - min, 1e-9);
+  const x = (i) => pad + (i / Math.max(history.length - 1, 1)) * (W - pad * 2);
+  const y = (v) => pad + (1 - (v - min) / span) * (H - pad * 2);
+  // baseline guides
+  ctx.strokeStyle = '#1b2835';
+  ctx.lineWidth = 1;
+  for (let g = 0; g <= 3; g++) {
+    const yy = pad + (g / 3) * (H - pad * 2);
+    ctx.beginPath(); ctx.moveTo(pad, yy); ctx.lineTo(W - pad, yy); ctx.stroke();
+  }
+  // initial loss guide
+  ctx.strokeStyle = '#33485c';
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(pad, y(history[0])); ctx.lineTo(W - pad, y(history[0])); ctx.stroke();
+  ctx.setLineDash([]);
+  // loss curve
+  ctx.strokeStyle = '#57f2a4';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  history.forEach((v, i) => { const px = x(i), py = y(v); if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+  ctx.stroke();
+  // latest dot
+  const lastI = history.length - 1;
+  ctx.fillStyle = '#57f2a4';
+  ctx.beginPath(); ctx.arc(x(lastI), y(history[lastI]), 5, 0, Math.PI * 2); ctx.fill();
+  // labels
+  ctx.fillStyle = '#8ca0b3';
+  ctx.font = '600 11px ui-monospace, Menlo, monospace';
+  ctx.fillText('initial ' + fmt(history[0]), pad + 4, y(history[0]) - 6 > 16 ? y(history[0]) - 6 : y(history[0]) + 14);
+  ctx.fillText('now ' + fmt(history[lastI]), W - pad - 96, Math.max(14, y(history[lastI]) - 8));
+}
+
+function render() {
+  state = trainer.getState();
+  const drop = state.dropPct;
+  $('loss').textContent = fmt(state.currentLoss);
+  $('loss').classList.toggle('down', drop > 0);
+  $('loss0').textContent = fmt(state.initialLoss);
+  $('drop').textContent = (drop >= 0 ? '−' : '+') + Math.abs(drop).toFixed(1) + '%';
+  $('steps').textContent = String(state.stats.steps);
+  $('evals').textContent = String(state.stats.forward_evaluations);
+  $('statDrop').innerHTML = Math.abs(drop).toFixed(1) + '<small>%</small>';
+  $('statSteps').textContent = String(state.stats.steps);
+  $('statEvals').textContent = String(state.stats.forward_evaluations);
+  $('statScalars').textContent = String(state.stats.scalar_loss_evaluations);
+  $('statBackprop').textContent = String(state.stats.backprop_calls);
+  $('stagePill').textContent = busy ? 'training' : (drop > 50 ? 'fitting' : 'ready');
+  drawChart(state.lossHistory);
+}
+
+function runChunked(totalSteps, label) {
+  if (busy) return;
+  busy = true;
+  $('trainBtn').disabled = true;
+  $('status').innerHTML = `${label} · <b>0/${totalSteps}</b>`;
+  const chunk = 5;
+  let done = 0;
+  function tick() {
+    const n = Math.min(chunk, totalSteps - done);
+    trainer.run(n);
+    done += n;
+    render();
+    $('status').innerHTML = `${label} · <b>${done}/${totalSteps}</b>`;
+    if (done < totalSteps) {
+      setTimeout(tick, 14);
+    } else {
+      busy = false;
+      $('trainBtn').disabled = false;
+      const s = trainer.getState();
+      $('status').innerHTML = `Done · <b>${s.stats.steps}</b> total steps · loss <b>${fmt(s.currentLoss)}</b> · drop <b>${s.dropPct.toFixed(1)}%</b>`;
+      render();
+    }
+  }
+  tick();
+}
+
+// Instant state on first load: initial loss is computed synchronously, then a
+// quick 10-step burst so the page lands with live movement already visible.
+render();
+trainer.run(10);
+render();
+$('status').innerHTML = `Auto-ran <b>10</b> steps on load · loss <b>${fmt(state.currentLoss)}</b> · drop <b>${state.dropPct.toFixed(1)}%</b>`;
+$('stagePill').textContent = 'ready';
+
+$('trainBtn').addEventListener('click', () => runChunked(100, 'Training'));
+</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+{
+  "checkpoint": "results/holoio-1.safetensors",
+  "passed": 8,
+  "total": 8,
+  "sections": {
+    "hash_circuits": {
+      "pass": true,
+      "elapsed_s": 0.07,
+      "hash_vectors": 48,
+      "base32_lengths": 13,
+      "checksum_vectors": 2
+    },
+    "tor_circuits_and_real_tor": {
+      "pass": true,
+      "elapsed_s": 0.45,
+      "tor_bin": "/opt/homebrew/bin/tor",
+      "circuit_hostname": "htgsihh7zgzwdacexf6qg3mgcrmt3cybpq2a6hpoq5ztqvixmvfsolyd.onion",
+      "tor_written_hostname": "htgsihh7zgzwdacexf6qg3mgcrmt3cybpq2a6hpoq5ztqvixmvfsolyd.onion",
+      "accepted_by_tor": true
+    },
+    "framing_modalities": {
+      "pass": true,
+      "elapsed_s": 0.03,
+      "modalities_roundtrip_exact": {
+        "clip.mp4": {
+          "bytes": 2386,
+          "blob_bytes": 2400,
+          "kind": 4,
+          "sha256_prefix": "bf8d5b7e52ea14a5"
+        },
+        "frame.png": {
+          "bytes": 531,
+          "blob_bytes": 545,
+          "kind": 2,
+          "sha256_prefix": "2e34e6300fc3b941"
+        },
+        "random.bin": {
+          "bytes": 2048,
+          "blob_bytes": 2062,
+          "kind": 0,
+          "sha256_prefix": "f4e1c263f597acb2"
+        },
+        "text.txt": {
+          "bytes": 93,
+          "blob_bytes": 107,
+          "kind": 1,
+          "sha256_prefix": "ca1bf8bf2fc30e7b"
+        },
+        "tone.wav": {
+          "bytes": 6478,
+          "blob_bytes": 6492,
+          "kind": 3,
+          "sha256_prefix": "f53cf5daa3bba9ac"
+        }
+      }
+    },
+    "wire_scapy": {
+      "pass": true,
+      "elapsed_s": 0.45,
+      "scapy_verified_packets": 30,
+      "scapy_version": "2.8.0"
+    },
+    "hologram": {
+      "pass": true,
+      "elapsed_s": 1.65,
+      "exact_roundtrip": {
+        "1": "40/40",
+        "8": "40/40",
+        "16": "40/40",
+        "32": "40/40",
+        "48": "40/40",
+        "64": "40/40"
+      },
+      "capacity_curve": {
+        "32": 1.0,
+        "64": 1.0,
+        "96": 1.0,
+        "128": 0.45,
+        "192": 0.0
+      },
+      "damage_byte_accuracy": {
+        "0.0": 1.0,
+        "0.1": 1.0,
+        "0.2": 1.0,
+        "0.4": 1.0,
+        "0.6": 0.984,
+        "0.8": 0.797
+      },
+      "store_exact": {
+        "text.txt": {
+          "retrieved": "text.txt",
+          "cosine": 1.0
+        },
+        "frame.png": {
+          "retrieved": "frame.png",
+          "cosine": 1.0
+        },
+        "tone.wav": {
+          "retrieved": "tone.wav",
+          "cosine": 1.0
+        },
+        "clip.mp4": {
+          "retrieved": "clip.mp4",
+          "cosine": 1.0
+        },
+        "random.bin": {
+          "retrieved": "random.bin",
+          "cosine": 1.0
+        },
+        "text2.txt": {
+          "retrieved": "text2.txt",
+          "cosine": 1.0
+        },
+        "bin2.bin": {
+          "retrieved": "bin2.bin",
+          "cosine": 1.0
+        }
+      },
+      "store_half_probe": {
+        "frame.png": {
+          "probe": "first_half_bytes",
+          "retrieved": "frame.png",
+          "cosine": 0.7162
+        },
+        "tone.wav": {
+          "probe": "first_half_bytes",
+          "retrieved": "tone.wav",
+          "cosine": 0.7026
+        },
+        "clip.mp4": {
+          "probe": "first_half_bytes",
+          "retrieved": "clip.mp4",
+          "cosine": 0.6995
+        },
+        "random.bin": {
+          "probe": "first_half_bytes",
+          "retrieved": "random.bin",
+          "cosine": 0.706
+        },
+        "bin2.bin": {
+          "probe": "first_half_bytes",
+          "retrieved": "bin2.bin",
+          "cosine": 0.7016
+        }
+      },
+      "store_25pct_flip": {
+        "text.txt": {
+          "retrieved": "text.txt",
+          "cosine": 0.7366
+        },
+        "frame.png": {
+          "retrieved": "frame.png",
+          "cosine": 0.7489
+        },
+        "tone.wav": {
+          "retrieved": "tone.wav",
+          "cosine": 0.7699
+        },
+        "clip.mp4": {
+          "retrieved": "clip.mp4",
+          "cosine": 0.741
+        },
+        "random.bin": {
+          "retrieved": "random.bin",
+          "cosine": 0.7505
+        }
+      }
+    },
+    "deltaram": {
+      "pass": true,
+      "elapsed_s": 0.16,
+      "slots_exercised": 32,
+      "overwrite_isolated": true,
+      "delta_rule_read_qTM": true,
+      "persistent_survives_reload": true,
+      "temporary_does_not_survive_reload": true
+    },
+    "runtime_commands": {
+      "pass": true,
+      "elapsed_s": 7.68,
+      "echo": "40/40",
+      "frame": "40/40",
+      "bt_hs": "40/40",
+      "tracker": "40/40",
+      "bt_msg": "45/45",
+      "ctx": "40/40",
+      "tcp_synack_scapy": "10/10",
+      "udp_echo_scapy": "10/10",
+      "onion_matches_reference": true,
+      "holo_rt": "20/20",
+      "backend_parity_mlx_vs_numpy": "8/8"
+    },
+    "hygiene": {
+      "pass": true,
+      "elapsed_s": 0.02,
+      "inference_modules_scanned": 12,
+      "forbidden_imports_found": {},
+      "expected_allowed": {
+        "daemon.py": [
+          "socket"
+        ],
+        "client.py": [
+          "socket"
+        ]
+      }
+    }
+  }
+}

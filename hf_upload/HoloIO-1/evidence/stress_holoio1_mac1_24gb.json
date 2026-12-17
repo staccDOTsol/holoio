@@ -1,0 +1,174 @@
+{
+  "name": "holoio1_mac1_24gb",
+  "host": "127.0.0.1",
+  "info": {
+    "name": "mac1",
+    "format": "holoio-1",
+    "backend": "mlx",
+    "params": 5254400,
+    "holo_dim": 2048,
+    "ram_slots": 1024,
+    "ram_width": 32,
+    "step": 15500,
+    "requests": 1
+  },
+  "note": "",
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 64,
+      "ok": 64,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 0.977,
+      "req_per_s": 65.51,
+      "latency_ms": {
+        "mean": 15.2,
+        "p50": 4.32,
+        "p95": 63.57,
+        "p99": 76.02,
+        "max": 83.66
+      },
+      "per_task": {
+        "bt_hs": "6/6",
+        "bt_msg": "6/6",
+        "ctx": "5/5",
+        "echo": "6/6",
+        "frame": "6/6",
+        "holo": "5/5",
+        "mem": "5/5",
+        "onion": "5/5",
+        "tcp_synack": "5/5",
+        "tracker": "5/5",
+        "udp_echo": "5/5",
+        "xmem_stats": "5/5"
+      },
+      "samples": []
+    },
+    {
+      "concurrency": 4,
+      "requests": 64,
+      "ok": 64,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 0.775,
+      "req_per_s": 82.58,
+      "latency_ms": {
+        "mean": 46.95,
+        "p50": 35.85,
+        "p95": 109.0,
+        "p99": 118.02,
+        "max": 119.27
+      },
+      "per_task": {
+        "bt_hs": "6/6",
+        "bt_msg": "6/6",
+        "ctx": "5/5",
+        "echo": "6/6",
+        "frame": "6/6",
+        "holo": "5/5",
+        "mem": "5/5",
+        "onion": "5/5",
+        "tcp_synack": "5/5",
+        "tracker": "5/5",
+        "udp_echo": "5/5",
+        "xmem_stats": "5/5"
+      },
+      "samples": []
+    },
+    {
+      "concurrency": 16,
+      "requests": 64,
+      "ok": 64,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 0.754,
+      "req_per_s": 84.9,
+      "latency_ms": {
+        "mean": 166.18,
+        "p50": 99.24,
+        "p95": 462.1,
+        "p99": 481.41,
+        "max": 512.34
+      },
+      "per_task": {
+        "bt_hs": "6/6",
+        "bt_msg": "6/6",
+        "ctx": "5/5",
+        "echo": "6/6",
+        "frame": "6/6",
+        "holo": "5/5",
+        "mem": "5/5",
+        "onion": "5/5",
+        "tcp_synack": "5/5",
+        "tracker": "5/5",
+        "udp_echo": "5/5",
+        "xmem_stats": "5/5"
+      },
+      "samples": []
+    },
+    {
+      "concurrency": 32,
+      "requests": 64,
+      "ok": 64,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 0.759,
+      "req_per_s": 84.37,
+      "latency_ms": {
+        "mean": 288.22,
+        "p50": 198.87,
+        "p95": 630.49,
+        "p99": 662.95,
+        "max": 663.38
+      },
+      "per_task": {
+        "bt_hs": "6/6",
+        "bt_msg": "6/6",
+        "ctx": "5/5",
+        "echo": "6/6",
+        "frame": "6/6",
+        "holo": "5/5",
+        "mem": "5/5",
+        "onion": "5/5",
+        "tcp_synack": "5/5",
+        "tracker": "5/5",
+        "udp_echo": "5/5",
+        "xmem_stats": "5/5"
+      },
+      "samples": []
+    },
+    {
+      "concurrency": 64,
+      "requests": 64,
+      "ok": 64,
+      "failed": 0,
+      "exact_rate": 1.0,
+      "wall_s": 0.805,
+      "req_per_s": 79.55,
+      "latency_ms": {
+        "mean": 387.61,
+        "p50": 359.23,
+        "p95": 754.24,
+        "p99": 778.28,
+        "max": 798.21
+      },
+      "per_task": {
+        "bt_hs": "6/6",
+        "bt_msg": "6/6",
+        "ctx": "5/5",
+        "echo": "6/6",
+        "frame": "6/6",
+        "holo": "5/5",
+        "mem": "5/5",
+        "onion": "5/5",
+        "tcp_synack": "5/5",
+        "tracker": "5/5",
+        "udp_echo": "5/5",
+        "xmem_stats": "5/5"
+      },
+      "samples": []
+    }
+  ],
+  "total_wall_s": 4.09
+}

@@ -1,0 +1,204 @@
+{
+  "node": "mac1",
+  "ts": 1797466362.385705,
+  "targets": {
+    "mac1": {
+      "node": "mac1",
+      "target": "mac1",
+      "host": "100.108.126.3",
+      "checks": {
+        "udp_info": true,
+        "udp_echo": true,
+        "udp_holo_rt": true,
+        "udp_wire_echo": true,
+        "udp_bt_msg": true,
+        "udp_ctx": true,
+        "udp_frame": true,
+        "tcp_bt_hs": true,
+        "tcp_tracker": true,
+        "tcp_onion": true
+      },
+      "latency_ms": {
+        "udp_info": 0.8,
+        "udp_echo": 35.68,
+        "udp_holo": 1.67,
+        "udp_wire_echo": 0.31,
+        "udp_bt_msg": 22.08,
+        "udp_ctx": 5.81,
+        "udp_frame": 11.22,
+        "tcp_bt_hs": 71.27,
+        "tcp_tracker": 25.65,
+        "tcp_onion": 2.02
+      },
+      "samples": {
+        "udp_echo": {
+          "in": "6d6163312d3e6d6163312000c3bf",
+          "out": "6d6163312d3e6d6163312000c3bf",
+          "exact": true
+        },
+        "udp_holo": {
+          "exact": true,
+          "score": 0.7741
+        },
+        "udp_wire_echo": {
+          "ok": true,
+          "len": 45,
+          "hex_prefix": "4500002d484f40004011d45d0a0102030a090807"
+        },
+        "tcp_bt_hs": {
+          "len": 68,
+          "hex": "13426974546f7272656e742070726f746f636f6c000000000000000005121f2c394653606d7a8794a1aebbc8d5e2effc091623303d4a5764717e8b98a5b2bfccd9e6f300"
+        },
+        "tcp_onion": {
+          "hostname": "aoqqpp7tzyil4hlq3umoos6atft6jvrqtosq2xy53sdgiesvgg4bqead.onion",
+          "len": 159
+        }
+      },
+      "info": {
+        "name": "mac1",
+        "format": "holoio-1",
+        "backend": "mlx",
+        "params": 5254400,
+        "holo_dim": 2048,
+        "ram_slots": 1024,
+        "ram_width": 32,
+        "step": 19500,
+        "requests": 143
+      },
+      "ok": true,
+      "checks_passed": "10/10"
+    },
+    "mac2": {
+      "node": "mac1",
+      "target": "mac2",
+      "host": "192.168.2.25",
+      "checks": {
+        "udp_info": true,
+        "udp_echo": true,
+        "udp_holo_rt": true,
+        "udp_wire_echo": true,
+        "udp_bt_msg": true,
+        "udp_ctx": true,
+        "udp_frame": true,
+        "tcp_bt_hs": true,
+        "tcp_tracker": true,
+        "tcp_onion": true
+      },
+      "latency_ms": {
+        "udp_info": 9.25,
+        "udp_echo": 75.7,
+        "udp_holo": 18.44,
+        "udp_wire_echo": 10.31,
+        "udp_bt_msg": 85.81,
+        "udp_ctx": 35.43,
+        "udp_frame": 31.5,
+        "tcp_bt_hs": 342.78,
+        "tcp_tracker": 163.83,
+        "tcp_onion": 30.96
+      },
+      "samples": {
+        "udp_echo": {
+          "in": "6d6163312d3e6d6163322000c3bf",
+          "out": "6d6163312d3e6d6163322000c3bf",
+          "exact": true
+        },
+        "udp_holo": {
+          "exact": true,
+          "score": 0.7741
+        },
+        "udp_wire_echo": {
+          "ok": true,
+          "len": 45,
+          "hex_prefix": "4500002d484f40004011d45d0a0102030a090807"
+        },
+        "tcp_bt_hs": {
+          "len": 68,
+          "hex": "13426974546f7272656e742070726f746f636f6c000000000000000005121f2c394653606d7a8794a1aebbc8d5e2effc091623303d4a5764717e8b98a5b2bfccd9e6f300"
+        },
+        "tcp_onion": {
+          "hostname": "aoqqpp7tzyil4hlq3umoos6atft6jvrqtosq2xy53sdgiesvgg4bqead.onion",
+          "len": 159
+        }
+      },
+      "info": {
+        "name": "mac2",
+        "format": "holoio-1",
+        "backend": "mlx",
+        "params": 5254400,
+        "holo_dim": 2048,
+        "ram_slots": 1024,
+        "ram_width": 32,
+        "step": 19500,
+        "requests": 143
+      },
+      "ok": true,
+      "checks_passed": "10/10"
+    },
+    "amd": {
+      "node": "mac1",
+      "target": "amd",
+      "host": "100.116.59.23",
+      "checks": {
+        "udp_info": true,
+        "udp_echo": true,
+        "udp_holo_rt": true,
+        "udp_wire_echo": true,
+        "udp_bt_msg": true,
+        "udp_ctx": true,
+        "udp_frame": true,
+        "tcp_bt_hs": true,
+        "tcp_tracker": true,
+        "tcp_onion": true
+      },
+      "latency_ms": {
+        "udp_info": 10.92,
+        "udp_echo": 199.96,
+        "udp_holo": 15.07,
+        "udp_wire_echo": 6.11,
+        "udp_bt_msg": 275.48,
+        "udp_ctx": 76.68,
+        "udp_frame": 124.96,
+        "tcp_bt_hs": 1554.47,
+        "tcp_tracker": 525.08,
+        "tcp_onion": 16.56
+      },
+      "samples": {
+        "udp_echo": {
+          "in": "6d6163312d3e616d642000c3bf",
+          "out": "6d6163312d3e616d642000c3bf",
+          "exact": true
+        },
+        "udp_holo": {
+          "exact": true,
+          "score": 0.7741
+        },
+        "udp_wire_echo": {
+          "ok": true,
+          "len": 44,
+          "hex_prefix": "4500002c484f40004011d45e0a0102030a090807"
+        },
+        "tcp_bt_hs": {
+          "len": 68,
+          "hex": "13426974546f7272656e742070726f746f636f6c000000000000000005121f2c394653606d7a8794a1aebbc8d5e2effc091623303d4a5764717e8b98a5b2bfccd9e6f300"
+        },
+        "tcp_onion": {
+          "hostname": "aoqqpp7tzyil4hlq3umoos6atft6jvrqtosq2xy53sdgiesvgg4bqead.onion",
+          "len": 159
+        }
+      },
+      "info": {
+        "name": "amd",
+        "format": "holoio-1",
+        "backend": "numpy",
+        "params": 5254400,
+        "holo_dim": 2048,
+        "ram_slots": 1024,
+        "ram_width": 32,
+        "step": 19500,
+        "requests": 141
+      },
+      "ok": true,
+      "checks_passed": "10/10"
+    }
+  }
+}

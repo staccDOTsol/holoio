@@ -1,0 +1,22 @@
+{
+  "ts": 1797466469.7751281,
+  "action": "mem_r",
+  "key": 51,
+  "checks": {},
+  "results": {
+    "mac2": {
+      "status": 0,
+      "value_hex": "74656d702d6f6e2d6d6163322d657068656d6572616c00000000000000000000",
+      "value_text": "temp-on-mac2-ephemeral",
+      "ms": 43.12,
+      "matches_expect": null
+    },
+    "amd": {
+      "status": 0,
+      "value_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "value_text": "",
+      "ms": 15.6,
+      "matches_expect": null
+    }
+  }
+}

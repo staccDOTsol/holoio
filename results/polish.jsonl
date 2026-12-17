@@ -1,0 +1,18 @@
+{"step": 100, "loss": 0.00234, "lr": 9.9e-05, "elapsed_s": 5.6}
+{"step": 200, "loss": 0.00031, "lr": 9.59e-05, "elapsed_s": 11.4}
+{"step": 300, "loss": 0.00014, "lr": 9.09e-05, "elapsed_s": 17.4}
+{"step": 400, "loss": 0.00311, "lr": 8.43e-05, "elapsed_s": 23.2}
+{"step": 500, "loss": 0.00135, "lr": 7.62e-05, "elapsed_s": 29.0}
+{"step": 500, "eval": {"overall": 0.9881, "per_task": {"ack": 1.0, "bt_hs": 1.0, "bt_msg": 1.0, "ctx": 1.0, "echo": 1.0, "frame": 0.9167, "tracker": 1.0}, "ok": 83, "n": 84}, "echo_stress": "118/120", "kind": "polish_eval"}
+{"step": 600, "loss": 6e-05, "lr": 6.72e-05, "elapsed_s": 36.0}
+{"step": 700, "loss": 6e-05, "lr": 5.75e-05, "elapsed_s": 41.8}
+{"step": 800, "loss": 5e-05, "lr": 4.75e-05, "elapsed_s": 47.5}
+{"step": 900, "loss": 3e-05, "lr": 3.78e-05, "elapsed_s": 53.2}
+{"step": 1000, "loss": 3e-05, "lr": 2.88e-05, "elapsed_s": 59.1}
+{"step": 1000, "eval": {"overall": 1.0, "per_task": {"ack": 1.0, "bt_hs": 1.0, "bt_msg": 1.0, "ctx": 1.0, "echo": 1.0, "frame": 1.0, "tracker": 1.0}, "ok": 84, "n": 84}, "echo_stress": "120/120", "kind": "polish_eval"}
+{"step": 1100, "loss": 4e-05, "lr": 2.07e-05, "elapsed_s": 66.2}
+{"step": 1200, "loss": 2e-05, "lr": 1.41e-05, "elapsed_s": 72.0}
+{"step": 1300, "loss": 5e-05, "lr": 9.1e-06, "elapsed_s": 78.0}
+{"step": 1400, "loss": 0.00018, "lr": 6e-06, "elapsed_s": 83.9}
+{"step": 1500, "loss": 6e-05, "lr": 5e-06, "elapsed_s": 89.9}
+{"step": 1500, "eval": {"overall": 1.0, "per_task": {"ack": 1.0, "bt_hs": 1.0, "bt_msg": 1.0, "ctx": 1.0, "echo": 1.0, "frame": 1.0, "tracker": 1.0}, "ok": 84, "n": 84}, "echo_stress": "120/120", "kind": "polish_eval"}

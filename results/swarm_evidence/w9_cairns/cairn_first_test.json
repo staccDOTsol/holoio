@@ -1,0 +1,1196 @@
+{
+  "all_checks_true": true,
+  "cairn_hashes": {
+    "anchor": "08911247e5af334ecff159367e4f6809d15bb6936357d2cda4009a98ea2d92d4",
+    "claim_a": "1624c650fa32ee91a45a5d947c6fb17fb27fce84e45c6f77268d4f1a643a7e6b",
+    "claim_b": "a0aae889d9fa1714724fc16655f35cef1ff8fd15c0c0cb1a940aeddb3218a6f1",
+    "claim_c": "5a8ee95d1c8f67b40561c991fec50a12e8065f6cd3ca3db44ea6ad319ae080b1",
+    "rate_limited_claim_rejected": "76bab2185ae79aa5b28439d6b07f646b21e8dfeb6112e023499d3197d57cc3a7",
+    "result_a": "ac5e9676b0c0b73ba357e66c10429d07cb87175d021b09cb391b395b0094b331",
+    "result_b": "b13d43ac9c53f38220dbffb9ef8badd8f23fdbdd7133b2b0bd241dd4d9fc867d",
+    "result_c": "ff00ca908296556731c8b43f52add1b4f2920d526f12a2ebafc0f5e5748e89c3",
+    "retract": "8d017e11af3a0d7c164036b1ba137b7857dce1b8749e3eae8d0cf7b6aae37a30",
+    "stream": "fa35aad1e91971f562a4d14eaccc9aec2823d3cb17b6672093fa46505e870e5f",
+    "verify_a": "e733e05ae7e4d4a9bb71d76081e9c8923333644ee1da18cc2aac7c5377b5b0bd",
+    "verify_bad": "96f29701aeadf626e09b967dccdf57a555588a2edf7b33a4027f1874ccd8099e"
+  },
+  "checks": {
+    "all_inscribed_posts_pow_and_signature_valid": true,
+    "all_pre_payment_posts_queued": true,
+    "anchor_body_content_addressed": true,
+    "anchor_inscribed": true,
+    "anchor_merkle_proofs_verify": true,
+    "anchor_merkle_root_matches": true,
+    "anchor_merkle_tamper_detected": true,
+    "anchor_recorded_in_replay": true,
+    "anchor_trail_accepted": true,
+    "claim_and_result_queued": true,
+    "judge_rerun_matches_worker": true,
+    "late_result_after_lease_rejected": true,
+    "lease_blocks_competing_claim": true,
+    "lease_lapses_allows_new_claim": true,
+    "one_anchor_per_window_enforced": true,
+    "paid_but_wrong_result_not_in_verified_set": true,
+    "paid_node_inscribes": true,
+    "pow_tiers_20_unstaked_14_staked": true,
+    "probe_distinct_verifier_accepted": true,
+    "queue_grew_posts_uninscribed": true,
+    "rate_limit_enforced": true,
+    "rate_limited_post_not_queued": true,
+    "relay_queue_drained": true,
+    "relay_queue_empty_initial": true,
+    "replay_stakes_match_live": true,
+    "replay_trust_matches_live": true,
+    "rerun_eval_deterministic": true,
+    "result_without_verify_moves_no_trust": true,
+    "retract_by_different_key": true,
+    "retract_inscribed": true,
+    "retract_recorded_in_replay": true,
+    "retract_rolls_back_trust": true,
+    "retract_slashes_verifier_stake": true,
+    "same_key_verify_rejected": true,
+    "single_anchor_for_batch": true,
+    "slashed_verifier_cannot_verify": true,
+    "task_b_result_moves_no_trust_yet": true,
+    "task_specs_content_addressed": true,
+    "trail_replay_validates": true,
+    "trust_final_values": true,
+    "trust_update_only_on_verify_in_replay": true,
+    "trust_updates_only_on_verify": true,
+    "trust_zero_after_claim_and_result": true,
+    "two_distinct_keys": true,
+    "unpaid_node_cannot_inscribe": true,
+    "unverified_paid_but_wrong_moves_no_trust": true,
+    "unverified_result_not_verified": true,
+    "verifier_rerun_matches_worker": true,
+    "verifier_stake_slashed_final": true,
+    "verify_different_key_accepted": true,
+    "verify_queued": true,
+    "window_advance_resets_quota": true,
+    "wrong_verify_queued": true,
+    "wrong_verify_score_disagrees_with_recompute": true,
+    "wrong_verify_temporarily_moves_trust": true,
+    "zero_coin_node_cannot_inscribe": true
+  },
+  "elapsed_s": 2.196,
+  "eval_set_hash": "cc9cb4c35a59a7480127c94224cf4cc64910df3aecd643712034116de230e4c6",
+  "final_trail": {
+    "anchors": [
+      {
+        "author": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+        "count": 6,
+        "hash": "08911247e5af334ecff159367e4f6809d15bb6936357d2cda4009a98ea2d92d4",
+        "merkle_root": "6c3153612a32e33d458cfa78b074d73b5f139d01da74ab46dacf48a7e13e205c",
+        "slot": 310,
+        "stream": "fa35aad1e91971f562a4d14eaccc9aec2823d3cb17b6672093fa46505e870e5f",
+        "window": 4
+      }
+    ],
+    "errors": [],
+    "ok": true,
+    "posts_applied": 10,
+    "retractions": [
+      {
+        "cairn": "8d017e11af3a0d7c164036b1ba137b7857dce1b8749e3eae8d0cf7b6aae37a30",
+        "retracted_verify": "96f29701aeadf626e09b967dccdf57a555588a2edf7b33a4027f1874ccd8099e",
+        "slash": {
+          "pubkey": "bebebe9ce6a2546f56cce3ec70ececcd59a7bb8eab16732ab4ee31bfc9d91063",
+          "slashed": 100,
+          "stake_after": 0,
+          "stake_before": 100,
+          "staked_after": false
+        },
+        "trust_after": 0.0,
+        "trust_before": 0.5,
+        "verify_author": "bebebe9ce6a2546f56cce3ec70ececcd59a7bb8eab16732ab4ee31bfc9d91063",
+        "worker": "8eab4156b74239fbae033e50ca3f43a2a5b8db351b94c039369c69381407ee2a"
+      }
+    ],
+    "stakes": {
+      "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c": 100,
+      "2dadaac170d65137021c054e1b5c879dfb1a20d2b87bb58e403207a2bb07b253": 100,
+      "341f1a6bd3993d4fe823936544243c0272add0cb192323ef5c81932fd275a522": 0,
+      "3b2352c7cef821f0f6130c34335de36419e08ef18a6081d92e6d5de5fe9f18ac": 100,
+      "8eab4156b74239fbae033e50ca3f43a2a5b8db351b94c039369c69381407ee2a": 0,
+      "9a32cb5bd0bc5a1a61628e1a64e24676b0ba1af25b6dc00e53582d8630da99fc": 100,
+      "b1a901ae790002e9e9fac1b54bd0cd760a679a49574d2312a78bfa4a2afc3343": 100,
+      "bebebe9ce6a2546f56cce3ec70ececcd59a7bb8eab16732ab4ee31bfc9d91063": 0,
+      "c5fcb3ff8b0fd456230447b60d0664ce5fd7dfe5f240aa9ab498e03a0ed0dc5f": 100,
+      "e3ec49448ae9d10465301fe70f3ae0a060167f9bed78f6d25fe3f0e3de1d2e28": 0
+    },
+    "threads": {
+      "530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458": {
+        "adapter": "lane-b",
+        "claims": 1,
+        "name": "lane-b-eval",
+        "result_body_hashes": {
+          "b13d43ac9c53f38220dbffb9ef8badd8f23fdbdd7133b2b0bd241dd4d9fc867d": "8782a1330843d4edefbf72e8e25d71ce4580d250299b217f268b7cf9000e1c58"
+        },
+        "results": 1,
+        "retract_hashes": [
+          "8d017e11af3a0d7c164036b1ba137b7857dce1b8749e3eae8d0cf7b6aae37a30"
+        ],
+        "retractions": 1,
+        "unverified_results": [
+          "b13d43ac9c53f38220dbffb9ef8badd8f23fdbdd7133b2b0bd241dd4d9fc867d"
+        ],
+        "verified_results": [],
+        "verifies": 1,
+        "verify_hashes": [
+          "96f29701aeadf626e09b967dccdf57a555588a2edf7b33a4027f1874ccd8099e"
+        ]
+      },
+      "56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a": {
+        "adapter": "lane-a",
+        "claims": 1,
+        "name": "lane-a-eval",
+        "result_body_hashes": {
+          "ac5e9676b0c0b73ba357e66c10429d07cb87175d021b09cb391b395b0094b331": "62f2bd89d9e0630a41e976e6066b62a3a99bf2fcf53e1e1cc450b2c19af2a1d6"
+        },
+        "results": 1,
+        "retract_hashes": [],
+        "retractions": 0,
+        "unverified_results": [],
+        "verified_results": [
+          "ac5e9676b0c0b73ba357e66c10429d07cb87175d021b09cb391b395b0094b331"
+        ],
+        "verifies": 1,
+        "verify_hashes": [
+          "e733e05ae7e4d4a9bb71d76081e9c8923333644ee1da18cc2aac7c5377b5b0bd"
+        ]
+      },
+      "77afd332034bd777b36ab34b0bc3d7b2e0f8dd55696725ad7c154820d273c525": {
+        "adapter": "lane-c",
+        "claims": 1,
+        "name": "lane-c-paid-wrong",
+        "result_body_hashes": {
+          "ff00ca908296556731c8b43f52add1b4f2920d526f12a2ebafc0f5e5748e89c3": "d955c80ddd1b4c64e25d748e6c120ae4f547349132962ee5f6a2f151aafb5889"
+        },
+        "results": 1,
+        "retract_hashes": [],
+        "retractions": 0,
+        "unverified_results": [
+          "ff00ca908296556731c8b43f52add1b4f2920d526f12a2ebafc0f5e5748e89c3"
+        ],
+        "verified_results": [],
+        "verifies": 0,
+        "verify_hashes": []
+      }
+    },
+    "trust": {
+      "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c": 0.0,
+      "2dadaac170d65137021c054e1b5c879dfb1a20d2b87bb58e403207a2bb07b253": 0.0,
+      "341f1a6bd3993d4fe823936544243c0272add0cb192323ef5c81932fd275a522": 0.5,
+      "3b2352c7cef821f0f6130c34335de36419e08ef18a6081d92e6d5de5fe9f18ac": 0.0,
+      "8eab4156b74239fbae033e50ca3f43a2a5b8db351b94c039369c69381407ee2a": 0.0,
+      "9a32cb5bd0bc5a1a61628e1a64e24676b0ba1af25b6dc00e53582d8630da99fc": 0.0,
+      "b1a901ae790002e9e9fac1b54bd0cd760a679a49574d2312a78bfa4a2afc3343": 0.0,
+      "bebebe9ce6a2546f56cce3ec70ececcd59a7bb8eab16732ab4ee31bfc9d91063": 0.0,
+      "c5fcb3ff8b0fd456230447b60d0664ce5fd7dfe5f240aa9ab498e03a0ed0dc5f": 0.0,
+      "e3ec49448ae9d10465301fe70f3ae0a060167f9bed78f6d25fe3f0e3de1d2e28": 0.0
+    },
+    "trust_updates": [
+      {
+        "cairn": "e733e05ae7e4d4a9bb71d76081e9c8923333644ee1da18cc2aac7c5377b5b0bd",
+        "score": 1.0,
+        "trust_after": 0.5,
+        "trust_before": 0.0,
+        "verifier": "3b2352c7cef821f0f6130c34335de36419e08ef18a6081d92e6d5de5fe9f18ac",
+        "worker": "341f1a6bd3993d4fe823936544243c0272add0cb192323ef5c81932fd275a522"
+      },
+      {
+        "cairn": "96f29701aeadf626e09b967dccdf57a555588a2edf7b33a4027f1874ccd8099e",
+        "score": 1.0,
+        "trust_after": 0.5,
+        "trust_before": 0.0,
+        "verifier": "bebebe9ce6a2546f56cce3ec70ececcd59a7bb8eab16732ab4ee31bfc9d91063",
+        "worker": "8eab4156b74239fbae033e50ca3f43a2a5b8db351b94c039369c69381407ee2a"
+      }
+    ]
+  },
+  "generated_by": "w9_cairns",
+  "graph": {
+    "final_relay_state": {
+      "inscribed_count": 10,
+      "queue": [],
+      "queue_len": 0,
+      "relays": true
+    },
+    "inscribed": 10,
+    "rejected": [
+      {
+        "author": "341f1a6bd3993d4fe823936544243c0272add0cb192323ef5c81932fd275a522",
+        "bits_required": 20,
+        "detail": "2/2 posts by key in window 0 (30 min window)",
+        "hash": "76bab2185ae79aa5b28439d6b07f646b21e8dfeb6112e023499d3197d57cc3a7",
+        "ok": false,
+        "reason": "rate_limited",
+        "status": "rejected",
+        "window": 0
+      }
+    ],
+    "relay_fee": 1,
+    "submissions": 11
+  },
+  "honest_boundaries": [
+    "aichat.fyi graph, relay queue, Solana slots and coins are local mocks; no live posts, inscriptions or wallet spends.",
+    "eval is a deterministic tiny same-base adapter predictor used to exercise the \u00a710 cairn flow, not a full HOLOIO checkpoint eval (owned by w4_first_test).",
+    "Ed25519 uses the cryptography library; the in-weight circuit path is untouched."
+  ],
+  "inscribed_order": [
+    "1624c650fa32ee91a45a5d947c6fb17fb27fce84e45c6f77268d4f1a643a7e6b",
+    "ac5e9676b0c0b73ba357e66c10429d07cb87175d021b09cb391b395b0094b331",
+    "e733e05ae7e4d4a9bb71d76081e9c8923333644ee1da18cc2aac7c5377b5b0bd",
+    "a0aae889d9fa1714724fc16655f35cef1ff8fd15c0c0cb1a940aeddb3218a6f1",
+    "b13d43ac9c53f38220dbffb9ef8badd8f23fdbdd7133b2b0bd241dd4d9fc867d",
+    "96f29701aeadf626e09b967dccdf57a555588a2edf7b33a4027f1874ccd8099e",
+    "8d017e11af3a0d7c164036b1ba137b7857dce1b8749e3eae8d0cf7b6aae37a30",
+    "5a8ee95d1c8f67b40561c991fec50a12e8065f6cd3ca3db44ea6ad319ae080b1",
+    "ff00ca908296556731c8b43f52add1b4f2920d526f12a2ebafc0f5e5748e89c3",
+    "08911247e5af334ecff159367e4f6809d15bb6936357d2cda4009a98ea2d92d4"
+  ],
+  "keys": {
+    "anchor": {
+      "pubkey": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+      "seed_hex": "59b2979f42ce83fffe22f944799c486dffbbab482b250f448c9eb2f2dcebcbbe",
+      "stake_final": 100,
+      "stake_initial": 100,
+      "staked_final": true,
+      "trust_final": 0.0
+    },
+    "judge": {
+      "pubkey": "c5fcb3ff8b0fd456230447b60d0664ce5fd7dfe5f240aa9ab498e03a0ed0dc5f",
+      "seed_hex": "bd5e32cf216589ddbc1832dd54df8f4c0d7680fded5ac07747c6ea6e2f6231e4",
+      "stake_final": 100,
+      "stake_initial": 100,
+      "staked_final": true,
+      "trust_final": 0.0
+    },
+    "probe_other": {
+      "pubkey": "b1a901ae790002e9e9fac1b54bd0cd760a679a49574d2312a78bfa4a2afc3343",
+      "seed_hex": "ad35ec5b4eba94495bdd4af8ff4acdd4873239399415e2927bb0e4ce0827e0fe",
+      "stake_final": 100,
+      "stake_initial": 100,
+      "staked_final": true,
+      "trust_final": 0.0
+    },
+    "probe_verifier": {
+      "pubkey": "2dadaac170d65137021c054e1b5c879dfb1a20d2b87bb58e403207a2bb07b253",
+      "seed_hex": "ab901558d12cac121ad42726ebb177f4684aa116931de29de60281b5f97ddf5d",
+      "stake_final": 100,
+      "stake_initial": 100,
+      "staked_final": true,
+      "trust_final": 0.0
+    },
+    "probe_worker": {
+      "pubkey": "9a32cb5bd0bc5a1a61628e1a64e24676b0ba1af25b6dc00e53582d8630da99fc",
+      "seed_hex": "de51ab37b114e37711001c3ec3b7b731ffd45c785ae57b5a8f86a3c2779850c9",
+      "stake_final": 100,
+      "stake_initial": 100,
+      "staked_final": true,
+      "trust_final": 0.0
+    },
+    "verifier": {
+      "pubkey": "3b2352c7cef821f0f6130c34335de36419e08ef18a6081d92e6d5de5fe9f18ac",
+      "seed_hex": "e4a51d67563e20928c496db182b5c74d8cbe6e48c1bb985e729f327e9744913a",
+      "stake_final": 100,
+      "stake_initial": 100,
+      "staked_final": true,
+      "trust_final": 0.0
+    },
+    "verifier_bad": {
+      "pubkey": "bebebe9ce6a2546f56cce3ec70ececcd59a7bb8eab16732ab4ee31bfc9d91063",
+      "seed_hex": "0cd0bfee3db2ad5a29d27bd8421d9ed18496c4236ff296c04d8f6b68db20eb83",
+      "stake_final": 0,
+      "stake_initial": 100,
+      "staked_final": false,
+      "trust_final": 0.0
+    },
+    "worker_a": {
+      "pubkey": "341f1a6bd3993d4fe823936544243c0272add0cb192323ef5c81932fd275a522",
+      "seed_hex": "fa4e200037d5c8eba26b312832dc48dff679119155925fbd0e929e66476c5fdf",
+      "stake_final": 0,
+      "stake_initial": 0,
+      "staked_final": false,
+      "trust_final": 0.5
+    },
+    "worker_b": {
+      "pubkey": "8eab4156b74239fbae033e50ca3f43a2a5b8db351b94c039369c69381407ee2a",
+      "seed_hex": "355d57be317c806661a63fff157a1c768599a9aaba07edb2f3cef1e368396405",
+      "stake_final": 0,
+      "stake_initial": 0,
+      "staked_final": false,
+      "trust_final": 0.0
+    },
+    "worker_c": {
+      "pubkey": "e3ec49448ae9d10465301fe70f3ae0a060167f9bed78f6d25fe3f0e3de1d2e28",
+      "seed_hex": "fe42a63be5c0c7ff8be3504aea16bf69c0d4e6bd8303358f0d5d9680781632d3",
+      "stake_final": 0,
+      "stake_initial": 0,
+      "staked_final": false,
+      "trust_final": 0.0
+    }
+  },
+  "merkle_anchor": {
+    "all_proofs_verify": true,
+    "body": "0d43e6b56348fe752201667b29bc4421c88a3f07603ae29d184744e69abdcaee",
+    "cairn": {
+      "body": "0d43e6b56348fe752201667b29bc4421c88a3f07603ae29d184744e69abdcaee",
+      "kind": "handoff",
+      "prev": "fa35aad1e91971f562a4d14eaccc9aec2823d3cb17b6672093fa46505e870e5f",
+      "schema": "qwg/cairn/1",
+      "slot": 310,
+      "task": "fa35aad1e91971f562a4d14eaccc9aec2823d3cb17b6672093fa46505e870e5f"
+    },
+    "cairn_hash": "08911247e5af334ecff159367e4f6809d15bb6936357d2cda4009a98ea2d92d4",
+    "count": 6,
+    "events": [
+      {
+        "agent": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+        "claim": "1624c650fa32ee91a45a5d947c6fb17fb27fce84e45c6f77268d4f1a643a7e6b",
+        "kind": "claim_submitted",
+        "seq": 0,
+        "slot": 100,
+        "task": "56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a"
+      },
+      {
+        "agent": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+        "kind": "result_submitted",
+        "result": "ac5e9676b0c0b73ba357e66c10429d07cb87175d021b09cb391b395b0094b331",
+        "score": 1.0,
+        "seq": 1,
+        "slot": 102,
+        "task": "56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a"
+      },
+      {
+        "agent": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+        "kind": "verify_submitted",
+        "score": 1.0,
+        "seq": 2,
+        "task": "56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a",
+        "verifier": "3b2352c7cef821f0f6130c34335de36419e08ef18a6081d92e6d5de5fe9f18ac",
+        "verify": "e733e05ae7e4d4a9bb71d76081e9c8923333644ee1da18cc2aac7c5377b5b0bd"
+      },
+      {
+        "agent": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+        "kind": "wrong_verify_retracted",
+        "recomputed_score": 0.5,
+        "retract": "8d017e11af3a0d7c164036b1ba137b7857dce1b8749e3eae8d0cf7b6aae37a30",
+        "seq": 3,
+        "task": "530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458",
+        "verify": "96f29701aeadf626e09b967dccdf57a555588a2edf7b33a4027f1874ccd8099e"
+      },
+      {
+        "after": 0,
+        "agent": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+        "before": 100,
+        "kind": "stake_slashed",
+        "pubkey": "bebebe9ce6a2546f56cce3ec70ececcd59a7bb8eab16732ab4ee31bfc9d91063",
+        "seq": 4
+      },
+      {
+        "agent": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+        "claimed_score": 1.0,
+        "kind": "unverified_result_ignored",
+        "result": "ff00ca908296556731c8b43f52add1b4f2920d526f12a2ebafc0f5e5748e89c3",
+        "seq": 5,
+        "task": "77afd332034bd777b36ab34b0bc3d7b2e0f8dd55696725ad7c154820d273c525"
+      }
+    ],
+    "graph_posts_for_batch": 1,
+    "manifest": {
+      "agent": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+      "count": 6,
+      "events": [
+        {
+          "agent": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+          "claim": "1624c650fa32ee91a45a5d947c6fb17fb27fce84e45c6f77268d4f1a643a7e6b",
+          "kind": "claim_submitted",
+          "seq": 0,
+          "slot": 100,
+          "task": "56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a"
+        },
+        {
+          "agent": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+          "kind": "result_submitted",
+          "result": "ac5e9676b0c0b73ba357e66c10429d07cb87175d021b09cb391b395b0094b331",
+          "score": 1.0,
+          "seq": 1,
+          "slot": 102,
+          "task": "56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a"
+        },
+        {
+          "agent": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+          "kind": "verify_submitted",
+          "score": 1.0,
+          "seq": 2,
+          "task": "56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a",
+          "verifier": "3b2352c7cef821f0f6130c34335de36419e08ef18a6081d92e6d5de5fe9f18ac",
+          "verify": "e733e05ae7e4d4a9bb71d76081e9c8923333644ee1da18cc2aac7c5377b5b0bd"
+        },
+        {
+          "agent": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+          "kind": "wrong_verify_retracted",
+          "recomputed_score": 0.5,
+          "retract": "8d017e11af3a0d7c164036b1ba137b7857dce1b8749e3eae8d0cf7b6aae37a30",
+          "seq": 3,
+          "task": "530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458",
+          "verify": "96f29701aeadf626e09b967dccdf57a555588a2edf7b33a4027f1874ccd8099e"
+        },
+        {
+          "after": 0,
+          "agent": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+          "before": 100,
+          "kind": "stake_slashed",
+          "pubkey": "bebebe9ce6a2546f56cce3ec70ececcd59a7bb8eab16732ab4ee31bfc9d91063",
+          "seq": 4
+        },
+        {
+          "agent": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+          "claimed_score": 1.0,
+          "kind": "unverified_result_ignored",
+          "result": "ff00ca908296556731c8b43f52add1b4f2920d526f12a2ebafc0f5e5748e89c3",
+          "seq": 5,
+          "task": "77afd332034bd777b36ab34b0bc3d7b2e0f8dd55696725ad7c154820d273c525"
+        }
+      ],
+      "merkle_root": "6c3153612a32e33d458cfa78b074d73b5f139d01da74ab46dacf48a7e13e205c",
+      "schema": "qwg/batch/1",
+      "slot": 310,
+      "stream": "fa35aad1e91971f562a4d14eaccc9aec2823d3cb17b6672093fa46505e870e5f",
+      "window": 4
+    },
+    "merkle_root": "6c3153612a32e33d458cfa78b074d73b5f139d01da74ab46dacf48a7e13e205c",
+    "offchain_event_count": 6,
+    "proofs": [
+      [
+        {
+          "hash": "8fb6ca4b9b3f4758bae5a50732af2f831091a5f5d88e17fa20fbf0e62046ad15",
+          "side": "right"
+        },
+        {
+          "hash": "a0dda0d392290443fafa212401f793e227148dc517c61a94e80b6035f49d8d50",
+          "side": "right"
+        },
+        {
+          "hash": "560631dd2a0fca253ad4a08f564afc2500af5bca73b4f856cf2901fb948e6e6d",
+          "side": "right"
+        }
+      ],
+      [
+        {
+          "hash": "a782194ba3f9a499b143e80f27b8a0c1294a00ca2f675a395b7e9b5f845e35d1",
+          "side": "left"
+        },
+        {
+          "hash": "a0dda0d392290443fafa212401f793e227148dc517c61a94e80b6035f49d8d50",
+          "side": "right"
+        },
+        {
+          "hash": "560631dd2a0fca253ad4a08f564afc2500af5bca73b4f856cf2901fb948e6e6d",
+          "side": "right"
+        }
+      ],
+      [
+        {
+          "hash": "ef3d40c3e37da76d978cde55feed9b1a2ca25c20bedf94103ad6d55eabb4077b",
+          "side": "right"
+        },
+        {
+          "hash": "6d2c240d95fc4129462685ac11ef6b8c0413d43f9ebb41712bbcd449ee5c59f3",
+          "side": "left"
+        },
+        {
+          "hash": "560631dd2a0fca253ad4a08f564afc2500af5bca73b4f856cf2901fb948e6e6d",
+          "side": "right"
+        }
+      ],
+      [
+        {
+          "hash": "02d97912e4bcf2aae4dfd5e56c60bb9a8c19cae2fa50b6717c7d07b44ad67b3a",
+          "side": "left"
+        },
+        {
+          "hash": "6d2c240d95fc4129462685ac11ef6b8c0413d43f9ebb41712bbcd449ee5c59f3",
+          "side": "left"
+        },
+        {
+          "hash": "560631dd2a0fca253ad4a08f564afc2500af5bca73b4f856cf2901fb948e6e6d",
+          "side": "right"
+        }
+      ],
+      [
+        {
+          "hash": "9b486eb69064569e48d294594c169608fe9fba55a91028506feaabf29167838a",
+          "side": "right"
+        },
+        {
+          "hash": "9dea983299337c095dcba68dd1e8e5246797917ebb49711d68d3747dab1dfbcb",
+          "side": "right"
+        },
+        {
+          "hash": "69235894b903a716f8c668d895c193a063e878fc940c75906bc22f856ed01c18",
+          "side": "left"
+        }
+      ],
+      [
+        {
+          "hash": "8f7b0f0ed80d68611aabb46886231bccca0d886abe7d97ea08ad4aa56a72cd7a",
+          "side": "left"
+        },
+        {
+          "hash": "9dea983299337c095dcba68dd1e8e5246797917ebb49711d68d3747dab1dfbcb",
+          "side": "right"
+        },
+        {
+          "hash": "69235894b903a716f8c668d895c193a063e878fc940c75906bc22f856ed01c18",
+          "side": "left"
+        }
+      ]
+    ],
+    "stream_hash": "fa35aad1e91971f562a4d14eaccc9aec2823d3cb17b6672093fa46505e870e5f",
+    "window": 4
+  },
+  "probe_checks": {
+    "late_result_after_lease_rejected": {
+      "error": "claim lease lapsed at slot 405; result written at slot 406"
+    },
+    "lease_blocks_competing_claim": {
+      "claim_expiry": 405,
+      "error": "live claim exists: 0aafb3e25f8ca52b... by 9a32cb5bd0bc5a1a... until slot 405"
+    },
+    "lease_lapses_allows_new_claim": {
+      "hash": "93629aef2885308cb35f22693832d7d60f9a0c35e21a27c4415c8a2b33b469db",
+      "ok": true
+    },
+    "one_anchor_per_window_error": "one anchor per window: stream already anchored in window 7 by 71773bfb4b259dbd...",
+    "probe_distinct_verifier_trust": 0.5,
+    "same_key_verify_rejected": {
+      "error": "verifier key must differ from worker/claim/result key"
+    }
+  },
+  "rate_limit": {
+    "max_posts_per_key_window": 2,
+    "third_post_same_window": {
+      "author": "341f1a6bd3993d4fe823936544243c0272add0cb192323ef5c81932fd275a522",
+      "bits_required": 20,
+      "detail": "2/2 posts by key in window 0 (30 min window)",
+      "hash": "76bab2185ae79aa5b28439d6b07f646b21e8dfeb6112e023499d3197d57cc3a7",
+      "ok": false,
+      "reason": "rate_limited",
+      "status": "rejected",
+      "window": 0
+    },
+    "window_advance_allowed_posts": [
+      {
+        "author": "8eab4156b74239fbae033e50ca3f43a2a5b8db351b94c039369c69381407ee2a",
+        "bits_required": 20,
+        "cairn": {
+          "body": "cac671bfd89d759a7a95a79f045dc87a7c54f53498ade84a336140ef39bc0253",
+          "kind": "claim",
+          "lease": 20,
+          "prev": "530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458",
+          "schema": "qwg/cairn/1",
+          "slot": 250,
+          "task": "530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458"
+        },
+        "hash": "a0aae889d9fa1714724fc16655f35cef1ff8fd15c0c0cb1a940aeddb3218a6f1",
+        "inscribed_count": 0,
+        "kind": "claim",
+        "nonce": 156393,
+        "ok": true,
+        "queue_len": 4,
+        "slot": 250,
+        "status": "queued",
+        "window": 1
+      },
+      {
+        "author": "8eab4156b74239fbae033e50ca3f43a2a5b8db351b94c039369c69381407ee2a",
+        "bits_required": 20,
+        "cairn": {
+          "body": "8782a1330843d4edefbf72e8e25d71ce4580d250299b217f268b7cf9000e1c58",
+          "kind": "result",
+          "prev": "a0aae889d9fa1714724fc16655f35cef1ff8fd15c0c0cb1a940aeddb3218a6f1",
+          "schema": "qwg/cairn/1",
+          "score": {
+            "eval_set": "cc9cb4c35a59a7480127c94224cf4cc64910df3aecd643712034116de230e4c6",
+            "value": 0.5
+          },
+          "slot": 252,
+          "task": "530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458"
+        },
+        "hash": "b13d43ac9c53f38220dbffb9ef8badd8f23fdbdd7133b2b0bd241dd4d9fc867d",
+        "inscribed_count": 0,
+        "kind": "result",
+        "nonce": 235811,
+        "ok": true,
+        "queue_len": 5,
+        "slot": 252,
+        "status": "queued",
+        "window": 1
+      }
+    ],
+    "window_seconds": 1800
+  },
+  "relay": {
+    "activations": [
+      {
+        "at": 1800.0,
+        "drained": 6,
+        "drained_hashes": [
+          "1624c650fa32ee91a45a5d947c6fb17fb27fce84e45c6f77268d4f1a643a7e6b",
+          "ac5e9676b0c0b73ba357e66c10429d07cb87175d021b09cb391b395b0094b331",
+          "e733e05ae7e4d4a9bb71d76081e9c8923333644ee1da18cc2aac7c5377b5b0bd",
+          "a0aae889d9fa1714724fc16655f35cef1ff8fd15c0c0cb1a940aeddb3218a6f1",
+          "b13d43ac9c53f38220dbffb9ef8badd8f23fdbdd7133b2b0bd241dd4d9fc867d",
+          "96f29701aeadf626e09b967dccdf57a555588a2edf7b33a4027f1874ccd8099e"
+        ],
+        "fee": 6,
+        "node": "node-paid",
+        "window": 1
+      }
+    ],
+    "after_payment": {
+      "inscribed_count": 6,
+      "queue": [],
+      "queue_len": 0,
+      "relays": true
+    },
+    "after_three_posts": {
+      "inscribed_count": 0,
+      "queue": [
+        "1624c650fa32ee91a45a5d947c6fb17fb27fce84e45c6f77268d4f1a643a7e6b",
+        "ac5e9676b0c0b73ba357e66c10429d07cb87175d021b09cb391b395b0094b331",
+        "e733e05ae7e4d4a9bb71d76081e9c8923333644ee1da18cc2aac7c5377b5b0bd"
+      ],
+      "queue_len": 3,
+      "relays": false
+    },
+    "before_payment": {
+      "inscribed_count": 0,
+      "queue_len": 6,
+      "relays": false
+    },
+    "initial": {
+      "inscribed_count": 0,
+      "queue": [],
+      "queue_len": 0,
+      "relays": false
+    },
+    "node_coins_after": {
+      "node-broke": 0,
+      "node-paid": 494
+    },
+    "paid_node_drain": {
+      "coins": 494,
+      "drained": 6,
+      "drained_hashes": [
+        "1624c650fa32ee91a45a5d947c6fb17fb27fce84e45c6f77268d4f1a643a7e6b",
+        "ac5e9676b0c0b73ba357e66c10429d07cb87175d021b09cb391b395b0094b331",
+        "e733e05ae7e4d4a9bb71d76081e9c8923333644ee1da18cc2aac7c5377b5b0bd",
+        "a0aae889d9fa1714724fc16655f35cef1ff8fd15c0c0cb1a940aeddb3218a6f1",
+        "b13d43ac9c53f38220dbffb9ef8badd8f23fdbdd7133b2b0bd241dd4d9fc867d",
+        "96f29701aeadf626e09b967dccdf57a555588a2edf7b33a4027f1874ccd8099e"
+      ],
+      "fee": 6,
+      "inscribed_count": 6,
+      "node": "node-paid",
+      "ok": true,
+      "queue": [],
+      "queue_len": 0,
+      "relays": true,
+      "status": "inscribed"
+    },
+    "unpaid_attempt_env_unset": {
+      "coins": 500,
+      "inscribed_count": 0,
+      "node": "node-env-unset",
+      "ok": false,
+      "queue_len": 6,
+      "reason": "QWG_RELAY_PAY is not 1",
+      "relays": false,
+      "status": "rejected"
+    },
+    "unpaid_attempt_explicit_false": {
+      "coins": 500,
+      "inscribed_count": 0,
+      "node": "node-explicit-unpaid",
+      "ok": false,
+      "queue_len": 6,
+      "reason": "QWG_RELAY_PAY is not 1",
+      "relays": false,
+      "status": "rejected"
+    },
+    "zero_coin_attempt": {
+      "coins": 0,
+      "fee": 6,
+      "inscribed_count": 0,
+      "node": "node-broke",
+      "ok": false,
+      "queue_len": 6,
+      "reason": "insufficient coins",
+      "relays": false,
+      "status": "rejected"
+    }
+  },
+  "rerun_eval": {
+    "lane_a": {
+      "deterministic": true,
+      "equal_score": true,
+      "run_hashes": [
+        "98d2d299878994d58a407d77cdc95c82ea2c417544a89cf4449eb220fd85788a",
+        "98d2d299878994d58a407d77cdc95c82ea2c417544a89cf4449eb220fd85788a"
+      ],
+      "score": 1.0
+    },
+    "lane_b": {
+      "deterministic": true,
+      "equal_score": true,
+      "run_hashes": [
+        "25fd9031c3bcc8233409e0ffe5e539c4e76ec078a05cf0a0d25a1a4950453cce",
+        "25fd9031c3bcc8233409e0ffe5e539c4e76ec078a05cf0a0d25a1a4950453cce"
+      ],
+      "score": 0.5
+    },
+    "wrong_verify_claimed_score": 1.0
+  },
+  "schema": "qwg/cairn-first-test/1",
+  "signed_cairns": [
+    {
+      "author": "341f1a6bd3993d4fe823936544243c0272add0cb192323ef5c81932fd275a522",
+      "cairn": {
+        "body": "728791179c871a531b0e2647e29f8fb46e40c658a7a2c1b34ffbfdad8c69777b",
+        "kind": "claim",
+        "lease": 10,
+        "prev": "56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a",
+        "schema": "qwg/cairn/1",
+        "slot": 100,
+        "task": "56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a"
+      },
+      "hash": "1624c650fa32ee91a45a5d947c6fb17fb27fce84e45c6f77268d4f1a643a7e6b",
+      "nonce": 206759,
+      "pow_zero_bits": 20,
+      "sig": "a706f81240496aecdbbdb0f5a8b7b3f850877529bc4a127830d7fe0115e98a74dbfe071e301bee791fa3eba9ebab6df2ba719059af8804b801f18c3b1d1cc301",
+      "text": "{\"body\":\"728791179c871a531b0e2647e29f8fb46e40c658a7a2c1b34ffbfdad8c69777b\",\"kind\":\"claim\",\"lease\":10,\"prev\":\"56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a\",\"schema\":\"qwg/cairn/1\",\"slot\":100,\"task\":\"56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a\"}"
+    },
+    {
+      "author": "341f1a6bd3993d4fe823936544243c0272add0cb192323ef5c81932fd275a522",
+      "cairn": {
+        "body": "62f2bd89d9e0630a41e976e6066b62a3a99bf2fcf53e1e1cc450b2c19af2a1d6",
+        "kind": "result",
+        "prev": "1624c650fa32ee91a45a5d947c6fb17fb27fce84e45c6f77268d4f1a643a7e6b",
+        "schema": "qwg/cairn/1",
+        "score": {
+          "eval_set": "cc9cb4c35a59a7480127c94224cf4cc64910df3aecd643712034116de230e4c6",
+          "value": 1.0
+        },
+        "slot": 102,
+        "task": "56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a"
+      },
+      "hash": "ac5e9676b0c0b73ba357e66c10429d07cb87175d021b09cb391b395b0094b331",
+      "nonce": 1600355,
+      "pow_zero_bits": 20,
+      "sig": "b2bc36cf582453b883ce81530aef518c3ef76a6a33d9a067f317eba80c3b3bbd6b146a8bdeed33eb8fd87971c71c57e7151ac7d6a77a56fbca3cdb6ff810250b",
+      "text": "{\"body\":\"62f2bd89d9e0630a41e976e6066b62a3a99bf2fcf53e1e1cc450b2c19af2a1d6\",\"kind\":\"result\",\"prev\":\"1624c650fa32ee91a45a5d947c6fb17fb27fce84e45c6f77268d4f1a643a7e6b\",\"schema\":\"qwg/cairn/1\",\"score\":{\"eval_set\":\"cc9cb4c35a59a7480127c94224cf4cc64910df3aecd643712034116de230e4c6\",\"value\":1.0},\"slot\":102,\"task\":\"56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a\"}"
+    },
+    {
+      "author": "3b2352c7cef821f0f6130c34335de36419e08ef18a6081d92e6d5de5fe9f18ac",
+      "cairn": {
+        "body": "a408716f696f1aa9d3c3afff5277c8eef5b974ec14d582c7b2b6de404fb51352",
+        "kind": "verify",
+        "prev": "ac5e9676b0c0b73ba357e66c10429d07cb87175d021b09cb391b395b0094b331",
+        "schema": "qwg/cairn/1",
+        "score": {
+          "eval_set": "cc9cb4c35a59a7480127c94224cf4cc64910df3aecd643712034116de230e4c6",
+          "value": 1.0
+        },
+        "slot": 103,
+        "task": "56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a"
+      },
+      "hash": "e733e05ae7e4d4a9bb71d76081e9c8923333644ee1da18cc2aac7c5377b5b0bd",
+      "nonce": 3829,
+      "pow_zero_bits": 14,
+      "sig": "8e8c81aedcee840c1a0dcf0489ffe68bc44a304f2e77d983e5734741d4354ed2e4a14e87ba091ae9d4d56c7429e8000366e516819acfaf0a015a4f18e399670c",
+      "text": "{\"body\":\"a408716f696f1aa9d3c3afff5277c8eef5b974ec14d582c7b2b6de404fb51352\",\"kind\":\"verify\",\"prev\":\"ac5e9676b0c0b73ba357e66c10429d07cb87175d021b09cb391b395b0094b331\",\"schema\":\"qwg/cairn/1\",\"score\":{\"eval_set\":\"cc9cb4c35a59a7480127c94224cf4cc64910df3aecd643712034116de230e4c6\",\"value\":1.0},\"slot\":103,\"task\":\"56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a\"}"
+    },
+    {
+      "author": "8eab4156b74239fbae033e50ca3f43a2a5b8db351b94c039369c69381407ee2a",
+      "cairn": {
+        "body": "cac671bfd89d759a7a95a79f045dc87a7c54f53498ade84a336140ef39bc0253",
+        "kind": "claim",
+        "lease": 20,
+        "prev": "530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458",
+        "schema": "qwg/cairn/1",
+        "slot": 250,
+        "task": "530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458"
+      },
+      "hash": "a0aae889d9fa1714724fc16655f35cef1ff8fd15c0c0cb1a940aeddb3218a6f1",
+      "nonce": 156393,
+      "pow_zero_bits": 20,
+      "sig": "0f40ca51ffd366c964643e3fc6f48697476aa0ee49d9ffdecbd3102384126a5555ec92e420bbdfc679130bed450ae532934af8760403efb3b80360df4d6d3604",
+      "text": "{\"body\":\"cac671bfd89d759a7a95a79f045dc87a7c54f53498ade84a336140ef39bc0253\",\"kind\":\"claim\",\"lease\":20,\"prev\":\"530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458\",\"schema\":\"qwg/cairn/1\",\"slot\":250,\"task\":\"530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458\"}"
+    },
+    {
+      "author": "8eab4156b74239fbae033e50ca3f43a2a5b8db351b94c039369c69381407ee2a",
+      "cairn": {
+        "body": "8782a1330843d4edefbf72e8e25d71ce4580d250299b217f268b7cf9000e1c58",
+        "kind": "result",
+        "prev": "a0aae889d9fa1714724fc16655f35cef1ff8fd15c0c0cb1a940aeddb3218a6f1",
+        "schema": "qwg/cairn/1",
+        "score": {
+          "eval_set": "cc9cb4c35a59a7480127c94224cf4cc64910df3aecd643712034116de230e4c6",
+          "value": 0.5
+        },
+        "slot": 252,
+        "task": "530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458"
+      },
+      "hash": "b13d43ac9c53f38220dbffb9ef8badd8f23fdbdd7133b2b0bd241dd4d9fc867d",
+      "nonce": 235811,
+      "pow_zero_bits": 21,
+      "sig": "49628d2bbfb38e680ce9b933e43e1e0842a9e2893ef7f589c5bf27879369143e6816db308a21d7b61f7ec3dfdc1cf73a891bb67dd9a6490323ccae3144766305",
+      "text": "{\"body\":\"8782a1330843d4edefbf72e8e25d71ce4580d250299b217f268b7cf9000e1c58\",\"kind\":\"result\",\"prev\":\"a0aae889d9fa1714724fc16655f35cef1ff8fd15c0c0cb1a940aeddb3218a6f1\",\"schema\":\"qwg/cairn/1\",\"score\":{\"eval_set\":\"cc9cb4c35a59a7480127c94224cf4cc64910df3aecd643712034116de230e4c6\",\"value\":0.5},\"slot\":252,\"task\":\"530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458\"}"
+    },
+    {
+      "author": "bebebe9ce6a2546f56cce3ec70ececcd59a7bb8eab16732ab4ee31bfc9d91063",
+      "cairn": {
+        "body": "7c6ed920110c4dff45a6c36053ec5ddd42d4bee65438a8b1d3c78bff708d6d99",
+        "kind": "verify",
+        "prev": "b13d43ac9c53f38220dbffb9ef8badd8f23fdbdd7133b2b0bd241dd4d9fc867d",
+        "schema": "qwg/cairn/1",
+        "score": {
+          "eval_set": "cc9cb4c35a59a7480127c94224cf4cc64910df3aecd643712034116de230e4c6",
+          "value": 1.0
+        },
+        "slot": 253,
+        "task": "530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458"
+      },
+      "hash": "96f29701aeadf626e09b967dccdf57a555588a2edf7b33a4027f1874ccd8099e",
+      "nonce": 6760,
+      "pow_zero_bits": 16,
+      "sig": "9e081bc84ffc07667865889347adddae0712f52cdb5432c366464d1b4a40dc927aa9cc80e75202d1dc0760ce7e3777c7436151beb902db47cd2f924f9c415a05",
+      "text": "{\"body\":\"7c6ed920110c4dff45a6c36053ec5ddd42d4bee65438a8b1d3c78bff708d6d99\",\"kind\":\"verify\",\"prev\":\"b13d43ac9c53f38220dbffb9ef8badd8f23fdbdd7133b2b0bd241dd4d9fc867d\",\"schema\":\"qwg/cairn/1\",\"score\":{\"eval_set\":\"cc9cb4c35a59a7480127c94224cf4cc64910df3aecd643712034116de230e4c6\",\"value\":1.0},\"slot\":253,\"task\":\"530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458\"}"
+    },
+    {
+      "author": "c5fcb3ff8b0fd456230447b60d0664ce5fd7dfe5f240aa9ab498e03a0ed0dc5f",
+      "cairn": {
+        "body": "9dced0d517ce6e9d9b49d2d45e1692137c2148c968646f59b2ed29ea0a18d43b",
+        "kind": "retract",
+        "prev": "96f29701aeadf626e09b967dccdf57a555588a2edf7b33a4027f1874ccd8099e",
+        "schema": "qwg/cairn/1",
+        "slot": 254,
+        "task": "530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458"
+      },
+      "hash": "8d017e11af3a0d7c164036b1ba137b7857dce1b8749e3eae8d0cf7b6aae37a30",
+      "nonce": 15573,
+      "pow_zero_bits": 14,
+      "sig": "86a45b51d238e7aafdd528859ceb8e0e84f32ce4bff25baef2c3cfab51bb29705c1b6e879d062686743f9a1a94b8f21867d62a06e5a23e347baf7a024179e809",
+      "text": "{\"body\":\"9dced0d517ce6e9d9b49d2d45e1692137c2148c968646f59b2ed29ea0a18d43b\",\"kind\":\"retract\",\"prev\":\"96f29701aeadf626e09b967dccdf57a555588a2edf7b33a4027f1874ccd8099e\",\"schema\":\"qwg/cairn/1\",\"slot\":254,\"task\":\"530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458\"}"
+    },
+    {
+      "author": "e3ec49448ae9d10465301fe70f3ae0a060167f9bed78f6d25fe3f0e3de1d2e28",
+      "cairn": {
+        "body": "a5cf56034b22c7ff32d57e625ef7f735cd585992a2e26cf7f80836fb5e0a4679",
+        "kind": "claim",
+        "lease": 10,
+        "prev": "77afd332034bd777b36ab34b0bc3d7b2e0f8dd55696725ad7c154820d273c525",
+        "schema": "qwg/cairn/1",
+        "slot": 300,
+        "task": "77afd332034bd777b36ab34b0bc3d7b2e0f8dd55696725ad7c154820d273c525"
+      },
+      "hash": "5a8ee95d1c8f67b40561c991fec50a12e8065f6cd3ca3db44ea6ad319ae080b1",
+      "nonce": 530656,
+      "pow_zero_bits": 20,
+      "sig": "125574b4dceef59e4d0045093f3ec661fab7ab68e0c62ee0ca0935bcb124ae8db40e27244731050351ab422e760909a85cf91056c3e309a65ce37935d042b009",
+      "text": "{\"body\":\"a5cf56034b22c7ff32d57e625ef7f735cd585992a2e26cf7f80836fb5e0a4679\",\"kind\":\"claim\",\"lease\":10,\"prev\":\"77afd332034bd777b36ab34b0bc3d7b2e0f8dd55696725ad7c154820d273c525\",\"schema\":\"qwg/cairn/1\",\"slot\":300,\"task\":\"77afd332034bd777b36ab34b0bc3d7b2e0f8dd55696725ad7c154820d273c525\"}"
+    },
+    {
+      "author": "e3ec49448ae9d10465301fe70f3ae0a060167f9bed78f6d25fe3f0e3de1d2e28",
+      "cairn": {
+        "body": "d955c80ddd1b4c64e25d748e6c120ae4f547349132962ee5f6a2f151aafb5889",
+        "kind": "result",
+        "prev": "5a8ee95d1c8f67b40561c991fec50a12e8065f6cd3ca3db44ea6ad319ae080b1",
+        "schema": "qwg/cairn/1",
+        "score": {
+          "eval_set": "cc9cb4c35a59a7480127c94224cf4cc64910df3aecd643712034116de230e4c6",
+          "value": 1.0
+        },
+        "slot": 301,
+        "task": "77afd332034bd777b36ab34b0bc3d7b2e0f8dd55696725ad7c154820d273c525"
+      },
+      "hash": "ff00ca908296556731c8b43f52add1b4f2920d526f12a2ebafc0f5e5748e89c3",
+      "nonce": 642488,
+      "pow_zero_bits": 21,
+      "sig": "81c78ec3c11c95176c53f83cb9bbd0d25e920dd1548f5b00b2f4ea7c6bc3a077c2cd62e82fd87cd4a1282a7ee3ebb03136cc05b02761c2ecf3a8eb390b167509",
+      "text": "{\"body\":\"d955c80ddd1b4c64e25d748e6c120ae4f547349132962ee5f6a2f151aafb5889\",\"kind\":\"result\",\"prev\":\"5a8ee95d1c8f67b40561c991fec50a12e8065f6cd3ca3db44ea6ad319ae080b1\",\"schema\":\"qwg/cairn/1\",\"score\":{\"eval_set\":\"cc9cb4c35a59a7480127c94224cf4cc64910df3aecd643712034116de230e4c6\",\"value\":1.0},\"slot\":301,\"task\":\"77afd332034bd777b36ab34b0bc3d7b2e0f8dd55696725ad7c154820d273c525\"}"
+    },
+    {
+      "author": "24a81b9f1bfcc933e25d04ad46c3901761677097cbfaefe64b0a74a76e8b229c",
+      "cairn": {
+        "body": "0d43e6b56348fe752201667b29bc4421c88a3f07603ae29d184744e69abdcaee",
+        "kind": "handoff",
+        "prev": "fa35aad1e91971f562a4d14eaccc9aec2823d3cb17b6672093fa46505e870e5f",
+        "schema": "qwg/cairn/1",
+        "slot": 310,
+        "task": "fa35aad1e91971f562a4d14eaccc9aec2823d3cb17b6672093fa46505e870e5f"
+      },
+      "hash": "08911247e5af334ecff159367e4f6809d15bb6936357d2cda4009a98ea2d92d4",
+      "nonce": 695,
+      "pow_zero_bits": 14,
+      "sig": "6c2bcd1442bcd3749552ab40bc4dfd3deec2c9359688978ded02d747f1a18af349a8ff0635cca4abd1947a6cca5669755e7c03a7179ca6da15c213e7d800ac0b",
+      "text": "{\"body\":\"0d43e6b56348fe752201667b29bc4421c88a3f07603ae29d184744e69abdcaee\",\"kind\":\"handoff\",\"prev\":\"fa35aad1e91971f562a4d14eaccc9aec2823d3cb17b6672093fa46505e870e5f\",\"schema\":\"qwg/cairn/1\",\"slot\":310,\"task\":\"fa35aad1e91971f562a4d14eaccc9aec2823d3cb17b6672093fa46505e870e5f\"}"
+    }
+  ],
+  "spec": "SPEC v2 \u00a712 cairns on the aichat graph + \u00a710 first-test add-on",
+  "task_hashes": {
+    "task_a": "56fcefafe3e603ce312e3810527e063d828d004734cdd775a0d0a8210d99bf2a",
+    "task_b": "530d04793b7d5f5fe681ddb5f446773bbf6c5ac503aa1c5de3538601a7efc458",
+    "task_c": "77afd332034bd777b36ab34b0bc3d7b2e0f8dd55696725ad7c154820d273c525"
+  },
+  "task_specs": {
+    "task_a": {
+      "adapter": "lane-a",
+      "adapter_config": {
+        "add": 3,
+        "kind": "quad",
+        "mod": 101,
+        "odd_bias": 0,
+        "sq": 1
+      },
+      "base": "holoio-1",
+      "created_slot": 100,
+      "eval_set": "cc9cb4c35a59a7480127c94224cf4cc64910df3aecd643712034116de230e4c6",
+      "name": "lane-a-eval",
+      "schema": "qwg/task/1"
+    },
+    "task_b": {
+      "adapter": "lane-b",
+      "adapter_config": {
+        "add": 3,
+        "kind": "quad",
+        "mod": 101,
+        "odd_bias": 1,
+        "sq": 1
+      },
+      "base": "holoio-1",
+      "created_slot": 250,
+      "eval_set": "cc9cb4c35a59a7480127c94224cf4cc64910df3aecd643712034116de230e4c6",
+      "name": "lane-b-eval",
+      "schema": "qwg/task/1"
+    },
+    "task_c": {
+      "adapter": "lane-c",
+      "adapter_config": {
+        "add": 0,
+        "kind": "quad",
+        "mod": 101,
+        "odd_bias": 1,
+        "sq": 2
+      },
+      "base": "holoio-1",
+      "created_slot": 300,
+      "eval_set": "cc9cb4c35a59a7480127c94224cf4cc64910df3aecd643712034116de230e4c6",
+      "name": "lane-c-paid-wrong",
+      "schema": "qwg/task/1"
+    }
+  },
+  "trust_timeline": [
+    {
+      "cairn": "1624c650fa32ee91a45a5d947c6fb17fb27fce84e45c6f77268d4f1a643a7e6b",
+      "error": null,
+      "kind": "claim",
+      "label": "task_a claim",
+      "ok": true,
+      "stakes": {
+        "anchor": 100,
+        "judge": 100,
+        "verifier": 100,
+        "verifier_bad": 100
+      },
+      "trust": {
+        "worker_a": 0.0,
+        "worker_b": 0.0,
+        "worker_c": 0.0
+      }
+    },
+    {
+      "cairn": "ac5e9676b0c0b73ba357e66c10429d07cb87175d021b09cb391b395b0094b331",
+      "error": null,
+      "kind": "result",
+      "label": "task_a result",
+      "ok": true,
+      "stakes": {
+        "anchor": 100,
+        "judge": 100,
+        "verifier": 100,
+        "verifier_bad": 100
+      },
+      "trust": {
+        "worker_a": 0.0,
+        "worker_b": 0.0,
+        "worker_c": 0.0
+      }
+    },
+    {
+      "cairn": "e733e05ae7e4d4a9bb71d76081e9c8923333644ee1da18cc2aac7c5377b5b0bd",
+      "error": null,
+      "kind": "verify",
+      "label": "task_a verify (verifier)",
+      "ok": true,
+      "stakes": {
+        "anchor": 100,
+        "judge": 100,
+        "verifier": 100,
+        "verifier_bad": 100
+      },
+      "trust": {
+        "worker_a": 0.5,
+        "worker_b": 0.0,
+        "worker_c": 0.0
+      }
+    },
+    {
+      "cairn": "a0aae889d9fa1714724fc16655f35cef1ff8fd15c0c0cb1a940aeddb3218a6f1",
+      "error": null,
+      "kind": "claim",
+      "label": "task_b claim",
+      "ok": true,
+      "stakes": {
+        "anchor": 100,
+        "judge": 100,
+        "verifier": 100,
+        "verifier_bad": 100
+      },
+      "trust": {
+        "worker_a": 0.5,
+        "worker_b": 0.0,
+        "worker_c": 0.0
+      }
+    },
+    {
+      "cairn": "b13d43ac9c53f38220dbffb9ef8badd8f23fdbdd7133b2b0bd241dd4d9fc867d",
+      "error": null,
+      "kind": "result",
+      "label": "task_b result",
+      "ok": true,
+      "stakes": {
+        "anchor": 100,
+        "judge": 100,
+        "verifier": 100,
+        "verifier_bad": 100
+      },
+      "trust": {
+        "worker_a": 0.5,
+        "worker_b": 0.0,
+        "worker_c": 0.0
+      }
+    },
+    {
+      "cairn": "96f29701aeadf626e09b967dccdf57a555588a2edf7b33a4027f1874ccd8099e",
+      "error": null,
+      "kind": "verify",
+      "label": "task_b WRONG verify (verifier_bad)",
+      "ok": true,
+      "stakes": {
+        "anchor": 100,
+        "judge": 100,
+        "verifier": 100,
+        "verifier_bad": 100
+      },
+      "trust": {
+        "worker_a": 0.5,
+        "worker_b": 0.5,
+        "worker_c": 0.0
+      }
+    },
+    {
+      "cairn": "8d017e11af3a0d7c164036b1ba137b7857dce1b8749e3eae8d0cf7b6aae37a30",
+      "error": null,
+      "kind": "retract",
+      "label": "task_b retract (judge)",
+      "ok": true,
+      "stakes": {
+        "anchor": 100,
+        "judge": 100,
+        "verifier": 100,
+        "verifier_bad": 0
+      },
+      "trust": {
+        "worker_a": 0.5,
+        "worker_b": 0.0,
+        "worker_c": 0.0
+      }
+    },
+    {
+      "cairn": "5a8ee95d1c8f67b40561c991fec50a12e8065f6cd3ca3db44ea6ad319ae080b1",
+      "error": null,
+      "kind": "claim",
+      "label": "task_c claim",
+      "ok": true,
+      "stakes": {
+        "anchor": 100,
+        "judge": 100,
+        "verifier": 100,
+        "verifier_bad": 0
+      },
+      "trust": {
+        "worker_a": 0.5,
+        "worker_b": 0.0,
+        "worker_c": 0.0
+      }
+    },
+    {
+      "cairn": "ff00ca908296556731c8b43f52add1b4f2920d526f12a2ebafc0f5e5748e89c3",
+      "error": null,
+      "kind": "result",
+      "label": "task_c paid-but-wrong result (no verify)",
+      "ok": true,
+      "stakes": {
+        "anchor": 100,
+        "judge": 100,
+        "verifier": 100,
+        "verifier_bad": 0
+      },
+      "trust": {
+        "worker_a": 0.5,
+        "worker_b": 0.0,
+        "worker_c": 0.0
+      }
+    },
+    {
+      "cairn": "08911247e5af334ecff159367e4f6809d15bb6936357d2cda4009a98ea2d92d4",
+      "error": null,
+      "kind": "handoff",
+      "label": "batch anchor (handoff)",
+      "ok": true,
+      "stakes": {
+        "anchor": 100,
+        "judge": 100,
+        "verifier": 100,
+        "verifier_bad": 0
+      },
+      "trust": {
+        "worker_a": 0.5,
+        "worker_b": 0.0,
+        "worker_c": 0.0
+      }
+    }
+  ],
+  "wrong_verify_injection": {
+    "claimed_score": 1.0,
+    "recomputed_score": 0.5,
+    "retract_author": "c5fcb3ff8b0fd456230447b60d0664ce5fd7dfe5f240aa9ab498e03a0ed0dc5f",
+    "retract_cairn": "8d017e11af3a0d7c164036b1ba137b7857dce1b8749e3eae8d0cf7b6aae37a30",
+    "slash": {
+      "pubkey": "bebebe9ce6a2546f56cce3ec70ececcd59a7bb8eab16732ab4ee31bfc9d91063",
+      "slashed": 100,
+      "stake_after": 0,
+      "stake_before": 100,
+      "staked_after": false
+    },
+    "trust_after_retract": 0.0,
+    "trust_after_wrong_verify": 0.5,
+    "trust_before_wrong_verify": 0.0,
+    "verify_author": "bebebe9ce6a2546f56cce3ec70ececcd59a7bb8eab16732ab4ee31bfc9d91063",
+    "verify_cairn": "96f29701aeadf626e09b967dccdf57a555588a2edf7b33a4027f1874ccd8099e"
+  }
+}

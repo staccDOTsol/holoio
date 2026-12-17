@@ -1,0 +1,42 @@
+{
+  "legacy_vouch_hash": "45a5bec84cd56bf530c5831122a9eb3009b26c5dc81e8673796f407402eb08dd",
+  "legacy_tip_hash": "57160d8a27f60e053070b85f3007c9baf806fbfbf104a0f31fc57b3461e337d3",
+  "non_cairn_posts_inscribed": [
+    "45a5bec84cd56bf530c5831122a9eb3009b26c5dc81e8673796f407402eb08dd",
+    "57160d8a27f60e053070b85f3007c9baf806fbfbf104a0f31fc57b3461e337d3",
+    "a9be40c6a15787d41c95f69b707bdbb8d07fd5797a8be6493ad618d39fa113d6",
+    "d7d22f06ce67964faa87506f6c3cfe2a936f4f5308f94f696b17eb1ee51ef842",
+    "efc1b2a403b5b69f2ba2e9ef32d8f1665dbc032a7d4ee7aa2f91c122f17bf5b5"
+  ],
+  "pre_schema": {
+    "verify_evidence": 0,
+    "trust": {},
+    "bonds": {},
+    "legacy_ignored": 2
+  },
+  "post_schema_old_vouch_tip": {
+    "verify_evidence": 0,
+    "trust": {},
+    "bonds": {
+      "9a1fc704c539dae00d6f26c4af07b819db241cb60072df08eb65fc094442bd00": 100,
+      "101b9c3bb9b97df0748f96791f5837c935f31e30a982aef8754479ac286f6383": 100,
+      "a94460040a42b0a4e7bc6542cda7a289404c2d7691e517b3690b611f87a6af0b": 100,
+      "6e35083c73a89cbf0d8b6fa1a56913d4e47f5df9e0cbb79f612bdef4864f8623": 100
+    },
+    "non_cairn_ignored": 5
+  },
+  "old_posts_in_verify_evidence": [],
+  "old_posts_score_zero": true,
+  "combined_no_verify_score_zero": true,
+  "control_after_real_verify": {
+    "verify_evidence_n": 1,
+    "verify_hashes": [
+      "084f865cfc750c6047ff2c0dc820439c5ea20f549cb2483f3bfc9d3fd222e6bb"
+    ],
+    "trust": {
+      "9a1fc704c539dae00d6f26c4af07b819db241cb60072df08eb65fc094442bd00": 0.45
+    }
+  },
+  "control_verify_only_counts": true,
+  "all_checks": true
+}

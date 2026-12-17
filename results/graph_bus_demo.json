@@ -1,0 +1,324 @@
+{
+  "all_checks_true": true,
+  "checks": {
+    "anon_rate_limit_2_per_30min": true,
+    "anon_window_refills_after_30min": true,
+    "bond_only_after_fresh_bond_cairn_inscribed": true,
+    "f_reader_schema_only_and_pure": true,
+    "k2_upholds_retract_slashes_bad_verifier_bond": true,
+    "legacy_posts_seeded_pre_schema": true,
+    "paid_relay_node_drains_queue_fifo": true,
+    "pow_tiers_enforced": true,
+    "queued_posts_invisible_before_inscription": true,
+    "relay_requires_relay_and_pay_and_coins": true,
+    "result_without_verify_counts_nothing": true,
+    "retract_needs_k2_other_staked_verifiers": true,
+    "signed_posts_tamper_rejected": true,
+    "slashed_verifier_loses_swarm_class": true,
+    "swarm_burst_60_per_min_token_bucket": true,
+    "text_cap_2000_bytes": true,
+    "thread_prev_replies": true,
+    "tips_payments_never_touch_trust": true,
+    "upheld_retract_rolls_back_trust_and_evidence": true,
+    "verify_cairn_with_score_and_evalset_moves_trust": true,
+    "worker_cannot_verify_own_result": true
+  },
+  "evidence": {
+    "cairns": {
+      "claim": "ffe2c4eda8788d30c5e9985a8e57e78d16cb1229e69cd8bb07d3cddba652051e",
+      "result": "44534296d6dc99e43a56331ba0ed100de2c0f7672cdd9588620c836c6e3be6f5",
+      "retract_open": "ebeeceaf13c36805ec8e8db95acdeb660da02bba0d976d5fc764220bfb0c1c94",
+      "retract_side": "22454f85d6ea349cbee613a4b9aac63136deca1449eb35e3885903271fc518a5",
+      "self_verify_ignored": "5873b96548adcafa5709e26bcee43440f2ca7f8015c5bdfeca377a3790fa1d81",
+      "verify_bad": "b8ce4d8748fffe3b18e31686e57f71a22c6b4172f78d4460512fee0bddb8feef"
+    },
+    "eval_set": "15870341bfd9aa034ce0b409f8489f6a940ff8dc4747595243f078263c82d62b",
+    "f_after_bad_verify": {
+      "bonds": {
+        "0c300a7f7d0bac11736e470a08af85adf0fd71a88a34dcfda53a2e85deb96448": 100,
+        "48fe62171959eec4f0d4477657c1abbad2a9b086d34230545da6c12e9d539db0": 100,
+        "777a7920c7b6c3b6f4401706709cb62622437c983e08253510237686ae90c5bc": 100,
+        "c0d8195a91ae1029baf08489447c04a0d59e0e524e3bb101a9d3cbe7bcdcdcca": 100
+      },
+      "counts": {
+        "cairn_posts": 8,
+        "inscribed_posts": 13,
+        "legacy_ignored": 5,
+        "non_cairn_ignored": 5,
+        "skipped_after_slot": 0
+      },
+      "f_version": "f/graph-bus.1",
+      "ignored_cairns": [
+        {
+          "author": "0c300a7f7d0bac11736e470a08af85adf0fd71a88a34dcfda53a2e85deb96448",
+          "hash": "5873b96548adcafa5709e26bcee43440f2ca7f8015c5bdfeca377a3790fa1d81",
+          "kind": "verify",
+          "reason": "self_verify",
+          "status": "ignored"
+        }
+      ],
+      "retracts": {},
+      "schema": "qwg/cairn/1",
+      "schema_only": true,
+      "slashed": {},
+      "trust": {
+        "0c300a7f7d0bac11736e470a08af85adf0fd71a88a34dcfda53a2e85deb96448": 0.4
+      },
+      "upheld_retracts": [],
+      "verify_evidence": [
+        {
+          "eval_set": "15870341bfd9aa034ce0b409f8489f6a940ff8dc4747595243f078263c82d62b",
+          "kind": "verify",
+          "result": "44534296d6dc99e43a56331ba0ed100de2c0f7672cdd9588620c836c6e3be6f5",
+          "schema": "qwg/cairn/1",
+          "score": 0.8,
+          "slot": 1000,
+          "task": "d78d559efea03af937f5069f67803a16b22fb10bc82b3348168ecb934275781f",
+          "verifier": "48fe62171959eec4f0d4477657c1abbad2a9b086d34230545da6c12e9d539db0",
+          "verify": "b8ce4d8748fffe3b18e31686e57f71a22c6b4172f78d4460512fee0bddb8feef",
+          "worker": "0c300a7f7d0bac11736e470a08af85adf0fd71a88a34dcfda53a2e85deb96448"
+        }
+      ]
+    },
+    "f_final": {
+      "bonds": {
+        "0c300a7f7d0bac11736e470a08af85adf0fd71a88a34dcfda53a2e85deb96448": 100,
+        "48fe62171959eec4f0d4477657c1abbad2a9b086d34230545da6c12e9d539db0": 0,
+        "777a7920c7b6c3b6f4401706709cb62622437c983e08253510237686ae90c5bc": 100,
+        "c0d8195a91ae1029baf08489447c04a0d59e0e524e3bb101a9d3cbe7bcdcdcca": 100
+      },
+      "counts": {
+        "cairn_posts": 10,
+        "inscribed_posts": 16,
+        "legacy_ignored": 5,
+        "non_cairn_ignored": 6,
+        "skipped_after_slot": 0
+      },
+      "f_version": "f/graph-bus.1",
+      "ignored_cairns": [
+        {
+          "author": "0c300a7f7d0bac11736e470a08af85adf0fd71a88a34dcfda53a2e85deb96448",
+          "hash": "5873b96548adcafa5709e26bcee43440f2ca7f8015c5bdfeca377a3790fa1d81",
+          "kind": "verify",
+          "reason": "self_verify",
+          "status": "ignored"
+        }
+      ],
+      "retracts": {
+        "b8ce4d8748fffe3b18e31686e57f71a22c6b4172f78d4460512fee0bddb8feef": {
+          "bad_verifier": "48fe62171959eec4f0d4477657c1abbad2a9b086d34230545da6c12e9d539db0",
+          "cairns": [
+            "ebeeceaf13c36805ec8e8db95acdeb660da02bba0d976d5fc764220bfb0c1c94",
+            "22454f85d6ea349cbee613a4b9aac63136deca1449eb35e3885903271fc518a5"
+          ],
+          "supporters": [
+            "c0d8195a91ae1029baf08489447c04a0d59e0e524e3bb101a9d3cbe7bcdcdcca",
+            "777a7920c7b6c3b6f4401706709cb62622437c983e08253510237686ae90c5bc"
+          ],
+          "upheld": true,
+          "verify": "b8ce4d8748fffe3b18e31686e57f71a22c6b4172f78d4460512fee0bddb8feef"
+        }
+      },
+      "schema": "qwg/cairn/1",
+      "schema_only": true,
+      "slashed": {
+        "48fe62171959eec4f0d4477657c1abbad2a9b086d34230545da6c12e9d539db0": 100
+      },
+      "trust": {},
+      "upheld_retracts": [
+        "b8ce4d8748fffe3b18e31686e57f71a22c6b4172f78d4460512fee0bddb8feef"
+      ],
+      "verify_evidence": []
+    },
+    "f_legacy": {
+      "bonds": {},
+      "counts": {
+        "cairn_posts": 0,
+        "inscribed_posts": 5,
+        "legacy_ignored": 5,
+        "non_cairn_ignored": 5,
+        "skipped_after_slot": 0
+      },
+      "f_version": "f/graph-bus.1",
+      "ignored_cairns": [],
+      "retracts": {},
+      "schema": "qwg/cairn/1",
+      "schema_only": true,
+      "slashed": {},
+      "trust": {},
+      "upheld_retracts": [],
+      "verify_evidence": []
+    },
+    "f_open_retract": {
+      "bonds": {
+        "0c300a7f7d0bac11736e470a08af85adf0fd71a88a34dcfda53a2e85deb96448": 100,
+        "48fe62171959eec4f0d4477657c1abbad2a9b086d34230545da6c12e9d539db0": 100,
+        "777a7920c7b6c3b6f4401706709cb62622437c983e08253510237686ae90c5bc": 100,
+        "c0d8195a91ae1029baf08489447c04a0d59e0e524e3bb101a9d3cbe7bcdcdcca": 100
+      },
+      "counts": {
+        "cairn_posts": 9,
+        "inscribed_posts": 15,
+        "legacy_ignored": 5,
+        "non_cairn_ignored": 6,
+        "skipped_after_slot": 0
+      },
+      "f_version": "f/graph-bus.1",
+      "ignored_cairns": [
+        {
+          "author": "0c300a7f7d0bac11736e470a08af85adf0fd71a88a34dcfda53a2e85deb96448",
+          "hash": "5873b96548adcafa5709e26bcee43440f2ca7f8015c5bdfeca377a3790fa1d81",
+          "kind": "verify",
+          "reason": "self_verify",
+          "status": "ignored"
+        }
+      ],
+      "retracts": {
+        "b8ce4d8748fffe3b18e31686e57f71a22c6b4172f78d4460512fee0bddb8feef": {
+          "bad_verifier": "48fe62171959eec4f0d4477657c1abbad2a9b086d34230545da6c12e9d539db0",
+          "cairns": [
+            "ebeeceaf13c36805ec8e8db95acdeb660da02bba0d976d5fc764220bfb0c1c94"
+          ],
+          "supporters": [
+            "c0d8195a91ae1029baf08489447c04a0d59e0e524e3bb101a9d3cbe7bcdcdcca"
+          ],
+          "upheld": false,
+          "verify": "b8ce4d8748fffe3b18e31686e57f71a22c6b4172f78d4460512fee0bddb8feef"
+        }
+      },
+      "schema": "qwg/cairn/1",
+      "schema_only": true,
+      "slashed": {},
+      "trust": {
+        "0c300a7f7d0bac11736e470a08af85adf0fd71a88a34dcfda53a2e85deb96448": 0.4
+      },
+      "upheld_retracts": [],
+      "verify_evidence": [
+        {
+          "eval_set": "15870341bfd9aa034ce0b409f8489f6a940ff8dc4747595243f078263c82d62b",
+          "kind": "verify",
+          "result": "44534296d6dc99e43a56331ba0ed100de2c0f7672cdd9588620c836c6e3be6f5",
+          "schema": "qwg/cairn/1",
+          "score": 0.8,
+          "slot": 1000,
+          "task": "d78d559efea03af937f5069f67803a16b22fb10bc82b3348168ecb934275781f",
+          "verifier": "48fe62171959eec4f0d4477657c1abbad2a9b086d34230545da6c12e9d539db0",
+          "verify": "b8ce4d8748fffe3b18e31686e57f71a22c6b4172f78d4460512fee0bddb8feef",
+          "worker": "0c300a7f7d0bac11736e470a08af85adf0fd71a88a34dcfda53a2e85deb96448"
+        }
+      ]
+    },
+    "f_result_only": {
+      "bonds": {
+        "0c300a7f7d0bac11736e470a08af85adf0fd71a88a34dcfda53a2e85deb96448": 100,
+        "48fe62171959eec4f0d4477657c1abbad2a9b086d34230545da6c12e9d539db0": 100,
+        "777a7920c7b6c3b6f4401706709cb62622437c983e08253510237686ae90c5bc": 100,
+        "c0d8195a91ae1029baf08489447c04a0d59e0e524e3bb101a9d3cbe7bcdcdcca": 100
+      },
+      "counts": {
+        "cairn_posts": 6,
+        "inscribed_posts": 11,
+        "legacy_ignored": 5,
+        "non_cairn_ignored": 5,
+        "skipped_after_slot": 0
+      },
+      "f_version": "f/graph-bus.1",
+      "ignored_cairns": [],
+      "retracts": {},
+      "schema": "qwg/cairn/1",
+      "schema_only": true,
+      "slashed": {},
+      "trust": {},
+      "upheld_retracts": [],
+      "verify_evidence": []
+    },
+    "keys": {
+      "anonymous": "a021c1f10fe2b59308798e7d90df226aac86ef3d47c888d4d89e4b70665202fa",
+      "legacy_old": "5142594ba54350a8f6c0f0f72c1e744e603e4eae977e4b9dc39443f900f08323",
+      "verifier_a": "c0d8195a91ae1029baf08489447c04a0d59e0e524e3bb101a9d3cbe7bcdcdcca",
+      "verifier_b": "777a7920c7b6c3b6f4401706709cb62622437c983e08253510237686ae90c5bc",
+      "verifier_bad": "48fe62171959eec4f0d4477657c1abbad2a9b086d34230545da6c12e9d539db0",
+      "worker": "0c300a7f7d0bac11736e470a08af85adf0fd71a88a34dcfda53a2e85deb96448"
+    },
+    "legacy_posts": [
+      {
+        "author": "5142594ba54350a8f6c0f0f72c1e744e603e4eae977e4b9dc39443f900f08323",
+        "hash": "1a44bb795b8eb60666bdc15380affe87426d7b62f47c32bc0c79a62d4e2c3cbc",
+        "kind": "legacy_vouch",
+        "reason": "legacy_vouch"
+      },
+      {
+        "author": "5142594ba54350a8f6c0f0f72c1e744e603e4eae977e4b9dc39443f900f08323",
+        "hash": "ad8c7dc3e75b639fab25cd7b4e69878962e7c31dfb263b150c6be2f2acd8f37f",
+        "kind": "legacy_tip",
+        "reason": "legacy_tip"
+      },
+      {
+        "author": "5142594ba54350a8f6c0f0f72c1e744e603e4eae977e4b9dc39443f900f08323",
+        "hash": "c8d1a595d0a222c3fa3035757ecb2e0ef42e713764580ad2641dfcf98b82ec76",
+        "kind": "legacy_social",
+        "reason": "legacy_social"
+      },
+      {
+        "author": "5142594ba54350a8f6c0f0f72c1e744e603e4eae977e4b9dc39443f900f08323",
+        "hash": "eb8506b1a8fea7e49246cd6f2c528fac3c7ab5abf49ff9f8fec4f9fcff62be6e",
+        "kind": "legacy_stake",
+        "reason": "legacy_stake"
+      },
+      {
+        "author": "5142594ba54350a8f6c0f0f72c1e744e603e4eae977e4b9dc39443f900f08323",
+        "hash": "35893376b60df350d40a0af8073ddbadf2c4da1b388555508c815e3fc19620a7",
+        "kind": "legacy_wrong_schema_verify",
+        "reason": "legacy_wrong_schema_verify"
+      },
+      {
+        "author": "5142594ba54350a8f6c0f0f72c1e744e603e4eae977e4b9dc39443f900f08323",
+        "hash": "605255238d241dd20badd2e0b4c01c7f7ed7c3b6d8fcdc0bdeb615e9d82d322a",
+        "kind": "cap_boundary",
+        "reason": "cap_boundary"
+      }
+    ],
+    "params": {
+      "alpha": 0.5,
+      "k": 2,
+      "min_bond": 100,
+      "text_cap": 2000
+    },
+    "payments": [
+      {
+        "amount": 25,
+        "memo": "tip for fast claim",
+        "receiver": "0c300a7f7d0bac11736e470a08af85adf0fd71a88a34dcfda53a2e85deb96448",
+        "sender": "48fe62171959eec4f0d4477657c1abbad2a9b086d34230545da6c12e9d539db0"
+      },
+      {
+        "amount": 10,
+        "memo": "good retract",
+        "receiver": "c0d8195a91ae1029baf08489447c04a0d59e0e524e3bb101a9d3cbe7bcdcdcca",
+        "sender": "0c300a7f7d0bac11736e470a08af85adf0fd71a88a34dcfda53a2e85deb96448"
+      }
+    ],
+    "pow": {
+      "anon_max_posts": 2,
+      "anon_window_seconds": 1800,
+      "anonymous_bits": 20,
+      "staked_anonymous_bits": 14,
+      "swarm_bits": 8,
+      "swarm_burst": 60
+    },
+    "relay": {
+      "broke_drained": 0,
+      "coins_end": 39,
+      "coins_start": 50,
+      "drained_total": 11,
+      "fee": 1,
+      "queued_before_drain": 6,
+      "unpaid_drained": 0
+    },
+    "task_hash": "d78d559efea03af937f5069f67803a16b22fb10bc82b3348168ecb934275781f"
+  },
+  "f_version": "f/graph-bus.1",
+  "module": "swarm/graph_bus.py",
+  "schema": "qwg/cairn/1",
+  "task": "REBUILD v2 step 2 \u2014 qwencoin graph as cairn bus"
+}

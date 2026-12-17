@@ -1,0 +1,205 @@
+{
+  "ts": 1797467743.3288388,
+  "torrents": [
+    {
+      "torrent": "https://releases.ubuntu.com/24.04/ubuntu-24.04.5-live-server-amd64.iso.torrent",
+      "torrent_name": "ubuntu-24.04.5-live-server-amd64.iso",
+      "info_hash_hex": "a3b4136a174e30b121a6bb6ab75b577ea7eda5f3",
+      "model_handshake_source": "daemon 100.116.59.23:17401 CMD_BT_HS (amd/numpy)",
+      "model_handshake_hex": "13426974546f7272656e742070726f746f636f6c0000000000000000a3b4136a174e30b121a6bb6ab75b577ea7eda5f32d484f313030302da06f8c4ee6c27f1b3a11c0a6",
+      "model_handshake_valid": true,
+      "trackers": {
+        "https://torrent.ubuntu.com/announce": {
+          "peers": 1
+        },
+        "https://ipv6.torrent.ubuntu.com/announce": {
+          "peers": 1
+        }
+      },
+      "peers_discovered": 1,
+      "peers_tried": 1,
+      "live_handshakes_ok": 1,
+      "results": [
+        {
+          "peer": "185.125.190.59:6950",
+          "connect_ms": 116.8,
+          "handshake_len": 68,
+          "handshake_ok": true,
+          "peer_reserved_hex": "0000000000000000",
+          "peer_id_hex": "543033492d2d3030325a6b432e627a4177707647",
+          "infohash_echo_ok": true,
+          "model_interested_hex": "0000000102",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 1845.6
+        }
+      ]
+    },
+    {
+      "torrent": "https://webtorrent.io/torrents/sintel.torrent",
+      "torrent_name": "Sintel",
+      "info_hash_hex": "08ada5a7a6183aae1e09d831df6748d566095a10",
+      "model_handshake_source": "daemon 100.116.59.23:17401 CMD_BT_HS (amd/numpy)",
+      "model_handshake_hex": "13426974546f7272656e742070726f746f636f6c000000000000000008ada5a7a6183aae1e09d831df6748d566095a102d484f313030302dd311e7b4417a0cd04a7be129",
+      "model_handshake_valid": true,
+      "trackers": {
+        "udp://tracker.leechers-paradise.org:6969": {
+          "error": "TimeoutError: timed out"
+        },
+        "udp://tracker.coppersurfer.tk:6969": {
+          "error": "TimeoutError: timed out"
+        },
+        "udp://tracker.opentrackr.org:1337": {
+          "peers": 199
+        },
+        "udp://explodie.org:6969": {
+          "peers": 50
+        },
+        "udp://tracker.empire-js.us:1337": {
+          "error": "TimeoutError: timed out"
+        }
+      },
+      "peers_discovered": 24,
+      "peers_tried": 24,
+      "live_handshakes_ok": 2,
+      "results": [
+        {
+          "peer": "79.127.147.31:57289",
+          "connect_ms": 253.1,
+          "handshake_len": 68,
+          "handshake_ok": true,
+          "peer_reserved_hex": "0000000000100005",
+          "peer_id_hex": "2d7142353330302d353759467458646367664b56",
+          "infohash_echo_ok": true,
+          "model_interested_hex": "0000000102",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 2372.3
+        },
+        {
+          "peer": "198.167.203.119:16881",
+          "connect_ms": 160.0,
+          "handshake_len": 68,
+          "handshake_ok": true,
+          "peer_reserved_hex": "0000000000100005",
+          "peer_id_hex": "2d5452343035302d373270306130327433636f75",
+          "infohash_echo_ok": true,
+          "model_interested_hex": "0000000102",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 3665.1
+        },
+        {
+          "peer": "88.216.97.4:62199",
+          "error": "ConnectionRefusedError: [Errno 61] Connection refused",
+          "elapsed_ms": 103.4
+        },
+        {
+          "peer": "185.203.56.52:60179",
+          "error": "ConnectionResetError: [Errno 54] Connection reset by peer",
+          "elapsed_ms": 237.9
+        },
+        {
+          "peer": "223.166.234.101:6881",
+          "error": "ConnectionRefusedError: [Errno 61] Connection refused",
+          "elapsed_ms": 344.4
+        },
+        {
+          "peer": "58.219.53.236:20076",
+          "error": "ConnectionResetError: [Errno 54] Connection reset by peer",
+          "elapsed_ms": 489.0
+        },
+        {
+          "peer": "180.113.52.230:20003",
+          "error": "ConnectionResetError: [Errno 54] Connection reset by peer",
+          "elapsed_ms": 513.3
+        },
+        {
+          "peer": "66.245.221.244:44414",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4000.7
+        },
+        {
+          "peer": "67.21.76.61:63040",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4000.7
+        },
+        {
+          "peer": "192.208.14.2:40546",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4000.9
+        },
+        {
+          "peer": "67.21.76.59:61775",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4001.0
+        },
+        {
+          "peer": "87.200.78.114:45913",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4001.1
+        },
+        {
+          "peer": "189.28.240.195:31683",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4001.2
+        },
+        {
+          "peer": "191.177.136.218:6881",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4001.3
+        },
+        {
+          "peer": "177.241.58.143:6881",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4001.3
+        },
+        {
+          "peer": "178.17.60.115:37771",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4001.3
+        },
+        {
+          "peer": "109.160.154.73:6881",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4001.3
+        },
+        {
+          "peer": "34.97.46.15:6881",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4001.4
+        },
+        {
+          "peer": "27.38.1.107:51888",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4001.4
+        },
+        {
+          "peer": "146.70.183.171:44199",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4001.6
+        },
+        {
+          "peer": "187.13.128.202:6881",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4001.7
+        },
+        {
+          "peer": "67.21.76.61:51264",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4001.9
+        },
+        {
+          "peer": "211.158.154.70:6881",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4001.9
+        },
+        {
+          "peer": "84.242.170.253:58320",
+          "error": "TimeoutError: timed out",
+          "elapsed_ms": 4002.3
+        }
+      ]
+    }
+  ],
+  "live_handshakes_ok_total": 3,
+  "peers_tried_total": 25,
+  "all_model_handshakes_valid": true
+}
