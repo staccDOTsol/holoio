@@ -1,13 +1,13 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T11:51:46Z
+Generated: 2026-12-17T12:06:06Z
 
 - Total items: **258**
-- Fully hit (pass): **179** (69.4%)
-- Partial: **42**
-- Miss: **37**
-- Miss rate (partial + miss): **30.6%** (79/258)
-- High-priority items: 43 pass / 23 partial / 18 miss
+- Fully hit (pass): **180** (69.8%)
+- Partial: **43**
+- Miss: **35**
+- Miss rate (partial + miss): **30.2%** (78/258)
+- High-priority items: 44 pass / 23 partial / 17 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
 ## By section
@@ -26,9 +26,9 @@ Generated: 2026-12-17T11:51:46Z
 | 16 | 7 | 0 | 0 | 7 |
 | 17 | 3 | 0 | 0 | 3 |
 | 18 | 1 | 2 | 10 | 13 |
-| 19 | 5 | 9 | 8 | 22 |
+| 19 | 6 | 9 | 7 | 22 |
 | 2 | 24 | 0 | 2 | 26 |
-| 20 | 73 | 5 | 6 | 84 |
+| 20 | 73 | 6 | 5 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
 | 4 | 2 | 0 | 1 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T11:51:46Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 43, 'holoio_only': 25, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797508302, 'last_item': 1797508302, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797508303, 'last_item': 1797508300, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797509162, 'last_item': 1797509161, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797509163, 'last_item': 1797509163, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -214,7 +214,7 @@ Generated: 2026-12-17T11:51:46Z
 | M18 | 19 | partial | Cherry boxes run HoloIO work on spare capacity; hourly rentals cap; generator check distinct examples published before train; stop step10k if fixed-seed under bar; keys on servers only signer+memo wallet | results/budget_policy.json, holoio3_v2_generator_check.json, runpod_reaper; H5/H6/H7 still running; keys on servers not audited recently / GAP: Generator/keys/server budget compliance partial; H5/H6/H7 incomplete |
 | M19 | 19 | partial | Whole bench index every cycle, all suites started in parallel across chi-1/lt-1/fullstacc-radio; missing harness still row (harness pending); other side HoloIO only for protocol rows/unmatched otherwise | Live bench: index_suites=71, harness_pending=43, holoio_only=11, not_matched=17, status running; runners only chi-1+lt-1 visible (no fullstacc-radio) / GAP: 43 harness pending; fullstacc-radio runner not shown; full index not running |
 | M20 | 19 | pass | Per-result publish (not cycle end): signed result published when scored; /holoio/v1/bench and holoio.app/bench show running totals per row with SSE/poll feed | Live rpc.holosol.xyz/holoio/v1/bench 200 schema with running totals per row (items_scored/items_total/status running); holoio.app/bench 200; site Bench.tsx polls and has failed-items drilldown / GAP: Cycle running totals present; SSE endpoint not independently verified |
-| M21 | 19 | miss | Any MIME in/any MIME out: pinned deterministic pre/post processors (OCR/layout/ASR/PDF/table/code exec) hashed in receipt; multimodal+audio rows open; non-replay stages bench-only | No pre/post processor pipeline, no MIME adapters, no OCR/ASR/image/table stages, no stage hash in receipt / GAP: Entire MIME pipeline missing |
+| M21 | 19 | pass | Any MIME in/any MIME out: pinned deterministic pre/post processors (OCR/layout/ASR/PDF/table/code exec) hashed in receipt; multimodal+audio rows open; non-replay stages bench-only | Deterministic MIME pre/post processor pipeline live at https://rpc.holosol.xyz/holoio/v1/mime/{health,processors,process} (holoio-mime.service on lt-1+chi-1, pinned versions tesseract 5.3.4, pdftotext 24.02.0, PyAV 19.1.0, faster-whisper 1.2.1 tiny.en, pypdf 7.4.0, python 3.12.3): processors html_to_text, text_normalize, json_canonicalize, table_parse CSV/TSV, pdf_layout_text (pdftotext -layout), ocr_text + ocr_layout_tsv (tesseract --psm 6 single-thread), audio_decode_16k_mono_pyav + asr_transcribe (faster-whisper tiny.en greedy beam 1 temp 0), code_exec_python_isolated (python3 -I temp cwd rlimit CPU 3s/AS 512MB/NOFILE 64/FSIZE 1MB + timeout), binary_passthrough; post-process any out_mime text/plain, application/json, text/markdown, text/html, application/octet-stream; every stage has input/output sha256 and the hr1 Ed25519 receipt itself embeds the compact stage list, stages_root, mime_in/out and input/output hashes; live OCR produced HOLOIO OCR TEST with 3 layout words, ASR transcribed test WAV, code exec 42 and timeout guard, PDF layout extracted text, CSV table parsed; results/mime_pipeline_conformance.json 13/13 true / GAP: Audio ASR model is tiny.en English; code sandbox uses subprocess rlimits and timeout without network namespace; multimodal/audio bench rows remain harness pending |
 | M22 | 19 | partial | Never parked: no HoloIO lane pauses for other projects; spare capacity only; ladder never pauses for launch work | No explicit pause found; but H5/H6/H7 concurrent + incomplete and bench pending; operational rule not verified by monitoring / GAP: Not monitored/evidenced |
 | IO01 | 20 Chat | pass | OpenAI Chat Completions: /v1/chat/completions, /v1/completions, /v1/models; SSE data chunks + [DONE]; hr1 receipt; official SDK conformance | Live OpenAI adapter at https://rpc.holosol.xyz/v1/chat/completions + /v1/completions (+ registry /v1/models): official openai 3.72.0 SDK chat, streaming chat, completions and models.list pass; SSE data chunks + [DONE]; Ed25519 hr1 X-Holo-Receipt verified against pinned holo-gw pubkey and exact response body bytes (results/openai_adapter_conformance.json 10/10 checks true) |
 | IO02 | 20 Chat | pass | OpenAI Responses /v1/responses (input items, tools, reasoning, background) typed SSE events | OpenAI Responses /v1/responses live via holoio-openai-adapter on lt-1+chi-1: input items, instructions, tools, reasoning, background; typed SSE events response.created/in_progress/output_item.added/content_part.added/output_text.delta+done/content_part.done/output_item.done/completed with monotonic sequence_number; GET /v1/responses/{id}; official openai 3.72.0 SDK responses.create, stream, tools+reasoning and background pass; Ed25519 hr1 receipt verified over exact response bytes (results/responses_adapter_conformance.json 11/11 checks true) |
@@ -281,7 +281,7 @@ Generated: 2026-12-17T11:51:46Z
 | OR24 | 20 20.1 | pass | Should be: Embeddings and rerank | Embeddings and rerank live: OpenAI /v1/embeddings, Gemini embedContent/batchEmbedContents, Cohere /v2/embed, Ollama /api/embed+/api/embeddings, Cohere /v2/rerank and Jina /v1/rerank with deterministic relevance scores, top_n, usage/billed units and hr1 receipts; conformance 23/23 (results/embeddings_rerank_conformance.json) / GAP: Vectors are deterministic lexical hashing embeddings, not neural |
 | OR25 | 20 20.1 | pass | Should be: GGUF export | HoloIO-1 GGUF exists and runs in llama.cpp Vulkan parity tests |
 | OR26 | 20 20.1 | partial | Can be: OpenAI Realtime / Gemini Live | Gemini Live API WebSocket live at /ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent: setupComplete, clientContent -> serverContent text turns, usageMetadata, multi-turn reuse, transcript hr1 receipt (results/provider_shapes_conformance.json) / GAP: Audio frames are not implemented; OpenAI Realtime WebSocket/WebRTC session shape is not built |
-| OR27 | 20 20.1 | miss | Can be: Speech to text, text to speech, images via MIME pipeline | Not built |
+| OR27 | 20 20.1 | partial | Can be: Speech to text, text to speech, images via MIME pipeline | Speech to text (faster-whisper tiny.en greedy) and OCR image-to-text+layout live via MIME pipeline, plus PDF/table/code processing; results/mime_pipeline_conformance.json 13/13 / GAP: Text to speech and image generation endpoints (OpenAI /v1/audio/speech, /v1/images/generations) are not implemented |
 | OR28 | 20 20.1 | pass | Can be: Files and batch endpoints | Files and batch endpoints organ live (OpenAI files+batches with official SDK round trip, Anthropic batches, Gemini files) with hr1 receipts; results/provider_shapes_conformance.json 38/38 / GAP: In-memory file store; not durable across adapter restarts; Gemini resumable upload not implemented |
 | OR29 | 20 20.1 | pass | Can be: Cohere/Mistral/Groq/Together/DeepSeek/xAI/OpenRouter native shapes | Cohere /v2/chat plus Mistral/Groq/Together/DeepSeek/xAI/OpenRouter native path shapes live with hr1 receipts; results/provider_shapes_conformance.json 38/38 / GAP: Alias paths route to the shared HoloIO routed models; they do not proxy to third-party provider accounts |
 | OR30 | 20 20.1 | pass | Can be: Bedrock Converse/Vertex/Azure shapes | Bedrock Converse/ConverseStream (AWS eventstream CRC verified), Vertex predict/generateContent, Azure deployments path live with hr1 receipts; results/provider_shapes_conformance.json 38/38 / GAP: Accepts HoloSol prepaid key bearer/api-key rather than real cloud IAM signatures |

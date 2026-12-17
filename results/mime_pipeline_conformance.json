@@ -1,0 +1,157 @@
+{
+  "schema": "holoio/mime-pipeline-conformance/1",
+  "generated_unix": 1797509128,
+  "checks": {
+    "mime_health_and_processor_versions": true,
+    "html_to_text_stage_receipt": true,
+    "stage_hash_chain_html": true,
+    "csv_table_parse_receipt": true,
+    "json_canonicalize_receipt": true,
+    "pdf_layout_text_receipt": true,
+    "ocr_layout_text_receipt": true,
+    "audio_decode_asr_receipt": true,
+    "code_exec_python_receipt": true,
+    "code_exec_timeout_enforced": true,
+    "postprocess_markdown_receipt": true,
+    "binary_passthrough_any_mime_receipt": true,
+    "mime_error_shapes_400": true
+  },
+  "details": {
+    "health": {
+      "status": 200,
+      "processors": {
+        "tesseract": "tesseract 5.3.4",
+        "pdftotext": "pdftotext version 24.02.0",
+        "av": "19.1.0",
+        "faster_whisper": "1.2.1",
+        "pypdf": "7.4.0",
+        "python": "3.12.3",
+        "pipeline": "holoio-mime/1"
+      }
+    },
+    "html_to_text": {
+      "status": 200,
+      "mime_out": "text/plain",
+      "stages": [
+        "html_to_text"
+      ],
+      "receipt_stages_verified": true,
+      "error": null,
+      "stages_root": "b4133fe29e09af708809ad338eef5feaa049bca8232c3ec7a3fd02a787948557",
+      "text": "Hello World & friends\n"
+    },
+    "csv_table": {
+      "status": 200,
+      "mime_out": "application/json",
+      "stages": [
+        "table_parse"
+      ],
+      "receipt_stages_verified": true,
+      "error": null,
+      "stages_root": "06e6e1d5cbee4d07abbf3a7a381bf4ee4e98bfb2328850cdc8484ce679647772",
+      "text": "{\"columns\":[\"name\",\"score\"],\"row_count\":2,\"rows\":[{\"name\":\"alice\",\"score\":\"10\"},{\"name\":\"bob\",\"score\":\"7\"}]}"
+    },
+    "json_canonicalize": {
+      "status": 200,
+      "mime_out": "application/json",
+      "stages": [
+        "json_canonicalize"
+      ],
+      "receipt_stages_verified": true,
+      "error": null,
+      "stages_root": "bedf86ea014dde61e4fcc9ec326c84c19773b1aa67aa607923d9119012a749fe",
+      "text": "{\"a\":[2,3],\"b\":1}"
+    },
+    "pdf_layout": {
+      "status": 200,
+      "mime_out": "text/plain",
+      "stages": [
+        "pdf_layout_text"
+      ],
+      "receipt_stages_verified": true,
+      "error": null,
+      "stages_root": "6cd6fd91d3dca238043b706d822e4529616844c857a89cf8ce3487627268c077",
+      "text": "HoloIO PDF test 42\n\f"
+    },
+    "ocr_image": {
+      "status": 200,
+      "mime_out": "application/json",
+      "stages": [
+        "ocr_text",
+        "ocr_layout_tsv",
+        "ocr_combine"
+      ],
+      "receipt_stages_verified": true,
+      "error": null,
+      "stages_root": "2bd4afdbc84827fd8279987b37b98e72a7e22d9684952ec0af60658146cd63f3",
+      "text": "{\"layout_tsv_sha256\":\"f86950740f7602af5b6ce28ec54f582730ecb561f159a8d33e2c06f91cee8af7\",\"text\":\"HOLOIO OCR TEST\",\"word_count\":3,\"words\":[{\"conf\":92.135269,\"heig",
+      "structured_text": "HOLOIO OCR TEST",
+      "word_count": 3
+    },
+    "audio_asr": {
+      "status": 200,
+      "mime_out": "application/json",
+      "stages": [
+        "audio_decode_16k_mono_pyav",
+        "asr_transcribe"
+      ],
+      "receipt_stages_verified": true,
+      "error": null,
+      "stages_root": "8d39e26bd9bffebad85b45164fd74dcc8b762154596b8af287f1e5ef85f8c2f5",
+      "text": "{\"duration_s\":3.104,\"language\":\"en\",\"model\":\"tiny.en\",\"segments\":[{\"end\":3.0,\"start\":0.0,\"text\":\"Hello World This is a test of the Holloway Ope line.\"}],\"text\":",
+      "asr_text": "hello world this is a test of the holloway ope line."
+    },
+    "code_exec": {
+      "status": 200,
+      "mime_out": "application/json",
+      "stages": [
+        "code_exec_python_isolated"
+      ],
+      "receipt_stages_verified": true,
+      "error": null,
+      "stages_root": "1db37de6f51b1d51c64247b8fb350f98a1b892a8b5e12e56a0baf0e24543ba13",
+      "text": "{\"exit_code\":0,\"stderr\":\"\",\"stdout\":\"42\\n\"}"
+    },
+    "code_exec_timeout": {
+      "status": 200,
+      "mime_out": "application/json",
+      "stages": [
+        "code_exec_python_isolated"
+      ],
+      "receipt_stages_verified": true,
+      "error": null,
+      "stages_root": "17b2f9a2075bde74707da56be96680922ace2a5a547096d93bccc348a0ba1b1e",
+      "text": "{\"exit_code\":-9,\"stderr\":\"\",\"stdout\":\"\"}"
+    },
+    "csv_to_markdown": {
+      "status": 200,
+      "mime_out": "text/markdown",
+      "stages": [
+        "table_parse",
+        "postprocess_to_text_markdown"
+      ],
+      "receipt_stages_verified": true,
+      "error": null,
+      "stages_root": "55b095c33781e1b164b80ea304151f1845da2fe6c6459272d475aaee7899fb76",
+      "text": "```\n{\"columns\":[\"name\",\"score\"],\"row_count\":2,\"rows\":[{\"name\":\"alice\",\"score\":\"10\"},{\"name\":\"bob\",\"score\":\"7\"}]}\n```\n"
+    },
+    "binary_passthrough": {
+      "status": 200,
+      "mime_out": "application/octet-stream",
+      "stages": [
+        "binary_passthrough",
+        "postprocess_to_application_octet-stream"
+      ],
+      "receipt_stages_verified": true,
+      "error": null,
+      "stages_root": "53e0165d7eb400b8eae9fd82a1fe66dbaaf9d9456e3ce622d14e6767085a2249",
+      "text": ""
+    },
+    "errors": {
+      "bad_pdf": 400,
+      "missing_data": 400,
+      "bad_json": 400
+    }
+  },
+  "all_checks_true": true
+}

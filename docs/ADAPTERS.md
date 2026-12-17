@@ -132,3 +132,7 @@ Every SSE response from the adapter ends with a uniform final data event appende
 `data: {"type":"receipt","schema":"holoio/sse-receipt/1","receipt":"hr1....","transcript_sha256":"...","slot":N,"kid":"holo-gw","model":"holoio-stream"}`
 
 The in-stream receipt signs the exact transcript bytes before the final event; the `X-Holo-Receipt` header is re-signed over the full final body bytes. Verified on 12 SSE paths (OpenAI chat/completions, Anthropic Messages, OpenAI Responses, Gemini streamGenerateContent, llama.cpp completion, HF Inference, Cohere chat, AG-UI, A2A message/stream, Vercel UI stream, OpenAI structured stream). Official SDK streaming still works for OpenAI, Anthropic, Responses and Gemini. Evidence: results/sse_receipt_conformance.json 12/12 true. Ollama NDJSON streams are not SSE and use header receipts only.
+
+## MIME pipeline (13/13 conformance)
+
+`/holoio/v1/mime/process` runs pinned deterministic processors (HTML/text, JSON, CSV/TSV table, PDF layout, tesseract OCR+layout TSV, faster-whisper ASR, isolated Python code exec, binary passthrough) and post-processes to requested out_mime. Per-stage hashes and stages_root are embedded in the hr1 receipt. Evidence: results/mime_pipeline_conformance.json, docs/MIME_PIPELINE.md.

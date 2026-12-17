@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797508306.539692,
+  "generated_at_unix": 1797509166.821194,
   "total_items": 258,
   "counts": {
-    "pass": 179,
-    "partial": 42,
-    "miss": 37
+    "pass": 180,
+    "partial": 43,
+    "miss": 35
   },
-  "fully_hit": 179,
-  "hit_rate": 0.6938,
-  "miss_rate_strict_partial_and_miss": 0.3062,
-  "miss_rate_miss_only": 0.1434,
+  "fully_hit": 180,
+  "hit_rate": 0.6977,
+  "miss_rate_strict_partial_and_miss": 0.3023,
+  "miss_rate_miss_only": 0.1357,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -140,22 +140,22 @@
       "total": 13
     },
     "19": {
-      "pass": 5,
+      "pass": 6,
       "partial": 9,
-      "miss": 8,
+      "miss": 7,
       "total": 22
     },
     "20": {
       "pass": 73,
-      "partial": 5,
-      "miss": 6,
+      "partial": 6,
+      "miss": 5,
       "total": 84
     }
   },
   "high_priority": {
-    "pass": 43,
+    "pass": 44,
     "partial": 23,
-    "miss": 18
+    "miss": 17
   },
   "items": [
     {
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797508302, 'last_item': 1797508302, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797508303, 'last_item': 1797508300, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797509162, 'last_item': 1797509161, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797509163, 'last_item': 1797509163, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1710,9 +1710,9 @@
       "id": "M21",
       "section": "19",
       "title": "Any MIME in/any MIME out: pinned deterministic pre/post processors (OCR/layout/ASR/PDF/table/code exec) hashed in receipt; multimodal+audio rows open; non-replay stages bench-only",
-      "status": "miss",
-      "evidence": "No pre/post processor pipeline, no MIME adapters, no OCR/ASR/image/table stages, no stage hash in receipt",
-      "gap": "Entire MIME pipeline missing",
+      "status": "pass",
+      "evidence": "Deterministic MIME pre/post processor pipeline live at https://rpc.holosol.xyz/holoio/v1/mime/{health,processors,process} (holoio-mime.service on lt-1+chi-1, pinned versions tesseract 5.3.4, pdftotext 24.02.0, PyAV 19.1.0, faster-whisper 1.2.1 tiny.en, pypdf 7.4.0, python 3.12.3): processors html_to_text, text_normalize, json_canonicalize, table_parse CSV/TSV, pdf_layout_text (pdftotext -layout), ocr_text + ocr_layout_tsv (tesseract --psm 6 single-thread), audio_decode_16k_mono_pyav + asr_transcribe (faster-whisper tiny.en greedy beam 1 temp 0), code_exec_python_isolated (python3 -I temp cwd rlimit CPU 3s/AS 512MB/NOFILE 64/FSIZE 1MB + timeout), binary_passthrough; post-process any out_mime text/plain, application/json, text/markdown, text/html, application/octet-stream; every stage has input/output sha256 and the hr1 Ed25519 receipt itself embeds the compact stage list, stages_root, mime_in/out and input/output hashes; live OCR produced HOLOIO OCR TEST with 3 layout words, ASR transcribed test WAV, code exec 42 and timeout guard, PDF layout extracted text, CSV table parsed; results/mime_pipeline_conformance.json 13/13 true",
+      "gap": "Audio ASR model is tiny.en English; code sandbox uses subprocess rlimits and timeout without network namespace; multimodal/audio bench rows remain harness pending",
       "priority": "high"
     },
     {
@@ -2313,9 +2313,9 @@
       "id": "OR27",
       "section": "20 20.1",
       "title": "Can be: Speech to text, text to speech, images via MIME pipeline",
-      "status": "miss",
-      "evidence": "Not built",
-      "gap": "",
+      "status": "partial",
+      "evidence": "Speech to text (faster-whisper tiny.en greedy) and OCR image-to-text+layout live via MIME pipeline, plus PDF/table/code processing; results/mime_pipeline_conformance.json 13/13",
+      "gap": "Text to speech and image generation endpoints (OpenAI /v1/audio/speech, /v1/images/generations) are not implemented",
       "priority": "low"
     },
     {
