@@ -11,8 +11,25 @@
   "holoio_discount_bps": 2000,
   "burn_asset": "TOKEN",
   "burn_venue": "pump.fun curve -> PumpSwap",
+  "token": {
+    "mint": "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump",
+    "name": "HoloWire",
+    "symbol": "WIRE",
+    "chain": "solana",
+    "pump_url": "https://pump.fun/coin/CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump",
+    "decimals": 6,
+    "supply_base_units": "1000000000000000",
+    "mint_authority": null,
+    "freeze_authority": null,
+    "status": "live"
+  },
   "burn_rule": "every payment on every rail buys and burns the network token; direct network-token payment burns directly",
   "burn_cap_window_pct_pool_depth": 1.0,
+  "creator_fee_split": {
+    "vault_bps": 9000,
+    "operator_bps": 1000,
+    "vault_address": "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD"
+  },
   "rails": [
     {
       "id": "x402_exact",

@@ -1,0 +1,78 @@
+{
+  "schema": "holoio/same_seed_comparison/1",
+  "seed": 9109,
+  "holoio2": {
+    "ok": 390,
+    "n": 436,
+    "overall": 0.8945,
+    "source": "results/eval_holoio2_seed9109.json"
+  },
+  "holoio3_v3": {
+    "ok": 234,
+    "n": 436,
+    "overall": 0.5367,
+    "source": "results/eval_holoio3_v3_seed9109.json"
+  },
+  "checkpoint": "results/holoio3_v3_final.safetensors",
+  "checkpoint_sha256": "7ff922ff8abc2ad2bc907ca01bdb268edfa5733144ff7288c26cd093dbc2bfa0",
+  "checkpoint_step": 20000,
+  "passes_baseline": false,
+  "note": "clean HoloIO-3 v3 20000-step checkpoint scored 234/436=53.67% on zero-overlap seed 9109 vs HoloIO-2 390/436=89.45%; does not beat previous rung; not published/served",
+  "per_task": {
+    "ack": {
+      "ok": 40,
+      "n": 40,
+      "acc": 1.0
+    },
+    "bt_ext": {
+      "ok": 0,
+      "n": 40,
+      "acc": 0.0
+    },
+    "bt_hs": {
+      "ok": 0,
+      "n": 40,
+      "acc": 0.0
+    },
+    "bt_msg": {
+      "ok": 36,
+      "n": 36,
+      "acc": 1.0
+    },
+    "ctx": {
+      "ok": 39,
+      "n": 40,
+      "acc": 0.975
+    },
+    "dns_q": {
+      "ok": 40,
+      "n": 40,
+      "acc": 1.0
+    },
+    "echo": {
+      "ok": 40,
+      "n": 40,
+      "acc": 1.0
+    },
+    "frame": {
+      "ok": 39,
+      "n": 40,
+      "acc": 0.975
+    },
+    "http_req": {
+      "ok": 0,
+      "n": 40,
+      "acc": 0.0
+    },
+    "http_resp": {
+      "ok": 0,
+      "n": 40,
+      "acc": 0.0
+    },
+    "tracker": {
+      "ok": 0,
+      "n": 40,
+      "acc": 0.0
+    }
+  }
+}

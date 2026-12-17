@@ -46,7 +46,7 @@ def main():
     state_call(["register",BOX,str(started)])
     last_hb=time.time()
     while True:
-        claimed=state_call(["claim",BOX])
+        claimed=state_call(["claim",BOX,"protocol"])
         if not claimed or not claimed.get("suite"):
             if time.time()-last_hb>5:
                 state_call(["heartbeat",BOX]); last_hb=time.time()

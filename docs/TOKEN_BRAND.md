@@ -3,6 +3,9 @@
 - Name: HoloWire
 - Symbol: WIRE
 - Chain: Solana
+- Mint: `CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump`
+- Pump: https://pump.fun/coin/CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump
+- Status: LIVE on pump.fun (verified on-chain Token-2022 mint: name HoloWire, symbol WIRE, supply 1,000,000,000, decimals 6, mint/freeze/update authority null)
 - Website: https://holosol.xyz (network + payments); https://holoio.app (product + docs)
 - Art: `assets/holowire-token.png` (1024x1024 PNG)
 
@@ -16,5 +19,5 @@ $WIRE — the settlement token of HoloIO. Every paid call buys and burns. Bond t
 
 ## Notes
 
-- Draft brand assets only; token is not launched and no contract address exists yet.
-- Do not publish on live site until launch is real and verified.
+- Live mint verified on Solana at `CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump`.
+- Website: https://holosol.xyz and https://holoio.app.

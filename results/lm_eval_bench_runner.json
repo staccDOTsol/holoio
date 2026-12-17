@@ -1,0 +1,46 @@
+{
+  "schema": "holoio/bench_lm_eval_runner/1",
+  "generated_at_unix": 1797482435,
+  "cycle_id": "20261217T040000Z",
+  "runner_services": {
+    "chi-1": "active",
+    "lt-1": "active"
+  },
+  "runner_script": "scripts/bench_lm_eval_runner.py",
+  "state_snapshot": {
+    "gpqa_diamond": {
+      "status": "running",
+      "items": 0,
+      "passed": 0
+    },
+    "ifeval": {
+      "status": "harness_pending",
+      "items": 0,
+      "passed": 0
+    },
+    "math_500": {
+      "status": "harness_pending",
+      "items": 0,
+      "passed": 0
+    },
+    "mgsm": {
+      "status": "running",
+      "items": 0,
+      "passed": 0
+    },
+    "truthfulqa": {
+      "status": "running",
+      "items": 19,
+      "passed": 5
+    }
+  },
+  "checks": {
+    "chi_runner_active": true,
+    "lt_runner_active": true,
+    "lm_eval_items_published": true,
+    "deferred_lm_eval_requeued": true,
+    "lm_eval_tasks_per_item_publish": true,
+    "unsupported_tasks_marked_harness_pending": true
+  },
+  "all_checks_true": true
+}

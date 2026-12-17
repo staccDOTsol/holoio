@@ -109,14 +109,30 @@ def main():
             if r["box"]==box: r["last_heartbeat_unix"]=now
         save_cycle(st); return
     if a.cmd=="claim":
-        box=a.args[0]; idx={s["suite"]:s for s in load_index()}
+        box=a.args[0]; kind=a.args[1] if len(a.args)>1 else None; idx={s["suite"]:s for s in load_index()}
         for r in st["runners"]:
             if r["box"]==box: r["last_heartbeat_unix"]=now
         for suite in st["queue_order"]:
             if st["row_status"].get(suite)=="pending":
+                meta=idx.get(suite,{})
+                if kind=="lm_eval" and not str(meta.get("harness","")).startswith("lm-evaluation"): continue
+                if kind=="protocol" and "protocol" not in str(meta.get("category","")).lower(): continue
                 st["row_status"][suite]="running"; c["rows"][suite]["runner"]=box; c["rows"][suite]["leased_until"]=now+600
-                save_cycle(st); print(json.dumps({"suite":suite,"meta":idx.get(suite,{})})); return
+                save_cycle(st); print(json.dumps({"suite":suite,"meta":meta})); return
         save_cycle(st); print(json.dumps(None)); return
+    if a.cmd=="requeue-deferred":
+        kind=a.args[0] if len(a.args)>0 else None; idx={s["suite"]:s for s in load_index()}; moved=[]
+        for suite,rs in list(st["row_status"].items()):
+            if rs!="deferred": continue
+            meta=idx.get(suite,{})
+            if kind=="lm_eval" and not str(meta.get("harness","")).startswith("lm-evaluation"): continue
+            st["row_status"][suite]="pending"; c["rows"][suite].pop("runner",None); c["rows"][suite].pop("leased_until",None); moved.append(suite)
+        save_cycle(st); print(json.dumps({"ok":True,"requeued":len(moved),"suites":moved})); return
+    if a.cmd=="requeue-suite":
+        suite=a.args[0]; st["row_status"][suite]="pending"; c["rows"][suite].pop("runner",None); c["rows"][suite].pop("leased_until",None); save_cycle(st); print(json.dumps({"ok":True,"requeued":suite})); return
+    if a.cmd=="mark-harness-pending":
+        suite=a.args[0]; st["row_status"][suite]="harness_pending"; r=c["rows"][suite]; r["harness_pending"]=True; r["label"]="harness_pending"; r["partial"]=True; r.pop("runner",None); r.pop("leased_until",None)
+        save_cycle(st); print(json.dumps({"ok":True,"suite":suite,"status":"harness_pending"})); return
     if a.cmd=="publish":
         it=json.loads(sys.stdin.read()); suite=it["suite"]; box=it.get("runner",""); now=int(time.time())
         idx={s["suite"]:s for s in load_index()}

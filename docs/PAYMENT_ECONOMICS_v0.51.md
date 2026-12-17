@@ -135,7 +135,7 @@ Credits, refunds, chargebacks:
 - **Launch venue:** Solana curve -> pump swap after migration.
 - **Supply:** fixed 1B; mint authority revoked; no freeze.
 - **Allocation:** zero dev buy, no team allocation, no presale; vault starts empty.
-- **Creator fees:** curve and pump-swap creator fees route to the work vault; vault buys token on the curve/pump swap or burns per policy, capped at 1% of window pool depth; visible on-chain.
+- **Creator fees:** curve and pump-swap creator fees split **90% to the work vault** (`iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD`) for buy-and-burn/crank and **10% to the operator treasury**; vault buys are capped at 1% of window pool depth; visible on-chain.
 - **Every payment creates a burn obligation:**
   - receipt records obligation ID/hash and USD value
   - permissionless crank batches obligations per anchor window

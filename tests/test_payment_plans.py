@@ -55,6 +55,12 @@ class PaymentPlansTest(unittest.TestCase):
         plans = {p["id"] for p in c["plans"]}
         for need in ("payg", "prepay", "pro_monthly", "annual", "enterprise"):
             self.assertIn(need, plans)
+        self.assertEqual(c["token"]["mint"], "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump")
+        self.assertEqual(c["token"]["name"], "HoloWire")
+        self.assertEqual(c["token"]["symbol"], "WIRE")
+        self.assertEqual(c["creator_fee_split"]["vault_bps"], 9000)
+        self.assertEqual(c["creator_fee_split"]["operator_bps"], 1000)
+        self.assertEqual(c["creator_fee_split"]["vault_address"], "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD")
         adapters = {a["id"] for a in c["settlement_adapters"]}
         for need in ("payai", "relay_link", "debridge", "stripe"):
             self.assertIn(need, adapters)
