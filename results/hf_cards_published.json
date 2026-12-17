@@ -1,0 +1,56 @@
+{
+  "schema": "holoio/hf_cards_published/1",
+  "generated_unix": 1797497004,
+  "collection": "https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e",
+  "repos": {
+    "models/HoloIO-3": {
+      "url": "https://huggingface.co/staccs/HoloIO-3",
+      "files": 5,
+      "checkpoint_bytes": 192425256,
+      "checkpoint_sha256": "7bdf916fbbdf7239f69984ffdf8255eb815d9884a6ae07311b2ea0bff164523c",
+      "eval": "432/436 = 99.08% seed 9109 self-run"
+    },
+    "models/HoloIO-4": {
+      "url": "https://huggingface.co/staccs/HoloIO-4",
+      "files": 5,
+      "checkpoint_bytes": 575317984,
+      "checkpoint_sha256": "abe0c2e2a644eef5ecd81eba7807ab8b6928e8fed208561d14f09de1914602a2",
+      "eval": "428/436 = 98.17% seed 9109 self-run"
+    },
+    "models/Qwen4-35B-A3B-HoloIO-Specialists": {
+      "url": "https://huggingface.co/staccs/Qwen4-35B-A3B-HoloIO-Specialists",
+      "files": 53,
+      "categories": 15,
+      "adapter_bytes_each": 45926272,
+      "eval": "15/15 improved self-run (12 at 1.0, coding 0.9, retrieval-embedding 0.9, structured-output 0.7)"
+    },
+    "models/Qwen3.5-0.8B-HoloIO-Specialists": {
+      "url": "https://huggingface.co/staccs/Qwen3.5-0.8B-HoloIO-Specialists",
+      "files": 35,
+      "categories": 15,
+      "adapter_bytes_each": 14572104,
+      "eval": "14/15 improved v2 self-run 60 items/category; legal unchanged 1.0 gated"
+    },
+    "datasets/holoio-cairns": {
+      "url": "https://huggingface.co/datasets/staccs/holoio-cairns",
+      "card_updated": true,
+      "live_api": "https://rpc.holosol.xyz/holoio/v1/cairns",
+      "live_engine": "https://rpc.holosol.xyz/cairn/"
+    }
+  },
+  "collection_items": [
+    "staccs/HoloIO-1",
+    "staccs/HoloIO-2",
+    "staccs/HoloIO-3",
+    "staccs/HoloIO-4",
+    "staccs/Qwen4-35B-A3B-HoloIO-Specialists",
+    "staccs/Qwen3.5-0.8B-HoloIO-Specialists"
+  ],
+  "bookends_updated": [
+    "staccs/HoloIO-1",
+    "staccs/HoloIO-2"
+  ],
+  "public_http_200": true,
+  "canonical": false,
+  "note": "all eval numbers self-run; no outside verifier yet"
+}
