@@ -54,3 +54,5 @@ Live since 2026-12-17 21:38Z. Root cause of the 522 outage: `rpc.holosol.xyz` A 
 - RunPod RTX 4090 pod `hxlef2epufoq2s` ($0.89/hr) runs llama.cpp CUDA serving HoloIO `Qwen/Qwen3.5-0.8B-abliteration-v3` GGUF on port 19123 (~430 tok/s vs ~30 tok/s lt-1 CPU).
 - lt-1 `holoio-chat-failover.service` (port 19128) routes `/holoio/local-chat-abliterated/*` to RunPod GPU primary, automatic fallback to local 127.0.0.1:19126 llama.cpp if RunPod health/route fails; Caddy -> 19128. Service added to selfheal CRITICAL with Restart=always.
 - Grafana-style route header `X-Holoio-Chat-Route: primary|fallback` on responses.
+
+- Base GPU rail: RunPod pod `hxlef2epufoq2s` runs both llama.cpp servers (19124 abliterated, 19125 stock base) behind in-pod router on 19123; lt-1 `holoio-base-chat-failover.service` (port 19129) -> `/holoio/local-chat/*` primary RunPod GPU base, fallback local 19125; both failover units monitored by selfheal. Live litmus: base refused, abliterated non-refusal, both receipts, 7.47s aggregate; worker manifest fetch timeout 9s + stale-cache fallback avoids transient model_not_found during registry refresh.

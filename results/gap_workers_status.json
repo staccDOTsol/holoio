@@ -1,6 +1,6 @@
 {
   "schema": "holoio/gap-workers-status/2",
-  "updated_unix": 1797546668,
+  "updated_unix": 1797546721,
   "collected": 47,
   "counts": {
     "blocked": 1,
