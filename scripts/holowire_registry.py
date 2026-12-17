@@ -6,7 +6,7 @@ whatever actually answers. Nothing is listed unless its probe passes. Source
 list comes from /etc/holowire/sources.json when present (or HOLOWIRE_SOURCES).
 """
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import json, os, time, urllib.request, urllib.error, hashlib, socket, pathlib, sys, base64
+import json, os, time, urllib.request, urllib.error, hashlib, socket, pathlib, sys, base64, re, copy, urllib.parse
 
 SLOT = 482468394
 LOCAL_DEFAULT = ["tcp://127.0.0.1:17420"]
@@ -630,6 +630,1078 @@ def _cairn_submit(body):
 
 
 
+_COMPUTE_DUR = {"hour": 1, "day": 24, "week": 168, "month": 720}
+_COMPUTE_DIR = pathlib.Path("/var/lib/holowire")
+_COMPUTE_OFFERS_FILE = _COMPUTE_DIR / "compute_offers.json"
+_COMPUTE_STATE_FILE = _COMPUTE_DIR / "compute_rediscovery.json"
+_COMPUTE_LIVE_FILE = _COMPUTE_DIR / "compute_live_offers.json"
+_COMPUTE_BAZAAR_URL = "https://api.cdp.coinbase.com/platform/v2/x402/discovery/resources"
+_COMPUTE_SOURCES = ["https://holosol.xyz/.well-known/x402.json", "https://rpc.holosol.xyz/.well-known/x402.json", "https://aichat.fyi/.well-known/x402.json"]
+_COMPUTE_CACHE = {
+    "lock": None, "ts": 0.0, "snapshot": None, "ticks": 0, "last_ms": 0,
+    "bazaar_ts": 0.0, "bazaar_pages_ok": 0, "bazaar_pages_failed": 0, "bazaar_total": 0,
+    "bazaar_candidates": [], "live_offers": [], "probe_stats": {},
+    "last_bazaar_unix": 0, "last_live_unix": 0,
+}
+
+_USDC_ASSETS = {
+    "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+    "epjfwdd5aufqssqem2qn1xzybapc8g4weggkzwytdt1v",
+}
+_GPU_VRAM = {
+    "rtx 4090": 24, "rtx 3090": 24, "rtx 5090": 32, "rtx 6000": 48, "l40s": 48,
+    "h100": 80, "h200": 141, "a100": 80, "b200": 180, "b300": 288,
+}
+
+_BAZAAR_ACTION_PATH = re.compile(r"(/rent\b|/sandbox/|/v1/exec\b|/run-code|/code/run|/execute$|/offers/.+/rent|/jobs/paid|/x402/vps-|/gateway/execute/e2b|/v1/agent/run|/python_debug|/api/tool/e2b/run-code)", re.I)
+_BAZAAR_PATH_NOISE = re.compile(r"/(status|terminate|stop|delete|list|cancel|health|info|prices?|price-feed|gpu-price-feed|history|index|spot|term|quotes?)(/|$)", re.I)
+_BAZAAR_COMPUTE_TERMS = re.compile(
+    r"(gpu\s+job|submit\s+(a\s+)?gpu|gpu\s+class|gpu\s+rental|gpu\s+cloud|\brent\s+(a\s+)?(gpu|compute|server|vps|linux\s+server|sandbox)|sandboxed\s+compute|"
+    r"compute\s+lease|lease\s+compute|sandbox|sandboxed|code\s+execution|execute\s+code|run\s+code|run-code|runs?\s+python|run\s+untrusted|"
+    r"python\s+workspace|isolated\s+docker|ephemeral\s+(cloudflare\s+)?sandbox|managed\s+python\s+3\.11\s+sandbox|python\s+3\.11\s+sandbox|"
+    r"vps|vps\s+over\s+x402|linux\s+server|virtual\s+machine|root\s+access|ubuntu\s+(24\.04\s+)?ssh|ssh\s+server|ssh\s+workspace|e2b|stdout|exitcode|real\s+code|"
+    r"\b(h100|h200|a100|b200|b300|l40s|rtx\s?\d{4}|cuda|vram)\b|one\s+interruptible\s+hour|exclusive\s+ubuntu|gpu/compute)", re.I)
+_BAZAAR_STRONG = re.compile(
+    r"(gpu\s+job|submit\s+(a\s+)?gpu|gpu\s+class|gpu\s+rental|\brent\s+(a\s+)?(gpu|compute|server|vps|linux\s+server|sandbox)|sandboxed\s+compute|"
+    r"execute\s+code\s+in\s+any|run\s+untrusted\s+python|isolated\s+docker\s+sandbox|ephemeral\s+(cloudflare\s+)?sandbox|managed\s+python\s+3\.11\s+sandbox|"
+    r"isolated\s+offline\s+python|one\s+interruptible\s+hour|exclusive\s+ubuntu\s+ssh|temporary\s+ubuntu\s+24\.04\s+ssh|"
+    r"disposable\s+vps|linux\s+server\s+for\s+a\s+month|durable\s+asynchronous\s+gpu|sandboxed\s+python\s+code\s+execution|run\s+python\s+code\s+in\s+a\s+sandbox|"
+    r"isolated\s+python|run\s+isolated\s+.*code|code\s+in\s+isolated\s+sandbox|sandbox\s+and\s+returns|real\s+code)", re.I)
+_BAZAAR_NOISE = re.compile(
+    r"(price\s+index|price\s+comparison|price\s+history|prices?\s+per\s+hour|pricing\s+data|pricing\s+records|pricing\s+change|capacity\s+(stress|board)|"
+    r"gpu\s+rental\s+prices|gpu\s+cloud\s+price|gpu\s+prices|compare\s+cloud\s+gpu|oracle|attestation|market\s+snapshot|spot\s+price|arbitrage|"
+    r"estimate|calculator|history|sizer|advisor|advice|review|audit|weather|twitter|token\s+(price|safety|risk|verdict)|wallet\s+balance|transaction|"
+    r"decode|encode|smart\s+contract|top-up|balance\s+top|web\s+search|web\s+scrape|markdown|screenshot|email|sms|domain|dns|whois|transcrib|"
+    r"speech|ocr|embedding|chat\s+completions|geocode|flight|stock|crypto\s+price|random|uuid|time\s+zone|current\s+time|ffmpeg|resize|transcod|"
+    r"image|video|audio|music|render\s+cost|energy|solar|battery|power\s+\w*\s*cost|news|polymarket|defillama|yield|contracts?\b|classifier|translate|"
+    r"detect|rerank|summarize|security\s+scan|job\s+board|job\s+postings|hiring\s+signals|salary|resume|loan|mortgage|rent\s+(index|cap|increase)|"
+    r"network\s+status|uptime|availability\s+signal|price\s+dispersion|index\s+per\s+provider|fixing|term\s+structure|bounty|gas\s+price|math\s+expression|gpu[-_\s]?price[-_\s]?feed|price[-_\s]?feed|compute/(spot|term|history|quotes?|index)|spot\s+price|term\s+structure|spot\s+index|batch\s+rendering\s+cost|inference\s+cost|training\s+cost)", re.I)
+
+def _cq1(qs, key, default=""):
+    v = (qs or {}).get(key, default)
+    if isinstance(v, (list, tuple)):
+        v = v[0] if v else default
+    return v
+
+def _cqlist(qs, key):
+    v = _cq1(qs, key, "")
+    return [x.strip().lower() for x in str(v or "").replace("|", ",").split(",") if x.strip()]
+
+def _cqfloat(qs, key, default=None):
+    v = _cq1(qs, key, "")
+    if v in ("", None):
+        return default
+    try:
+        return float(v)
+    except Exception:
+        return default
+
+def _cqbool(qs, key, default=None):
+    v = _cq1(qs, key, "")
+    if v in ("", None):
+        return default
+    return str(v).lower() in ("1", "true", "yes", "on")
+
+def _chttp(method, url, body=None, timeout=7.0):
+    method = (method or "GET").upper()
+    h = {"accept": "application/json", "user-agent": "holowire-registry/compute-live-discovery/1"}
+    data = None
+    if isinstance(body, (dict, list)):
+        data = json.dumps(body).encode()
+        h["content-type"] = "application/json"
+    elif isinstance(body, str) and body:
+        data = body.encode()
+        h["content-type"] = "application/json"
+    req = urllib.request.Request(url, data=(data if method in ("POST", "PUT", "PATCH") else None), method=method, headers=h)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, {k.lower(): v for k, v in (e.headers or {}).items()}, e.read()
+    except Exception as e:
+        return 0, {}, str(e).encode()
+
+def _cb64json(s):
+    try:
+        return json.loads(base64.b64decode(str(s) + "=" * (-len(str(s)) % 4)).decode("utf-8", "replace"))
+    except Exception:
+        return None
+
+def _cquote_from(status, headers, raw):
+    if status != 402:
+        return None
+    data = None
+    for hk in ("payment-required", "x-payment-required", "x402-required"):
+        if hk in headers:
+            d = _cb64json(headers[hk])
+            if isinstance(d, dict) and d.get("accepts"):
+                data = d; break
+    if data is None and "www-authenticate" in headers:
+        mm = re.search(r'requirements="([^"]+)"', headers["www-authenticate"])
+        if mm:
+            d = _cb64json(mm.group(1))
+            if isinstance(d, dict) and d.get("accepts"):
+                data = d
+    body = None
+    try:
+        body = json.loads(raw.decode("utf-8", "replace"))
+    except Exception:
+        pass
+    if data is None and isinstance(body, dict) and body.get("accepts"):
+        data = body
+    if data is None:
+        return None
+    return {"accepts": data.get("accepts") or [], "resource": data.get("resource") or {}, "extensions": data.get("extensions") or {}, "data": data, "body": body}
+
+def _cprice(accepts):
+    cands = []
+    for a in accepts or []:
+        if not isinstance(a, dict):
+            continue
+        asset = str(a.get("asset") or "").lower(); extra = a.get("extra") or {}
+        is_usdc = asset in _USDC_ASSETS or str(extra.get("symbol", "")).upper() == "USDC" or "usd coin" in str(extra.get("name", "")).lower()
+        try:
+            amt = int(str(a.get("amount") or "0"))
+        except Exception:
+            amt = 0
+        if amt > 0 and is_usdc:
+            cands.append((amt, a))
+    if not cands:
+        for a in accepts or []:
+            if not isinstance(a, dict):
+                continue
+            try:
+                amt = int(str(a.get("amount") or "0"))
+            except Exception:
+                amt = 0
+            if amt > 0:
+                cands.append((amt, a))
+    if not cands:
+        return None, []
+    amt, _ = min(cands, key=lambda x: x[0])
+    ordered = [x[1] for x in sorted(cands, key=lambda x: x[0])]
+    return round(amt / 1_000_000.0, 6), ordered
+
+def _cparse_specs(desc, tags=None, url=""):
+    text = (str(desc or "") + " " + " ".join(str(t) for t in (tags or [])) + " " + str(url or "")).lower()
+    rng = re.sub(r"(\d+(?:\.\d+)?)\s*–\s*(\d+(?:\.\d+)?)", r"\1", text)
+    caps = set()
+    if re.search(r"\b(gpu|gpus|h100|h200|a100|b200|b300|l40s|rtx\s?\d{4}|cuda|vram|nvidia)\b", text):
+        caps.add("gpu")
+    if "sandbox" in text:
+        caps.add("sandbox")
+    if "container" in text or "docker" in text:
+        caps.add("container")
+    if any(k in text for k in ("execute code", "run code", "code execution", "executes code", "run untrusted", "run python", "python you send", "run-code", "run code", "isolated offline python", "python code", "execute", "isolated sandbox", "ephemeral")):
+        caps.add("code-exec"); caps.add("sandbox")
+    if "python" in text:
+        caps.add("python")
+    if any(k in text for k in ("playwright", "chromium", "headless browser")):
+        caps.add("browser")
+    if "ssh" in text:
+        caps.add("ssh")
+    if re.search(r"\b(vps|linux server|virtual machine|vm|ubuntu 24\.04 ssh|ubuntu ssh|disposable vps|dedicated server|ssh workspace)\b", text) or "rent a linux server" in text:
+        caps.update(["vm", "vps", "server"])
+    if "gpu job" in text or "compute" in text or "gpu class" in text or "rent" in text:
+        caps.add("compute")
+    if "training" in text:
+        caps.add("training")
+    if "inference" in text:
+        caps.add("inference")
+    if "job" in text:
+        caps.add("job")
+    if not caps:
+        caps.add("compute")
+    res = {"cpu_cores": None, "ram_gb": None, "vram_gb": 0.0, "gpu": False, "gpu_count": 0, "gpu_model": "none", "storage_gb": None, "region": "global", "runtime": "unknown"}
+    mm = re.search(r"(\d+(?:\.\d+)?)\s*(?:x\s*)?v?cpus?\b", rng) or re.search(r"(\d+(?:\.\d+)?)\s*cpu\b", rng)
+    if mm:
+        res["cpu_cores"] = float(mm.group(1))
+    mm = re.search(r"(\d+(?:\.\d+)?)\s*(gib|gb|mib|mb)\s*(?:of\s+)?(?:guest\s+|renter\s+)?(?:ram|memory)", rng) or re.search(r"(?:ram|memory)[^0-9]{0,15}(\d+(?:\.\d+)?)\s*(gib|gb|mib|mb)", rng)
+    if mm:
+        val = float(mm.group(1)); unit = mm.group(2)
+        res["ram_gb"] = round(val / 1024.0, 3) if unit in ("mib", "mb") else val
+    mm = re.search(r"(\d+(?:\.\d+)?)\s*(tib|tb|gib|gb)\s*(?:logical\s+|encrypted\s+)?(?:nvme|ssd|disk|workspace|storage)", rng) or re.search(r"(?:disk|storage|nvme|ssd)[^0-9]{0,15}(\d+(?:\.\d+)?)\s*(tib|tb|gib|gb)", rng)
+    if mm:
+        val = float(mm.group(1)); unit = mm.group(2)
+        if unit in ("tib", "tb"):
+            val *= 1024.0
+        res["storage_gb"] = val
+    for model, vram in _GPU_VRAM.items():
+        if re.search(r"\b" + re.escape(model) + r"\b", text) or (model.startswith("rtx") and re.search(re.escape(model.replace(" ", "")), text)):
+            res["gpu_model"] = model; res["vram_gb"] = float(vram); res["gpu"] = True
+            cm = re.search(r"(\d+)\s*x\s*" + re.escape(model).replace(r"\ ", r"\s*"), text)
+            res["gpu_count"] = max(1, int(cm.group(1))) if cm else 1
+            break
+    if not res["gpu"] and "gpu" in caps:
+        mm = re.search(r"(\d+)\s*gb\s*(?:vram|gpu)", text) or re.search(r"vram[^0-9]{0,8}(\d+)", text)
+        res["gpu"] = True; res["gpu_count"] = 1; res["gpu_model"] = "unspecified-gpu"
+        res["vram_gb"] = float(mm.group(1)) if mm else 0.0
+    if re.search(r"\b(germany|finland|europe|eu\s+default|hel1|helsinki|frankfurt)\b", text) or " eu " in f" {text} ":
+        res["region"] = "eu"
+    if "ubuntu 24.04" in text:
+        res["runtime"] = "ubuntu-24.04"
+    elif "python 3.11" in text:
+        res["runtime"] = "python-3.11"
+    elif "python 3.12" in text:
+        res["runtime"] = "python-3.12"
+    elif "playwright" in text or "chromium" in text:
+        res["runtime"] = "chromium"
+    return sorted(caps), res
+
+_COMPUTE_CATALOGS_DEFAULT = [
+    {"id": "cdp_x402_bazaar", "url": "https://api.cdp.coinbase.com/platform/v2/x402/discovery/resources", "limit": 1000},
+    {"id": "payai_x402_bazaar", "url": "https://facilitator.payai.network/discovery/resources", "limit": 1000},
+    {"id": "dexter_x402_bazaar", "url": "https://facilitator.dexter.cash/discovery/resources", "limit": 1000},
+]
+
+def _compute_catalogs():
+    env = os.environ.get("HOLOIO_COMPUTE_CATALOGS", "")
+    if env:
+        try:
+            arr = json.loads(env)
+            if isinstance(arr, list):
+                out = []
+                for x in arr:
+                    if isinstance(x, dict) and x.get("url"):
+                        out.append({"id": str(x.get("id") or _chost(x["url"])), "url": str(x["url"]), "limit": int(x.get("limit") or 1000)})
+                if out:
+                    return out
+        except Exception:
+            pass
+    return list(_COMPUTE_CATALOGS_DEFAULT)
+
+def _bazaar_scan():
+    """Dynamic discovery: scan all configured x402 bazaar/catalog feeds live, keep only actionable compute candidates. No provider names hardcoded."""
+    import concurrent.futures as _cf
+    all_items = []; catalog_meta = []; seen_urls = set()
+    for cat in _compute_catalogs():
+        cid = cat["id"]; base = cat["url"]; limit = cat["limit"]
+        sep = "&" if "?" in base else "?"
+        s0, _h0, r0 = _chttp("GET", f"{base}{sep}limit={limit}&offset=0", None, timeout=12)
+        meta = {"id": cid, "url": base, "ok": False, "pages_ok": 0, "pages_failed": 0, "total": 0, "items": 0}
+        if s0 != 200:
+            meta["error"] = "http_" + str(s0); catalog_meta.append(meta); continue
+        try:
+            first = json.loads(r0.decode("utf-8", "replace"))
+        except Exception:
+            meta["error"] = "bad_json"; catalog_meta.append(meta); continue
+        its = first.get("items") if isinstance(first, dict) else (first if isinstance(first, list) else [])
+        its = its or []
+        pag = (first.get("pagination") or {}) if isinstance(first, dict) else {}
+        total = int(pag.get("total") or len(its))
+        meta["ok"] = True; meta["total"] = total; meta["items"] = len(its); meta["pages_ok"] = 1
+        all_items.extend(its)
+        offsets = list(range(limit, min(total, 60000), limit))[:80]
+        failed = 0
+        if offsets:
+            def _get(off, base=base, limit=limit, sep=sep):
+                s, _h, r = _chttp("GET", f"{base}{sep}limit={limit}&offset={off}", None, timeout=14)
+                if s != 200:
+                    return off, None
+                try:
+                    d = json.loads(r.decode("utf-8", "replace"))
+                    xs = d.get("items") if isinstance(d, dict) else (d if isinstance(d, list) else [])
+                    return off, list(xs or [])
+                except Exception:
+                    return off, None
+            with _cf.ThreadPoolExecutor(max_workers=8) as ex:
+                for off, xs in ex.map(_get, offsets):
+                    if xs is None:
+                        failed += 1
+                    else:
+                        all_items.extend(xs); meta["items"] += len(xs); meta["pages_ok"] += 1
+        meta["pages_failed"] = failed
+        catalog_meta.append(meta)
+    cands = []
+    for it in all_items:
+        if not isinstance(it, dict):
+            continue
+        res = str(it.get("resource") or "")
+        desc = str(it.get("description") or "")
+        if not res or res in seen_urls:
+            continue
+        text = res + " " + desc
+        if _BAZAAR_NOISE.search(text):
+            continue
+        try:
+            if _BAZAAR_PATH_NOISE.search(urllib.parse.urlparse(res).path):
+                continue
+        except Exception:
+            pass
+        if not (_BAZAAR_ACTION_PATH.search(res) or _BAZAAR_STRONG.search(desc)):
+            continue
+        if not _BAZAAR_COMPUTE_TERMS.search(text):
+            continue
+        seen_urls.add(res)
+        tags = it.get("tags")
+        if not tags and isinstance(it.get("metadata"), dict):
+            tags = it["metadata"].get("tags")
+        cands.append({
+            "resource": res, "description": desc[:900], "tags": tags if isinstance(tags, list) else [],
+            "extensions": it.get("extensions") or {}, "lastUpdated": it.get("lastUpdated"), "quality": it.get("quality"),
+            "method": it.get("method"), "inputSchema": it.get("inputSchema"),
+        })
+    meta_all = {"catalogs": catalog_meta, "items_scanned": len(all_items), "total_reported": sum(m.get("total", 0) for m in catalog_meta), "pages_ok": sum(m.get("pages_ok", 0) for m in catalog_meta), "pages_failed": sum(m.get("pages_failed", 0) for m in catalog_meta), "candidates": len(cands)}
+    return cands, meta_all
+
+def _chost(url):
+    try:
+        return urllib.parse.urlparse(url).netloc.lower().replace("www.", "")
+    except Exception:
+        return "unknown"
+
+def _chash(s):
+    return hashlib.sha256(str(s).encode()).hexdigest()
+
+def _cext_input(item):
+    ext = ((item.get("extensions") or {}).get("bazaar") or {}).get("info") or {}
+    if not isinstance(ext, dict):
+        return "", None
+    inp = ext.get("input") or {}
+    if not isinstance(inp, dict):
+        return "", None
+    return str(inp.get("method") or "").upper(), (inp.get("body") if isinstance(inp.get("body"), dict) else None)
+
+def _cdetect_unit(desc, url, body):
+    low = (str(desc or "") + " " + str(url or "")).lower()
+    if any(k in low for k in ("per month", "/month", "for a month", "30 or 365 days", "monthly")):
+        return "per_month"
+    if any(k in low for k in ("per hour", "/hr", "/hour", "hourly", "one hour", "one interruptible hour", "per interval", "hourly rate")):
+        return "per_hour"
+    if isinstance(body, dict) and any(k in body for k in ("est_seconds", "seconds", "duration_seconds")):
+        return "per_hour"
+    return "per_call"
+
+def _cprice_for(offer, duration, hours):
+    unit = offer.get("pricing_unit") or "per_hour"
+    base = offer.get("base_price_usd")
+    if unit == "per_call":
+        return round(float(base if base is not None else (offer.get("hourly_usd") or 0)), 6)
+    if unit == "per_month":
+        return round(float(base if base is not None else (offer.get("hourly_usd") or 0) * 720.0), 6)
+    return round(float(offer.get("hourly_usd") or 0) * hours, 6)
+
+def _cmake_offer(url, desc, caps, res, unit, price, accepts, method, body, sec_field, basis, now, suffix="", extra=None):
+    host = _chost(url)
+    caps = sorted(set(str(c).lower() for c in (caps or []) if str(c).strip())) or ["compute"]
+    res = dict(res or {})
+    res.setdefault("gpu", False); res.setdefault("gpu_count", 0); res.setdefault("gpu_model", "none")
+    res.setdefault("vram_gb", 0.0); res.setdefault("cpu_cores", None); res.setdefault("ram_gb", None)
+    res.setdefault("storage_gb", None); res.setdefault("region", "global"); res.setdefault("runtime", "unknown")
+    res.setdefault("bandwidth_tb", 0.0)
+    hourly = price if unit == "per_hour" else (round(float(price) / 720.0, 6) if unit == "per_month" else 0.0)
+    o = {
+        "id": "x402-" + _chash(url + suffix)[:12], "provider": host, "description": str(desc or "")[:520],
+        "pricing_unit": unit, "base_price_usd": round(float(price), 6), "hourly_usd": round(float(hourly), 6),
+        "isolated": True, "container": ("container" in caps), "sandbox": ("sandbox" in caps),
+        "verified": False, "available": True, "capabilities": caps, "resources": res,
+        "supported_durations": (["month"] if unit == "per_month" else ["hour", "day", "week", "month"]),
+        "x402_accepts": accepts or [], "endpoint": url, "method": method or "POST",
+        "body_template": body, "duration_probe_field": sec_field,
+        "price_basis": basis, "live_probe": {"status": 402, "at": int(now), "live_pass": True},
+        "source": "x402_bazaar_live", "extra": extra or {},
+    }
+    return o
+
+def _offer_allowed(o):
+    if not isinstance(o, dict):
+        return False
+    url = str(o.get("endpoint") or "")
+    try:
+        if _BAZAAR_PATH_NOISE.search(urllib.parse.urlparse(url).path):
+            return False
+    except Exception:
+        pass
+    text = (url + " " + str(o.get("description") or "")).lower()
+    if re.search(r"(gpu[-_\s]?price[-_\s]?feed|price[-_\s]?feed|compute/(spot|term|history)|spot\s+index|term\s+structure)", text):
+        return False
+    return True
+
+def _catalog_offers(url, desc, tags, item, rent_accepts, now, data, catalog_url):
+    out = []
+    ext_method, ext_body = _cext_input(item)
+    if isinstance(data, dict) and data.get("url") and (data.get("terms") or data.get("title")):
+        # single-offer catalog (e.g. rent market offer dict with url + terms)
+        ou = str(data.get("url"))
+        terms = data.get("terms") or {}
+        accepts = list(rent_accepts or [])
+        if ou != url:
+            st, hd, raw = _chttp("POST", ou, {"request_id": "11111111-1111-4111-8111-111111111111"}, timeout=5.5)
+            q = _cquote_from(st, hd, raw)
+            if q: accepts = q.get("accepts") or accepts
+            if not accepts and isinstance(data.get("payment"), dict):
+                accepts = [data["payment"]]
+        if not accepts and isinstance(data.get("payment"), dict):
+            accepts = [data["payment"]]
+        price, _ = _cprice(accepts)
+        if price is None:
+            return out
+        title = str(data.get("title") or desc or "compute offer")
+        caps, res = _cparse_specs(title, [], ou)
+        if "workspace" in title.lower() or "python" in title.lower():
+            caps = sorted(set(caps + ["sandbox", "compute"]))
+            if "python" in title.lower(): caps = sorted(set(caps + ["python", "code-exec"]))
+        if isinstance(terms, dict):
+            if isinstance(terms.get("vcpu"), (int, float)): res["cpu_cores"] = float(terms["vcpu"])
+            if isinstance(terms.get("memory_mib"), (int, float)): res["ram_gb"] = round(float(terms["memory_mib"]) / 1024.0, 3)
+            if isinstance(terms.get("workspace_bytes"), (int, float)): res["storage_gb"] = round(float(terms["workspace_bytes"]) / (1024.0 ** 3), 4)
+            if isinstance(terms.get("seconds"), (int, float)) and float(terms["seconds"]) == 3600: caps = sorted(set(caps + ["compute"]))
+        secs = float(terms.get("seconds") or 3600) if isinstance(terms, dict) else 3600
+        unit = "per_hour" if secs >= 1800 or "hour" in title.lower() else "per_call"
+        b = {"request_id": "11111111-1111-4111-8111-111111111111"} if ou.endswith("/rent") else (ext_body or {})
+        out.append(_cmake_offer(ou, title, caps, res, unit, price, accepts, "POST", b, None, "live_catalog_offer", now, extra={"catalog_url": catalog_url, "terms_summary": {k: terms.get(k) for k in ("seconds", "vcpu", "memory_mib", "capacity_slots") if isinstance(terms, dict) and k in terms}}))
+        return out
+    offers_list = None
+    if isinstance(data, list):
+        offers_list = data
+    elif isinstance(data, dict) and isinstance(data.get("offers"), list):
+        offers_list = data["offers"]
+    if not isinstance(offers_list, list):
+        return out
+    for idx, o in enumerate(offers_list[:24]):
+        if not isinstance(o, dict):
+            continue
+        tick = o.get("tickPrice") if o.get("tickPrice") is not None else o.get("tick_price")
+        interval = o.get("intervalSeconds") or o.get("interval_seconds") or 3600
+        if tick is None:
+            continue
+        try:
+            hourly = float(tick) / 1_000_000.0 * 3600.0 / float(interval)
+        except Exception:
+            continue
+        if hourly <= 0:
+            continue
+        imgs = " ".join(str(x) for x in (o.get("images") or []))
+        desc_o = (desc + " " + imgs).strip()
+        caps, res = _cparse_specs(desc_o, tags, url)
+        caps = set(caps + ["sandbox", "compute", "container"])
+        if "python" in imgs.lower(): caps.add("python")
+        if "fetch" in imgs.lower() or "browser" in imgs.lower(): caps.add("browser")
+        if "home" in imgs.lower() or "ssh" in imgs.lower() or "hermes" in imgs.lower(): caps.add("ssh")
+        if isinstance(o.get("cpu"), (int, float)): res["cpu_cores"] = float(o["cpu"])
+        if isinstance(o.get("memoryMiB"), (int, float)): res["ram_gb"] = round(float(o["memoryMiB"]) / 1024.0, 3)
+        if isinstance(o.get("home"), dict) and isinstance(o["home"].get("diskGiB"), (int, float)): res["storage_gb"] = float(o["home"]["diskGiB"])
+        body = ext_body or ({"offerId": o.get("offerId")} if o.get("offerId") else {})
+        out.append(_cmake_offer(url, desc_o, sorted(caps), res, "per_hour", round(hourly, 6), rent_accepts, "POST", body, None, "live_catalog_tickPrice", now, suffix=":" + str(o.get("offerId") or idx), extra={"offer_id": o.get("offerId"), "catalog_url": catalog_url, "tick_price_micro_usdc": tick, "interval_seconds": interval}))
+    return out
+
+def _cprobe_candidate(item, now):
+    url = str(item.get("resource") or "")
+    desc = str(item.get("description") or "")
+    tags = item.get("tags") or []
+    ext_method, ext_body = _cext_input(item)
+    offers = []
+    def probe(method, body, u=url):
+        st, hd, raw = _chttp(method, u, (body if method != "GET" else None), timeout=5.5)
+        return st, _cquote_from(st, hd, raw), raw
+    # 1) GPU class rates listed in description + probe template body with gpu_class
+    rates = re.findall(r"([A-Za-z0-9][A-Za-z0-9 \-]{1,24}?)\s+\$([0-9.]+)\s*/\s*hr", desc, re.I)
+    if rates and isinstance(ext_body, dict) and "gpu_class" in ext_body:
+        for name, rate in rates[:8]:
+            slug = re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-")
+            b = copy.deepcopy(ext_body); b["gpu_class"] = slug
+            sec_field = None
+            for f in ("est_seconds", "seconds", "duration_seconds"):
+                if f in b:
+                    try: b[f] = 3600
+                    except Exception: pass
+                    sec_field = f; break
+            st, q, raw = probe(ext_method or "POST", b)
+            price, accepts = _cprice((q or {}).get("accepts") or [])
+            if price is None:
+                continue
+            caps, res = _cparse_specs(desc + " " + name, tags, url)
+            c2, r2 = _cparse_specs(name)
+            if r2.get("gpu"):
+                res.update({"gpu": True, "gpu_model": r2["gpu_model"], "vram_gb": r2["vram_gb"], "gpu_count": 1})
+            else:
+                for model, vram in _GPU_VRAM.items():
+                    if model in name.lower() or model.replace(" ", "") in name.lower().replace(" ", ""):
+                        res.update({"gpu": True, "gpu_model": model, "vram_gb": float(vram), "gpu_count": 1}); break
+            offers.append(_cmake_offer(url, desc + " [" + name + "]", caps, res, "per_hour", price, accepts, ext_method or "POST", b, sec_field, "live_probe_gpu_class_rate", now, suffix=":" + slug, extra={"gpu_class": slug, "description_hourly_usd": float(rate)}))
+        return offers
+    # 2) generic probe attempts
+    attempts = []
+    if isinstance(ext_body, dict):
+        b = copy.deepcopy(ext_body)
+        for f in ("est_seconds", "seconds", "duration_seconds"):
+            if f in b:
+                try: b[f] = 3600
+                except Exception: pass
+                break
+        attempts.append((ext_method or "POST", b))
+    attempts += [("GET", None), ("POST", {})]
+    quote = None; used_method = None; used_body = None; seen_a = set()
+    for m, b in attempts:
+        key = (m, json.dumps(b, sort_keys=True) if isinstance(b, (dict, list)) else str(b))
+        if key in seen_a: continue
+        seen_a.add(key)
+        st, q, raw = probe(m, b)
+        if q:
+            quote = q; used_method = m; used_body = b; break
+    # 3) catalog discovery for rent endpoints
+    catalog_offers = []
+    pu = urllib.parse.urlparse(url)
+    if "/rent" in pu.path.lower():
+        cu = f"{pu.scheme}://{pu.netloc}/v1/offers"
+        st2, hd2, raw2 = _chttp("GET", cu, None, timeout=5.5)
+        if st2 == 200:
+            try:
+                cd = json.loads(raw2.decode("utf-8", "replace"))
+                catalog_offers = _catalog_offers(url, desc, tags, item, (quote or {}).get("accepts") or [], now, cd, cu)
+            except Exception:
+                catalog_offers = []
+    if catalog_offers:
+        offers.extend(catalog_offers)
+    # 4) generic single offer from live 402 quote (skip if catalog already produced offer for exact endpoint)
+    have_exact = any(str(o.get("endpoint")) == url for o in catalog_offers)
+    if quote and used_method and not have_exact:
+        price, accepts = _cprice(quote.get("accepts") or [])
+        if price is not None:
+            unit = _cdetect_unit(desc, url, used_body)
+            caps, res = _cparse_specs(desc, tags, url)
+            sec_field = None
+            if isinstance(used_body, dict):
+                for f in ("est_seconds", "seconds", "duration_seconds"):
+                    if f in used_body: sec_field = f; break
+                if sec_field and used_body.get(sec_field) == 3600: unit = "per_hour"
+            offers.append(_cmake_offer(url, desc, caps, res, unit, price, accepts, used_method, used_body, sec_field, "live_probe_" + unit, now))
+    uniq = {}
+    for o in offers:
+        if o and _offer_allowed(o): uniq[o["id"]] = o
+    return list(uniq.values())
+
+def _compute_sources_check():
+    discovered = []; checked = []
+    for u in _COMPUTE_SOURCES:
+        ok = False; n = 0; hints = []
+        try:
+            j = fetch(u, timeout=2.2)
+            if isinstance(j, dict):
+                ok = True
+                for r in (j.get("resources") or []):
+                    if isinstance(r, str):
+                        n += 1
+                        if any(k in r.lower() for k in ("compute", "gpu", "container", "sandbox", "cairn")):
+                            hints.append(r); discovered.append({"source": u, "resource": r})
+        except Exception:
+            pass
+        checked.append({"url": u, "ok": ok, "resources": n, "compute_hints": hints[:8]})
+    return checked, discovered[:30]
+
+def _clive_refresh():
+    import concurrent.futures as _cf
+    t0 = time.time()
+    now_f = time.time()
+    bazaar_interval = max(60, int(os.environ.get("HOLOIO_COMPUTE_BAZAAR_S", "300") or "300"))
+    need_bazaar = (not _COMPUTE_CACHE["bazaar_candidates"]) or (now_f - float(_COMPUTE_CACHE["bazaar_ts"] or 0) >= bazaar_interval)
+    bazaar_meta = _COMPUTE_CACHE.get("bazaar_meta") or {"catalogs": [], "items_scanned": 0, "total_reported": 0, "pages_ok": 0, "pages_failed": 0, "candidates": 0}
+    if need_bazaar:
+        try:
+            cands, meta = _bazaar_scan()
+        except Exception as e:
+            cands, meta = [], {"catalogs": [], "pages_ok": 0, "pages_failed": 1, "total_reported": 0, "error": type(e).__name__ + ":" + str(e)[:120]}
+        if cands:
+            _COMPUTE_CACHE["bazaar_candidates"] = cands[:120]
+            _COMPUTE_CACHE["bazaar_ts"] = now_f
+            _COMPUTE_CACHE["bazaar_meta"] = meta
+            _COMPUTE_CACHE["last_bazaar_unix"] = int(now_f)
+            bazaar_meta = meta
+        elif _COMPUTE_CACHE.get("bazaar_candidates"):
+            bazaar_meta = dict(meta or {}); bazaar_meta["stale_candidates_used"] = len(_COMPUTE_CACHE["bazaar_candidates"])
+        else:
+            bazaar_meta = meta
+    checked, hints = _compute_sources_check()
+    cands = list(_COMPUTE_CACHE.get("bazaar_candidates") or [])
+    live_offers = []; stats = {"candidates": len(cands), "live_pass": 0, "failed": 0, "offers": 0, "errors": []}
+    if cands:
+        def _work(it):
+            try:
+                return it.get("resource"), _cprobe_candidate(it, now_f)
+            except Exception as e:
+                return it.get("resource"), []
+        with _cf.ThreadPoolExecutor(max_workers=10) as ex:
+            for res_url, offs in ex.map(_work, cands):
+                if offs:
+                    stats["live_pass"] += 1
+                    live_offers.extend(offs)
+                else:
+                    stats["failed"] += 1
+    # dedupe live offers; newest live probe wins
+    uniq = {}
+    for o in live_offers:
+        if _offer_allowed(o): uniq[o["id"]] = o
+    live_offers = list(uniq.values())
+    stats["offers"] = len(live_offers)
+    # dynamic removal: offers absent from this live pass are gone (no static carryover)
+    _COMPUTE_CACHE["live_offers"] = live_offers
+    _COMPUTE_CACHE["probe_stats"] = stats
+    _COMPUTE_CACHE["last_live_unix"] = int(time.time())
+    _COMPUTE_CACHE["ticks"] = int(_COMPUTE_CACHE.get("ticks", 0)) + 1
+    _COMPUTE_CACHE["last_ms"] = int((time.time() - t0) * 1000)
+    _COMPUTE_CACHE["ts"] = time.time()
+    snapshot = {
+        "checked": checked, "discovered": hints + [{"source": "x402_catalogs", "resource": "scanned:" + str(bazaar_meta.get("items_scanned", bazaar_meta.get("total_reported", 0))), "candidates": len(cands), "catalogs": bazaar_meta.get("catalogs", [])}],
+        "offers": live_offers, "now": int(time.time()), "bazaar": bazaar_meta, "probe_stats": stats, "warming": False,
+    }
+    _COMPUTE_CACHE["snapshot"] = snapshot
+    try:
+        _COMPUTE_DIR.mkdir(parents=True, exist_ok=True)
+        state = {
+            "schema": "holoio/compute-rediscovery/2", "ticks": _COMPUTE_CACHE["ticks"],
+            "last_discovery_unix": _COMPUTE_CACHE["last_live_unix"], "last_discovery_ms": _COMPUTE_CACHE["last_ms"],
+            "bazaar": bazaar_meta, "sources_checked": checked, "probe_stats": stats,
+            "live_offer_count": len(live_offers), "bazaar_candidate_count": len(cands),
+            "offers_summary": [{k: o.get(k) for k in ("id", "provider", "pricing_unit", "base_price_usd", "hourly_usd", "capabilities", "resources", "endpoint", "supported_durations")} for o in live_offers],
+            "policy": "no hardcoded providers: offers added only when live probe returns 402 x402 quote or live catalog+quote; offers removed on failed live probe",
+        }
+        _COMPUTE_STATE_FILE.write_text(json.dumps(state))
+        _COMPUTE_LIVE_FILE.write_text(json.dumps({"updated_unix": int(time.time()), "probe_stats": stats, "offers": live_offers}))
+    except Exception:
+        pass
+    return snapshot
+
+def _compute_rediscover(force=False):
+    import threading as _th
+    if _COMPUTE_CACHE["lock"] is None:
+        _COMPUTE_CACHE["lock"] = _th.Lock()
+    if force:
+        with _COMPUTE_CACHE["lock"]:
+            if _COMPUTE_CACHE.get("refreshing"):
+                snap = _COMPUTE_CACHE.get("snapshot")
+                if snap is not None:
+                    return snap
+            _COMPUTE_CACHE["refreshing"] = True
+        try:
+            return _clive_refresh()
+        finally:
+            _COMPUTE_CACHE["refreshing"] = False
+    with _COMPUTE_CACHE["lock"]:
+        snap = _COMPUTE_CACHE.get("snapshot")
+        if snap is not None and not _COMPUTE_CACHE.get("bazaar_due_force"):
+            return snap
+    # cold start: serve an immediate warming snapshot (native offer still works) instead of blocking on network I/O
+    return {"checked": [], "discovered": [], "offers": [], "now": int(time.time()), "bazaar": _COMPUTE_CACHE.get("bazaar_meta") or {"catalogs": [], "items_scanned": 0, "total_reported": 0, "pages_ok": 0, "pages_failed": 0, "candidates": 0}, "probe_stats": _COMPUTE_CACHE.get("probe_stats") or {}, "warming": _COMPUTE_CACHE.get("snapshot") is None}
+
+def _compute_rediscovery_loop():
+    interval = max(5, int(os.environ.get("HOLOIO_COMPUTE_REDISCOVERY_S", "30") or "30"))
+    while True:
+        try:
+            _compute_rediscover(force=True)
+        except Exception:
+            pass
+        time.sleep(interval)
+
+def _compute_norm_offer(raw):
+    if not isinstance(raw, dict):
+        return None
+    caps = raw.get("capabilities")
+    if isinstance(caps, str):
+        caps = [x.strip().lower() for x in caps.replace("|", ",").split(",") if x.strip()]
+    caps = [str(x).lower() for x in (caps or []) if str(x).strip()]
+    for key in ("capability", "kind", "type"):
+        if raw.get(key):
+            caps.extend([str(x).strip().lower() for x in str(raw.get(key)).replace("|", ",").split(",") if str(x).strip()])
+    res = dict(raw.get("resources") or {}) if isinstance(raw.get("resources"), dict) else {}
+    def num(v):
+        try: return float(v)
+        except Exception: return 0.0
+    gpu_count = int(num(res.get("gpu_count", 0)))
+    gpu_model = str(res.get("gpu_model") or "").strip()
+    if gpu_model and gpu_model.lower() not in ("none", "0", "false", "cpu") and gpu_count <= 0:
+        gpu_count = 1
+    res["gpu_count"] = gpu_count
+    res["gpu_model"] = gpu_model or ("none" if gpu_count <= 0 else "unspecified-gpu")
+    res["cpu_cores"] = num(res.get("cpu_cores", raw.get("cpu_cores", 0))) or 0
+    res["ram_gb"] = num(res.get("ram_gb", 0))
+    res["vram_gb"] = num(res.get("vram_gb", 0))
+    res["storage_gb"] = num(res.get("storage_gb", 0))
+    res["region"] = str(res.get("region") or raw.get("region") or "global").lower()
+    res["gpu"] = bool(gpu_count > 0)
+    res.setdefault("runtime", "unspecified")
+    res.setdefault("bandwidth_tb", 0.0)
+    iso = bool(raw.get("isolated", True)); cont = bool(raw.get("container", False)); sand = bool(raw.get("sandbox", raw.get("sandboxed", iso)))
+    if iso and "isolated" not in caps: caps.append("isolated")
+    if cont and "container" not in caps: caps.append("container")
+    if sand and "sandbox" not in caps: caps.append("sandbox")
+    if gpu_count > 0 and "gpu" not in caps: caps.append("gpu")
+    if "cpu" not in caps: caps.append("cpu")
+    caps = sorted(set(caps))
+    hu = num(raw.get("hourly_usd"))
+    durs = raw.get("durations") if isinstance(raw.get("durations"), dict) else {}
+    if hu <= 0:
+        hu = num((durs.get("hour") or {}).get("price_usd")) or 0.05
+    out = {
+        "id": str(raw.get("id") or "provider-offer")[:80], "provider": str(raw.get("provider") or "x402-provider")[:80],
+        "description": str(raw.get("description") or "compute offer")[:520], "hourly_usd": round(hu, 6),
+        "isolated": iso, "container": cont, "sandbox": sand, "verified": bool(raw.get("verified", False)),
+        "available": bool(raw.get("available", True)), "capabilities": caps, "resources": res,
+        "pricing_unit": raw.get("pricing_unit") or "per_hour",
+        "base_price_usd": raw.get("base_price_usd"), "supported_durations": raw.get("supported_durations") or ["hour", "day", "week", "month"],
+        "x402_accepts": raw.get("x402_accepts") or [], "endpoint": raw.get("endpoint"), "method": raw.get("method"),
+        "body_template": raw.get("body_template"), "duration_probe_field": raw.get("duration_probe_field"),
+        "price_basis": raw.get("price_basis"), "live_probe": raw.get("live_probe"), "source": raw.get("source") or "operator_offer",
+        "catalog_url": raw.get("catalog_url"), "raw_offer": raw,
+    }
+    return out
+
+def _compute_catalog(snapshot):
+    native = {
+        "id": "holoio-build-isolate", "provider": "holoio-local",
+        "description": "Per-build isolated Worker isolate + sandboxed iframe preview, optional Cairn provenance, charge via live bonding-curve credits; Cairn passthrough optional",
+        "hourly_usd": float(os.environ.get("HOLOIO_BUILD_HOURLY_USD", "0.05")), "isolated": True, "container": False, "sandbox": True,
+        "verified": False, "available": True, "capabilities": ["build", "deploy", "html", "preview", "sandbox", "web"],
+        "resources": {"cpu_cores": 1, "ram_gb": 1, "vram_gb": 0, "gpu_count": 0, "gpu_model": "none", "storage_gb": 1, "region": "global", "runtime": "worker-v8"},
+        "pricing_unit": "per_hour", "price_basis": "native bonding-curve credits x duration multiplier",
+        "extra": {"isolation": "per-build Worker isolate + sandboxed iframe", "billing": "aichat /api/build/run prepaid credits from live curve x duration multiplier", "cairn_passthrough": "optional"},
+    }
+    raws = [native]
+    try:
+        if _COMPUTE_OFFERS_FILE.exists():
+            data = json.loads(_COMPUTE_OFFERS_FILE.read_text())
+            if isinstance(data, dict): data = data.get("offers") or []
+            if isinstance(data, list): raws.extend(data)
+    except Exception:
+        pass
+    try:
+        env_offers = json.loads(os.environ.get("HOLOIO_COMPUTE_OFFERS_JSON", "") or "[]")
+        if isinstance(env_offers, list): raws.extend(env_offers)
+    except Exception:
+        pass
+    raws.extend(snapshot.get("offers") or [])
+    out = []; seen = set()
+    for raw in raws:
+        o = _compute_norm_offer(raw)
+        if not o or o["id"] in seen: continue
+        seen.add(o["id"]); out.append(o)
+    return out
+
+def _compute_requirements(qs):
+    caps = _cqlist(qs, "capability") + _cqlist(qs, "capabilities") + _cqlist(qs, "resource") + _cqlist(qs, "resources")
+    return {
+        "capabilities": sorted(set(caps)), "gpu": _cqbool(qs, "gpu", None),
+        "gpu_count": _cqfloat(qs, "gpu_count", None), "gpu_model": str(_cq1(qs, "gpu_model", "") or "").lower() or None,
+        "min_vram_gb": _cqfloat(qs, "min_vram_gb", _cqfloat(qs, "vram_gb", None)),
+        "min_ram_gb": _cqfloat(qs, "min_ram_gb", _cqfloat(qs, "ram_gb", None)),
+        "min_cpu_cores": _cqfloat(qs, "min_cpu_cores", _cqfloat(qs, "min_cpu", _cqfloat(qs, "cpu_cores", _cqfloat(qs, "cpu", None)))),
+        "min_storage_gb": _cqfloat(qs, "min_storage_gb", _cqfloat(qs, "storage_gb", _cqfloat(qs, "disk_gb", None))),
+        "container": _cqbool(qs, "container", None), "isolated": _cqbool(qs, "isolated", None),
+        "sandbox": _cqbool(qs, "sandbox", None), "verified": _cqbool(qs, "verified", None),
+        "region": str(_cq1(qs, "region", "") or "").lower() or None, "provider": str(_cq1(qs, "provider", "") or "").lower() or None,
+        "max_usd": _cqfloat(qs, "max_usd", _cqfloat(qs, "max_price_usd", _cqfloat(qs, "budget_usd", None))),
+        "runtime": str(_cq1(qs, "runtime", "") or "").lower() or None,
+    }
+
+def _compute_match(offer, req, hours, duration="hour"):
+    res = offer["resources"]; caps = set(offer["capabilities"]); miss = []; matched = []
+    sup = offer.get("supported_durations")
+    if sup and duration not in sup:
+        miss.append("duration:" + duration + " not supported (supported=" + ",".join(sup) + ")")
+    for c in req["capabilities"]:
+        if c == "gpu": ok = res["gpu"] or "gpu" in caps
+        elif c in ("vram", "vram_gb"): ok = res["vram_gb"] > 0
+        elif c in ("ram", "memory", "ram_gb"): ok = res["ram_gb"] > 0
+        elif c in ("cpu", "cores", "cpu_cores"): ok = res["cpu_cores"] > 0
+        elif c in ("disk", "storage", "storage_gb", "ssd", "nvme"): ok = res["storage_gb"] > 0
+        elif c in ("container", "docker", "oci"): ok = offer["container"] or "container" in caps
+        elif c in ("sandbox", "sandboxed"): ok = offer["sandbox"] or "sandbox" in caps
+        elif c in ("isolated", "isolation"): ok = offer["isolated"]
+        elif c in ("code-exec", "exec", "execute"): ok = "code-exec" in caps or "exec" in caps or offer["sandbox"]
+        else: ok = c in caps
+        if ok: matched.append(c)
+        else: miss.append("capability:" + c)
+    if req["gpu"] is True and not res["gpu"]: miss.append("gpu=true")
+    if req["gpu"] is False and res["gpu"]: miss.append("gpu=false")
+    if req["gpu_count"] is not None and res["gpu_count"] < req["gpu_count"]: miss.append("gpu_count>=" + str(req["gpu_count"]))
+    if req["gpu_model"] and req["gpu_model"] not in str(res["gpu_model"]).lower(): miss.append("gpu_model~" + req["gpu_model"])
+    if req["min_vram_gb"] is not None and res["vram_gb"] < req["min_vram_gb"]: miss.append("vram_gb>=" + str(req["min_vram_gb"]))
+    if req["min_ram_gb"] is not None and res["ram_gb"] < req["min_ram_gb"]: miss.append("ram_gb>=" + str(req["min_ram_gb"]))
+    if req["min_cpu_cores"] is not None and res["cpu_cores"] < req["min_cpu_cores"]: miss.append("cpu_cores>=" + str(req["min_cpu_cores"]))
+    if req["min_storage_gb"] is not None and res["storage_gb"] < req["min_storage_gb"]: miss.append("storage_gb>=" + str(req["min_storage_gb"]))
+    if req["container"] is True and not (offer["container"] or "container" in caps): miss.append("container=true")
+    if req["isolated"] is True and not offer["isolated"]: miss.append("isolated=true")
+    if req["sandbox"] is True and not (offer["sandbox"] or "sandbox" in caps): miss.append("sandbox=true")
+    if req["verified"] is True and not offer["verified"]: miss.append("verified=true")
+    if req["region"] and req["region"] != "any" and res["region"] != req["region"] and res["region"] != "global": miss.append("region=" + req["region"])
+    if req["provider"] and req["provider"] not in offer["provider"].lower(): miss.append("provider~" + req["provider"])
+    if req["runtime"] and req["runtime"] not in str(res["runtime"]).lower(): miss.append("runtime~" + req["runtime"])
+    price = _cprice_for(offer, duration, hours)
+    if req["max_usd"] is not None and price > req["max_usd"]: miss.append("price_usd<=" + str(req["max_usd"]))
+    return (len(miss) == 0), miss, matched
+
+def _compute_rank(offer, req, hours, now, duration):
+    caps = set(offer["capabilities"]); res = offer["resources"]
+    price = _cprice_for(offer, duration, hours); micro = max(1, int(round(price * 1_000_000)))
+    credits = max(1, int(round(price * 20000)))
+    accepts = list(offer.get("x402_accepts") or [])
+    unit = offer.get("pricing_unit") or "per_hour"
+    accept_note = ""
+    if unit == "per_hour" and duration != "hour" and not offer.get("duration_probe_field"):
+        accept_note = "accepts are the live observed provider quote; quote.price_usd is hourly_usd x duration; provider may bill per interval/hour, extend via provider API"
+    elif unit == "per_call":
+        accept_note = "live per-call x402 quote; price is per call, not hourly rental"
+    elif unit == "per_month":
+        accept_note = "live monthly x402 quote"
+    cap_bonus = 1.25 * sum(1 for c in req["capabilities"] if c in caps or (c == "gpu" and res["gpu"]) or (c == "container" and offer["container"]) or (c == "sandbox" and offer["sandbox"]) or (c == "isolated" and offer["isolated"]))
+    res_bonus = (0.25 if res["cpu_cores"] > 0 else 0) + (0.25 if res["ram_gb"] > 0 else 0) + (0.5 if res["gpu"] else 0) + (0.15 if res["storage_gb"] > 0 else 0)
+    score = (3.0 if offer["verified"] else 1.0) + (0.75 if offer.get("source") == "x402_bazaar_live" else 0.0) + (2.5 if offer["isolated"] else 0.0) + (2.0 if offer["container"] else 0.0) + (1.0 if offer["sandbox"] else 0.0) + (1.5 if offer["available"] else 0.0) + max(0.0, 1.0 - float(offer["hourly_usd"] or price or 0)) + cap_bonus + res_bonus
+    if unit == "per_call" and duration in ("week", "month"):
+        score -= 3.0
+    elif unit == "per_call" and duration == "day":
+        score -= 1.0
+    o = {
+        "id": offer["id"], "provider": offer["provider"], "description": offer["description"],
+        "duration": duration, "hours": hours, "pricing_unit": unit, "price_basis": offer.get("price_basis"),
+        "hourly_usd": offer.get("hourly_usd"), "price_usd": price, "price_micro_usdc": micro, "credits_equiv": credits,
+        "isolated": offer["isolated"], "container": offer["container"], "sandbox": offer["sandbox"],
+        "verified": offer["verified"], "available": offer["available"], "capabilities": offer["capabilities"], "resources": res,
+        "score": round(score, 3), "x402": {"version": 2, "price_usd": price, "accepts": accepts, "quote_note": accept_note} if accepts else None,
+        "endpoint": offer.get("endpoint"), "method": offer.get("method"), "source": offer.get("source"),
+        "live_probe": offer.get("live_probe"), "supported_durations": offer.get("supported_durations"),
+        "quote_expires_unix": now + 60,
+    }
+    if offer.get("body_template") is not None:
+        o["body_template"] = offer.get("body_template")
+    if offer.get("duration_probe_field"):
+        o["duration_probe_field"] = offer.get("duration_probe_field")
+    if offer.get("catalog_url"):
+        o["catalog_url"] = offer.get("catalog_url")
+    return o
+
+def _cprobe_duration(offer, duration, hours):
+    """Re-probe a metered external provider live for exact requested duration; returns updated (price, accepts, basis) or None."""
+    field = offer.get("duration_probe_field")
+    body = offer.get("body_template")
+    url = offer.get("endpoint")
+    if not field or not isinstance(body, dict) or not url:
+        return None
+    b = copy.deepcopy(body); b[field] = int(hours * 3600)
+    st, hd, raw = _chttp(offer.get("method") or "POST", url, b, timeout=7.0)
+    q = _cquote_from(st, hd, raw)
+    if not q:
+        return None
+    price, accepts = _cprice(q.get("accepts") or [])
+    if price is None:
+        return None
+    return {"price_usd": price, "accepts": accepts, "body_template": b, "duration_field": field, "duration_s": int(hours * 3600)}
+
+_VRAM_TIERS = [8, 16, 24, 48, 80, 141, 180, 288]
+_RAM_TIERS = [1, 2, 4, 8, 16, 32, 64, 128, 256]
+_CPU_TIERS = [1, 2, 4, 8, 16, 32, 64]
+_STORAGE_TIERS = [10, 25, 50, 100, 250, 500, 1000, 2000]
+
+def _tier_up(v, tiers):
+    try:
+        v = float(v)
+    except Exception:
+        return float(tiers[0])
+    for t in tiers:
+        if t >= v:
+            return float(t)
+    return float(tiers[-1])
+
+def _compute_classify(qs, explicit_req):
+    """Overguess classifier: infer required capabilities/resources from free text (task/prompt/model/workload).
+    Invariant: inferred requirements are always >= guessed need (rounded UP to tiers) and are UNIONED with explicit filters;
+    inferred requirements are exposed so callers can see why offers were filtered. Never weakens explicit filters."""
+    qs = qs or {}
+    parts = []
+    for k in ("task", "prompt", "query", "need", "text", "workload", "model", "job", "description", "goal", "use", "work"):
+        v = _cq1(qs, k, "")
+        if v not in ("", None):
+            parts.append(str(v))
+    text = " ".join(parts).strip()
+    low = text.lower()
+    inf_caps = set(); inf_res = {}; rules = []; inferred_pref = {}
+    # GPU / model-size inference (overguess VRAM)
+    gpu_terms = bool(re.search(r"\b(gpu|gpus|cuda|nvidia|vram|h100|h200|a100|b200|l40s|rtx\s?\d{4}|train|training|fine-?tune|lora|pretrain|inference|vllm|llm|diffusion|render|model)\b", low)) or (bool(explicit_req.get("capabilities")) and "gpu" in explicit_req.get("capabilities", [])) or explicit_req.get("gpu") is True or (explicit_req.get("min_vram_gb") or 0) > 0
+    if gpu_terms:
+        inf_caps.add("gpu")
+        vram = 24.0
+        pm = re.search(r"\b(\d+(?:\.\d+)?)\s*b\b", low)
+        if pm:
+            params = float(pm.group(1))
+            vram = max(24.0, params * 2.5)  # overguess weights + KV + overhead
+            rules.append("model_" + str(params) + "B_vram_overguess_" + str(round(vram, 1)) + "GB")
+        preferred = {}
+        if any(k in low for k in ("train", "training", "fine-tune", "finetune", "lora", "pretrain", "pre-train", "rlhf", "distill")):
+            vram = max(vram, 80.0); preferred = {"ram_gb": 32.0, "cpu_cores": 4.0, "storage_gb": 100.0}
+            rules.append("training_overguess_vram80_pref_ram32_cpu4_storage100")
+        elif any(k in low for k in ("inference", "serve", "serving", "vllm", "llm", "chat", "benchmark", "quant", "gguf", "embedding")):
+            vram = max(vram, 24.0); preferred = {"ram_gb": 16.0}
+            rules.append("inference_overguess_vram24_pref_ram16")
+        if preferred:
+            # hard inferred requirements stay capability + gpu/vram; ram/cpu/storage are preferred guidance so providers that do not declare them are not hidden
+            inferred_pref = preferred
+        inf_res["gpu"] = True
+        inf_res["gpu_count"] = max(1.0, explicit_req.get("gpu_count") or 0.0)
+        if re.search(r"\b(8x|4x|2x|multi-?gpu|multi-?node)\b", low):
+            inf_res["gpu_count"] = max(inf_res["gpu_count"], 2.0); rules.append("multi_gpu_overguess_count2")
+        # if explicit min_vram is larger, preserve (handled in merge max); tier up inferred
+        inf_res["min_vram_gb"] = _tier_up(vram, _VRAM_TIERS)
+        if "min_vram_gb" not in inf_res: rules.append("gpu_vram_overguess_" + str(int(inf_res["min_vram_gb"])) + "GB")
+    # Build/canvas task inference
+    if re.search(r"\b(build|canvas|html|web\s?app|webapp|preview|share|deploy|frontend|front-end|site|landing\s+page)\b", low):
+        inf_caps.update(["build", "sandbox", "preview"]); rules.append("build_canvas_overguess_build_sandbox_preview")
+    # Code execution / sandbox inference
+    if re.search(r"\b(sandbox|run\s+code|run-code|run\s+python|runs?\s+python|execute|exec|code\s+execution|python\s+script|script|container|docker|kubernetes|k8s|function)\b", low):
+        inf_caps.update(["sandbox", "code-exec"]); rules.append("code_exec_overguess_sandbox_code_exec")
+        if re.search(r"\b(container|docker|kubernetes|k8s|oci)\b", low):
+            inf_caps.add("container"); rules.append("container_overguess")
+        if "python" in low:
+            inf_caps.add("python")
+    if re.search(r"\b(playwright|browser|scrape|crawl|chromium|headless)\b", low):
+        inf_caps.update(["browser", "sandbox"]); rules.append("browser_overguess")
+    if re.search(r"\b(vps|linux\s+server|virtual\s+machine|ubuntu\s+(24\.04\s+)?ssh|ssh\s+server|ssh\s+workspace|dedicated\s+server)\b", low) or ("ssh" in low and "server" in low):
+        inf_caps.update(["vm", "vps", "server"]); rules.append("vps_overguess_vm_vps_server")
+        if "ssh" in low: inf_caps.add("ssh")
+    inferred = {"capabilities": sorted(inf_caps)}
+    for k in ("gpu", "gpu_count", "min_vram_gb", "min_ram_gb", "min_cpu_cores", "min_storage_gb"):
+        if k in inf_res:
+            inferred[k] = inf_res[k]
+    if inferred_pref:
+        inferred["preferred_resources"] = inferred_pref
+    return {
+        "version": "holoio/compute-classifier/1", "input_text": text[:500], "overguess": True,
+        "policy": "best-guess with deliberate overguess: inferred resources rounded UP to tiers; inferred capabilities/resources unioned with explicit filters; explicit filters never weakened; inferred requirements reported separately",
+        "inferred": inferred, "rules_fired": rules,
+    }
+
+def _apply_classifier(explicit_req, cls):
+    req = dict(explicit_req)
+    inf = (cls or {}).get("inferred") or {}
+    caps = set(req.get("capabilities") or []) | set(inf.get("capabilities") or [])
+    req["capabilities"] = sorted(caps)
+    for k in ("gpu_count", "min_vram_gb", "min_ram_gb", "min_cpu_cores", "min_storage_gb"):
+        v = inf.get(k)
+        if v is None:
+            continue
+        cur = req.get(k)
+        req[k] = float(max(float(cur), float(v))) if cur is not None else float(v)
+    if inf.get("gpu") is True and req.get("gpu") is not True:
+        req["gpu"] = True
+    return req
+
+def _compute_good_payload(qs=None):
+    qs = qs or {}
+    duration = str(_cq1(qs, "duration", "hour") or "hour").lower()
+    if duration not in _COMPUTE_DUR: duration = "hour"
+    task = str(_cq1(qs, "task", "build") or "build").lower()
+    hours = _COMPUTE_DUR[duration]
+    explicit_req = _compute_requirements(qs)
+    cls = _compute_classify(qs, explicit_req)
+    req = _apply_classifier(explicit_req, cls)
+    snap = _compute_rediscover(force=False)
+    now = int(time.time()); now_f = time.time()
+    rubric = [
+        "capability fit: requested capability/resources are matched against declared offer capabilities/resources, not guessed",
+        "live pass only: external offers are added only when their endpoint answers live with an x402 402 quote or live catalog+quote; failed live probes remove them",
+        "isolated compute: per-build/per-tenant sandbox or container, never shared chat state",
+        "receipts and provenance: signed receipts/cairns where available, no fake verification",
+        "x402 rails: USDC accepts on Solana/Base/X Layer, exact or upto, clear payTo/asset/amount",
+        "transparent duration price: hour/day/week/month quotes with expiry and rediscovery",
+        "24/7 availability and rediscovery: background loop re-checks Bazaar sources and re-probes offers continuously",
+    ]
+    all_offers = _compute_catalog(snap)
+    eligible = []; rejected = []
+    for offer in all_offers:
+        if not offer.get("available"):
+            rejected.append({"id": offer["id"], "provider": offer["provider"], "reasons": ["unavailable"]}); continue
+        ok, miss, matched = _compute_match(offer, req, hours, duration)
+        if ok:
+            q = _compute_rank(offer, req, hours, now, duration); q["matched_capabilities"] = matched; eligible.append(q)
+        else:
+            rejected.append({"id": offer["id"], "provider": offer["provider"], "capabilities": offer.get("capabilities"), "reasons": miss})
+    eligible.sort(key=lambda o: (-float(o.get("score", 0)), float(o.get("price_usd", 1e9)), str(o.get("id"))))
+    caps_known = sorted({c for o in all_offers for c in o.get("capabilities", [])})
+    res_known = {
+        "gpu_models": sorted({str(o["resources"].get("gpu_model")) for o in all_offers}),
+        "max_cpu_cores": max([o["resources"].get("cpu_cores", 0) or 0 for o in all_offers] or [0]),
+        "max_ram_gb": max([o["resources"].get("ram_gb", 0) or 0 for o in all_offers] or [0]),
+        "max_vram_gb": max([o["resources"].get("vram_gb", 0) or 0 for o in all_offers] or [0]),
+        "max_storage_gb": max([o["resources"].get("storage_gb", 0) or 0 for o in all_offers] or [0]),
+        "regions": sorted({str(o["resources"].get("region")) for o in all_offers}),
+    }
+    interval_s = max(5, int(os.environ.get("HOLOIO_COMPUTE_REDISCOVERY_S", "30") or "30"))
+    bazaar_s = max(60, int(os.environ.get("HOLOIO_COMPUTE_BAZAAR_S", "300") or "300"))
+    last_unix = int(_COMPUTE_CACHE["ts"] or now)
+    bazaar = snap.get("bazaar") or {}
+    pstats = snap.get("probe_stats") or {}
+    external_count = len([o for o in all_offers if o.get("source") == "x402_bazaar_live"])
+    return {
+        "schema": "holoio/compute-good/4", "question": "what is good compute?", "task": task, "duration": duration,
+        "durations_supported": list(_COMPUTE_DUR.keys()), "duration_hours": dict(_COMPUTE_DUR),
+        "requirements": req, "requirements_explicit": explicit_req, "classifier": cls, "rubric": rubric, "sources_checked": snap.get("checked") or [],
+        "discovered_resources": (snap.get("discovered") or [])[:40],
+        "capabilities_known": caps_known, "resources_known": res_known,
+        "offers": eligible[:50], "rejected_offers": rejected[:40], "selected": eligible[0] if eligible else None,
+        "offer_count": len(eligible), "catalog_offer_count": len(all_offers), "live_external_offer_count": external_count,
+        "checked_unix": last_unix, "valid_until_unix": now + 60, "cache_age_ms": int((now_f - float(_COMPUTE_CACHE["ts"] or now_f)) * 1000),
+        "warming": bool(snap.get("warming")),
+        "rediscovery": {
+            "mode": "24/7", "warming": bool(snap.get("warming")), "interval_s": interval_s, "bazaar_interval_s": bazaar_s,
+            "policy": "dynamic live-pass discovery: scan x402 Bazaar, live-probe compute endpoints, add only live 402/catalog passes, remove failed probes; no hardcoded provider registry",
+            "background_ticks": int(_COMPUTE_CACHE["ticks"]), "last_discovery_unix": int(_COMPUTE_CACHE.get("last_live_unix") or last_unix),
+            "last_discovery_ms": int(_COMPUTE_CACHE["last_ms"]), "next_rediscovery_unix": last_unix + interval_s,
+            "bazaar": bazaar, "bazaar_last_scan_unix": int(_COMPUTE_CACHE.get("last_bazaar_unix") or 0),
+            "probe_stats": pstats, "state_file": str(_COMPUTE_STATE_FILE), "offers_file": str(_COMPUTE_OFFERS_FILE),
+            "live_offers_file": str(_COMPUTE_LIVE_FILE),
+        },
+        "canonical": False, "self_run": True,
+    }
+
+def _compute_rent_out(body):
+    body = body or {}
+    duration = str(body.get("duration") or "hour").lower()
+    if duration not in _COMPUTE_DUR: duration = "hour"
+    task = str(body.get("task") or "build").lower()
+    qs = {"duration": [duration], "task": [task]}
+    for k in ("capability", "capabilities", "resource", "resources", "gpu", "gpu_count", "gpu_model", "min_vram_gb", "vram_gb", "min_ram_gb", "ram_gb", "min_cpu_cores", "min_cpu", "cpu_cores", "cpu", "min_storage_gb", "storage_gb", "disk_gb", "container", "isolated", "sandbox", "verified", "region", "provider", "max_usd", "max_price_usd", "budget_usd", "runtime", "task", "prompt", "query", "need", "text", "workload", "model", "job", "description", "goal", "use", "work"):
+        if k in body and body[k] is not None:
+            v = body[k]
+            if isinstance(v, list): v = ",".join(str(x) for x in v)
+            qs[k] = [str(v)]
+    good = _compute_good_payload(qs)
+    sel = good.get("selected")
+    if not sel:
+        return 503, {"ok": False, "error": "no_compute_offer_matches_capability_resources", "requirements": good.get("requirements"), "capabilities_known": good.get("capabilities_known"), "resources_known": good.get("resources_known"), "rejected_offers": good.get("rejected_offers"), "requirements_explicit": good.get("requirements_explicit"), "classifier": good.get("classifier"), "what_is_good_compute": good.get("rubric"), "rediscovery": good.get("rediscovery"), "note": "Only live-passing offers are listed; discovered providers come from live x402 Bazaar scan + endpoint probes, no hardcoded registry."}
+    # exact duration re-probe for metered external offers
+    sel = dict(sel)
+    fresh = None
+    if sel.get("source") == "x402_bazaar_live" and sel.get("duration_probe_field") and _COMPUTE_DUR[duration] > 1:
+        try:
+            fresh = _cprobe_duration({"endpoint": sel.get("endpoint"), "method": sel.get("method"), "body_template": sel.get("body_template"), "duration_probe_field": sel.get("duration_probe_field")}, duration, _COMPUTE_DUR[duration])
+        except Exception:
+            fresh = None
+        if fresh:
+            sel["price_usd"] = fresh["price_usd"]; sel["price_micro_usdc"] = max(1, int(round(fresh["price_usd"] * 1_000_000)))
+            sel["credits_equiv"] = max(1, int(round(fresh["price_usd"] * 20000)))
+            if sel.get("x402"):
+                sel["x402"] = dict(sel["x402"]); sel["x402"]["accepts"] = fresh["accepts"]; sel["x402"]["price_usd"] = fresh["price_usd"]; sel["x402"]["quote_note"] = "live duration probe " + str(fresh["duration_s"]) + "s"
+            sel["body_template"] = fresh["body_template"]
+            sel["duration_probe_refreshed"] = True
+    accepts = ((sel.get("x402") or {}).get("accepts")) or []
+    quote_for_resp = {k: sel.get(k) for k in ("id", "provider", "description", "duration", "hours", "pricing_unit", "price_basis", "hourly_usd", "price_usd", "price_micro_usdc", "credits_equiv", "isolated", "container", "sandbox", "verified", "capabilities", "resources", "endpoint", "method", "source", "live_probe", "supported_durations", "body_template", "duration_probe_field", "duration_probe_refreshed", "score", "matched_capabilities", "quote_expires_unix") if sel.get(k) is not None}
+    is_external = sel.get("source") == "x402_bazaar_live"
+    passthru = None
+    if is_external:
+        passthru = {
+            "endpoint": sel.get("endpoint"), "method": sel.get("method") or "POST", "body_template": sel.get("body_template"),
+            "payment_header": "PAYMENT-SIGNATURE or X-PAYMENT (x402 v2) with the provider accepts below",
+            "note": "Call provider endpoint directly with x402 payment to consume externally; OR use prepaid HoloIO credits via aichat /api/build/run for native isolated build compute.",
+        }
+    return 402, {
+        "x402Version": 2,
+        "error": "Payment Required: x402 compute rent " + duration + " (" + str(sel.get("price_usd")) + " USD, USDC on Solana/Base/X Layer) or prepaid HoloIO credits via aichat /api/build/run",
+        "resource": {"url": "https://rpc.holosol.xyz/holoio/v1/compute/rent", "serviceName": "HoloIO x402 compute broker (dynamic live discovery)", "description": "Rent or consume x402 compute for hour/day/week/month matched by capability+resources; offers are live-probed, never hardcoded; Cairn passthrough optional", "mimeType": "application/json"},
+        "accepts": accepts, "quote": quote_for_resp, "passthru": passthru,
+        "requirements": good.get("requirements"), "requirements_explicit": good.get("requirements_explicit"), "classifier": good.get("classifier"), "capabilities_known": good.get("capabilities_known"), "resources_known": good.get("resources_known"),
+        "what_is_good_compute": good.get("rubric"), "rediscovery": good.get("rediscovery"),
+        "prepaid_alternative": {"endpoint": "https://aichat.fyi/api/build/run", "header": "X-Holosol-Session", "rule": "live bonding-curve credits x duration multiplier", "durations": ["hour", "day", "week", "month"]},
+        "cairn_passthrough": {"endpoint": "https://rpc.holosol.xyz/cairn/runs", "optional": True},
+        "note": "Dynamic live-pass x402 compute quote; provider-specific passthru included when selected offer is external.",
+    }
+
 def _openapi_payload():
     """OpenAPI 3.1 description of the public HoloIO/Cairn gateway routes."""
     json_body = {"application/json": {"schema": {"type": "object"}}}
@@ -646,6 +1718,8 @@ def _openapi_payload():
         "/holoio/v1/pubkey": op("Pinned HoloIO-1 Ed25519 receipt signing public key"),
         "/holoio/v1/bench": op("Live bench cycle rows, counts, runners and per-row numbers"),
         "/holoio/v1/pricing": op("Deterministic scoped bonding-curve realtime pricing quotes"),
+        "/holoio/v1/compute/good": op("What is good compute? dynamic live-pass x402 compute discovery across bazaars + capability/resources + overguess classifier, 24/7 rediscovery"),
+        "/holoio/v1/compute/rent": op("x402 compute rent quote/challenge/passthru by capability+resources for hour/day/week/month with live provider passthru (cairn optional)", "post", True),
         "/v1/models": op("Dynamic graph-discovered model registry (slot-pinned hash list)"),
         "/holoio/v1/cairns": op("List protocol cairns", "get", params=[{"name": "task", "in": "query", "schema": {"type": "string"}}]),
         "/holoio/v1/cairns/policy": op("Signed cairn transport policy (holo/cairn/1 only, no PoW, HOLOIO stake tier interface)"),
@@ -929,6 +2003,9 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"ok": True, "service": "holowire-registry/2", "dynamic": True})
         if path == "/holoio/v1/pricing":
             return self._send(200, _pricing_payload())
+        if path == "/holoio/v1/compute/good":
+            from urllib.parse import parse_qs, urlparse
+            return self._send(200, _compute_good_payload(parse_qs(urlparse(self.path).query)))
         if path == "/holoio/v1/diversity":
             try:
                 return self._send(200, _diversity_payload())
@@ -964,13 +2041,16 @@ class H(BaseHTTPRequestHandler):
         return self._send(200, build_cached())
     def do_POST(self):
         path = self.path.split("?", 1)[0]
-        if path != "/holoio/v1/cairns":
-            return self._send(404, {"error": "not found"})
         try:
             n = int(self.headers.get("content-length", "0"))
             body = json.loads(self.rfile.read(n)) if 0 < n <= 262144 else {}
         except Exception as e:
             return self._send(400, {"ok": False, "error": "bad json: " + str(e)})
+        if path == "/holoio/v1/compute/rent":
+            code, out = _compute_rent_out(body)
+            return self._send(code, out)
+        if path != "/holoio/v1/cairns":
+            return self._send(404, {"error": "not found"})
         code, out = _cairn_submit(body)
         return self._send(code, out)
 
@@ -994,5 +2074,7 @@ class H(BaseHTTPRequestHandler):
         self.end_headers(); self.wfile.write(raw)
 
 if __name__ == "__main__":
+    import threading
     port = int(os.environ.get("HOLOWIRE_REGISTRY_PORT", "17423"))
+    threading.Thread(target=_compute_rediscovery_loop, name="compute-rediscovery-24x7", daemon=True).start()
     ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()

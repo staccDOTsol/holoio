@@ -1,0 +1,393 @@
+{
+  "all_checks_true": true,
+  "checks": {
+    "build_day_native": true,
+    "good_schema4": true,
+    "gpu_has_real_offer": true,
+    "no_price_feed_noise": true,
+    "rent_gpu_402_passthru": true,
+    "sandbox_offers_live": true,
+    "second_call_fast_cache": true,
+    "three_catalogs_scanned": true,
+    "train7b_reprobe_live": true,
+    "vps_month_402": true
+  },
+  "probes": {
+    "good_build_day": {
+      "classifier": {
+        "inferred": {
+          "capabilities": [
+            "build",
+            "preview",
+            "sandbox"
+          ]
+        },
+        "input_text": "build",
+        "overguess": true,
+        "policy": "best-guess with deliberate overguess: inferred resources rounded UP to tiers; inferred capabilities/resources unioned with explicit filters; explicit filters never weakened; inferred requirements reported separately",
+        "rules_fired": [
+          "build_canvas_overguess_build_sandbox_preview"
+        ],
+        "version": "holoio/compute-classifier/1"
+      },
+      "offer_count": 1,
+      "price_usd": 1.2,
+      "selected": "holoio-build-isolate",
+      "status": 200
+    },
+    "good_gpu_hour": {
+      "classifier": {
+        "inferred": {
+          "capabilities": [
+            "gpu"
+          ],
+          "gpu": true,
+          "gpu_count": 1.0,
+          "min_vram_gb": 24.0
+        },
+        "input_text": "gpu",
+        "overguess": true,
+        "policy": "best-guess with deliberate overguess: inferred resources rounded UP to tiers; inferred capabilities/resources unioned with explicit filters; explicit filters never weakened; inferred requirements reported separately",
+        "rules_fired": [],
+        "version": "holoio/compute-classifier/1"
+      },
+      "offer_count": 4,
+      "offers": [
+        {
+          "capabilities": [
+            "compute",
+            "cpu",
+            "gpu",
+            "isolated",
+            "job"
+          ],
+          "hourly_usd": 0.13,
+          "id": "x402-2f04600be858",
+          "price_usd": 0.13,
+          "pricing_unit": "per_hour",
+          "provider": "miak.ai",
+          "x402": {
+            "accepts": [
+              {
+                "amount": "130000",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "extra": {
+                  "name": "USD Coin",
+                  "version": "2"
+                },
+                "maxTimeoutSeconds": 120,
+                "network": "eip155:8453",
+                "payTo": "0x4DB3e318FC3B2fFf4e148839Be876bCF2aD62282",
+                "scheme": "exact"
+              }
+            ],
+            "price_usd": 0.13,
+            "quote_note": "",
+            "version": 2
+          }
+        },
+        {
+          "capabilities": [
+            "compute",
+            "cpu",
+            "gpu",
+            "isolated",
+            "job"
+          ],
+          "hourly_usd": 0.4,
+          "id": "x402-0116e26e5f5b",
+          "price_usd": 0.4,
+          "pricing_unit": "per_hour",
+          "provider": "miak.ai",
+          "x402": {
+            "accepts": [
+              {
+                "amount": "400000",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "extra": {
+                  "name": "USD Coin",
+                  "version": "2"
+                },
+                "maxTimeoutSeconds": 120,
+                "network": "eip155:8453",
+                "payTo": "0x4DB3e318FC3B2fFf4e148839Be876bCF2aD62282",
+                "scheme": "exact"
+              }
+            ],
+            "price_usd": 0.4,
+            "quote_note": "",
+            "version": 2
+          }
+        },
+        {
+          "capabilities": [
+            "compute",
+            "cpu",
+            "gpu",
+            "isolated",
+            "job"
+          ],
+          "hourly_usd": 0.49,
+          "id": "x402-5452e3510ac3",
+          "price_usd": 0.49,
+          "pricing_unit": "per_hour",
+          "provider": "miak.ai",
+          "x402": {
+            "accepts": [
+              {
+                "amount": "490000",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "extra": {
+                  "name": "USD Coin",
+                  "version": "2"
+                },
+                "maxTimeoutSeconds": 120,
+                "network": "eip155:8453",
+                "payTo": "0x4DB3e318FC3B2fFf4e148839Be876bCF2aD62282",
+                "scheme": "exact"
+              }
+            ],
+            "price_usd": 0.49,
+            "quote_note": "",
+            "version": 2
+          }
+        },
+        {
+          "capabilities": [
+            "compute",
+            "cpu",
+            "gpu",
+            "isolated",
+            "job"
+          ],
+          "hourly_usd": 2.08,
+          "id": "x402-af35c826be70",
+          "price_usd": 2.08,
+          "pricing_unit": "per_hour",
+          "provider": "miak.ai",
+          "x402": {
+            "accepts": [
+              {
+                "amount": "2080000",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "extra": {
+                  "name": "USD Coin",
+                  "version": "2"
+                },
+                "maxTimeoutSeconds": 120,
+                "network": "eip155:8453",
+                "payTo": "0x4DB3e318FC3B2fFf4e148839Be876bCF2aD62282",
+                "scheme": "exact"
+              }
+            ],
+            "price_usd": 2.08,
+            "quote_note": "",
+            "version": 2
+          }
+        }
+      ],
+      "rediscovery": {
+        "background_ticks": 1,
+        "bazaar": {
+          "candidates": 23,
+          "catalogs": [
+            {
+              "id": "cdp_x402_bazaar",
+              "items": 53252,
+              "ok": true,
+              "pages_failed": 0,
+              "pages_ok": 54,
+              "total": 53252,
+              "url": "https://api.cdp.coinbase.com/platform/v2/x402/discovery/resources"
+            },
+            {
+              "id": "payai_x402_bazaar",
+              "items": 22418,
+              "ok": true,
+              "pages_failed": 0,
+              "pages_ok": 23,
+              "total": 22418,
+              "url": "https://facilitator.payai.network/discovery/resources"
+            },
+            {
+              "id": "dexter_x402_bazaar",
+              "items": 2878,
+              "ok": true,
+              "pages_failed": 0,
+              "pages_ok": 3,
+              "total": 2878,
+              "url": "https://facilitator.dexter.cash/discovery/resources"
+            }
+          ],
+          "items_scanned": 78548,
+          "pages_failed": 0,
+          "pages_ok": 80,
+          "total_reported": 78548
+        },
+        "bazaar_interval_s": 300,
+        "bazaar_last_scan_unix": 1797540677,
+        "interval_s": 30,
+        "last_discovery_ms": 82214,
+        "last_discovery_unix": 1797540759,
+        "live_offers_file": "/var/lib/holowire/compute_live_offers.json",
+        "mode": "24/7",
+        "next_rediscovery_unix": 1797540789,
+        "offers_file": "/var/lib/holowire/compute_offers.json",
+        "policy": "dynamic live-pass discovery: scan x402 Bazaar, live-probe compute endpoints, add only live 402/catalog passes, remove failed probes; no hardcoded provider registry",
+        "probe_stats": {
+          "candidates": 23,
+          "errors": [],
+          "failed": 2,
+          "live_pass": 21,
+          "offers": 24
+        },
+        "state_file": "/var/lib/holowire/compute_rediscovery.json",
+        "warming": false
+      },
+      "requirements": {
+        "capabilities": [
+          "gpu"
+        ],
+        "container": null,
+        "gpu": true,
+        "gpu_count": 1.0,
+        "gpu_model": null,
+        "isolated": null,
+        "max_usd": null,
+        "min_cpu_cores": null,
+        "min_ram_gb": null,
+        "min_storage_gb": null,
+        "min_vram_gb": 24.0,
+        "provider": null,
+        "region": null,
+        "runtime": null,
+        "sandbox": null,
+        "verified": null
+      },
+      "schema": "holoio/compute-good/4",
+      "seconds": 0.7,
+      "selected": "x402-2f04600be858",
+      "status": 200,
+      "warming": false
+    },
+    "good_sandbox": {
+      "classifier": {
+        "inferred": {
+          "capabilities": [
+            "code-exec",
+            "python",
+            "sandbox"
+          ]
+        },
+        "input_text": "run python code in sandbox",
+        "overguess": true,
+        "policy": "best-guess with deliberate overguess: inferred resources rounded UP to tiers; inferred capabilities/resources unioned with explicit filters; explicit filters never weakened; inferred requirements reported separately",
+        "rules_fired": [
+          "code_exec_overguess_sandbox_code_exec"
+        ],
+        "version": "holoio/compute-classifier/1"
+      },
+      "offer_count": 18,
+      "selected": "x402-8fb5801d023f",
+      "selected_provider": "exec.speccy.cloud",
+      "status": 200
+    },
+    "rent_gpu_hour": {
+      "accepts": [
+        {
+          "amount": "130000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          },
+          "maxTimeoutSeconds": 120,
+          "network": "eip155:8453",
+          "payTo": "0x4DB3e318FC3B2fFf4e148839Be876bCF2aD62282",
+          "scheme": "exact"
+        }
+      ],
+      "accepts_count": 1,
+      "classifier": {
+        "inferred": {
+          "capabilities": [
+            "gpu"
+          ],
+          "gpu": true,
+          "gpu_count": 1.0,
+          "min_vram_gb": 24.0
+        },
+        "input_text": "gpu",
+        "overguess": true,
+        "policy": "best-guess with deliberate overguess: inferred resources rounded UP to tiers; inferred capabilities/resources unioned with explicit filters; explicit filters never weakened; inferred requirements reported separately",
+        "rules_fired": [],
+        "version": "holoio/compute-classifier/1"
+      },
+      "passthru": {
+        "body_template": {
+          "est_seconds": 3600,
+          "gpu_class": "rtx-3090",
+          "job_spec": {
+            "command": "nvidia-smi",
+            "image": "nvidia/cuda:12.4.1-runtime-ubuntu22.04"
+          },
+          "wallet": "0x1234567890abcdef1234567890abcdef12345678"
+        },
+        "endpoint": "https://miak.ai/v1/jobs/paid",
+        "method": "POST",
+        "note": "Call provider endpoint directly with x402 payment to consume externally; OR use prepaid HoloIO credits via aichat /api/build/run for native isolated build compute.",
+        "payment_header": "PAYMENT-SIGNATURE or X-PAYMENT (x402 v2) with the provider accepts below"
+      },
+      "price_usd": 0.13,
+      "provider": "miak.ai",
+      "seconds": 0.5,
+      "selected": "x402-2f04600be858",
+      "status": 402
+    },
+    "rent_train7b_day": {
+      "accepts_count": 1,
+      "classifier": {
+        "inferred": {
+          "capabilities": [
+            "gpu"
+          ],
+          "gpu": true,
+          "gpu_count": 1.0,
+          "min_vram_gb": 80.0,
+          "preferred_resources": {
+            "cpu_cores": 4.0,
+            "ram_gb": 32.0,
+            "storage_gb": 100.0
+          }
+        },
+        "input_text": "train 7B model",
+        "overguess": true,
+        "policy": "best-guess with deliberate overguess: inferred resources rounded UP to tiers; inferred capabilities/resources unioned with explicit filters; explicit filters never weakened; inferred requirements reported separately",
+        "rules_fired": [
+          "model_7.0B_vram_overguess_24.0GB",
+          "training_overguess_vram80_pref_ram32_cpu4_storage100"
+        ],
+        "version": "holoio/compute-classifier/1"
+      },
+      "duration_probe_refreshed": true,
+      "error": "Payment Required: x402 compute rent day (11.76 USD, USDC on Solana/Base/X Layer) or prepaid HoloIO credits via aichat /api/build/run",
+      "price_usd": 11.76,
+      "pricing_unit": "per_hour",
+      "provider": "miak.ai",
+      "rejected": null,
+      "seconds": 0.7,
+      "selected": "x402-5452e3510ac3",
+      "status": 402
+    },
+    "rent_vps_month": {
+      "accepts_count": 3,
+      "price_usd": 10.012,
+      "pricing_unit": "per_month",
+      "provider": "agvps.shveik.dev",
+      "selected": "x402-61ed20a5ff52",
+      "status": 402
+    }
+  },
+  "schema": "holoio/x402-compute-live-uat/3",
+  "time_unix": 1797540771
+}

@@ -1,0 +1,52 @@
+{
+  "README.md": {
+    "source_url": "https://raw.githubusercontent.com/staccDOTsol/holoio-userland/main/README.md",
+    "bytes": 6659,
+    "sha256": "7e99bbc8b13e357c6aa426017240655a3cfdf80f4f52f6030c2f1e9246101e7c"
+  },
+  "SPEC.md": {
+    "source_url": "https://raw.githubusercontent.com/staccDOTsol/holoio-userland/main/SPEC.md",
+    "bytes": 10151,
+    "sha256": "2e1090a941fc5553cbe0537a0b1f0c7778c4e5ff87244051daee66e4c1e961ed"
+  },
+  "OMARCHY_QUBES_EVAL.md": {
+    "source_url": "https://raw.githubusercontent.com/staccDOTsol/holoio-userland/main/docs/OMARCHY_QUBES_EVAL.md",
+    "bytes": 2232,
+    "sha256": "387e546c51a94f0a4e8642f1453d7cfb7381270c98cef53354fe86ca8532416e"
+  },
+  "GPU.md": {
+    "source_url": "https://raw.githubusercontent.com/staccDOTsol/holoio-userland/main/docs/GPU.md",
+    "bytes": 1221,
+    "sha256": "bcc0c5c5e8d7e08246e9e910aae10b51cb71b7bef9792fbe8c11dab207257316"
+  },
+  "e2e_boot_direct_v0.2.0.json": {
+    "source_url": "https://github.com/staccDOTsol/holoio-userland/releases/download/v0.2.0/e2e_boot_direct.json",
+    "bytes": 2017,
+    "sha256": "ad9c73d73119b84ad414943c74cb80f1662ab2cf0eaf1d905ef7b45024800c9a"
+  },
+  "e2e_boot_iso_v0.2.0.json": {
+    "source_url": "https://github.com/staccDOTsol/holoio-userland/releases/download/v0.2.0/e2e_boot_iso.json",
+    "bytes": 2202,
+    "sha256": "8e9d4254e70b8c0339a58cfd84a557fe3954829984f1f964d4bb0aad4f232a86"
+  },
+  "e2e_container_v0.2.0.json": {
+    "source_url": "https://github.com/staccDOTsol/holoio-userland/releases/download/v0.2.0/e2e_container.json",
+    "bytes": 2044,
+    "sha256": "94910ffcec4aee493a08e9771179a09de108075463786fe83d016e0a3d7054b9"
+  },
+  "e2e_install_v0.2.0.json": {
+    "source_url": "https://github.com/staccDOTsol/holoio-userland/releases/download/v0.2.0/e2e_install.json",
+    "bytes": 397,
+    "sha256": "b5c03c07c02e2fd9bf8c21dafc98ebb653a7a99e2f1a0fb908525e4a089d3bb1"
+  },
+  "e2e_installed_boot_v0.2.0.json": {
+    "source_url": "https://github.com/staccDOTsol/holoio-userland/releases/download/v0.2.0/e2e_installed_boot.json",
+    "bytes": 2202,
+    "sha256": "8ef5cd6ba75b9359b20cf1438a393308601e11789ce1bb7c3ceb001743c7db8f"
+  },
+  "e2e_q4_0_v0.2.0.json": {
+    "source_url": "https://github.com/staccDOTsol/holoio-userland/releases/download/v0.2.0-q4_0/e2e_q4_0.json",
+    "bytes": 2207,
+    "sha256": "3ae7d514dac0d47bc74e690c6324de27046a82c6537747d75e18d6e8ea7a7001"
+  }
+}

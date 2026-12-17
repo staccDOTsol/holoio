@@ -1,0 +1,70 @@
+{
+  "all_checks_true": true,
+  "checks": {
+    "challenge_retract_upheld_k2_slashes_node": true,
+    "challenger_bounty_beta_split_accounted": true,
+    "covering_verifier_audit_recorded_without_immediate_slash": true,
+    "covering_verifier_slashed_on_upheld_retract": true,
+    "fraudulent_trace_rejected_and_retract_emitted": true,
+    "honest_bundle_all_checks_true": true,
+    "honest_emits_valid_holo_verify_cairn": true,
+    "honest_node_audit_no_slash": true,
+    "honest_trace_merkle_proofs_verified": true,
+    "independent_verifier_key_generated_ed25519": true,
+    "local_simulation_only_no_outside_human_party_yet": true,
+    "node_stake_and_trust_zeroed_after_slash": true,
+    "serving_node_key_rejected_as_verifier": true,
+    "stake_sizing_and_lockup_accounting": true,
+    "tampered_merkle_proof_rejected": true,
+    "verifier_key_differs_from_serving_node_key": true
+  },
+  "details": {
+    "fraud_failed_checks": [
+      "replay_ok",
+      "trace_hash_match",
+      "trace_root_match",
+      "independent_trace_hash_equals_receipt",
+      "independent_trace_root_equals_receipt",
+      "supplied_trace_matches_recomputed",
+      "opened_leaves_match_recomputed"
+    ],
+    "uphold": {
+      "burned": 500.0,
+      "challenger_bounty": 500.0,
+      "node_slashed": true,
+      "upheld": true,
+      "verifiers_slashed": [
+        "v-cover-evidence"
+      ],
+      "votes_counted": 2
+    }
+  },
+  "generated_unix": 1797538113,
+  "honest_boundary": {
+    "counts_as_spec15_live": false,
+    "live_gateway_or_chain": false,
+    "local_second_key_simulation_only": true,
+    "outside_human_party_yet": false
+  },
+  "honest_note": "Local/second-key simulation only: the verifier key was freshly generated on this machine and is distinct from the serving node key, but the same operator ran both keys and all receipts/bundles originate from local simulation. No outside human party has verified anything yet. No live Solana anchor, stake program, VRF committee or live gateway trace was used.",
+  "metrics": {
+    "burned": 500.0,
+    "challenger_bounty": 500.0,
+    "covering_verifier_slashed_stake": 100.0,
+    "fraud_bundle_checks_failed": 7,
+    "fraud_cairn_kind": "retract",
+    "fresh_ed25519_verifier_key": true,
+    "honest_bundle_checks_passed": 18,
+    "honest_bundle_checks_total": 18,
+    "honest_cairn_kind": "verify",
+    "lockup_slots": 364,
+    "outside_human_party": false,
+    "required_stake_v08_floor": 2000000.0,
+    "required_stake_v09_floor": 20000.0,
+    "serving_node_public_key": "58b6cb92c2e6df40e29ea2a314c2189cca46416b2fbb23cc75ebb0500422e8d7",
+    "slashed_node_stake": 1000.0,
+    "verifier_key_equals_node_key": false,
+    "verifier_public_key": "9204f141c5cabc36173091b924f96e05feb5ada973f2759f336de056bd9d2946"
+  },
+  "schema": "holoio/outside_verifier/1"
+}

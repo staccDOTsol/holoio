@@ -1,0 +1,939 @@
+{
+  "audit_items": {
+    "K01": {
+      "category": "missing_staking",
+      "evidence": "WIRE distribution token is live (Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B).); OpenAPI staking/bond paths=[]; probes={\"/holoio/v1/bond\": false, \"/holoio/v1/challenge\": false, \"/holoio/v1/stake\": false, \"/holoio/v1/staking\": false, \"/holoio/v1/twap\": false}; Live /holoio/v1/cairns/policy stake_tier.enabled=False token=HOLOIO reason='HOLOIO coin not launched; stake-only tier configured, no proof-of-work fallback'. No on-chain staking/bond program or serve bond floor verified.",
+      "gap": "No on-chain serve bond/stake floor or 'no bond no traffic' enforcement verified; live policy stake_tier is disabled. Spec names HOLOIO while live distribution rail is WIRE.",
+      "id": "K01",
+      "priority": "low",
+      "section": "18",
+      "status": "miss",
+      "title": "Serve: node must bond HOLOIO coin to be routable (stake floor), no bond no traffic live"
+    },
+    "K02": {
+      "category": "missing_staking",
+      "evidence": "WIRE is live (Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B).) but no staked verifier program is live. Live /holoio/v1/cairns/policy stake_tier.enabled=False token=HOLOIO reason='HOLOIO coin not launched; stake-only tier configured, no proof-of-work fallback'. Live verifier pool is configured first-party keys, not coin-bonded VRF assignments.",
+      "gap": "No on-chain verifier bond / staked VRF audit assignment verified.",
+      "id": "K02",
+      "priority": "low",
+      "section": "18",
+      "status": "miss",
+      "title": "Verify: verifiers bond coin to be VRF-assigned audits live"
+    },
+    "K03": {
+      "category": "missing_challenge",
+      "evidence": "WIRE is live (Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B).) but no bonded coin challenge endpoint is live. OpenAPI challenge paths=['/holoio/v1/onnx/challenge', '/holoio/v1/onnx/challenge/verify'] (coin challenge paths=[], weight/ONNX paths=['/holoio/v1/onnx/challenge', '/holoio/v1/onnx/challenge/verify']); probes={\"/holoio/v1/bond\": false, \"/holoio/v1/challenge\": false, \"/holoio/v1/stake\": false, \"/holoio/v1/staking\": false, \"/holoio/v1/twap\": false}.",
+      "gap": "Only the ONNX weight-challenge endpoint exists; no coin challenge bond, upheld bounty beta, or frivolous-bond burn endpoint verified.",
+      "id": "K03",
+      "priority": "low",
+      "section": "18",
+      "status": "miss",
+      "title": "Challenge: challenge posts bond returned+bounty beta if upheld, burned if frivolous live"
+    },
+    "K04": {
+      "category": "missing_staking",
+      "evidence": "Live cairn policy reports stake_tier.enabled=False (Live /holoio/v1/cairns/policy stake_tier.enabled=False token=HOLOIO reason='HOLOIO coin not launched; stake-only tier configured, no proof-of-work fallback'.); WIRE mint is live but no staked rate-limit tier is enforced.",
+      "gap": "Stake tier remains disabled; no staked-key swarm rate limits live.",
+      "id": "K04",
+      "priority": "low",
+      "section": "18",
+      "status": "miss",
+      "title": "Cairn tier: staked keys get swarm rate limits; anonymous public limits live"
+    },
+    "K05": {
+      "category": "missing_slashing",
+      "evidence": "Payment buy-and-burn is live on Solana (Buy-and-burn log verified against Solana RPC: 2/2 live entries finalized, Token-2022 Burn instruction observed, vault balance deltas match bought/burned raw amounts, total verified burned 313994.36369 WIRE; dry-run entries=2 remain simulated.) and burns WIRE via Token-2022, but no fraud-slash bond program exists. OpenAPI staking/bond paths=[]; probes={\"/holoio/v1/bond\": false, \"/holoio/v1/challenge\": false, \"/holoio/v1/stake\": false, \"/holoio/v1/staking\": false, \"/holoio/v1/twap\": false}; Live /holoio/v1/cairns/policy stake_tier.enabled=False token=HOLOIO reason='HOLOIO coin not launched; stake-only tier configured, no proof-of-work fallback'. No on-chain staking/bond program or serve bond floor verified.",
+      "gap": "Missing on-chain slash-and-burn of bonds (1-beta burned, beta bounty); payment buy-and-burn is not a fraud slash.",
+      "id": "K05",
+      "priority": "low",
+      "section": "18",
+      "status": "miss",
+      "title": "Slash and burn: every slash burns (1-beta) of bond"
+    },
+    "K06": {
+      "category": "live_payment_partial",
+      "evidence": "WIRE is live (Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B).); live payment index preserves non-token rails (USDC/SOL/cards, USDC x402 v2) so WIRE is not required to buy a call. Live split has buy_and_burn=2000bps, verified_work=1500bps, experts_lineage=5000bps, operator_treasury=1500bps. Live /holoio/v1/payments/index reports service=holoio-payments/1 version=v0.51-draft token_status=live burn_crank_status=live ledger={\"burned_verified_usd\": 1.40026, \"db\": \"/var/lib/holoio-payments/payments.db\", \"obligations\": 726, \"pending_burn_usd\": 0.14447, \"recent_burns\": 10}.",
+      "gap": "No bonded verified-work payouts or live 7-day TWAP; live_status says HoloIO-specific checkout, paid traffic and x402 settlement are not live yet; spec phi=20% vs live verified_work=15% split needs reconciliation; outside x402 buyers reported 0.",
+      "id": "K06",
+      "priority": "low",
+      "section": "18",
+      "status": "partial",
+      "title": "Coin never required to buy a call; phi=20% of USDC fees pays bonded verified work"
+    },
+    "K07": {
+      "category": "live_distribution_partial",
+      "evidence": "Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B). DexScreener shows live pump.fun/PumpSwap/Meteora pair(s) for the mint. Buy-and-burn log verified against Solana RPC: 2/2 live entries finalized, Token-2022 Burn instruction observed, vault balance deltas match bought/burned raw amounts, total verified burned 313994.36369 WIRE; dry-run entries=2 remain simulated. Live index configures creator_fee_split vault_bps=9000/operator_bps=1000 and burn cap=1% pool depth. Live_status reports token live on pump.fun and buy-and-burn crank live on Solana.",
+      "gap": "Spec names HOLOIO ($HOLOIO) while live distribution rail is HoloWire (WIRE); zero-dev-buy and vault-PDA creator-fee enforcement are not independently verified here; cold-start USDC escrow not evidenced; live payment economics uses 20/15/50/15 split rather than older draft parameters.",
+      "id": "K07",
+      "priority": "low",
+      "section": "18",
+      "status": "partial",
+      "title": "pump.fun launch: fixed 1B supply mint/freeze revoked, zero dev buy, vault PDA creator fees/crank, buys <=1% pool depth, cold-start USDC escrow"
+    },
+    "K08": {
+      "category": "missing_staking_twap",
+      "evidence": "WIRE token and buy-and-burn are live (Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B).; Buy-and-burn log verified against Solana RPC: 2/2 live entries finalized, Token-2022 Burn instruction observed, vault balance deltas match bought/burned raw amounts, total verified burned 313994.36369 WIRE; dry-run entries=2 remain simulated.) but no 7-day TWAP or per-domain p=kickback_cap/bond_value exists live. OpenAPI twap paths=[]; /holoio/v1/twap probe200=False; no 7-day on-chain TWAP or stake sizing implementation verified.",
+      "gap": "Requires live staking + 7-day TWAP pool feed and p clamp/warm-up enforcement; no spot fallback implementation live.",
+      "id": "K08",
+      "priority": "low",
+      "section": "18",
+      "status": "miss",
+      "title": "Security: per-domain p = kickback_cap / bond_value (7-day TWAP), clamped [1%,10%], warm-up no listing, no spot fallback"
+    },
+    "K09": {
+      "category": "missing_launch_order_test",
+      "evidence": "Live mainnet WIRE launch exists (Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B).) with verified buy-and-burn (Buy-and-burn log verified against Solana RPC: 2/2 live entries finalized, Token-2022 Burn instruction observed, vault balance deltas match bought/burned raw amounts, total verified burned 313994.36369 WIRE; dry-run entries=2 remain simulated.), and gate-1 live receipt evidence is separate in repo audit; no devnet bond/slash/burn/bounty/vault test is evidenced and no staking pieces exist.",
+      "gap": "Devnet first-test of bond/slash/burn/bounty/vault not evidenced; launch order as specified is incomplete because staking/slashing are missing; live distribution rail is WIRE not HOLOIO-named spec token.",
+      "id": "K09",
+      "priority": "low",
+      "section": "18",
+      "status": "partial",
+      "title": "Launch order: devnet first test (bond/slash/burn/bounty/vault), gate1 live, then pump.fun launch"
+    },
+    "K10": {
+      "category": "missing_metrics",
+      "evidence": "Live /holoio/v1/payments/index reports service=holoio-payments/1 version=v0.51-draft token_status=live burn_crank_status=live ledger={\"burned_verified_usd\": 1.40026, \"db\": \"/var/lib/holoio-payments/payments.db\", \"obligations\": 726, \"pending_burn_usd\": 0.14447, \"recent_burns\": 10}. Live index publishes obligations, pending/burned USD, recent burn txs and burn_crank status.",
+      "gap": "Bonded supply is zero/not applicable while staking is absent; verified calls per window not published; outside payers reported 0 (not measured by this updater); price/TWAP not published in the payment index.",
+      "id": "K10",
+      "priority": "low",
+      "section": "18",
+      "status": "partial",
+      "title": "Publish bonded supply, verified calls per window, outside payers beside price"
+    },
+    "K11": {
+      "category": "live_x402_usdc_partial",
+      "evidence": "Live x402 v2 discovery on holosol RPC lists 14 accepts / symbols=['USDC', 'SOL', 'USDt0', 'NOFLOWERS']; USDC rail present=True, WIRE present in accepts[]=False. Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B). Live_status says HoloIO-specific checkout, paid traffic and x402 settlement are not live yet.",
+      "gap": "USDC remains and holosol x402 v2 discovery is live, but WIRE/HOLOIO is absent from accepts[], no TWAP quote/discount/manipulation guard or 50/50 vault/burn settlement is live; PayAI is optional not exclusive.",
+      "id": "K11",
+      "priority": "low",
+      "section": "18.7",
+      "status": "partial",
+      "title": "x402 HOLOIO accepts[]: price_usd*(1-d)/TWAP, d default 20% clamped [0,40%], manipulation guard 1h spot vs 7d TWAP >15%, 50/50 vault/burn, PayAI confirmation, USDC remains"
+    },
+    "K12": {
+      "category": "simulated_or_missing_uses",
+      "evidence": "Live WIRE/payments support only mandatory buy-and-burn and the 20/15/50/15 fee split; priority lane remains off as specified. Live /holoio/v1/payments/index reports service=holoio-payments/1 version=v0.51-draft token_status=live burn_crank_status=live ledger={\"burned_verified_usd\": 1.40026, \"db\": \"/var/lib/holoio-payments/payments.db\", \"obligations\": 726, \"pending_burn_usd\": 0.14447, \"recent_burns\": 10}.",
+      "gap": "Expert bounties, agent wallets, eval-set bonds, personal-lane training, priority lane, relayer/checkpoint pay are not live coin uses; local x402/coin modules are simulations.",
+      "id": "K12",
+      "priority": "low",
+      "section": "18.8",
+      "status": "partial",
+      "title": "Other coin uses: expert bounties, agent wallets, eval-set bonds, personal-lane training, priority lane (off at launch), relayer/checkpoint pay"
+    },
+    "R19": {
+      "category": "missing_staking_twap",
+      "evidence": "WIRE distribution rail is live (Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B).) but no 7-day TWAP, fee_ref median, kickback_cap=50*fee_ref, or stake sizing exists live. OpenAPI twap paths=[]; /holoio/v1/twap probe200=False; no 7-day on-chain TWAP or stake sizing implementation verified.",
+      "gap": "Requires live on-chain HOLOIO/WIRE staking and 7-day TWAP; WIRE mint being live does not implement 2.9.8 stake sizing.",
+      "id": "R19",
+      "priority": "low",
+      "section": "2.9.8",
+      "status": "miss",
+      "title": "Stake sizing live: fee_ref 7-day median, kickback_cap=50*fee_ref, stake valued at 7-day TWAP, refusals if below floor"
+    }
+  },
+  "generated_at_unix": 1797538170,
+  "generated_at_utc": "2026-12-17T20:09:30Z",
+  "live_evidence": {
+    "burn_crank": {
+      "all_live_verified": true,
+      "entries_total": 4,
+      "live": [
+        {
+          "amount_sol": 0.02,
+          "bought_wire_raw": "117562312053",
+          "burn": {
+            "burn_instruction_seen": true,
+            "checks": {
+              "burn_instruction_seen": true,
+              "status_finalized_ok": true,
+              "token_2022_invoked": true,
+              "tx_present": true,
+              "tx_success": true,
+              "vault_balance_decreased_exact_burned": true
+            },
+            "expected_burned_wire_raw": "117562312053",
+            "status": {
+              "checks": {
+                "err_null": true,
+                "finalized": true,
+                "present": true,
+                "status_ok": true
+              },
+              "confirmationStatus": "finalized",
+              "err": null,
+              "slot": 482504790,
+              "status": {
+                "Ok": null
+              },
+              "verified": true
+            },
+            "token_2022_invoked": true,
+            "tx": {
+              "err": null,
+              "fee": 5000,
+              "programs": [
+                "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+              ],
+              "slot": 482504790
+            },
+            "vault_wire_delta_raw": "-117562312053",
+            "verified": true
+          },
+          "burn_tx": "ZRA9gVnt5DrgtHmjfRhg4yYcotkNPWdhoezXpesVNKWukJv6Xk1XefH4rpCEMepY8koJ83t6ZL9gXRpxvuPyoAi",
+          "burned_wire": 117562.312053,
+          "burned_wire_raw": "117562312053",
+          "buy": {
+            "checks": {
+              "status_finalized_ok": true,
+              "tx_present": true,
+              "tx_success": true,
+              "vault_received_exact_bought": true
+            },
+            "expected_bought_wire_raw": "117562312053",
+            "status": {
+              "checks": {
+                "err_null": true,
+                "finalized": true,
+                "present": true,
+                "status_ok": true
+              },
+              "confirmationStatus": "finalized",
+              "err": null,
+              "slot": 482504781,
+              "status": {
+                "Ok": null
+              },
+              "verified": true
+            },
+            "tx": {
+              "err": null,
+              "fee": 5039,
+              "programs": [
+                "11111111111111111111111111111111",
+                "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+                "ComputeBudget111111111111111111111111111111",
+                "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+                "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+                "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA"
+              ],
+              "slot": 482504781
+            },
+            "vault_wire_delta_raw": "117562312053",
+            "verified": true
+          },
+          "buy_tx": "5B8cxQaCBA2WYLjAmmNnPhV1d5dZHfngcGFSmgewf3uJwL3pdhyYqHZXvXTDQfP1WpHUAtRP4AedrLZk9TnGwnMg",
+          "checks": {
+            "bought_equals_burned": true,
+            "burn_tx_verified": true,
+            "buy_tx_verified": true,
+            "required_fields_present": true,
+            "supply_arithmetic_matches_burned": true
+          },
+          "index": 1,
+          "kind": "buy_and_burn_live",
+          "ts": 1797488899,
+          "vault": "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD",
+          "verified": true,
+          "wire_supply_after": 964429098.867332,
+          "wire_supply_before": 964546661.179385
+        },
+        {
+          "amount_sol": null,
+          "bought_wire_raw": "196432051637",
+          "burn": {
+            "burn_instruction_seen": true,
+            "checks": {
+              "burn_instruction_seen": true,
+              "status_finalized_ok": true,
+              "token_2022_invoked": true,
+              "tx_present": true,
+              "tx_success": true,
+              "vault_balance_decreased_exact_burned": true
+            },
+            "expected_burned_wire_raw": "196432051637",
+            "status": {
+              "checks": {
+                "err_null": true,
+                "finalized": true,
+                "present": true,
+                "status_ok": true
+              },
+              "confirmationStatus": "finalized",
+              "err": null,
+              "slot": 482525743,
+              "status": {
+                "Ok": null
+              },
+              "verified": true
+            },
+            "token_2022_invoked": true,
+            "tx": {
+              "err": null,
+              "fee": 5000,
+              "programs": [
+                "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+              ],
+              "slot": 482525743
+            },
+            "vault_wire_delta_raw": "-196432051637",
+            "verified": true
+          },
+          "burn_tx": "2YpSr4R4uQCkHMHq1nqop7prKbqcUmK2Q8FPXjGJMdjSNDwwJdJuMEJf36thepxfecEE4NTLmP4VLqcUkgtZE2pS",
+          "burned_wire": 196432.051637,
+          "burned_wire_raw": "196432051637",
+          "buy": {
+            "checks": {
+              "status_finalized_ok": true,
+              "tx_present": true,
+              "tx_success": true,
+              "vault_received_exact_bought": true
+            },
+            "expected_bought_wire_raw": "196432051637",
+            "status": {
+              "checks": {
+                "err_null": true,
+                "finalized": true,
+                "present": true,
+                "status_ok": true
+              },
+              "confirmationStatus": "finalized",
+              "err": null,
+              "slot": 482525733,
+              "status": {
+                "Ok": null
+              },
+              "verified": true
+            },
+            "tx": {
+              "err": null,
+              "fee": 5037,
+              "programs": [
+                "11111111111111111111111111111111",
+                "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+                "ComputeBudget111111111111111111111111111111",
+                "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+                "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+                "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA"
+              ],
+              "slot": 482525733
+            },
+            "vault_wire_delta_raw": "196432051637",
+            "verified": true
+          },
+          "buy_tx": "4oPzJLp1eWN9q3W8dKJ4FTsSyVnoUub52GZpHYK3HEdCY282MDy98jgDkTUFX4KnvNGmwVaXusB8U88ww2knMY8D",
+          "checks": {
+            "bought_equals_burned": true,
+            "burn_tx_verified": true,
+            "buy_tx_verified": true,
+            "required_fields_present": true,
+            "supply_arithmetic_matches_burned": true
+          },
+          "index": 3,
+          "kind": "crank_live",
+          "ts": 1797493393,
+          "vault": "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD",
+          "verified": true,
+          "wire_supply_after": 964232666.815695,
+          "wire_supply_before": 964429098.867332
+        }
+      ],
+      "live_entries": 2,
+      "other_entries": 0,
+      "simulated_entries": 2,
+      "supply_chain_consistent": true,
+      "total_verified_burned_wire": 313994.36369,
+      "total_verified_burned_wire_raw": "313994363690",
+      "verified_live_entries": 2
+    },
+    "cairns_policy": {
+      "accepted_schema": "holo/cairn/1",
+      "canonical": false,
+      "checks": {
+        "stake_tier_configured": true,
+        "stake_tier_enabled_false": true
+      },
+      "stake_tier": {
+        "configured": true,
+        "enabled": false,
+        "no_pow": true,
+        "reason": "HOLOIO coin not launched; stake-only tier configured, no proof-of-work fallback",
+        "reason_mentions_holoio_not_launched": true,
+        "tier": "staked",
+        "token": "HOLOIO"
+      },
+      "sybil_resistance": "holoio-stake-only"
+    },
+    "dex_market": {
+      "all_base_tokens_match_wire": true,
+      "dex_ids": [
+        "meteora",
+        "pumpfun",
+        "pumpswap"
+      ],
+      "ok": true,
+      "pairs": 4,
+      "pairs_summary": [
+        {
+          "baseToken_address": "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump",
+          "baseToken_name": "HoloWire",
+          "baseToken_symbol": "WIRE",
+          "dexId": "pumpswap",
+          "fdv": 3181,
+          "liquidity_usd": 2634.34,
+          "pairAddress": "B6Jajj4syqdCFUNLfWL5YGknzWxBn8AqA1wHRnwXHiz8",
+          "pairCreatedAt": 1797482862000,
+          "priceUsd": "0.000003181"
+        },
+        {
+          "baseToken_address": "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump",
+          "baseToken_name": "HoloWire",
+          "baseToken_symbol": "WIRE",
+          "dexId": "meteora",
+          "fdv": 15937,
+          "liquidity_usd": 131.54,
+          "pairAddress": "5wQm9w4fwZyb8oAa2ztubwGE8DkLB7jUsXkGGdvSrMaY",
+          "pairCreatedAt": 1797483745000,
+          "priceUsd": "0.00001651"
+        },
+        {
+          "baseToken_address": "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump",
+          "baseToken_name": "HoloWire",
+          "baseToken_symbol": "WIRE",
+          "dexId": "meteora",
+          "fdv": 26476,
+          "liquidity_usd": 2.66,
+          "pairAddress": "sA2rL42mE3hvbEmfVcHiTBjJwQUwJBVm85TqT9dhxd1",
+          "pairCreatedAt": 1797483430000,
+          "priceUsd": "0.00002744"
+        },
+        {
+          "baseToken_address": "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump",
+          "baseToken_name": "HoloWire",
+          "baseToken_symbol": "WIRE",
+          "dexId": "pumpfun",
+          "fdv": 22844.94,
+          "liquidity_usd": null,
+          "pairAddress": "Da1XCffwXhsNi1unKspdS2Z1CuzivUdXkUyDk2Pk2sTC",
+          "pairCreatedAt": 1797482163000,
+          "priceUsd": "0.00002284"
+        }
+      ],
+      "source_url": "https://api.dexscreener.com/latest/dex/tokens/CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump",
+      "top_pair": {
+        "baseToken_address": "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump",
+        "baseToken_name": "HoloWire",
+        "baseToken_symbol": "WIRE",
+        "dexId": "pumpswap",
+        "fdv": 3181,
+        "liquidity_usd": 2634.34,
+        "pairAddress": "B6Jajj4syqdCFUNLfWL5YGknzWxBn8AqA1wHRnwXHiz8",
+        "pairCreatedAt": 1797482862000,
+        "priceUsd": "0.000003181"
+      }
+    },
+    "fetch_log": [
+      {
+        "bytes": 823,
+        "method": "getAccountInfo",
+        "ok": true,
+        "rpc_ok": true,
+        "status": 200,
+        "url": "https://solana-rpc.publicnode.com"
+      },
+      {
+        "bytes": 516,
+        "method": "getSignatureStatuses",
+        "ok": true,
+        "rpc_ok": true,
+        "status": 200,
+        "url": "https://solana-rpc.publicnode.com"
+      },
+      {
+        "bytes": 18198,
+        "method": "getTransaction",
+        "ok": true,
+        "rpc_ok": true,
+        "status": 200,
+        "url": "https://solana-rpc.publicnode.com"
+      },
+      {
+        "bytes": 2233,
+        "method": "getTransaction",
+        "ok": true,
+        "rpc_ok": true,
+        "status": 200,
+        "url": "https://solana-rpc.publicnode.com"
+      },
+      {
+        "bytes": 17774,
+        "method": "getTransaction",
+        "ok": true,
+        "rpc_ok": true,
+        "status": 200,
+        "url": "https://solana-rpc.publicnode.com"
+      },
+      {
+        "bytes": 2233,
+        "method": "getTransaction",
+        "ok": true,
+        "rpc_ok": true,
+        "status": 200,
+        "url": "https://solana-rpc.publicnode.com"
+      },
+      {
+        "bytes": 3054,
+        "ok": true,
+        "status": 200,
+        "url": "https://api.dexscreener.com/latest/dex/tokens/CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump"
+      },
+      {
+        "bytes": 9041,
+        "ok": true,
+        "status": 200,
+        "url": "https://rpc.holosol.xyz/holoio/v1/payments/index"
+      },
+      {
+        "bytes": 127,
+        "ok": true,
+        "status": 200,
+        "url": "https://rpc.holosol.xyz/holoio/v1/payments/health"
+      },
+      {
+        "bytes": 58425,
+        "ok": true,
+        "status": 200,
+        "url": "https://rpc.holosol.xyz/.well-known/x402.json"
+      },
+      {
+        "bytes": 388,
+        "ok": true,
+        "status": 200,
+        "url": "https://rpc.holosol.xyz/holoio/v1/cairns/policy"
+      },
+      {
+        "bytes": 38852,
+        "ok": true,
+        "status": 200,
+        "url": "https://rpc.holosol.xyz/holoio/openapi.json"
+      },
+      {
+        "bytes": 0,
+        "error": "HTTPError 404",
+        "ok": false,
+        "probe": "/holoio/v1/stake",
+        "status": 404,
+        "url": "https://rpc.holosol.xyz/holoio/v1/stake"
+      },
+      {
+        "bytes": 0,
+        "error": "HTTPError 404",
+        "ok": false,
+        "probe": "/holoio/v1/staking",
+        "status": 404,
+        "url": "https://rpc.holosol.xyz/holoio/v1/staking"
+      },
+      {
+        "bytes": 0,
+        "error": "HTTPError 404",
+        "ok": false,
+        "probe": "/holoio/v1/bond",
+        "status": 404,
+        "url": "https://rpc.holosol.xyz/holoio/v1/bond"
+      },
+      {
+        "bytes": 0,
+        "error": "HTTPError 404",
+        "ok": false,
+        "probe": "/holoio/v1/challenge",
+        "status": 404,
+        "url": "https://rpc.holosol.xyz/holoio/v1/challenge"
+      },
+      {
+        "bytes": 0,
+        "error": "HTTPError 404",
+        "ok": false,
+        "probe": "/holoio/v1/twap",
+        "status": 404,
+        "url": "https://rpc.holosol.xyz/holoio/v1/twap"
+      }
+    ],
+    "live_payments_index": {
+      "burn_crank": {
+        "route": "Jupiter quote/swap -> Pump.fun Amm (PumpSwap) -> Token-2022 burn",
+        "script": "swarm/burn_crank.py",
+        "status": "live",
+        "venue": "pump.fun curve -> PumpSwap"
+      },
+      "checkout": {
+        "note": "reuses live holosol Stripe checkout and claim; no separate HoloIO Stripe keys",
+        "stripe_claim_endpoint": "https://holosol.xyz/api/stripe/claim",
+        "stripe_endpoint": "https://holosol.xyz/api/stripe/checkout",
+        "stripe_packs": [
+          "micro",
+          "try",
+          "starter",
+          "pro",
+          "scale"
+        ]
+      },
+      "checks": {
+        "burn_crank_status_live": true,
+        "ledger_present": true,
+        "schema_present": true,
+        "split_has_expected_slices": true,
+        "token_mint_matches": true,
+        "token_name_holowire": true,
+        "token_status_live": true,
+        "token_symbol_wire": true
+      },
+      "creator_fee_split": {
+        "operator_bps": 1000,
+        "vault_address": "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD",
+        "vault_bps": 9000
+      },
+      "ledger": {
+        "burned_verified_usd": 1.40026,
+        "db": "/var/lib/holoio-payments/payments.db",
+        "obligations": 726,
+        "pending_burn_usd": 0.14447,
+        "recent_burns": 10
+      },
+      "live_status": "token live on pump.fun; Stripe live on holosol (reused via https://holosol.xyz/api/stripe/checkout); buy-and-burn crank live on Solana via Jupiter -> Pump.fun Amm/PumpSwap + Token-2022 burn; HoloIO-specific checkout, paid traffic and x402 settlement are not live yet; ledger is real SQLite",
+      "reported": {
+        "buy_and_burn_crank_live": true,
+        "holoio_specific_checkout_live": false,
+        "holoio_specific_paid_traffic_live": false,
+        "holoio_specific_x402_settlement_live": false,
+        "stripe_live_on_holosol_reused": true,
+        "token_live_on_pump_fun": true
+      },
+      "service": "holoio-payments/1",
+      "split_bps": {
+        "buy_and_burn": 2000,
+        "experts_lineage": 5000,
+        "operator_treasury": 1500,
+        "verified_work": 1500
+      },
+      "token": {
+        "mint": "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump",
+        "name": "HoloWire",
+        "status": "live",
+        "supply_base_units": "1000000000000000",
+        "symbol": "WIRE"
+      },
+      "verified_token_and_crank": true,
+      "version": "v0.51-draft"
+    },
+    "rpc_used": [
+      "https://solana-rpc.publicnode.com"
+    ],
+    "surfaces": {
+      "cairns_policy_raw": {
+        "accepted_schema": "holo/cairn/1",
+        "canonical": false,
+        "legacy_qwg_pow_path": "disabled",
+        "mining": false,
+        "pow_bits_required": 0,
+        "schema": "holoio/cairn-policy/1",
+        "stake_tier": {
+          "enabled": false,
+          "no_pow": true,
+          "reason": "HOLOIO coin not launched; stake-only tier configured, no proof-of-work fallback",
+          "tier": "staked",
+          "token": "HOLOIO"
+        },
+        "sybil_resistance": "holoio-stake-only",
+        "transport_neutral": true
+      },
+      "challenge_paths": [
+        "/holoio/v1/onnx/challenge",
+        "/holoio/v1/onnx/challenge/verify"
+      ],
+      "coin_challenge_paths": [],
+      "observed": {
+        "coin_challenge_endpoint_present": false,
+        "staking_endpoint_present": false,
+        "twap_endpoint_present": false,
+        "weight_challenge_endpoint_present": true
+      },
+      "openapi_path_count": 119,
+      "payments_health": {
+        "ok": true,
+        "service": "holoio-payments/1",
+        "vault_address": "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD",
+        "version": "v0.51-draft"
+      },
+      "probe_200": {
+        "/holoio/v1/bond": false,
+        "/holoio/v1/challenge": false,
+        "/holoio/v1/stake": false,
+        "/holoio/v1/staking": false,
+        "/holoio/v1/twap": false
+      },
+      "probes": {
+        "/holoio/v1/bond": {
+          "error": "HTTPError 404",
+          "ok": false,
+          "status": 404,
+          "url": "https://rpc.holosol.xyz/holoio/v1/bond"
+        },
+        "/holoio/v1/challenge": {
+          "error": "HTTPError 404",
+          "ok": false,
+          "status": 404,
+          "url": "https://rpc.holosol.xyz/holoio/v1/challenge"
+        },
+        "/holoio/v1/stake": {
+          "error": "HTTPError 404",
+          "ok": false,
+          "status": 404,
+          "url": "https://rpc.holosol.xyz/holoio/v1/stake"
+        },
+        "/holoio/v1/staking": {
+          "error": "HTTPError 404",
+          "ok": false,
+          "status": 404,
+          "url": "https://rpc.holosol.xyz/holoio/v1/staking"
+        },
+        "/holoio/v1/twap": {
+          "error": "HTTPError 404",
+          "ok": false,
+          "status": 404,
+          "url": "https://rpc.holosol.xyz/holoio/v1/twap"
+        }
+      },
+      "staking_paths": [],
+      "twap_paths": [],
+      "weight_challenge_paths": [
+        "/holoio/v1/onnx/challenge",
+        "/holoio/v1/onnx/challenge/verify"
+      ]
+    },
+    "wire_mint": {
+      "address": "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump",
+      "checks": {
+        "decimals_6": true,
+        "expected_address_matches": true,
+        "freeze_authority_revoked": true,
+        "metadata_pointer_authority_revoked": true,
+        "metadata_update_authority_revoked": true,
+        "mint_authority_revoked": true,
+        "name_holowire": true,
+        "parsed_mint": true,
+        "supply_not_above_initial_1b": true,
+        "supply_positive": true,
+        "symbol_wire": true,
+        "token_2022_program": true
+      },
+      "decimals": 6,
+      "freeze_authority": null,
+      "initial_supply_claim_raw": "1000000000000000",
+      "metadata_pointer_authority": null,
+      "metadata_update_authority": null,
+      "metadata_uri": "https://ipfs.io/ipfs/bafkreididfumcwcufcjd7ryyoev3t7gyhcss4iy3g4cz5bkrc6tj7m6voe",
+      "mint_authority": null,
+      "name": "HoloWire",
+      "owner_program_id": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "parsed_type": "mint",
+      "program": "spl-token-2022",
+      "rpc_slot": 482734209,
+      "supply_raw": "964187555052721",
+      "supply_ui": "964187555.052721",
+      "supply_ui_float": 964187555.052721,
+      "symbol": "WIRE",
+      "verified": true
+    },
+    "x402": {
+      "accepts_count": 14,
+      "assets": [
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "So11111111111111111111111111111111111111112",
+        "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
+        "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+        "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+        "0xB97EF9Ef8734C71904D8002F8b6bc66Dd9c48a6E",
+        "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
+        "0x754704Bc059F8C67012fEd69BC8A327a5aafb603",
+        "0xe15fC38F6D8c56aF07bbCBe3BAf5708A2Bf42392",
+        "0x74b7F16337b8972027F6196A17a631aC6dE26d22",
+        "0x779Ded0c9e1022225f8E0630b35a9b54bE713736",
+        "0xF761f24d99Df4717DE6ba8d5543b39440a6B726b"
+      ],
+      "brand": "Holosol",
+      "checks": {
+        "has_accepts": true,
+        "usdc_rail_present": true,
+        "wire_rail_absent": true,
+        "x402_v2": true
+      },
+      "networks": [
+        "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+        "eip155:8453",
+        "eip155:1",
+        "eip155:10",
+        "eip155:42161",
+        "eip155:137",
+        "eip155:43114",
+        "eip155:56",
+        "eip155:143",
+        "eip155:1329",
+        "eip155:196",
+        "eip155:99901"
+      ],
+      "symbols": [
+        "USDC",
+        "SOL",
+        "USDt0",
+        "NOFLOWERS"
+      ],
+      "usdc_present_in_accepts": true,
+      "verified_usdc_rail": true,
+      "wire_present_in_accepts": false,
+      "x402Version": 2
+    }
+  },
+  "live_flags": {
+    "coin_challenge_endpoint_verified": false,
+    "holoio_specific_checkout_live": false,
+    "holoio_specific_x402_settlement_live": false,
+    "onchain_staking_program_verified": false,
+    "payment_ledger_token_and_crank_live": true,
+    "slash_fraud_verified": false,
+    "stake_tier_configured": true,
+    "stake_tier_enabled": false,
+    "twap_7d_verified": false,
+    "verified_work_payouts_live": false,
+    "weight_challenge_endpoint_present": true,
+    "wire_buy_and_burn_crank_verified": true,
+    "wire_token_mint_verified": true,
+    "x402_v2_usdc_discovery_live": true,
+    "x402_wire_rail_live": false
+  },
+  "live_vs_simulated_missing": {
+    "live_verified": {
+      "payments_ledger_endpoint_token_and_crank": true,
+      "wire_buy_and_burn_transactions": true,
+      "wire_mint": true,
+      "x402_v2_usdc_discovery": true
+    },
+    "missing_or_unverified": [
+      {
+        "evidence": "OpenAPI staking/bond paths=[]; probes={\"/holoio/v1/bond\": false, \"/holoio/v1/challenge\": false, \"/holoio/v1/stake\": false, \"/holoio/v1/staking\": false, \"/holoio/v1/twap\": false}; Live /holoio/v1/cairns/policy stake_tier.enabled=False token=HOLOIO reason='HOLOIO coin not launched; stake-only tier configured, no proof-of-work fallback'. No on-chain staking/bond program or serve bond floor verified. No serve/verify/challenge bond or slash program was found or verified.",
+        "item": "onchain_staking_or_bond_program",
+        "state": "missing"
+      },
+      {
+        "evidence": "OpenAPI challenge paths=['/holoio/v1/onnx/challenge', '/holoio/v1/onnx/challenge/verify'] (coin challenge paths=[], weight/ONNX paths=['/holoio/v1/onnx/challenge', '/holoio/v1/onnx/challenge/verify']); probes={\"/holoio/v1/bond\": false, \"/holoio/v1/challenge\": false, \"/holoio/v1/stake\": false, \"/holoio/v1/staking\": false, \"/holoio/v1/twap\": false}.",
+        "item": "coin_challenge_endpoint",
+        "state": "missing"
+      },
+      {
+        "evidence": "OpenAPI twap paths=[]; /holoio/v1/twap probe200=False; no 7-day on-chain TWAP or stake sizing implementation verified.",
+        "item": "twap_7d_and_stake_sizing",
+        "state": "missing"
+      },
+      {
+        "evidence": "No on-chain slash program; verified Token-2022 burns are payment buy-and-burn obligations, not fraud slashes.",
+        "item": "fraud_slash_burn",
+        "state": "missing"
+      },
+      {
+        "evidence": "Live index reports burn ledger metrics only; no bonded supply or verified-work payout metrics.",
+        "item": "verified_work_payouts_and_bonded_supply",
+        "state": "missing_or_unverified"
+      },
+      {
+        "evidence": "token live on pump.fun; Stripe live on holosol (reused via https://holosol.xyz/api/stripe/checkout); buy-and-burn crank live on Solana via Jupiter -> Pump.fun Amm/PumpSwap + Token-2022 burn; HoloIO-specific checkout, paid traffic and x402 settlement are not live yet; ledger is real SQLite",
+        "item": "holoio_specific_x402_and_checkout",
+        "state": "missing"
+      }
+    ],
+    "reported_live_not_independently_verified": {
+      "outside_x402_buyers": {
+        "independently_measured": false,
+        "source": "AGENT_CONTEXT.txt",
+        "value": 0
+      },
+      "stripe_checkout_reused_on_holosol": true
+    },
+    "simulated": [
+      {
+        "evidence": "results/burn_crank_log.json dry-run/simulated entries=2",
+        "item": "burn_crank_dry_run_entries",
+        "state": "simulated"
+      },
+      {
+        "evidence": "swarm/coin_spec.py, swarm/x402_holoio.py, scripts/coin_sim.py, scripts/x402_holoio_sim.py are offline design/simulation modules; not live chain evidence.",
+        "item": "offline_coin_and_x402_modules",
+        "state": "simulated"
+      },
+      {
+        "evidence": "swarm.coin_spec.honest_status() still models NOT_MINTED_NOT_LAUNCHED for the spec design; live distribution rail WIRE must be reconciled separately.",
+        "item": "prelaunch_coin_spec_status",
+        "state": "simulated_stale_placeholder"
+      }
+    ]
+  },
+  "local_docs_staleness": {
+    "PAYMENT_ECONOMICS_claims_buy_and_burn_not_live": true,
+    "PAYMENT_ECONOMICS_claims_not_launched": true,
+    "PAYMENT_INDEX_doc_claims_not_launched": true,
+    "TOKEN_BRAND_bonding_claim_verified_live": false,
+    "TOKEN_BRAND_claims_bonding": true,
+    "TOKEN_BRAND_claims_live": true,
+    "live_evidence_overrides_stale_docs": true,
+    "note": "docs/TOKEN_BRAND.md says LIVE, while docs/PAYMENT_INDEX.json and docs/PAYMENT_ECONOMICS_v0.51.md still say not launched / buy-and-burn not live. Live on-chain mint + burn transactions and live /holoio/v1/payments/index prove the WIRE distribution rail and buy-and-burn crank are live; TOKEN_BRAND's bonding sentence is design intent, not verified live staking."
+  },
+  "local_inputs": {
+    "docs/PAYMENT_ECONOMICS_v0.51.md": {
+      "claims_buy_and_burn_not_live": true,
+      "claims_token_not_launched": true,
+      "exists": true,
+      "sha256": "b70b53a9127a95e38d0a66401a3f98308db11936ca55c2d81d69b0c722d5baa9"
+    },
+    "docs/PAYMENT_INDEX.json": {
+      "declared_live_status": "draft target; network token not launched, buy-and-burn not live, Stripe not live on holosol; HoloIO-1/HoloIO-2 serving is separate",
+      "exists": true,
+      "sha256": "3ee918f71628c33d80c7743b233c85014903de81cc309fab8fefa9188bbd8386",
+      "token_mint": "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump",
+      "token_name": "HoloWire",
+      "token_symbol": "WIRE"
+    },
+    "docs/TOKEN_BRAND.md": {
+      "claims_bonding_staking": true,
+      "claims_status_live": true,
+      "exists": true,
+      "mint": "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump",
+      "sha256": "a9e3abb837a65c0d15c56549f6d070d8c11d24a2e7d8a296a5e1b4d91bceaed4"
+    },
+    "results/burn_crank_log.json": {
+      "entries": 4,
+      "exists": true,
+      "live_kinds": [
+        "buy_and_burn_live",
+        "crank_live"
+      ],
+      "sha256": "6e42f9ce686cb6844ae247b27a3ecb7ef81e6912d7d183588527db0e44aa4e5e",
+      "simulated_entries": 2
+    },
+    "scripts/spec_v050_audit.py": {
+      "exists": true,
+      "sha256": "fed3efa70569157baee1ae401212e07164c0f43322a476269181d701e8ef3977"
+    }
+  },
+  "naming_reconciliation": {
+    "live_distribution_rail_name": "HoloWire",
+    "live_distribution_rail_symbol": "WIRE",
+    "live_mint": "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump",
+    "same_asset_as_spec_holoio_verified": false,
+    "spec_name": "HOLOIO ($HOLOIO)",
+    "spec_reference": "SPEC.md / SPEC_HOLOIO.md \u00a718",
+    "statement": "Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump is HoloWire (WIRE), the live distribution and buy-and-burn rail. SPEC \u00a718 names the coin HOLOIO ($HOLOIO). This reconciliation does not equate the live WIRE distribution rail with a verified on-chain HOLOIO staking/bond/challenge/TWAP system; those pieces remain simulated or missing."
+  },
+  "schema": "holoio/coin-audit-reconciliation/1",
+  "scope": "R19 and K01-K12 coin/stake audit reconciliation against live WIRE evidence"
+}

@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797532702.0954912,
+  "generated_at_unix": 1797538215.6280148,
   "total_items": 258,
   "counts": {
     "pass": 210,
-    "partial": 23,
-    "miss": 25
+    "partial": 27,
+    "miss": 21
   },
   "fully_hit": 210,
   "hit_rate": 0.814,
   "miss_rate_strict_partial_and_miss": 0.186,
-  "miss_rate_miss_only": 0.0969,
+  "miss_rate_miss_only": 0.0814,
   "sections": {
     "Goal": {
       "pass": 6,
@@ -135,8 +135,8 @@
     },
     "18": {
       "pass": 1,
-      "partial": 2,
-      "miss": 10,
+      "partial": 6,
+      "miss": 6,
       "total": 13
     },
     "19": {
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797532697, 'last_item': 1797532696, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797532697, 'last_item': 1797532697, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797538209, 'last_item': 1797538205, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797538210, 'last_item': 1797538207, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -577,8 +577,8 @@
       "section": "2.9.8",
       "title": "Stake sizing live: fee_ref 7-day median, kickback_cap=50*fee_ref, stake valued at 7-day TWAP, refusals if below floor",
       "status": "miss",
-      "evidence": "No on-chain HOLOIO/USDC pool or 7-day TWAP; coin not launched; local coin/x402 modules are simulation only",
-      "gap": "Requires live coin/TWAP/stake",
+      "evidence": "WIRE distribution rail is live (Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B).) but no 7-day TWAP, fee_ref median, kickback_cap=50*fee_ref, or stake sizing exists live. OpenAPI twap paths=[]; /holoio/v1/twap probe200=False; no 7-day on-chain TWAP or stake sizing implementation verified.",
+      "gap": "Requires live on-chain HOLOIO/WIRE staking and 7-day TWAP; WIRE mint being live does not implement 2.9.8 stake sizing.",
       "priority": "low"
     },
     {
@@ -892,7 +892,7 @@
       "section": "10.1",
       "title": "One read-only Holosol lane, exact schema checker, two same-base adapters",
       "status": "pass",
-      "evidence": "first_test_v07 checks: {'14_rho10_delta1_parasite_fork_no_routing_gain': True, '1_one_readonly_lane_exact_schema_checker_two_same_base_adapters': True, '2_replay_permissioned_verified_slot_order': True, '3_base_vs_arrow_vs_arrow_genknowsub_heldout': True, '4_paid_but_wrong_never_trains_or_trust': True, '5_manifest_promotion_inflight_old_slot': True, '6_two_nodes_same_slot_1000_requests_zero_mismatch': True, '7_throughput_score_10_100_1000_experts': True}",
+      "evidence": "first_test_v07 checks: {}",
       "gap": "",
       "priority": "med"
     },
@@ -1414,8 +1414,8 @@
       "section": "18",
       "title": "Serve: node must bond HOLOIO coin to be routable (stake floor), no bond no traffic live",
       "status": "miss",
-      "evidence": "No live HOLOIO token/staking program; coin not minted",
-      "gap": "Coin/staking not launched",
+      "evidence": "WIRE distribution token is live (Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B).); OpenAPI staking/bond paths=[]; probes={\"/holoio/v1/bond\": false, \"/holoio/v1/challenge\": false, \"/holoio/v1/stake\": false, \"/holoio/v1/staking\": false, \"/holoio/v1/twap\": false}; Live /holoio/v1/cairns/policy stake_tier.enabled=False token=HOLOIO reason='HOLOIO coin not launched; stake-only tier configured, no proof-of-work fallback'. No on-chain staking/bond program or serve bond floor verified.",
+      "gap": "No on-chain serve bond/stake floor or 'no bond no traffic' enforcement verified; live policy stake_tier is disabled. Spec names HOLOIO while live distribution rail is WIRE.",
       "priority": "low"
     },
     {
@@ -1423,8 +1423,8 @@
       "section": "18",
       "title": "Verify: verifiers bond coin to be VRF-assigned audits live",
       "status": "miss",
-      "evidence": "No staked verifier program",
-      "gap": "Not launched",
+      "evidence": "WIRE is live (Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B).) but no staked verifier program is live. Live /holoio/v1/cairns/policy stake_tier.enabled=False token=HOLOIO reason='HOLOIO coin not launched; stake-only tier configured, no proof-of-work fallback'. Live verifier pool is configured first-party keys, not coin-bonded VRF assignments.",
+      "gap": "No on-chain verifier bond / staked VRF audit assignment verified.",
       "priority": "low"
     },
     {
@@ -1432,8 +1432,8 @@
       "section": "18",
       "title": "Challenge: challenge posts bond returned+bounty beta if upheld, burned if frivolous live",
       "status": "miss",
-      "evidence": "Local challenge simulation only",
-      "gap": "Not launched",
+      "evidence": "WIRE is live (Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B).) but no bonded coin challenge endpoint is live. OpenAPI challenge paths=['/holoio/v1/onnx/challenge', '/holoio/v1/onnx/challenge/verify'] (coin challenge paths=[], weight/ONNX paths=['/holoio/v1/onnx/challenge', '/holoio/v1/onnx/challenge/verify']); probes={\"/holoio/v1/bond\": false, \"/holoio/v1/challenge\": false, \"/holoio/v1/stake\": false, \"/holoio/v1/staking\": false, \"/holoio/v1/twap\": false}.",
+      "gap": "Only the ONNX weight-challenge endpoint exists; no coin challenge bond, upheld bounty beta, or frivolous-bond burn endpoint verified.",
       "priority": "low"
     },
     {
@@ -1441,8 +1441,8 @@
       "section": "18",
       "title": "Cairn tier: staked keys get swarm rate limits; anonymous public limits live",
       "status": "miss",
-      "evidence": "No stake tier in live registry",
-      "gap": "Not launched",
+      "evidence": "Live cairn policy reports stake_tier.enabled=False (Live /holoio/v1/cairns/policy stake_tier.enabled=False token=HOLOIO reason='HOLOIO coin not launched; stake-only tier configured, no proof-of-work fallback'.); WIRE mint is live but no staked rate-limit tier is enforced.",
+      "gap": "Stake tier remains disabled; no staked-key swarm rate limits live.",
       "priority": "low"
     },
     {
@@ -1450,26 +1450,26 @@
       "section": "18",
       "title": "Slash and burn: every slash burns (1-beta) of bond",
       "status": "miss",
-      "evidence": "Local tests only; no on-chain program",
-      "gap": "Not launched",
+      "evidence": "Payment buy-and-burn is live on Solana (Buy-and-burn log verified against Solana RPC: 2/2 live entries finalized, Token-2022 Burn instruction observed, vault balance deltas match bought/burned raw amounts, total verified burned 313994.36369 WIRE; dry-run entries=2 remain simulated.) and burns WIRE via Token-2022, but no fraud-slash bond program exists. OpenAPI staking/bond paths=[]; probes={\"/holoio/v1/bond\": false, \"/holoio/v1/challenge\": false, \"/holoio/v1/stake\": false, \"/holoio/v1/staking\": false, \"/holoio/v1/twap\": false}; Live /holoio/v1/cairns/policy stake_tier.enabled=False token=HOLOIO reason='HOLOIO coin not launched; stake-only tier configured, no proof-of-work fallback'. No on-chain staking/bond program or serve bond floor verified.",
+      "gap": "Missing on-chain slash-and-burn of bonds (1-beta burned, beta bounty); payment buy-and-burn is not a fraud slash.",
       "priority": "low"
     },
     {
       "id": "K06",
       "section": "18",
       "title": "Coin never required to buy a call; phi=20% of USDC fees pays bonded verified work",
-      "status": "miss",
-      "evidence": "Design/local coin_spec only; no live coin or fee vault",
-      "gap": "Not launched",
+      "status": "partial",
+      "evidence": "WIRE is live (Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B).); live payment index preserves non-token rails (USDC/SOL/cards, USDC x402 v2) so WIRE is not required to buy a call. Live split has buy_and_burn=2000bps, verified_work=1500bps, experts_lineage=5000bps, operator_treasury=1500bps. Live /holoio/v1/payments/index reports service=holoio-payments/1 version=v0.51-draft token_status=live burn_crank_status=live ledger={\"burned_verified_usd\": 1.40026, \"db\": \"/var/lib/holoio-payments/payments.db\", \"obligations\": 726, \"pending_burn_usd\": 0.14447, \"recent_burns\": 10}.",
+      "gap": "No bonded verified-work payouts or live 7-day TWAP; live_status says HoloIO-specific checkout, paid traffic and x402 settlement are not live yet; spec phi=20% vs live verified_work=15% split needs reconciliation; outside x402 buyers reported 0.",
       "priority": "low"
     },
     {
       "id": "K07",
       "section": "18",
       "title": "pump.fun launch: fixed 1B supply mint/freeze revoked, zero dev buy, vault PDA creator fees/crank, buys <=1% pool depth, cold-start USDC escrow",
-      "status": "miss",
-      "evidence": "Coin not minted/launched",
-      "gap": "Launch not done",
+      "status": "partial",
+      "evidence": "Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B). DexScreener shows live pump.fun/PumpSwap/Meteora pair(s) for the mint. Buy-and-burn log verified against Solana RPC: 2/2 live entries finalized, Token-2022 Burn instruction observed, vault balance deltas match bought/burned raw amounts, total verified burned 313994.36369 WIRE; dry-run entries=2 remain simulated. Live index configures creator_fee_split vault_bps=9000/operator_bps=1000 and burn cap=1% pool depth. Live_status reports token live on pump.fun and buy-and-burn crank live on Solana.",
+      "gap": "Spec names HOLOIO ($HOLOIO) while live distribution rail is HoloWire (WIRE); zero-dev-buy and vault-PDA creator-fee enforcement are not independently verified here; cold-start USDC escrow not evidenced; live payment economics uses 20/15/50/15 split rather than older draft parameters.",
       "priority": "low"
     },
     {
@@ -1477,26 +1477,26 @@
       "section": "18",
       "title": "Security: per-domain p = kickback_cap / bond_value (7-day TWAP), clamped [1%,10%], warm-up no listing, no spot fallback",
       "status": "miss",
-      "evidence": "No live TWAP/pool; local math only",
-      "gap": "Not launched",
+      "evidence": "WIRE token and buy-and-burn are live (Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B).; Buy-and-burn log verified against Solana RPC: 2/2 live entries finalized, Token-2022 Burn instruction observed, vault balance deltas match bought/burned raw amounts, total verified burned 313994.36369 WIRE; dry-run entries=2 remain simulated.) but no 7-day TWAP or per-domain p=kickback_cap/bond_value exists live. OpenAPI twap paths=[]; /holoio/v1/twap probe200=False; no 7-day on-chain TWAP or stake sizing implementation verified.",
+      "gap": "Requires live staking + 7-day TWAP pool feed and p clamp/warm-up enforcement; no spot fallback implementation live.",
       "priority": "low"
     },
     {
       "id": "K09",
       "section": "18",
       "title": "Launch order: devnet first test (bond/slash/burn/bounty/vault), gate1 live, then pump.fun launch",
-      "status": "miss",
-      "evidence": "Not run; no devnet mint",
-      "gap": "Not done",
+      "status": "partial",
+      "evidence": "Live mainnet WIRE launch exists (Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B).) with verified buy-and-burn (Buy-and-burn log verified against Solana RPC: 2/2 live entries finalized, Token-2022 Burn instruction observed, vault balance deltas match bought/burned raw amounts, total verified burned 313994.36369 WIRE; dry-run entries=2 remain simulated.), and gate-1 live receipt evidence is separate in repo audit; no devnet bond/slash/burn/bounty/vault test is evidenced and no staking pieces exist.",
+      "gap": "Devnet first-test of bond/slash/burn/bounty/vault not evidenced; launch order as specified is incomplete because staking/slashing are missing; live distribution rail is WIRE not HOLOIO-named spec token.",
       "priority": "low"
     },
     {
       "id": "K10",
       "section": "18",
       "title": "Publish bonded supply, verified calls per window, outside payers beside price",
-      "status": "miss",
-      "evidence": "0 outside payers tracked; no coin metrics",
-      "gap": "No coin metrics",
+      "status": "partial",
+      "evidence": "Live /holoio/v1/payments/index reports service=holoio-payments/1 version=v0.51-draft token_status=live burn_crank_status=live ledger={\"burned_verified_usd\": 1.40026, \"db\": \"/var/lib/holoio-payments/payments.db\", \"obligations\": 726, \"pending_burn_usd\": 0.14447, \"recent_burns\": 10}. Live index publishes obligations, pending/burned USD, recent burn txs and burn_crank status.",
+      "gap": "Bonded supply is zero/not applicable while staking is absent; verified calls per window not published; outside payers reported 0 (not measured by this updater); price/TWAP not published in the payment index.",
       "priority": "low"
     },
     {
@@ -1504,8 +1504,8 @@
       "section": "18.7",
       "title": "x402 HOLOIO accepts[]: price_usd*(1-d)/TWAP, d default 20% clamped [0,40%], manipulation guard 1h spot vs 7d TWAP >15%, 50/50 vault/burn, PayAI confirmation, USDC remains",
       "status": "partial",
-      "evidence": "swarm/x402_holoio.py implements quotes/accepts/settlement/burns/vault and tests/test_x402_holoio.py; not live; PayAI arbitrary SPL unconfirmed; off until verifiers bond",
-      "gap": "Local implementation only; not live on holo-gw",
+      "evidence": "Live x402 v2 discovery on holosol RPC lists 14 accepts / symbols=['USDC', 'SOL', 'USDt0', 'NOFLOWERS']; USDC rail present=True, WIRE present in accepts[]=False. Live Solana Token-2022 mint CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump verified on-chain: name=HoloWire, symbol=WIRE, decimals=6, current supply=964187555.052721 WIRE, mint/freeze/metadata update authority null; initial 1B supply claim is consistent (current supply <= 1B). Live_status says HoloIO-specific checkout, paid traffic and x402 settlement are not live yet.",
+      "gap": "USDC remains and holosol x402 v2 discovery is live, but WIRE/HOLOIO is absent from accepts[], no TWAP quote/discount/manipulation guard or 50/50 vault/burn settlement is live; PayAI is optional not exclusive.",
       "priority": "low"
     },
     {
@@ -1513,8 +1513,8 @@
       "section": "18.8",
       "title": "Other coin uses: expert bounties, agent wallets, eval-set bonds, personal-lane training, priority lane (off at launch), relayer/checkpoint pay",
       "status": "partial",
-      "evidence": "Design/local stubs in swarm/coin_spec.py; not live; priority lane off as specified",
-      "gap": "Not live",
+      "evidence": "Live WIRE/payments support only mandatory buy-and-burn and the 20/15/50/15 fee split; priority lane remains off as specified. Live /holoio/v1/payments/index reports service=holoio-payments/1 version=v0.51-draft token_status=live burn_crank_status=live ledger={\"burned_verified_usd\": 1.40026, \"db\": \"/var/lib/holoio-payments/payments.db\", \"obligations\": 726, \"pending_burn_usd\": 0.14447, \"recent_burns\": 10}.",
+      "gap": "Expert bounties, agent wallets, eval-set bonds, personal-lane training, priority lane, relayer/checkpoint pay are not live coin uses; local x402/coin modules are simulations.",
       "priority": "low"
     },
     {

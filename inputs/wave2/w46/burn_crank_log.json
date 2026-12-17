@@ -1,0 +1,153 @@
+[
+  {
+    "mode": "dry_run",
+    "vault": "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD",
+    "amount_sol": 0.02,
+    "expected_wire_out": 117562.312053,
+    "route": [
+      "Pump.fun Amm"
+    ],
+    "wire_supply_before": 964546661.179385,
+    "simulated": true,
+    "ts": 1797488891,
+    "kind": "buy_burn_simulated"
+  },
+  {
+    "ts": 1797488899,
+    "kind": "buy_and_burn_live",
+    "vault": "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD",
+    "amount_sol": 0.02,
+    "buy_tx": "5B8cxQaCBA2WYLjAmmNnPhV1d5dZHfngcGFSmgewf3uJwL3pdhyYqHZXvXTDQfP1WpHUAtRP4AedrLZk9TnGwnMg",
+    "burn_tx": "ZRA9gVnt5DrgtHmjfRhg4yYcotkNPWdhoezXpesVNKWukJv6Xk1XefH4rpCEMepY8koJ83t6ZL9gXRpxvuPyoAi",
+    "bought_wire_raw": 117562312053,
+    "burned_wire_raw": 117562312053,
+    "burned_wire": 117562.312053,
+    "wire_supply_before": 964546661.179385,
+    "wire_supply_after": 964429098.867332,
+    "supply_delta_raw": 117562312053,
+    "route": [
+      "Pump.fun Amm"
+    ],
+    "sol_price_usd": 55.7326460089578
+  },
+  {
+    "ts": 1797493262,
+    "kind": "crank_dry_run",
+    "vault": "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD",
+    "pending_obligations": 12,
+    "pending_burn_usd": 0.00024,
+    "sol_price_usd": 56.15492211114284,
+    "vault_sol": 15.547251669,
+    "buy_sol": 4.274e-06,
+    "burn_usd_covered": 0.00024
+  },
+  {
+    "ts": 1797493393,
+    "kind": "crank_live",
+    "vault": "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD",
+    "pending_obligations": 15,
+    "pending_burn_usd": 1.40026,
+    "sol_price_usd": 56.15893701744463,
+    "vault_sol": 15.547251669,
+    "buy_sol": 0.024933877,
+    "burn_usd_covered": 1.40026,
+    "buy_tx": "4oPzJLp1eWN9q3W8dKJ4FTsSyVnoUub52GZpHYK3HEdCY282MDy98jgDkTUFX4KnvNGmwVaXusB8U88ww2knMY8D",
+    "burn_tx": "2YpSr4R4uQCkHMHq1nqop7prKbqcUmK2Q8FPXjGJMdjSNDwwJdJuMEJf36thepxfecEE4NTLmP4VLqcUkgtZE2pS",
+    "bought_wire_raw": 196432051637,
+    "burned_wire_raw": 196432051637,
+    "wire_supply_before": 964429098.867332,
+    "wire_supply_after": 964232666.815695,
+    "proofs": [
+      {
+        "obligation": "obl_79d011f674a2452587edb038235f0bfd",
+        "ok": true,
+        "state": "finalized",
+        "verified": true
+      },
+      {
+        "obligation": "obl_34bbec9bf1514293968dcb5dbd1390b1",
+        "ok": true,
+        "state": "finalized",
+        "verified": true
+      },
+      {
+        "obligation": "obl_3c61cfc7e15c419a9497863629a3312b",
+        "ok": true,
+        "state": "finalized",
+        "verified": true
+      },
+      {
+        "obligation": "obl_c1df928b90c84d5f8093381a367e39ec",
+        "ok": true,
+        "state": "finalized",
+        "verified": true
+      },
+      {
+        "obligation": "obl_4bf95a69a233409bb870ffc0e4d7e221",
+        "ok": true,
+        "state": "finalized",
+        "verified": true
+      },
+      {
+        "obligation": "obl_a682539eb3874874bc8a5908e9d2a812",
+        "ok": true,
+        "state": "finalized",
+        "verified": true
+      },
+      {
+        "obligation": "obl_461e295a178c453c81e6e2bd4e11043f",
+        "ok": true,
+        "state": "finalized",
+        "verified": true
+      },
+      {
+        "obligation": "obl_134aacb4ef6e4a0eb76ed586e039fca2",
+        "ok": true,
+        "state": "finalized",
+        "verified": true
+      },
+      {
+        "obligation": "obl_dc28746f0794448c9dfc9dd753b3a122",
+        "ok": true,
+        "state": "finalized",
+        "verified": true
+      },
+      {
+        "obligation": "obl_ac385db207434c569080f743821eb0e1",
+        "ok": true,
+        "state": "finalized",
+        "verified": true
+      },
+      {
+        "obligation": "obl_0102cf61f6c549b2a47012f28f0bbbc3",
+        "ok": true,
+        "state": "burn_proof_recorded",
+        "verified": false
+      },
+      {
+        "obligation": "obl_d30947c31100472cb9da3f05953442e7",
+        "ok": true,
+        "state": "burn_proof_recorded",
+        "verified": false
+      },
+      {
+        "obligation": "obl_e00cf3bb871f48d4854d798696b6a4dc",
+        "ok": true,
+        "state": "burn_proof_recorded",
+        "verified": false
+      },
+      {
+        "obligation": "obl_103c9fd94c574679a5225a1f0ecdc87f",
+        "ok": true,
+        "state": "burn_proof_recorded",
+        "verified": false
+      },
+      {
+        "obligation": "obl_a8b4cd9ff46a4348baed126be8a33b8e",
+        "ok": true,
+        "state": "burn_proof_recorded",
+        "verified": false
+      }
+    ]
+  }
+]

@@ -437,6 +437,78 @@ a { color: var(--accent-2); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+/* HoloIO Build canvas dropdown + sheet */
+.build-wrap { position: relative; }
+.build-menu { position: absolute; right: 0; top: 44px; z-index: 80; min-width: 220px; padding: 6px; border-radius: 14px; border: 1px solid var(--border-hi); background: var(--panel); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 2px; }
+.build-menu[hidden] { display: none; }
+.build-menu button { width: 100%; text-align: left; border: none; background: transparent; color: var(--text); font-size: 13px; padding: 9px 10px; border-radius: 9px; }
+.build-menu button:hover { background: var(--hover); }
+.build-menu-sep { height: 1px; background: var(--border); margin: 4px 2px; }
+.build-wrap-overlay { padding: 0; }
+#buildSheet .build-workspace { width: 100vw; height: 100dvh; max-width: none; max-height: none; border-radius: 0; border: none; padding: 0; display: flex; background: #0e0e0f; color: #f3f4f6; overflow: hidden; }
+#buildSheet .build-left { width: 43%; min-width: 340px; max-width: 640px; display: flex; flex-direction: column; background: #0e0e0f; border-right: 1px solid rgba(255,255,255,0.08); min-height: 0; }
+#buildSheet .build-left-head { height: 58px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; position: relative; padding: 0 54px; }
+#buildSheet .build-title-pill { width: min(360px, 100%); height: 36px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #f3f4f6; text-align: center; font-size: 13px; font-weight: 500; outline: none; padding: 0 14px; }
+#buildSheet .build-title-pill:focus { border-color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.07); }
+#buildSheet .build-close { position: absolute; right: 12px; top: 11px; }
+#buildSheet .build-chat { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 20px 18px; display: flex; flex-direction: column; gap: 18px; }
+#buildSheet .bmsg { max-width: 92%; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
+#buildSheet .bmsg.user { align-self: flex-end; background: #2a2a2c; color: #f3f4f6; padding: 10px 16px; border-radius: 22px; max-width: 78%; }
+#buildSheet .bmsg.assistant { align-self: flex-start; color: #ececee; padding: 0 4px; white-space: pre-wrap; }
+#buildSheet .bmsg.assistant a { color: #67e8f9; }
+#buildSheet .bmsg.assistant.building { color: #9aa3b5; display: flex; align-items: center; gap: 8px; }
+#buildSheet .bmsg.assistant.building::after { content: ""; width: 14px; height: 14px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.2); border-top-color: #f3f4f6; animation: bspin 0.8s linear infinite; }
+@keyframes bspin { to { transform: rotate(360deg); } }
+#buildSheet .build-suggestions { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; width: 100%; max-width: 420px; }
+#buildSheet .build-suggestions button { display: flex; align-items: center; gap: 12px; border: none; background: transparent; color: #e8e8ea; font-size: 14px; padding: 10px 6px; border-radius: 12px; text-align: left; }
+#buildSheet .build-suggestions button:hover { background: rgba(255,255,255,0.06); }
+#buildSheet .build-suggestions .sic { width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,0.06); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: #c7d2fe; flex-shrink: 0; }
+#buildSheet .build-composer-wrap { flex-shrink: 0; padding: 10px 14px 14px; }
+#buildSheet .build-composer { display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,0.14); background: #171718; border-radius: 26px; padding: 6px 8px 6px 10px; box-shadow: 0 8px 26px rgba(0,0,0,0.35); }
+#buildSheet .build-composer:focus-within { border-color: rgba(255,255,255,0.32); }
+#buildSheet .build-plus { width: 34px; height: 34px; border-radius: 999px; border: none; background: rgba(255,255,255,0.07); color: #e5e7eb; font-size: 20px; line-height: 1; flex-shrink: 0; }
+#buildSheet .build-prompt { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: #f3f4f6; font-size: 14.5px; padding: 8px 2px; }
+#buildSheet .build-prompt::placeholder { color: #7b7f8a; }
+#buildSheet .build-model-pill { height: 34px; border-radius: 999px; border: none; background: transparent; color: #d4d4d8; font-size: 13px; max-width: 150px; padding: 0 6px; outline: none; }
+#buildSheet .build-model-pill option { background: #171718; color: #f3f4f6; }
+#buildSheet .build-send { width: 34px; height: 34px; border-radius: 999px; border: none; background: #f4f4f5; color: #111113; font-size: 18px; font-weight: 700; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+#buildSheet .build-send:hover { transform: scale(1.05); }
+#buildSheet .build-composer-meta { display: flex; align-items: center; gap: 10px; padding: 8px 10px 0; font-size: 11.5px; color: #8b8f9a; flex-wrap: wrap; }
+#buildSheet .build-opt { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: #8b8f9a; white-space: nowrap; }
+#buildSheet .build-opt input { accent-color: #a7f3d0; }
+#buildSheet .build-status { margin-left: auto; color: #9aa3b5; font-size: 11.5px; text-align: right; }
+#buildSheet .build-right { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #121214; min-height: 0; }
+#buildSheet .build-preview-bar { height: 50px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+#buildSheet .build-pv-left, #buildSheet .build-pv-right { display: flex; align-items: center; gap: 4px; }
+#buildSheet .build-pv-title { font-size: 13px; color: #d4d4d8; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); border-radius: 9px; padding: 6px 34px; white-space: nowrap; }
+#buildSheet .build-tool { height: 30px; min-width: 30px; padding: 0 8px; border-radius: 8px; border: none; background: transparent; color: #c4c7cf; font-size: 12px; }
+#buildSheet .build-tool:hover, #buildSheet .build-tool[aria-pressed="true"] { background: rgba(255,255,255,0.08); color: #fff; }
+#buildSheet .build-stage { flex: 1; min-height: 0; position: relative; background: #171719; }
+#buildSheet .build-stage-preview { position: absolute; inset: 0; display: flex; align-items: stretch; justify-content: center; padding: 10px; }
+#buildSheet .build-stage-preview iframe { width: 100%; height: 100%; border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; background: #fff; }
+#buildSheet .build-stage-preview.mobile iframe { width: min(390px, 100%); }
+#buildSheet .build-stage-code { display: none; position: absolute; inset: 0; padding: 10px; background: #0f1014; }
+#buildSheet .build-stage-code textarea { width: 100%; height: 100%; resize: none; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; background: #0b0d12; color: #dbe4ff; font-family: var(--mono); font-size: 12px; line-height: 1.5; padding: 12px; outline: none; }
+#buildSheet .build-workspace.show-code .build-stage-preview { display: none; }
+#buildSheet .build-workspace.show-code .build-stage-code { display: block; }
+#buildSheet .build-loading { position: absolute; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; background: radial-gradient(ellipse at 50% 85%, #1c1d22 0%, #0f0f11 65%); color: #e5e7eb; font-size: 14px; }
+#buildSheet .build-loading.show { display: flex; }
+#buildSheet .build-loading .persp { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; opacity: 0.35; background-image: linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px); background-size: 46px 26px; transform: perspective(240px) rotateX(52deg); transform-origin: bottom; }
+#buildSheet .build-action-bar { flex-shrink: 0; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 9px 12px; border-top: 1px solid rgba(255,255,255,0.06); background: #121214; }
+#buildSheet .build-chip { height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.03); color: #d4d4d8; font-size: 12px; }
+#buildSheet .build-chip:hover { background: rgba(255,255,255,0.09); color: #fff; }
+#buildSheet .build-chip.primary { background: #f4f4f5; color: #111113; border-color: transparent; font-weight: 600; }
+#buildSheet .build-e2e { font-size: 11.5px; color: #8b8f9a; margin-left: auto; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46%; }
+#buildSheet .build-link-row { display: flex; gap: 6px; align-items: center; padding: 8px 12px 10px; border-top: 1px solid rgba(255,255,255,0.05); background: #121214; }
+#buildSheet .build-link-row[hidden] { display: none; }
+#buildSheet .build-link-input { flex: 1; min-width: 0; height: 32px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: #0c0c0e; color: #cfd6e4; font-family: var(--mono); font-size: 11px; padding: 0 9px; }
+@media (max-width: 860px) {
+  #buildSheet .build-workspace { flex-direction: column; height: 100dvh; }
+  #buildSheet .build-left { width: 100%; min-width: 0; max-width: none; height: 46%; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  #buildSheet .build-right { height: 54%; }
+  #buildSheet .build-pv-title { padding: 6px 14px; }
+}
 </style>
 </head>
 <body>
@@ -482,6 +554,21 @@ a { color: var(--accent-2); }
         <button class="icon-btn" id="exportBtn" aria-label="Export chat" title="Export chat as Markdown">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
         </button>
+        <div class="build-wrap">
+          <button class="pill" id="buildDropdownBtn" aria-haspopup="menu" aria-expanded="false" title="HoloIO Build canvas">
+            <span class="label">Build</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="build-menu" id="buildDropdown" role="menu" hidden>
+            <button type="button" data-build-action="open">Open Canvas</button>
+            <button type="button" data-build-action="new">New Build</button>
+            <div class="build-menu-sep"></div>
+            <button type="button" data-build-action="e2e">Run E2E</button>
+            <button type="button" data-build-action="private">Share Private</button>
+            <button type="button" data-build-action="public">Share Public</button>
+            <button type="button" data-build-action="deploy">Deploy</button>
+          </div>
+        </div>
         <button class="pill" id="modelPill" aria-haspopup="dialog" aria-expanded="false">
           <span class="label" id="modelPillLabel">Auto</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
@@ -552,6 +639,71 @@ a { color: var(--accent-2); }
     <div id="modeOptions"></div>
     <div class="sheet-section">HoloIO graph models</div>
     <div id="modelOptions"></div>
+  </div>
+</div>
+
+
+<div class="sheet-wrap build-wrap-overlay" id="buildSheet" hidden>
+  <div class="sheet build-workspace" role="dialog" aria-modal="true" aria-label="HoloIO Build">
+    <div class="build-left">
+      <div class="build-left-head">
+        <input id="buildTitle" class="build-title-pill" placeholder="Project title" value="HoloIO Build" aria-label="Project title">
+        <button class="icon-btn build-close" id="buildCloseBtn" aria-label="Close build canvas">✕</button>
+      </div>
+      <div class="build-chat" id="buildMessages"></div>
+      <div class="build-composer-wrap">
+        <div class="build-composer">
+          <button class="build-plus" id="buildPlusBtn" type="button" title="Open code editor" aria-label="Open code editor">+</button>
+          <input id="buildPrompt" class="build-prompt" placeholder="Ask, create images, or build anything...">
+          <select id="buildDuration" class="build-model-pill" title="Build compute duration" aria-label="Build compute duration">
+            <option value="run">Build · single run</option>
+            <option value="hour">Build · 1 hour</option>
+            <option value="day">Build · 1 day</option>
+            <option value="week">Build · 1 week</option>
+            <option value="month">Build · 1 month</option>
+          </select>
+          <button class="build-send" id="buildGenerateBtn" type="button" title="Build in isolated compute (curve priced)" aria-label="Build">↑</button>
+        </div>
+        <div class="build-composer-meta">
+          <label class="build-opt"><input type="checkbox" id="buildUseCairn" checked> Attach cairn (optional)</label>
+          <span id="buildStatus" class="build-status">ready</span>
+        </div>
+      </div>
+    </div>
+    <div class="build-right">
+      <div class="build-preview-bar">
+        <div class="build-pv-left">
+          <button class="build-tool" id="buildReloadBtn" type="button" title="Reload preview">⟳</button>
+          <button class="build-tool" id="buildCodeBtn" type="button" aria-pressed="false" title="Toggle code editor">Code</button>
+        </div>
+        <div class="build-pv-title">App preview</div>
+        <div class="build-pv-right">
+          <button class="build-tool" id="buildDesktopBtn" type="button" aria-pressed="true" title="Desktop preview">▭</button>
+          <button class="build-tool" id="buildMobileBtn" type="button" aria-pressed="false" title="Mobile preview">▯</button>
+        </div>
+      </div>
+      <div class="build-stage">
+        <div class="build-stage-preview" id="buildStagePreview">
+          <iframe id="buildPreview" title="Build preview" sandbox="allow-scripts allow-forms allow-popups"></iframe>
+        </div>
+        <div class="build-stage-code">
+          <textarea id="buildHtml" spellcheck="false" placeholder="HTML / CSS / JS"></textarea>
+        </div>
+        <div class="build-loading" id="buildLoading"><div class="persp"></div><div>Building app preview...</div></div>
+      </div>
+      <div class="build-action-bar">
+        <button class="build-chip" id="buildE2eBtn" type="button">Run E2E</button>
+        <button class="build-chip" id="buildPrivateBtn" type="button">Share Private</button>
+        <button class="build-chip" id="buildPublicBtn" type="button">Share Public</button>
+        <button class="build-chip primary" id="buildDeployBtn" type="button">Deploy</button>
+        <span id="buildE2eOut" class="build-e2e">E2E not run yet</span>
+      </div>
+      <div class="build-link-row" id="buildLinkRow" hidden>
+        <input id="buildShareUrl" class="build-link-input" readonly placeholder="Share / deploy link appears here">
+        <button class="build-chip" id="buildCopyBtn" type="button">Copy</button>
+        <button class="build-chip" id="buildOpenBtn" type="button">Open</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -914,7 +1066,8 @@ a { color: var(--accent-2); }
     var modes = [
       { id: "auto", icon: "A", title: "Auto", desc: "Arrow specialist when confident, else graph chat.", tag: "2 credits" },
       { id: "fast", icon: "F", title: "Fast", desc: "Qwen3.5-9B graph chat.", tag: "2 credits" },
-      { id: "cheap", icon: "$", title: "Cheap", desc: "Qwen4-35B-A3B graph chat.", tag: "2 credits" }
+      { id: "cheap", icon: "$", title: "Cheap", desc: "Qwen4-35B-A3B graph chat.", tag: "2 credits" },
+      { id: "build", icon: "B", title: "Build", desc: "Canvas: generate, preview, E2E, share private/public, deploy. Isolated compute, curve priced x duration.", tag: "canvas" }
     ];
     modes.forEach(function (m) {
       var b = document.createElement("button");
@@ -922,11 +1075,18 @@ a { color: var(--accent-2); }
       var ic = document.createElement("span"); ic.className = "opt-icon"; ic.textContent = m.icon;
       var tx = document.createElement("span"); tx.className = "opt-text";
       var tt = document.createElement("span"); tt.className = "opt-title"; tt.textContent = m.title;
-      var tg = document.createElement("span"); tg.className = "tag" + (m.id === "free" || m.id === "fast" ? " green" : m.id === "cheap" ? " amber" : ""); tg.textContent = m.tag; tt.appendChild(tg);
+      var tg = document.createElement("span"); tg.className = "tag" + (m.id === "free" || m.id === "fast" || m.id === "build" ? " green" : m.id === "cheap" ? " amber" : ""); tg.textContent = m.tag; tt.appendChild(tg);
       var ds = document.createElement("span"); ds.className = "opt-desc"; ds.textContent = m.desc;
       tx.appendChild(tt); tx.appendChild(ds); b.appendChild(ic); b.appendChild(tx);
       if (mode === m.id) { var ck = document.createElement("span"); ck.className = "opt-check"; ck.textContent = "✓"; b.appendChild(ck); }
-      b.onclick = function () { setMode(m.id); closeSheet("modelSheet"); promptEl.focus(); };
+      b.onclick = function () {
+        if (m.id === "build") {
+          closeSheet("modelSheet");
+          if (window.__holoioOpenBuild) window.__holoioOpenBuild(); else location.href = "/build";
+          return;
+        }
+        setMode(m.id); closeSheet("modelSheet"); promptEl.focus();
+      };
       modeWrap.appendChild(b);
     });
     var modelWrap = $("modelOptions");
@@ -2388,6 +2548,191 @@ a { color: var(--accent-2); }
   loadModels();
   checkSavedKey();
   setTimeout(function () { promptEl.focus(); }, 80);
+})();
+</script>
+
+<script>
+(function () {
+  var DEFAULT_HTML = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HoloIO Build</title><style>body{font-family:system-ui,sans-serif;margin:24px;background:#0b0d12;color:#f3f4f6;line-height:1.5}h1{letter-spacing:-0.02em}button{padding:9px 14px;border-radius:10px;border:1px solid #34405a;background:#171c28;color:#f3f4f6;cursor:pointer}code{color:#67e8f9}</style></head><body><h1>HoloIO Build</h1><p>A tiny canvas app. Edit or generate, run E2E, share private/public, deploy.</p><button id="b">Clicks: <span id="c">0</span></button><p><code>isolated build sandbox</code></p><script>let n=0;document.getElementById("b").onclick=function(){n++;document.getElementById("c").textContent=String(n)};<\/script></body></html>';
+  var STORE = "holoio_build_canvas_v1";
+  function E(id) { return document.getElementById(id); }
+  function newId() { return "b-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+  function b64uEncode(str) { var bytes = new TextEncoder().encode(str), bin = ""; for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function b64uDecode(s) { s = String(s || "").replace(/-/g, "+").replace(/_/g, "/"); var bin = atob(s + "=".repeat((4 - s.length % 4) % 4)), bytes = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
+  function loadState() { try { var j = JSON.parse(localStorage.getItem(STORE) || "null"); if (j && typeof j.html === "string") return j; } catch (e) {} return null; }
+  function saveState() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+  var state = loadState() || { v: 1, id: newId(), title: "HoloIO Build", html: DEFAULT_HTML, e2e: null, messages: [] };
+  if (!Array.isArray(state.messages)) state.messages = [];
+  var buildSheet = E("buildSheet"), dropdown = E("buildDropdown"), dropBtn = E("buildDropdownBtn"), htmlEl = E("buildHtml"), previewEl = E("buildPreview"), titleEl = E("buildTitle"), promptEl = E("buildPrompt"), durationEl = E("buildDuration"), useCairnEl = E("buildUseCairn"), statusEl = E("buildStatus"), e2eEl = E("buildE2eOut"), shareEl = E("buildShareUrl"), messagesEl = E("buildMessages"), loadingEl = E("buildLoading"), linkRowEl = E("buildLinkRow"), workspaceEl = buildSheet.querySelector(".build-workspace"), stagePreviewEl = E("buildStagePreview"), codeBtn = E("buildCodeBtn");
+  if (!buildSheet || !htmlEl) return;
+  titleEl.value = state.title || "HoloIO Build";
+  htmlEl.value = state.html || DEFAULT_HTML;
+  function setStatus(t) { if (statusEl) statusEl.textContent = t; }
+  function syncState() { state.title = (titleEl.value || "HoloIO Build").slice(0, 80); state.html = htmlEl.value || ""; state.id = state.id || newId(); saveState(); }
+  function renderChat() {
+    if (!messagesEl) return;
+    messagesEl.replaceChildren();
+    if (!state.messages.length) {
+      var greet = document.createElement("div"); greet.className = "bmsg assistant"; greet.textContent = "Hi. What do you want to build?"; messagesEl.appendChild(greet);
+      var sug = document.createElement("div"); sug.className = "build-suggestions";
+      [["Game of Life", "cell grid"], ["Synth keyboard", "piano keys"], ["Product viewer", "image card"], ["Kanban board", "drag columns"], ["Space shooter", "canvas arcade"], ["Particle field", "animated points"]].forEach(function (x) {
+        var b = document.createElement("button"); b.type = "button";
+        var ic = document.createElement("span"); ic.className = "sic"; ic.textContent = x[0].slice(0, 1);
+        var tx = document.createElement("span"); tx.textContent = x[0] + " - " + x[1];
+        b.appendChild(ic); b.appendChild(tx);
+        b.onclick = function () { promptEl.value = "Build a " + x[0] + " app: " + x[1] + ". Single file HTML, inline CSS and JS, polished dark UI."; generateBuild(); };
+        sug.appendChild(b);
+      });
+      messagesEl.appendChild(sug);
+      return;
+    }
+    state.messages.forEach(function (m) {
+      var el = document.createElement("div");
+      el.className = "bmsg " + (m.role === "user" ? "user" : "assistant") + (m.building ? " building" : "");
+      el.textContent = m.content || "";
+      messagesEl.appendChild(el);
+    });
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+  function pushMessage(role, content, building) {
+    state.messages.push({ role: role, content: content, building: !!building });
+    if (state.messages.length > 40) state.messages = state.messages.slice(-40);
+    saveState(); renderChat();
+  }
+  function withHarness(html) {
+    var harness = '<script>(function(){function send(o){try{parent.postMessage(Object.assign({type:"holoio-build-e2e"},o),"*")}catch(e){}}window.addEventListener("error",function(e){send({error:String(e.message||e)})});window.addEventListener("load",function(){setTimeout(function(){try{var c={title:!!(document.title&&document.title.trim()),body:!!(document.body&&document.body.innerText.trim().length>0),interactive:document.querySelectorAll("button,a,input,textarea,select").length};send({checks:c,title:document.title,text_len:document.body?document.body.innerText.length:0})}catch(e){send({error:String(e.message||e)})}},220)});})();<\/script>';
+    if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, function (m) { return m + harness; });
+    if (/<html[^>]*>/i.test(html)) return html.replace(/<html[^>]*>/i, function (m) { return m + "<head>" + harness + "</head>"; });
+    return "<!doctype html><html><head><meta charset=\"utf-8\"><title>HoloIO Build</title>" + harness + "</head><body>" + html + "</body></html>";
+  }
+  function renderPreview() { try { previewEl.srcdoc = withHarness(htmlEl.value || DEFAULT_HTML); } catch (e) {} }
+  var renderTimer = null;
+  htmlEl.addEventListener("input", function () { clearTimeout(renderTimer); renderTimer = setTimeout(function () { syncState(); renderPreview(); }, 280); });
+  titleEl.addEventListener("input", syncState);
+  function copyTextSafe(t) { try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t); } catch (e) {} }
+  function showE2E(res) {
+    var c = (res && res.checks) || {};
+    var passed = Object.keys(c).filter(function (k) { return !!c[k]; }).length, total = Object.keys(c).length || 0;
+    var ok = !!(res && res.ok);
+    if (e2eEl) e2eEl.textContent = (ok ? "E2E PASS" : "E2E FAIL") + " · title " + (c.title ? "✓" : "✗") + " · body " + (c.body ? "✓" : "✗") + " · interactive " + (c.interactive || 0) + (res && res.error ? " · " + res.error : "") + " (" + passed + "/" + total + ")";
+    state.e2e = { ok: ok, checks: c, passed: passed, total: total, error: res && res.error || null };
+    saveState();
+    return state.e2e;
+  }
+  function runE2E() {
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish(r) { if (done) return; done = true; resolve(r); }
+      function handler(ev) {
+        if (!ev.data || ev.data.type !== "holoio-build-e2e") return;
+        if (ev.source !== previewEl.contentWindow) return;
+        window.removeEventListener("message", handler);
+        if (ev.data.error) finish({ ok: false, checks: { title: false, body: false, interactive: 0 }, error: String(ev.data.error) });
+        else { var c = ev.data.checks || {}; finish({ ok: !!(c.title && c.body), checks: c, title: ev.data.title || "", text_len: ev.data.text_len || 0 }); }
+      }
+      window.addEventListener("message", handler);
+      renderPreview();
+      setTimeout(function () { window.removeEventListener("message", handler); finish({ ok: false, checks: { title: false, body: false, interactive: 0 }, error: "sandbox timeout" }); }, 2600);
+    });
+  }
+  async function runE2EFromUI() { setStatus("Running sandboxed E2E..."); var r = await runE2E(); showE2E(r); setStatus(r.ok ? "E2E passed" : "E2E failed"); return r; }
+  async function generateBuild() {
+    var prompt = (promptEl.value || "").trim();
+    if (!prompt) { setStatus("Type a prompt first"); promptEl.focus(); return; }
+    syncState();
+    pushMessage("user", prompt);
+    promptEl.value = "";
+    var idx = state.messages.length;
+    pushMessage("assistant", "Building in isolated compute...", true);
+    if (loadingEl) loadingEl.classList.add("show");
+    setStatus("Building in isolated compute (curve priced)...");
+    try {
+      var r = await fetch("/api/build/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt: prompt, html: state.html, title: state.title, duration: durationEl.value || "run", build_id: state.id }) });
+      var j = await r.json();
+      if (!r.ok || !j.ok) {
+        if (loadingEl) loadingEl.classList.remove("show");
+        state.messages[idx] = { role: "assistant", content: (r.status === 402 || j.error === "build_compute_requires_prepaid_key") ? "Connect a Holosol prepaid key to run isolated build compute. You can still edit code, Run E2E, Share, or Deploy the current preview." : (j.message || j.error || ("Build error HTTP " + r.status)) };
+        saveState(); renderChat(); setStatus("ready"); return;
+      }
+      state.id = j.build_id || state.id; state.html = j.html; state.title = j.title || state.title; htmlEl.value = state.html; titleEl.value = state.title; saveState(); renderPreview();
+      var offer = j.compute_offer ? (" · " + j.compute_offer.provider + " $" + j.compute_offer.price_usd + "/" + j.compute_offer.duration) : "";
+      state.messages[idx] = { role: "assistant", content: "Built " + (state.title || "app") + " in an isolated sandbox. " + j.charged_credits + " credits charged (curve " + j.charge.base_curve_credits + " x" + j.charge.duration_multiplier + ")" + offer + "." };
+      saveState(); renderChat();
+      if (loadingEl) loadingEl.classList.remove("show");
+      setStatus("Built isolated · " + j.charged_credits + " cr charged" + offer);
+      var e = await runE2E(); showE2E(e);
+    } catch (e) { if (loadingEl) loadingEl.classList.remove("show"); state.messages[idx] = { role: "assistant", content: "Build compute error: " + (e && e.message || e) }; saveState(); renderChat(); setStatus("Build compute error"); }
+  }
+  async function shareBuild(visibility, action) {
+    syncState();
+    setStatus("Running E2E before " + (action === "deploy" ? "deploy" : "share") + "...");
+    var e2e = await runE2E(); showE2E(e2e);
+    var payload = { v: 1, id: state.id, title: state.title, html: state.html, e2e: state.e2e };
+    var b = b64uEncode(JSON.stringify(payload));
+    var url = location.origin + "/build#b=" + b + "&v=" + visibility + (action === "deploy" ? "&deploy=1" : "");
+    var note = visibility === "private" ? "Private link copied" : (action === "deploy" ? "Deployed" : "Public link copied");
+    if (useCairnEl && useCairnEl.checked && visibility !== "private") {
+      try {
+        setStatus("Optional cairn attach...");
+        var r = await fetch("/api/build/cairn", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ build_id: state.id, title: state.title, html: state.html, visibility: visibility, action: action, e2e: { ok: e2e.ok, checks: e2e.checks, passed: state.e2e ? state.e2e.passed : 0, total: state.e2e ? state.e2e.total : 0 }, use_cairn: true }) });
+        var j = await r.json();
+        if (j && j.ok && j.cairn_used && j.cairn_hash) { url += "&cairn=" + encodeURIComponent(j.cairn_hash); note += " + cairn " + String(j.cairn_hash).slice(0, 10); }
+        else if (j && j.cairn_error) { note += " (cairn optional skipped)"; }
+      } catch (e) { note += " (cairn optional offline)"; }
+    }
+    shareEl.value = url; if (linkRowEl) linkRowEl.hidden = false; copyTextSafe(url); setStatus(note + " · link ready");
+    pushMessage("assistant", (e2e.ok ? "E2E PASS. " : "E2E FAIL. ") + note + ". Link ready: " + url.slice(0, 140) + (url.length > 140 ? "..." : ""));
+    return url;
+  }
+  function newBuild() { state = { v: 1, id: newId(), title: "HoloIO Build", html: DEFAULT_HTML, e2e: null, messages: [] }; titleEl.value = state.title; htmlEl.value = state.html; if (shareEl) shareEl.value = ""; if (linkRowEl) linkRowEl.hidden = true; if (e2eEl) e2eEl.textContent = "E2E not run yet"; saveState(); renderPreview(); renderChat(); setStatus("New build ready"); }
+  function openCanvas() { buildSheet.hidden = false; renderChat(); renderPreview(); setStatus("ready"); setTimeout(function () { try { promptEl.focus(); } catch (e) {} }, 30); }
+  window.__holoioOpenBuild = openCanvas;
+  function closeCanvas() { buildSheet.hidden = true; }
+  function closeMenu() { dropdown.hidden = true; dropBtn.setAttribute("aria-expanded", "false"); }
+  dropBtn.addEventListener("click", function (ev) { ev.stopPropagation(); var open = dropdown.hidden; dropdown.hidden = !open; dropBtn.setAttribute("aria-expanded", open ? "true" : "false"); });
+  document.addEventListener("click", function (ev) { if (!dropdown.hidden && !ev.target.closest(".build-wrap")) closeMenu(); });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { closeMenu(); closeCanvas(); } });
+  dropdown.querySelectorAll("[data-build-action]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var act = btn.getAttribute("data-build-action"); closeMenu(); openCanvas();
+      if (act === "new") newBuild(); else if (act === "e2e") runE2EFromUI(); else if (act === "private") shareBuild("private", "share"); else if (act === "public") shareBuild("public", "share"); else if (act === "deploy") shareBuild("public", "deploy");
+    });
+  });
+  E("buildCloseBtn").addEventListener("click", closeCanvas);
+  E("buildGenerateBtn").addEventListener("click", generateBuild);
+  E("buildE2eBtn").addEventListener("click", runE2EFromUI);
+  E("buildPrivateBtn").addEventListener("click", function () { shareBuild("private", "share"); });
+  E("buildPublicBtn").addEventListener("click", function () { shareBuild("public", "share"); });
+  E("buildDeployBtn").addEventListener("click", function () { shareBuild("public", "deploy"); });
+  E("buildCopyBtn").addEventListener("click", function () { if (shareEl.value) { copyTextSafe(shareEl.value); setStatus("Link copied"); } });
+  E("buildOpenBtn").addEventListener("click", function () { if (shareEl.value) window.open(shareEl.value, "_blank", "noopener"); });
+  E("buildReloadBtn").addEventListener("click", renderPreview);
+  function setCodeView(on) {
+    if (!workspaceEl) return;
+    workspaceEl.classList.toggle("show-code", !!on);
+    if (codeBtn) { codeBtn.setAttribute("aria-pressed", on ? "true" : "false"); codeBtn.textContent = on ? "Preview" : "Code"; }
+  }
+  setCodeView(false);
+  codeBtn.addEventListener("click", function () { setCodeView(!workspaceEl.classList.contains("show-code")); });
+  E("buildPlusBtn").addEventListener("click", function () { setCodeView(!workspaceEl.classList.contains("show-code")); });
+  function setMobile(on) { if (!stagePreviewEl) return; stagePreviewEl.classList.toggle("mobile", !!on); E("buildMobileBtn").setAttribute("aria-pressed", on ? "true" : "false"); E("buildDesktopBtn").setAttribute("aria-pressed", on ? "false" : "true"); }
+  E("buildDesktopBtn").addEventListener("click", function () { setMobile(false); });
+  E("buildMobileBtn").addEventListener("click", function () { setMobile(true); });
+  promptEl.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); generateBuild(); } });
+  (function initFromHash() {
+    var h = location.hash || "";
+    var m = h.match(/[#&]b=([^&]+)/);
+    if (!m) return;
+    try {
+      var data = JSON.parse(b64uDecode(m[1]));
+      if (!data || typeof data.html !== "string") return;
+      state = { v: 1, id: data.id || newId(), title: data.title || "Shared build", html: data.html, e2e: data.e2e || null, messages: [] };
+      titleEl.value = state.title; htmlEl.value = state.html; saveState(); openCanvas();
+      pushMessage("assistant", "Shared build loaded" + (/[#&]deploy=1/.test(h) ? " · deployed" : "") + (/[#&]cairn=/.test(h) ? " · cairn anchored" : "") + ".");
+      if (state.e2e) showE2E(state.e2e);
+    } catch (e) {}
+  })();
+  renderChat();
 })();
 </script>
 </body>

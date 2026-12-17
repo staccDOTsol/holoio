@@ -1,0 +1,1518 @@
+{
+  "schema": "holoio/holoio2-exactness-report/1",
+  "generated_utc": "2026-12-17T20:06:44.933895+00:00",
+  "worker": "w48_holoio2_exact_onnx",
+  "task": "Audit G15 / exactness beyond HoloIO-1 and ONNX parity path",
+  "environment": {
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "platform": "linux",
+    "cwd": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx",
+    "has_mlx": false,
+    "has_torch": false,
+    "onnx_dependencies_ok": true
+  },
+  "checkpoint_inventory": {
+    "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/model.safetensors": {
+      "path": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/model.safetensors",
+      "exists": true,
+      "bytes": 26417386,
+      "sha256": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+      "format_meta": "holoio-1",
+      "rung_meta": null,
+      "step_meta": "15500",
+      "corpus_meta": null,
+      "phase_meta": "phase1 mac1 8000 + phase2 mac2 4000 + polish mac1 1500 + polish2 mac1 2000",
+      "config": {
+        "vocab_size": 272,
+        "dim": 256,
+        "n_layers": 6,
+        "n_heads": 4,
+        "n_kv_heads": 4,
+        "ff_dim": 768,
+        "max_len": 128,
+        "rope_base": 10000.0
+      },
+      "tensor_count": 79,
+      "model_tensor_count": 57,
+      "model_params": 5254400,
+      "has_circuits": true,
+      "has_hologram": true,
+      "has_delta_ram": true,
+      "inferred_class": "holoio-1"
+    },
+    "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio-1.safetensors": {
+      "path": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio-1.safetensors",
+      "exists": false
+    },
+    "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio1.safetensors": {
+      "path": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio1.safetensors",
+      "exists": false
+    },
+    "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/hf_upload/HoloIO-1/model.safetensors": {
+      "path": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/hf_upload/HoloIO-1/model.safetensors",
+      "exists": false
+    },
+    "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/hf_upload/HoloIO-2/model.safetensors": {
+      "path": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/hf_upload/HoloIO-2/model.safetensors",
+      "exists": false
+    },
+    "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/holoio2_snapshot.safetensors": {
+      "path": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/holoio2_snapshot.safetensors",
+      "exists": false
+    },
+    "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio2_snapshot.safetensors": {
+      "path": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio2_snapshot.safetensors",
+      "exists": false
+    },
+    "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio2_polished.safetensors": {
+      "path": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio2_polished.safetensors",
+      "exists": false
+    },
+    "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio2_polish2.safetensors": {
+      "path": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio2_polish2.safetensors",
+      "exists": false
+    },
+    "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio2_amd_polish.safetensors": {
+      "path": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio2_amd_polish.safetensors",
+      "exists": false
+    },
+    "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio2_amd_polish2.safetensors": {
+      "path": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio2_amd_polish2.safetensors",
+      "exists": false
+    },
+    "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio-1-onnx/model.safetensors": {
+      "path": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/results/holoio-1-onnx/model.safetensors",
+      "exists": false
+    }
+  },
+  "holoio2_checkpoint_found": false,
+  "holoio1_checkpoint_found": true,
+  "claims": {
+    "holoio2_seed7007": {
+      "model": "HoloIO-2",
+      "checkpoint_reported": "polish2, model sha a25e76de... (SPEC_HOLOIO.md), HF staccs/HoloIO-2 0304aee87097 (REPORT.md)",
+      "seed": 7007,
+      "ok": 394,
+      "n": 436,
+      "reported_overall": 0.9037,
+      "reported_pct_text": "394/436 = 90.37%",
+      "reported_weak_tasks": {
+        "ctx": "19/40",
+        "dns_q": "20/40",
+        "echo": "39/40"
+      },
+      "sources": [
+        "README.md",
+        "REPORT.md",
+        "SPEC_HOLOIO.md",
+        "REBUILD.md",
+        "REBUILD_v2.md"
+      ],
+      "expected_evidence_files": [
+        "results/eval_holoio2_seed7007.json",
+        "evidence/eval_holoio2_seed7007.json"
+      ],
+      "notes": "README line 175 says fresh seed 7007 headline 394/436, ctx 19/40 dns_q 20/40 echo 39/40.",
+      "computed_overall": 0.90367,
+      "computed_pct": 90.367,
+      "arithmetic_consistent": true,
+      "evidence_files_present": {
+        "results/eval_holoio2_seed7007.json": false,
+        "evidence/eval_holoio2_seed7007.json": false
+      },
+      "evidence_available": false,
+      "local_recompute": {
+        "status": "skipped_checkpoint_missing",
+        "verified": false,
+        "measured_exact_rate": null,
+        "reason": "no HoloIO-2 (14,371,200 model-param) safetensors checkpoint in template"
+      }
+    },
+    "holoio2_seed3003": {
+      "model": "HoloIO-2",
+      "checkpoint_reported": "polish2 re-eval (README/REPORT); SPEC@e2f5edb pre-polish also 89.68% (ctx 20/40, dns_q 17/40)",
+      "seed": 3003,
+      "ok": 391,
+      "n": 436,
+      "reported_overall": 0.8968,
+      "reported_pct_text": "391/436 = 89.68%",
+      "reported_weak_tasks": {
+        "ctx": "20/40",
+        "dns_q": "17/40 (pre-polish SPEC)"
+      },
+      "sources": [
+        "README.md",
+        "REPORT.md",
+        "SPEC.md",
+        "SPEC_HOLOIO.md",
+        "REBUILD.md",
+        "REBUILD_v2.md"
+      ],
+      "expected_evidence_files": [
+        "results/eval_holoio2_seed3003.json",
+        "evidence/eval_holoio2_seed3003.json"
+      ],
+      "notes": "Arithmetic matches 391/436=0.896789 -> 89.68%. SPEC also calls 89.68% the @e2f5edb pre-polish score; the seed/checkpoint pairing differs across docs, recorded as a provenance ambiguity.",
+      "computed_overall": 0.896789,
+      "computed_pct": 89.6789,
+      "arithmetic_consistent": true,
+      "evidence_files_present": {
+        "results/eval_holoio2_seed3003.json": false,
+        "evidence/eval_holoio2_seed3003.json": false
+      },
+      "evidence_available": false,
+      "local_recompute": {
+        "status": "skipped_checkpoint_missing",
+        "verified": false,
+        "measured_exact_rate": null,
+        "reason": "no HoloIO-2 (14,371,200 model-param) safetensors checkpoint in template"
+      }
+    },
+    "holoio2_seed8008": {
+      "model": "HoloIO-2",
+      "checkpoint_reported": "same seed as HoloIO-3 baseline",
+      "seed": 8008,
+      "ok": 394,
+      "n": 436,
+      "reported_overall": 0.9037,
+      "reported_pct_text": "394/436 = 90.37%",
+      "reported_per_task": {
+        "ack": [
+          40,
+          40
+        ],
+        "bt_ext": [
+          40,
+          40
+        ],
+        "bt_hs": [
+          40,
+          40
+        ],
+        "bt_msg": [
+          36,
+          36
+        ],
+        "echo": [
+          40,
+          40
+        ],
+        "frame": [
+          39,
+          40
+        ],
+        "http_req": [
+          39,
+          40
+        ],
+        "http_resp": [
+          39,
+          40
+        ],
+        "tracker": [
+          40,
+          40
+        ],
+        "ctx": [
+          16,
+          40
+        ],
+        "dns_q": [
+          25,
+          40
+        ]
+      },
+      "sources": [
+        "README.md",
+        "REPORT.md",
+        "SPEC_HOLOIO.md"
+      ],
+      "expected_evidence_files": [
+        "results/eval_holoio2_seed8008.json"
+      ],
+      "notes": "README/REPORT say seed 8008 and seed 7007 are distinct held-out sets (860/872 items differ, 1 overlap) even though both score 394/436.",
+      "computed_overall": 0.90367,
+      "computed_pct": 90.367,
+      "arithmetic_consistent": true,
+      "evidence_files_present": {
+        "results/eval_holoio2_seed8008.json": false
+      },
+      "evidence_available": false,
+      "per_task_sums": {
+        "ok": 394,
+        "n": 436,
+        "matches_overall": true
+      },
+      "local_recompute": {
+        "status": "skipped_checkpoint_missing",
+        "verified": false,
+        "measured_exact_rate": null,
+        "reason": "no HoloIO-2 (14,371,200 model-param) safetensors checkpoint in template"
+      }
+    },
+    "holoio1_eval_final_seed3003": {
+      "model": "HoloIO-1",
+      "checkpoint_reported": "results/holoio-1.safetensors step 19500",
+      "seed": 3003,
+      "ok": 276,
+      "n": 276,
+      "reported_overall": 1.0,
+      "reported_pct_text": "276/276 = 100.00% (v1 7 tasks)",
+      "sources": [
+        "results/eval_final.json"
+      ],
+      "expected_evidence_files": [
+        "results/eval_final.json"
+      ],
+      "notes": "Evidence JSON exists in template but its referenced checkpoint results/holoio-1.safetensors is absent and root model.safetensors is meta step 15500 (different provenance).",
+      "computed_overall": 1.0,
+      "computed_pct": 100.0,
+      "arithmetic_consistent": true,
+      "evidence_parsed": {
+        "results/eval_final.json": {
+          "keys": [
+            "ablations",
+            "checkpoint",
+            "elapsed_s",
+            "heldout_byte_loss",
+            "heldout_exact",
+            "meta",
+            "params"
+          ],
+          "heldout_seed": null
+        }
+      },
+      "evidence_files_present": {
+        "results/eval_final.json": true
+      },
+      "evidence_available": true,
+      "local_recompute": {
+        "status": "evidence_only",
+        "verified_against_available_checkpoint": false,
+        "reason": "eval_final.json references results/holoio-1.safetensors (meta step 19500); template root model.safetensors is meta step 15500 (sha 4cad7640...)"
+      }
+    }
+  },
+  "stress_recompute": {
+    "results/e2e/stress_holoio1_mac1_24gb.json": {
+      "exists": true,
+      "kind": "stress",
+      "backend_info": {
+        "name": "mac1",
+        "format": "holoio-1",
+        "backend": "mlx",
+        "params": 5254400,
+        "step": 15500,
+        "corpus": null,
+        "has_circuits": null,
+        "has_holo": null
+      },
+      "levels": 5,
+      "total_ok": 320,
+      "total_requests": 320,
+      "computed_exact_rate": 1.0,
+      "all_level_rates_consistent": true,
+      "level_checks": [
+        {
+          "concurrency": 1,
+          "ok": 64,
+          "requests": 64,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 4,
+          "ok": 64,
+          "requests": 64,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 16,
+          "ok": 64,
+          "requests": 64,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 32,
+          "ok": 64,
+          "requests": 64,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 64,
+          "ok": 64,
+          "requests": 64,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        }
+      ]
+    },
+    "results/e2e/stress_holoio1_mac2_36gb.json": {
+      "exists": true,
+      "kind": "stress",
+      "backend_info": {
+        "name": "mac2",
+        "format": "holoio-1",
+        "backend": "mlx",
+        "params": 5254400,
+        "step": 15500,
+        "corpus": null,
+        "has_circuits": null,
+        "has_holo": null
+      },
+      "levels": 5,
+      "total_ok": 319,
+      "total_requests": 320,
+      "computed_exact_rate": 0.996875,
+      "all_level_rates_consistent": true,
+      "level_checks": [
+        {
+          "concurrency": 1,
+          "ok": 63,
+          "requests": 64,
+          "computed_exact_rate": 0.9844,
+          "reported_exact_rate": 0.9844,
+          "consistent": true,
+          "failed": 1,
+          "sample_errors": [
+            "TimeoutError: timed out"
+          ]
+        },
+        {
+          "concurrency": 4,
+          "ok": 64,
+          "requests": 64,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 16,
+          "ok": 64,
+          "requests": 64,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 32,
+          "ok": 64,
+          "requests": 64,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 64,
+          "ok": 64,
+          "requests": 64,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        }
+      ]
+    },
+    "results/e2e/stress_holoio1_amd_128gb.json": {
+      "exists": true,
+      "kind": "stress",
+      "backend_info": {
+        "name": "amd",
+        "format": "holoio-1",
+        "backend": "numpy",
+        "params": 5254400,
+        "step": 15500,
+        "corpus": null,
+        "has_circuits": null,
+        "has_holo": null
+      },
+      "levels": 5,
+      "total_ok": 240,
+      "total_requests": 240,
+      "computed_exact_rate": 1.0,
+      "all_level_rates_consistent": true,
+      "level_checks": [
+        {
+          "concurrency": 1,
+          "ok": 48,
+          "requests": 48,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 4,
+          "ok": 48,
+          "requests": 48,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 16,
+          "ok": 48,
+          "requests": 48,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 32,
+          "ok": 48,
+          "requests": 48,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 64,
+          "ok": 48,
+          "requests": 48,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        }
+      ]
+    },
+    "results/e2e/stress_amd_vulkan.json": {
+      "exists": true,
+      "kind": "stress",
+      "backend_info": {
+        "name": null,
+        "format": null,
+        "backend": null,
+        "params": null,
+        "step": null,
+        "corpus": null,
+        "has_circuits": null,
+        "has_holo": null
+      },
+      "levels": 6,
+      "total_ok": 600,
+      "total_requests": 600,
+      "computed_exact_rate": 1.0,
+      "all_level_rates_consistent": true,
+      "level_checks": [
+        {
+          "concurrency": 1,
+          "ok": 100,
+          "requests": 100,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 4,
+          "ok": 100,
+          "requests": 100,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 8,
+          "ok": 100,
+          "requests": 100,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 16,
+          "ok": 100,
+          "requests": 100,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 32,
+          "ok": 100,
+          "requests": 100,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        },
+        {
+          "concurrency": 64,
+          "ok": 100,
+          "requests": 100,
+          "computed_exact_rate": 1.0,
+          "reported_exact_rate": 1.0,
+          "consistent": true,
+          "failed": 0,
+          "sample_errors": []
+        }
+      ]
+    },
+    "results/e2e/stress_holoio2_mac1_24gb.json": {
+      "exists": true,
+      "kind": "stress",
+      "backend_info": {
+        "name": "mac1-h2",
+        "format": "holoio-1",
+        "backend": "mlx",
+        "params": 14371200,
+        "step": 10000,
+        "corpus": "v2",
+        "has_circuits": true,
+        "has_holo": true
+      },
+      "levels": 5,
+      "total_ok": 304,
+      "total_requests": 320,
+      "computed_exact_rate": 0.95,
+      "all_level_rates_consistent": true,
+      "level_checks": [
+        {
+          "concurrency": 1,
+          "ok": 63,
+          "requests": 64,
+          "computed_exact_rate": 0.9844,
+          "reported_exact_rate": 0.9844,
+          "consistent": true,
+          "failed": 1,
+          "sample_errors": [
+            "mismatch task=ctx out_hex=14375488"
+          ]
+        },
+        {
+          "concurrency": 4,
+          "ok": 61,
+          "requests": 64,
+          "computed_exact_rate": 0.9531,
+          "reported_exact_rate": 0.9531,
+          "consistent": true,
+          "failed": 3,
+          "sample_errors": [
+            "mismatch task=dns_q out_hex=06716f7664726f0775667a6b626e78056a6b7670766200",
+            "mismatch task=ctx out_hex=b40e27b0",
+            "mismatch task=dns_q out_hex=09756f74666b63646c6a04787569666203617a7100"
+          ]
+        },
+        {
+          "concurrency": 16,
+          "ok": 61,
+          "requests": 64,
+          "computed_exact_rate": 0.9531,
+          "reported_exact_rate": 0.9531,
+          "consistent": true,
+          "failed": 3,
+          "sample_errors": [
+            "mismatch task=dns_q out_hex=0769666f64636b790771776c67616b7204717863626e05616d6c7000",
+            "mismatch task=ctx out_hex=5ffea8b9",
+            "mismatch task=ctx out_hex=08ba136a"
+          ]
+        },
+        {
+          "concurrency": 32,
+          "ok": 61,
+          "requests": 64,
+          "computed_exact_rate": 0.9531,
+          "reported_exact_rate": 0.9531,
+          "consistent": true,
+          "failed": 3,
+          "sample_errors": [
+            "mismatch task=dns_q out_hex=02666f017007686a63636b686805737a70747a6b00",
+            "mismatch task=ctx out_hex=6af36e23",
+            "mismatch task=ctx out_hex=e33f5063"
+          ]
+        },
+        {
+          "concurrency": 64,
+          "ok": 58,
+          "requests": 64,
+          "computed_exact_rate": 0.9062,
+          "reported_exact_rate": 0.9062,
+          "consistent": true,
+          "failed": 6,
+          "sample_errors": [
+            "mismatch task=ctx out_hex=69c85e3f",
+            "mismatch task=dns_q out_hex=01760674717a736900",
+            "mismatch task=dns_q out_hex=066c657a6e6863096b6266666d626a716d086675617270647700",
+            "mismatch task=dns_q out_hex=0963657667616c76697a076f7778676e7a06666861676c6e00",
+            "mismatch task=ctx out_hex=8da7c1ef"
+          ]
+        }
+      ]
+    },
+    "results/e2e/stress_holoio2_mac2_36gb.json": {
+      "exists": true,
+      "kind": "stress",
+      "backend_info": {
+        "name": "mac2-h2",
+        "format": "holoio-1",
+        "backend": "mlx",
+        "params": 14371200,
+        "step": 10000,
+        "corpus": "v2",
+        "has_circuits": true,
+        "has_holo": true
+      },
+      "levels": 5,
+      "total_ok": 304,
+      "total_requests": 320,
+      "computed_exact_rate": 0.95,
+      "all_level_rates_consistent": true,
+      "level_checks": [
+        {
+          "concurrency": 1,
+          "ok": 63,
+          "requests": 64,
+          "computed_exact_rate": 0.9844,
+          "reported_exact_rate": 0.9844,
+          "consistent": true,
+          "failed": 1,
+          "sample_errors": [
+            "mismatch task=ctx out_hex=14375488"
+          ]
+        },
+        {
+          "concurrency": 4,
+          "ok": 61,
+          "requests": 64,
+          "computed_exact_rate": 0.9531,
+          "reported_exact_rate": 0.9531,
+          "consistent": true,
+          "failed": 3,
+          "sample_errors": [
+            "mismatch task=dns_q out_hex=06716f7664726f0775667a6b626e78056a6b7670766200",
+            "mismatch task=ctx out_hex=b40e27b0",
+            "mismatch task=dns_q out_hex=09756f74666b63646c6a04787569666203617a7100"
+          ]
+        },
+        {
+          "concurrency": 16,
+          "ok": 61,
+          "requests": 64,
+          "computed_exact_rate": 0.9531,
+          "reported_exact_rate": 0.9531,
+          "consistent": true,
+          "failed": 3,
+          "sample_errors": [
+            "mismatch task=dns_q out_hex=0769666f64636b790771776c67616b7204717863626e05616d6c7000",
+            "mismatch task=ctx out_hex=5ffea8b9",
+            "mismatch task=ctx out_hex=08ba136a"
+          ]
+        },
+        {
+          "concurrency": 32,
+          "ok": 61,
+          "requests": 64,
+          "computed_exact_rate": 0.9531,
+          "reported_exact_rate": 0.9531,
+          "consistent": true,
+          "failed": 3,
+          "sample_errors": [
+            "mismatch task=ctx out_hex=6af36e23",
+            "mismatch task=dns_q out_hex=02666f017007686a63636b686805737a70747a6b00",
+            "mismatch task=ctx out_hex=e33f5063"
+          ]
+        },
+        {
+          "concurrency": 64,
+          "ok": 58,
+          "requests": 64,
+          "computed_exact_rate": 0.9062,
+          "reported_exact_rate": 0.9062,
+          "consistent": true,
+          "failed": 6,
+          "sample_errors": [
+            "mismatch task=ctx out_hex=69c85e3f",
+            "mismatch task=dns_q out_hex=01760674717a736900",
+            "mismatch task=dns_q out_hex=066c657a6e6863096b6266666d626a716d086675617270647700",
+            "mismatch task=dns_q out_hex=0963657667616c76697a076f7778676e7a06666861676c6e00",
+            "mismatch task=ctx out_hex=8da7c1ef"
+          ]
+        }
+      ]
+    },
+    "results/e2e/gguf_parity.json": {
+      "exists": true,
+      "kind": "gguf_parity",
+      "meta": {
+        "seed": 7307,
+        "n_cases": 15,
+        "checkpoint_sha256": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+        "tasks": [
+          "echo",
+          "frame",
+          "bt_hs",
+          "bt_msg",
+          "tracker",
+          "ctx"
+        ],
+        "decoding": "greedy (temperature=0, top_k=1, repeat_penalty=1.0)"
+      },
+      "parity_rows": 4,
+      "cases_rows": 15,
+      "all_cases_match": false,
+      "note": "Informational; stress harness for LLM/GGUF parity, not held-out eval."
+    }
+  },
+  "onnx": {
+    "readiness": {
+      "dependencies": {
+        "onnx": {
+          "available": true,
+          "version": "1.23.2"
+        },
+        "onnxruntime": {
+          "available": true,
+          "version": "1.32.0"
+        }
+      },
+      "files": {
+        "scripts/export_holoio1_onnx.py": {
+          "exists": true,
+          "bytes": 14757,
+          "sha256": "b3e9d0b2ac736d87698c6e1ab33872c130762668369d31cd4f79afb0f6ee6454"
+        },
+        "scripts/holoio_onnx_server.py": {
+          "exists": true,
+          "bytes": 30546,
+          "sha256": "38933a8138c702caa396f78d8bbc45084cc48d7e8a89930e84c21b9aabe4b5bc"
+        },
+        "scripts/conformance_onnx.py": {
+          "exists": true,
+          "bytes": 6654,
+          "sha256": "a03fb6d098ed3efec78f153109b6f55ef88a658d7bb08b1b73392d41307d7462"
+        },
+        "artifacts/holoio1.onnx": {
+          "exists": false,
+          "bytes": null,
+          "sha256": null
+        },
+        "artifacts/holoio1_challenge.onnx": {
+          "exists": false,
+          "bytes": null,
+          "sha256": null
+        },
+        "results/holoio1_onnx_manifest.json": {
+          "exists": false,
+          "bytes": null,
+          "sha256": null
+        },
+        "results/onnx_conformance.json": {
+          "exists": false,
+          "bytes": null,
+          "sha256": null
+        },
+        "hf_upload/HoloIO-1/config.json": {
+          "exists": false,
+          "bytes": null,
+          "sha256": null
+        },
+        "hf_upload/HoloIO-1/model.safetensors": {
+          "exists": false,
+          "bytes": null,
+          "sha256": null
+        },
+        "docs/HOLOIO1_PUBKEY.json": {
+          "exists": false,
+          "bytes": null,
+          "sha256": null
+        }
+      },
+      "dependencies_ok": true,
+      "existing_export_script": true,
+      "existing_manifest_present": false,
+      "existing_artifact_present": false,
+      "status": "ready"
+    },
+    "parity": {
+      "status": "measured",
+      "executed": true,
+      "source_checkpoint": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/model.safetensors",
+      "source_checkpoint_sha256": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+      "onnx_path": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/artifacts/holoio1_local.onnx",
+      "onnx_sha256": "07a36868556863d959b53fb8d505f470beb14143fc7539dbc1d2c46d4be76308",
+      "onnx_bytes": 21037954,
+      "runtime": {
+        "onnx": "1.23.2",
+        "onnxruntime": "1.32.0",
+        "numpy": "2.5.5"
+      },
+      "parity": [
+        {
+          "length": 5,
+          "max_abs_diff": 7.479316654013246e-06,
+          "mean_abs_diff": 1.182768905494371e-06,
+          "argmax_match_all": true,
+          "ok": true
+        },
+        {
+          "length": 16,
+          "max_abs_diff": 1.0703691393665338e-05,
+          "mean_abs_diff": 1.2730239942676551e-06,
+          "argmax_match_all": true,
+          "ok": true
+        },
+        {
+          "length": 32,
+          "max_abs_diff": 1.2673736689006176e-05,
+          "mean_abs_diff": 1.3421419216617974e-06,
+          "argmax_match_all": true,
+          "ok": true
+        },
+        {
+          "length": 64,
+          "max_abs_diff": 1.1933075620085276e-05,
+          "mean_abs_diff": 1.396220081666907e-06,
+          "argmax_match_all": true,
+          "ok": true
+        },
+        {
+          "length": 128,
+          "max_abs_diff": 6.175802749763815e-05,
+          "mean_abs_diff": 2.49682130493547e-06,
+          "argmax_match_all": true,
+          "ok": true
+        }
+      ],
+      "greedy_decode_match": true,
+      "greedy_decode_onnx_hex": "",
+      "greedy_decode_numpy_hex": "",
+      "deterministic_same_input": true,
+      "all_checks_true": true,
+      "elapsed_s": 2.36,
+      "readiness": {
+        "dependencies": {
+          "onnx": {
+            "available": true,
+            "version": "1.23.2"
+          },
+          "onnxruntime": {
+            "available": true,
+            "version": "1.32.0"
+          }
+        },
+        "files": {
+          "scripts/export_holoio1_onnx.py": {
+            "exists": true,
+            "bytes": 14757,
+            "sha256": "b3e9d0b2ac736d87698c6e1ab33872c130762668369d31cd4f79afb0f6ee6454"
+          },
+          "scripts/holoio_onnx_server.py": {
+            "exists": true,
+            "bytes": 30546,
+            "sha256": "38933a8138c702caa396f78d8bbc45084cc48d7e8a89930e84c21b9aabe4b5bc"
+          },
+          "scripts/conformance_onnx.py": {
+            "exists": true,
+            "bytes": 6654,
+            "sha256": "a03fb6d098ed3efec78f153109b6f55ef88a658d7bb08b1b73392d41307d7462"
+          },
+          "artifacts/holoio1.onnx": {
+            "exists": false,
+            "bytes": null,
+            "sha256": null
+          },
+          "artifacts/holoio1_challenge.onnx": {
+            "exists": false,
+            "bytes": null,
+            "sha256": null
+          },
+          "results/holoio1_onnx_manifest.json": {
+            "exists": false,
+            "bytes": null,
+            "sha256": null
+          },
+          "results/onnx_conformance.json": {
+            "exists": false,
+            "bytes": null,
+            "sha256": null
+          },
+          "hf_upload/HoloIO-1/config.json": {
+            "exists": false,
+            "bytes": null,
+            "sha256": null
+          },
+          "hf_upload/HoloIO-1/model.safetensors": {
+            "exists": false,
+            "bytes": null,
+            "sha256": null
+          },
+          "docs/HOLOIO1_PUBKEY.json": {
+            "exists": false,
+            "bytes": null,
+            "sha256": null
+          }
+        },
+        "dependencies_ok": true,
+        "existing_export_script": true,
+        "existing_manifest_present": false,
+        "existing_artifact_present": false,
+        "status": "ready"
+      }
+    }
+  },
+  "local_exactness": {
+    "available_checkpoint": {
+      "status": "measured",
+      "checkpoint_path": "/root/holoio-swarm/workers/w48_holoio2_exact_onnx/model.safetensors",
+      "checkpoint_sha256": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+      "checkpoint_step_meta": "15500",
+      "backend": "numpy-reference (float32, greedy, no KV cache)",
+      "model_params": 5254400,
+      "corpus": "v2",
+      "per_task_requested": 10,
+      "tasks": [
+        "echo",
+        "frame",
+        "bt_hs",
+        "bt_msg",
+        "tracker",
+        "ctx",
+        "ack",
+        "dns_q",
+        "http_req",
+        "http_resp",
+        "bt_ext"
+      ],
+      "seeds": {
+        "7007": {
+          "seed": 7007,
+          "n_items": 106,
+          "ok": 66,
+          "exact_rate": 0.622642,
+          "per_task": {
+            "ack": {
+              "ok": 10,
+              "n": 10,
+              "exact_rate": 1.0
+            },
+            "bt_ext": {
+              "ok": 0,
+              "n": 10,
+              "exact_rate": 0.0
+            },
+            "bt_hs": {
+              "ok": 10,
+              "n": 10,
+              "exact_rate": 1.0
+            },
+            "bt_msg": {
+              "ok": 6,
+              "n": 6,
+              "exact_rate": 1.0
+            },
+            "ctx": {
+              "ok": 10,
+              "n": 10,
+              "exact_rate": 1.0
+            },
+            "dns_q": {
+              "ok": 0,
+              "n": 10,
+              "exact_rate": 0.0
+            },
+            "echo": {
+              "ok": 10,
+              "n": 10,
+              "exact_rate": 1.0
+            },
+            "frame": {
+              "ok": 10,
+              "n": 10,
+              "exact_rate": 1.0
+            },
+            "http_req": {
+              "ok": 0,
+              "n": 10,
+              "exact_rate": 0.0
+            },
+            "http_resp": {
+              "ok": 0,
+              "n": 10,
+              "exact_rate": 0.0
+            },
+            "tracker": {
+              "ok": 10,
+              "n": 10,
+              "exact_rate": 1.0
+            }
+          },
+          "sample_misses": [
+            {
+              "task": "dns_q",
+              "src_hex": "6665756f6c732e7075676871692e63616a6a6365",
+              "want_hex": "066665756f6c73067075676871690663616a6a636500",
+              "got_hex": "6665756f6c732e7075676871692e6361796c732e70756768676871692e63616a6365"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "796f6a776a612e6d656876796e",
+              "want_hex": "06796f6a776a61066d656876796e00",
+              "got_hex": "796f6a776a776a612e6d656876796e"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "6a7a6e6d70662e76646b6c616b2e726776706572",
+              "want_hex": "066a7a6e6d70660676646b6c616b0672677670657200",
+              "got_hex": "6a6a7a70662e76646b6c616b2e726a7a6e6d70662e76646b6c616b2e726776706572"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "6b706d6a667a2e6a67736d71692e667068746d61",
+              "want_hex": "066b706d6a667a066a67736d716906667068746d6100",
+              "got_hex": "6b706d6a667a2e6a67736d71692e706d6a667a2e6a67736d71692e66706874746d61"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "7863737a69782e6b6f647266702e647074777a742e7970706f747a",
+              "want_hex": "067863737a6978066b6f6472667006647074777a74067970706f747a00",
+              "got_hex": "7863737a69782e6b6b6f647266702e647074777a742e7970706f747a"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "64766d6473742e756f706379732e7976797975662e64666d746366",
+              "want_hex": "0664766d64737406756f70637973067976797975660664666d74636600",
+              "got_hex": "64766d6473742e756f706379732e797679767975662e64666d746366"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "676f6f6670712e647a6a7971752e726161737369",
+              "want_hex": "06676f6f66707106647a6a7971750672616173736900",
+              "got_hex": "676f6f6670712e647a6a7971752e6f6f6670712e2e647a6a7971752e726161737369"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "6c74626971622e79616275686b2e6e626e6472662e756172736a65",
+              "want_hex": "066c74626971620679616275686b066e626e64726606756172736a6500",
+              "got_hex": "6c6c74626971622e79616275686b2e6e626e6472662e756172736a65"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "6a73726776722e706c657161672e646378637a72",
+              "want_hex": "066a737267767206706c6571616706646378637a7200",
+              "got_hex": "6a73726776722e706c657161676a73726776722e706c657161672e6463786378637a72"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "6979646871672e74627a6e63772e766866636f6e",
+              "want_hex": "066979646871670674627a6e637706766866636f6e00",
+              "got_hex": "6969796871672e74627a6e63772e6979646871672e74627a6e63772e766866636f6e"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f3171616d7368617935616f6471706462",
+              "want_hex": "474554202f3171616d7368617935616f647170646220485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f3171616d7368617935616f6471706471616d7368617935616f646471706462"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f2d625f703472792d26393077716c3874",
+              "want_hex": "474554202f2d625f703472792d26393077716c387420485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f2d625f703472792d26393077716c3874625f703472792d26393077716c3874"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f267564692e6a62796c336e75693f2f73",
+              "want_hex": "474554202f267564692e6a62796c336e75693f2f7320485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f267564692e6a62796c336e75693f2f267564692e6a62796c336e75693f2f73"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f786372696433722e36373263656a776a",
+              "want_hex": "474554202f786372696433722e36373263656a776a20485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f786372696433722e36643263656a776372696433722e36643263656a776a776a"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f6a6b39643975346432696b7977762671",
+              "want_hex": "474554202f6a6b39643975346432696b797776267120485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f6a6b39643975346432696b797776646b3964643975346432696b7977766471"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f702e383d2d6a6a687339723274793979",
+              "want_hex": "474554202f702e383d2d6a6a68733972327479397920485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f702e383d2d6a6a6873397232747939792e383d2d6a6a687339723274793979"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f3f37737a72732d31633861662e712d39",
+              "want_hex": "474554202f3f37737a72732d31633861662e712d3920485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f3f37737a72732d31633861662e712d37737a72732d3163383861662e712d39"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f366367737a303f653766787068797664",
+              "want_hex": "474554202f366367737a303f65376678706879766420485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f366367737a303f653766787068797664"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f36336a667a726162796264677032782e",
+              "want_hex": "474554202f36336a667a726162796264677032782e20485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f36336a667a726162796264677032782e6a667a726162796264677032782e2e"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f78756d2d382e337061267a67697a397a",
+              "want_hex": "474554202f78756d2d382e337061267a67697a397a20485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f78756d2d382e337061267a67697a397a756d2d382e337061267a67697a397a"
+            }
+          ],
+          "outputs_sha256": "fce5109e39e0c6834b28ed71d7355e3c104cdc5a43d409be96b81f87d5241f0d",
+          "replay": {
+            "performed": true,
+            "task": "echo",
+            "src_sha256": "894e31ae79530c22d116c39a65c4d69b361b3df4617681ab39bc6e2c60bc2142",
+            "first_call_sha256": "894e31ae79530c22d116c39a65c4d69b361b3df4617681ab39bc6e2c60bc2142",
+            "second_call_sha256": "894e31ae79530c22d116c39a65c4d69b361b3df4617681ab39bc6e2c60bc2142",
+            "outputs_identical": true,
+            "logits_bit_identical": true,
+            "matches_reference_target": true
+          },
+          "full_eval_set_complete": false
+        },
+        "3003": {
+          "seed": 3003,
+          "n_items": 106,
+          "ok": 66,
+          "exact_rate": 0.622642,
+          "per_task": {
+            "ack": {
+              "ok": 10,
+              "n": 10,
+              "exact_rate": 1.0
+            },
+            "bt_ext": {
+              "ok": 0,
+              "n": 10,
+              "exact_rate": 0.0
+            },
+            "bt_hs": {
+              "ok": 10,
+              "n": 10,
+              "exact_rate": 1.0
+            },
+            "bt_msg": {
+              "ok": 6,
+              "n": 6,
+              "exact_rate": 1.0
+            },
+            "ctx": {
+              "ok": 10,
+              "n": 10,
+              "exact_rate": 1.0
+            },
+            "dns_q": {
+              "ok": 0,
+              "n": 10,
+              "exact_rate": 0.0
+            },
+            "echo": {
+              "ok": 10,
+              "n": 10,
+              "exact_rate": 1.0
+            },
+            "frame": {
+              "ok": 10,
+              "n": 10,
+              "exact_rate": 1.0
+            },
+            "http_req": {
+              "ok": 0,
+              "n": 10,
+              "exact_rate": 0.0
+            },
+            "http_resp": {
+              "ok": 0,
+              "n": 10,
+              "exact_rate": 0.0
+            },
+            "tracker": {
+              "ok": 10,
+              "n": 10,
+              "exact_rate": 1.0
+            }
+          },
+          "sample_misses": [
+            {
+              "task": "dns_q",
+              "src_hex": "79786b75687a2e6b72697973632e6f736e6679792e6d79666b6870",
+              "want_hex": "0679786b75687a066b7269797363066f736e667979066d79666b687000",
+              "got_hex": "7979786b75687a2e6b72697973632e6f736e6679792e6d79666b6870"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "6f63726b6f742e7a616364776b2e706f6a6e746c",
+              "want_hex": "066f63726b6f74067a616364776b06706f6a6e746c00",
+              "got_hex": "6f63726b6f742e7a616364776b2e6f63726b6f742e7a616364776b2e706f6a6e746c"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "7a76737679762e6e636e6172772e6777646e646b",
+              "want_hex": "067a7673767976066e636e617277066777646e646b00",
+              "got_hex": "7a76737679762e6e636e6172772e7a76737679762e6e636e6172772e6777646e646b"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "6e66747a7a712e6d626b6264762e656c686a62702e71636678696e",
+              "want_hex": "066e66747a7a71066d626b62647606656c686a62700671636678696e00",
+              "got_hex": "6e6e66747a7a712e6d626b6264762e656c686a62702e71636678696e"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "73666965646e2e696661656774",
+              "want_hex": "0673666965646e0669666165677400",
+              "got_hex": "7373666965646e2e696661656774"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "6c64646c6d6b2e767169716c72",
+              "want_hex": "066c64646c6d6b06767169716c7200",
+              "got_hex": "6c6c646c646c6d6b2e767169716c72"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "65647868746b2e6f6f727864782e636f667a6f672e6d767a76637a",
+              "want_hex": "0665647868746b066f6f7278647806636f667a6f67066d767a76637a00",
+              "got_hex": "6565647868746b2e6f6f727864782e636f667a6f672e6d767a76637a"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "77716f6b6b6a2e6b70786962692e7371676c70612e7a756f717876",
+              "want_hex": "0677716f6b6b6a066b7078696269067371676c7061067a756f71787600",
+              "got_hex": "1c77716f6b6b6a2e6b70786962692e7371676c70612e7a756f717876"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "7070726e67692e756a786975662e796d72627574",
+              "want_hex": "067070726e676906756a7869756606796d7262757400",
+              "got_hex": "7070726e67692e756a78697566707070726e67692e756a786975662e796d72627574"
+            },
+            {
+              "task": "dns_q",
+              "src_hex": "6c65756a6d762e7667727861742e7a6a746c6567",
+              "want_hex": "066c65756a6d7606766772786174067a6a746c656700",
+              "got_hex": "6c6c65756a6d7667727861742e7a6a74756a6d762e7667727861742e7a6a746c6567"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f7764376d633679746b7570703d3d756a",
+              "want_hex": "474554202f7764376d633679746b7570703d3d756a20485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f7764376d633679746b7570703d3d756a376d633679746b757070703d3d756a"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f6979332f7162346b72353f7071672e68",
+              "want_hex": "474554202f6979332f7162346b72353f7071672e6820485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f6979332f7162346b72353f7071672e68"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f34726e3064796c756b70657162686870",
+              "want_hex": "474554202f34726e3064796c756b7065716268687020485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f34726e3064796c756b706571626868706e3064796c756b7065716268686870"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f6c2e76716c2e703d303f2d682667636a",
+              "want_hex": "474554202f6c2e76716c2e703d303f2d682667636a20485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f6c2e76716c2e703d303f2d682667636a"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f786b656c376c69693d793f7668742f32",
+              "want_hex": "474554202f786b656c376c69693d793f7668742f3220485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f786b656c376c69693d793f7668742f786b656c376c69693d793f7668742f32"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f753f373866315f6a30756d62326a2d65",
+              "want_hex": "474554202f753f373866315f6a30756d62326a2d6520485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f753f373866315f6a30756d62326a2d65"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f64353f706a393030336d6d793972706c",
+              "want_hex": "474554202f64353f706a393030336d6d793972706c20485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f2f64353f706a3930336d6d793972706c"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f3872716f6231637a6d627769316c6965",
+              "want_hex": "474554202f3872716f6231637a6d627769316c696520485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f3872716f6231637a6d627769316c696572716f6231637a6d627769316c6965"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f33696a2d3534782669736b677068366c",
+              "want_hex": "474554202f33696a2d3534782669736b677068366c20485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f33696a2d3534782669736b677068366c"
+            },
+            {
+              "task": "http_req",
+              "src_hex": "2f66376d393579397568756c666565376c",
+              "want_hex": "474554202f66376d393579397568756c666565376c20485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+              "got_hex": "2f66376d393579397568756c666565376c376d393579397568756c666565376c"
+            }
+          ],
+          "outputs_sha256": "573fc918be847829c681a81a847345c3cab29dfac96c88a02185147b16a361df",
+          "replay": {
+            "performed": true,
+            "task": "echo",
+            "src_sha256": "e413b308dc124bdeea0199b185e0b426ecf616a79a16fbaa07e12beac2e0eb8b",
+            "first_call_sha256": "e413b308dc124bdeea0199b185e0b426ecf616a79a16fbaa07e12beac2e0eb8b",
+            "second_call_sha256": "e413b308dc124bdeea0199b185e0b426ecf616a79a16fbaa07e12beac2e0eb8b",
+            "outputs_identical": true,
+            "logits_bit_identical": true,
+            "matches_reference_target": true
+          },
+          "full_eval_set_complete": false
+        }
+      },
+      "elapsed_s": 219.22
+    }
+  },
+  "gaps": [
+    {
+      "id": "G15_HOLOIO2_CHECKPOINT_MISSING",
+      "severity": "high",
+      "detail": "No HoloIO-2 checkpoint (14,371,200 model params, v2: dim=384, 8 layers, 6 heads, ff=1024 per tests/test_v2_units.py) exists in the template. Claimed 394/436 (seed 7007) and 391/436 (seed 3003) CANNOT be recomputed locally and remain unverified."
+    },
+    {
+      "id": "G15_HOLOIO2_EVAL_EVIDENCE_FILES_MISSING",
+      "severity": "high",
+      "detail": "README/REPORT/SPEC cite HoloIO-2 eval evidence files absent from template: ['evidence/eval_holoio2_seed3003.json', 'evidence/eval_holoio2_seed7007.json', 'results/eval_holoio2_seed3003.json', 'results/eval_holoio2_seed7007.json', 'results/eval_holoio2_seed8008.json']; only prose claims and stress JSON remain."
+    },
+    {
+      "id": "ONNX_ARTIFACTS_MISSING",
+      "severity": "medium",
+      "detail": "No artifacts/holoio1.onnx or results/holoio1_onnx_manifest.json in template; published ONNX sha256 07a36868...6308 (audit IO36) cannot be hash-verified here."
+    },
+    {
+      "id": "HOLOIO1_CHECKPOINT_PROVENANCE_MISMATCH",
+      "severity": "medium",
+      "detail": "results/eval_final.json cites results/holoio-1.safetensors meta step 19500; template root model.safetensors is meta step 15500, sha256 4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f. Local HoloIO-1 remeasurement is of the available 15500-step checkpoint, not the eval_final checkpoint."
+    },
+    {
+      "id": "EXACT_REPLAY_SINGLE_KERNEL_ONLY",
+      "severity": "high",
+      "detail": "Local exact replay is a repeat-run on one x86 CPU using holoio.model_np float32 reference kernel. Cross-machine (Apple MLX / AMD Vulkan) evidence exists only as pre-recorded results/e2e/stress_*.json, not re-executed here. SPEC v0.39 signed-int8/int32 fixed-reduction integer CPU reference kernel is NOT implemented in holoio/model_np.py."
+    },
+    {
+      "id": "HOLOIO2_NOT_EXACT_BY_CLAIM",
+      "severity": "high",
+      "detail": "Even according to the project's own README/REPORT, HoloIO-2 polish2 is 90.37% (394/436) on seed 7007 and 89.68% (391/436) on seed 3003, with weak ctx (19/40) and dns_q (20/40); it is explicitly not byte-exact and fails serve-more-exact-only (G15/M12). Stress files also show ctx mismatch samples at every concurrency level."
+    }
+  ],
+  "summary": {
+    "holoio2_claim_seed7007": "394/436 = 90.37% CLAIMED in docs; arithmetic consistent; NOT locally verified (checkpoint and eval evidence missing)",
+    "holoio2_claim_seed3003": "391/436 = 89.68% CLAIMED in docs; arithmetic consistent; NOT locally verified (checkpoint and eval evidence missing)",
+    "holoio2_verified_exact_rate": null,
+    "holoio2_exact": false,
+    "holoio2_claim_status": "unverified_checkpoint_missing",
+    "available_checkpoint_local_measurement": {
+      "7007": {
+        "checkpoint_sha256": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+        "checkpoint_class_inventory": "holoio-1",
+        "ok": 66,
+        "n_items": 106,
+        "exact_rate": 0.622642,
+        "full_eval_set_complete": false,
+        "replay_outputs_identical": true
+      },
+      "3003": {
+        "checkpoint_sha256": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+        "checkpoint_class_inventory": "holoio-1",
+        "ok": 66,
+        "n_items": 106,
+        "exact_rate": 0.622642,
+        "full_eval_set_complete": false,
+        "replay_outputs_identical": true
+      }
+    },
+    "available_checkpoint_is_holoio1_not_holoio2": true,
+    "stress_holoio1_totals": {
+      "results/e2e/stress_holoio1_mac1_24gb.json": {
+        "ok": 320,
+        "n": 320,
+        "exact_rate": 1.0
+      },
+      "results/e2e/stress_holoio1_mac2_36gb.json": {
+        "ok": 319,
+        "n": 320,
+        "exact_rate": 0.996875
+      },
+      "results/e2e/stress_holoio1_amd_128gb.json": {
+        "ok": 240,
+        "n": 240,
+        "exact_rate": 1.0
+      },
+      "results/e2e/stress_amd_vulkan.json": {
+        "ok": 600,
+        "n": 600,
+        "exact_rate": 1.0
+      }
+    },
+    "stress_holoio2_totals": {
+      "results/e2e/stress_holoio2_mac1_24gb.json": {
+        "ok": 304,
+        "n": 320,
+        "exact_rate": 0.95,
+        "consistent": true
+      },
+      "results/e2e/stress_holoio2_mac2_36gb.json": {
+        "ok": 304,
+        "n": 320,
+        "exact_rate": 0.95,
+        "consistent": true
+      }
+    },
+    "onnx_status": "measured",
+    "onnx_all_checks_true": true,
+    "gaps_count": 6,
+    "elapsed_s": 221.9
+  }
+}

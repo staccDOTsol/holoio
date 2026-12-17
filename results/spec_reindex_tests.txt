@@ -1,0 +1,14 @@
+test_counts_sum_and_statuses_valid (tests.test_spec_reindex.TestSpecReindex.test_counts_sum_and_statuses_valid) ... ok
+test_high_priority_counts_sum (tests.test_spec_reindex.TestSpecReindex.test_high_priority_counts_sum) ... ok
+test_honest_statuses_no_fake_live_pass (tests.test_spec_reindex.TestSpecReindex.test_honest_statuses_no_fake_live_pass) ... ok
+test_markdown_written_and_mentions_counts (tests.test_spec_reindex.TestSpecReindex.test_markdown_written_and_mentions_counts) ... ok
+test_new_v053_sections_present (tests.test_spec_reindex.TestSpecReindex.test_new_v053_sections_present) ... ok
+test_totals_and_preserved_ids (tests.test_spec_reindex.TestSpecReindex.test_totals_and_preserved_ids) ... ok
+test_userland_evidence_loaded (tests.test_spec_reindex.TestSpecReindex.test_userland_evidence_loaded) ... ok
+test_userland_statuses (tests.test_spec_reindex.TestSpecReindex.test_userland_statuses) ... ok
+test_wave2_evidence_loaded (tests.test_spec_reindex.TestSpecReindex.test_wave2_evidence_loaded) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.050s
+
+OK

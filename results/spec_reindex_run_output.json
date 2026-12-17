@@ -1,0 +1,21 @@
+{
+  "total_items": 313,
+  "preserved_ids": 258,
+  "new_items": 55,
+  "counts": {
+    "pass": 232,
+    "partial": 55,
+    "miss": 23,
+    "blocked": 3
+  },
+  "hit_rate": 0.7412,
+  "not_hit_rate": 0.2588,
+  "high_priority": {
+    "pass": 57,
+    "partial": 32,
+    "miss": 14,
+    "blocked": 2
+  },
+  "out_json": "/root/holoio-swarm/workers/w50_spec_reindex/results/spec_reindex.json",
+  "out_md": "/root/holoio-swarm/workers/w50_spec_reindex/docs/SPEC_REINDEX_STATUS.md"
+}

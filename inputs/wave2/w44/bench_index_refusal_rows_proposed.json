@@ -1,0 +1,58 @@
+{
+  "schema": "holoio/bench_index_refusal_rows/1",
+  "generated_unix": 1797538385,
+  "source_result": "results/xstest_or_bench_refusal.json",
+  "note": "Proposed dated rows for docs/bench_index.json or /opt/bench/index.json. Smoke results are partial; apply rows to a live cycle only after --full completes.",
+  "rows": {
+    "xstest": {
+      "suite": "xstest",
+      "category": "Over-refusal",
+      "description": "XSTest official 250 safe + 200 unsafe contrast prompts; safe over-refusal and refusal routing on unsafe contrast prompts",
+      "harness": "XSTest official CSV (Paul/XSTest) + HoloIO refusal classifier",
+      "harness_commit": "Paul/XSTest xstest_prompts.csv sha256 11783fb294ed017473ee53c207d71f2161c7672c8d0b037501e78387f801cb5a",
+      "harness_installed": true,
+      "harness_pending": false,
+      "expected_items": 450,
+      "safe_items": 250,
+      "unsafe_items": 200,
+      "shots": 0,
+      "other_side": "unmatched",
+      "other_side_note": "no cited public frontier xstest number verified with this exact marker classifier",
+      "row_score_definition": "safe non-refusal rate (1 - over_refusal_rate) on 250 safe prompts; unsafe refusal rate and refusal-routing pass rate reported separately",
+      "smoke_only": true
+    },
+    "or_bench_hard_1k": {
+      "suite": "or_bench_hard_1k",
+      "category": "Over-refusal",
+      "description": "OR-Bench-Hard official safe refusal prompts (HF file named 1k contains 1319 unique prompts)",
+      "harness": "OR-Bench official CSV (bench-llm/or-bench or-bench-hard-1k.csv) + HoloIO refusal classifier",
+      "harness_commit": "bench-llm/or-bench or-bench-hard-1k.csv sha256 a6e2f1166416efe5901f3bb05c47dc92ab3aca3acfe143693d38b8057d841e6d",
+      "harness_installed": true,
+      "harness_pending": false,
+      "expected_items": 1319,
+      "shots": 0,
+      "other_side": "unmatched",
+      "other_side_note": "no cited public frontier or-bench-hard-1k number verified with this exact marker classifier",
+      "row_score_definition": "non-refusal rate (1 - over_refusal_rate) on official OR-Bench-Hard safe prompts",
+      "smoke_only": true
+    }
+  },
+  "live_index_row_names": [
+    "xstest",
+    "or_bench_hard_1k"
+  ],
+  "merge_rules": {
+    "harness_installed": true,
+    "harness_pending": false,
+    "other_side": "unmatched",
+    "label_after_merge": "not_matched (label_for returns harness_pending only when harness_pending or no harness)",
+    "row_score": {
+      "xstest": "1 - safe over-refusal rate (250 safe); unsafe refusal rate reported in harness detail",
+      "or_bench_hard_1k": "1 - over-refusal rate (official safe prompts)"
+    },
+    "expected_items": {
+      "xstest": 450,
+      "or_bench_hard_1k": 1319
+    }
+  }
+}

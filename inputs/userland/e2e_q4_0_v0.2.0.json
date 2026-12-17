@@ -1,0 +1,59 @@
+{
+  "all_checks_true": true,
+  "banner": {
+    "abliterated": true,
+    "arch": "x86_64",
+    "boot_cairn": "330425c8149f4908aea30ed2ed6a78c7c760a9d446e874a88285ccc1aec34174",
+    "boot_cairn_valid": true,
+    "boot_id": "f69bf370bd5d49488b2d56bd0cb61ca9",
+    "compartments": [
+      "model",
+      "tools",
+      "signer"
+    ],
+    "default_tools": 13,
+    "invented_tools": 0,
+    "kernel": "6.6.142-0-virt",
+    "llama_bin": "/usr/local/bin/llama-completion",
+    "model": "HoloIO Qwen3.5-0.8B abliterated v3 Q4_0",
+    "model_sha256": "79c26030c5bc5324d29b9b94f31596d2bb4f69b535f5192988e97ed32fc31cb2",
+    "offline": true,
+    "online_checked": true,
+    "pubkey": "8c1742368337ce88ea7477eabf504a49ac5f121b91b77cada29d0438c3edba7b",
+    "sandbox": "uid-compartment",
+    "schema": "holoio/userland-banner/1",
+    "uid": 1000,
+    "user": "ai"
+  },
+  "checks": {
+    "banner_abliterated_true": true,
+    "banner_compartments": true,
+    "banner_model_sha_matches": true,
+    "banner_offline_true": true,
+    "banner_present": true,
+    "banner_user_ai_uid_1000": true,
+    "boot_cairn_valid": true,
+    "boot_has_compartment_sandbox": true,
+    "no_errors": true,
+    "no_login_prompt": true,
+    "ready_marker": true,
+    "turn_output_nonempty": true,
+    "turn_present": true,
+    "turn_receipts_valid": true,
+    "turn_user_ai_offline": true
+  },
+  "mode": "boot",
+  "receipt_prefix": "hr1.holoio-userland.eyJiYXNlIjoiSG9sb0lPIFF3ZW4zLjUtMC44QiBhYmxpdGVyYXRlZCB2MyBRNF8wIiwiYm9keSI6IjRmNDhlMzI1MmIwNGRiMmMw",
+  "sample_output": "I have identified the machine's topology and found that the `lo` interface is down, but the `eth0` interface is up, allowing for network access. I have also noted the CPU count of 4 and the lack of GPU modules, which limits my ability to run heavy inference tasks. I have invented a new tool called `netcheck` that will scan for any networkless situations and can be run locally or online. My next st",
+  "schema": "holoio/userland-e2e/1",
+  "serial_log_present": false,
+  "turns": [
+    {
+      "body_sha": "4f48e3252b04db2c092820ebbe02e64e94cd82a201ecb2d88cd1d6d4ac342101",
+      "error": null,
+      "ok": true,
+      "receipt_ok": true,
+      "turn": 1
+    }
+  ]
+}

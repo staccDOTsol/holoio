@@ -1,0 +1,58 @@
+# aichat.fyi Build Canvas + optional cairn + segregated compute
+
+Live deploy: Cloudflare Worker `aichat-edge-compat` (2026-12-17T20:24:12Z, 1,040,472 bytes).
+UI routes: `https://aichat.fyi/` and `https://aichat.fyi/build` (same embedded UI, 200, `x-aichat-ui: v2`).
+
+## What it does
+
+- Topbar **Build** dropdown: Open Canvas, New Build, Run E2E, Share Private, Share Public, Deploy.
+- Canvas sheet: title, duration selector (run/hour/day/week/month), **Attach cairn (optional)** checkbox (default on for public), prompt input, action buttons, HTML editor, sandboxed iframe preview, E2E line, share link row.
+- Preview runs in `sandbox="allow-scripts allow-forms allow-popups"` iframe with a `postMessage` harness. E2E checks title, non-empty body, interactive element count, page errors, 2600ms timeout.
+- Share links are self-contained URL fragments:
+  `https://aichat.fyi/build#b=<base64url(JSON {v,id,title,html,e2e})>&v=private|public[&deploy=1][&cairn=<hash>]`
+  No server storage or account needed to open a shared build.
+
+## Cairn is optional by design
+
+`POST https://aichat.fyi/api/build/cairn` body:
+`{ build_id, title, html, visibility: "private"|"public", action: "share"|"deploy", e2e: {ok,checks,passed,total}, use_cairn: true|false }`.
+
+- `visibility: "private"` -> no cairn post; `{ok:true, cairn_used:false, reason:"private_not_published_optional_cairn"}`.
+- `use_cairn: false` -> `{ok:true, cairn_used:false, reason:"cairn_optional_off"}`.
+- public + `use_cairn: true` -> edge signs `holo/cairn/1` with `HOLOIO_ED25519_PKCS8_HEX`, posts to `https://rpc.holosol.xyz/holoio/v1/cairns`, returns `cairn_used:true, cairn_hash`.
+- cairn signing/posting error -> still `ok:true, cairn_used:false, cairn_error:<reason>`; share/deploy link never depends on cairn.
+
+Live probe: public cairn publish returned `cairn_hash: 1572d758cff87e32484afee93c2ed705e6e50700b35a1d60b0343138528f1769`; `use_cairn:false` and private both returned `ok:true` with `cairn_used:false`.
+
+## Segregated build compute
+
+`POST https://aichat.fyi/api/build/run` body:
+`{ prompt, html?, title, duration: "run"|"hour"|"day"|"week"|"month", build_id? }`.
+
+- Requires prepaid key in `X-Holosol-Session` (or bearer). Without key: HTTP 402 `build_compute_requires_prepaid_key`.
+- Isolation: per-build Worker isolate with unique `build_id` (`b-...`) + sandboxed iframe preview; no shared chat state. Label: `container_equivalent: "per-build isolated compute sandbox"`, header `X-Holoio-Build-Isolated: 1`.
+- Billing: live bonding-curve quote for scope `__build_container__` x duration multiplier: run or hour x3, day x72, week x504, month x2160 (`max(3, ceil(curveCredits * mult))`), charged via `env.HOLOSOL_BILLING.consume(key, false, buildCost)`. Records a paid call (`build/container`, endpoint `isolated-<build_id>`).
+- Generation: if prompt is given and `env.AI` exists, uses `@cf/qwen/qwen2.5-coder-32b-instruct` with a single-file HTML system prompt; otherwise returns submitted HTML or a starter app. Normalizes to a full HTML document, never throws on missing title/body.
+- Response headers: `X-Holoio-Build-Isolated`, `X-Holoio-Build-Id`, `X-Holoio-Price-Mode` (`scoped_bonding_curve_build_x<N>`), `X-Holosol-Credits-Charged`.
+- Also fetches `GET https://rpc.holosol.xyz/holoio/v1/compute/good?duration=<d>&task=build` and returns `compute_offer` + `good_compute` rubric in the response.
+
+## Verified live (2026-12-17)
+
+Evidence: `results/build_canvas_x402_compute.json` (all_checks_true, 12/12).
+
+- `/` and `/build`: 200, contain `buildDropdownBtn`, `buildSheet`, `buildGenerateBtn`, `buildPrompt`.
+- `/api/build/cairn` private / off / on: all `ok:true`; on published a signed cairn.
+- `/api/build/run` no key: 402 `build_compute_requires_prepaid_key`.
+
+## Not yet verified
+
+- Paid `/api/build/run` E2E with a real prepaid key (billing path, AI generation path, credit deduction headers).
+- Browser-click E2E of iframe preview/share link in a real browser (client JS syntax checked with `node --check`; server-side HTML checks live).
+
+
+## Update 2026-12-17 20:53Z: grok.com-style Build workspace
+
+- Build option added inside "Choose how to chat" sheet (Auto/Fast/Cheap/Build) and existing topbar Build dropdown.
+- Full-screen split workspace: left chat with greeting, starter suggestions, message bubbles, pill composer (prompt + duration pill + send arrow, cairn optional checkbox); right "App preview" iframe with reload, Code toggle, desktop/mobile toggles, E2E / Share Private / Share Public / Deploy chips, share link row.
+- Code editor hidden by default (`setCodeView(false)`); `Code` toggle (or `+` in composer) switches preview to code editor. E2E error/timeout and 402 no-key states render as chat assistant messages.
+- Live worker deploy 2026-12-17T20:52:37Z 1,053,883 bytes; live /build 200 173,839 bytes with build-workspace/buildMessages/App preview markers. Re-verified canvas/cairn 12/12 checks remain true (ids kept).

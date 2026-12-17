@@ -1,0 +1,360 @@
+{
+  "schema": "holoio/bench_gap_closure/1",
+  "generated_unix": 1797538074,
+  "worker": "w45_bench_frontier_gap",
+  "scope": "SPEC v0.50 audit bench/frontier gaps G01/G02/G04/G06/G07/G10/G14",
+  "inspected_files": {
+    "scripts/bench_cadence.py": "05e86c70fdabb18bb0134eb5542e978e92604b761af1f040c9281ad9f16d90c4",
+    "scripts/bench_frontier_citations.py": "dc58e797560428554716d937b1438c0e3d81d286a67dbb5cc5feabd9ef60be2e",
+    "scripts/ladder_guard.py": "0e2d60b2f28366b8d82fc99baca0784081637c91100d019bb7fce133dd328c90",
+    "scripts/bench_gap_closure.py": "b7760cb052944f0e5d3382bcd8c973fb941010996772ca40c33a7271a975a024",
+    "scripts/train_holoio_ladder.py": "7a5e908a3634389d59e5d58ff0241cbc0547043d799662dc828456470d760f1b",
+    "scripts/train_holoio3_redesign.py": "bb8cb91b41f3365b58d79cb9b3abbf379cfa3c0b35f5727f0a7957ad2c125cdf",
+    "tests/test_bench_cadence.py": "fa7081b8eb4c5656048cdbc1086ec740d46cb7e9bfed8cb48b98a6748172a803",
+    "tests/test_ladder_guard.py": "4a8a071dcd282185a52dd83f29df3975780ca452d8ce987794ddb80efa603d32",
+    "docs/bench_index.json": "9a901e9c9749ff958f0239bdc306cb632c3957ebd22516993cf51d6382b28ad1",
+    "docs/BENCH_CADENCE.md": "d56566e0ff30b2a5c42feadd6056d3e53e34e7f4c854aa8fe022f7bb40481827",
+    "results/bench_live_snapshot.json": "7bcc3335ba8eb18772f845ed1421fbbffa3f3581504f245a5febdde93263bc1b",
+    "results/spec_v050_audit.json": "e63b7ef316ab69e2ff195ae8e133d6dd876d6c59cdf91b26371c67d4a4081ca4",
+    "results/bench_plumbing_report.json": "76d1ee981b799d0c487b64994b616b578d92c92c693296c0c27a51723fb31d02",
+    "results/bench_cadence_plan.json": "c26d42a11f8bc23bc9f610fc41d8d91a3cfd429de57f145323591b29cf696aad",
+    "results/bench_frontier_citations_local.json": "091afb0248f7b0439ce30ff87bb52655116e6ed545b0e754709e4bae00b5e92f"
+  },
+  "local_checks": {
+    "docs_bench_index_validation_all_checks_true": true,
+    "docs_bench_index_rows": 85,
+    "docs_bench_index_capabilities": 17,
+    "citation_enforcement_outside_rows_cited": true,
+    "citation_block_on_every_row": true,
+    "unmatched_rows_not_scored_as_frontier": true,
+    "harness_config_for_all_rows": true,
+    "official_harness_pin_enforced_on_outside_rows": true,
+    "cost_and_timing_fields_valid": true,
+    "full_capability_cadence_plan_all_checks_true": true,
+    "cadence_plan_covers_all_17_capabilities": true,
+    "cadence_plan_lists_all_index_rows": true,
+    "pending_rows_never_dropped": true,
+    "ladder_guard_selfcheck_all_checks_true": true,
+    "live_snapshot_outside_rows": 0,
+    "live_snapshot_harness_pending": 44,
+    "live_snapshot_not_matched": 16,
+    "live_snapshot_holoio_only": 25,
+    "local_frontier_citation_report_all_checks_true": true
+  },
+  "ladder_guard_selfcheck": {
+    "checks": {
+      "skip_blocked": true,
+      "concurrent_blocked": true,
+      "unpublished_previous_blocked": true,
+      "incomplete_publish_blocked": true,
+      "sequential_after_publish_allowed": true,
+      "historical_overlap_detected": true
+    },
+    "all_checks_true": true
+  },
+  "bench_index_summary": {
+    "rows": 85,
+    "capabilities": 17,
+    "counts": {
+      "outside_rows": 0,
+      "cited_outside_rows": 0,
+      "harness_pending": 44,
+      "not_matched": 16,
+      "holoio_only": 25,
+      "capabilities": 17
+    },
+    "validation_checks": {
+      "all_rows_have_harness_config": true,
+      "all_rows_have_harness": true,
+      "unique_suites": true,
+      "all_outside_cells_cited_source_url_source_date_harness_settings": true,
+      "outside_rows_marked_cited_and_scored": true,
+      "outside_rows_harness_pinned_official": true,
+      "outside_rows_have_all_four_metrics": true,
+      "unmatched_rows_not_scored_as_frontier": true,
+      "no_paid_frontier_api_calls": true,
+      "cost_fields_and_timing_valid": true,
+      "no_duplicate_suites": true,
+      "full_capability_coverage": true,
+      "core_every_cycle_present": true,
+      "cadence_plan_complete": true
+    },
+    "warning_codes": [
+      "X402_COST_NOT_REPORTED"
+    ],
+    "cadence_plan_checks": {
+      "all_capabilities_present": true,
+      "core_every_cycle_capabilities_present": true,
+      "all_index_rows_listed_every_cycle": true,
+      "every_cycle_rows_scheduled_this_cycle": true,
+      "harness_pending_rows_not_dropped": true,
+      "per_rung_rows_require_published_rung_or_listed_specialist": true,
+      "no_unknown_suites": true
+    },
+    "cadence_plan_counts": {
+      "suites": 85,
+      "planned": 85,
+      "harness_pending": 44,
+      "runnable_this_cycle": 41,
+      "per_rung_rows": 13,
+      "every_cycle_rows": 72,
+      "outside_rows": 0
+    },
+    "missing_capabilities": [],
+    "install_groups": {
+      "lm_eval": {
+        "total": 20,
+        "pending": 4
+      },
+      "own_repo": {
+        "total": 29,
+        "pending": 29
+      },
+      "docker_agent": {
+        "total": 11,
+        "pending": 11
+      },
+      "protocol": {
+        "total": 25,
+        "pending": 0
+      }
+    }
+  },
+  "audit_summary_before": {
+    "total_items": 258,
+    "counts": {
+      "pass": 210,
+      "partial": 23,
+      "miss": 25
+    },
+    "hit_rate": 0.814
+  },
+  "summary": {
+    "audit_items_in_scope": [
+      "G01",
+      "G02",
+      "G04",
+      "G06",
+      "G07",
+      "G10",
+      "G14"
+    ],
+    "audit_items_count": 7,
+    "local_plumbing_complete_count": 7,
+    "can_pass_audit_locally_count": 0,
+    "need_live_harness_runs": [
+      "G01",
+      "G02",
+      "G04",
+      "G06",
+      "G07",
+      "G10"
+    ],
+    "need_live_ops_state": [
+      "G14"
+    ],
+    "can_pass_locally_now": [],
+    "live_snapshot": {
+      "cycle_id": "20261217T040000Z",
+      "counts": {
+        "harness_pending": 44,
+        "holoio_only": 25,
+        "not_matched": 16,
+        "outside": 0
+      },
+      "index_suites": 85,
+      "suites_done": 35
+    },
+    "live_pending_harness_rows": 44,
+    "live_outside_rows": 0,
+    "honesty_statement": "Local work closes harness config, citation enforcement, cost/timing validation, full-capability cadence planning and ladder concurrency guard plumbing, with tests passing. It does not run official harnesses, does not produce frontier/outside score cells, does not fix live endpoint x402/zero-cost data, and does not retroactively fix prior concurrent ladder training. Therefore 0 of 7 audit items are honestly flipped to pass from local evidence alone; exact live evidence still required per item is listed."
+  },
+  "items": [
+    {
+      "id": "G01",
+      "title": "Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published",
+      "priority": "high",
+      "audit_status_before_local_work": "miss",
+      "audit_evidence_before": "No frontier families measured; live /holoio/v1/bench counts outside=0",
+      "audit_gap_before": "No frontier comparison run; scoreboard families passed = 0",
+      "local_work": [
+        "docs/bench_index.json carries per-family capability map and 85 configured rows",
+        "scripts/bench_cadence.py plan emits 17-capability cadence including per-rung agent rows",
+        "scripts/bench_cadence.py validate + tests enforce cited frontier cells (source_url/source_date/harness_settings) and pinned official harness when outside score is present",
+        "scripts/bench_gap_closure.py / results/bench_gap_closure.json records scoreboard gap honestly"
+      ],
+      "local_plumbing_complete": true,
+      "can_pass_locally": false,
+      "needs_live_harness_runs": true,
+      "needs_live_ops_state": false,
+      "required_live_evidence": [
+        "routed swarm (every published rung + listed specialist behind Arrow) scored on same public items with fresh seed and same scorer for at least one named task family",
+        "named frontier model score on the same items from a published source (never a paid frontier API call), with source_url/source_date/harness_settings cited",
+        "both runs published and per-family scoreboard row flipped only on a full cycle above frontier"
+      ],
+      "why_not_pass_locally": "No frontier comparison run exists and no outside/frontier cells are present (live outside=0); local code cannot manufacture a measured family comparison.",
+      "recommended_audit_status_after_local_work": "miss"
+    },
+    {
+      "id": "G02",
+      "title": "Every good public benchmark capability row in bench index is run (whole index every cycle, not sample)",
+      "priority": "high",
+      "audit_status_before_local_work": "partial",
+      "audit_evidence_before": "Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 44, 'holoio_only': 25, 'not_matched': 16, 'outside': 0}, status=running",
+      "audit_gap_before": "43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle",
+      "local_work": [
+        "docs/bench_index.json has all 85 live rows (44 harness_pending, 16 not_matched, 25 holoio_only, 0 outside) with harness config",
+        "scripts/bench_cadence.py plan lists all 85 rows every cycle and never drops harness_pending rows",
+        "tests assert whole-index listing and no sampling/drop"
+      ],
+      "local_plumbing_complete": true,
+      "can_pass_locally": false,
+      "needs_live_harness_runs": true,
+      "needs_live_ops_state": false,
+      "required_live_evidence": [
+        "all 44 harness_pending suites have their official harness installed and run on the live runners",
+        "live cycle shows whole 85-row index run every cycle across chi-1/lt-1/fullstacc-radio, not only HoloIO-1 partial cycle",
+        "live /holoio/v1/bench counts and per-row items/timings show the complete suites"
+      ],
+      "why_not_pass_locally": "The plan proves scheduling/coverage logic locally, but the audit item requires the live cycle to actually run every capability row; 44 rows remain harness pending.",
+      "recommended_audit_status_after_local_work": "partial"
+    },
+    {
+      "id": "G04",
+      "title": "Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides",
+      "priority": "high",
+      "audit_status_before_local_work": "partial",
+      "audit_evidence_before": "Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0",
+      "audit_gap_before": "No outside-side numbers (outside=0); not all rows have items/timings",
+      "local_work": [
+        "local index builder derives usd_per_correct and tokens_in/out per item for scored rows",
+        "validator enforces row_cost_usd, usd_per_item, usd_per_correct, tokens_in/out, time_p50/p95 on scored rows and all six outside metrics when an outside score is present",
+        "tests cover missing/zero/inconsistent cost and timing fields"
+      ],
+      "local_plumbing_complete": true,
+      "can_pass_locally": false,
+      "needs_live_harness_runs": true,
+      "needs_live_ops_state": false,
+      "required_live_evidence": [
+        "live /holoio/v1/bench rows report all four numbers for both sides (outside cost/tokens/time cells are currently 0)",
+        "live harness_pending/unscored suites produce items and p50/p95 timings",
+        "published frontier cost/tokens/time fields with citations (published measurements only, list price only with published token count)"
+      ],
+      "why_not_pass_locally": "Outside=0 and several live rows still have null items/timings; local validator only checks data present in the index and cannot invent the missing live measurements.",
+      "recommended_audit_status_after_local_work": "partial"
+    },
+    {
+      "id": "G06",
+      "title": "Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung",
+      "priority": "high",
+      "audit_status_before_local_work": "miss",
+      "audit_evidence_before": "Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle",
+      "audit_gap_before": "No complete multi-capability cycle",
+      "local_work": [
+        "scripts/bench_cadence.py defines 17 capability families, core every-cycle list (code_function/knowledge/math/reasoning/factuality/multilingual/commonsense), and per-rung code_repo_agent/tool_use_agents cadence",
+        "plan marks all 85 rows listed every cycle; per-rung rows listed but run only on published rung/listed specialist event",
+        "tests cover full capability coverage, core every-cycle scheduling, per-rung gating, missing capability and unknown suite rejection"
+      ],
+      "local_plumbing_complete": true,
+      "can_pass_locally": false,
+      "needs_live_harness_runs": true,
+      "needs_live_ops_state": false,
+      "required_live_evidence": [
+        "live cycles execute the every-cycle core capabilities (and full 17-capability coverage once multimodal/audio harnesses run)",
+        "agent/repo rows executed once per published rung or listed specialist and results published",
+        "cadence evidence over actual consecutive cycles, not only a local plan"
+      ],
+      "why_not_pass_locally": "Cadence is about repeated live cycles; a local plan and unit tests cannot substitute for live cycle execution.",
+      "recommended_audit_status_after_local_work": "partial"
+    },
+    {
+      "id": "G07",
+      "title": "Cost rules: HoloIO cost includes machine hours at billed price + x402; frontier only published numbers; list price only with published token count",
+      "priority": "med",
+      "audit_status_before_local_work": "partial",
+      "audit_evidence_before": "Bench rows carry usd_per_item/row_cost_usd/time_basis; scripts/bench* measure caller end-to-end; frontier side empty",
+      "audit_gap_before": "No outside/frontier cost cells; x402 cost only on holosol RPC, not holoio bench",
+      "local_work": [
+        "scripts/bench_cadence.py validates machine-hour cost fields, rejects zero cost, checks usd_per_item consistency and usd_per_correct, rejects paid frontier API calls and list price without published tokens",
+        "local index builder corrected the one live zero-cost adapter_mcp row by deriving machine hours from live probe time at billed chi-1 price (labeled cost_source), preserving live_snapshot 0.0",
+        "reports X402_COST_NOT_REPORTED warning honestly instead of inventing x402 cost",
+        "tests cover cost rules and outside published-cost citations"
+      ],
+      "local_plumbing_complete": true,
+      "can_pass_locally": false,
+      "needs_live_harness_runs": true,
+      "needs_live_ops_state": false,
+      "required_live_evidence": [
+        "live bench rows carry billed machine-hour cost plus actual x402 cost (x402_cost_usd currently not reported; live adapter_mcp row_cost_usd was 0.0)",
+        "outside/frontier cost cells populated only from published measurements with source citations and list price only where published token count exists"
+      ],
+      "why_not_pass_locally": "Cost rule enforcement is local, but the live bench endpoint still lacks x402 cost and outside cost cells; fixing live serving data requires live deployment/harness runs, not local edits.",
+      "recommended_audit_status_after_local_work": "partial"
+    },
+    {
+      "id": "G10",
+      "title": "Apples-to-apples: each row runs exact official harness at cited commit/prompts/shots/sampling/scorer; unnamed harness = unmatched",
+      "priority": "high",
+      "audit_status_before_local_work": "miss",
+      "audit_evidence_before": "43 rows harness_pending; only HoloIO protocol exact-eval and partial lm-eval; no official frontier harness commits configured per row",
+      "audit_gap_before": "Official harnesses not installed/run for most suites",
+      "local_work": [
+        "scripts/bench_cadence.py configures official harness, repo and pin/settings for all 85 suites (lm-eval v0.4.13, evalplus, SWE-bench Docker/Pro, Terminal-Bench, rails/lemans, ARC Prize, BFCL, tau2-bench, HLE, Epoch, etc.)",
+        "validator rejects any outside score whose row harness is unnamed/mismatched or lacks harness_commit/harness_settings; rows without official harness must be unmatched",
+        "tests cover harness mismatch, unpinned outside harness and official config coverage of the live 85-suite snapshot"
+      ],
+      "local_plumbing_complete": true,
+      "can_pass_locally": false,
+      "needs_live_harness_runs": true,
+      "needs_live_ops_state": false,
+      "required_live_evidence": [
+        "official harnesses installed at the cited commits and run for the 44 harness_pending suites",
+        "each row records harness name, commit, prompts, shot count, sampling settings and scorer",
+        "outside rows only cited when source names the same harness/commit/settings; unnamed harness stays unmatched"
+      ],
+      "why_not_pass_locally": "Harness configuration and enforcement now exist, but no official harness has been installed/run for the pending rows in this worker (no MLX/AMD host, no lm-eval/datasets here).",
+      "recommended_audit_status_after_local_work": "partial"
+    },
+    {
+      "id": "G14",
+      "title": "Ladder order: next rung starts only after current published; nothing skipped; two rungs never train at once",
+      "priority": "high",
+      "audit_status_before_local_work": "miss",
+      "audit_evidence_before": "RunPod H5/H6/H7 concurrent training/unfinished per session state; historical parallel rungs",
+      "audit_gap_before": "Multiple rungs training concurrently and H5/H6/H7 unpublished",
+      "local_work": [
+        "scripts/ladder_guard.py exclusive-lock ledger enforces one active training rung, strict rung order (nothing skipped), next-rung blocked until previous published, and all five publish conditions",
+        "scripts/ladder_guard.py detects overlapping historical training intervals (two rungs training at once raises ConcurrentTrainingError)",
+        "train_holoio_ladder.py and train_holoio3_redesign.py accept --guard-state / HOLOIO_LADDER_STATE and acquire/release the guard",
+        "tests/test_ladder_guard.py covers concurrent start refusal, thread race only one winner, skip refusal, unpublished-previous block, publish conditions, failed-rung retry, historical overlap detection and H5/H6/H7 case"
+      ],
+      "local_plumbing_complete": true,
+      "can_pass_locally": false,
+      "needs_live_harness_runs": false,
+      "needs_live_ops_state": true,
+      "required_live_evidence": [
+        "live ladder state reconciled: no two rungs training concurrently, H5/H6/H7 stopped or sequenced, current rung published before next starts",
+        "HoloIO-4 publish conditions and prior rungs' publication records; guard state/cairns show the actual published sequence",
+        "all trainer entrypoints invoked with guard state (HOLOIO_LADDER_STATE) in production/ops, not only local tests"
+      ],
+      "why_not_pass_locally": "The guard prevents future violations, but local work cannot erase historical parallel H5/H6/H7 training or publish unfinished rungs; the audit item describes live ladder state.",
+      "recommended_audit_status_after_local_work": "miss"
+    }
+  ],
+  "files_created": [
+    "scripts/bench_cadence.py",
+    "scripts/ladder_guard.py",
+    "scripts/bench_gap_closure.py",
+    "tests/test_bench_cadence.py",
+    "tests/test_ladder_guard.py",
+    "docs/bench_index.json",
+    "docs/BENCH_CADENCE.md",
+    "results/bench_live_snapshot.json",
+    "results/bench_plumbing_report.json",
+    "results/bench_cadence_plan.json",
+    "results/bench_frontier_citations_local.json",
+    "results/bench_gap_closure.json",
+    "results/spec_v050_audit.json",
+    "docs/SPEC_v050_STATUS.md"
+  ]
+}
