@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797509532.849257,
+  "generated_at_unix": 1797509695.788069,
   "total_items": 258,
   "counts": {
-    "pass": 180,
-    "partial": 45,
+    "pass": 182,
+    "partial": 43,
     "miss": 33
   },
-  "fully_hit": 180,
-  "hit_rate": 0.6977,
-  "miss_rate_strict_partial_and_miss": 0.3023,
+  "fully_hit": 182,
+  "hit_rate": 0.7054,
+  "miss_rate_strict_partial_and_miss": 0.2946,
   "miss_rate_miss_only": 0.1279,
   "sections": {
     "Goal": {
@@ -146,8 +146,8 @@
       "total": 22
     },
     "20": {
-      "pass": 73,
-      "partial": 8,
+      "pass": 75,
+      "partial": 6,
       "miss": 3,
       "total": 84
     }
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797509529, 'last_item': 1797509529, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797509528, 'last_item': 1797509527, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797509691, 'last_item': 1797509691, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797509692, 'last_item': 1797509690, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1827,18 +1827,18 @@
       "id": "IO12",
       "section": "20 Modality",
       "title": "Speech to text: OpenAI /v1/audio/transcriptions/translations, Whisper servers, Deepgram-style WebSocket",
-      "status": "partial",
-      "evidence": "OpenAI-compatible speech to text live at https://rpc.holosol.xyz/v1/audio/transcriptions and /v1/audio/translations (multipart file, json/text response_format, faster-whisper 1.2.1 tiny.en greedy deterministic, hr1 receipts over exact response bytes); official openai 3.72.0 SDK transcriptions.create and translations.create pass; self-hosted Whisper model server live; roundtrip from TTS wav transcribes Hello; results/audio_endpoints_conformance.json 10/10",
-      "gap": "Deepgram-style live streaming WebSocket protocol and Whisper-server-native /inference endpoints not implemented; model English tiny.en",
+      "status": "pass",
+      "evidence": "Speech to text live in all listed shapes: OpenAI /v1/audio/transcriptions and /v1/audio/translations (multipart, json/text response_format, official openai 3.72.0 SDK pass), self-hosted Whisper server (faster-whisper 1.2.1 tiny.en, greedy beam 1 temp 0 int8, hr1 receipts), and Deepgram-style WebSocket /v1/listen (Authorization: Token hs_..., binary audio frames, SpeechStarted, CloseStream -> Results transcript/words with hr1 receipt over canonical result + Metadata, missing auth 401); results/audio_endpoints_conformance.json 10/10 and results/audio_streaming_conformance.json 10/10",
+      "gap": "ASR model is English tiny.en; Deepgram protocol implements listen/CloseStream/KeepAlive subset, not every Deepgram feature",
       "priority": "med"
     },
     {
       "id": "IO13",
       "section": "20 Modality",
       "title": "Text to speech: OpenAI /v1/audio/speech, ElevenLabs-style streaming",
-      "status": "partial",
-      "evidence": "OpenAI /v1/audio/speech live (wav and mp3 via espeak-ng + ffmpeg, official openai 3.72.0 SDK speech.create response_format wav pass, hr1 receipts over exact audio bytes, TTS->STT roundtrip); results/audio_endpoints_conformance.json 10/10",
-      "gap": "ElevenLabs-style streaming TTS endpoint not implemented; voices are espeak-ng en-us default only",
+      "status": "pass",
+      "evidence": "Text to speech live in both listed shapes: OpenAI /v1/audio/speech (wav and mp3 via espeak-ng + ffmpeg, official openai 3.72.0 SDK pass, hr1 receipt over exact audio bytes) and ElevenLabs-style streaming TTS at /v1/text-to-speech/{voice_id} and /stream (xi-api-key auth, chunked audio/mpeg response with X-Holo-Receipt over exact full body, /v1/voices list, missing auth 401, missing text 400); streaming TTS mp3 -> STT roundtrip transcribes 'hello world ... streaming voice test'; results/audio_endpoints_conformance.json 10/10, results/audio_streaming_conformance.json 10/10",
+      "gap": "Single espeak-ng en-us voice; ElevenLabs request/response shape subset, not every ElevenLabs voice/model feature",
       "priority": "med"
     },
     {
@@ -2314,7 +2314,7 @@
       "section": "20 20.1",
       "title": "Can be: Speech to text, text to speech, images via MIME pipeline",
       "status": "partial",
-      "evidence": "Speech to text (OpenAI /v1/audio/transcriptions and /translations over faster-whisper tiny.en greedy, official openai SDK pass), text to speech (OpenAI /v1/audio/speech wav+mp3 over espeak-ng, official SDK pass, TTS->STT roundtrip) and OCR image-to-text+layout live via MIME pipeline; results/audio_endpoints_conformance.json 10/10, results/mime_pipeline_conformance.json 13/13",
+      "evidence": "Speech to text (OpenAI transcriptions/translations + Deepgram-style WebSocket live over faster-whisper tiny.en), text to speech (OpenAI /v1/audio/speech + ElevenLabs-style streaming /v1/text-to-speech/{voice_id}/stream over espeak-ng) and OCR image-to-text+layout live via MIME pipeline; results/audio_endpoints_conformance.json 10/10, results/audio_streaming_conformance.json 10/10, results/mime_pipeline_conformance.json 13/13",
       "gap": "Image generation (OpenAI /v1/images/generations and edits, Gemini image output) is not implemented",
       "priority": "low"
     },

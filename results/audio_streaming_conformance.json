@@ -1,0 +1,77 @@
+{
+  "schema": "holoio/streaming-audio-conformance/1",
+  "generated_unix": 1797509660,
+  "checks": {
+    "deepgram_ws_connect_early_event": true,
+    "deepgram_ws_transcript": true,
+    "deepgram_ws_receipt": true,
+    "deepgram_ws_metadata": true,
+    "deepgram_ws_missing_auth_401": true,
+    "elevenlabs_stream_tts": true,
+    "elevenlabs_nonstream_tts": true,
+    "elevenlabs_stream_to_stt_roundtrip": true,
+    "voices_list_receipt": true,
+    "elevenlabs_error_shapes": true
+  },
+  "details": {
+    "deepgram_ws": {
+      "early_type": "SpeechStarted",
+      "types": [
+        "Results",
+        "Metadata"
+      ],
+      "transcript": "Hello World This is a test of the Holloway Ope line.",
+      "receipt": {
+        "ok": true,
+        "slot": 482601685,
+        "transcript_sha_ok": true
+      },
+      "metadata": {
+        "type": "Metadata",
+        "request_id": "68b797be-2c2a-4a16-b7ed-6f78b2c9dbd4",
+        "transaction_key": "holoio-audio-ws/1",
+        "sha256": "e5f0f1a2481c2dd269255e7103c05e573d5a5a7f3ef66237c0c12fa1f2bc2736",
+        "duration": 3.104,
+        "channels": 1,
+        "models": [
+          "tiny.en"
+        ],
+        "latency_ms": 3352.33,
+        "language": "en"
+      }
+    },
+    "deepgram_ws_noauth": "Handshake status 401 Unauthorized -+-+- {'content-length': '105', 'content-type': 'application/json; charset=utf-8', 'da",
+    "elevenlabs_stream": {
+      "status": 200,
+      "ct": "audio/mpeg",
+      "bytes": 26778,
+      "receipt": {
+        "ok": true,
+        "slot": 482601685
+      },
+      "mp3_head": "49443304"
+    },
+    "elevenlabs_nonstream": {
+      "status": 200,
+      "ct": "audio/mpeg",
+      "bytes": 26778,
+      "receipt": {
+        "ok": true,
+        "slot": 482601707
+      }
+    },
+    "stream_roundtrip": {
+      "status": 200,
+      "text": "the low world is in a streaming voice test.",
+      "receipt": {
+        "ok": true,
+        "slot": 482601715
+      }
+    },
+    "errors": {
+      "tts_no_auth": 401,
+      "tts_missing_text": 400
+    }
+  },
+  "all_checks_true": true
+}

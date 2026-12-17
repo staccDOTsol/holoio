@@ -140,3 +140,7 @@ The in-stream receipt signs the exact transcript bytes before the final event; t
 ## Audio endpoints (10/10 conformance)
 
 OpenAI-compatible `/v1/audio/transcriptions`, `/v1/audio/translations`, `/v1/audio/speech` live via holoio-mime.service with hr1 receipts, official openai SDK pass, TTS->STT roundtrip verified. See docs/AUDIO_ENDPOINTS.md. Registry GET routes and WebRTC health/ping now also carry hr1 receipts (conformance_all_success_receipts 17/17).
+
+## Streaming audio (10/10 conformance)
+
+Deepgram-style WebSocket `/v1/listen` and ElevenLabs-style `/v1/text-to-speech/{voice_id}[/stream]` + `/v1/voices` live via holoio-audio-ws.service with hr1 receipts; streaming TTS -> STT roundtrip verified. See docs/AUDIO_ENDPOINTS.md.

@@ -514,6 +514,11 @@ def _openapi_payload():
         "/v1/audio/transcriptions": op("OpenAI-compatible speech to text (faster-whisper tiny.en greedy, hr1 receipt)", "post", True),
         "/v1/audio/translations": op("OpenAI-compatible speech translation to English (faster-whisper tiny.en, hr1 receipt)", "post", True),
         "/v1/audio/speech": op("OpenAI-compatible text to speech (espeak-ng wav/mp3, hr1 receipt)", "post", True),
+        "/v1/listen": op("Deepgram-style WebSocket live speech-to-text (faster-whisper tiny.en greedy, hr1 receipt)", "get"),
+        "/v1/text-to-speech/{voice_id}": op("ElevenLabs-style TTS audio with hr1 receipt", "post", True, params=[{"name": "voice_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/v1/text-to-speech/{voice_id}/stream": op("ElevenLabs-style chunked streaming TTS audio with hr1 receipt", "post", True, params=[{"name": "voice_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/v1/voices": op("ElevenLabs-style voice list with hr1 receipt"),
+        "/holoio/v1/audio-ws/health": op("Streaming audio service health"),
         "/models/{model}": op("Hugging Face Inference task endpoint text-generation (JSON + SSE token stream)", "post", True, params=[{"name": "model", "in": "path", "required": True, "schema": {"type": "string"}}]),
         "/holoio/acp": op("Agent Client Protocol over HTTP NDJSON", "post", True),
     }
