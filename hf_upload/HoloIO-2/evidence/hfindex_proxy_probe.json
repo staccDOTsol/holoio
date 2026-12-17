@@ -1,0 +1,24 @@
+{
+  "schema": "holoio/hfindex_proxy_probe/1",
+  "generated_at_utc": "2026-12-17T02:25:44Z",
+  "public_url": "https://rpc.holosol.xyz/hfindex/",
+  "raw_bind": "127.0.0.1:8787 (HFINDEX_HOST=127.0.0.1)",
+  "checks": {
+    "health_200_no_receipt": true,
+    "bases_200_no_receipt": true,
+    "models_qwen3_4b_limit5_200_no_receipt": true,
+    "new_since_24h_200_no_receipt": true,
+    "post_405_allow_get_head": true,
+    "x_holo_receipt_absent_all": true,
+    "chi1_local_hfindex_404": true,
+    "lt1_local_hfindex_200": true
+  },
+  "samples": {
+    "health_ok": true,
+    "bases_count": 10,
+    "models_total": 0,
+    "new_total_15396": true,
+    "post_status": 405
+  },
+  "all_checks_true": true
+}

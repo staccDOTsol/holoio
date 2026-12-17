@@ -387,3 +387,10 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 - v0.29: GPU server trains only; cap = min(half balance, balance - 30 days live servers holosol-lt-1 + holosol-chi-1) read once at start; cairn records balance, both terms, cap; provisioning script enforces that one number; refuses provision/extend if next block passes cap; when cap reached rung finishes local if it fits, otherwise stops.
 - Each GPU server: provision, train, copy checkpoint off, then delete before next rung. GPU does NO eval or replay (those run on Mac + AMD, the two hardware families rule 2 needs). Build machine only; serves nothing; never published endpoint; kill if log empty 15m; record server id/hours/cost in rung cairns + HF card. Each rung training/eval/replay results written as cairns.
 - Budget cairn already uses cap=min(324.92, 223.89)=223.89 EUR (matches v0.29 formula).
+
+## 28. Folding in SPEC v0.31 (SPEC_31.md) — gate 7 pass + specialist fleets per base
+
+- v0.30: gate 7 pass (6 gates pass, all self-run).
+- v0.31 specialist fleets per base: one rung trains at a time, every idle machine trains specialists instead of duplicating a run. Specialist = LoRA adapter on fixed base, Arrow-fingerprinted, claimed via signed holo/cairn/1 cairn through hfindex intake (gate 7). Bases picked from hfindex (/hfindex/bases, /new, /counts: most new adapters + downloads last 7 days) plus current HoloIO rung. Each base gets one specialist per task family where it scores weakest, in parallel across machines. No duplicates: machine claims base, family, seed in a signed cairn before start; second claim on same triple dropped. Listed only if beats its base on that family on fresh seed, exact replay on two hardware families, passes hfindex intake; quantized repos out. Specialists never block/delay next rung.
+- Public hfindex door: https://rpc.holosol.xyz/hfindex/ (HTTPS, rate-limited by holo-gw); raw 8787 bound 127.0.0.1 (closed publicly).
+- HoloIO-3: local AMD duplicate run killed per rule; RunPod 4090 pod jqa3cnepcz8p7c training healthy (log step 820 loss 0.19-0.24 at 160s; ~5 steps/s) — keep pod, keep AMD free for replay/specialist claim.

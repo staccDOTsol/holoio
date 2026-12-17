@@ -1,0 +1,66 @@
+{
+  "schema": "holoio/specialist_claims/1",
+  "generated_at_unix": 1797474468,
+  "machine": "amd-win1",
+  "slot": 482437439,
+  "hfindex_top_base": {
+    "base": "Qwen/Qwen3.5-0.8B",
+    "n": 2748,
+    "specialized": 1838
+  },
+  "hfindex_counts": {
+    "total": null,
+    "specialized_by_category": {
+      "reasoning-decision": 615,
+      "coding": 308,
+      "multimodal": 259,
+      "language": 171,
+      "retrieval-embedding": 165,
+      "agent-harness": 123,
+      "science-medical": 48,
+      "structured-output": 45,
+      "crypto": 44,
+      "finance": 25,
+      "security": 13,
+      "alignment-research": 11,
+      "creative-style": 5,
+      "legal": 4,
+      "knowledge-citation": 2
+    }
+  },
+  "claim": {
+    "base": "Qwen/Qwen3.5-0.8B",
+    "family": "knowledge-citation",
+    "seed": 8101,
+    "task": "0c99cd2b03c6aa2a6b18d028a3a0043dc3e5ec52d71b84568ab4f279684a3339",
+    "hash": "5bd90bbcd8d947b23ac16d52b9091ba5fe019f055f816674a9170365c8a19dce",
+    "cairn": {
+      "kind": "claim",
+      "task": "0c99cd2b03c6aa2a6b18d028a3a0043dc3e5ec52d71b84568ab4f279684a3339",
+      "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+      "slot": 482437439,
+      "body": "cbbc860a2f8364576e8cb604b3d697381382aab6a9ee9e9d1ea1c0bed8d27a87",
+      "lease": 150,
+      "key": "3642dcbd2501b120973615a31976ad0838147167a2e3cebaf7fa6d6db9c087b4",
+      "sig": "556fb5bc993776f33eebf1da59c6baed768aecf2db2aa69ab9745ce44de47915b67f97a84099fa45596c36f1118286b9d3dc19aa52095170382d0b94cd1f7f08"
+    }
+  },
+  "post_status": 200,
+  "post_response": {
+    "hash": "5bd90bbcd8d947b23ac16d52b9091ba5fe019f055f816674a9170365c8a19dce",
+    "ok": true,
+    "schema": "holo/cairn/1",
+    "stored": 2
+  },
+  "checks": {
+    "weakest_family_from_hfindex_counts": true,
+    "claim_signed_and_valid": true,
+    "no_duplicate_triple": true,
+    "posted_200": true,
+    "stored_on_transport": true,
+    "claim_hash_matches_response": true,
+    "base_fits_amd_box_and_present_in_hfindex_bases": true
+  },
+  "all_checks_true": true,
+  "note": "AMD fitting base Qwen/Qwen3.5-0.8B; weakest family knowledge-citation (2) from hfindex counts; previous Qwen/Qwen3.5-9B claim superseded for AMD (9B fits 4090 after HoloIO-3). /new counts crawls not new repos: rank by /bases specialized counts or repo created/downloads."
+}

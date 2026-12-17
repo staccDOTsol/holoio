@@ -1,0 +1,12 @@
+{
+  "schema": "holoio/holoio3_runpod_log/1",
+  "pod_id": "jqa3cnepcz8p7c",
+  "sample": {
+    "step": 820,
+    "loss": 0.19,
+    "elapsed_s": 160.1,
+    "approx_steps_per_s": 5.1
+  },
+  "loss_dropping": true,
+  "amd_duplicate_killed": true
+}

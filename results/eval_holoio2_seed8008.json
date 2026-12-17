@@ -1,0 +1,304 @@
+{
+  "checkpoint": "results/holoio-2-polish2.safetensors",
+  "meta": {
+    "amd_directml_from": "holoio2_phase1.safetensors -> holoio2_amd_polish.safetensors",
+    "max_len": "176",
+    "corpus": "v2",
+    "amd_polish1_steps": "2000",
+    "delta_ram_width": "32",
+    "data_seed": "1101",
+    "loss": "0.005",
+    "seed": "11",
+    "polish2_source_sha256": "2eec6990de84b5e872f138ac6f01965952fe2f5fa9eb4c9312fde2c3dac4eb7b",
+    "config": "{\"vocab_size\": 272, \"dim\": 384, \"n_layers\": 8, \"n_heads\": 6, \"n_kv_heads\": 6, \"ff_dim\": 1024, \"max_len\": 176, \"rope_base\": 10000.0}",
+    "circuits": "sha256,sha512,sha1,sha3_256,base32,ed25519,tor_v3,inet_checksum",
+    "holo_slots": "64",
+    "amd_directml_lr": "8e-05+5e-05",
+    "trained_on": "mac1 M5 Pro (8000 steps, corpus v2) -> AMD Radeon 8060S torch-directml polish1 (2000 steps, lr 8e-5) -> polish2 (1500 steps, lr 5e-5)",
+    "phase": "phase1 mac1 8000 + amd DirectML polish1 2000 + polish2 1500",
+    "amd_directml_device": "privateuseone:0",
+    "step": "11500",
+    "amd_directml_steps": "2000+1500",
+    "train_steps": "8000",
+    "delta_ram_slots": "1024",
+    "amd_polish2_steps": "1500",
+    "holo_dim": "2048",
+    "notes": "Polish2 weights re-evaluated on fresh held-out seed 7007 (headline) and seed 3003 before republishing; extras unchanged from polish1 pack.",
+    "format": "holoio-1"
+  },
+  "params": 14371200,
+  "heldout_exact": {
+    "overall": 0.9037,
+    "ok": 394,
+    "n": 436,
+    "per_task": {
+      "ack": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_ext": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_hs": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_msg": {
+        "ok": 36,
+        "n": 36,
+        "acc": 1.0
+      },
+      "ctx": {
+        "ok": 16,
+        "n": 40,
+        "acc": 0.4
+      },
+      "dns_q": {
+        "ok": 25,
+        "n": 40,
+        "acc": 0.625
+      },
+      "echo": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "frame": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "http_req": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "http_resp": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "tracker": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      }
+    },
+    "sample_misses": [
+      {
+        "task": "frame",
+        "src": "0f0f8eead3c97c995e45c0d1262004f1",
+        "want": "100f0f8eead3c97c995e45c0d1262004f1",
+        "got": "100f8eead3c97c995e45c0d1262004f1"
+      },
+      {
+        "task": "ctx",
+        "src": "90de4def1b030bae30d690",
+        "want": "de4def1b",
+        "got": "0bae30d6"
+      },
+      {
+        "task": "ctx",
+        "src": "3138c932a6856a95e30831",
+        "want": "38c932a6",
+        "got": "6a95e308"
+      },
+      {
+        "task": "ctx",
+        "src": "319c2e39862b7858a7af31",
+        "want": "9c2e3986",
+        "got": "7858a7af"
+      },
+      {
+        "task": "ctx",
+        "src": "8575b479eeba17047529ba",
+        "want": "17047529",
+        "got": "75b479ee"
+      },
+      {
+        "task": "ctx",
+        "src": "1886d13ffaeb9782a56018",
+        "want": "86d13ffa",
+        "got": "9782a560"
+      },
+      {
+        "task": "ctx",
+        "src": "e61af1ffb7dc01b598addc",
+        "want": "01b598ad",
+        "got": "1af1ffb7"
+      },
+      {
+        "task": "ctx",
+        "src": "e7c3d0672528209b2a40e7",
+        "want": "c3d06725",
+        "got": "209b2a40"
+      },
+      {
+        "task": "ctx",
+        "src": "3845ef2c118fc7743d1d8f",
+        "want": "c7743d1d",
+        "got": "45ef2c11"
+      },
+      {
+        "task": "ctx",
+        "src": "0440bb7cb1e36d908a9904",
+        "want": "40bb7cb1",
+        "got": "6d908a99"
+      },
+      {
+        "task": "ctx",
+        "src": "80a8daa339ca143514e6ca",
+        "want": "143514e6",
+        "got": "a8daa339"
+      },
+      {
+        "task": "ctx",
+        "src": "6030ecbc462e5f69c0ad60",
+        "want": "30ecbc46",
+        "got": "5f69c0ad"
+      },
+      {
+        "task": "ctx",
+        "src": "1863504a333a6ffe45c63a",
+        "want": "6ffe45c6",
+        "got": "63504a33"
+      },
+      {
+        "task": "ctx",
+        "src": "48c42961c87a0280515448",
+        "want": "c42961c8",
+        "got": "02805154"
+      },
+      {
+        "task": "ctx",
+        "src": "f8a7696e5e0cf2fe984ef8",
+        "want": "a7696e5e",
+        "got": "f2fe984e"
+      },
+      {
+        "task": "ctx",
+        "src": "862247de3a577654766c86",
+        "want": "2247de3a",
+        "got": "7654766c"
+      },
+      {
+        "task": "ctx",
+        "src": "d276c9c98829adce746129",
+        "want": "adce7461",
+        "got": "76c9c988"
+      },
+      {
+        "task": "ctx",
+        "src": "b2727bb11a8b1d289694b2",
+        "want": "727bb11a",
+        "got": "1d289694"
+      },
+      {
+        "task": "ctx",
+        "src": "cb7fd304ff21be66dcd7cb",
+        "want": "7fd304ff",
+        "got": "be66dcd7"
+      },
+      {
+        "task": "ctx",
+        "src": "524df86eaddb6e513eca52",
+        "want": "4df86ead",
+        "got": "6e513eca"
+      },
+      {
+        "task": "ctx",
+        "src": "5155ba0e7c59251af54d51",
+        "want": "55ba0e7c",
+        "got": "251af54d"
+      },
+      {
+        "task": "ctx",
+        "src": "fe911362d356204e1b9ffe",
+        "want": "911362d3",
+        "got": "204e1b9f"
+      },
+      {
+        "task": "ctx",
+        "src": "10d71f6768488a47b60f10",
+        "want": "d71f6768",
+        "got": "8a47b60f"
+      },
+      {
+        "task": "ctx",
+        "src": "623fd36d186d73a325b962",
+        "want": "3fd36d18",
+        "got": "73a325b9"
+      },
+      {
+        "task": "ctx",
+        "src": "41ba987ef324c2d6b4d124",
+        "want": "c2d6b4d1",
+        "got": "ba987ef3"
+      },
+      {
+        "task": "dns_q",
+        "src": "77716477716e2e70786a706f63",
+        "want": "0677716477716e0670786a706f6300",
+        "got": "0677716477716e0570786a706f6300"
+      },
+      {
+        "task": "dns_q",
+        "src": "6c6f6c6d696e2e706378696c70",
+        "want": "066c6f6c6d696e06706378696c7000",
+        "got": "066c6f6c6d696e05706378696c7000"
+      },
+      {
+        "task": "dns_q",
+        "src": "71776e736a752e7577696d6679",
+        "want": "0671776e736a75067577696d667900",
+        "got": "0671776e736a75057577696d667900"
+      },
+      {
+        "task": "dns_q",
+        "src": "7a79756a66622e6b65736e7074",
+        "want": "067a79756a6662066b65736e707400",
+        "got": "067a79756a6662076b65736e707400"
+      },
+      {
+        "task": "dns_q",
+        "src": "6e72616872762e61646d646b63",
+        "want": "066e72616872760661646d646b6300",
+        "got": "066e72616872760561646d646b6300"
+      }
+    ]
+  },
+  "heldout_byte_loss": {
+    "target_tokens": 12607,
+    "target_loss_nats": 0.00608,
+    "target_perplexity": 1.0061,
+    "target_token_accuracy": 0.99746
+  },
+  "heldout_seed": 8008,
+  "ablations": {
+    "sha256_circuit_ablation": {
+      "good": "b2194431d3b1e474b71f5b13cf442eb1...",
+      "corrupted": "5663dda5cc6f25f7bcf04eeb8bf8528c...",
+      "changed": true,
+      "restored_matches": true
+    },
+    "delta_ram_ablation": {
+      "key": 7,
+      "value_hex": "696e2d7765696768742d7365637265742d303030302d30303030303030303030",
+      "read_before": "696e2d7765696768742d7365637265742d303030302d30303030303030303030",
+      "read_when_weights_zeroed": "0000000000000000000000000000000000000000000000000000000000000000",
+      "value_matches": true,
+      "ablation_zeroes_read": true
+    },
+    "tor_circuit_ablation": {
+      "good": "aoqqpp7tzyil4hlq3umoos6atft6jvrqtosq2xy53sdgiesvgg4bqead.onion",
+      "corrupted": "avht5pyipgvm4gtubjtpgay2genvrgemfqt23ebcrkoi5uapzw4233yd.onion",
+      "changed": true,
+      "restored": true
+    }
+  },
+  "elapsed_s": 21.0
+}
