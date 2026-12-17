@@ -54,7 +54,7 @@ Evidence: `evidence/eval_holoio2_seed7007.json` (fresh seed headline). Pre-polis
 
 - Independent implementation; no leCore code/API/benchmark claims. Hologram organ is an independent minimal FHRR/VSA subset; see `docs/LECORE_PROVENANCE.md`.
 - Not exact: ctx 19/40 and dns_q 20/40 are honest weak families; model is a research artifact, no live gateway inference wiring claimed.
-- Initial HOLOIO-2 release commit `e2f5edbf0d82`; polish2 republish commit advances HF HEAD (query HF API for current HEAD).
+- Initial HOLOIO-2 release commit `e2f5edbf0d82`; polish2 republish commit `bda79b12f22d`.
 - GitHub: https://github.com/staccDOTsol/holoio · Collection: https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e
 
 *MIT. Experimental research software — verify everything, trust nothing you can't replay.*
