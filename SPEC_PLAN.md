@@ -464,3 +464,8 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 
 - No HoloIO lane pauses for fullstacc or any other project. Another project only gets a machine's spare capacity, never the HoloIO lane on it.
 - Parked HoloIO lanes come back now: RunPod HoloIO-3 watched to 20k + checkpoint copied off + seed 8008 eval; bench official harnesses on chi-1 with first HoloIO-1 cycle + handler on lt-1 so rpc.holosol.xyz/holoio/v1/bench answers; specialist rework on mac1 or chi-1 CPU while AMD box makes beds.
+
+
+## 37. Folding in SPEC v0.44 (SPEC_v0.44.md)
+
+- See SPEC.md v0.44 changelog for exact changes; SPEC.md is authoritative.
