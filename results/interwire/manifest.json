@@ -1,0 +1,1671 @@
+{
+  "schema": "holoio/interwire/1",
+  "generated_unix": 1797499332,
+  "mode": "multi_checkpoint_multi_size_exhaustive_direct_socket_wire",
+  "gateway_used": false,
+  "operator_required": false,
+  "billing_used": false,
+  "external_http_calls": 0,
+  "transports": [
+    "UDP",
+    "TCP",
+    "AF_UNIX",
+    "TOR",
+    "direct TCP receipts"
+  ],
+  "tor_transport_evidence": {
+    "combo_matrix_tor": {
+      "tor_bin": "/opt/homebrew/bin/tor",
+      "host_peer": "holoio-1",
+      "onion": "v7m7mzu4creew2lf3efez52siweunqwyhme3h6b7cfhpyfryxxqo3mad.onion",
+      "socks": "127.0.0.1:63461",
+      "collector_port": 63460,
+      "bootstrap_s": 8.72,
+      "bootstrap_line": "Dec 17 05:21:57.000 [notice] Bootstrapped 100% (done): Done",
+      "tor_written_hostname": "v7m7mzu4creew2lf3efez52siweunqwyhme3h6b7cfhpyfryxxqo3mad.onion",
+      "hostname_matches_circuit_identity": true,
+      "socks_connect_s": 10.19,
+      "sent": 80,
+      "received": 80,
+      "all_exact": true,
+      "ok": true
+    },
+    "oracle_onion": "results/oracle_onion/manifest.json (live Tor hidden service HTTP 200)"
+  },
+  "peers": {
+    "holoio-1": {
+      "size": "5.25M",
+      "params": 5254400,
+      "step": 15500,
+      "checkpoint": "hf_upload/HoloIO-1/model.safetensors",
+      "checkpoint_sha256": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+      "onion": "v7m7mzu4creew2lf3efez52siweunqwyhme3h6b7cfhpyfryxxqo3mad.onion",
+      "pubkey_hex": "afd9f6669c14484b6965d90a4cf752458946c2d83b09b3f83f114efc1638bde0",
+      "identity_source": "in-weight Ed25519/Tor v3 circuit",
+      "identity_ref_match": true,
+      "load_s": 0.005,
+      "online": true
+    },
+    "holoio-2": {
+      "size": "14.37M",
+      "params": 14371200,
+      "step": 11500,
+      "checkpoint": "hf_upload/HoloIO-2/model.safetensors",
+      "checkpoint_sha256": "a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890",
+      "onion": "5t2lr3n2w4ykywvurixw7cdlol553acbgik575ksnb2vvnsg6gl7maid.onion",
+      "pubkey_hex": "ecf4b8edbab730ac5ab48a2f6f886b72fbdd80413215dff55268755ab646f197",
+      "identity_source": "in-weight Ed25519/Tor v3 circuit",
+      "identity_ref_match": true,
+      "load_s": 0.01,
+      "online": false
+    },
+    "holoio-2-polish1": {
+      "size": "14.37M",
+      "params": 14371200,
+      "step": 10000,
+      "checkpoint": "results/holoio-2-polish1.safetensors",
+      "checkpoint_sha256": "91617f66028d28f065c7e27b1bb6bd8cc0abae19ce9d251a5a329cc990a220ae",
+      "onion": "5imqn6sywitkzwz5yzskkkklbeqnhc7yo2pfoieg6hp7enlziujilxyd.onion",
+      "pubkey_hex": "ea1906fa58b226acdb3dc664a5294b0920d38bf8769e572086f1dff235794512",
+      "identity_source": "in-weight Ed25519/Tor v3 circuit",
+      "identity_ref_match": true,
+      "load_s": 0.01,
+      "online": true
+    },
+    "holoio-2-amd-polish": {
+      "size": "14.37M",
+      "params": 14371200,
+      "step": 8000,
+      "checkpoint": "results/holoio2_amd_polish.safetensors",
+      "checkpoint_sha256": "0f715503605fb936c04b7f3fdd41c7aef09889d119d83951fb3a4452e3c8a3c6",
+      "onion": "pozoxnylkumewduf3oq44v2iohp6maspbgvc5zyrhd5cicnwttcdkdyd.onion",
+      "pubkey_hex": "7bb2ebb70b55184b0e85dba1ce574871dfe6024f09aa2ee71138fa2409b69cc4",
+      "identity_source": "Ed25519 key from checkpoint-hash seed (checkpoint has no circ.* tensors); Tor v3 hostname by reference derivation",
+      "identity_ref_match": true,
+      "load_s": 0.008,
+      "online": true
+    },
+    "holoio-3": {
+      "size": "48.1M",
+      "params": 48103488,
+      "step": 20000,
+      "checkpoint": "results/holoio3_v4_final.safetensors",
+      "checkpoint_sha256": "7bdf916fbbdf7239f69984ffdf8255eb815d9884a6ae07311b2ea0bff164523c",
+      "onion": "hfr2ct2zxl46wnn3vqgmnmpxchqz2vac22gbfuz2unwjchzcuamdpayd.onion",
+      "pubkey_hex": "3963a14f59baf9eb35bbac0cc6b1f711e19d5402d68c12d33aa36c911f22a018",
+      "identity_source": "Ed25519 key from checkpoint-hash seed (checkpoint has no circ.* tensors); Tor v3 hostname by reference derivation",
+      "identity_ref_match": true,
+      "load_s": 0.024,
+      "online": true
+    },
+    "holoio-4": {
+      "size": "143.8M",
+      "params": 143825760,
+      "step": 20000,
+      "checkpoint": "/tmp/release_ev/holoio4.safetensors",
+      "checkpoint_sha256": "abe0c2e2a644eef5ecd81eba7807ab8b6928e8fed208561d14f09de1914602a2",
+      "onion": "74hgjvk5phcz6gvg3at3icaxh6tvcnqinen6qjzekwlrpbd2nvpe7qid.onion",
+      "pubkey_hex": "ff0e64d55d79c59f1aa6d827b408173fa7513608691be82724559717847a6d5e",
+      "identity_source": "Ed25519 key from checkpoint-hash seed (checkpoint has no circ.* tensors); Tor v3 hostname by reference derivation",
+      "identity_ref_match": true,
+      "load_s": 0.13,
+      "online": true
+    }
+  },
+  "protocol_coverage": {
+    "learned_tasks_expected": [
+      "ack",
+      "bt_ext",
+      "bt_hs",
+      "bt_msg",
+      "ctx",
+      "dns_q",
+      "echo",
+      "frame",
+      "http_req",
+      "http_resp",
+      "tracker"
+    ],
+    "learned_tasks_covered": [
+      "ack",
+      "bt_ext",
+      "bt_hs",
+      "bt_msg",
+      "ctx",
+      "dns_q",
+      "echo",
+      "frame",
+      "http_req",
+      "http_resp",
+      "tracker"
+    ],
+    "all_learned_tasks_covered": true,
+    "all_wire_generations_match_corpus_reference": true,
+    "learned_generations": 92
+  },
+  "circuits": [
+    {
+      "circuit": "sha256",
+      "peer": "holoio-1",
+      "size": "5.25M",
+      "input_sha256": "d23f5ba82b0c57b08f069fb9155a8df0fbb21253a6255ce32fdd68a0ce01b6bf",
+      "in_weight_sha256": "d23f5ba82b0c57b08f069fb9155a8df0fbb21253a6255ce32fdd68a0ce01b6bf",
+      "matches_reference": true
+    },
+    {
+      "circuit": "sha256",
+      "peer": "holoio-2",
+      "size": "14.37M",
+      "input_sha256": "d23f5ba82b0c57b08f069fb9155a8df0fbb21253a6255ce32fdd68a0ce01b6bf",
+      "in_weight_sha256": "d23f5ba82b0c57b08f069fb9155a8df0fbb21253a6255ce32fdd68a0ce01b6bf",
+      "matches_reference": true
+    },
+    {
+      "circuit": "ed25519_pubkey",
+      "peer": "holoio-1",
+      "size": "5.25M",
+      "pubkey_hex": "afd9f6669c14484b6965d90a4cf752458946c2d83b09b3f83f114efc1638bde0",
+      "matches_reference": true
+    },
+    {
+      "circuit": "tor_v3_identity",
+      "peer": "holoio-1",
+      "size": "5.25M",
+      "onion": "v7m7mzu4creew2lf3efez52siweunqwyhme3h6b7cfhpyfryxxqo3mad.onion",
+      "matches_reference": true
+    },
+    {
+      "circuit": "base32_encode",
+      "peer": "holoio-2",
+      "size": "14.37M",
+      "input_hex": "0fac",
+      "in_weight": "b6wa",
+      "matches_reference": true,
+      "note": "in-weight alphabet is lowercase RFC4648; compared uppercase"
+    },
+    {
+      "circuit": "udp_echo_circuit",
+      "peer": "holoio-1",
+      "size": "5.25M",
+      "ok": true,
+      "wire_sha256": "f4602be94e57f4adf2b7b92c520721c78bd23070d48985a9ccded9c5431d6f2c"
+    },
+    {
+      "circuit": "tcp_synack_circuit",
+      "peer": "holoio-2",
+      "size": "14.37M",
+      "ok": true,
+      "wire_sha256": "40ecf1d38abbb976c15bdea0466b33a6eaccfcdaf4ed1a2b20d79536c81b8cde"
+    }
+  ],
+  "all_circuits_ok": true,
+  "exchanges": [
+    {
+      "exchange": "udp_discovery_dns_q_tracker",
+      "transport": "UDP 127.0.0.1",
+      "querier": "holoio-2",
+      "responder": "holoio-1",
+      "dns_q": {
+        "sender": "holoio-2",
+        "size": "14.37M",
+        "wire_hex": "05616c70686106686f6c6f696f00",
+        "parsed_labels": [
+          "alpha",
+          "holoio"
+        ],
+        "matches_reference": true,
+        "receipt_sha256": "a223733252a3d543bd4949d30a42fd949869d8d20ee96a12e88fe2d7fe80acd3"
+      },
+      "tracker": {
+        "sender": "holoio-1",
+        "size": "5.25M",
+        "wire_hex": "64383a696e74657276616c693138303065353a7065657273363a7f000001f41f65",
+        "parsed": {
+          "interval": 1800,
+          "peers_ip": "127.0.0.1",
+          "peers_port": 62495
+        },
+        "bencode_consumed": true,
+        "matches_reference": true,
+        "receipt_sha256": "eb0af01aaa06000c1a390575c329ee7d2d5674089b048e01e20143a558265f02"
+      },
+      "ok": true
+    },
+    {
+      "exchange": "tcp_bittorrent",
+      "transport": "TCP 127.0.0.1:62502",
+      "a": "holoio-2",
+      "b": "holoio-1",
+      "a_size": "14.37M",
+      "b_size": "5.25M",
+      "a_to_b": {
+        "bt_hs": {
+          "wire_hex": "13426974546f7272656e742070726f746f636f6c00000000000000000aa4aa6b682c84a5c0a7361a9c79de96d0fdaafbd58201c342a3d2300192286c4716e5bb27b77519",
+          "parsed": {
+            "pstrlen": 19,
+            "pstr": "BitTorrent protocol",
+            "reserved_hex": "0000000000000000",
+            "infohash_hex": "0aa4aa6b682c84a5c0a7361a9c79de96d0fdaafb",
+            "peer_id_hex": "d58201c342a3d2300192286c4716e5bb27b77519",
+            "valid": true
+          },
+          "matches_reference": true,
+          "receipt_sha256": "a836a031d6f979e6b643273633dcbe84baac7ce6be6416d0e67b1c9c34698c29"
+        },
+        "bt_ext": {
+          "wire_hex": "64313a6d6431313a75745f6d6574616461746169316565313a7032303a97caaff49f0e8283747511f291a79b6a3f7936c665",
+          "parsed": {
+            "parsed": {
+              "m": {
+                "ut_metadata": 1
+              },
+              "p": {
+                "hex": "97caaff49f0e8283747511f291a79b6a3f7936c6",
+                "len": 20
+              }
+            },
+            "contains_ut_metadata": true,
+            "consumed": true
+          },
+          "matches_reference": true,
+          "receipt_sha256": "abc04ae806e98b102b56d2e2322467ea37f9a61bc75ed69c871a0df5bbc2948b"
+        }
+      },
+      "b_to_a": {
+        "bt_hs": {
+          "wire_hex": "13426974546f7272656e742070726f746f636f6c00000000000000008a0beeb210ac43fc7b2f5a551cde993d37632119801d53c4beecdf64e8c6899b8b6895f7cdb71402",
+          "parsed": {
+            "pstrlen": 19,
+            "pstr": "BitTorrent protocol",
+            "reserved_hex": "0000000000000000",
+            "infohash_hex": "8a0beeb210ac43fc7b2f5a551cde993d37632119",
+            "peer_id_hex": "801d53c4beecdf64e8c6899b8b6895f7cdb71402",
+            "valid": true
+          },
+          "matches_reference": true,
+          "receipt_sha256": "4fa0c5b5d3a7dce435735d8f7af51915ef10315fb7e93a3c61a04fd0c21d6e46"
+        },
+        "bt_ext": null
+      },
+      "ok": true,
+      "direction_flags": {
+        "a_generates_hs": true,
+        "a_generates_ext": true,
+        "b_generates_hs": true,
+        "b_generates_ext": false
+      }
+    },
+    {
+      "exchange": "udp_discovery_dns_q_tracker",
+      "transport": "UDP 127.0.0.1",
+      "querier": "holoio-3",
+      "responder": "holoio-2",
+      "dns_q": {
+        "sender": "holoio-3",
+        "size": "48.1M",
+        "wire_hex": "05627261766f06686f6c6f696f00",
+        "parsed_labels": [
+          "bravo",
+          "holoio"
+        ],
+        "matches_reference": true,
+        "receipt_sha256": "f7482c3fa20da6f40fa32a5a39e29bd38a51eaadc8980a638ae3beb6036a5f0a"
+      },
+      "tracker": {
+        "sender": "holoio-2",
+        "size": "14.37M",
+        "wire_hex": "64383a696e74657276616c693138303065353a7065657273363a7f000001f42065",
+        "parsed": {
+          "interval": 1800,
+          "peers_ip": "127.0.0.1",
+          "peers_port": 62496
+        },
+        "bencode_consumed": true,
+        "matches_reference": true,
+        "receipt_sha256": "a3d4b4db99f46371e8887a8b331d8ef3ac6d8b9e4b3c1ef218c2b04d216124a2"
+      },
+      "ok": true
+    },
+    {
+      "exchange": "tcp_http",
+      "transport": "TCP 127.0.0.1:62516",
+      "client": "holoio-2",
+      "server": "holoio-3",
+      "client_size": "14.37M",
+      "server_size": "48.1M",
+      "request": {
+        "task": "http_req",
+        "sender": "holoio-2",
+        "wire_hex": "474554202f686f6c6f696f2f7769726520485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+        "request_line": "GET /holoio/wire HTTP/1.0",
+        "matches_reference": true,
+        "receipt_sha256": "ac8cbb77c8ed653404a7b16fb69473ab6a99158500de2efb7e0c0cc4b1ac7f8f"
+      },
+      "response": {
+        "task": "http_resp",
+        "sender": "holoio-3",
+        "wire_hex": "485454502f312e3020323030204f4b0d0a5365727665723a20686f6c6f696f0d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6f637465742d73747265616d0d0a0d0a2f686f6c6f696f2f77697265",
+        "status_line": "HTTP/1.0 200 OK",
+        "body_hex": "2f686f6c6f696f2f77697265",
+        "body": "/holoio/wire",
+        "input_from_request_output": true,
+        "input_src_hex": "2f686f6c6f696f2f77697265",
+        "matches_reference": true,
+        "receipt_sha256": "4bade86a4d6d491f66271864475e13452f7902c685860593eede2757ff0cfcdd"
+      },
+      "ok": true
+    },
+    {
+      "exchange": "udp_discovery_dns_q_tracker",
+      "transport": "UDP 127.0.0.1",
+      "querier": "holoio-4",
+      "responder": "holoio-2",
+      "dns_q": {
+        "sender": "holoio-4",
+        "size": "143.8M",
+        "wire_hex": "05627261766f06686f6c6f696f00",
+        "parsed_labels": [
+          "bravo",
+          "holoio"
+        ],
+        "matches_reference": true,
+        "receipt_sha256": "ca1a284afe779581373746391e71ceb327368e0b790fdcee2e6ad5a2b30ac2db"
+      },
+      "tracker": {
+        "sender": "holoio-2",
+        "size": "14.37M",
+        "wire_hex": "64383a696e74657276616c693138303065353a7065657273363a7f000001f42065",
+        "parsed": {
+          "interval": 1800,
+          "peers_ip": "127.0.0.1",
+          "peers_port": 62496
+        },
+        "bencode_consumed": true,
+        "matches_reference": true,
+        "receipt_sha256": "77c63cd6186da2a4a8e7a51c0cc99035e605820f688255e4600a823c463ec1f9"
+      },
+      "ok": true
+    },
+    {
+      "exchange": "udp_discovery_dns_q_tracker",
+      "transport": "UDP 127.0.0.1",
+      "querier": "holoio-2-polish1",
+      "responder": "holoio-2",
+      "dns_q": {
+        "sender": "holoio-2-polish1",
+        "size": "14.37M",
+        "wire_hex": "05627261766f06686f6c6f696f00",
+        "parsed_labels": [
+          "bravo",
+          "holoio"
+        ],
+        "matches_reference": true,
+        "receipt_sha256": "2e355bf6e4f52efc3c89f068c9b85fbd20a33c8f096dd0613ba494284fb2c65f"
+      },
+      "tracker": {
+        "sender": "holoio-2",
+        "size": "14.37M",
+        "wire_hex": "64383a696e74657276616c693138303065353a7065657273363a7f000001f42065",
+        "parsed": {
+          "interval": 1800,
+          "peers_ip": "127.0.0.1",
+          "peers_port": 62496
+        },
+        "bencode_consumed": true,
+        "matches_reference": true,
+        "receipt_sha256": "57ffcf68d53f90e5871f419d63fbcf5162a0289a20827095e5e10cd1739fd133"
+      },
+      "ok": true
+    },
+    {
+      "exchange": "udp_discovery_dns_q_tracker",
+      "transport": "UDP 127.0.0.1",
+      "querier": "holoio-2-amd-polish",
+      "responder": "holoio-2",
+      "dns_q": {
+        "sender": "holoio-2-amd-polish",
+        "size": "14.37M",
+        "wire_hex": "05627261766f06686f6c6f696f00",
+        "parsed_labels": [
+          "bravo",
+          "holoio"
+        ],
+        "matches_reference": true,
+        "receipt_sha256": "b8f5d6f8893b343aa5e5887fc1b42440b638d7d73cfdd194c360b595d1ff4665"
+      },
+      "tracker": {
+        "sender": "holoio-2",
+        "size": "14.37M",
+        "wire_hex": "64383a696e74657276616c693138303065353a7065657273363a7f000001f42065",
+        "parsed": {
+          "interval": 1800,
+          "peers_ip": "127.0.0.1",
+          "peers_port": 62496
+        },
+        "bencode_consumed": true,
+        "matches_reference": true,
+        "receipt_sha256": "ad937f30ab1ba7bf81da8309ab0b591acf98a7b15d3e79a498db705b5000bb7f"
+      },
+      "ok": true
+    },
+    {
+      "exchange": "udp_datagram_echo",
+      "transport": "UDP 127.0.0.1",
+      "sender": "holoio-4",
+      "receiver": "holoio-1",
+      "task": "echo",
+      "sender_size": "143.8M",
+      "receiver_size": "5.25M",
+      "wire_hex": "686f6c6f696f34",
+      "wire_len": 7,
+      "matches_reference": true,
+      "parsed_by_receiver": "686f6c6f696f34",
+      "parser": "raw byte echo",
+      "receipt_sha256": "985698f1f4a4be6a6758613f2021be017415fbc2ecce8d9dacdd940a3c17c2de",
+      "ok": true
+    },
+    {
+      "exchange": "udp_datagram_frame",
+      "transport": "UDP 127.0.0.1",
+      "sender": "holoio-4",
+      "receiver": "holoio-1",
+      "task": "frame",
+      "sender_size": "143.8M",
+      "receiver_size": "5.25M",
+      "wire_hex": "026834",
+      "wire_len": 3,
+      "matches_reference": true,
+      "parsed_by_receiver": "026834",
+      "parser": "length-prefixed frame",
+      "receipt_sha256": "83523693c00af6c56d130da0701c7e22937228dbbf82a8b6ccf1d779ce7d252e",
+      "ok": true
+    },
+    {
+      "exchange": "udp_datagram_ctx",
+      "transport": "UDP 127.0.0.1",
+      "sender": "holoio-4",
+      "receiver": "holoio-1",
+      "task": "ctx",
+      "sender_size": "143.8M",
+      "receiver_size": "5.25M",
+      "wire_hex": "01020304",
+      "wire_len": 4,
+      "matches_reference": true,
+      "parsed_by_receiver": "01020304",
+      "parser": "in-context recall",
+      "receipt_sha256": "1f0a4b65d09ca5fd21f832c58ad4cca075f2facd263c777968e9b2159d0383d8",
+      "ok": true
+    },
+    {
+      "exchange": "udp_datagram_ack",
+      "transport": "UDP 127.0.0.1",
+      "sender": "holoio-4",
+      "receiver": "holoio-1",
+      "task": "ack",
+      "sender_size": "143.8M",
+      "receiver_size": "5.25M",
+      "wire_hex": "0000000800401218",
+      "wire_len": 8,
+      "matches_reference": true,
+      "parsed_by_receiver": {
+        "ack_hex": "00000008",
+        "window_hex": "0040",
+        "flags_hex": "1218"
+      },
+      "parser": "TCP ack math",
+      "receipt_sha256": "c3daea06fe66e558bda950fb25d179a22fe21ba1b90f731a4c4e444a093391cd",
+      "ok": true
+    },
+    {
+      "exchange": "udp_datagram_bt_msg",
+      "transport": "UDP 127.0.0.1",
+      "sender": "holoio-4",
+      "receiver": "holoio-1",
+      "task": "bt_msg",
+      "sender_size": "143.8M",
+      "receiver_size": "5.25M",
+      "wire_hex": "0000000100",
+      "wire_len": 5,
+      "matches_reference": true,
+      "parsed_by_receiver": {
+        "length": 1,
+        "type_id": 0,
+        "type": "choke",
+        "valid": true
+      },
+      "parser": "BitTorrent peer wire choke",
+      "receipt_sha256": "48c0e70f96b7327cf19516f5c36cee6966a2eec31a1a29b6171dd794a2b8557f",
+      "ok": true
+    },
+    {
+      "exchange": "udp_echo_circuit",
+      "transport": "in-weight raw IPv4+UDP bytes over local UDP socket",
+      "sender": "holoio-1",
+      "receiver": "holoio-2",
+      "sender_size": "5.25M",
+      "wire_hex": "4500002b484f40004011de700a0000020a0000019c419c400017a7fe484f4c4f494f2d5544502d57495245",
+      "parsed": {
+        "src": "10.0.0.2",
+        "dst": "10.0.0.1",
+        "sport": 40001,
+        "dport": 40000,
+        "payload": "HOLOIO-UDP-WIRE",
+        "ip_checksum_ok": true,
+        "udp_checksum_ok": true
+      },
+      "receipt_sha256": "300319a400207e32a471013f330d5acaf077fb7b8f6117cfc42b8cd8c5d1967b",
+      "ok": true
+    },
+    {
+      "exchange": "tcp_synack_circuit",
+      "transport": "in-weight raw IPv4+TCP SYN-ACK bytes",
+      "sender": "holoio-2",
+      "receiver": "holoio-1",
+      "sender_size": "14.37M",
+      "wire_hex": "45000028485040004006de7d0a0000020a0000010050c738ed35352f010203055012ffffaddb0000",
+      "parsed": {
+        "sport": 80,
+        "dport": 51000,
+        "flags": 18,
+        "seq": 3979687215,
+        "ack": 16909061,
+        "ip_checksum_ok": true,
+        "tcp_checksum_ok": true
+      },
+      "receipt_sha256": "638b824d60e6e22f5d1cd7bff86803461a1f0bb52ac45fb94df195b4fdd577cb",
+      "ok": true
+    },
+    {
+      "exchange": "unix_socket_frame",
+      "transport": "AF_UNIX SOCK_STREAM",
+      "sender": "holoio-3",
+      "receiver": "holoio-4",
+      "sender_size": "48.1M",
+      "receiver_size": "143.8M",
+      "task": "frame",
+      "wire_hex": "04756e6978",
+      "matches_reference": true,
+      "parsed": {
+        "len_byte": 4,
+        "payload_hex": "756e6978"
+      },
+      "receipt_sha256": "abb6b040cb7f4db6392d967925e7c3dc7d2b18b217ae11cef232669dd0c35c60",
+      "ok": true
+    },
+    {
+      "exchange": "tcp_bittorrent",
+      "transport": "TCP 127.0.0.1:63533",
+      "a": "holoio-1",
+      "b": "holoio-3",
+      "a_size": "5.25M",
+      "b_size": "48.1M",
+      "a_to_b": {
+        "bt_hs": {
+          "wire_hex": "13426974546f7272656e742070726f746f636f6c00000000000000008a0beeb210ac43fc7b2f5a551cde993d37632119801d53c4beecdf64e8c6899b8b6895f7cdb71402",
+          "parsed": {
+            "pstrlen": 19,
+            "pstr": "BitTorrent protocol",
+            "reserved_hex": "0000000000000000",
+            "infohash_hex": "8a0beeb210ac43fc7b2f5a551cde993d37632119",
+            "peer_id_hex": "801d53c4beecdf64e8c6899b8b6895f7cdb71402",
+            "valid": true
+          },
+          "matches_reference": true,
+          "receipt_sha256": "5746ef2d1a9f2f6d1af203a265b6344c6ca61ef1957a6967764d8a719b1230a8"
+        },
+        "bt_ext": null
+      },
+      "b_to_a": {
+        "bt_hs": null,
+        "bt_ext": {
+          "wire_hex": "64313a6d6431313a75745f6d6574616461746169316565313a7032303a30d45a28a119f64d1cd2cedad399d188d2a983d265",
+          "parsed": {
+            "parsed": {
+              "m": {
+                "ut_metadata": 1
+              },
+              "p": {
+                "hex": "30d45a28a119f64d1cd2cedad399d188d2a983d2",
+                "len": 20
+              }
+            },
+            "contains_ut_metadata": true,
+            "consumed": true
+          },
+          "matches_reference": true,
+          "receipt_sha256": "a6fc7dfac64b68de546f656c53d47b44555b88945aaea304e41e40def3e7df86"
+        }
+      },
+      "ok": true,
+      "direction_flags": {
+        "a_generates_hs": true,
+        "a_generates_ext": false,
+        "b_generates_hs": false,
+        "b_generates_ext": true
+      }
+    }
+  ],
+  "all_exchanges_ok": true,
+  "model_feed_chain": {
+    "kind": "model_output_feed_next_model_input_cycle",
+    "description": "each edge passes the exact raw wire output of one model as the input src bytes of the next model over a direct socket",
+    "chain_format": "model,action,protocol,TRANSPORT",
+    "chain": [
+      [
+        "holoio-4",
+        "echo",
+        "raw-byte",
+        "UDP"
+      ],
+      [
+        "holoio-3",
+        "echo",
+        "raw-byte",
+        "TCP"
+      ],
+      [
+        "holoio-2-polish1",
+        "echo",
+        "raw-byte",
+        "UNIX"
+      ],
+      [
+        "holoio-2-amd-polish",
+        "echo",
+        "raw-byte",
+        "UDP"
+      ],
+      [
+        "holoio-2",
+        "echo",
+        "raw-byte",
+        "TCP"
+      ],
+      [
+        "holoio-1",
+        "frame",
+        "length-prefixed-frame",
+        "UDP"
+      ],
+      [
+        "holoio-4",
+        "echo",
+        "raw-byte",
+        "UDP"
+      ]
+    ],
+    "steps": [
+      {
+        "index": 0,
+        "model": "holoio-4",
+        "size": "143.8M",
+        "action": "echo",
+        "task": "echo",
+        "protocol": "raw-byte",
+        "transport": "UDP",
+        "input_hex": "686f6c6f696f",
+        "input_len": 6,
+        "input_is_previous_model_output": true,
+        "input_from_model": "seed",
+        "output_hex": "686f6c6f696f",
+        "output_len": 6,
+        "matches_reference": true,
+        "receipt_sha256": "759ef3cffae528b9e20d21a79b7217c960fa6652f8e65151e3015c4f7a10b575",
+        "ok": true
+      },
+      {
+        "index": 1,
+        "model": "holoio-3",
+        "size": "48.1M",
+        "action": "echo",
+        "task": "echo",
+        "protocol": "raw-byte",
+        "transport": "TCP",
+        "input_hex": "686f6c6f696f",
+        "input_len": 6,
+        "input_is_previous_model_output": true,
+        "input_from_model": "holoio-4",
+        "output_hex": "686f6c6f696f",
+        "output_len": 6,
+        "matches_reference": true,
+        "receipt_sha256": "568037e8a688d08e246375750f00f04957b425ffa277397e9cba3642f5997a6d",
+        "ok": true
+      },
+      {
+        "index": 2,
+        "model": "holoio-2-polish1",
+        "size": "14.37M",
+        "action": "echo",
+        "task": "echo",
+        "protocol": "raw-byte",
+        "transport": "UNIX",
+        "input_hex": "686f6c6f696f",
+        "input_len": 6,
+        "input_is_previous_model_output": true,
+        "input_from_model": "holoio-3",
+        "output_hex": "686f6c6f696f",
+        "output_len": 6,
+        "matches_reference": true,
+        "receipt_sha256": "237bf58b338a1298a2471f8170a361a3134cb898ed9ad32be914f8eff32ee1be",
+        "ok": true
+      },
+      {
+        "index": 3,
+        "model": "holoio-2-amd-polish",
+        "size": "14.37M",
+        "action": "echo",
+        "task": "echo",
+        "protocol": "raw-byte",
+        "transport": "UDP",
+        "input_hex": "686f6c6f696f",
+        "input_len": 6,
+        "input_is_previous_model_output": true,
+        "input_from_model": "holoio-2-polish1",
+        "output_hex": "686f6c6f696f",
+        "output_len": 6,
+        "matches_reference": true,
+        "receipt_sha256": "2446b2a8fdf42d1f8201ef880da3395df95524c5043391aba9ccf23cb78e1485",
+        "ok": true
+      },
+      {
+        "index": 4,
+        "model": "holoio-2",
+        "size": "14.37M",
+        "action": "echo",
+        "task": "echo",
+        "protocol": "raw-byte",
+        "transport": "TCP",
+        "input_hex": "686f6c6f696f",
+        "input_len": 6,
+        "input_is_previous_model_output": true,
+        "input_from_model": "holoio-2-amd-polish",
+        "output_hex": "686f6c6f696f",
+        "output_len": 6,
+        "matches_reference": true,
+        "receipt_sha256": "8aec54e44fce3b035faa6548adb9a3c9f9252934f4de0d055b90fba4a7ca23ae",
+        "ok": true
+      },
+      {
+        "index": 5,
+        "model": "holoio-1",
+        "size": "5.25M",
+        "action": "frame",
+        "task": "frame",
+        "protocol": "length-prefixed-frame",
+        "transport": "UDP",
+        "input_hex": "686f6c6f696f",
+        "input_len": 6,
+        "input_is_previous_model_output": true,
+        "input_from_model": "holoio-2",
+        "output_hex": "06686f6c6f696f",
+        "output_len": 7,
+        "matches_reference": true,
+        "receipt_sha256": "2f68f946a4f5b70fceffc69d5ac203955bd90b676a7a67b170d25b8daf59865a",
+        "ok": true
+      },
+      {
+        "index": 6,
+        "model": "holoio-4",
+        "size": "143.8M",
+        "action": "echo",
+        "task": "echo",
+        "protocol": "raw-byte",
+        "transport": "UDP",
+        "input_hex": "06686f6c6f696f",
+        "input_len": 7,
+        "input_is_previous_model_output": true,
+        "input_from_model": "holoio-1",
+        "output_hex": "06686f6c6f696f",
+        "output_len": 7,
+        "matches_reference": true,
+        "receipt_sha256": "5d6a606fc48031a46bf4f3b6aeacfcd7b53fb7fc049faca826685831a55feaef",
+        "ok": true
+      }
+    ],
+    "all_steps_ok": true,
+    "all_inputs_from_previous_model_output": true,
+    "first_input_seed_hex": "686f6c6f696f",
+    "final_output_hex": "06686f6c6f696f"
+  },
+  "exhaustive_matrix": {
+    "combinations_file": "combinations.json",
+    "columns": [
+      "model",
+      "action",
+      "protocol",
+      "transport"
+    ],
+    "models": [
+      "holoio-1",
+      "holoio-2",
+      "holoio-2-polish1",
+      "holoio-2-amd-polish",
+      "holoio-3",
+      "holoio-4"
+    ],
+    "actions": [
+      "echo",
+      "frame",
+      "ctx",
+      "ack",
+      "bt_msg",
+      "dns_q",
+      "tracker",
+      "http_req",
+      "http_resp",
+      "bt_hs",
+      "bt_ext",
+      "sha256",
+      "base32",
+      "ed25519",
+      "tor_v3",
+      "udp_echo_circuit",
+      "tcp_synack_circuit"
+    ],
+    "transports": [
+      "UDP",
+      "TCP",
+      "AF_UNIX",
+      "TOR"
+    ],
+    "combinations_total": 408,
+    "combinations_supported": 320,
+    "combinations_supported_ok": 320,
+    "all_supported_combos_ok": true,
+    "by_transport": {
+      "UDP": {
+        "rows": 102,
+        "supported": 80,
+        "ok": 80
+      },
+      "TCP": {
+        "rows": 102,
+        "supported": 80,
+        "ok": 80
+      },
+      "AF_UNIX": {
+        "rows": 102,
+        "supported": 80,
+        "ok": 80
+      },
+      "TOR": {
+        "rows": 102,
+        "supported": 80,
+        "ok": 80
+      }
+    },
+    "by_model": {
+      "holoio-1": {
+        "rows": 68,
+        "supported": 52,
+        "ok": 52
+      },
+      "holoio-2": {
+        "rows": 68,
+        "supported": 68,
+        "ok": 68
+      },
+      "holoio-2-polish1": {
+        "rows": 68,
+        "supported": 68,
+        "ok": 68
+      },
+      "holoio-2-amd-polish": {
+        "rows": 68,
+        "supported": 44,
+        "ok": 44
+      },
+      "holoio-3": {
+        "rows": 68,
+        "supported": 44,
+        "ok": 44
+      },
+      "holoio-4": {
+        "rows": 68,
+        "supported": 44,
+        "ok": 44
+      }
+    },
+    "tor": {
+      "tor_bin": "/opt/homebrew/bin/tor",
+      "host_peer": "holoio-1",
+      "onion": "v7m7mzu4creew2lf3efez52siweunqwyhme3h6b7cfhpyfryxxqo3mad.onion",
+      "socks": "127.0.0.1:63461",
+      "collector_port": 63460,
+      "bootstrap_s": 8.72,
+      "bootstrap_line": "Dec 17 05:21:57.000 [notice] Bootstrapped 100% (done): Done",
+      "tor_written_hostname": "v7m7mzu4creew2lf3efez52siweunqwyhme3h6b7cfhpyfryxxqo3mad.onion",
+      "hostname_matches_circuit_identity": true,
+      "socks_connect_s": 10.19,
+      "sent": 80,
+      "received": 80,
+      "all_exact": true,
+      "ok": true
+    }
+  },
+  "graph": {
+    "model_nodes_only": true,
+    "nodes_initial": [
+      "holoio-1",
+      "holoio-2"
+    ],
+    "nodes_after_adds": [
+      "holoio-1",
+      "holoio-2",
+      "holoio-2-polish1",
+      "holoio-2-amd-polish",
+      "holoio-3",
+      "holoio-4"
+    ],
+    "nodes_after_remove": [
+      "holoio-1",
+      "holoio-2-amd-polish",
+      "holoio-2-polish1",
+      "holoio-3",
+      "holoio-4"
+    ],
+    "edges_final": [
+      [
+        "holoio-1",
+        "holoio-3"
+      ],
+      [
+        "holoio-1",
+        "holoio-4"
+      ],
+      [
+        "holoio-2-amd-polish",
+        "holoio-2-polish1"
+      ],
+      [
+        "holoio-2-polish1",
+        "holoio-3"
+      ],
+      [
+        "holoio-3",
+        "holoio-4"
+      ]
+    ],
+    "connected_final": true,
+    "removal_probes": {
+      "holoio-1": {
+        "peer": "holoio-1",
+        "probe_port": 62496,
+        "reachable": false
+      },
+      "holoio-2-amd-polish": {
+        "peer": "holoio-2-amd-polish",
+        "probe_port": 62496,
+        "reachable": false
+      },
+      "holoio-2-polish1": {
+        "peer": "holoio-2-polish1",
+        "probe_port": 62496,
+        "reachable": false
+      },
+      "holoio-3": {
+        "peer": "holoio-3",
+        "probe_port": 62496,
+        "reachable": false
+      },
+      "holoio-4": {
+        "peer": "holoio-4",
+        "probe_port": 62496,
+        "reachable": false
+      }
+    },
+    "events": [
+      {
+        "event": "node_added",
+        "node": "holoio-1",
+        "size": "5.25M",
+        "reason": "initial model node",
+        "ts": 1797499179,
+        "nodes": [
+          "holoio-1"
+        ]
+      },
+      {
+        "event": "node_added",
+        "node": "holoio-2",
+        "size": "14.37M",
+        "reason": "initial model node",
+        "ts": 1797499179,
+        "nodes": [
+          "holoio-1",
+          "holoio-2"
+        ]
+      },
+      {
+        "event": "edge_added",
+        "a": "holoio-2",
+        "b": "holoio-1",
+        "protocol": "udp_discovery(dns_q->tracker)",
+        "ts": 1797499180,
+        "edges": [
+          [
+            "holoio-1",
+            "holoio-2"
+          ]
+        ]
+      },
+      {
+        "event": "node_added",
+        "node": "holoio-3",
+        "size": "48.1M",
+        "reason": "join via udp dns_q/tracker discovery from h2",
+        "ts": 1797499183,
+        "nodes": [
+          "holoio-1",
+          "holoio-2",
+          "holoio-3"
+        ]
+      },
+      {
+        "event": "edge_added",
+        "a": "holoio-3",
+        "b": "holoio-2",
+        "protocol": "udp_discovery(dns_q->tracker)",
+        "ts": 1797499184,
+        "edges": [
+          [
+            "holoio-1",
+            "holoio-2"
+          ],
+          [
+            "holoio-2",
+            "holoio-3"
+          ]
+        ]
+      },
+      {
+        "event": "node_added",
+        "node": "holoio-4",
+        "size": "143.8M",
+        "reason": "join via udp dns_q/tracker discovery from h2",
+        "ts": 1797499192,
+        "nodes": [
+          "holoio-1",
+          "holoio-2",
+          "holoio-3",
+          "holoio-4"
+        ]
+      },
+      {
+        "event": "edge_added",
+        "a": "holoio-4",
+        "b": "holoio-2",
+        "protocol": "udp_discovery(dns_q->tracker)",
+        "ts": 1797499195,
+        "edges": [
+          [
+            "holoio-1",
+            "holoio-2"
+          ],
+          [
+            "holoio-2",
+            "holoio-3"
+          ],
+          [
+            "holoio-2",
+            "holoio-4"
+          ]
+        ]
+      },
+      {
+        "event": "node_added",
+        "node": "holoio-2-polish1",
+        "size": "14.37M",
+        "reason": "join via udp dns_q/tracker discovery from h2",
+        "ts": 1797499195,
+        "nodes": [
+          "holoio-1",
+          "holoio-2",
+          "holoio-2-polish1",
+          "holoio-3",
+          "holoio-4"
+        ]
+      },
+      {
+        "event": "edge_added",
+        "a": "holoio-2-polish1",
+        "b": "holoio-2",
+        "protocol": "udp_discovery(dns_q->tracker)",
+        "ts": 1797499195,
+        "edges": [
+          [
+            "holoio-1",
+            "holoio-2"
+          ],
+          [
+            "holoio-2",
+            "holoio-2-polish1"
+          ],
+          [
+            "holoio-2",
+            "holoio-3"
+          ],
+          [
+            "holoio-2",
+            "holoio-4"
+          ]
+        ]
+      },
+      {
+        "event": "node_added",
+        "node": "holoio-2-amd-polish",
+        "size": "14.37M",
+        "reason": "join via udp dns_q/tracker discovery from h2",
+        "ts": 1797499195,
+        "nodes": [
+          "holoio-1",
+          "holoio-2",
+          "holoio-2-amd-polish",
+          "holoio-2-polish1",
+          "holoio-3",
+          "holoio-4"
+        ]
+      },
+      {
+        "event": "edge_added",
+        "a": "holoio-2-amd-polish",
+        "b": "holoio-2",
+        "protocol": "udp_discovery(dns_q->tracker)",
+        "ts": 1797499196,
+        "edges": [
+          [
+            "holoio-1",
+            "holoio-2"
+          ],
+          [
+            "holoio-2",
+            "holoio-2-amd-polish"
+          ],
+          [
+            "holoio-2",
+            "holoio-2-polish1"
+          ],
+          [
+            "holoio-2",
+            "holoio-3"
+          ],
+          [
+            "holoio-2",
+            "holoio-4"
+          ]
+        ]
+      },
+      {
+        "event": "edge_added",
+        "a": "holoio-4",
+        "b": "holoio-1",
+        "protocol": "udp_datagram(echo)",
+        "ts": 1797499197,
+        "edges": [
+          [
+            "holoio-1",
+            "holoio-2"
+          ],
+          [
+            "holoio-1",
+            "holoio-4"
+          ],
+          [
+            "holoio-2",
+            "holoio-2-amd-polish"
+          ],
+          [
+            "holoio-2",
+            "holoio-2-polish1"
+          ],
+          [
+            "holoio-2",
+            "holoio-3"
+          ],
+          [
+            "holoio-2",
+            "holoio-4"
+          ]
+        ]
+      },
+      {
+        "event": "edge_added",
+        "a": "holoio-3",
+        "b": "holoio-4",
+        "protocol": "unix_socket(frame)",
+        "ts": 1797499200,
+        "edges": [
+          [
+            "holoio-1",
+            "holoio-2"
+          ],
+          [
+            "holoio-1",
+            "holoio-4"
+          ],
+          [
+            "holoio-2",
+            "holoio-2-amd-polish"
+          ],
+          [
+            "holoio-2",
+            "holoio-2-polish1"
+          ],
+          [
+            "holoio-2",
+            "holoio-3"
+          ],
+          [
+            "holoio-2",
+            "holoio-4"
+          ],
+          [
+            "holoio-3",
+            "holoio-4"
+          ]
+        ]
+      },
+      {
+        "event": "edge_added",
+        "a": "holoio-3",
+        "b": "holoio-2-polish1",
+        "protocol": "model_output_feed(holoio-3->holoio-2-polish1:echo)",
+        "ts": 1797499202,
+        "edges": [
+          [
+            "holoio-1",
+            "holoio-2"
+          ],
+          [
+            "holoio-1",
+            "holoio-4"
+          ],
+          [
+            "holoio-2",
+            "holoio-2-amd-polish"
+          ],
+          [
+            "holoio-2",
+            "holoio-2-polish1"
+          ],
+          [
+            "holoio-2",
+            "holoio-3"
+          ],
+          [
+            "holoio-2",
+            "holoio-4"
+          ],
+          [
+            "holoio-2-polish1",
+            "holoio-3"
+          ],
+          [
+            "holoio-3",
+            "holoio-4"
+          ]
+        ]
+      },
+      {
+        "event": "edge_added",
+        "a": "holoio-2-polish1",
+        "b": "holoio-2-amd-polish",
+        "protocol": "model_output_feed(holoio-2-polish1->holoio-2-amd-polish:echo)",
+        "ts": 1797499202,
+        "edges": [
+          [
+            "holoio-1",
+            "holoio-2"
+          ],
+          [
+            "holoio-1",
+            "holoio-4"
+          ],
+          [
+            "holoio-2",
+            "holoio-2-amd-polish"
+          ],
+          [
+            "holoio-2",
+            "holoio-2-polish1"
+          ],
+          [
+            "holoio-2",
+            "holoio-3"
+          ],
+          [
+            "holoio-2",
+            "holoio-4"
+          ],
+          [
+            "holoio-2-amd-polish",
+            "holoio-2-polish1"
+          ],
+          [
+            "holoio-2-polish1",
+            "holoio-3"
+          ],
+          [
+            "holoio-3",
+            "holoio-4"
+          ]
+        ]
+      },
+      {
+        "event": "node_removed",
+        "node": "holoio-2",
+        "reason": "liveness probe refused after node shutdown",
+        "removed_edges": [],
+        "ts": 1797499328,
+        "nodes": [
+          "holoio-1",
+          "holoio-2-amd-polish",
+          "holoio-2-polish1",
+          "holoio-3",
+          "holoio-4"
+        ],
+        "edges": [
+          [
+            "holoio-1",
+            "holoio-4"
+          ],
+          [
+            "holoio-2-amd-polish",
+            "holoio-2-polish1"
+          ],
+          [
+            "holoio-2-polish1",
+            "holoio-3"
+          ],
+          [
+            "holoio-3",
+            "holoio-4"
+          ]
+        ]
+      },
+      {
+        "event": "edge_added",
+        "a": "holoio-1",
+        "b": "holoio-3",
+        "protocol": "tcp_bittorrent(bt_hs+bt_ext)",
+        "ts": 1797499332,
+        "edges": [
+          [
+            "holoio-1",
+            "holoio-3"
+          ],
+          [
+            "holoio-1",
+            "holoio-4"
+          ],
+          [
+            "holoio-2-amd-polish",
+            "holoio-2-polish1"
+          ],
+          [
+            "holoio-2-polish1",
+            "holoio-3"
+          ],
+          [
+            "holoio-3",
+            "holoio-4"
+          ]
+        ]
+      }
+    ]
+  },
+  "receipts": {
+    "per_sender": {
+      "holoio-1": {
+        "count": 18,
+        "chain_ok": true
+      },
+      "holoio-2": {
+        "count": 27,
+        "chain_ok": true
+      },
+      "holoio-2-polish1": {
+        "count": 19,
+        "chain_ok": true
+      },
+      "holoio-2-amd-polish": {
+        "count": 13,
+        "chain_ok": true
+      },
+      "holoio-3": {
+        "count": 16,
+        "chain_ok": true
+      },
+      "holoio-4": {
+        "count": 19,
+        "chain_ok": true
+      }
+    },
+    "all_chains_ok": true,
+    "direct_tcp_exchange": {
+      "h3_verified_h1_h2_h4_receipts": 112,
+      "h1_verified_h3_receipts": 16,
+      "all_ok": true
+    },
+    "verification_matrix": {
+      "holoio-1": {
+        "verifier_size": "5.25M",
+        "senders": {
+          "holoio-1": {
+            "receipts": 18,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "receiver in-weight Tor v3 circuit"
+          },
+          "holoio-2": {
+            "receipts": 27,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "receiver in-weight Tor v3 circuit"
+          },
+          "holoio-2-polish1": {
+            "receipts": 19,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "receiver in-weight Tor v3 circuit"
+          },
+          "holoio-2-amd-polish": {
+            "receipts": 13,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "receiver in-weight Tor v3 circuit"
+          },
+          "holoio-3": {
+            "receipts": 16,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "receiver in-weight Tor v3 circuit"
+          },
+          "holoio-4": {
+            "receipts": 19,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "receiver in-weight Tor v3 circuit"
+          }
+        }
+      },
+      "holoio-2-amd-polish": {
+        "verifier_size": "14.37M",
+        "senders": {
+          "holoio-1": {
+            "receipts": 18,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          },
+          "holoio-2": {
+            "receipts": 27,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          },
+          "holoio-2-polish1": {
+            "receipts": 19,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          },
+          "holoio-2-amd-polish": {
+            "receipts": 13,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          },
+          "holoio-3": {
+            "receipts": 16,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          },
+          "holoio-4": {
+            "receipts": 19,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          }
+        }
+      },
+      "holoio-2-polish1": {
+        "verifier_size": "14.37M",
+        "senders": {
+          "holoio-1": {
+            "receipts": 18,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "receiver in-weight Tor v3 circuit"
+          },
+          "holoio-2": {
+            "receipts": 27,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "receiver in-weight Tor v3 circuit"
+          },
+          "holoio-2-polish1": {
+            "receipts": 19,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "receiver in-weight Tor v3 circuit"
+          },
+          "holoio-2-amd-polish": {
+            "receipts": 13,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "receiver in-weight Tor v3 circuit"
+          },
+          "holoio-3": {
+            "receipts": 16,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "receiver in-weight Tor v3 circuit"
+          },
+          "holoio-4": {
+            "receipts": 19,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "receiver in-weight Tor v3 circuit"
+          }
+        }
+      },
+      "holoio-3": {
+        "verifier_size": "48.1M",
+        "senders": {
+          "holoio-1": {
+            "receipts": 18,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          },
+          "holoio-2": {
+            "receipts": 27,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          },
+          "holoio-2-polish1": {
+            "receipts": 19,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          },
+          "holoio-2-amd-polish": {
+            "receipts": 13,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          },
+          "holoio-3": {
+            "receipts": 16,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          },
+          "holoio-4": {
+            "receipts": 19,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          }
+        }
+      },
+      "holoio-4": {
+        "verifier_size": "143.8M",
+        "senders": {
+          "holoio-1": {
+            "receipts": 18,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          },
+          "holoio-2": {
+            "receipts": 27,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          },
+          "holoio-2-polish1": {
+            "receipts": 19,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          },
+          "holoio-2-amd-polish": {
+            "receipts": 13,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          },
+          "holoio-3": {
+            "receipts": 16,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          },
+          "holoio-4": {
+            "receipts": 19,
+            "all_ok": true,
+            "checks_failed": [],
+            "onion_check_method": "reference derivation (verifier HoloIO-3/4 checkpoint has no circ.* organ)"
+          }
+        }
+      }
+    },
+    "all_matrix_ok": true
+  },
+  "totals": {
+    "elapsed_s": 153.05,
+    "in_weight_generation_s": 132.933,
+    "wire_messages": 23,
+    "receipts_total": 112,
+    "combinations_total": 408,
+    "combinations_supported": 320,
+    "combinations_supported_ok": 320
+  },
+  "all_ok": true,
+  "canonical": false,
+  "note": "self-run exhaustive interwire demo; models are the nodes; no gateway/operator/billing; distinct checkpoints: HoloIO-1 5.25M, HoloIO-2 14.37M (polish2), HoloIO-2 polish1/amd-polish variants 14.37M, HoloIO-3 48.1M, HoloIO-4 143.8M; loopback direct sockets + Tor hidden-service transport using in-weight Tor identity; HoloIO-3/4 and HoloIO-2-amd-polish have no circ.* organ so their identity/receipt onion verification uses reference Ed25519/Tor derivation"
+}
