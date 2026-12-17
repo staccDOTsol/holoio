@@ -196,9 +196,12 @@ def _pricing_payload():
         events["variant"].append((ts, 1))
         events["node"].append((ts, 1))
     try:
-        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-        from swarm.realtime_pricing import RateScope, ScopedPricingProfile
-        from swarm.realtime_pricing import pricing_trace, effective_price_micro_usd, credits_to_micro_usd, micro_usd_to_credits_str
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+        try:
+            from realtime_pricing import RateScope, ScopedPricingProfile, pricing_trace, effective_price_micro_usd, credits_to_micro_usd, micro_usd_to_credits_str
+        except Exception:
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+            from swarm.realtime_pricing import RateScope, ScopedPricingProfile, pricing_trace, effective_price_micro_usd, credits_to_micro_usd, micro_usd_to_credits_str
         profile = ScopedPricingProfile(
             floor_micro_usd=2, base_micro_usd=100, ceiling_micro_usd=5000,
             scopes={
