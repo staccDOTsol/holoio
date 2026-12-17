@@ -141,14 +141,45 @@ def manifest_from_cairns(cairns) -> dict:
                 score = v.get("score")
                 if isinstance(score, dict):
                     score = score.get("value")
-                verifies.append((vh, v.get("key"), score))
-        scores = [s for _, _, s in verifies if isinstance(s, (int, float))]
+                if not isinstance(score, (int, float)) or isinstance(score, bool):
+                    score = None
+                ev = v.get("eval_set_hash") or v.get("eval_set")
+                band = v.get("tolerance_band")
+                if band is None:
+                    band = v.get("tolerance")
+                if not isinstance(band, (int, float)) or isinstance(band, bool):
+                    band = None
+                verifies.append((vh, v.get("key"), score, ev, band))
+        # median over distinct verifier keys (f takes median of k verifiers)
+        per_key = {}
+        for vh, vkey, score, ev, band in verifies:
+            if vkey not in per_key and isinstance(score, (int, float)):
+                per_key[vkey] = score
+        scores = list(per_key.values())
+        med = median(scores) if scores else None
+        verify_details = []
+        for vh, vkey, score, ev, band in sorted(verifies, key=lambda x: (str(x[1]), x[0])):
+            within = None
+            if med is not None and score is not None and band is not None:
+                within = abs(float(score) - float(med)) <= float(band) + 1e-12
+            verify_details.append({
+                "verify_hash": vh, "verifier": vkey, "score": score,
+                "eval_set_hash": ev, "tolerance_band": band, "within_tolerance": within,
+            })
+        eval_sets = sorted({str(x[3]) for x in verifies if isinstance(x[3], str) and x[3]})
+        bands = [float(x[4]) for x in verifies if isinstance(x[4], (int, float)) and not isinstance(x[4], bool)]
+        tol_values = [x["within_tolerance"] for x in verify_details if x["within_tolerance"] is not None]
         results[h] = {
             "trusted": bool(verifies),
             "worker": c.get("key"),
-            "verified_by": sorted({k for _, k, _ in verifies}),
-            "verify_hashes": [vh for vh, _, _ in verifies],
-            "median_score": median(scores) if scores else None,
+            "verified_by": sorted({k for _, k, _, _, _ in verifies}),
+            "verify_hashes": [vh for vh, _, _, _, _ in verifies],
+            "median_score": med,
+            "unique_verifier_count": len({k for _, k, _, _, _ in verifies if k}),
+            "eval_set_hashes": eval_sets,
+            "tolerance_band_max": max(bands) if bands else None,
+            "tolerance_ok": (all(tol_values) if tol_values else None),
+            "verify_details": verify_details,
         }
     return {
         "schema": "holo/manifest/1",

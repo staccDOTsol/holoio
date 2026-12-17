@@ -1,0 +1,109 @@
+{
+  "schema": "holoio/cn5-nondeterminism-conformance/1",
+  "generated_unix": 1797532242,
+  "checks": {
+    "live_holo_cairn_claim_result_three_verify_posts_accepted_no_pow": true,
+    "live_state_reports_median_three_verifiers_eval_set_and_tolerance": true,
+    "per_verifier_scores_eval_set_and_tolerance_details_present": true,
+    "live_pinned_reference_kernel_logit_challenge_and_verify": true
+  },
+  "details": {
+    "task": {
+      "task_hash": "127644c9d4834dd29e0bed18ebe97bc44b4b9a681b2afb30f26d2fac2f4e11e8",
+      "slot": 482706776,
+      "posts": [
+        {
+          "kind": "claim",
+          "status": 200,
+          "ok": true,
+          "schema": "holo/cairn/1",
+          "pow_bits_required": 0,
+          "task_status": "claimed",
+          "receipt_ok": true
+        },
+        {
+          "kind": "result",
+          "status": 200,
+          "ok": true,
+          "schema": "holo/cairn/1",
+          "pow_bits_required": 0,
+          "task_status": "result_submitted",
+          "receipt_ok": true
+        },
+        {
+          "kind": "verify",
+          "status": 200,
+          "ok": true,
+          "schema": "holo/cairn/1",
+          "pow_bits_required": 0,
+          "task_status": "verified_unconfirmed",
+          "receipt_ok": true
+        },
+        {
+          "kind": "verify",
+          "status": 200,
+          "ok": true,
+          "schema": "holo/cairn/1",
+          "pow_bits_required": 0,
+          "task_status": "verified_unconfirmed",
+          "receipt_ok": true
+        },
+        {
+          "kind": "verify",
+          "status": 200,
+          "ok": true,
+          "schema": "holo/cairn/1",
+          "pow_bits_required": 0,
+          "task_status": "verified_unconfirmed",
+          "receipt_ok": true
+        }
+      ],
+      "state": {
+        "status": "verified_unconfirmed",
+        "median_score": 0.94,
+        "verifier_count": 3,
+        "eval_set_hashes": [
+          "64d7cc8a0718ccd91e6bcb07d1a73e090245cd7346b8c79250a1801d3140aa7d"
+        ],
+        "tolerance_band_max": 0.05,
+        "tolerance_ok": true,
+        "verify_details": [
+          {
+            "eval_set_hash": "64d7cc8a0718ccd91e6bcb07d1a73e090245cd7346b8c79250a1801d3140aa7d",
+            "score": 0.9,
+            "tolerance_band": 0.05,
+            "verifier": "aa496cdcdbe207a23dfa9e30350bf95f1cff9f1ffe818ad9d6be80705c667808",
+            "verify_hash": "6192de221339ce5c8b75af5eda8984996987aeb203987ec536ee5dcb7ccf831e",
+            "within_tolerance": true
+          },
+          {
+            "eval_set_hash": "64d7cc8a0718ccd91e6bcb07d1a73e090245cd7346b8c79250a1801d3140aa7d",
+            "score": 0.98,
+            "tolerance_band": 0.05,
+            "verifier": "c345f21c5ed8e76a13a6a8ddfe4967b15c67f5a2b3f192004782c06778237513",
+            "verify_hash": "d53e2f3f53ab5718ad2328710e4742b3123f7aba39b140fc402ee4efc88b5d05",
+            "within_tolerance": true
+          },
+          {
+            "eval_set_hash": "64d7cc8a0718ccd91e6bcb07d1a73e090245cd7346b8c79250a1801d3140aa7d",
+            "score": 0.94,
+            "tolerance_band": 0.05,
+            "verifier": "d9cd13b47447c4e882965a6cd606a9f90e38a64d2521ee4a6a9b0716863e66e8",
+            "verify_hash": "13e640cdc5809360d37bd5edace04eef8b77d0ad652029587860642f8998518d",
+            "within_tolerance": true
+          }
+        ]
+      }
+    },
+    "reference_kernel_challenge": {
+      "status": 200,
+      "schema": "holoio/weight-challenge/1",
+      "artifact_sha256": "a360f456c66e6d38fa5c0b4e7674cba044a4601907c5f027d7b5f8fef6c4c3b4",
+      "challenge_hash": "894a21f6c84b6955da9fdeff127f99dfc28579b4e14d8fb67804b9c8724827ae",
+      "verify_match": true,
+      "receipt_ok": true,
+      "verify_receipt_ok": true
+    }
+  },
+  "all_checks_true": true
+}

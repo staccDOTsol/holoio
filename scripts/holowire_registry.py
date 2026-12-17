@@ -377,8 +377,39 @@ def _cairn_derive(store):
             t["status"] = "claimed"
         t["canonical"] = False
         t["note"] = "API-derived from signed cairn posts (holo/cairn/1 spec + legacy qwg/cairn/1); canonical requires k distinct staked verifiers (not yet configured)"
+    # Live nondeterminism fields: verifier score + eval-set hash + tolerance band, f takes median of k distinct verifiers (CN5)
+    try:
+        try:
+            from swarm import holo_cairn as hc
+        except Exception:
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "swarm"))
+            import holo_cairn as hc
+        cairns = [rec.get("cairn") for rec in ordered if isinstance(rec.get("cairn"), dict)]
+        man = hc.manifest_from_cairns(cairns)
+        by_task = {}
+        for h, r in (man.get("results") or {}).items():
+            res_c = next((c for c in cairns if hc.cairn_hash(c) == h), None)
+            task_id = (res_c or {}).get("task")
+            if task_id:
+                by_task.setdefault(task_id, []).append(dict(r, result_hash=h))
+        for task_id, t in tasks.items():
+            rs = sorted(by_task.get(task_id) or [], key=lambda x: x.get("result_hash") or "")
+            t["result_verifications"] = rs
+            t["verifier_count"] = max([int(r.get("unique_verifier_count") or 0) for r in rs] or [0])
+            t["median_scores"] = [r.get("median_score") for r in rs]
+            t["eval_set_hashes"] = sorted({e for r in rs for e in (r.get("eval_set_hashes") or [])})
+            t["tolerance_band_max"] = max([float(r.get("tolerance_band_max")) for r in rs if r.get("tolerance_band_max") is not None] or [None]) if any(r.get("tolerance_band_max") is not None for r in rs) else None
+            tols = [r.get("tolerance_ok") for r in rs if r.get("tolerance_ok") is not None]
+            t["tolerance_ok"] = all(tols) if tols else None
+            t["median_score"] = rs[-1].get("median_score") if rs else None
+            t["nondeterminism_policy"] = "verifier score + eval_set_hash + tolerance_band; f takes median of k distinct verifiers"
+    except Exception as e:
+        for t in tasks.values():
+            t["nondeterminism_error"] = type(e).__name__ + ": " + str(e)[:120]
     return {"schema": "holoio/cairn-state/1", "tasks": tasks, "task_count": len(tasks), "post_count": len(ordered),
-            "canonical": False, "generated_unix": int(time.time())}
+            "canonical": False, "generated_unix": int(time.time()),
+            "nondeterminism_policy": "verifier score + eval_set_hash + tolerance_band; f takes median of k distinct verifiers"}
 
 
 def _cairns_anchor(store):

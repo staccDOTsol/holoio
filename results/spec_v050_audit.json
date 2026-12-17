@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797532136.429413,
+  "generated_at_unix": 1797532260.395285,
   "total_items": 258,
   "counts": {
-    "pass": 205,
-    "partial": 28,
+    "pass": 206,
+    "partial": 27,
     "miss": 25
   },
-  "fully_hit": 205,
-  "hit_rate": 0.7946,
-  "miss_rate_strict_partial_and_miss": 0.2054,
+  "fully_hit": 206,
+  "hit_rate": 0.7984,
+  "miss_rate_strict_partial_and_miss": 0.2016,
   "miss_rate_miss_only": 0.0969,
   "sections": {
     "Goal": {
@@ -104,8 +104,8 @@
       "total": 9
     },
     "13": {
-      "pass": 5,
-      "partial": 3,
+      "pass": 6,
+      "partial": 2,
       "miss": 0,
       "total": 8
     },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797532132, 'last_item': 1797532131, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797532132, 'last_item': 1797532129, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797532254, 'last_item': 1797532253, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797532256, 'last_item': 1797532255, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1170,9 +1170,9 @@
       "id": "CN5",
       "section": "13",
       "title": "Nondeterminism: verifiers report score with eval-set hash + tolerance band, f takes median of k; logit challenge on pinned reference kernel",
-      "status": "partial",
-      "evidence": "Local conformance tests; no live reference-kernel challenge/median k verifiers",
-      "gap": "Live verifier median/reference-kernel challenge not operating",
+      "status": "pass",
+      "evidence": "Live holo/cairn/1 verifier schema + median-of-k implemented and verified: POST /holoio/v1/cairns accepts claim/result/verify with eval_set_hash + tolerance_band and pow_bits_required=0; live /holoio/v1/cairns/state derives distinct verifier count, median_score over distinct verifier keys, eval_set_hashes, tolerance_band_max, tolerance_ok and per-verifier verify_details (within_tolerance); conformance posted 3 distinct verifier keys scores 0.90/0.94/0.98 band 0.05 and live state reported median_score=0.94, verifier_count=3, tolerance_ok=true, canonical=false; live reference-kernel logit challenge /holoio/v1/onnx/challenge (artifact sha256 a360f456...) and /verify match with valid hr1 receipts; results/cn5_nondeterminism_conformance.json 4/4 true; docs/NONDETERMINISM.md",
+      "gap": "Live median currently exercised with first-party conformance verifier keys; production canonical remains false until k staked outside verifiers exist (CN3/PT3)",
       "priority": "med"
     },
     {
