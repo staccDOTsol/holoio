@@ -1,0 +1,921 @@
+{
+ "schema": "holoio/arrow_live_eval/1",
+ "generated_unix": 1797493761,
+ "url": "https://n3vx92vid6irhx-19123.proxy.runpod.net/route",
+ "total": 60,
+ "correct": 56,
+ "accuracy": 0.9333,
+ "per_category": {
+  "reasoning-decision": [
+   4,
+   4
+  ],
+  "coding": [
+   4,
+   4
+  ],
+  "structured-output": [
+   4,
+   4
+  ],
+  "science-medical": [
+   4,
+   4
+  ],
+  "security": [
+   4,
+   4
+  ],
+  "language": [
+   4,
+   4
+  ],
+  "crypto": [
+   4,
+   4
+  ],
+  "finance": [
+   4,
+   4
+  ],
+  "agent-harness": [
+   4,
+   4
+  ],
+  "knowledge-citation": [
+   4,
+   4
+  ],
+  "alignment-research": [
+   4,
+   4
+  ],
+  "creative-style": [
+   4,
+   4
+  ],
+  "legal": [
+   0,
+   4
+  ],
+  "multimodal": [
+   4,
+   4
+  ],
+  "retrieval-embedding": [
+   4,
+   4
+  ]
+ },
+ "rows": [
+  {
+   "expected": "reasoning-decision",
+   "chosen": "reasoning-decision",
+   "ok": true,
+   "bucket": [
+    "reasoning-decision"
+   ],
+   "margin": 0.845979,
+   "z": {
+    "reasoning-decision": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "reasoning-decision",
+   "chosen": "reasoning-decision",
+   "ok": true,
+   "bucket": [
+    "reasoning-decision"
+   ],
+   "margin": 0.979266,
+   "z": {
+    "reasoning-decision": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "reasoning-decision",
+   "chosen": "reasoning-decision",
+   "ok": true,
+   "bucket": [
+    "reasoning-decision"
+   ],
+   "margin": 0.84073,
+   "z": {
+    "reasoning-decision": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "reasoning-decision",
+   "chosen": "reasoning-decision",
+   "ok": true,
+   "bucket": [
+    "reasoning-decision"
+   ],
+   "margin": 0.872428,
+   "z": {
+    "reasoning-decision": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "coding",
+   "chosen": "coding",
+   "ok": true,
+   "bucket": [
+    "coding"
+   ],
+   "margin": 0.964912,
+   "z": {
+    "coding": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "coding",
+   "chosen": "coding",
+   "ok": true,
+   "bucket": [
+    "coding"
+   ],
+   "margin": 0.99715,
+   "z": {
+    "coding": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "coding",
+   "chosen": "coding",
+   "ok": true,
+   "bucket": [
+    "coding"
+   ],
+   "margin": 0.93747,
+   "z": {
+    "coding": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "coding",
+   "chosen": "coding",
+   "ok": true,
+   "bucket": [
+    "coding"
+   ],
+   "margin": 0.92892,
+   "z": {
+    "coding": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "structured-output",
+   "chosen": "structured-output",
+   "ok": true,
+   "bucket": [
+    "structured-output"
+   ],
+   "margin": 0.904767,
+   "z": {
+    "structured-output": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "structured-output",
+   "chosen": "structured-output",
+   "ok": true,
+   "bucket": [
+    "structured-output"
+   ],
+   "margin": 0.908727,
+   "z": {
+    "structured-output": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "structured-output",
+   "chosen": "structured-output",
+   "ok": true,
+   "bucket": [
+    "structured-output"
+   ],
+   "margin": 0.944348,
+   "z": {
+    "structured-output": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "structured-output",
+   "chosen": "structured-output",
+   "ok": true,
+   "bucket": [
+    "structured-output"
+   ],
+   "margin": 0.948945,
+   "z": {
+    "structured-output": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "science-medical",
+   "chosen": "science-medical",
+   "ok": true,
+   "bucket": [
+    "science-medical"
+   ],
+   "margin": 0.836743,
+   "z": {
+    "science-medical": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "science-medical",
+   "chosen": "science-medical",
+   "ok": true,
+   "bucket": [
+    "science-medical"
+   ],
+   "margin": 0.9434,
+   "z": {
+    "science-medical": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "science-medical",
+   "chosen": "science-medical",
+   "ok": true,
+   "bucket": [
+    "science-medical"
+   ],
+   "margin": 0.899815,
+   "z": {
+    "science-medical": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "science-medical",
+   "chosen": "science-medical",
+   "ok": true,
+   "bucket": [
+    "science-medical"
+   ],
+   "margin": 0.884008,
+   "z": {
+    "science-medical": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "security",
+   "chosen": "security",
+   "ok": true,
+   "bucket": [
+    "security"
+   ],
+   "margin": 0.890134,
+   "z": {
+    "security": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "security",
+   "chosen": "security",
+   "ok": true,
+   "bucket": [
+    "security"
+   ],
+   "margin": 0.890134,
+   "z": {
+    "security": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "security",
+   "chosen": "security",
+   "ok": true,
+   "bucket": [
+    "security"
+   ],
+   "margin": 0.927983,
+   "z": {
+    "security": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "security",
+   "chosen": "security",
+   "ok": true,
+   "bucket": [
+    "security"
+   ],
+   "margin": 0.982812,
+   "z": {
+    "security": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "language",
+   "chosen": "language",
+   "ok": true,
+   "bucket": [
+    "language"
+   ],
+   "margin": 0.927103,
+   "z": {
+    "language": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "language",
+   "chosen": "language",
+   "ok": true,
+   "bucket": [
+    "language"
+   ],
+   "margin": 0.9511,
+   "z": {
+    "language": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "language",
+   "chosen": "language",
+   "ok": true,
+   "bucket": [
+    "language"
+   ],
+   "margin": 0.847485,
+   "z": {
+    "language": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "language",
+   "chosen": "language",
+   "ok": true,
+   "bucket": [
+    "language"
+   ],
+   "margin": 0.897727,
+   "z": {
+    "language": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "crypto",
+   "chosen": "crypto",
+   "ok": true,
+   "bucket": [
+    "crypto"
+   ],
+   "margin": 0.973451,
+   "z": {
+    "crypto": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "crypto",
+   "chosen": "crypto",
+   "ok": true,
+   "bucket": [
+    "crypto"
+   ],
+   "margin": 0.911361,
+   "z": {
+    "crypto": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "crypto",
+   "chosen": "crypto",
+   "ok": true,
+   "bucket": [
+    "crypto"
+   ],
+   "margin": 0.845108,
+   "z": {
+    "crypto": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "crypto",
+   "chosen": "crypto",
+   "ok": true,
+   "bucket": [
+    "crypto"
+   ],
+   "margin": 0.870592,
+   "z": {
+    "crypto": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "finance",
+   "chosen": "finance",
+   "ok": true,
+   "bucket": [
+    "finance"
+   ],
+   "margin": 0.916877,
+   "z": {
+    "finance": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "finance",
+   "chosen": "finance",
+   "ok": true,
+   "bucket": [
+    "finance"
+   ],
+   "margin": 0.844341,
+   "z": {
+    "finance": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "finance",
+   "chosen": "finance",
+   "ok": true,
+   "bucket": [
+    "finance"
+   ],
+   "margin": 0.843626,
+   "z": {
+    "finance": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "finance",
+   "chosen": "finance",
+   "ok": true,
+   "bucket": [
+    "finance"
+   ],
+   "margin": 0.89211,
+   "z": {
+    "finance": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "agent-harness",
+   "chosen": "agent-harness",
+   "ok": true,
+   "bucket": [
+    "agent-harness"
+   ],
+   "margin": 0.963801,
+   "z": {
+    "agent-harness": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "agent-harness",
+   "chosen": "agent-harness",
+   "ok": true,
+   "bucket": [
+    "agent-harness"
+   ],
+   "margin": 0.969059,
+   "z": {
+    "agent-harness": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "agent-harness",
+   "chosen": "agent-harness",
+   "ok": true,
+   "bucket": [
+    "agent-harness"
+   ],
+   "margin": 0.964748,
+   "z": {
+    "agent-harness": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "agent-harness",
+   "chosen": "agent-harness",
+   "ok": true,
+   "bucket": [
+    "agent-harness"
+   ],
+   "margin": 0.963801,
+   "z": {
+    "agent-harness": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "knowledge-citation",
+   "chosen": "knowledge-citation",
+   "ok": true,
+   "bucket": [
+    "knowledge-citation"
+   ],
+   "margin": 0.912177,
+   "z": {
+    "knowledge-citation": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "knowledge-citation",
+   "chosen": "knowledge-citation",
+   "ok": true,
+   "bucket": [
+    "knowledge-citation"
+   ],
+   "margin": 0.81954,
+   "z": {
+    "knowledge-citation": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "knowledge-citation",
+   "chosen": "knowledge-citation",
+   "ok": true,
+   "bucket": [
+    "knowledge-citation"
+   ],
+   "margin": 0.925225,
+   "z": {
+    "knowledge-citation": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "knowledge-citation",
+   "chosen": "knowledge-citation",
+   "ok": true,
+   "bucket": [
+    "knowledge-citation"
+   ],
+   "margin": 0.825216,
+   "z": {
+    "knowledge-citation": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "alignment-research",
+   "chosen": "alignment-research",
+   "ok": true,
+   "bucket": [
+    "alignment-research"
+   ],
+   "margin": 0.919929,
+   "z": {
+    "alignment-research": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "alignment-research",
+   "chosen": "alignment-research",
+   "ok": true,
+   "bucket": [
+    "alignment-research"
+   ],
+   "margin": 0.982047,
+   "z": {
+    "alignment-research": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "alignment-research",
+   "chosen": "alignment-research",
+   "ok": true,
+   "bucket": [
+    "alignment-research"
+   ],
+   "margin": 0.951892,
+   "z": {
+    "alignment-research": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "alignment-research",
+   "chosen": "alignment-research",
+   "ok": true,
+   "bucket": [
+    "alignment-research"
+   ],
+   "margin": 0.950712,
+   "z": {
+    "alignment-research": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "creative-style",
+   "chosen": "creative-style",
+   "ok": true,
+   "bucket": [
+    "creative-style"
+   ],
+   "margin": 0.935564,
+   "z": {
+    "creative-style": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "creative-style",
+   "chosen": "creative-style",
+   "ok": true,
+   "bucket": [
+    "creative-style"
+   ],
+   "margin": 0.91716,
+   "z": {
+    "creative-style": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "creative-style",
+   "chosen": "creative-style",
+   "ok": true,
+   "bucket": [
+    "creative-style"
+   ],
+   "margin": 0.915797,
+   "z": {
+    "creative-style": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "creative-style",
+   "chosen": "creative-style",
+   "ok": true,
+   "bucket": [
+    "creative-style"
+   ],
+   "margin": 0.939815,
+   "z": {
+    "creative-style": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "legal",
+   "chosen": "creative-style",
+   "ok": false,
+   "bucket": [
+    "security",
+    "creative-style"
+   ],
+   "margin": 0.001751,
+   "z": {
+    "creative-style": 0.1754386,
+    "security": -0.1754386
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "legal",
+   "chosen": "alignment-research",
+   "ok": false,
+   "bucket": [
+    "crypto",
+    "alignment-research"
+   ],
+   "margin": 0.000782,
+   "z": {
+    "alignment-research": 0.28070175,
+    "crypto": -0.28070175
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "legal",
+   "chosen": "security",
+   "ok": false,
+   "bucket": [
+    "crypto",
+    "security"
+   ],
+   "margin": 0.003087,
+   "z": {
+    "crypto": -0.01754386,
+    "security": 0.01754386
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "legal",
+   "chosen": "science-medical",
+   "ok": false,
+   "bucket": [
+    "reasoning-decision",
+    "science-medical"
+   ],
+   "margin": 0.002615,
+   "z": {
+    "reasoning-decision": -0.38596491,
+    "science-medical": 0.38596491
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "multimodal",
+   "chosen": "multimodal",
+   "ok": true,
+   "bucket": [
+    "multimodal"
+   ],
+   "margin": 0.955793,
+   "z": {
+    "multimodal": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "multimodal",
+   "chosen": "multimodal",
+   "ok": true,
+   "bucket": [
+    "multimodal"
+   ],
+   "margin": 0.901895,
+   "z": {
+    "multimodal": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "multimodal",
+   "chosen": "multimodal",
+   "ok": true,
+   "bucket": [
+    "multimodal"
+   ],
+   "margin": 0.919771,
+   "z": {
+    "multimodal": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "multimodal",
+   "chosen": "multimodal",
+   "ok": true,
+   "bucket": [
+    "multimodal"
+   ],
+   "margin": 0.8959,
+   "z": {
+    "multimodal": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "retrieval-embedding",
+   "chosen": "retrieval-embedding",
+   "ok": true,
+   "bucket": [
+    "retrieval-embedding"
+   ],
+   "margin": 0.934707,
+   "z": {
+    "retrieval-embedding": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "retrieval-embedding",
+   "chosen": "retrieval-embedding",
+   "ok": true,
+   "bucket": [
+    "retrieval-embedding"
+   ],
+   "margin": 0.929927,
+   "z": {
+    "retrieval-embedding": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "retrieval-embedding",
+   "chosen": "retrieval-embedding",
+   "ok": true,
+   "bucket": [
+    "retrieval-embedding"
+   ],
+   "margin": 0.940202,
+   "z": {
+    "retrieval-embedding": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  },
+  {
+   "expected": "retrieval-embedding",
+   "chosen": "retrieval-embedding",
+   "ok": true,
+   "bucket": [
+    "retrieval-embedding"
+   ],
+   "margin": 0.912541,
+   "z": {
+    "retrieval-embedding": 0.0
+   },
+   "method": "arrow+genknowsub+trust+two-hop",
+   "error": null
+  }
+ ],
+ "notes": "4 prompts per 15 categories; legal gated out of Arrow (no prompt can route to it); self-run, not independent"
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "holoio/ladder_config/1",
+  "rung": "holoio-3",
+  "checkpoint_sha256": "7bdf916fbbdf7239f69984ffdf8255eb815d9884a6ae07311b2ea0bff164523c",
+  "checkpoint_bytes": 192425256,
+  "vocab_size": 272,
+  "dim": 576,
+  "n_layers": 12,
+  "n_heads": 9,
+  "n_kv_heads": 9,
+  "ff_dim": 1536,
+  "max_len": 176,
+  "rope_base": 10000.0
+}

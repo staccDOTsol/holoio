@@ -1,0 +1,24 @@
+{
+  "schema": "holoio/specialist_speedrun/1",
+  "base": "Qwen/Qwen4-35B-A3B",
+  "seed": 8401,
+  "total": 15,
+  "improved_count": 15,
+  "categories": [
+    "agent-harness",
+    "alignment-research",
+    "coding",
+    "creative-style",
+    "crypto",
+    "finance",
+    "knowledge-citation",
+    "language",
+    "legal",
+    "multimodal",
+    "reasoning-decision",
+    "retrieval-embedding",
+    "science-medical",
+    "security",
+    "structured-output"
+  ]
+}
