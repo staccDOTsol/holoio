@@ -33,7 +33,7 @@ export function HomePage() {
       </p>
 
       <p className="mt-8 break-words text-meta text-muted">
-        Options: local byte models, abliterated chat, specialists, Tor mirror, torrent downloads, desktop clients, SDKs, no operator.
+        Options: Qubes+Omarchy userland, local byte models, abliterated chat, specialists, Tor mirror, torrent downloads, desktop clients, SDKs, no operator, no human in the loop required.
       </p>
 
       <div className="mt-12 border-t border-border pt-8 text-body text-muted">

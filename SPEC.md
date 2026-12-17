@@ -1,11 +1,11 @@
 # HoloIO Swarm: SPEC
 
-Status: draft v0.52, 2026-12-17. Changelog at the end. Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here unless marked verified.
+Status: draft v0.53, 2026-12-17. Changelog at the end. Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here unless marked verified.
 
 ## Goal
 Outpace frontier models on effectiveness quickly, even if not on efficiency (Stacc). The pitch: Condor maths by the Air Force with PlayStations. In 2010 the Air Force Research Lab built the Condor Cluster from about 1,700 PlayStation 3s plus 156 Nvidia Tesla GPUs: 500 TFLOPS peak for about $2M (AFRL's own slides: 1,716 PS3s, 271.6 TFLOPS sustained; Air Force press said 1,760). At the time the No. 1 system, Tianhe-1A, ran 2,566 TFLOPS on Linpack. HoloIO makes the same bet with Macs, an AMD box and rented GPUs, and has not proven it yet (scoreboard below): a ladder of base models (19) plus fleets of small specialists per base (19), routed by Arrow (2), each answer tied to a model by a signed receipt (1, 15), anchored on Solana (12).
 
-Elevator pitch: Privacy first. Abliterated first. No operator. No account. No tracking scripts. Models are abliterated by default and routed through one endpoint, including for a prompt the stock base would refuse, and every answer carries a signed receipt naming the model that gave it. Same site hosted on Tor: ngdvblcxyxatwwm453lijliu6kt5lekfieoil6qx6a45kakoncshczid.onion. Every option stays open, with no operator; nobody has to work out what to run or who to pay.
+Elevator pitch: Privacy first. Abliterated first. No operator. No account. No tracking scripts. Models are abliterated by default and routed through one endpoint, including for a prompt the stock base would refuse, and every answer carries a signed receipt naming the model that gave it. Same site hosted on Tor: ngdvblcxyxatwwm453lijliu6kt5lekfieoil6qx6a45kakoncshczid.onion. Qubes + Omarchy as HoloIO userland (section 21): compartmented userland where no human in the loop is ever required; every option stays open, with no operator; nobody has to work out what to run or who to pay.
 
 Hypothesis: on a narrow task family, a small specialist trained on checked examples and picked by a router beats a general frontier model, because the frontier model spreads its capacity over everything and the specialist spends all of its on one family. Many such families, routed, add up to a system that wins more families than it loses without matching frontier compute. It is false if specialists stop winning as families widen, or if routing errors cost more than the specialists gain; the frontier scoreboard tests it, family by family.
 
@@ -607,29 +607,34 @@ Each row gets one plain line under its numbers:
 
 Banned words stay banned: beat, win, frontier, best. No winner colour.
 
-## 21. HoloIO Sole: bootable single-AI OS
+## 21. HoloIO Userland (formerly Sole): Qubes + Omarchy userland
 
-Goal: ship one bootable ISO per abliterated base model. Minimal Linux userland, no login, no network required at boot: the only user is the shipped AI, and it figures out whatever machine it wakes on.
+Goal: ship one bootable ISO per abliterated base model. A Qubes-style compartmented, Omarchy/Hyprland-style userland whose only required user is the shipped AI. No human in the loop is ever required; a human at the console/desktop may steer or nudge, never a gate. Privacy first, abliterated first, no operator. Network is a capability, not an assumption: the first task probes whether connectivity exists and gets online if possible; works offline if it cannot. All dependencies are baked at build time (minimal-first, larger ISOs allowed). This folds Qubes + Omarchy into HoloIO as its userland (`staccDOTsol/holoio-userland`).
 
 Invariants:
 1. **Abliterated-only.** Build fails unless `/etc/holoio/model.json` declares `abliterated: true` and the model file matches its pinned sha256, source repo, revision and license. Non-abliterated bases are rejected.
 2. **HoloIO-only.** The agent speaks `holo/cairn/1` cairns and `hr1` Ed25519 receipts. Keys, boot cairn and turn receipts live under `/var/lib/holoio/`; offline receipts use `slot: 0` and `offline: true`. No outside agent stack.
-3. **No network assumed.** Boot brings up no interfaces, no DHCP, no DNS, no package fetch, no sshd. Model weights, runtime and tools are baked into the image. E2E runs offline (`docker --network none` and local QEMU).
-4. **Only user is the shipped AI.** A tiny root init mounts `/proc`, `/sys`, `/dev`, chowns `/home/ai` and `/var/lib/holoio`, locks root, then starts `sole_agent.py` as user `ai` (uid 1000) and waits. No getty, no human shell, no other user processes. The workspace is `/home/ai/workspace`; the AI's shell tools run as `ai`.
-5. **Human console is optional steering, never a gate.** A human at the console/serial device may type a line to nudge the AI. With no human, the baked boot task runs and the AI continues on its own. Input is passed only to the agent, never to a login shell.
-6. **One ISO per base model.** The builder takes a pinned model manifest and emits a base-named ISO; different bases differ by model bytes and manifest, same minimal kernel, init, sole agent and HoloIO receipt format.
-7. **Boot identity.** The agent reads `/proc`, `/sys`, block devices and network state, signs a boot cairn with its Ed25519 key, and records the hardware fingerprint so the model knows where it woke.
-8. **Reproducible artifacts.** Build produces Docker image, Alpine `linux-virt` kernel, custom initramfs, GRUB EFI ISO, rootfs tarball, SHA256SUMS and E2E JSON.
+3. **Online-capable, never network-dependent.** No package fetch, no DNS dependency, no sshd, no operator. If hardware, baked kernel modules and DHCP work, init brings an interface up with baked tools so the first task can get online; otherwise the AI proceeds offline. E2E also runs `--network none` to prove offline operability. No runtime downloads or updates; every dependency is at get-go.
+4. **Only user is the shipped AI; no human in the loop ever required.** A tiny root init mounts `/proc`, `/sys`, `/dev`, chowns `/home/ai` and `/var/lib/holoio`, locks root, then starts `userland_agent.py` as user `ai` (uid 1000) and waits. No getty, no login shell, no operator role. The workspace is `/home/ai/workspace`; the AI's shell tools run as `ai`.
+5. **Capability compartments (Qubes pattern inside the image).** Signer process holds the Ed25519 key and receipts. Model and tool commands run in Bubblewrap compartments: read-only root, private `/tmp`, hidden `/var/lib/holoio`, isolated user/PID/IPC/UTS/net namespaces, cleared environment, per-command timeout. Network is a separate capability granted only when online was established.
+6. **Human console optional steering, never a gate.** A human at serial/console may type a line to nudge the AI. With no human, the baked boot task runs and the AI continues. Input goes only to the agent, never to a login shell.
+7. **One ISO per base model.** The builder takes a pinned model manifest and emits a base-named image; different bases differ by model bytes and manifest with the same minimal kernel, init, userland agent and receipt format.
+8. **Boot identity.** The agent reads `/proc`, `/sys`, block devices and network state, signs a boot cairn with its Ed25519 key, records the hardware fingerprint, and labels its compartment/online capability.
+9. **Reproducible artifacts.** Build produces Docker/OCI multiarch image, Alpine `linux-virt` kernel, custom initramfs, GRUB ISO, rootfs tarball, SHA256SUMS and E2E JSON. Rebuilds on every upstream push via GitHub Actions.
 
-Boot flow: kernel -> `/init` (tiny root supervisor) -> mounts and ownership -> `su-exec 1000:1000 sole_agent.py` (only user process) -> load/create Ed25519 key -> hardware probe + signed boot cairn -> llama.cpp completion on `/etc/holoio/boot.task` -> signed `hr1` receipt + optional ```` ```sh ```` tool block as `ai` -> read console lines as optional nudges -> each turn writes a receipt.
+Omarchy + Qubes evaluation: evaluated `achevalier-dev/omarchy-qubes` (MIT, early, README says VM path not run end to end; host stays networked desktop; clipboard/loopback gaps) and `jampick/omarchy-dispvm` (MIT, strong disposable-browser microVM with per-window VPN/Tor and tests, but browser-only). Neither is complete enough to fork; we roll our own HoloIO Userland, credit both, borrow their patterns (colored borders/disposables, KVM qube UX, honest threat model). Eval: `docs/OMARCHY_QUBES_EVAL.md` in the repo.
 
-Artifacts: repo `staccDOTsol/holoio-sole`; GHCR image `holoio-sole:qwen3.5-0.8b-abliterated`; release ISO, initramfs, `vmlinuz-virt`, SHA256SUMS, Docker and QEMU E2E JSON. First base: Qwen3.5-0.8B abliterated Q4_K_M, pinned sha256 `9d1fb8d52e9be4e3c59188a38c14ff2d3d5e0a5790ac26207fbf9eda815a1be9` from `mradermacher/Qwen3.5-0.8B-abliterated-GGUF` commit `c6e6487a2beee3a7aac559528a20fa88dbc8aa2e` (apache-2.0).
+Boot flow: kernel -> `/init` (tiny root supervisor) -> mounts, ownership, opportunistic network bring-up with baked modules/tools -> `su-exec 1000:1000 userland_agent.py` (only user process) -> load/create Ed25519 key -> hardware/network probe + signed boot cairn -> llama.cpp completion on `/etc/holoio/boot.task` (probe online; get online if possible; else proceed) -> signed `hr1` receipt + optional ```` ```sh ```` tool block in a bwrap compartment -> optional console nudge lines -> each turn writes a receipt. No human in the loop is ever required.
 
-Acceptance: Docker E2E and QEMU boot E2E both all true: offline, user `ai`/uid 1000, root locked/no login prompt, boot cairn verifies, model sha matches, non-empty model reply, `hr1` signature and body sha verify.
+Artifacts: repo `staccDOTsol/holoio-userland`; GHCR image `ghcr.io/staccdotsol/holoio-userland:qwen3.5-0.8b-abliterated`; release ISO, initramfs, `vmlinuz-virt`, SHA256SUMS, Docker and QEMU E2E JSON. First base: Qwen3.5-0.8B abliterated Q4_K_M, pinned sha256 `9d1fb8d52e9be4e3c59188a38c14ff2d3d5e0a5790ac26207fbf9eda815a1be9` from `mradermacher/Qwen3.5-0.8B-abliterated-GGUF` commit `c6e6487a2beee3a7aac559528a20fa88dbc8aa2e` (apache-2.0).
 
-Non-claims: not a hardened boundary against a human with physical console access; no hardware attestation; no network service; model behavior depends on the pinned base.
+Acceptance: container E2E and QEMU boot E2E both all true: user `ai`/uid 1000, root locked/no login prompt, boot cairn verifies, model sha matches, non-empty model reply, `hr1` signature and body sha verify, bwrap compartments present. Offline container run uses `--network none`.
+
+Non-claims: not a hardened boundary against a human with physical console access; no hardware attestation; model behavior depends on the pinned base.
 
 ## Changelog
+
+- v0.53 (Dec 17): HoloIO Userland (formerly Sole): Qubes + Omarchy userland, capability compartments via bwrap, all deps at get-go, online-capable not offline-assumed, no human in loop ever required; repo renamed staccDOTsol/holoio-userland; evaluated omarchy-qubes + omarchy-dispvm.
 
 - v0.52 (Dec 17): privacy-first, abliterated-first, no-operator positioning; HoloIO site mirrored on Tor onion; bootable Sole first task probes online but everything needed is baked at build time.
 

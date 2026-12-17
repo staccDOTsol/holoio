@@ -11,6 +11,8 @@ pipeline_tag: text-generation
 <!-- /holoio-bookend-top -->
 
 > **Privacy first. Abliterated first. No operator.** No account. No tracking scripts. Models abliterated by default with signed receipts. Same site hosted on Tor: ngdvblcxyxatwwm453lijliu6kt5lekfieoil6qx6a45kakoncshczid.onion.
+>
+> **Qubes + Omarchy userland:** compartmented HoloIO userland, no human in the loop ever required. Bootable images: https://github.com/staccDOTsol/holoio-userland
 
 ## Downloads (torrent first, Tor mirror, GitHub fallback)
 
