@@ -25,6 +25,7 @@ export function HomePage() {
         <p>A receipt is not a check.</p>
         <p>The weights are not on a chain.</p>
         <p>5.25M. Not a bigger model.</p>
+        <p>Scored one family at a time, against a named model. 0 measured.</p>
       </div>
     </>
   );

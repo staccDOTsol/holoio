@@ -46,6 +46,7 @@ const PAGES = {
       "A receipt is not a check.",
       "The weights are not on a chain.",
       "5.25M. Not a bigger model.",
+      "Scored one family at a time, against a named model. 0 measured.",
     ],
     absent: ["aichat", "coin", "holoio.v1", "HoloIO-2", "Stub", "Not yet", "Cherry", "ladder"],
   },
@@ -140,6 +141,8 @@ const PAGES = {
       "A different model.",
       "/v1/models",
       "holoio-1 listed, canonical false. Memo 2XQFMZ7b… is a hash list, not a manifest.",
+      "Frontier",
+      "0 families measured.",
       "Stale slot returns 409.",
     ],
     absent: ["holoio.v1", "qwen", "%", "89.68", "90.37", "391/436", "seed 3003", "Tape", "7 days", "Stale manifest slot", "Cherry", "ladder"],
@@ -183,6 +186,13 @@ const FORBIDDEN = [
   ["old stub header copy", /stub header from any other URL/i],
   ["old mac2 319/320 copy", /319\/320/],
   ["old UDP timeout/drop copy", /one UDP (?:timeout|drop)/i],
+  ["condor", /condor/i],
+  ["playstation", /playstation/i],
+  ["runpod", /runpod/i],
+  ["HoloIO-3", /holoio[-\s]?3/i],
+  ["hfindex", /hfindex/i],
+  ["forever magnet", /forever magnet/i],
+  ["beats frontier claim", /beats?\s+(?:the\s+)?frontier/i],
 ];
 
 const NAV = [
@@ -369,9 +379,10 @@ const mobile = { width: 375, height: 812 };
     "Weights on a chain",
     "aichat.fyi",
     "/v1/models",
+    "Frontier",
   ];
   record("/status: exactly one table", table.tableCount === 1, `tables=${table.tableCount}`);
-  record("/status: 12 row labels in order", JSON.stringify(table.rows.map((r) => r.label)) === JSON.stringify(expectedLabels), JSON.stringify(table.rows.map((r) => r.label)));
+  record("/status: 13 row labels in order", JSON.stringify(table.rows.map((r) => r.label)) === JSON.stringify(expectedLabels), JSON.stringify(table.rows.map((r) => r.label)));
   record("/status: HoloIO-1 served On + 5.25M + One URL", table.rows[0].badges.join("|") === "On" && norm(table.rows[0].value).includes("5.25M. One URL."), JSON.stringify(table.rows[0]));
   record("/status: Receipt on success On + Not a check", table.rows[1].badges.join("|") === "On" && norm(table.rows[1].value).includes("Not a check."), JSON.stringify(table.rows[1]));
   record("/status: Key on Solana On + Two witnesses", table.rows[2].badges.join("|") === "On" && norm(table.rows[2].value).includes("Two witnesses."), JSON.stringify(table.rows[2]));
@@ -406,6 +417,11 @@ const mobile = { width: 375, height: 812 };
     norm(table.rows[11].value) === "holoio-1 listed, canonical false. Memo 2XQFMZ7b… is a hash list, not a manifest." &&
       table.rows[11].badges.length === 0,
     JSON.stringify(table.rows[11]),
+  );
+  record(
+    "/status: Frontier row says 0 families measured",
+    norm(table.rows[12].value) === "0 families measured." && table.rows[12].badges.length === 0,
+    JSON.stringify(table.rows[12]),
   );
   record("/status: stale slot 409 line under table", table.note.some((p) => p === "Stale slot returns 409."), JSON.stringify(table.note));
   record("/status: no old stale manifest wording", !table.note.some((p) => /stale manifest slot/i.test(p)), JSON.stringify(table.note));

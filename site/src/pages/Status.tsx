@@ -83,6 +83,10 @@ const rows: StatusRow[] = [
       <span className="text-muted">holoio-1 listed, canonical false. Memo 2XQFMZ7b… is a hash list, not a manifest.</span>
     ),
   },
+  {
+    label: "Frontier",
+    value: <span className="text-muted">0 families measured.</span>,
+  },
 ];
 
 export function StatusPage() {
