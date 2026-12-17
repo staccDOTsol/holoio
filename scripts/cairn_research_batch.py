@@ -563,38 +563,8 @@ class ResearchBatch:
                 resumed += 1
         print(f"resume_blocked: resumed={resumed} recreated={recreated}", flush=True)
 
-    def process_item(self, item: dict, retries: int = 4) -> dict:
+    def finalize_item(self, item: dict, rid: str, cur: dict) -> dict:
         iid = item["id"]
-        rid = self.state["runs"][iid]["run_id"]
-        attempt = 0
-        fresh_used = False
-        while True:
-            st, cur = http_json("GET", f"{CAIRN}/runs/{rid}", timeout=30)
-            if st != 200:
-                raise RuntimeError(f"GET run {rid} HTTP {st}: {str(cur)[:200]}")
-            status = cur["run"]["status"]
-            if status == "completed":
-                break
-            if status in ("failed", "payment_blocked", "budget_blocked"):
-                attempt += 1
-                if attempt > retries:
-                    if not fresh_used:
-                        fresh_used = True
-                        print(f"  recreating {iid} after persistent {status}: {cur['run'].get('last_error')}", flush=True)
-                        st2, resp2 = http_json("POST", CAIRN + "/runs", self.run_body(item), headers={"X-Holosol-Session": self.key}, timeout=40)
-                        if st2 == 201:
-                            rid = resp2["run"]["id"]
-                            self.state["runs"][iid] = {"run_id": rid, "project_id": resp2["run"]["project_id"]}
-                            self.save()
-                            attempt = 0
-                            continue
-                    raise RuntimeError(f"run {rid} {iid} blocked {status}: {cur['run'].get('last_error')}")
-                print(f"  retry {attempt} {iid} {rid} status={status} err={cur['run'].get('last_error')}", flush=True)
-                body = {"credit_budget": 1000000, "max_steps": 4}
-                http_json("POST", f"{CAIRN}/runs/{rid}/resume", body, headers={"X-Holosol-Session": self.key}, timeout=30)
-                time.sleep(2.0)
-                continue
-            time.sleep(0.5)
         st_c, ch_doc = http_json("GET", f"{CAIRN}/runs/{rid}/charges", timeout=30)
         st_s, src_doc = http_json("GET", f"{CAIRN}/runs/{rid}/sources", timeout=30)
         st_cit, cit_doc = http_json("GET", f"{CAIRN}/runs/{rid}/citations", timeout=30)
@@ -673,27 +643,61 @@ class ResearchBatch:
         self.ensure_runs()
         self.resume_blocked()
         self.start_live()
-        for item in self.items:
-            iid = item["id"]
-            if iid in self.state["completed"]:
-                continue
-            print(f"waiting {iid} ...", flush=True)
-            rec = self.process_item(item)
-            cum = self.cumulative()
-            payload = {
-                "item_id": iid, "title": item["title"], "category": item["category"], "answer": rec["answer"][:1200],
-                "answer_sub": f"run {rec['run_id']} / project {rec['project_id']} completed with 4 paid steps, {rec['credits_charged']} credits at {rec['quote_micro_usd']} micro-USD quotes, "
-                              f"{rec['receipts_verified']}/4 receipts verified, {rec['counts']['sources_ok']} live primary sources, {rec['counts']['citations']} citations; protocol verified_unconfirmed; canonical false.",
-                "facts": rec["facts"], "workers": rec["workers"], "sources": rec["sources"], "citations": rec["citations"],
-                "charges": rec["charges"], "counts": rec["counts"], "protocol": rec["protocol"], "head_sha256": rec["head_sha256"],
-                "run_id": rec["run_id"], "project_id": rec["project_id"], "run_status": rec["run_status"], "project_status": rec["project_status"],
-                "next_calls": rec["next_calls"], "cumulative": cum,
-                "kpis": [("Paid calls", "4/4"), ("Receipts verified", f'{rec["receipts_verified"]}/4'),
-                         ("Live sources", str(rec["counts"]["sources_ok"])), ("Citations", str(rec["counts"]["citations"])),
-                         ("Credits charged", str(rec["credits_charged"])), ("Quote micro-USD", str(rec["quote_micro_usd"]))],
-                "event": f"{iid} completed in research_mode: 4 paid calls, {rec['counts']['sources_ok']} live sources cited, protocol verified_unconfirmed",
-            }
-            self.publish("item", payload, render_item_head, f"{iid} {item['title'][:65]}")
+        blocked_attempts = {}
+        resumed_at = {}
+        fresh_used = set()
+        while True:
+            pending = [item for item in self.items if item["id"] not in self.state["completed"]]
+            if not pending:
+                break
+            progressed = False
+            for item in pending:
+                iid = item["id"]
+                rid = self.state["runs"][iid]["run_id"]
+                st, cur = http_json("GET", f"{CAIRN}/runs/{rid}", timeout=15)
+                if st != 200:
+                    continue
+                status = cur["run"]["status"]
+                if status == "completed":
+                    print(f"finalizing {iid} {rid} ...", flush=True)
+                    rec = self.finalize_item(item, rid, cur)
+                    cum = self.cumulative()
+                    payload = {
+                        "item_id": iid, "title": item["title"], "category": item["category"], "answer": rec["answer"][:1200],
+                        "answer_sub": f"run {rec['run_id']} / project {rec['project_id']} completed with 4 paid steps, {rec['credits_charged']} credits at {rec['quote_micro_usd']} micro-USD quotes, "
+                                      f"{rec['receipts_verified']}/4 receipts verified, {rec['counts']['sources_ok']} live primary sources, {rec['counts']['citations']} citations; protocol verified_unconfirmed; canonical false.",
+                        "facts": rec["facts"], "workers": rec["workers"], "sources": rec["sources"], "citations": rec["citations"],
+                        "charges": rec["charges"], "counts": rec["counts"], "protocol": rec["protocol"], "head_sha256": rec["head_sha256"],
+                        "run_id": rec["run_id"], "project_id": rec["project_id"], "run_status": rec["run_status"], "project_status": rec["project_status"],
+                        "next_calls": rec["next_calls"], "cumulative": cum,
+                        "kpis": [("Paid calls", "4/4"), ("Receipts verified", f'{rec["receipts_verified"]}/4'),
+                                 ("Live sources", str(rec["counts"]["sources_ok"])), ("Citations", str(rec["counts"]["citations"])),
+                                 ("Credits charged", str(rec["credits_charged"])), ("Quote micro-USD", str(rec["quote_micro_usd"]))],
+                        "event": f"{iid} completed in research_mode: 4 paid calls, {rec['counts']['sources_ok']} live sources cited, protocol verified_unconfirmed",
+                    }
+                    self.publish("item", payload, render_item_head, f"{iid} {item['title'][:65]}")
+                    progressed = True
+                    break
+                if status in ("failed", "payment_blocked", "budget_blocked"):
+                    now = time.time()
+                    if now - resumed_at.get(iid, 0.0) < 2.5:
+                        continue
+                    resumed_at[iid] = now
+                    last_err = cur["run"].get("last_error") or ""
+                    blocked_attempts[iid] = blocked_attempts.get(iid, 0) + 1
+                    if last_err == "plan_exhausted_without_completion" or blocked_attempts[iid] > 3:
+                        if iid not in fresh_used:
+                            fresh_used.add(iid)
+                            st2, resp2 = http_json("POST", CAIRN + "/runs", self.run_body(item), headers={"X-Holosol-Session": self.key}, timeout=40)
+                            if st2 == 201:
+                                self.state["runs"][iid] = {"run_id": resp2["run"]["id"], "project_id": resp2["run"]["project_id"]}
+                                self.save()
+                                print(f"  recreated {iid} -> {resp2['run']['id']} after {last_err}", flush=True)
+                        continue
+                    print(f"  resume {iid} {rid} {status}: {last_err[:100]}", flush=True)
+                    http_json("POST", f"{CAIRN}/runs/{rid}/resume", {"credit_budget": 1000000, "max_steps": 4}, headers={"X-Holosol-Session": self.key}, timeout=20)
+            if not progressed:
+                time.sleep(0.35)
         self.stop_live()
         st_a, anchor_resp = http_json("GET", PUBLIC + "/holoio/v1/cairns/anchor", timeout=30)
         if st_a != 200:

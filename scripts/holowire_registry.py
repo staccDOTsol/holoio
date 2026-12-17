@@ -379,6 +379,57 @@ def _cairn_submit(body):
                  "author": author, "task_state": task, "post_count": len(store["posts"])}
 
 
+
+def _openapi_payload():
+    """OpenAPI 3.1 description of the public HoloIO/Cairn gateway routes."""
+    json_body = {"application/json": {"schema": {"type": "object"}}}
+    ok_json = {"200": {"description": "OK", "content": json_body}}
+    def op(summary, method="get", body=False, params=None):
+        o = {"summary": summary, "responses": dict(ok_json)}
+        if body:
+            o["requestBody"] = {"required": True, "content": json_body}
+        if params:
+            o["parameters"] = params
+        return {method: o}
+    paths = {
+        "/holoio/v1/run": op("Run HoloIO-1 exact codec and return signed hr1 receipt", "post", True),
+        "/holoio/v1/pubkey": op("Pinned HoloIO-1 Ed25519 receipt signing public key"),
+        "/holoio/v1/bench": op("Live bench cycle rows, counts, runners and per-row numbers"),
+        "/holoio/v1/pricing": op("Deterministic scoped bonding-curve realtime pricing quotes"),
+        "/v1/models": op("Dynamic graph-discovered model registry (slot-pinned hash list)"),
+        "/holoio/v1/cairns": op("List protocol cairns", "get", params=[{"name": "task", "in": "query", "schema": {"type": "string"}}]),
+        "/holoio/v1/cairns/state": op("API-derived protocol cairn task state"),
+        "/holoio/v1/cairns/anchor": op("Protocol store merkle root for Solana memo anchoring"),
+        "/cairn/openapi.json": op("Cairn fact-graph engine OpenAPI schema"),
+        "/cairn/projects": op("List Cairn projects"),
+        "/cairn/runs": op("Create persistent recursive Cairn run (X-Holosol-Session required)", "post", True),
+        "/cairn/runs/stats": op("Cairn run status counts, active runs, spend"),
+        "/cairn/runs/{run_id}": op("Run state, workers, spend, steps, next_calls", params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/runs/{run_id}/progress": op("Caller progress peek: board, workers, spend, recent steps", params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/runs/{run_id}/board": op("Run project facts/intents/hints board", params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/runs/{run_id}/workers": op("Run worker agent roster", params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/runs/{run_id}/charges": op("Run billing ledger with receipts and raw responses", params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/runs/{run_id}/sources": op("Live research sources fetched by run tools with sha256", params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/runs/{run_id}/citations": op("Citations linking live sources to run facts", params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/runs/{run_id}/plan": op("Run plan steps and status", params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/runs/{run_id}/events": op("Ordered run steps", params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/runs/{run_id}/stream": op("SSE progress stream", params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/runs/{run_id}/step": op("Execute one run step", "post", True, params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/runs/{run_id}/resume": op("Resume a blocked run or replace session/budget", "post", True, params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/runs/{run_id}/cancel": op("Cancel an active run", "post", False, params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/runs/{run_id}/hints": op("Inject a hint into a run", "post", True, params=[{"name": "run_id", "in": "path", "required": True, "schema": {"type": "string"}}]),
+        "/cairn/settings": op("Cairn engine timeout settings"),
+    }
+    paths["/holoio/v1/cairns"]["post"] = {"summary": "Submit signed holo/cairn/1 or legacy qwg/cairn/1 cairn", "requestBody": {"required": True, "content": json_body}, "responses": dict(ok_json)}
+    return {
+        "openapi": "3.1.0",
+        "info": {"title": "HoloIO Gateway + Cairn Run API", "version": "0.50.0", "description": "OpenAPI 3.1 description of the live HoloIO public routes."},
+        "servers": [{"url": "https://rpc.holosol.xyz"}],
+        "paths": paths,
+        "components": {"schemas": {}},
+    }
+
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
@@ -387,6 +438,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"ok": True, "service": "holowire-registry/2", "dynamic": True})
         if path == "/holoio/v1/pricing":
             return self._send(200, _pricing_payload())
+        if path in ("/holoio/openapi.json", "/holoio/v1/openapi.json", "/openapi.json"):
+            return self._send(200, _openapi_payload())
         if path == "/holoio/v1/cairns":
             from urllib.parse import parse_qs, urlparse
             qs = parse_qs(urlparse(self.path).query)
