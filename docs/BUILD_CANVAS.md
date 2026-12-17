@@ -63,3 +63,6 @@ Evidence: `results/build_canvas_x402_compute.json` (all_checks_true, 12/12).
 
 ## Paid per-user lease reuse E2E (2026-12-17 21:09Z)
 - Live with existing prepaid key: first Generate day -> 200 ok, new lease `lease-c0d5fef9fa64`, charged 144 credits (curve x72), used_ai true; second Generate day same key -> 200 ok, `reused_existing:true`, `compute_mode:reused-active-lease`, same lease_id, uses 2, remaining 86,394s, charged 6 credits (curve x3). Evidence `results/build_lease_reuse_live_uat.json` all_checks_true 5/5.
+
+## Build progress + cairn progress streaming (2026-12-17 21:09:29Z)
+- Generate now streams staged progress lines in the chat during build: compute lease resolve/new/reused -> charge quote -> app HTML ready -> preview render -> sandboxed E2E result -> optional cairn signing/posting (`✓ cairn: anchored <hash>` or `cairn: skipped (optional …)`). Preview overlay text updates per stage (`#buildLoadingText`). Deployed 1,069,815 bytes; live /build verified with buildLoadingText/cairn anchored/reused lease strings. Not a server-sent-events stream: single POST /api/build/run plus progressive client stage rendering and live /api/build/cairn call.

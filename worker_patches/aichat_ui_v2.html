@@ -694,7 +694,7 @@ a { color: var(--accent-2); }
         <div class="build-stage-code">
           <textarea id="buildHtml" spellcheck="false" placeholder="HTML / CSS / JS"></textarea>
         </div>
-        <div class="build-loading" id="buildLoading"><div class="persp"></div><div>Building app preview...</div></div>
+        <div class="build-loading" id="buildLoading"><div class="persp"></div><div id="buildLoadingText">Building app preview...</div></div>
       </div>
       <div class="build-action-bar">
         <button class="build-chip" id="buildE2eBtn" type="button">Run E2E</button>
@@ -2677,9 +2677,18 @@ a { color: var(--accent-2); }
     pushMessage("user", prompt);
     promptEl.value = "";
     var idx = state.messages.length;
-    pushMessage("assistant", "Building in isolated compute...", true);
+    state.messages.push({ role: "assistant", content: "◌ compute: resolving per-user compute lease...", building: true });
+    saveState(); renderChat();
     if (loadingEl) loadingEl.classList.add("show");
-    setStatus("Building in isolated compute (curve priced)...");
+    var loadingTextEl = E("buildLoadingText");
+    function setLoadingText(t) { if (loadingTextEl) loadingTextEl.textContent = t; }
+    setLoadingText("Resolving compute lease...");
+    setStatus("Resolving compute lease...");
+    var stageTimers = [];
+    stageTimers.push(setTimeout(function () { setLoadingText("Generating app in isolated sandbox..."); setStatus("Generating app..."); }, 800));
+    stageTimers.push(setTimeout(function () { setLoadingText("Writing app preview..."); setStatus("Writing app preview..."); }, 2000));
+    function clearTimers() { stageTimers.forEach(clearTimeout); stageTimers = []; }
+    function finishMessage(lines) { state.messages[idx] = { role: "assistant", content: lines.join("\n") }; saveState(); renderChat(); }
     try {
       var buildHeaders = { "content-type": "application/json" };
       var existingKey = "";
@@ -2696,8 +2705,9 @@ a { color: var(--accent-2); }
       } catch (e) {}
       if (existingKey) buildHeaders["X-Holosol-Session"] = existingKey;
       var selOffer = (computeSel && computeSel.value) || state.selectedOfferId || "";
-      var r = await fetch("/api/build/run", { method: "POST", headers: buildHeaders, body: JSON.stringify({ prompt: prompt, html: state.html, title: state.title, duration: durationEl.value || "run", build_id: state.id, selected_offer_id: selOffer || undefined, x402_payment: (typeof state.x402Payment === "string" ? state.x402Payment : undefined) }) });
+      var r = await fetch("/api/build/run", { method: "POST", headers: buildHeaders, body: JSON.stringify({ prompt: prompt, html: state.html, title: state.title, duration: durationEl.value || "run", build_id: state.id, selected_offer_id: selOffer || undefined }) });
       var j = await r.json();
+      clearTimers();
       if (!r.ok || !j.ok) {
         if (loadingEl) loadingEl.classList.remove("show");
         var errTxt;
@@ -2708,19 +2718,48 @@ a { color: var(--accent-2); }
         } else if (r.status === 402 || j.error === "build_compute_requires_prepaid_key") {
           errTxt = existingKey ? "Prepaid key was sent but build compute was rejected (check credits or reconnect key in Account & credits). You can still edit code, Run E2E, Share, or Deploy the current preview." : "Connect a Holosol prepaid key to run isolated build compute. You can still edit code, Run E2E, Share, or Deploy the current preview.";
         } else errTxt = (j.message || j.error || ("Build error HTTP " + r.status));
-        state.messages[idx] = { role: "assistant", content: errTxt };
-        saveState(); renderChat(); setStatus("ready"); return;
+        finishMessage(["✗ " + errTxt]);
+        setStatus("ready"); return;
       }
       state.id = j.build_id || state.id; state.html = j.html; state.title = j.title || state.title; htmlEl.value = state.html; titleEl.value = state.title; saveState(); renderPreview();
-      var offer = j.compute_offer ? (" · " + j.compute_offer.provider + " $" + j.compute_offer.price_usd + "/" + j.compute_offer.duration) : "";
-      var leaseTxt = j.routed_external ? (" Routed external x402 compute " + ((j.selected_offer || {}).provider || "") + ".") : (j.reused_existing ? (" Reused active per-user compute lease " + (j.lease_id || "") + " (" + ((j.lease || {}).remaining_seconds || 0) + "s left).") : (" New per-user compute lease " + (j.lease_id || "") + "."));
-      state.messages[idx] = { role: "assistant", content: "Built " + (state.title || "app") + " in an isolated sandbox. " + j.charged_credits + " credits charged (curve " + j.charge.base_curve_credits + " x" + j.charge.duration_multiplier + ")" + offer + "." + leaseTxt };
-      saveState(); renderChat();
+      var offer = j.compute_offer ? (" · offer " + j.compute_offer.provider + " $" + j.compute_offer.price_usd + "/" + j.compute_offer.duration) : "";
+      var leaseRem = (j.lease && j.lease.remaining_seconds) || 0;
+      var computeLine = j.routed_external ? ("✓ compute: routed external x402 " + ((j.selected_offer || {}).provider || "")) : (j.reused_existing ? ("✓ compute: reused active per-user lease " + (j.lease_id || "") + " (" + leaseRem + "s left)") : ("✓ compute: new per-user lease " + (j.lease_id || "") + " · " + Math.round(((j.lease && j.lease.expires_unix) || 0) - (Date.now() / 1000)) + "s"));
+      var lines = [
+        computeLine,
+        "✓ charge: " + j.charged_credits + " credits (curve " + j.charge.base_curve_credits + " x" + j.charge.duration_multiplier + ")" + offer,
+        "✓ app: HTML ready (" + state.html.length + " chars" + (j.used_ai ? ", AI generated" : ", starter/edited") + ")",
+        "◌ preview: sandboxed iframe rendering..."
+      ];
+      finishMessage(lines);
+      if (loadingTextEl) setLoadingText("Running sandboxed E2E...");
+      setStatus("Running E2E...");
+      var e = await runE2E(); showE2E(e);
+      lines[3] = "✓ e2e: " + (e.ok ? "PASS" : "FAIL") + " " + (state.e2e ? state.e2e.passed : 0) + "/" + (state.e2e ? state.e2e.total : 0) + (e.error ? " · " + e.error : "");
+      finishMessage(lines);
+      var cairnLine = "";
+      if (useCairnEl && useCairnEl.checked) {
+        if (loadingTextEl) setLoadingText("Signing + anchoring optional cairn...");
+        setStatus("Anchoring optional cairn...");
+        finishMessage(lines.concat(["◌ cairn: signing holo/cairn/1 + posting to rpc.holosol.xyz..."]));
+        try {
+          var cr = await fetch("/api/build/cairn", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ build_id: state.id, title: state.title, html: state.html, visibility: "public", action: "build", e2e: { ok: e.ok, checks: e.checks, passed: state.e2e ? state.e2e.passed : 0, total: state.e2e ? state.e2e.total : 0 }, use_cairn: true }) });
+          var cj = await cr.json();
+          if (cj && cj.ok && cj.cairn_used && cj.cairn_hash) { state.cairnHash = cj.cairn_hash; cairnLine = "✓ cairn: anchored " + String(cj.cairn_hash).slice(0, 16) + "…"; }
+          else { cairnLine = "✓ cairn: skipped (optional · " + (cj && (cj.reason || cj.cairn_error) || "offline") + ")"; }
+        } catch (err) { cairnLine = "✓ cairn: skipped (optional offline)"; }
+      } else { cairnLine = "○ cairn: skipped (optional unchecked)"; }
+      lines.push(cairnLine);
+      finishMessage(lines);
       if (loadingEl) loadingEl.classList.remove("show");
       var modeTag = j.reused_existing ? "reused lease " + (j.lease_id || "") : (j.routed_external ? "routed external x402" : "new lease " + (j.lease_id || ""));
       setStatus("Built isolated · " + j.charged_credits + " cr charged · " + modeTag + offer);
-      var e = await runE2E(); showE2E(e);
-    } catch (e) { if (loadingEl) loadingEl.classList.remove("show"); state.messages[idx] = { role: "assistant", content: "Build compute error: " + (e && e.message || e) }; saveState(); renderChat(); setStatus("Build compute error"); }
+    } catch (e) {
+      clearTimers();
+      if (loadingEl) loadingEl.classList.remove("show");
+      finishMessage(["✗ build compute error: " + (e && e.message || e)]);
+      setStatus("Build compute error");
+    }
   }
   async function shareBuild(visibility, action) {
     syncState();
