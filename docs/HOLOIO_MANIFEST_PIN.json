@@ -1,9 +1,9 @@
 {
-  "manifest_sha256": "1506e0ed4244e06dbafbe934fd1660b7629d73283e2b5aa4733f2373ac373cf5",
-  "slot": 482428532,
+  "manifest_sha256": "29d91c5deeb62022f67cb521ebc154e97370dfa5e84eb61c461222d1aefb11ce",
+  "slot": 482468394,
   "f": "holo-f/1",
-  "solana_memo_tx": "2XQFMZ7bthAvZvVGTDR6CrY3bnnd6Ji3jAg6RgUvahMzfjWD291GSrw9JHtTNZifwqnAQUj3nWfd2zjqWWWA74w7",
-  "solana_memo": "holoio-manifest:sha256:1506e0ed4244e06dbafbe934fd1660b7629d73283e2b5aa4733f2373ac373cf5:slot:482428532:f:holo-f/1:rule:signed-hash-list-until-f-assigns-verifiers",
+  "solana_memo_tx": "4nJeCJUne5AUGpYWnGiRLD2PcSWtBCdKENerbfwR86uG44ig1Zh7iZ8NftyDPDWgnTCmEWp5urCU7ZHsRPPwSeB5",
+  "solana_memo": "holoio-manifest:sha256:29d91c5deeb62022f67cb521ebc154e97370dfa5e84eb61c461222d1aefb11ce:slot:482468394:f:holo-f/1:rule:signed-hash-list-until-f-assigns-verifiers",
   "solana_wallet": "331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth",
   "solana_rpc": "https://solana-rpc.publicnode.com",
   "listed_only": true,

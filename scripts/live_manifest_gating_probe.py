@@ -80,9 +80,17 @@ def main():
     data = json.loads(body)
     models = data.get("data", [])
     ids = [m.get("id") for m in models]
-    checks["lists_only_listed_holoio1_canonical_false"] = (len(models) == 1 and ids == ["holoio-1"] and models[0].get("model_sha") == "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f" and models[0].get("listed") is True and models[0].get("canonical") is False and models[0].get("manifest_slot") == slot and "signed hash list until f can assign verifiers" in str(models[0].get("canonical_status", "")))
+    h1 = next((m for m in models if m.get("id") == "holoio-1"), {})
+    h2 = next((m for m in models if m.get("id") == "holoio-2"), {})
+    checks["lists_listed_holoio1_and_holoio2_canonical_false"] = (
+        len(models) == 2 and ids == ["holoio-1", "holoio-2"]
+        and h1.get("model_sha") == "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f"
+        and h2.get("model_sha") == "a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890"
+        and h2.get("endpoint") == "/holoio/v2/run"
+        and all(m.get("listed") is True and m.get("canonical") is False and m.get("manifest_slot") == slot and "signed hash list until f can assign verifiers" in str(m.get("canonical_status", "")) for m in models)
+    )
     checks["manifest_rule_signed_hash_list_not_canonical"] = ("signed hash list until f can assign verifiers" in str(data.get("manifest", {}).get("rule", "")) and "canonical" in str(data.get("manifest", {}).get("rule", "")))
-    checks["excludes_noncanonical_holoio2_and_aichat_qwen"] = all(x not in ids for x in ["holoio-2", "staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF", "qwen3.5-9b-aichat"])
+    checks["excludes_aichat_qwen"] = all(x not in ids for x in ["staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF", "qwen3.5-9b-aichat"])
     checks["response_manifest_meta_matches"] = (data.get("manifest", {}).get("sha256") == mhash and data.get("manifest", {}).get("slot") == slot and data.get("manifest", {}).get("f") == "holo-f/1")
     # signed hr1 receipt on /v1/models
     rec_info = {}

@@ -1,0 +1,106 @@
+{
+  "schema": "holoio/serve_holoio2/1",
+  "generated_at_unix": 1797481280,
+  "model": "holoio-2",
+  "model_sha": "a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890",
+  "checkpoint_sha256_verified_on_both_nodes": true,
+  "nodes": [
+    "chi-1 AMD Ryzen 7 7700X",
+    "lt-1 Intel Xeon Icelake"
+  ],
+  "bases": {
+    "https://rpc.holosol.xyz": {
+      "models_listed": [
+        "holoio-1",
+        "holoio-2"
+      ],
+      "manifest_slot": 482468394,
+      "manifest_sha256": "29d91c5deeb62022f67cb521ebc154e97370dfa5e84eb61c461222d1aefb11ce",
+      "cases": {
+        "echo": {
+          "status": 200,
+          "output_hex": "000102030405060708090a0b0c0d0e0f",
+          "output_sha": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+          "receipt_present": true,
+          "receipt_sig_valid": true,
+          "receipt_body_sha_valid": true,
+          "receipt_model_sha": "a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890",
+          "receipt_slot": 482469209,
+          "ok": true
+        },
+        "ack": {
+          "status": 200,
+          "output_hex": "0000000800401218",
+          "output_sha": "9484da1098f2368ce4cb512eebe2ccc09b4ed2d3e64d0973d7be9026f0010fcc",
+          "receipt_present": true,
+          "receipt_sig_valid": true,
+          "receipt_body_sha_valid": true,
+          "receipt_model_sha": "a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890",
+          "receipt_slot": 482469228,
+          "ok": true
+        },
+        "http_req": {
+          "status": 200,
+          "output_hex": "474554202f76312f6865616c746820485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+          "output_sha": "4c8fd76c92ed9b27306dd6b3aa3924d754b6bdc007ebc4348149a229c80ea5c3",
+          "receipt_present": true,
+          "receipt_sig_valid": true,
+          "receipt_body_sha_valid": true,
+          "receipt_model_sha": "a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890",
+          "receipt_slot": 482469270,
+          "ok": true
+        }
+      }
+    },
+    "https://chi1.holosol.xyz": {
+      "models_listed": [
+        "holoio-1",
+        "holoio-2"
+      ],
+      "manifest_slot": 482468394,
+      "manifest_sha256": "29d91c5deeb62022f67cb521ebc154e97370dfa5e84eb61c461222d1aefb11ce",
+      "cases": {
+        "echo": {
+          "status": 200,
+          "output_hex": "000102030405060708090a0b0c0d0e0f",
+          "output_sha": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+          "receipt_present": true,
+          "receipt_sig_valid": true,
+          "receipt_body_sha_valid": true,
+          "receipt_model_sha": "a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890",
+          "receipt_slot": 482469276,
+          "ok": true
+        },
+        "ack": {
+          "status": 200,
+          "output_hex": "0000000800401218",
+          "output_sha": "9484da1098f2368ce4cb512eebe2ccc09b4ed2d3e64d0973d7be9026f0010fcc",
+          "receipt_present": true,
+          "receipt_sig_valid": true,
+          "receipt_body_sha_valid": true,
+          "receipt_model_sha": "a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890",
+          "receipt_slot": 482469276,
+          "ok": true
+        },
+        "http_req": {
+          "status": 200,
+          "output_hex": "474554202f76312f6865616c746820485454502f312e300d0a486f73743a20686f6c6f696f2e6c6f63616c0d0a557365722d4167656e743a20686f6c6f696f2d310d0a0d0a",
+          "output_sha": "4c8fd76c92ed9b27306dd6b3aa3924d754b6bdc007ebc4348149a229c80ea5c3",
+          "receipt_present": true,
+          "receipt_sig_valid": true,
+          "receipt_body_sha_valid": true,
+          "receipt_model_sha": "a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890",
+          "receipt_slot": 482469297,
+          "ok": true
+        }
+      }
+    }
+  },
+  "checks": {
+    "https://rpc.holosol.xyz_lists_holoio2": true,
+    "https://chi1.holosol.xyz_lists_holoio2": true,
+    "byte_exact_outputs_across_two_hardware_families": true,
+    "all_cases_output_and_receipt_valid": true
+  },
+  "all_checks_true": true
+}

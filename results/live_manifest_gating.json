@@ -1,14 +1,14 @@
 {
   "schema": "holoio/live_manifest_gating/1",
   "url": "https://rpc.holosol.xyz/v1/models",
-  "manifest_sha256": "1506e0ed4244e06dbafbe934fd1660b7629d73283e2b5aa4733f2373ac373cf5",
-  "manifest_slot": 482428532,
+  "manifest_sha256": "29d91c5deeb62022f67cb521ebc154e97370dfa5e84eb61c461222d1aefb11ce",
+  "manifest_slot": 482468394,
   "pin": {
-    "manifest_sha256": "1506e0ed4244e06dbafbe934fd1660b7629d73283e2b5aa4733f2373ac373cf5",
-    "slot": 482428532,
+    "manifest_sha256": "29d91c5deeb62022f67cb521ebc154e97370dfa5e84eb61c461222d1aefb11ce",
+    "slot": 482468394,
     "f": "holo-f/1",
-    "solana_memo_tx": "2XQFMZ7bthAvZvVGTDR6CrY3bnnd6Ji3jAg6RgUvahMzfjWD291GSrw9JHtTNZifwqnAQUj3nWfd2zjqWWWA74w7",
-    "solana_memo": "holoio-manifest:sha256:1506e0ed4244e06dbafbe934fd1660b7629d73283e2b5aa4733f2373ac373cf5:slot:482428532:f:holo-f/1:rule:signed-hash-list-until-f-assigns-verifiers",
+    "solana_memo_tx": "4nJeCJUne5AUGpYWnGiRLD2PcSWtBCdKENerbfwR86uG44ig1Zh7iZ8NftyDPDWgnTCmEWp5urCU7ZHsRPPwSeB5",
+    "solana_memo": "holoio-manifest:sha256:29d91c5deeb62022f67cb521ebc154e97370dfa5e84eb61c461222d1aefb11ce:slot:482468394:f:holo-f/1:rule:signed-hash-list-until-f-assigns-verifiers",
     "solana_wallet": "331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth",
     "solana_rpc": "https://solana-rpc.publicnode.com",
     "listed_only": true,
@@ -16,14 +16,14 @@
     "note": "signed hash list until f can assign verifiers; canonical=false for all"
   },
   "manifest_slot_info": {
-    "slot": 482428532,
+    "slot": 482468394,
     "finalized_slot": {
-      "holosol": 482432217,
-      "public": 482432218
+      "holosol": 482469098,
+      "public": 482469099
     },
-    "delta_holosol": 3685,
-    "delta_public": 3686,
-    "block_time_agree": 1797472559
+    "delta_holosol": 704,
+    "delta_public": 705,
+    "block_time_agree": 1797481105
   },
   "receipt_check": {
     "header_present": true,
@@ -31,10 +31,10 @@
       "v": "holo/receipt/1",
       "kind": "rpc",
       "f": "holo-f/1",
-      "slot": 482432184,
-      "ts": 1797473344143,
+      "slot": 482469070,
+      "ts": 1797481252606,
       "sig_alg": "ed25519",
-      "body": "3f475c7b169ce4016cde6084918a2f9241875a9bd104352b681c350fa376e3c9",
+      "body": "564441c095f607d94cfb27a126ee5472b4cc70899960539774596717b21e02cb",
       "payment": null,
       "verification": {
         "ref": null,
@@ -45,10 +45,10 @@
     "signature_valid_pinned_key": true,
     "body_sha_matches": true,
     "finalized_slot": {
-      "holosol": 482432203,
-      "public": 482432205
+      "holosol": 482469084,
+      "public": 482469084
     },
-    "block_time": 1797473340,
+    "block_time": 1797481250,
     "slot_finalized_and_close": true
   },
   "checks": {
@@ -56,9 +56,9 @@
     "manifest_pin_solana_memo_confirmed": true,
     "v1_models_http_200": true,
     "manifest_headers_match": true,
-    "lists_only_listed_holoio1_canonical_false": true,
+    "lists_listed_holoio1_and_holoio2_canonical_false": true,
     "manifest_rule_signed_hash_list_not_canonical": true,
-    "excludes_noncanonical_holoio2_and_aichat_qwen": true,
+    "excludes_aichat_qwen": true,
     "response_manifest_meta_matches": true,
     "v1_models_signed_hr1_ed25519_valid": true,
     "v1_models_receipt_slot_finalized_close": true,
@@ -72,5 +72,5 @@
     "error": "slot not served by this manifest"
   },
   "all_checks_true": true,
-  "generated_at_unix": 1797473348
+  "generated_at_unix": 1797481257
 }
