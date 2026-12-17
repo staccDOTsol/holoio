@@ -201,6 +201,8 @@ const FORBIDDEN = [
   ["benchmark list", /benchmark (?:list|wishlist)/i],
   ["wishlist", /wishlist/i],
   ["bench link path", /\/holoio\/v1\/bench|\/bench\b/i],
+  ["beat or win language", /\b(?:beat|beats|win|wins|winner)\b/i],
+  ["unmatched/saturated/harness copy before a finished cycle", /\bunmatched\b|\bsaturated\b|\bharness\b/i],
   ["old combined replay line", /320\/320 mac,\s*600\/600 AMD/i],
   ["old Scheme is hr1", /scheme is hr1/i],
   ["until binary public", /until the binary is public/i],
@@ -458,6 +460,15 @@ const mobile = { width: 375, height: 812 };
   record("/: Run is filled primary (near-white/ink)", homeDoors[0].bg === "rgb(244, 244, 245)" && homeDoors[0].color === "rgb(10, 10, 11)", JSON.stringify(homeDoors[0]));
   record("/: Specialize is ghost (transparent, text)", homeDoors[1].bg === "rgba(0, 0, 0, 0)" && homeDoors[1].color === "rgb(244, 244, 245)" && homeDoors[1].border === "rgba(244, 244, 245, 0.22)", JSON.stringify(homeDoors[1]));
   record("/: buttons 44px+, radius 8px", homeDoors.every((d) => d.height >= 44 && d.radius === "8px"), JSON.stringify(homeDoors));
+  for (const route of ROUTES) {
+    await page.goto(`${base}${route}`, { waitUntil: "load" });
+    const benchLinks = await page.evaluate(() =>
+      [...document.querySelectorAll("a")].filter(
+        (a) => /bench/i.test(a.getAttribute("href") ?? "") || /^bench$/i.test((a.textContent ?? "").trim()),
+      ).length,
+    );
+    record(`${route}: Bench not linked and not in nav before a finished cycle`, benchLinks === 0, `benchLinks=${benchLinks}`);
+  }
 
   for (const route of ROUTES) {
     await page.goto(`${base}${route}`, { waitUntil: "load" });
