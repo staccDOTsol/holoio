@@ -1,12 +1,12 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T11:08:22Z
+Generated: 2026-12-17T11:09:06Z
 
 - Total items: **258**
-- Fully hit (pass): **144** (55.8%)
+- Fully hit (pass): **146** (56.6%)
 - Partial: **51**
-- Miss: **63**
-- Miss rate (partial + miss): **44.2%** (114/258)
+- Miss: **61**
+- Miss rate (partial + miss): **43.4%** (112/258)
 - High-priority items: 41 pass / 24 partial / 19 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
@@ -28,7 +28,7 @@ Generated: 2026-12-17T11:08:22Z
 | 18 | 1 | 2 | 10 | 13 |
 | 19 | 5 | 9 | 8 | 22 |
 | 2 | 24 | 0 | 2 | 26 |
-| 20 | 43 | 14 | 27 | 84 |
+| 20 | 45 | 14 | 25 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
 | 4 | 1 | 0 | 2 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T11:08:22Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=71, rows=71, counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505698, 'last_item': 1797505698, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505698, 'last_item': 1797505697, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505742, 'last_item': 1797505741, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505742, 'last_item': 1797505742, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -221,7 +221,7 @@ Generated: 2026-12-17T11:08:22Z
 | IO03 | 20 Chat | miss | OpenAI Realtime WebSocket/WebRTC sessions audio frames | No WebRTC/Realtime adapter / GAP: Not built |
 | IO04 | 20 Chat | pass | Anthropic Messages /v1/messages, count_tokens, batches; full SSE event set | Live Anthropic Messages adapter at https://rpc.holosol.xyz/v1/messages (+ count_tokens + batches): JSON and SSE full event set (message_start, content_block_start, ping, content_block_delta, content_block_stop, message_delta, message_stop); official anthropic SDK 2.22.0 messages.create, stream, count_tokens, batches create/results all pass; Ed25519 hr1 receipt verified against pinned pubkey and body bytes (results/anthropic_adapter_conformance.json 8/8) |
 | IO05 | 20 Chat | miss | Google Gemini generateContent/streamGenerateContent/countTokens/Live API | No Gemini adapter / GAP: Not built |
-| IO06 | 20 Chat | miss | Ollama /api/chat,/api/generate,/api/tags,/api/embed NDJSON | No Ollama adapter / GAP: Not built |
+| IO06 | 20 Chat | pass | Ollama /api/chat,/api/generate,/api/tags,/api/embed NDJSON | Ollama shapes complete: /api/chat and /api/generate JSON + NDJSON streams, /api/tags (37 models), /api/embed and legacy /api/embeddings; official ollama SDK chat, generate, list and embed pass; hr1 receipts on every response (results/gemini_ollama_adapter_conformance.json 19/19, results/embeddings_rerank_conformance.json 23/23) |
 | IO07 | 20 Chat | pass | llama.cpp/vLLM/TGI/SGLang OpenAI-compatible + native completion/generate | llama.cpp native /completion (JSON + SSE with content/stop/tokens_predicted/stop_reason fields) plus OpenAI-compatible /v1/chat/completions, /v1/completions, /v1/models live with hr1 Ed25519 receipts; official openai 3.72.0 SDK and raw llama.cpp completion conformance pass (results/openai_adapter_conformance.json, results/gemini_ollama_adapter_conformance.json) |
 | IO08 | 20 Chat | miss | Hugging Face Inference task endpoints including SSE text-generation | No HF Inference adapter / GAP: Not built |
 | IO09 | 20 Chat | miss | Cohere/Mistral/Groq/Together/DeepSeek/xAI/OpenRouter native chat APIs | No native provider adapters / GAP: Not built |
@@ -232,7 +232,7 @@ Generated: 2026-12-17T11:08:22Z
 | IO14 | 20 Modality | miss | Images: OpenAI /v1/images/generations and edits, Gemini image output | No image generation adapter / GAP: Not built |
 | IO15 | 20 Modality | miss | Files and batch: OpenAI /v1/files,batches; Anthropic batches; Gemini Files | No files/batch endpoints / GAP: Not built |
 | IO16 | 20 Modality | miss | Moderation: OpenAI /v1/moderations | No moderation endpoint / GAP: Not built |
-| IO17 | 20 Modality | miss | Rerank: Cohere /rerank, Jina-style rerank | No rerank endpoint / GAP: Not built |
+| IO17 | 20 Modality | pass | Rerank: Cohere /rerank, Jina-style rerank | Rerank endpoints live: Cohere /v2/rerank and Jina /v1/rerank returning sorted results[{index,relevance_score,document}] with top_n, billed units and hr1 Ed25519 receipts (results/embeddings_rerank_conformance.json) / GAP: Deterministic lexical hashing relevance, not a neural cross-encoder |
 | IO18 | 20 Modality | partial | Input encodings: JSON, multipart/form-data, base64/data URLs, remote URLs, raw bytes with Content-Type | JSON APIs live; aichat UI accepts files/attachments; no generic raw-bytes/multipart/URL contract with hr1 receipt / GAP: Partial only |
 | IO19 | 20 Tool/agent | pass | Function calling: OpenAI tools/tool_calls, Anthropic tool_use/tool_result, Gemini functionDeclarations, parallel calls, tool_choice | Function calling live in all three shapes via holoio-openai-adapter: OpenAI tools/tool_calls (JSON + SSE deltas, tool_choice auto/required/specific, tool role round trip), Anthropic tools/tool_use/tool_result (JSON + full SSE tool_use input_json_delta, tool_choice tool/any), Gemini functionDeclarations/functionCall/functionResponse (JSON + SSE, toolConfig AUTO/ANY allowedFunctionNames), parallel calls, and official openai 3.72.0, anthropic 2.22.0 and google-genai 3.11.1 SDK round trips; hr1 Ed25519 receipts verified; 24/24 checks true (results/function_calling_conformance.json) |
 | IO20 | 20 Tool/agent | partial | Structured output: JSON Schema (OpenAI response_format etc) + grammar-constrained decoding GBNF | aichat has structured-output specialist model; no JSON Schema response_format adapter or GBNF constrained decode with exact replay / GAP: Not a real constrained-output adapter |

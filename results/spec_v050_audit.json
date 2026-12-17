@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797505702.098042,
+  "generated_at_unix": 1797505746.073754,
   "total_items": 258,
   "counts": {
-    "pass": 144,
+    "pass": 146,
     "partial": 51,
-    "miss": 63
+    "miss": 61
   },
-  "fully_hit": 144,
-  "hit_rate": 0.5581,
-  "miss_rate_strict_partial_and_miss": 0.4419,
-  "miss_rate_miss_only": 0.2442,
+  "fully_hit": 146,
+  "hit_rate": 0.5659,
+  "miss_rate_strict_partial_and_miss": 0.4341,
+  "miss_rate_miss_only": 0.2364,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,9 +146,9 @@
       "total": 22
     },
     "20": {
-      "pass": 43,
+      "pass": 45,
       "partial": 14,
-      "miss": 27,
+      "miss": 25,
       "total": 84
     }
   },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505698, 'last_item': 1797505698, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505698, 'last_item': 1797505697, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505742, 'last_item': 1797505741, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505742, 'last_item': 1797505742, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1773,9 +1773,9 @@
       "id": "IO06",
       "section": "20 Chat",
       "title": "Ollama /api/chat,/api/generate,/api/tags,/api/embed NDJSON",
-      "status": "miss",
-      "evidence": "No Ollama adapter",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "Ollama shapes complete: /api/chat and /api/generate JSON + NDJSON streams, /api/tags (37 models), /api/embed and legacy /api/embeddings; official ollama SDK chat, generate, list and embed pass; hr1 receipts on every response (results/gemini_ollama_adapter_conformance.json 19/19, results/embeddings_rerank_conformance.json 23/23)",
+      "gap": "",
       "priority": "med"
     },
     {
@@ -1872,9 +1872,9 @@
       "id": "IO17",
       "section": "20 Modality",
       "title": "Rerank: Cohere /rerank, Jina-style rerank",
-      "status": "miss",
-      "evidence": "No rerank endpoint",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "Rerank endpoints live: Cohere /v2/rerank and Jina /v1/rerank returning sorted results[{index,relevance_score,document}] with top_n, billed units and hr1 Ed25519 receipts (results/embeddings_rerank_conformance.json)",
+      "gap": "Deterministic lexical hashing relevance, not a neural cross-encoder",
       "priority": "low"
     },
     {
