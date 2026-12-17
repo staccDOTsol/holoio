@@ -1,13 +1,13 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T10:59:03Z
+Generated: 2026-12-17T11:02:36Z
 
 - Total items: **258**
-- Fully hit (pass): **134** (51.9%)
+- Fully hit (pass): **136** (52.7%)
 - Partial: **51**
-- Miss: **73**
-- Miss rate (partial + miss): **48.1%** (124/258)
-- High-priority items: 38 pass / 24 partial / 22 miss
+- Miss: **71**
+- Miss rate (partial + miss): **47.3%** (122/258)
+- High-priority items: 39 pass / 24 partial / 21 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
 ## By section
@@ -28,7 +28,7 @@ Generated: 2026-12-17T10:59:03Z
 | 18 | 1 | 2 | 10 | 13 |
 | 19 | 5 | 9 | 8 | 22 |
 | 2 | 24 | 0 | 2 | 26 |
-| 20 | 33 | 14 | 37 | 84 |
+| 20 | 35 | 14 | 35 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
 | 4 | 1 | 0 | 2 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T10:59:03Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=71, rows=71, counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505138, 'last_item': 1797505138, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505140, 'last_item': 1797505139, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505351, 'last_item': 1797505351, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505352, 'last_item': 1797505352, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -234,7 +234,7 @@ Generated: 2026-12-17T10:59:03Z
 | IO16 | 20 Modality | miss | Moderation: OpenAI /v1/moderations | No moderation endpoint / GAP: Not built |
 | IO17 | 20 Modality | miss | Rerank: Cohere /rerank, Jina-style rerank | No rerank endpoint / GAP: Not built |
 | IO18 | 20 Modality | partial | Input encodings: JSON, multipart/form-data, base64/data URLs, remote URLs, raw bytes with Content-Type | JSON APIs live; aichat UI accepts files/attachments; no generic raw-bytes/multipart/URL contract with hr1 receipt / GAP: Partial only |
-| IO19 | 20 Tool/agent | miss | Function calling: OpenAI tools/tool_calls, Anthropic tool_use/tool_result, Gemini functionDeclarations, parallel calls, tool_choice | No tool-calling API shapes / GAP: Not built |
+| IO19 | 20 Tool/agent | pass | Function calling: OpenAI tools/tool_calls, Anthropic tool_use/tool_result, Gemini functionDeclarations, parallel calls, tool_choice | Function calling live in all three shapes via holoio-openai-adapter: OpenAI tools/tool_calls (JSON + SSE deltas, tool_choice auto/required/specific, tool role round trip), Anthropic tools/tool_use/tool_result (JSON + full SSE tool_use input_json_delta, tool_choice tool/any), Gemini functionDeclarations/functionCall/functionResponse (JSON + SSE, toolConfig AUTO/ANY allowedFunctionNames), parallel calls, and official openai 3.72.0, anthropic 2.22.0 and google-genai 3.11.1 SDK round trips; hr1 Ed25519 receipts verified; 24/24 checks true (results/function_calling_conformance.json) |
 | IO20 | 20 Tool/agent | partial | Structured output: JSON Schema (OpenAI response_format etc) + grammar-constrained decoding GBNF | aichat has structured-output specialist model; no JSON Schema response_format adapter or GBNF constrained decode with exact replay / GAP: Not a real constrained-output adapter |
 | IO21 | 20 Tool/agent | pass | MCP client and server: stdio + Streamable HTTP, tools/resources/prompts/sampling/elicitation/server card | HoloIO MCP 2026-07-28 server (stateless Streamable HTTP at https://rpc.holosol.xyz/holoio/mcp + stdio scripts/holoio_mcp_stdio.py) and client (scripts/holoio_mcp_client.py): tools/list+tools/call, resources/list+read+templates, prompts/list+get, MRTR sampling/createMessage and elicitation/create with signed requestState, server card at /holoio/mcp/server-card.json; live conformance 51/51 checks true (results/mcp_2026_07_28_conformance.json); Sampling transport removed in 2026-07-28 and carried through MRTR inputRequests |
 | IO22 | 20 Tool/agent | partial | A2A (Agent2Agent): agent-card, tasks, streaming updates | rpc.holosol.xyz/.well-known/agent-card.json 200 and /a2a 200 (Holosol RPC agent); no HoloIO model A2A adapter/receipt / GAP: Not a HoloIO adapter |
@@ -272,7 +272,7 @@ Generated: 2026-12-17T10:59:03Z
 | OR15 | 20 20.1 | partial | Organ: safetensors plus repo Jinja chat template byte-exact | Safetensors live/HF; exact Jinja template replay not evidenced / GAP: Template exactness unverified |
 | OR16 | 20 20.1 | pass | Should be: Gemini generateContent + streaming | Google Gemini generateContent + streamGenerateContent + countTokens live via holoio-openai-adapter (Caddy /v1beta/*) with Ed25519 hr1 receipts; official google-genai 3.11.1 SDK generate_content, stream and count_tokens pass (results/gemini_ollama_adapter_conformance.json) |
 | OR17 | 20 20.1 | pass | Should be: Ollama and llama.cpp server shapes | Ollama shapes /api/chat, /api/generate, /api/tags (JSON + NDJSON streams) and llama.cpp native /completion live with hr1 Ed25519 receipts; official ollama SDK chat, generate and list pass; OpenAI-compatible shapes already live (results/gemini_ollama_adapter_conformance.json 19/19 checks true) |
-| OR18 | 20 20.1 | miss | Should be: Function calling in OpenAI/Anthropic/Gemini shapes | Not built |
+| OR18 | 20 20.1 | pass | Should be: Function calling in OpenAI/Anthropic/Gemini shapes | Function calling organ in OpenAI, Anthropic and Gemini shapes live with parallel calls, tool_choice enforcement and tool result round trips; conformance 24/24 including SDK round trips and hr1 receipts (results/function_calling_conformance.json) |
 | OR19 | 20 20.1 | partial | Should be: A2A protocol | Holosol agent card + /a2a live (RPC agent); no HoloIO adapter / GAP: Different product |
 | OR20 | 20 20.1 | pass | Should be: MCP tasks extension tasks/get polling | MCP tasks extension io.modelcontextprotocol/tasks live: tools/call returns CreateTaskResult resultType task for clients advertising the extension, SQLite durable task store, tasks/get polling to completed with final result, tasks/update ack, tasks/cancel ack and status, unknown task -32602; conformance checks task_create_result/task_update_ack/task_poll_completed/task_cancel_ack true (results/mcp_2026_07_28_conformance.json) |
 | OR21 | 20 20.1 | pass | Should be: MCP Apps extension UI resources | MCP Apps extension io.modelcontextprotocol/ui live: resource ui://holoio/bench.html mimeType text/html;profile=mcp-app with _meta.ui.csp connect/resource domains, tool holoio_ui_bench _meta.ui.resourceUri plus resource_link content item, live bench numbers; resources/read returns the app HTML with ttlMs/cacheScope (results/mcp_2026_07_28_conformance.json) |

@@ -12,3 +12,14 @@ Implemented and conformance-tested:
 - llama.cpp native `/completion` (JSON + SSE) plus OpenAI-compatible shapes. Evidence `results/gemini_ollama_adapter_conformance.json` 19/19 checks true.
 
 Not implemented: `/api/embed`, OpenAI Responses `/v1/responses`, Realtime/WebRTC/WebSocket, gRPC, NDJSON general SSE receipt final events, function calling, MIME pipeline.
+
+## Function calling (24/24 conformance)
+
+Live on the same adapter service, evidence results/function_calling_conformance.json:
+
+- OpenAI /v1/chat/completions: `tools` + `tool_choice` (auto, required, specific function), `tool_calls` response with `finish_reason: tool_calls`, streaming delta tool_calls chunks, `role: tool` result round trip, official openai SDK round trip.
+- Anthropic /v1/messages: `tools` (input_schema) + `tool_choice` (auto, any, tool), `tool_use` blocks with `stop_reason: tool_use`, `tool_result` round trip, streaming content_block_start(tool_use) + input_json_delta + message_delta(stop_reason tool_use), official anthropic SDK round trip.
+- Gemini /v1beta/models/{model}:generateContent and streamGenerateContent: `functionDeclarations`, `functionCall` parts, `functionResponse` round trip, `toolConfig.functionCallingConfig` mode AUTO/ANY/NONE with allowedFunctionNames, official google-genai SDK round trip.
+- Parallel calls verified in all three shapes; every response carries a verified Ed25519 hr1 receipt over exact body bytes.
+
+Implementation detail: the adapter runs a paid HoloIO planner call with a strict JSON tool-calling system prompt, parses tool_calls JSON (tolerating code fences), enforces tool_choice filtering, then maps to the provider shape. A second paid call handles the tool result round trip.

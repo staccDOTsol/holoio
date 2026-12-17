@@ -223,6 +223,13 @@ def anthropic_to_openai(body: dict) -> tuple[list, str, int]:
             for blk in c:
                 if isinstance(blk, dict) and blk.get("type") in ("text", "input_text") and isinstance(blk.get("text"), str):
                     parts.append(blk["text"])
+                elif isinstance(blk, dict) and blk.get("type") == "tool_use":
+                    parts.append(f"Assistant called tool {blk.get('name')}({json.dumps(blk.get('input') or {}, separators=(',', ':'))})")
+                elif isinstance(blk, dict) and blk.get("type") == "tool_result":
+                    rc = blk.get("content")
+                    if isinstance(rc, list):
+                        rc = " ".join(str(x.get("text") or "") for x in rc if isinstance(x, dict))
+                    parts.append(f"Tool result for {blk.get('tool_use_id')}: {rc}")
                 elif isinstance(blk, str):
                     parts.append(blk)
             c = " ".join(parts)
@@ -286,7 +293,19 @@ def gemini_to_openai(body: dict) -> tuple[list, str, int]:
             continue
         role = "assistant" if str(c.get("role") or "user") in ("model", "assistant") else "user"
         parts = c.get("parts") or []
-        txt = " ".join(str(p.get("text") or "") for p in parts if isinstance(p, dict) and isinstance(p.get("text"), str))
+        pcs = []
+        for p in parts:
+            if not isinstance(p, dict):
+                continue
+            if isinstance(p.get("text"), str) and p.get("text").strip():
+                pcs.append(p["text"])
+            elif isinstance(p.get("functionCall"), dict):
+                fc = p["functionCall"]
+                pcs.append(f"Assistant called function {fc.get('name')}({json.dumps(fc.get('args') or {}, separators=(',', ':'))})")
+            elif isinstance(p.get("functionResponse"), dict):
+                fr = p["functionResponse"]
+                pcs.append(f"Function result for {fr.get('name')}: {json.dumps(fr.get('response') or {}, separators=(',', ':'))}")
+        txt = " ".join(pcs)
         if txt.strip():
             msgs.append({"role": role, "content": txt})
     gc = body.get("generationConfig") or body.get("generation_config") or {}
@@ -408,6 +427,147 @@ def responses_sse(resp_id: str, created_at: int, model: str, resolved: str, cont
     return "".join(out).encode(), done_resp
 
 
+PLANNER_SYS = ("You are a function-calling planner. Given available tools and a user request, reply with ONLY a JSON object "
+               '{"tool_calls":[{"name":"<tool_name>","arguments":{...}}]} and nothing else. '
+               "If the user asks for multiple things or parallel calls, return multiple entries in tool_calls. "
+               "Only use tool names from the available tools list.")
+
+
+def normalize_chat_messages(messages):
+    """Flatten OpenAI-style messages (incl. tool role and tool_calls) into plain strings; returns (system_parts, messages)."""
+    out = []
+    sys_parts = []
+    for m in messages or []:
+        if not isinstance(m, dict):
+            continue
+        role = str(m.get("role") or "user")
+        content = m.get("content")
+        if isinstance(content, list):
+            content = " ".join(str(b.get("text") or "") for b in content if isinstance(b, dict) and isinstance(b.get("text"), str))
+        if not isinstance(content, str):
+            content = "" if content is None else str(content)
+        if role in ("system", "developer"):
+            if content.strip():
+                sys_parts.append(content.strip())
+            continue
+        if role == "tool":
+            cid = m.get("tool_call_id") or m.get("name") or "tool"
+            out.append({"role": "user", "content": f"Tool result for {cid}: {content}"})
+            continue
+        if role == "assistant" and m.get("tool_calls"):
+            desc = []
+            for tc in m.get("tool_calls") or []:
+                fn = (tc or {}).get("function") or {}
+                desc.append(f"{fn.get('name')}({fn.get('arguments') or '{}'})")
+            txt = ((content + " ") if content.strip() else "") + "Assistant called tools: " + "; ".join(desc)
+            out.append({"role": "assistant", "content": txt})
+            continue
+        if role not in ("user", "assistant"):
+            role = "user"
+        out.append({"role": role, "content": content})
+    if not out:
+        out = [{"role": "user", "content": ""}]
+    return sys_parts, out
+
+
+def extract_json_obj(text):
+    t = (text or "").strip()
+    if t.startswith("```"):
+        t = re.sub(r"^```[a-zA-Z0-9]*\s*", "", t)
+        t = re.sub(r"\s*```$", "", t)
+    try:
+        j = json.loads(t)
+        if isinstance(j, dict):
+            return j
+    except Exception:
+        pass
+    i = t.find("{")
+    if i < 0:
+        return None
+    depth = 0
+    in_str = False
+    esc = False
+    for k in range(i, len(t)):
+        ch = t[k]
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+        else:
+            if ch == '"':
+                in_str = True
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    try:
+                        j = json.loads(t[i:k + 1])
+                        return j if isinstance(j, dict) else None
+                    except Exception:
+                        return None
+    return None
+
+
+def parse_tool_calls(text, allowed_names, forced_name=None):
+    j = extract_json_obj(text)
+    raw = []
+    if isinstance(j, dict):
+        if isinstance(j.get("tool_calls"), list):
+            for e in j["tool_calls"]:
+                if not isinstance(e, dict):
+                    continue
+                name = e.get("name") or ((e.get("function") or {}).get("name"))
+                args = e.get("arguments")
+                if args is None:
+                    args = (e.get("function") or {}).get("arguments")
+                if isinstance(args, str):
+                    try:
+                        args = json.loads(args)
+                    except Exception:
+                        args = {}
+                if not isinstance(args, dict):
+                    args = {}
+                if name in allowed_names:
+                    raw.append({"name": name, "arguments": args})
+        elif j.get("name") in allowed_names:
+            args = j.get("arguments") or {}
+            if isinstance(args, str):
+                try:
+                    args = json.loads(args)
+                except Exception:
+                    args = {}
+            raw.append({"name": j["name"], "arguments": args if isinstance(args, dict) else {}})
+        elif isinstance(j.get("function"), dict) and j["function"].get("name") in allowed_names:
+            args = j["function"].get("arguments") or {}
+            if isinstance(args, str):
+                try:
+                    args = json.loads(args)
+                except Exception:
+                    args = {}
+            raw.append({"name": j["function"]["name"], "arguments": args if isinstance(args, dict) else {}})
+    if forced_name:
+        raw = [c for c in raw if c["name"] == forced_name]
+        if not raw:
+            raw = [{"name": forced_name, "arguments": {}}]
+    return raw
+
+
+def tools_planner_prompt(tools, hint="auto"):
+    return PLANNER_SYS + " Available tools: " + json.dumps(tools, separators=(",", ":")) + " tool_choice=" + str(hint)
+
+
+def merge_planner_system(msgs, planner_text):
+    msgs = [dict(m) for m in msgs]
+    if msgs and msgs[0].get("role") == "system":
+        msgs[0] = {"role": "system", "content": planner_text + "\n" + str(msgs[0].get("content") or "")}
+        return msgs
+    return [{"role": "system", "content": planner_text}] + [m for m in msgs if m.get("role") != "system"]
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -481,6 +641,9 @@ class Handler(BaseHTTPRequestHandler):
             body = json.dumps(meta).encode()
             return self._send(200, body)
         # /v1/messages
+        _tc = req.get("tool_choice") if isinstance(req.get("tool_choice"), dict) else {}
+        if isinstance(req.get("tools"), list) and req.get("tools") and _tc.get("type") != "none":
+            return self._handle_anthropic_tools_post(req, session)
         msgs, model, max_tokens = anthropic_to_openai(req)
         if not msgs:
             return self._anthropic_error(400, "messages required")
@@ -507,6 +670,253 @@ class Handler(BaseHTTPRequestHandler):
         obj = anthropic_message_obj(mid, resolved, content, usage)
         body = json.dumps(obj, separators=(",", ":")).encode()
         hdr, _rc = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+        extra["X-Holo-Receipt"] = hdr
+        return self._send(200, body, extra_headers=extra)
+
+    def _handle_openai_tools_post(self, req: dict, session: str, model: str):
+        tools_in = req.get("tools") or []
+        tools = []
+        for t in tools_in:
+            if not isinstance(t, dict):
+                continue
+            fn = t.get("function") if isinstance(t.get("function"), dict) else t
+            nm = fn.get("name")
+            if not nm:
+                continue
+            tools.append({"name": str(nm), "description": str(fn.get("description") or ""), "parameters": fn.get("parameters") or {"type": "object", "properties": {}}})
+        names = [t["name"] for t in tools]
+        tc = req.get("tool_choice", "auto")
+        forced = None
+        hint = "auto"
+        if isinstance(tc, dict):
+            nm = tc.get("name") or ((tc.get("function") or {}).get("name"))
+            if nm:
+                forced = str(nm)
+                hint = "required " + forced
+            else:
+                hint = "required"
+        elif tc == "required":
+            hint = "required"
+        msgs_in = req.get("messages") or []
+        has_result = any(isinstance(m, dict) and m.get("role") == "tool" for m in msgs_in)
+        sys_parts, conv = normalize_chat_messages(msgs_in)
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._error(503, "Finalized Solana slot unavailable; retry", "receipt_slot_unavailable", "service_unavailable_error")
+        max_tokens = int(req.get("max_tokens") or req.get("max_completion_tokens") or (256 if has_result else 200))
+        if has_result:
+            sys_text = " ".join(sys_parts).strip() or "Use the tool results to answer the user's request concisely."
+            up_msgs = [{"role": "system", "content": sys_text}] + conv
+            up = upstream_chat(session, model, up_msgs, max_tokens, req)
+        else:
+            planner = tools_planner_prompt(tools, hint)
+            if sys_parts:
+                planner += "\n" + " ".join(sys_parts)
+            up_msgs = [{"role": "system", "content": planner}] + conv
+            up = upstream_chat(session, model, up_msgs, max_tokens, req)
+        if up["status"] != 200:
+            err = up["json"]
+            return self._send(up["status"], json.dumps(err).encode())
+        uj = up["json"]
+        content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+        resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+        usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+        if not usage.get("total_tokens"):
+            usage["total_tokens"] = int(usage.get("prompt_tokens", 0)) + int(usage.get("completion_tokens", 0))
+        calls = [] if has_result else parse_tool_calls(content, names, forced)
+        tool_calls = []
+        if calls:
+            for c in calls:
+                tool_calls.append({"id": "call_" + uuid.uuid4().hex[:20], "type": "function",
+                                   "function": {"name": c["name"], "arguments": json.dumps(c["arguments"], separators=(",", ":"))}})
+        created = int(time.time())
+        cid = "chatcmpl-" + uuid.uuid4().hex[:24]
+        in_sha = sha256_hex(canonical_json({"model": model, "messages": msgs_in, "tools": tools}))
+        out_sha = sha256_hex(canonical_json(tool_calls if tool_calls else content))
+        extra = {"X-Holoio-Adapter": "openai-chat-tools", "X-Aichat-Resolved-Model": resolved}
+        if up["headers"].get("x-holo-receipt"):
+            extra["X-Holoio-Upstream-Receipt-Sha256"] = sha256_hex(up["headers"]["x-holo-receipt"])
+        stream = bool(req.get("stream"))
+        if tool_calls:
+            if not stream:
+                obj = {"id": cid, "object": "chat.completion", "created": created, "model": resolved,
+                       "choices": [{"index": 0, "message": {"role": "assistant", "content": None, "tool_calls": tool_calls}, "finish_reason": "tool_calls"}], "usage": usage}
+                body = json.dumps(obj, separators=(",", ":")).encode()
+                hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+                extra["X-Holo-Receipt"] = hdr
+                return self._send(200, body, extra_headers=extra)
+            ch1 = {"id": cid, "object": "chat.completion.chunk", "created": created, "model": resolved,
+                   "choices": [{"index": 0, "delta": {"role": "assistant", "content": None, "tool_calls": [
+                       {"index": i, "id": tc["id"], "type": "function", "function": {"name": tc["function"]["name"], "arguments": ""}} for i, tc in enumerate(tool_calls)]}, "finish_reason": None}]}
+            ch2 = {"id": cid, "object": "chat.completion.chunk", "created": created, "model": resolved,
+                   "choices": [{"index": 0, "delta": {"tool_calls": [{"index": i, "function": {"arguments": tc["function"]["arguments"]}} for i, tc in enumerate(tool_calls)]}, "finish_reason": None}]}
+            ch3 = {"id": cid, "object": "chat.completion.chunk", "created": created, "model": resolved, "choices": [{"index": 0, "delta": {}, "finish_reason": "tool_calls"}], "usage": usage}
+            body = ("data: " + json.dumps(ch1, separators=(",", ":")) + "\n\ndata: " + json.dumps(ch2, separators=(",", ":")) + "\n\ndata: " + json.dumps(ch3, separators=(",", ":")) + "\n\ndata: [DONE]\n\n").encode()
+            hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+            extra["X-Holo-Receipt"] = hdr
+            return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
+        if not stream:
+            obj = {"id": cid, "object": "chat.completion", "created": created, "model": resolved,
+                   "choices": [{"index": 0, "message": {"role": "assistant", "content": content}, "finish_reason": "stop"}], "usage": usage}
+            body = json.dumps(obj, separators=(",", ":")).encode()
+            hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+            extra["X-Holo-Receipt"] = hdr
+            return self._send(200, body, extra_headers=extra)
+        c1 = {"id": cid, "object": "chat.completion.chunk", "created": created, "model": resolved, "choices": [{"index": 0, "delta": {"role": "assistant", "content": content}, "finish_reason": None}]}
+        c2 = {"id": cid, "object": "chat.completion.chunk", "created": created, "model": resolved, "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}], "usage": usage}
+        body = ("data: " + json.dumps(c1, separators=(",", ":")) + "\n\ndata: " + json.dumps(c2, separators=(",", ":")) + "\n\ndata: [DONE]\n\n").encode()
+        hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+        extra["X-Holo-Receipt"] = hdr
+        return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
+
+    def _anthropic_tool_sse(self, mid: str, resolved: str, blocks: list, usage: dict, stop_reason: str):
+        in_tok = int(usage.get("prompt_tokens", 0) or 0)
+        out_tok = int(usage.get("completion_tokens", 0) or 0)
+        msg0 = {"id": mid, "type": "message", "role": "assistant", "model": resolved, "content": [], "stop_reason": None, "stop_sequence": None,
+                "usage": {"input_tokens": in_tok, "output_tokens": 0}}
+        events = [("message_start", {"type": "message_start", "message": msg0})]
+        for i, b in enumerate(blocks):
+            if b.get("type") == "tool_use":
+                events.append(("content_block_start", {"type": "content_block_start", "index": i, "content_block": {"type": "tool_use", "id": b["id"], "name": b["name"], "input": {}}}))
+                events.append(("content_block_delta", {"type": "content_block_delta", "index": i, "delta": {"type": "input_json_delta", "partial_json": json.dumps(b.get("input") or {}, separators=(",", ":"))}}))
+                events.append(("content_block_stop", {"type": "content_block_stop", "index": i}))
+            else:
+                events.append(("content_block_start", {"type": "content_block_start", "index": i, "content_block": {"type": "text", "text": ""}}))
+                events.append(("content_block_delta", {"type": "content_block_delta", "index": i, "delta": {"type": "text_delta", "text": b.get("text") or ""}}))
+                events.append(("content_block_stop", {"type": "content_block_stop", "index": i}))
+        events.append(("message_delta", {"type": "message_delta", "delta": {"stop_reason": stop_reason, "stop_sequence": None}, "usage": {"output_tokens": out_tok}}))
+        events.append(("message_stop", {"type": "message_stop"}))
+        return "".join(f"event: {n}\ndata: " + json.dumps(o, separators=(",", ":")) + "\n\n" for n, o in events).encode()
+
+    def _handle_anthropic_tools_post(self, req: dict, session: str):
+        tools_in = req.get("tools") or []
+        tools = []
+        for t in tools_in:
+            if not isinstance(t, dict) or not t.get("name"):
+                continue
+            tools.append({"name": str(t["name"]), "description": str(t.get("description") or ""), "parameters": t.get("input_schema") or t.get("inputSchema") or {"type": "object", "properties": {}}})
+        names = [t["name"] for t in tools]
+        tc = req.get("tool_choice") if isinstance(req.get("tool_choice"), dict) else {}
+        forced = None
+        hint = "auto"
+        if tc.get("type") == "tool" and tc.get("name"):
+            forced = str(tc["name"])
+            hint = "required " + forced
+        elif tc.get("type") == "any":
+            hint = "required"
+        msgs_raw = req.get("messages") or []
+        has_result = False
+        for m in msgs_raw:
+            if isinstance(m, dict) and isinstance(m.get("content"), list):
+                if any(isinstance(b, dict) and b.get("type") == "tool_result" for b in m["content"]):
+                    has_result = True
+        msgs, model, max_tokens = anthropic_to_openai(req)
+        if not msgs:
+            return self._anthropic_error(400, "messages required")
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._anthropic_error(503, "Finalized Solana slot unavailable; retry", "overloaded_error")
+        if has_result:
+            up = upstream_chat(session, model, msgs, max_tokens, req)
+        else:
+            up_msgs = merge_planner_system(msgs, tools_planner_prompt(tools, hint))
+            up = upstream_chat(session, model, up_msgs, max(64, min(max_tokens, 256)), req)
+        if up["status"] != 200:
+            err = up["json"]
+            msg = (err.get("error") or {}).get("message") if isinstance(err, dict) else "upstream error"
+            return self._anthropic_error(up["status"], str(msg or "upstream error"), "api_error")
+        uj = up["json"]
+        content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+        resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+        usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+        mid = "msg_" + uuid.uuid4().hex[:24]
+        calls = [] if has_result else parse_tool_calls(content, names, forced)
+        blocks = [{"type": "tool_use", "id": "toolu_" + uuid.uuid4().hex[:20], "name": c["name"], "input": c["arguments"]} for c in calls] if calls else [{"type": "text", "text": content}]
+        stop_reason = "tool_use" if calls else "end_turn"
+        in_sha = sha256_hex(canonical_json({"model": model, "messages": msgs_raw, "tools": tools}))
+        out_sha = sha256_hex(canonical_json(blocks))
+        extra = {"X-Holoio-Adapter": "anthropic-messages-tools", "X-Aichat-Resolved-Model": resolved}
+        if req.get("stream"):
+            body = self._anthropic_tool_sse(mid, resolved, blocks, usage, stop_reason)
+            hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+            extra["X-Holo-Receipt"] = hdr
+            return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
+        obj = {"id": mid, "type": "message", "role": "assistant", "model": resolved, "content": blocks, "stop_reason": stop_reason, "stop_sequence": None,
+               "usage": {"input_tokens": int(usage.get("prompt_tokens", 0) or 0), "output_tokens": int(usage.get("completion_tokens", 0) or 0)}}
+        body = json.dumps(obj, separators=(",", ":")).encode()
+        hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+        extra["X-Holo-Receipt"] = hdr
+        return self._send(200, body, extra_headers=extra)
+
+    def _handle_gemini_tools_post(self, req: dict, model: str, action: str, session: str):
+        decls = []
+        for t in req.get("tools") or []:
+            if not isinstance(t, dict):
+                continue
+            for d in (t.get("functionDeclarations") or t.get("function_declarations") or []):
+                if isinstance(d, dict) and d.get("name"):
+                    decls.append({"name": str(d["name"]), "description": str(d.get("description") or ""),
+                                  "parameters": d.get("parameters") or d.get("parametersJsonSchema") or {"type": "object", "properties": {}}})
+        names = [d["name"] for d in decls]
+        cfg = ((req.get("toolConfig") or {}).get("functionCallingConfig") or {}) if isinstance(req.get("toolConfig"), dict) else {}
+        mode = str(cfg.get("mode") or "AUTO").upper()
+        allowed = cfg.get("allowedFunctionNames") or cfg.get("allowed_function_names") or []
+        forced = str(allowed[0]) if (mode == "ANY" and isinstance(allowed, list) and len(allowed) == 1 and allowed[0] in names) else None
+        hint = "required " + forced if forced else ("required" if mode == "ANY" else "auto")
+        has_result = False
+        for c in req.get("contents") or []:
+            if isinstance(c, dict):
+                for p in c.get("parts") or []:
+                    if isinstance(p, dict) and isinstance(p.get("functionResponse") or p.get("function_response"), dict):
+                        has_result = True
+        msgs, max_tokens = gemini_to_openai(req)
+        if not msgs:
+            return self._error(400, "contents required")
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._error(503, "Finalized Solana slot unavailable", "receipt_slot_unavailable", "service_unavailable_error")
+        if has_result:
+            up = upstream_chat(session, model, msgs, max_tokens, req)
+        else:
+            up_msgs = merge_planner_system(msgs, tools_planner_prompt(decls, hint))
+            up = upstream_chat(session, model, up_msgs, max(64, min(max_tokens, 256)), req)
+        if up["status"] != 200:
+            return self._send(up["status"], json.dumps(up["json"]).encode())
+        uj = up["json"]
+        content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+        resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+        usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+        calls = [] if has_result else parse_tool_calls(content, names, forced)
+        in_tok = int(usage.get("prompt_tokens", 0) or 0)
+        out_tok = int(usage.get("completion_tokens", 0) or 0)
+        usage_meta = {"promptTokenCount": in_tok, "candidatesTokenCount": out_tok, "totalTokenCount": in_tok + out_tok}
+        in_sha = sha256_hex(canonical_json({"model": model, "contents": req.get("contents"), "tools": decls}))
+        extra = {"X-Holoio-Adapter": "google-gemini-tools", "X-Aichat-Resolved-Model": resolved}
+        if calls:
+            parts = [{"functionCall": {"name": c["name"], "args": c["arguments"]}} for c in calls]
+            out_sha = sha256_hex(canonical_json(parts))
+            if action == "streamGenerateContent":
+                c1 = {"candidates": [{"content": {"parts": parts, "role": "model"}, "index": 0}], "usageMetadata": usage_meta, "modelVersion": resolved, "responseId": "resp_" + uuid.uuid4().hex[:20]}
+                c2 = {"candidates": [{"content": {"parts": [], "role": "model"}, "finishReason": "STOP", "index": 0}], "usageMetadata": usage_meta, "modelVersion": resolved}
+                body = ("data: " + json.dumps(c1, separators=(",", ":")) + "\n\ndata: " + json.dumps(c2, separators=(",", ":")) + "\n\n").encode()
+                hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+                extra["X-Holo-Receipt"] = hdr
+                return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
+            obj = {"candidates": [{"content": {"parts": parts, "role": "model"}, "finishReason": "STOP", "index": 0}], "usageMetadata": usage_meta, "modelVersion": resolved, "responseId": "resp_" + uuid.uuid4().hex[:20]}
+            body = json.dumps(obj, separators=(",", ":")).encode()
+            hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+            extra["X-Holo-Receipt"] = hdr
+            return self._send(200, body, extra_headers=extra)
+        out_sha = sha256_hex(content)
+        if action == "streamGenerateContent":
+            c1 = gemini_response(content, resolved, usage, finish=None)
+            c2 = gemini_response("", resolved, usage, finish="STOP")
+            body = ("data: " + json.dumps(c1, separators=(",", ":")) + "\n\ndata: " + json.dumps(c2, separators=(",", ":")) + "\n\n").encode()
+            hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+            extra["X-Holo-Receipt"] = hdr
+            return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
+        body = json.dumps(gemini_response(content, resolved, usage), separators=(",", ":")).encode()
+        hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
         extra["X-Holo-Receipt"] = hdr
         return self._send(200, body, extra_headers=extra)
 
@@ -604,6 +1014,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, body, extra_headers=extra)
         if not msgs:
             return self._error(400, "contents required")
+        _gcfg = ((req.get("toolConfig") or {}).get("functionCallingConfig") or {}) if isinstance(req.get("toolConfig"), dict) else {}
+        if isinstance(req.get("tools"), list) and req.get("tools") and str(_gcfg.get("mode") or "AUTO").upper() != "NONE":
+            return self._handle_gemini_tools_post(req, model, action, session)
         slot = finalized_slot()
         if slot <= 0:
             return self._error(503, "Finalized Solana slot unavailable", "receipt_slot_unavailable", "service_unavailable_error")
@@ -820,6 +1233,8 @@ class Handler(BaseHTTPRequestHandler):
             messages = req.get("messages")
             if not isinstance(messages, list) or not messages:
                 return self._error(400, "messages must be a non-empty list", "invalid_messages")
+            if isinstance(req.get("tools"), list) and len(req.get("tools") or []) > 0 and req.get("tool_choice") != "none":
+                return self._handle_openai_tools_post(req, session, model)
             output_kind = "chat"
             input_obj = {"model": model, "messages": messages}
         else:

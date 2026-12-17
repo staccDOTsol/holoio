@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797505143.772256,
+  "generated_at_unix": 1797505356.478018,
   "total_items": 258,
   "counts": {
-    "pass": 134,
+    "pass": 136,
     "partial": 51,
-    "miss": 73
+    "miss": 71
   },
-  "fully_hit": 134,
-  "hit_rate": 0.5194,
-  "miss_rate_strict_partial_and_miss": 0.4806,
-  "miss_rate_miss_only": 0.2829,
+  "fully_hit": 136,
+  "hit_rate": 0.5271,
+  "miss_rate_strict_partial_and_miss": 0.4729,
+  "miss_rate_miss_only": 0.2752,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,16 +146,16 @@
       "total": 22
     },
     "20": {
-      "pass": 33,
+      "pass": 35,
       "partial": 14,
-      "miss": 37,
+      "miss": 35,
       "total": 84
     }
   },
   "high_priority": {
-    "pass": 38,
+    "pass": 39,
     "partial": 24,
-    "miss": 22
+    "miss": 21
   },
   "items": [
     {
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505138, 'last_item': 1797505138, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505140, 'last_item': 1797505139, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505351, 'last_item': 1797505351, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505352, 'last_item': 1797505352, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1890,9 +1890,9 @@
       "id": "IO19",
       "section": "20 Tool/agent",
       "title": "Function calling: OpenAI tools/tool_calls, Anthropic tool_use/tool_result, Gemini functionDeclarations, parallel calls, tool_choice",
-      "status": "miss",
-      "evidence": "No tool-calling API shapes",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "Function calling live in all three shapes via holoio-openai-adapter: OpenAI tools/tool_calls (JSON + SSE deltas, tool_choice auto/required/specific, tool role round trip), Anthropic tools/tool_use/tool_result (JSON + full SSE tool_use input_json_delta, tool_choice tool/any), Gemini functionDeclarations/functionCall/functionResponse (JSON + SSE, toolConfig AUTO/ANY allowedFunctionNames), parallel calls, and official openai 3.72.0, anthropic 2.22.0 and google-genai 3.11.1 SDK round trips; hr1 Ed25519 receipts verified; 24/24 checks true (results/function_calling_conformance.json)",
+      "gap": "",
       "priority": "high"
     },
     {
@@ -2232,8 +2232,8 @@
       "id": "OR18",
       "section": "20 20.1",
       "title": "Should be: Function calling in OpenAI/Anthropic/Gemini shapes",
-      "status": "miss",
-      "evidence": "Not built",
+      "status": "pass",
+      "evidence": "Function calling organ in OpenAI, Anthropic and Gemini shapes live with parallel calls, tool_choice enforcement and tool result round trips; conformance 24/24 including SDK round trips and hr1 receipts (results/function_calling_conformance.json)",
       "gap": "",
       "priority": "med"
     },
