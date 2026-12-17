@@ -72,6 +72,21 @@ export function WhitepaperPage() {
         </p>
       </div>
 
+      <section className="mt-8 border border-border bg-elevated p-4">
+        <h2 className="text-meta font-medium text-muted">The elevator pitch</h2>
+        <p className="mt-3 text-body text-text">
+          If the Air Force could turn ~1,700 PlayStations + 156 Tesla GPUs into a ~500-TFLOPS supercomputer for about $2M,
+          and we can get the Arrow routing paper doing things like sending guardrailed calls to an abliterated adapter, then
+          nobody needs to do much thinking anymore — just use HoloIO.
+        </p>
+        <p className="mt-3 text-meta text-muted">
+          That is the bet, not a proven result yet: Arrow refusal routing has not passed its litmus, abliteration v2 failed
+          its refusal gate, and all current benchmark/replay results are self-run. The Condor comparison is the compute bet:
+          AFRL's ~1,716 PS3s + 156 GPUs reached ~500 TFLOPS peak (~271.6 TFLOPS sustained) for about $2M; HoloIO's bet is
+          the same idea with Macs, an AMD box and rented GPUs.
+        </p>
+      </section>
+
       <Milestones />
 
       <Section title="0. In one page">
