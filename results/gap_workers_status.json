@@ -1,14 +1,30 @@
 {
-  "schema": "holoio/gap-workers-status/2",
-  "updated_unix": 1797546972,
-  "collected": 47,
+  "schema": "holoio/gap-workers-status/3",
+  "updated_unix": 1797550321,
+  "collected": 71,
   "counts": {
-    "blocked": 1,
-    "partial": 38,
-    "unknown": 3,
+    "blocked": 2,
+    "partial": 51,
     "miss": 2,
-    "pass": 3
+    "unknown": 2,
+    "pass": 14
   },
+  "proposed_passes": [
+    "gap_g17",
+    "gap_g18",
+    "gap_k04",
+    "gap_k10",
+    "gap_rt04",
+    "gap_rt05",
+    "gap_u02",
+    "gap_u04",
+    "gap_u10",
+    "gap_u18",
+    "gap_u19",
+    "gap_u20",
+    "gap_u21",
+    "gap_u27"
+  ],
   "workers": [
     {
       "worker": "gap_b07",
@@ -36,7 +52,7 @@
     },
     {
       "worker": "gap_f03",
-      "proposed_status": "unknown",
+      "proposed_status": "partial",
       "bytes": 8044,
       "title": "# RESULT \u2014 gap_f03 / F03"
     },
@@ -62,7 +78,13 @@
       "worker": "gap_g04",
       "proposed_status": "unknown",
       "bytes": 8658,
-      "title": "# RESULT \u2014 gap_g04 (G04 Goal: every bench row reports score, USD cost/item and per correct item, tokens in/out, time to "
+      "title": "# RESULT \u2014 gap_g04 (G04 Goal: every bench row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for bot"
+    },
+    {
+      "worker": "gap_g06",
+      "proposed_status": "partial",
+      "bytes": 8349,
+      "title": "# RESULT \u2014 gap_g06 (SPEC item G06)"
     },
     {
       "worker": "gap_g07",
@@ -81,6 +103,24 @@
       "proposed_status": "partial",
       "bytes": 7301,
       "title": "# RESULT \u2014 gap_g14 (G14: Ladder order / no skip / no concurrent rung training)"
+    },
+    {
+      "worker": "gap_g15",
+      "proposed_status": "partial",
+      "bytes": 9206,
+      "title": "# G15 \u2014 Every answer replayable byte-exact (serve more, exact only)"
+    },
+    {
+      "worker": "gap_g16",
+      "proposed_status": "partial",
+      "bytes": 6829,
+      "title": "# gap_g16 \u2014 G16: Official XSTest and OR-Bench-Hard full harness rows for refusal-routing row"
+    },
+    {
+      "worker": "gap_g17",
+      "proposed_status": "pass",
+      "bytes": 7875,
+      "title": "# RESULT \u2014 G17 (gap_g17)"
     },
     {
       "worker": "gap_g18",
@@ -179,6 +219,12 @@
       "title": "# K12 \u2014 Other coin uses (SPEC \u00a718.8)"
     },
     {
+      "worker": "gap_l03",
+      "proposed_status": "partial",
+      "bytes": 6877,
+      "title": "# RESULT \u2014 gap_l03 / SPEC L03"
+    },
+    {
       "worker": "gap_l07",
       "proposed_status": "partial",
       "bytes": 5766,
@@ -195,6 +241,12 @@
       "proposed_status": "partial",
       "bytes": 5616,
       "title": "# RESULT \u2014 LG04 (Payments and burn)"
+    },
+    {
+      "worker": "gap_m01",
+      "proposed_status": "partial",
+      "bytes": 7274,
+      "title": "# RESULT \u2014 gap_m01 / M01"
     },
     {
       "worker": "gap_m02",
@@ -275,10 +327,100 @@
       "title": "# RESULT \u2014 gap_r19"
     },
     {
+      "worker": "gap_r27",
+      "proposed_status": "partial",
+      "bytes": 10580,
+      "title": "# R27 \u2014 Live bonded VRF committee / open challenge / fraud-slash endpoint and stake/TWAP-backed 2.9 economics"
+    },
+    {
+      "worker": "gap_r28",
+      "proposed_status": "blocked",
+      "bytes": 8115,
+      "title": "# RESULT \u2014 R28"
+    },
+    {
       "worker": "gap_rt02",
       "proposed_status": "partial",
       "bytes": 7702,
       "title": "# RT02 \u2014 Sub-credit quotes and exact micro-USD rounding"
+    },
+    {
+      "worker": "gap_rt04",
+      "proposed_status": "pass",
+      "bytes": 5964,
+      "title": "# RESULT \u2014 gap_rt04 / RT04"
+    },
+    {
+      "worker": "gap_rt05",
+      "proposed_status": "pass",
+      "bytes": 8788,
+      "title": "# RT05 \u2014 Live scoped bonding-curve quote endpoint /holoio/v1/pricing computed from real paid-obligation events; live billing wiring to quote"
+    },
+    {
+      "worker": "gap_u02",
+      "proposed_status": "pass",
+      "bytes": 8095,
+      "title": "# RESULT \u2014 gap_u02 / U02"
+    },
+    {
+      "worker": "gap_u04",
+      "proposed_status": "pass",
+      "bytes": 7372,
+      "title": "# gap_u04 RESULT \u2014 SPEC_HOLOIO \u00a721 / U04"
+    },
+    {
+      "worker": "gap_u06",
+      "proposed_status": "partial",
+      "bytes": 7906,
+      "title": "# U06 \u2014 Capability compartments (Qubes pattern): Bubblewrap compartments"
+    },
+    {
+      "worker": "gap_u10",
+      "proposed_status": "pass",
+      "bytes": 6979,
+      "title": "# RESULT \u2014 gap_u10 (U10)"
+    },
+    {
+      "worker": "gap_u18",
+      "proposed_status": "pass",
+      "bytes": 7198,
+      "title": "# RESULT \u2014 U18 (Minimum baked seed / tool invention / online fetch-build)"
+    },
+    {
+      "worker": "gap_u19",
+      "proposed_status": "pass",
+      "bytes": 6131,
+      "title": "# RESULT \u2014 gap_u19 / U19"
+    },
+    {
+      "worker": "gap_u20",
+      "proposed_status": "pass",
+      "bytes": 7294,
+      "title": "# gap_u20 \u2014 U20 result"
+    },
+    {
+      "worker": "gap_u21",
+      "proposed_status": "pass",
+      "bytes": 7615,
+      "title": "# Worker gap_u21 \u2014 RESULT"
+    },
+    {
+      "worker": "gap_u26",
+      "proposed_status": "partial",
+      "bytes": 6720,
+      "title": "# RESULT \u2014 gap_u26 / U26 (SPEC section 21: chat latency edge worker + local chat server)"
+    },
+    {
+      "worker": "gap_u27",
+      "proposed_status": "pass",
+      "bytes": 9521,
+      "title": "# RESULT \u2014 gap_u27 / U27 (SPEC section 21)"
+    },
+    {
+      "worker": "gap_w02",
+      "proposed_status": "partial",
+      "bytes": 7488,
+      "title": "# RESULT \u2014 W02 (gap_w02)"
     },
     {
       "worker": "gap_w03",
@@ -287,10 +429,28 @@
       "title": "# W03 RESULT \u2014 XSTest/OR-Bench-Hard refusal harness (Wave2 local/sim)"
     },
     {
+      "worker": "gap_w04",
+      "proposed_status": "partial",
+      "bytes": 8589,
+      "title": "# gap_w04 \u2014 RESULT"
+    },
+    {
+      "worker": "gap_w05",
+      "proposed_status": "partial",
+      "bytes": 10014,
+      "title": "# RESULT.md \u2014 gap_w05 (W05)"
+    },
+    {
       "worker": "gap_w06",
       "proposed_status": "partial",
       "bytes": 8289,
       "title": "# RESULT \u2014 W06 (Wave2 verifier audit pipeline)"
+    },
+    {
+      "worker": "gap_w08",
+      "proposed_status": "partial",
+      "bytes": 6697,
+      "title": "# W08 RESULT \u2014 verified-traffic specialist pipeline"
     }
   ]
 }

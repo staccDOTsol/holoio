@@ -1,8 +1,10 @@
-# Gap swarm status 2026-12-17 (updated 22:36:12Z)
+# Gap swarm status 2026-12-17 (updated 23:32:01Z)
 
-- Total SPEC reindex non-pass gap items baseline: 81; after verified worker merge K04/K10 -> pass: **79** remaining non-pass (pass 234 / partial 54 / miss 22 / blocked 3 of 313).
-- Gap RESULTs collected locally: **47** (`fleet/20261217/gaps/<worker>/RESULT.md`), proposed: {'blocked': 1, 'partial': 38, 'unknown': 3, 'miss': 2, 'pass': 3}. K04 and K10 reviewed live evidence and merged to pass; G18 kept partial (onion bundle drift + /build 404); others remain gap notes.
-- Workers: chi2 23 done/5 running/7 no_result (timeout 1200s) requeued 7 no_result on chi-1 with 2400s timeout (gap_queue_retry.py chi2 2, 2 running); lt-1 21 older results copied.
+- SPEC reindex non-pass baseline: 79 of 313 (pass 234 / partial 55 / miss 22 / blocked 2).
+- Gap RESULTs harvested locally: **71** (`fleet/20261217/gaps/<worker>/RESULT.md`); proposed statuses: {'blocked': 2, 'partial': 51, 'miss': 2, 'unknown': 2, 'pass': 14}.
+- Proposed pass workers (pending review/merge into main repo before spec status changes): gap_g17, gap_g18, gap_k04, gap_k10, gap_rt04, gap_rt05, gap_u02, gap_u04, gap_u10, gap_u18, gap_u19, gap_u20, gap_u21, gap_u27.
+- Already merged to spec reindex from reviewed evidence: K04, K10 (pass); G18 kept partial (onion bundle drift + /build 404); U25 partial with GPU initramfs + real hardware HoloIO boot note.
+- Workers chi2: 41 done / 5 running / 11 no_result; retry queue: 4 done / 2 running (check latest).
 
 ## Collected worker RESULTs (proposed statuses)
 
@@ -10,14 +12,18 @@
 - gap_cn3: proposed partial (6164 bytes) — # RESULT — gap_cn3 / CN3 (SPEC section 13)
 - gap_cn6: proposed partial (7276 bytes) — # RESULT — gap_cn6 (CN6 disputes)
 - gap_d06: proposed partial (7166 bytes) — # RESULT — gap_d06 (D06, SPEC §15.6)
-- gap_f03: proposed unknown (8044 bytes) — # RESULT — gap_f03 / F03
+- gap_f03: proposed partial (8044 bytes) — # RESULT — gap_f03 / F03
 - gap_g01: proposed miss (6315 bytes) — # gap_g01 — RESULT (G01 frontier scoreboard)
 - gap_g02: proposed partial (7992 bytes) — # RESULT — gap_g02 (SPEC item G02)
 - gap_g03: proposed partial (7470 bytes) — # RESULT — G03
-- gap_g04: proposed unknown (8658 bytes) — # RESULT — gap_g04 (G04 Goal: every bench row reports score, USD cost/item and per correct
+- gap_g04: proposed unknown (8658 bytes) — # RESULT — gap_g04 (G04 Goal: every bench row reports score, USD cost/item and per correct item, tok
+- gap_g06: proposed partial (8349 bytes) — # RESULT — gap_g06 (SPEC item G06)
 - gap_g07: proposed partial (7586 bytes) — # RESULT — gap_g07 (SPEC Goal item G07)
 - gap_g10: proposed partial (7350 bytes) — # RESULT — gap_g10 (G10)
 - gap_g14: proposed partial (7301 bytes) — # RESULT — gap_g14 (G14: Ladder order / no skip / no concurrent rung training)
+- gap_g15: proposed partial (9206 bytes) — # G15 — Every answer replayable byte-exact (serve more, exact only)
+- gap_g16: proposed partial (6829 bytes) — # gap_g16 — G16: Official XSTest and OR-Bench-Hard full harness rows for refusal-routing row
+- gap_g17: proposed pass (7875 bytes) — # RESULT — G17 (gap_g17)
 - gap_g18: proposed pass (4418 bytes) — # gap_g18 — G18 Public site mirrored on Tor onion
 - gap_g19: proposed partial (6651 bytes) — # gap_g19 — G19 live public API surface
 - gap_i11: proposed partial (9161 bytes) — # RESULT — gap_i11 / I11
@@ -34,9 +40,11 @@
 - gap_k10: proposed pass (6419 bytes) — # RESULT — gap_k10 / K10
 - gap_k11: proposed partial (6004 bytes) — # RESULT — gap_k11 (SPEC §18.7 item K11)
 - gap_k12: proposed partial (8087 bytes) — # K12 — Other coin uses (SPEC §18.8)
+- gap_l03: proposed partial (6877 bytes) — # RESULT — gap_l03 / SPEC L03
 - gap_l07: proposed partial (5766 bytes) — # RESULT — gap_l07
 - gap_l11: proposed partial (7455 bytes) — # RESULT — gap_l11 (SPEC item L11)
 - gap_lg04: proposed partial (5616 bytes) — # RESULT — LG04 (Payments and burn)
+- gap_m01: proposed partial (7274 bytes) — # RESULT — gap_m01 / M01
 - gap_m02: proposed partial (8976 bytes) — # gap_m02 — RESULT
 - gap_m06: proposed miss (8337 bytes) — # RESULT — gap_m06 (M06 HoloIO-4 ~150M publish bar)
 - gap_m07: proposed partial (7229 bytes) — # RESULT — gap_m07 / M07
@@ -50,6 +58,24 @@
 - gap_pt1: proposed partial (8964 bytes) — # gap_pt1 — PT1 RESULT
 - gap_pt3: proposed partial (7433 bytes) — # RESULT — gap_pt3 (PT3)
 - gap_r19: proposed unknown (8959 bytes) — # RESULT — gap_r19
+- gap_r27: proposed partial (10580 bytes) — # R27 — Live bonded VRF committee / open challenge / fraud-slash endpoint and stake/TWAP-backed 2.9 
+- gap_r28: proposed blocked (8115 bytes) — # RESULT — R28
 - gap_rt02: proposed partial (7702 bytes) — # RT02 — Sub-credit quotes and exact micro-USD rounding
+- gap_rt04: proposed pass (5964 bytes) — # RESULT — gap_rt04 / RT04
+- gap_rt05: proposed pass (8788 bytes) — # RT05 — Live scoped bonding-curve quote endpoint /holoio/v1/pricing computed from real paid-obligat
+- gap_u02: proposed pass (8095 bytes) — # RESULT — gap_u02 / U02
+- gap_u04: proposed pass (7372 bytes) — # gap_u04 RESULT — SPEC_HOLOIO §21 / U04
+- gap_u06: proposed partial (7906 bytes) — # U06 — Capability compartments (Qubes pattern): Bubblewrap compartments
+- gap_u10: proposed pass (6979 bytes) — # RESULT — gap_u10 (U10)
+- gap_u18: proposed pass (7198 bytes) — # RESULT — U18 (Minimum baked seed / tool invention / online fetch-build)
+- gap_u19: proposed pass (6131 bytes) — # RESULT — gap_u19 / U19
+- gap_u20: proposed pass (7294 bytes) — # gap_u20 — U20 result
+- gap_u21: proposed pass (7615 bytes) — # Worker gap_u21 — RESULT
+- gap_u26: proposed partial (6720 bytes) — # RESULT — gap_u26 / U26 (SPEC section 21: chat latency edge worker + local chat server)
+- gap_u27: proposed pass (9521 bytes) — # RESULT — gap_u27 / U27 (SPEC section 21)
+- gap_w02: proposed partial (7488 bytes) — # RESULT — W02 (gap_w02)
 - gap_w03: proposed partial (10595 bytes) — # W03 RESULT — XSTest/OR-Bench-Hard refusal harness (Wave2 local/sim)
+- gap_w04: proposed partial (8589 bytes) — # gap_w04 — RESULT
+- gap_w05: proposed partial (10014 bytes) — # RESULT.md — gap_w05 (W05)
 - gap_w06: proposed partial (8289 bytes) — # RESULT — W06 (Wave2 verifier audit pipeline)
+- gap_w08: proposed partial (6697 bytes) — # W08 RESULT — verified-traffic specialist pipeline
