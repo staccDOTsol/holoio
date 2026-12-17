@@ -264,6 +264,7 @@ const PAGES = {
       "Run it. Specialize it.",
       "HoloIO-1 and HoloIO-2 return signed receipts. The key is on Solana.",
       "A receipt is not a check. Some models are self-run.",
+      "network token on pump.fun",
     ],
     absent: ["aichat", "coin", "holoio.v1", "Stub", "Not yet", "Cherry", "ladder", "5.25M", "weights", "Scored", "You can rerun the answer"],
   },
@@ -383,10 +384,12 @@ const PAGES = {
       "Payment index draft; checkout not live.",
       "Payments",
       "Draft",
-      "Index at /holoio/v1/payments. Checkout not live. No token launch.",
+      "Index at /holoio/v1/payments. Checkout not live.",
       "Coin",
+      "Live",
+      "HoloWire (WIRE) · CafNJD…pump",
       "aichat.fyi",
-      "A different model.",
+      "Lists HoloIO manifest models + payment index.",
       "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.",
     ],
     staticRequired: [
@@ -418,10 +421,12 @@ const PAGES = {
       "Payment index draft; checkout not live.",
       "Payments",
       "Draft",
-      "Index at /holoio/v1/payments. Checkout not live. No token launch.",
+      "Index at /holoio/v1/payments. Checkout not live.",
       "Coin",
+      "Live",
+      "HoloWire (WIRE) · CafNJD…pump",
       "aichat.fyi",
-      "A different model.",
+      "Lists HoloIO manifest models + payment index.",
       "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.",
     ],
     absent: ["holoio.v1", "qwen", "%", "89.68", "90.37", "391/436", "seed 3003", "Tape", "7 days", "Stale slot returns 409", "Weights on a chain", "Theirs are", "Frontier", "families measured", "0 measured", "Cherry", "ladder", "5.25M", "Not served. Not exact.", "HoloIO-1 Exact"],
@@ -432,6 +437,45 @@ const PAGES = {
     required: ["Not yet", "/api/bench/events", "/api/bench/diff", "/api/bench/cycles", "/api/bench/series"],
     staticRequired: ["Not yet"],
     absent: ["aichat", "coin", "holoio.v1", "wares", "qwen", "HoloIO-1", "HoloIO-2"],
+  },
+  "/why": {
+    title: "Why us - Holo",
+    h1: "Why us",
+    required: [
+      "File on a chain",
+      "Math in public txs",
+      "GPU plus a slashable bond",
+      "Brok, weights.sol",
+      "Forever Magnet",
+      "Dauntless",
+      "Neuron",
+      "HoloIO now",
+      "HoloIO endgame",
+      "Where weights live",
+      "Where inference runs",
+      "Answer tied to a model",
+      "Execution verified",
+      "Disputes",
+      "Bootstrap trust",
+      "Operators",
+      "Upgrade control",
+      "Models",
+      "Learning",
+      "Coin",
+      "Fitness",
+      "Privacy",
+      "Speed",
+      "Outside users",
+      "Same seed, self-run, not a row in their table. Seed 8601: HoloIO-1 396/436, HoloIO-2 397/436. Seed 9109: HoloIO-2 390/436. Seed 7007: HoloIO-2 394/436. Different seeds are not a comparison.",
+      "Now.",
+      "One URL returns a receipt a stranger can replay, and only for HoloIO-1.",
+      "The bench is running, 11 of 71 suites, 436 items, both boxes heartbeating, and it is not a check.",
+      "The coin does not exist.",
+      "Endgame.",
+      "The weights stay off chain.",
+      "None of the bond, the audit, or the router is live.",
+    ],
+    absent: ["aichat"],
   },
 };
 
@@ -520,6 +564,7 @@ const NAV = [
   ["/receipt", "Receipt"],
   ["/status", "Status"],
   ["/bench", "Bench"],
+  ["/why", "Why us"],
 ];
 
 const browser = await chromium.launch({
@@ -693,7 +738,23 @@ const mobile = { width: 375, height: 812 };
       record(`${route}: absent "${phrase}"`, !bodyNorm.toLowerCase().includes(phrase.toLowerCase()), "unexpected in page");
     }
 
+    const WHY_ALLOWED = new Set([
+      "brok",
+      "qwen",
+      "weights.sol",
+      "neuron",
+      "forever magnet",
+      "14.37M",
+      "15.7M",
+      "350M",
+      "0.8B",
+      "discount",
+      "fraud",
+      "no admin",
+      "trace root",
+    ]);
     for (const [name, regex] of FORBIDDEN) {
+      if (route === "/why" && WHY_ALLOWED.has(name)) continue;
       const match = bodyNorm.match(regex);
       record(`${route}: forbidden "${name}" absent`, !match, match ? `found "${match[0]}"` : "");
     }
@@ -743,10 +804,17 @@ const mobile = { width: 375, height: 812 };
     }
 
     // All links internal and safe.
+    const PUMP_URL = "https://pump.fun/coin/CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump";
+    const pumpAllowed = route === "/" || route === "/status";
     record(
-      `${route}: no external or aichat links`,
-      data.anchors.every((a) => a.href && a.href.startsWith("/") && !/aichat/i.test(a.href) && !a.target),
-      JSON.stringify(data.anchors.filter((a) => !a.href || !a.href.startsWith("/"))),
+      `${route}: links are internal except pump.fun token link on Home/Status`,
+      data.anchors.every((a) =>
+        a.href === PUMP_URL && pumpAllowed && !/aichat/i.test(a.href)
+          ? true
+          : a.href && a.href.startsWith("/") && !/aichat/i.test(a.href) && !a.target,
+      ) &&
+        (pumpAllowed ? data.anchors.some((a) => a.href === PUMP_URL) : !data.anchors.some((a) => a.href === PUMP_URL)),
+      JSON.stringify(data.anchors),
     );
 
     record(
@@ -848,19 +916,21 @@ const mobile = { width: 375, height: 812 };
     JSON.stringify(table.rows[9]),
   );
   record(
-    "/status: Payments Draft row, index path, checkout not live, no token launch",
+    "/status: Payments Draft row, index path, checkout not live",
     table.rows[10].badges.join("|") === "Draft" &&
-      norm(table.rows[10].value).includes("Index at /holoio/v1/payments. Checkout not live. No token launch."),
+      norm(table.rows[10].value).includes("Index at /holoio/v1/payments. Checkout not live."),
     JSON.stringify(table.rows[10]),
   );
   record(
-    "/status: Coin is Not yet only (no Tape, no 7 days)",
-    !/tape|7 days|verifier/i.test(table.rows[11].value) && norm(table.rows[11].value) === "Not yet",
+    "/status: Coin Live row links HoloWire pump token",
+    table.rows[11].badges.join("|") === "Live" &&
+      norm(table.rows[11].value).includes("HoloWire (WIRE) · CafNJD…pump") &&
+      !/tape|7 days/i.test(table.rows[11].value),
     JSON.stringify(table.rows[11]),
   );
   record(
-    "/status: aichat different model, plain text, not a link",
-    norm(table.rows[12].value) === "A different model." && table.rows[12].badges.length === 0 && table.aichatLink === false,
+    "/status: aichat lists manifest models + payment index, plain text",
+    norm(table.rows[12].value) === "Lists HoloIO manifest models + payment index." && table.rows[12].badges.length === 0 && table.aichatLink === false,
     JSON.stringify(table.rows[12]),
   );
   const expectedNote = "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.";
@@ -879,10 +949,12 @@ const mobile = { width: 375, height: 812 };
   await page.goto(`${base}/`, { waitUntil: "load" });
   const homeDoors = await page.evaluate(() => {
     const main = document.querySelector("main");
-    return [...main.querySelectorAll("a, button")].map((el) => {
-      const cs = getComputedStyle(el);
-      return { text: el.textContent.trim(), bg: cs.backgroundColor, color: cs.color, border: cs.borderTopColor, radius: cs.borderRadius, height: el.getBoundingClientRect().height };
-    });
+    return [...main.querySelectorAll("a, button")]
+      .filter((el) => !(el.getAttribute("href") ?? "").startsWith("https://pump.fun/"))
+      .map((el) => {
+        const cs = getComputedStyle(el);
+        return { text: el.textContent.trim(), bg: cs.backgroundColor, color: cs.color, border: cs.borderTopColor, radius: cs.borderRadius, height: el.getBoundingClientRect().height };
+      });
   });
   record("/: two doors Run + Specialize", homeDoors.length === 2 && homeDoors[0].text === "Run" && homeDoors[1].text === "Specialize", JSON.stringify(homeDoors));
   record("/: Run is filled primary (near-white/ink)", homeDoors[0].bg === "rgb(244, 244, 245)" && homeDoors[0].color === "rgb(10, 10, 11)", JSON.stringify(homeDoors[0]));
@@ -1017,6 +1089,7 @@ const mobile = { width: 375, height: 812 };
     ["/receipt", "Receipt", "Receipt"],
     ["/status", "Status", "Status"],
     ["/bench", "Bench", "Bench"],
+    ["/why", "Why us", "Why us"],
   ]) {
     await page.locator(`nav a[href="${href}"]`).click();
     await page.waitForURL(`**${href}`);
@@ -1028,7 +1101,8 @@ const mobile = { width: 375, height: 812 };
   record("Footer Holo -> Home", (await page.locator("h1").innerText()) === "Holo" && (await page.locator("nav a[aria-current]").count()) === 0 && (await page.title()) === "Holo");
 
   await page.goBack();
-  await page.waitForURL("**/bench");
+  await page.waitForURL("**/why");
+  record("Browser back returns to Why us", (await page.locator("h1").innerText()) === "Why us");
   await page.goForward();
   await page.waitForURL(`${base}/`);
   record("Browser back/forward", (await page.locator("h1").innerText()) === "Holo");
@@ -1037,7 +1111,7 @@ const mobile = { width: 375, height: 812 };
   record("Reload home keeps content & styles", (await page.locator("h1").innerText()) === "Holo" && (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)) === "rgb(10, 10, 11)");
 
   // Deep links load hydrated and match route.
-  for (const route of ["/run", "/specialize", "/receipt", "/status", "/bench"]) {
+  for (const route of ["/run", "/specialize", "/receipt", "/status", "/bench", "/why"]) {
     await page.goto(`${base}${route}`, { waitUntil: "load" });
     record(`Deep link ${route}`, (await page.locator("h1").innerText()) === PAGES[route].h1 && (await page.locator('nav a[aria-current="page"]').count()) === 1);
   }
@@ -1055,9 +1129,9 @@ const mobile = { width: 375, height: 812 };
   await page.keyboard.press("Tab");
   const firstFocus = await page.evaluate(() => document.activeElement?.textContent?.trim());
   record("Keyboard: first Tab lands on Run nav link", firstFocus === "Run", firstFocus);
-  for (let i = 0; i < 5; i += 1) await page.keyboard.press("Tab");
+  for (let i = 0; i < NAV.length; i += 1) await page.keyboard.press("Tab");
   const focused = await page.evaluate(() => ({ text: document.activeElement?.textContent?.trim(), tag: document.activeElement?.tagName }));
-  record("Keyboard: sixth Tab lands on primary Run button", focused.text === "Run" && focused.tag === "A", JSON.stringify(focused));
+  record("Keyboard: Tab after nav lands on primary Run button", focused.text === "Run" && focused.tag === "A", JSON.stringify(focused));
   await page.keyboard.press("Enter");
   await page.waitForURL("**/run");
   record("Keyboard: Enter activates Run", (await page.locator("h1").innerText()) === "Run");
@@ -1354,6 +1428,7 @@ const mobile = { width: 375, height: 812 };
           .filter((el) => {
             const cs = getComputedStyle(el);
             if (cs.position === "absolute" && el.classList.contains("sr-only")) return false;
+            if (el.closest(".overflow-x-auto")) return false;
             const r = el.getBoundingClientRect();
             return r.width > 0 && (r.right > vw + 0.5 || r.left < -0.5);
           })
@@ -1453,7 +1528,7 @@ const mobile = { width: 375, height: 812 };
   group("HTTP endpoints & assets");
   const { context, page } = await newPage(desktop);
   await page.goto(`${base}/`, { waitUntil: "load" });
-  const paths = ["/", "/run", "/specialize", "/receipt", "/status", "/bench", "/status/", "/robots.txt", "/favicon.svg"];
+  const paths = ["/", "/run", "/specialize", "/receipt", "/status", "/bench", "/why", "/status/", "/robots.txt", "/favicon.svg"];
   const httpResults = await page.evaluate(async (urls) => {
     const out = {};
     for (const path of urls) {
@@ -2293,7 +2368,9 @@ if (isLiveBase) {
   record(
     "Live Status Payments Draft row and Listing subline",
     liveRows[10]?.badges.join("|") === "Draft" &&
-      liveRows[10]?.value.includes("Index at /holoio/v1/payments. Checkout not live. No token launch.") &&
+      liveRows[10]?.value.includes("Index at /holoio/v1/payments. Checkout not live.") &&
+      liveRows[11]?.badges.join("|") === "Live" &&
+      liveRows[11]?.value.includes("HoloWire (WIRE) · CafNJD…pump") &&
       liveRows[9]?.badges.join("|") === "Not yet" &&
       liveRows[9]?.value.includes("Payment index draft; checkout not live."),
     JSON.stringify({ listing: liveRows[9], payments: liveRows[10] }),
@@ -2322,7 +2399,8 @@ if (isLiveBase) {
       liveStatusMain.includes("390/436") &&
       liveStatusMain.includes("Payments") &&
       liveStatusMain.includes("Draft") &&
-      liveStatusMain.includes("Index at /holoio/v1/payments. Checkout not live. No token launch.") &&
+      liveStatusMain.includes("Index at /holoio/v1/payments. Checkout not live.") &&
+      liveStatusMain.includes("HoloWire (WIRE) · CafNJD…pump") &&
       !/\blead\b/i.test(liveStatusMain) &&
       !/396\/436 on the protocol rows/.test(liveStatusMain),
     liveStatusMain.slice(0, 480),

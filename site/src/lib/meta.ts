@@ -28,4 +28,8 @@ export const PAGE_META: Record<string, PageMeta> = {
     title: "Bench - Holo",
     description: "A finished bench cycle, or Not yet.",
   },
+  "/why": {
+    title: "Why us - Holo",
+    description: "Comparison by axis, HoloIO now, and HoloIO endgame.",
+  },
 };

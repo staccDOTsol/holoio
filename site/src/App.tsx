@@ -11,6 +11,7 @@ import { ReceiptPage } from "@/pages/Receipt";
 import { RunPage } from "@/pages/Run";
 import { SpecializePage } from "@/pages/Specialize";
 import { StatusPage } from "@/pages/Status";
+import { WhyPage } from "@/pages/Why";
 
 function RouteEffects() {
   const { pathname } = useLocation();
@@ -33,7 +34,7 @@ function RouteEffects() {
 
 export function App() {
   const { pathname } = useLocation();
-  const wide = pathname === "/bench";
+  const wide = pathname === "/bench" || pathname === "/why";
 
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text">
@@ -52,6 +53,7 @@ export function App() {
             <Route path="/receipt" element={<ReceiptPage />} />
             <Route path="/status" element={<StatusPage />} />
             <Route path="/bench" element={<BenchPage />} />
+            <Route path="/why" element={<WhyPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>
         </div>

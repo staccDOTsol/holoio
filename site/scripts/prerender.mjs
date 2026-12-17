@@ -29,6 +29,11 @@ const routes = [
     title: "Bench - Holo",
     description: "A finished bench cycle, or Not yet.",
   },
+  {
+    path: "/why",
+    title: "Why us - Holo",
+    description: "Comparison by axis, HoloIO now, and HoloIO endgame.",
+  },
 ];
 
 const escapeHtml = (value) =>

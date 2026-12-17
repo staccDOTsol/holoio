@@ -127,17 +127,29 @@ export function StatusPage() {
       value: (
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Badge tone="neutral">Draft</Badge>
-          <span className="text-muted">Index at /holoio/v1/payments. Checkout not live. No token launch.</span>
+          <span className="text-muted">Index at /holoio/v1/payments. Checkout not live.</span>
         </div>
       ),
     },
     {
       label: "Coin",
-      value: <Badge tone="neutral">Not yet</Badge>,
+      value: (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Badge tone="ok">Live</Badge>
+          <a
+            href="https://pump.fun/coin/CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-[44px] items-center text-muted underline-offset-4 hover:text-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          >
+            HoloWire (WIRE) · CafNJD…pump
+          </a>
+        </div>
+      ),
     },
     {
       label: "aichat.fyi",
-      value: <span className="text-muted">A different model.</span>,
+      value: <span className="text-muted">Lists HoloIO manifest models + payment index.</span>,
     },
   ];
 

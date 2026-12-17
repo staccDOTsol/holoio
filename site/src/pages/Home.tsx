@@ -21,6 +21,17 @@ export function HomePage() {
         </Button>
       </div>
 
+      <p className="mt-4 text-meta text-muted">
+        <a
+          href="https://pump.fun/coin/CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex min-h-[44px] items-center rounded-control underline underline-offset-4 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+        >
+          network token on pump.fun
+        </a>
+      </p>
+
       <div className="mt-12 border-t border-border pt-8 text-body text-muted">
         <p>A receipt is not a check. Some models are self-run.</p>
       </div>
