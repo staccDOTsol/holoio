@@ -7900,8 +7900,14 @@ async function __holoioChatIntercept(request, env, ctx) {
   const __absEndpoint = /^https?:\/\//.test(endpoint);
   const target = __absEndpoint ? (endpoint + (endpoint.indexOf("?") >= 0 ? "&" : "?") + "task=" + encodeURIComponent(task) + "&src=" + encodeURIComponent(srcHex)) : ("https://rpc.holosol.xyz" + (endpoint.startsWith("/") ? endpoint : "/" + endpoint) + "?task=" + encodeURIComponent(task) + "&src=" + encodeURIComponent(srcHex));
   let up, j, receipt = null, upText = "";
+  const __usePost = __absEndpoint && /\/run\/?$/.test(endpoint);
   try {
-    up = await fetch(target, {
+    up = __usePost ? await fetch(endpoint, {
+      method: "POST",
+      headers: { "Accept": "application/json", "Content-Type": "application/json", "User-Agent": "aichat-edge-compat+holoio-chat/2" },
+      body: JSON.stringify({ model: modelId, task, src_hex: srcHex }),
+      signal: AbortSignal.timeout(45000)
+    }) : await fetch(target, {
       method: "GET",
       headers: { "Accept": "application/json", "User-Agent": "aichat-edge-compat+holoio-chat/2" },
       signal: AbortSignal.timeout(20000)
@@ -7921,7 +7927,7 @@ async function __holoioChatIntercept(request, env, ctx) {
       const hkey = extractHolosolSessionToken(request, null);
       const result = await env.HOLOSOL_BILLING.consume(hkey.token, false);
       if (!result.valid || result.charged !== 2) return __holoioChatError(route, 402, "insufficient_balance", "Check your key balance at /api/v1/key.", modelId, receipt);
-      await __holoRecordPaidCall(0.0001, modelId, "chi-1/lt-1", "stacc", "prepay_credits");
+      await __holoRecordPaidCall(0.0001, modelId, __usePost ? "serve-pod" : "chi-1/lt-1", "stacc", "prepay_credits");
       sess.trial = result.trial; sess.creditsCharged = String(result.charged); sess.creditsRemaining = String(result.remaining);
     } catch (e) { return unavailable(); }
   }
