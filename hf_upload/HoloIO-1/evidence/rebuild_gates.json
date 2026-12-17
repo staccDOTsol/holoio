@@ -8,8 +8,10 @@
   "holoio1_endpoint_probe": {
     "url": "https://rpc.holosol.xyz/holoio/v1/run",
     "checks": {
-      "pubkey_ed25519_published": true,
-      "all_reference_tasks_ok": true
+      "pubkey_ed25519_pinned_and_endpoint_matches": true,
+      "pubkey_pin_memo_posted": true,
+      "all_reference_tasks_ok": true,
+      "error_calls_do_not_get_receipts": true
     },
     "tasks": {
       "ack": {
@@ -17,11 +19,21 @@
         "ok": true,
         "http": 200,
         "header_present": true,
+        "slot_check": {
+          "finalized_slot": 482428192,
+          "delta": 8,
+          "block_time": 1797472485,
+          "receipt_ts": 1797472487137,
+          "ok": true,
+          "error": null
+        },
         "checks": {
           "hr1_and_fields": true,
           "kind_inference": true,
           "f_version": true,
           "slot_finalized_int": true,
+          "slot_finalized_and_close_to_receipt_time": true,
+          "ts_present": true,
           "sig_alg_ed25519": true,
           "signature_valid_public_key": true,
           "payment_honest": true,
@@ -38,7 +50,7 @@
           "v": "holo/receipt/1",
           "kind": "inference",
           "f": "holo-f/1",
-          "slot": 482426832,
+          "slot": 482428184,
           "sig_alg": "ed25519",
           "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
           "input_sha": "7192385c3c0605de55bb9476ce1d90748190ecb32a8eed7f5207b30cf6a1fe89",
@@ -57,11 +69,21 @@
         "ok": true,
         "http": 200,
         "header_present": true,
+        "slot_check": {
+          "finalized_slot": 482428198,
+          "delta": 14,
+          "block_time": 1797472485,
+          "receipt_ts": 1797472488411,
+          "ok": true,
+          "error": null
+        },
         "checks": {
           "hr1_and_fields": true,
           "kind_inference": true,
           "f_version": true,
           "slot_finalized_int": true,
+          "slot_finalized_and_close_to_receipt_time": true,
+          "ts_present": true,
           "sig_alg_ed25519": true,
           "signature_valid_public_key": true,
           "payment_honest": true,
@@ -78,7 +100,7 @@
           "v": "holo/receipt/1",
           "kind": "inference",
           "f": "holo-f/1",
-          "slot": 482426832,
+          "slot": 482428184,
           "sig_alg": "ed25519",
           "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
           "input_sha": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
@@ -97,11 +119,21 @@
         "ok": true,
         "http": 200,
         "header_present": true,
+        "slot_check": {
+          "finalized_slot": 482428203,
+          "delta": 19,
+          "block_time": 1797472485,
+          "receipt_ts": 1797472489537,
+          "ok": true,
+          "error": null
+        },
         "checks": {
           "hr1_and_fields": true,
           "kind_inference": true,
           "f_version": true,
           "slot_finalized_int": true,
+          "slot_finalized_and_close_to_receipt_time": true,
+          "ts_present": true,
           "sig_alg_ed25519": true,
           "signature_valid_public_key": true,
           "payment_honest": true,
@@ -118,7 +150,7 @@
           "v": "holo/receipt/1",
           "kind": "inference",
           "f": "holo-f/1",
-          "slot": 482426849,
+          "slot": 482428184,
           "sig_alg": "ed25519",
           "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
           "input_sha": "b7aa58dc5c1e63f4b11bc8d14684d7020353620c2f53b38a666a69caa8d89dc9",
@@ -137,11 +169,21 @@
         "ok": true,
         "http": 200,
         "header_present": true,
+        "slot_check": {
+          "finalized_slot": 482428209,
+          "delta": 5,
+          "block_time": 1797472489,
+          "receipt_ts": 1797472490677,
+          "ok": true,
+          "error": null
+        },
         "checks": {
           "hr1_and_fields": true,
           "kind_inference": true,
           "f_version": true,
           "slot_finalized_int": true,
+          "slot_finalized_and_close_to_receipt_time": true,
+          "ts_present": true,
           "sig_alg_ed25519": true,
           "signature_valid_public_key": true,
           "payment_honest": true,
@@ -158,7 +200,7 @@
           "v": "holo/receipt/1",
           "kind": "inference",
           "f": "holo-f/1",
-          "slot": 482426849,
+          "slot": 482428204,
           "sig_alg": "ed25519",
           "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
           "input_sha": "a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947",
@@ -180,7 +222,25 @@
       "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
       "public_key_hex": "f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087"
     },
+    "pinned": {
+      "alg": "ed25519",
+      "key_id": "holo-gw",
+      "public_key_hex": "f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087",
+      "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+      "endpoint": "https://rpc.holosol.xyz/holoio/v1/run?task=<task>&src=<hex>",
+      "pubkey_endpoint": "https://rpc.holosol.xyz/holoio/v1/pubkey",
+      "solana_pin_memo_tx": "cFWUFxVibegGu2MM27kWNuikf9AbfxGLVKEqMWLuDTQWTFxZsauXUDZPKSZ22XAresqXizgJX6YMxEk9t2UGEkJ",
+      "solana_pin_memo": "holoio1-ed25519-pubkey:f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087:model_sha:4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f:endpoint:https://rpc.holosol.xyz/holoio/v1/run",
+      "solana_pin_wallet": "331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth",
+      "solana_rpc": "https://api.mainnet-beta.solana.com"
+    },
     "local_pubkey_matches": true,
+    "pin_memo_tx": "cFWUFxVibegGu2MM27kWNuikf9AbfxGLVKEqMWLuDTQWTFxZsauXUDZPKSZ22XAresqXizgJX6YMxEk9t2UGEkJ",
+    "error_no_receipt": {
+      "status": 400,
+      "x_holo_receipt_present": false,
+      "ok": true
+    },
     "live_replayable": true
   },
   "gate1_scope": "SPEC v0.19/21 Gate 1: named HoloIO-1 endpoint /holoio/v1/run on holo-gw, Ed25519 signature with published public key /holoio/v1/pubkey, model_sha+input_sha+output_sha+slot+f, reference-kernel replay exact for ack/echo/frame/dns_q. aichat /v1/models receipt is HMAC(out of scope) and not counted toward replay. Gate 5 blocked (no manifest gating).",
@@ -199,14 +259,14 @@
         "x-holo-receipt"
       ],
       "x_holo_receipt": true,
-      "header_sample": "hr1.aichat-edge.eyJib2R5IjoiYjZjZjU4MmQzNWU5Mzc3MWNkNDA1ZTUyYmU4ZDgwZjRkMGVkMzFlNjRiMjkwNDQyNmIyY2ZlMzljNGY1Zjk2NCIsImYiOiJob2xvLWYvMSIsImlkIjoiZjNkYjRlYzUwNTM4",
+      "header_sample": "hr1.aichat-edge.eyJib2R5IjoiZjA2M2FiMTlkN2U4M2UxYTdhYjZjNDI0N2YwNDU2MzI5MWM1ZjllNmE3YTc4ZTMxMjE0ZGZhOTlkNWJjYzlhYSIsImYiOiJob2xvLWYvMSIsImlkIjoiNzRlNDA5N2YyZjdi",
       "receipt": {
         "v": "holo/receipt/1",
         "kind": "inference",
-        "id": "f3db4ec50538f0f51b135aa0837a59258dab7ffd8e01395a36392f63a9cf114b",
-        "slot": 482426899,
+        "id": "74e4097f2f7bcd7488740dac5ddecb6f4d22ec75f183963b5b5741900995a036",
+        "slot": 482428321,
         "f": "holo-f/1",
-        "body": "b6cf582d35e93771cd405e52be8d80f4d0ed31e64b2904426b2cfe39c4f5f964",
+        "body": "f063ab19d7e83e1a7ab6c4247f04563291c5f9e6a7a78e31214dfa99d5bcc9aa",
         "payment": null,
         "verification": {
           "ref": null,
@@ -237,14 +297,14 @@
         "x-holosol-wares"
       ],
       "x_holo_receipt": true,
-      "header_sample": "hr1.holo-gw.eyJib2R5IjoiNzczMzQwMTEwYWI0YWEzNzlmMGJhOGZjMTRlNDFhN2FhYzA5OWJmNWUzMDUxZTE2NDUxZDE3ZWQxZjQzZTI0ZCIsImYiOiJob2xvLWYvMSIsImlkIjoiNmJjYWZkOGZiNTI4NzQz",
+      "header_sample": "hr1.holo-gw.eyJib2R5IjoiOGFmOTVkNzQ1Y2RhZGE5Zjc3ODcxMDYzM2ZjMDVmZGI4NGEzNWFjNDM0MThiMzE4NzQxODQwNzk3NTdkM2Q0NyIsImYiOiJob2xvLWYvMSIsImlkIjoiOTkyZDdiMGQxZGU1ZDE0",
       "receipt": {
         "v": "holo/receipt/1",
         "kind": "rpc",
-        "id": "6bcafd8fb5287433b92e8e1ef2b2c90ce22d387b312a9b23dab3ecaf48079d2f",
-        "slot": 482426905,
+        "id": "992d7b0d1de5d143d8abeae580b743e60273dffa64f7d68ecd4533ef457e7481",
+        "slot": 482428317,
         "f": "holo-f/1",
-        "body": "773340110ab4aa379f0ba8fc14e41a7aac099bf5e3051e16451d17ed1f43e24d",
+        "body": "8af95d745cdada9f778710633fc05fdb84a35ac43418b31874184079757d3d47",
         "payment": null,
         "verification": {
           "ref": null,
@@ -294,14 +354,14 @@
             "x-holo-receipt"
           ],
           "x_holo_receipt": true,
-          "header_sample": "hr1.aichat-edge.eyJib2R5IjoiYTNlMGEzZTQ4NTMzMDk4ZTM2YzNjYWM5NGUwYzVmMDlkYmY4ZDMwYzQ3NWQ0YmQ1ZGQ1MjI2NjAxYzY1MWUwMSIsImYiOiJob2xvLWYvMSIsImlkIjoiZWQ3ODhiYTQ1OTVj",
+          "header_sample": "hr1.aichat-edge.eyJib2R5IjoiZGNlNDkwOWI2YjQwZWNiNGQwNzE0ZDJiYmU2Yzg5M2JhYWM3Nzk3ZDYyYjUyODhjM2FkY2JiMGEyYzdlNzRjZSIsImYiOiJob2xvLWYvMSIsImlkIjoiZmI4ZWY4YTEwODgy",
           "receipt": {
             "v": "holo/receipt/1",
             "kind": "inference",
-            "id": "ed788ba4595cc5c8d3cbcb73db46c0d95cd6c529f5ba088ac4e8b585437a89bc",
-            "slot": 482426824,
+            "id": "fb8ef8a10882970d751119cf8e8481c4e15e323b6ac8390794cf6bec29cc9d06",
+            "slot": 482428111,
             "f": "holo-f/1",
-            "body": "a3e0a3e48533098e36c3cac94e0c5f09dbf8d30c475d4bd5dd5226601c651e01",
+            "body": "dce4909b6b40ecb4d0714d2bbe6c893baac7797d62b5288c3adcbb0a2c7e74ce",
             "payment": null,
             "verification": {
               "ref": null,
@@ -311,7 +371,7 @@
           "key_id": "aichat-edge",
           "signature_valid": true,
           "replay_http": 200,
-          "refetch_body_matches": true
+          "refetch_body_matches": false
         },
         "holo_gw_rpc": {
           "reachable": true,
@@ -332,14 +392,14 @@
             "x-holosol-wares"
           ],
           "x_holo_receipt": true,
-          "header_sample": "hr1.holo-gw.eyJib2R5IjoiNWQwY2I0NDVmOTU5ZDZkZjZhZjg1YjliNGExNzFiZmU2MDFkNTdkOGE1NWY2MGU5NzU3MzM2ZjE3OWVlOWNhYyIsImYiOiJob2xvLWYvMSIsImlkIjoiMmMxMDI5MGJkNDk2ZTBl",
+          "header_sample": "hr1.holo-gw.eyJib2R5IjoiOWRjOWVlMDUxYTI4YmJjNWY4NzNmYWQzOTBjNDUyNWFkMWZlY2UzMjAzODM4MDE0NDUzZTJjNDRiNzg0ZTlkNyIsImYiOiJob2xvLWYvMSIsImlkIjoiZmI2NWZhMDRmZDc2ZDg4",
           "receipt": {
             "v": "holo/receipt/1",
             "kind": "rpc",
-            "id": "2c10290bd496e0e72f4aae92286407c7d07695e5c95e8bc94dc59a048310d309",
-            "slot": 482426832,
+            "id": "fb65fa04fd76d88e8db59cf1651cc6bb32fc1bb4783267f80fe57bba81f1cfe2",
+            "slot": 482428166,
             "f": "holo-f/1",
-            "body": "5d0cb445f959d6df6af85b9b4a171bfe601d57d8a55f60e9757336f179ee9cac",
+            "body": "9dc9ee051a28bbc5f873fad390c4525ad1fece3203838014453e2c44b784e9d7",
             "payment": null,
             "verification": {
               "ref": null,
@@ -357,8 +417,10 @@
       "holoio1_endpoint_check": {
         "url": "https://rpc.holosol.xyz/holoio/v1/run",
         "checks": {
-          "pubkey_ed25519_published": true,
-          "all_reference_tasks_ok": true
+          "pubkey_ed25519_pinned_and_endpoint_matches": true,
+          "pubkey_pin_memo_posted": true,
+          "all_reference_tasks_ok": true,
+          "error_calls_do_not_get_receipts": true
         },
         "tasks": {
           "ack": {
@@ -366,11 +428,21 @@
             "ok": true,
             "http": 200,
             "header_present": true,
+            "slot_check": {
+              "finalized_slot": 482428192,
+              "delta": 8,
+              "block_time": 1797472485,
+              "receipt_ts": 1797472487137,
+              "ok": true,
+              "error": null
+            },
             "checks": {
               "hr1_and_fields": true,
               "kind_inference": true,
               "f_version": true,
               "slot_finalized_int": true,
+              "slot_finalized_and_close_to_receipt_time": true,
+              "ts_present": true,
               "sig_alg_ed25519": true,
               "signature_valid_public_key": true,
               "payment_honest": true,
@@ -387,7 +459,7 @@
               "v": "holo/receipt/1",
               "kind": "inference",
               "f": "holo-f/1",
-              "slot": 482426832,
+              "slot": 482428184,
               "sig_alg": "ed25519",
               "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
               "input_sha": "7192385c3c0605de55bb9476ce1d90748190ecb32a8eed7f5207b30cf6a1fe89",
@@ -406,11 +478,21 @@
             "ok": true,
             "http": 200,
             "header_present": true,
+            "slot_check": {
+              "finalized_slot": 482428198,
+              "delta": 14,
+              "block_time": 1797472485,
+              "receipt_ts": 1797472488411,
+              "ok": true,
+              "error": null
+            },
             "checks": {
               "hr1_and_fields": true,
               "kind_inference": true,
               "f_version": true,
               "slot_finalized_int": true,
+              "slot_finalized_and_close_to_receipt_time": true,
+              "ts_present": true,
               "sig_alg_ed25519": true,
               "signature_valid_public_key": true,
               "payment_honest": true,
@@ -427,7 +509,7 @@
               "v": "holo/receipt/1",
               "kind": "inference",
               "f": "holo-f/1",
-              "slot": 482426832,
+              "slot": 482428184,
               "sig_alg": "ed25519",
               "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
               "input_sha": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
@@ -446,11 +528,21 @@
             "ok": true,
             "http": 200,
             "header_present": true,
+            "slot_check": {
+              "finalized_slot": 482428203,
+              "delta": 19,
+              "block_time": 1797472485,
+              "receipt_ts": 1797472489537,
+              "ok": true,
+              "error": null
+            },
             "checks": {
               "hr1_and_fields": true,
               "kind_inference": true,
               "f_version": true,
               "slot_finalized_int": true,
+              "slot_finalized_and_close_to_receipt_time": true,
+              "ts_present": true,
               "sig_alg_ed25519": true,
               "signature_valid_public_key": true,
               "payment_honest": true,
@@ -467,7 +559,7 @@
               "v": "holo/receipt/1",
               "kind": "inference",
               "f": "holo-f/1",
-              "slot": 482426849,
+              "slot": 482428184,
               "sig_alg": "ed25519",
               "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
               "input_sha": "b7aa58dc5c1e63f4b11bc8d14684d7020353620c2f53b38a666a69caa8d89dc9",
@@ -486,11 +578,21 @@
             "ok": true,
             "http": 200,
             "header_present": true,
+            "slot_check": {
+              "finalized_slot": 482428209,
+              "delta": 5,
+              "block_time": 1797472489,
+              "receipt_ts": 1797472490677,
+              "ok": true,
+              "error": null
+            },
             "checks": {
               "hr1_and_fields": true,
               "kind_inference": true,
               "f_version": true,
               "slot_finalized_int": true,
+              "slot_finalized_and_close_to_receipt_time": true,
+              "ts_present": true,
               "sig_alg_ed25519": true,
               "signature_valid_public_key": true,
               "payment_honest": true,
@@ -507,7 +609,7 @@
               "v": "holo/receipt/1",
               "kind": "inference",
               "f": "holo-f/1",
-              "slot": 482426849,
+              "slot": 482428204,
               "sig_alg": "ed25519",
               "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
               "input_sha": "a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947",
@@ -529,7 +631,25 @@
           "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
           "public_key_hex": "f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087"
         },
+        "pinned": {
+          "alg": "ed25519",
+          "key_id": "holo-gw",
+          "public_key_hex": "f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087",
+          "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+          "endpoint": "https://rpc.holosol.xyz/holoio/v1/run?task=<task>&src=<hex>",
+          "pubkey_endpoint": "https://rpc.holosol.xyz/holoio/v1/pubkey",
+          "solana_pin_memo_tx": "cFWUFxVibegGu2MM27kWNuikf9AbfxGLVKEqMWLuDTQWTFxZsauXUDZPKSZ22XAresqXizgJX6YMxEk9t2UGEkJ",
+          "solana_pin_memo": "holoio1-ed25519-pubkey:f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087:model_sha:4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f:endpoint:https://rpc.holosol.xyz/holoio/v1/run",
+          "solana_pin_wallet": "331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth",
+          "solana_rpc": "https://api.mainnet-beta.solana.com"
+        },
         "local_pubkey_matches": true,
+        "pin_memo_tx": "cFWUFxVibegGu2MM27kWNuikf9AbfxGLVKEqMWLuDTQWTFxZsauXUDZPKSZ22XAresqXizgJX6YMxEk9t2UGEkJ",
+        "error_no_receipt": {
+          "status": 400,
+          "x_holo_receipt_present": false,
+          "ok": true
+        },
         "live_replayable": true
       },
       "reason": "SPEC v0.19/21 Gate 1: named HoloIO-1 endpoint /holoio/v1/run on rpc.holosol.xyz returns hr1 receipt signed with Ed25519 (public key published at /holoio/v1/pubkey), fields model_sha, input_sha, output_sha, slot, f, body verified; reference kernel tasks ack/echo/frame/dns_q replay exact. aichat receipt is HMAC stub out of scope. Gate 5 remains blocked until /v1/models is gated on manifest(slot)",
@@ -539,30 +659,40 @@
       "step": 2,
       "name": "holes: SPEC v0.22 any-transport holo/cairn/1 over holo-gw + second transport, two anchorers (old qwencoin-graph gate2 retired)",
       "worker": "w25_graph_vouch_stake",
-      "status": "BLOCKED",
+      "status": "PASS",
       "checks": {
         "tests_rc0": true,
         "evidence_all_true": true,
-        "any_transport_cairns_all_checks": false
+        "any_transport_cairns_all_checks": true
       },
       "location": "mac2",
-      "tests_tail": "----------------------------------------------------------------------\nRan 57 tests in 7.002s\n\nOK",
-      "spec_v022_note": "SPEC v0.22 12: gate 2 must re-run on holo/cairn/1 signed JSON over holo-gw + second transport with two anchorers; old qwencoin-graph gate 2 run retired",
-      "reason": "named check not green (worker may still be running)"
+      "tests_tail": "----------------------------------------------------------------------\nRan 57 tests in 7.409s\n\nOK",
+      "spec_v022_note": "SPEC v0.22 12: gate 2 must re-run on holo/cairn/1 signed JSON over holo-gw + second transport with two anchorers; old qwencoin-graph gate 2 run retired"
     },
     {
       "step": 3,
       "name": "Anchor timer on chi-1 (1-min merkle root memo)",
       "worker": "w21_anchor_timer",
-      "status": "BLOCKED",
-      "reason": "previous step (step 2) not PASS"
+      "status": "PASS",
+      "checks": {
+        "tests_rc0": true,
+        "evidence_all_true": true
+      },
+      "location": "mac2",
+      "tests_tail": "----------------------------------------------------------------------\nRan 35 tests in 0.036s\n\nOK"
     },
     {
       "step": 4,
       "name": "FTL verify simulate-as-verify (first real measurement); gate = five SPEC 10 first-test checks",
       "worker": "w22_ftl_verify",
-      "status": "BLOCKED",
-      "reason": "previous step (step 3) not PASS; first_test_checks=True"
+      "status": "PASS",
+      "checks": {
+        "tests_rc0": true,
+        "evidence_all_true": true,
+        "spec10_first_test_all_checks_true": true
+      },
+      "location": "mac1",
+      "tests_tail": "----------------------------------------------------------------------\nRan 30 tests in 12.881s\n\nOK"
     },
     {
       "step": 5,
@@ -576,7 +706,7 @@
         "live_manifest_gating_evidence": false
       },
       "location": "mac1",
-      "tests_tail": "----------------------------------------------------------------------\nRan 23 tests in 0.005s\n\nOK",
+      "tests_tail": "----------------------------------------------------------------------\nRan 23 tests in 0.004s\n\nOK",
       "live_gateway_check": {
         "aichat_v1_models": {
           "reachable": true,
@@ -592,14 +722,14 @@
             "x-holo-receipt"
           ],
           "x_holo_receipt": true,
-          "header_sample": "hr1.aichat-edge.eyJib2R5IjoiYTNlMGEzZTQ4NTMzMDk4ZTM2YzNjYWM5NGUwYzVmMDlkYmY4ZDMwYzQ3NWQ0YmQ1ZGQ1MjI2NjAxYzY1MWUwMSIsImYiOiJob2xvLWYvMSIsImlkIjoiZWQ3ODhiYTQ1OTVj",
+          "header_sample": "hr1.aichat-edge.eyJib2R5IjoiZGNlNDkwOWI2YjQwZWNiNGQwNzE0ZDJiYmU2Yzg5M2JhYWM3Nzk3ZDYyYjUyODhjM2FkY2JiMGEyYzdlNzRjZSIsImYiOiJob2xvLWYvMSIsImlkIjoiZmI4ZWY4YTEwODgy",
           "receipt": {
             "v": "holo/receipt/1",
             "kind": "inference",
-            "id": "ed788ba4595cc5c8d3cbcb73db46c0d95cd6c529f5ba088ac4e8b585437a89bc",
-            "slot": 482426824,
+            "id": "fb8ef8a10882970d751119cf8e8481c4e15e323b6ac8390794cf6bec29cc9d06",
+            "slot": 482428111,
             "f": "holo-f/1",
-            "body": "a3e0a3e48533098e36c3cac94e0c5f09dbf8d30c475d4bd5dd5226601c651e01",
+            "body": "dce4909b6b40ecb4d0714d2bbe6c893baac7797d62b5288c3adcbb0a2c7e74ce",
             "payment": null,
             "verification": {
               "ref": null,
@@ -609,7 +739,7 @@
           "key_id": "aichat-edge",
           "signature_valid": true,
           "replay_http": 200,
-          "refetch_body_matches": true
+          "refetch_body_matches": false
         },
         "holo_gw_rpc": {
           "reachable": true,
@@ -630,14 +760,14 @@
             "x-holosol-wares"
           ],
           "x_holo_receipt": true,
-          "header_sample": "hr1.holo-gw.eyJib2R5IjoiNWQwY2I0NDVmOTU5ZDZkZjZhZjg1YjliNGExNzFiZmU2MDFkNTdkOGE1NWY2MGU5NzU3MzM2ZjE3OWVlOWNhYyIsImYiOiJob2xvLWYvMSIsImlkIjoiMmMxMDI5MGJkNDk2ZTBl",
+          "header_sample": "hr1.holo-gw.eyJib2R5IjoiOWRjOWVlMDUxYTI4YmJjNWY4NzNmYWQzOTBjNDUyNWFkMWZlY2UzMjAzODM4MDE0NDUzZTJjNDRiNzg0ZTlkNyIsImYiOiJob2xvLWYvMSIsImlkIjoiZmI2NWZhMDRmZDc2ZDg4",
           "receipt": {
             "v": "holo/receipt/1",
             "kind": "rpc",
-            "id": "2c10290bd496e0e72f4aae92286407c7d07695e5c95e8bc94dc59a048310d309",
-            "slot": 482426832,
+            "id": "fb65fa04fd76d88e8db59cf1651cc6bb32fc1bb4783267f80fe57bba81f1cfe2",
+            "slot": 482428166,
             "f": "holo-f/1",
-            "body": "5d0cb445f959d6df6af85b9b4a171bfe601d57d8a55f60e9757336f179ee9cac",
+            "body": "9dc9ee051a28bbc5f873fad390c4525ad1fece3203838014453e2c44b784e9d7",
             "payment": null,
             "verification": {
               "ref": null,
@@ -671,5 +801,5 @@
       "reason": "previous step (step 6) not PASS"
     }
   ],
-  "pass_count": 1
+  "pass_count": 4
 }

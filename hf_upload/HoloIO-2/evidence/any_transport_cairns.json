@@ -1,0 +1,199 @@
+{
+  "schema": "holoio/any_transport_cairns/1",
+  "spec": "SPEC v0.22 \u00a712 + Gate 2",
+  "generated_at_unix": 1797472465,
+  "elapsed_s": 68.5,
+  "cairns": [
+    {
+      "kind": "claim",
+      "hash": "512186781e14849a9e37d8ae60c725eb82d90bc208b9bae123e0ef0287740b14",
+      "bytes": 477,
+      "key": "83acc13d26f539fe9938a0ea221eff16dbf593c942965893049bf5b84ddd692f"
+    },
+    {
+      "kind": "result",
+      "hash": "221034325fca04675f616b9737aa68ab9793c7610815f3fde169bb77151140b2",
+      "bytes": 557,
+      "key": "83acc13d26f539fe9938a0ea221eff16dbf593c942965893049bf5b84ddd692f"
+    },
+    {
+      "kind": "verify",
+      "hash": "dcd2017a8d1123dc5dda3a2096b32d61640c92ac381a57c4712068e33fec532b",
+      "bytes": 557,
+      "key": "3ae65c2c54ccb2d5647177b6d46329e26a436575b1ab810b7d7d1d203ba8a57a"
+    }
+  ],
+  "task_hash": "55d714ea3c7226f87284cafefd019b429a3cdedb5f428b5d2c517a53686f4473",
+  "transport_a_holo_gw": {
+    "url": "https://rpc.holosol.xyz/cairn/v1",
+    "posts": [
+      {
+        "kind": "claim",
+        "hash": "512186781e14849a9e37d8ae60c725eb82d90bc208b9bae123e0ef0287740b14",
+        "status": 200,
+        "response": "{\"hash\":\"512186781e14849a9e37d8ae60c725eb82d90bc208b9bae123e0ef0287740b14\",\"ok\":true,\"schema\":\"holo/cairn/1\",\"stored\":1}"
+      },
+      {
+        "kind": "result",
+        "hash": "221034325fca04675f616b9737aa68ab9793c7610815f3fde169bb77151140b2",
+        "status": 200,
+        "response": "{\"hash\":\"221034325fca04675f616b9737aa68ab9793c7610815f3fde169bb77151140b2\",\"ok\":true,\"schema\":\"holo/cairn/1\",\"stored\":2}"
+      },
+      {
+        "kind": "verify",
+        "hash": "dcd2017a8d1123dc5dda3a2096b32d61640c92ac381a57c4712068e33fec532b",
+        "status": 200,
+        "response": "{\"hash\":\"dcd2017a8d1123dc5dda3a2096b32d61640c92ac381a57c4712068e33fec532b\",\"ok\":true,\"schema\":\"holo/cairn/1\",\"stored\":3}"
+      }
+    ],
+    "tamper": {
+      "status": 400,
+      "response": "{\"error\":\"bad ed25519 signature\",\"ok\":false}"
+    }
+  },
+  "transport_b_hf_dataset": {
+    "repo": "staccs/holoio-cairns",
+    "base_url": "https://huggingface.co/datasets/staccs/holoio-cairns/resolve/main",
+    "uploaded": [
+      {
+        "kind": "claim",
+        "hash": "512186781e14849a9e37d8ae60c725eb82d90bc208b9bae123e0ef0287740b14",
+        "path": "cairns/512186781e14849a9e37d8ae60c725eb82d90bc208b9bae123e0ef0287740b14.json"
+      },
+      {
+        "kind": "result",
+        "hash": "221034325fca04675f616b9737aa68ab9793c7610815f3fde169bb77151140b2",
+        "path": "cairns/221034325fca04675f616b9737aa68ab9793c7610815f3fde169bb77151140b2.json"
+      },
+      {
+        "kind": "verify",
+        "hash": "dcd2017a8d1123dc5dda3a2096b32d61640c92ac381a57c4712068e33fec532b",
+        "path": "cairns/dcd2017a8d1123dc5dda3a2096b32d61640c92ac381a57c4712068e33fec532b.json"
+      }
+    ],
+    "listed_cairn_files": [
+      "cairns/221034325fca04675f616b9737aa68ab9793c7610815f3fde169bb77151140b2.json",
+      "cairns/512186781e14849a9e37d8ae60c725eb82d90bc208b9bae123e0ef0287740b14.json",
+      "cairns/dcd2017a8d1123dc5dda3a2096b32d61640c92ac381a57c4712068e33fec532b.json"
+    ]
+  },
+  "anchorers": [
+    {
+      "name": "anchorer-1-holgw",
+      "keypair": "/Users/stacc/.config/solana/arena-players/player-1.json",
+      "transport": "holo-gw",
+      "leaves": [
+        "221034325fca04675f616b9737aa68ab9793c7610815f3fde169bb77151140b2",
+        "512186781e14849a9e37d8ae60c725eb82d90bc208b9bae123e0ef0287740b14",
+        "dcd2017a8d1123dc5dda3a2096b32d61640c92ac381a57c4712068e33fec532b"
+      ],
+      "root": "7cb0fb8f6389b0014e7cacdb08493b3e9e30d0e09ac3264a9075d8adfaaf13a7",
+      "leaf_address": "https://huggingface.co/datasets/staccs/holoio-cairns/resolve/main/leaves/7cb0fb8f6389b0014e7cacdb08493b3e9e30d0e09ac3264a9075d8adfaaf13a7.json",
+      "leaf_file": "leaves/7cb0fb8f6389b0014e7cacdb08493b3e9e30d0e09ac3264a9075d8adfaaf13a7.json",
+      "solana": {
+        "ok": true,
+        "signature": "2pGm9SjRzPbZnuH3cNBnnkUMND5sYLrTqhstK6rotQrutimTWEPBz7wx6pcccKQCw5gzcchu6DsXKVnXcGzExRLQ",
+        "memo": "holoio-anchor:v0.22:root:7cb0fb8f6389b0014e7cacdb08493b3e9e30d0e09ac3264a9075d8adfaaf13a7:leaves:3:anchorer:anchorer-1-holgw",
+        "anchorer_address": "AZ5b8mPju2MFNbY1SKXXHfVxKpqNjMoZCRMSq2bAEsLe",
+        "rpc": "https://api.mainnet-beta.solana.com",
+        "raw": {
+          "signature": "2pGm9SjRzPbZnuH3cNBnnkUMND5sYLrTqhstK6rotQrutimTWEPBz7wx6pcccKQCw5gzcchu6DsXKVnXcGzExRLQ"
+        }
+      }
+    },
+    {
+      "name": "anchorer-2-hf",
+      "keypair": "/Users/stacc/.config/solana/arena-players/player-2.json",
+      "transport": "hf-dataset",
+      "leaves": [
+        "221034325fca04675f616b9737aa68ab9793c7610815f3fde169bb77151140b2",
+        "512186781e14849a9e37d8ae60c725eb82d90bc208b9bae123e0ef0287740b14",
+        "dcd2017a8d1123dc5dda3a2096b32d61640c92ac381a57c4712068e33fec532b"
+      ],
+      "root": "7cb0fb8f6389b0014e7cacdb08493b3e9e30d0e09ac3264a9075d8adfaaf13a7",
+      "leaf_address": "https://huggingface.co/datasets/staccs/holoio-cairns/resolve/main/leaves/7cb0fb8f6389b0014e7cacdb08493b3e9e30d0e09ac3264a9075d8adfaaf13a7.json",
+      "leaf_file": "leaves/7cb0fb8f6389b0014e7cacdb08493b3e9e30d0e09ac3264a9075d8adfaaf13a7.json",
+      "solana": {
+        "ok": true,
+        "signature": "5PqCEHPzMcXKjHmTUcxH4NpfMkw3T6JeGY32PSiqz4LDbDKMcjus59Y53aRQxh4M14NGZAmh5JiNhXG5K5iCSt8D",
+        "memo": "holoio-anchor:v0.22:root:7cb0fb8f6389b0014e7cacdb08493b3e9e30d0e09ac3264a9075d8adfaaf13a7:leaves:3:anchorer:anchorer-2-hf",
+        "anchorer_address": "13tJSDdb3j6rdq4ZGZSswYS88JdweNfT8LsLzUrmkTDJ",
+        "rpc": "https://api.mainnet-beta.solana.com",
+        "raw": {
+          "signature": "5PqCEHPzMcXKjHmTUcxH4NpfMkw3T6JeGY32PSiqz4LDbDKMcjus59Y53aRQxh4M14NGZAmh5JiNhXG5K5iCSt8D"
+        }
+      }
+    }
+  ],
+  "manifests": {
+    "anchorer1": {
+      "cairn_hashes": [
+        "221034325fca04675f616b9737aa68ab9793c7610815f3fde169bb77151140b2",
+        "512186781e14849a9e37d8ae60c725eb82d90bc208b9bae123e0ef0287740b14",
+        "dcd2017a8d1123dc5dda3a2096b32d61640c92ac381a57c4712068e33fec532b"
+      ],
+      "results": {
+        "221034325fca04675f616b9737aa68ab9793c7610815f3fde169bb77151140b2": {
+          "task": "55d714ea3c7226f87284cafefd019b429a3cdedb5f428b5d2c517a53686f4473",
+          "worker": "83acc13d26f539fe9938a0ea221eff16dbf593c942965893049bf5b84ddd692f",
+          "verified_by": [
+            "3ae65c2c54ccb2d5647177b6d46329e26a436575b1ab810b7d7d1d203ba8a57a"
+          ],
+          "trusted": true
+        }
+      },
+      "count": 3
+    },
+    "anchorer2": {
+      "cairn_hashes": [
+        "221034325fca04675f616b9737aa68ab9793c7610815f3fde169bb77151140b2",
+        "512186781e14849a9e37d8ae60c725eb82d90bc208b9bae123e0ef0287740b14",
+        "dcd2017a8d1123dc5dda3a2096b32d61640c92ac381a57c4712068e33fec532b"
+      ],
+      "results": {
+        "221034325fca04675f616b9737aa68ab9793c7610815f3fde169bb77151140b2": {
+          "task": "55d714ea3c7226f87284cafefd019b429a3cdedb5f428b5d2c517a53686f4473",
+          "worker": "83acc13d26f539fe9938a0ea221eff16dbf593c942965893049bf5b84ddd692f",
+          "verified_by": [
+            "3ae65c2c54ccb2d5647177b6d46329e26a436575b1ab810b7d7d1d203ba8a57a"
+          ],
+          "trusted": true
+        }
+      },
+      "count": 3
+    },
+    "union": {
+      "cairn_hashes": [
+        "221034325fca04675f616b9737aa68ab9793c7610815f3fde169bb77151140b2",
+        "512186781e14849a9e37d8ae60c725eb82d90bc208b9bae123e0ef0287740b14",
+        "dcd2017a8d1123dc5dda3a2096b32d61640c92ac381a57c4712068e33fec532b"
+      ],
+      "results": {
+        "221034325fca04675f616b9737aa68ab9793c7610815f3fde169bb77151140b2": {
+          "task": "55d714ea3c7226f87284cafefd019b429a3cdedb5f428b5d2c517a53686f4473",
+          "worker": "83acc13d26f539fe9938a0ea221eff16dbf593c942965893049bf5b84ddd692f",
+          "verified_by": [
+            "3ae65c2c54ccb2d5647177b6d46329e26a436575b1ab810b7d7d1d203ba8a57a"
+          ],
+          "trusted": true
+        }
+      },
+      "count": 3
+    },
+    "equal": true
+  },
+  "checks": {
+    "transport_a_holo_gw_accepts_all_signed": true,
+    "transport_a_rejects_bad_signature": true,
+    "transport_b_hf_accepts_all_signed": true,
+    "anchorer_anchorer-1-holgw_signed_root": true,
+    "anchorer_anchorer-2-hf_signed_root": true,
+    "f_manifest_same_from_anchorer1_leaves": true,
+    "f_manifest_same_from_anchorer2_leaves": true,
+    "f_manifest_union_dedup": true,
+    "result_verified_by_distinct_key": true,
+    "all_cairns_signed_holo_cairn_1": true,
+    "two_independent_anchorers": true
+  },
+  "all_checks_true": true
+}

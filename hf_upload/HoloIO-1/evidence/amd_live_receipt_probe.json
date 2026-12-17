@@ -18,7 +18,7 @@
         "v",
         "verification"
       ],
-      "slot": 482426636,
+      "slot": 482428381,
       "f": "holo-f/1",
       "signed_receipt_fields_valid": true
     },
@@ -37,10 +37,11 @@
         "payment",
         "sig_alg",
         "slot",
+        "ts",
         "v",
         "verification"
       ],
-      "slot": 482426832,
+      "slot": 482428376,
       "f": "holo-f/1",
       "signed_receipt_fields_valid": true
     }
@@ -51,7 +52,7 @@
     "sig_alg": "ed25519",
     "kind": "inference",
     "f": "holo-f/1",
-    "slot": 482426832,
+    "slot": 482428376,
     "fields": [
       "body",
       "f",
@@ -63,6 +64,7 @@
       "payment",
       "sig_alg",
       "slot",
+      "ts",
       "v",
       "verification"
     ],

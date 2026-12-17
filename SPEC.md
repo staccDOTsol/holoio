@@ -18,7 +18,7 @@ Prompts and transcripts stay off-chain and out of shared training by default. On
 | Personal | per-user adapters, private | not built |
 | Router | Arrow + GenKnowSub | local implementation (w3, 29 tests); WAN router 2.1 to 2.8 in progress (w27); 2.9 not built |
 
-Both public gateways now emit X-Holo-Receipt (Dec 17), but as a stub: version.timestamp.random, with no slot, manifest, seed, trace root or signature, so nothing can be replayed from it (rpc.holosol.xyz sends it even on a 404 of /v1/models). Nothing yet learns from Holosol traffic.
+Gate 1 passes (Dec 17): the named HoloIO-1 endpoint `/holoio/v1/run` on holo-gw returns an Ed25519-signed hr1 receipt (public key pinned in Solana memo, GitHub, HF card) carrying model_sha, input_sha, output_sha, slot (finalized, checked against Solana), f, body; reference-kernel replay exact. aichat.fyi `/v1/models` still emits an out-of-scope HMAC receipt for a non-HoloIO model. Gate 2 passes on any-transport `holo/cairn/1` cairns over holo-gw + HF dataset with two independent anchorers and Solana memo roots. Gates 1-4 pass; Gate 5 blocked; Gate 6 measured/dropped; Gate 7 blocked. Nothing yet learns from Holosol traffic.
 
 ## 2. Router (Arrow over the open internet)
 
@@ -149,7 +149,7 @@ Closed LLM loops converge in meaning (Kong et al., Nat. Mach. Intell. 2026). Tra
 8. Bribed node: one node routes 5% of traffic to a favored expert off-trace; VRF audits at p_audit catch it within the expected count and slash it; an honest node is never slashed.
 
 ## 11. Build order
-Built locally (swarm reports): receipt schema, CLI, TS and Python SDKs, web demo, Arrow router, cairns, consensus f, anchor clock, spot checks, payment splits, anti-collapse gate. Gated live order (REBUILD): 1 receipt header on both gateways (HEADER_ONLY: timestamp+random stub, fails 15.1), 2 cairn bus (passed on the qwencoin graph; re-run on any-transport cairns, 12), 3 anchor (pass), 4 FTL simulate-as-verify (running; the first real measurement), 5 manifest-gated /v1/models (requires 1 live), 6 dropped, 7 hfindex intake (parked).
+Built locally (swarm reports): receipt schema, CLI, TS and Python SDKs, web demo, Arrow router, cairns, consensus f, anchor clock, spot checks, payment splits, anti-collapse gate. Gated live order (REBUILD): 1 HoloIO-1 Ed25519 endpoint /holoio/v1/run with published pinned key and replayable model_sha/input_sha/output_sha/slot receipt (PASS), 2 any-transport holo/cairn/1 cairns over holo-gw + HF dataset, two independent anchorers, Solana memo roots (PASS), 3 anchor (PASS), 4 FTL simulate-as-verify (PASS), 5 manifest-gated /v1/models (BLOCKED: no manifest gating), 6 measured/dropped, 7 hfindex intake (BLOCKED).
 Offline v0.7/v0.8 workers (WAN router, fitness, section 10 items 6 to 8) are simulations; they do not count as gates and do not unlock anything ahead of step 4.
 
 ## 12. Coordination: cairns on any transport
