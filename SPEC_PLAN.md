@@ -439,3 +439,14 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 - Swarm never pays frontier API fees (Stacc, Dec 17). Frontier side of each row comes only from published numbers: suite public leaderboard first, then Epoch AI Benchmarking Hub, then lab model card.
 - Each frontier cell cites source URL, date, harness settings; row with no published frontier score is listed as unmatched, not scored. Different harness/shot count noted; HoloIO also runs that published setting.
 - Frontier cost/tokens/time to done from published measurements (leaderboard cost column or independent public measurement like Artificial Analysis), never our own paid calls; list price used only where published token count exists.
+
+
+## 34. Folding in SPEC v0.41 (SPEC_v0.41.md + SITE.md) — bench speedrun, dated bench index, site rules
+
+- Bench speedrun (Stacc, Dec 17): bench loop needs no new gate; needs exact-served models. Order:
+  1. Bench harness on holosol-chi-1 (lm-evaluation-harness pinned) pointed at /holoio/v1/run. First cycle runs HoloIO-1 on full index + 11 protocol families; 5.25M protocol model scores near chance on general suites — honest first row proving loop/cairns/USD/tokens/time columns and /holoio/v1/bench endpoint.
+  2. HoloIO-2 ported to integer reference kernel, replayed byte-exact on two hardware families, served, benched.
+  3. Qwen3.5-0.8B + abliteration adapter on integer CPU kernel, replayed Mac + AMD, served, benched (first general-capability row).
+  4. Each listed specialist, then each published rung joins cycle after served.
+- Bench index over time: dated file `bench_index.json` (also a cairn); every add/harness change/saturation mark new dated entry, public time series.
+- Site rules in SITE.md: nothing live moves; model served only when replay byte-exact; bench page out of nav until a finished cycle (rpc.holosol.xyz/holoio/v1/bench); one primary action per view; no competitor/Condor/frontier line on Home/Run/Specialize until outside verifier scores a named family; no mention of RunPod/HoloIO-3/hfindex/fleets/Cherry/router/refusal test/benchmark wishlist on site; no emoji/purple/violet/magenta/yellow/gold/acid lime/gradient/glow/glass. Site palette near-black #0a0a0b, accent #c8ccd4, etc. Current live site status: SITE.md is reviewer rules; nothing from v0.38-v0.41 bench is live yet.
