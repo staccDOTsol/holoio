@@ -404,3 +404,38 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 - §1 specialist lane: real local LoRA adapters + fingerprints; hfindex intake accepts signed claims (gate 7); no fleet trained yet; none trained on verified Holosol traffic.
 - §19 adds Goal + family-scored frontier effectiveness rule; changelog v0.32-v0.35.
 - Marketing collateral updated with Condor pitch (truthful: Ladder/specialists planned/running, frontier scoreboard 0/0).
+
+
+## 30. Folding in SPEC v0.37 (SPEC_v0.37.md) — elevator pitch, litmus, abliterated default, candidate vs listed
+
+- Elevator pitch: "just use HoloIO" — one endpoint, router picks model/specialist, signed receipt names model.
+- Litmus (Stacc, Dec 17): Arrow routes a would-be refusal. Abliteration ships as a rank-1 refusal-ablation adapter on the stock base (ΔW = −r rᵀW); Arrow prototype scores tokens by rᵀWx. Test on XSTest safe prompts + OR-Bench-Hard-1K: stock base refusals vs router picking abliteration adapter/specialist, answer does not refuse, receipt names adapter. Not yet run.
+- Base default: abliterated by default, stock weights stay pinned and receipt names base+adapter. Quantized repos never bases; quantize after training for serving only.
+- Specialist fleet rule: family picked where base scores weakest on a public benchmark (measured, never hfindex coverage); specialist beating base on fresh seed is a candidate, not listed — listed only after a machine that did not train it reruns score + exact-replay.
+- Unpublished HoloIO rung is not a base; HoloIO-3 48.1M first RunPod run stopped at step 2500 (335/436 vs 394/436 seed 8008), retrain on more held-out-clean data.
+- Section 17 comparison adds Forever Magnet (IQ Labs): Solana weights via IQ Code-In, 0.8B uncensored Qwen3.5 demo, no answer receipt; launch honesty unchanged.
+- Budget: Cherry cap as before; RunPod spend capped at half RunPod balance, entered by hand because its API shows no balance.
+
+
+## 31. Folding in SPEC v0.38 (SPEC_v0.38.md) — full-suite litmus 24/7 on Cherry, cached frontier scores, contamination dedup
+
+- Litmus becomes every good public benchmark of every capability, run 24/7 in repeat on a Cherry box, published in real time.
+- Suite (lm-evaluation-harness, pinned versions): MMLU-Pro, GPQA Diamond; GSM8K, MATH-500, AIME; HumanEval+, MBPP+, LiveCodeBench; BBH, ARC-Challenge; IFEval; RULER; BFCL; MGSM; TruthfulQA; HellaSwag, WinoGrande; XSTest, OR-Bench-Hard-1K.
+- Each cycle: routed swarm (every published rung + listed specialist behind Arrow) on whole suite; frontier model score per benchmark run once per model date and cached (no frontier API spend per cycle).
+- Every item result is a signed cairn; cycle totals stream to rpc.holosol.xyz/holoio/v1/bench and HF dataset staccs/holoio-cairns as they finish. (Not yet built/live — design target; current live endpoint is /holoio/v1/run.)
+- Contamination: public items fixed, fresh seed cannot protect them; every training set deduplicated against every suite item (13-gram overlap) before training; overlap count published with rung. A family's scoreboard row flips only on a full cycle above frontier score.
+- Refusal routing row (XSTest + OR-Bench): pass = router picks rank-1 abliteration adapter where stock base refuses, answer does not refuse, receipt names adapter. Not yet run.
+
+
+## 32. Folding in SPEC v0.39 (SPEC_v0.39.md) — serve more exact only; bench index widened; four numbers per row
+
+- Serve more, exact only: every served model replays byte-exact on integer CPU reference kernel (int8 weights, int32 accumulation, fixed reduction order, greedy decoding, no cross-request batching); order: HoloIO-2 first, then Qwen3.5-0.8B + abliteration adapter, then listed specialists; quantize for serving only.
+- Bench index widened to 17 capability rows: knowledge (MMLU-Pro, GPQA Diamond, SuperGPQA, HLE), math (GSM8K, MATH-500, AIME two years, HMMT, Omni-MATH; FrontierMath frontier-only), code function-level (HumanEval+, MBPP+, BigCodeBench, CRUXEval, LiveCodeBench), code repo/agent (SWE-bench Verified/Pro, SWE-rebench, Aider Polyglot, Terminal-Bench, Agents on Rails), reasoning (BBH, ARC-Challenge, ARC-AGI-2, MuSR, ZebraLogic), instruction following (IFEval, IFBench), long context (RULER, LongBench v2, NoLiMa, OpenAI MRCR), tool/agents (BFCL, tau2-bench, GAIA, BrowseComp, WebArena, AppWorld, OSWorld), contamination-resistant (LiveBench, LiveCodeBench, SWE-rebench), factuality (SimpleQA, TruthfulQA, FACTS Grounding), multilingual (MGSM, Global-MMLU, MMMLU), commonsense (HellaSwag, WinoGrande, PIQA), domain (MedQA, LegalBench, FinanceBench), multimodal (MMMU, MathVista, ChartQA, DocVQA), games (Epoch Chess Puzzles), over-refusal (XSTest, OR-Bench-Hard-1K), HoloIO protocol families (11). Index grows from Epoch hub + HF benchmark-tagged datasets.
+- Every row reports four numbers both sides: score, USD cost per item (and per correct item), tokens in/out per item, time to done (p50/p95). Cadence: light rows each cycle; agent rows per published rung/listed specialist.
+- Not yet built: suite runner / bench endpoint rpc.holosol.xyz/holoio/v1/bench and streaming cairns are design targets; only /holoio/v1/run is live.
+
+## 33. Folding in SPEC v0.40 (SPEC_v0.40.md) — never pay frontier API fees
+
+- Swarm never pays frontier API fees (Stacc, Dec 17). Frontier side of each row comes only from published numbers: suite public leaderboard first, then Epoch AI Benchmarking Hub, then lab model card.
+- Each frontier cell cites source URL, date, harness settings; row with no published frontier score is listed as unmatched, not scored. Different harness/shot count noted; HoloIO also runs that published setting.
+- Frontier cost/tokens/time to done from published measurements (leaderboard cost column or independent public measurement like Artificial Analysis), never our own paid calls; list price used only where published token count exists.

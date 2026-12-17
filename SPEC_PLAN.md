@@ -425,3 +425,17 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 - Every item result is a signed cairn; cycle totals stream to rpc.holosol.xyz/holoio/v1/bench and HF dataset staccs/holoio-cairns as they finish. (Not yet built/live — design target; current live endpoint is /holoio/v1/run.)
 - Contamination: public items fixed, fresh seed cannot protect them; every training set deduplicated against every suite item (13-gram overlap) before training; overlap count published with rung. A family's scoreboard row flips only on a full cycle above frontier score.
 - Refusal routing row (XSTest + OR-Bench): pass = router picks rank-1 abliteration adapter where stock base refuses, answer does not refuse, receipt names adapter. Not yet run.
+
+
+## 32. Folding in SPEC v0.39 (SPEC_v0.39.md) — serve more exact only; bench index widened; four numbers per row
+
+- Serve more, exact only: every served model replays byte-exact on integer CPU reference kernel (int8 weights, int32 accumulation, fixed reduction order, greedy decoding, no cross-request batching); order: HoloIO-2 first, then Qwen3.5-0.8B + abliteration adapter, then listed specialists; quantize for serving only.
+- Bench index widened to 17 capability rows: knowledge (MMLU-Pro, GPQA Diamond, SuperGPQA, HLE), math (GSM8K, MATH-500, AIME two years, HMMT, Omni-MATH; FrontierMath frontier-only), code function-level (HumanEval+, MBPP+, BigCodeBench, CRUXEval, LiveCodeBench), code repo/agent (SWE-bench Verified/Pro, SWE-rebench, Aider Polyglot, Terminal-Bench, Agents on Rails), reasoning (BBH, ARC-Challenge, ARC-AGI-2, MuSR, ZebraLogic), instruction following (IFEval, IFBench), long context (RULER, LongBench v2, NoLiMa, OpenAI MRCR), tool/agents (BFCL, tau2-bench, GAIA, BrowseComp, WebArena, AppWorld, OSWorld), contamination-resistant (LiveBench, LiveCodeBench, SWE-rebench), factuality (SimpleQA, TruthfulQA, FACTS Grounding), multilingual (MGSM, Global-MMLU, MMMLU), commonsense (HellaSwag, WinoGrande, PIQA), domain (MedQA, LegalBench, FinanceBench), multimodal (MMMU, MathVista, ChartQA, DocVQA), games (Epoch Chess Puzzles), over-refusal (XSTest, OR-Bench-Hard-1K), HoloIO protocol families (11). Index grows from Epoch hub + HF benchmark-tagged datasets.
+- Every row reports four numbers both sides: score, USD cost per item (and per correct item), tokens in/out per item, time to done (p50/p95). Cadence: light rows each cycle; agent rows per published rung/listed specialist.
+- Not yet built: suite runner / bench endpoint rpc.holosol.xyz/holoio/v1/bench and streaming cairns are design targets; only /holoio/v1/run is live.
+
+## 33. Folding in SPEC v0.40 (SPEC_v0.40.md) — never pay frontier API fees
+
+- Swarm never pays frontier API fees (Stacc, Dec 17). Frontier side of each row comes only from published numbers: suite public leaderboard first, then Epoch AI Benchmarking Hub, then lab model card.
+- Each frontier cell cites source URL, date, harness settings; row with no published frontier score is listed as unmatched, not scored. Different harness/shot count noted; HoloIO also runs that published setting.
+- Frontier cost/tokens/time to done from published measurements (leaderboard cost column or independent public measurement like Artificial Analysis), never our own paid calls; list price used only where published token count exists.
