@@ -902,7 +902,9 @@ a { color: var(--accent-2); }
     else if (mode === "cheap") hintEl.textContent = "Cheap: HoloIO graph chat helper. " + paidHint;
     else if (mode.indexOf("model:") === 0) {
       var id = mode.slice(6);
-      hintEl.textContent = "HoloIO " + id + ": byte task model with signed receipt (task hex or JSON). Plain chat routes to the HoloIO chat helper. " + paidHint;
+      var mm = holoModels.find(function (x) { return x.id === id; });
+      if (isGraphChat(mm)) hintEl.textContent = "Chat model " + id + " (graph-discovered). " + paidHint;
+      else hintEl.textContent = "HoloIO " + id + ": byte task model with signed receipt (task hex or JSON). " + paidHint;
     }
     if (typeof renderModelSheet === "function") renderModelSheet();
   }
@@ -929,12 +931,12 @@ a { color: var(--accent-2); }
     });
     var modelWrap = $("modelOptions");
     modelWrap.replaceChildren();
-    holoModels.forEach(function (m) {
-      var isHelper = m.helper === true || m.id === "holoio-chat" || m.id === "holoio-vision";
-      if (isHelper) {
-        modelWrap.appendChild(modelOption("model:" + m.id, m.id, (m.id === "holoio-vision" ? "HoloIO graph vision helper - free" : "HoloIO graph chat helper - free"), "Graph", "green"));
+    var ordered = holoModels.slice().sort(function (a, b) { return (isGraphChat(b) ? 1 : 0) - (isGraphChat(a) ? 1 : 0); });
+    ordered.forEach(function (m) {
+      if (isGraphChat(m)) {
+        modelWrap.appendChild(modelOption("model:" + m.id, m.id, "Graph-discovered chat model - 2 credits per reply", "Chat", "green"));
       } else {
-        modelWrap.appendChild(modelOption("model:" + m.id, m.id, "Byte task model - task hex/JSON gets signed receipt; plain chat uses helper", "HoloIO", "green"));
+        modelWrap.appendChild(modelOption("model:" + m.id, m.id, (m.domain || "HoloIO") + " - byte task model with signed receipt", String(m.domain || "HoloIO").slice(0, 12), "green"));
       }
     });
   }
@@ -1359,22 +1361,26 @@ a { color: var(--accent-2); }
     return out.slice(-16);
   }
 
+  function isGraphChat(m) {
+    return Boolean(m && (m.domain === "chat" || m.chat === true || /\/v1\/chat\/completions\/?$/.test(String(m.endpoint || "")) || m.helper === true || m.id === "holoio-chat" || m.id === "holoio-vision"));
+  }
   function pickRequestSpec(conv, regen) {
     if (!chatKey) return { kind: "need_key" };
     if (credits !== null && credits < 2) return { kind: "no_credits" };
-    var hasHelper = holoModels.some(function (m) { return m.helper || /helper/.test(String(m.domain || "")) || m.holoio_id === "holoio-chat" || /cloudflare/.test(String(m.id || "")) || m.id === "holoio-chat" || m.id === "holoio-vision"; });
-    if (hasHelper) {
+    var chats = holoModels.filter(isGraphChat);
+    if (chats.length) {
       if (mode.indexOf("model:") === 0) {
         var mid0 = mode.slice(6);
-        if (mid0 === "holoio-vision" || /vision/.test(mid0)) return { kind: "chat-paid", model: "holoio-vision" };
+        if (chats.some(function (m) { return m.id === mid0 || m.holoio_id === mid0; })) return { kind: "chat-paid", model: mid0 };
       }
-      return { kind: "chat-paid", model: "holoio-chat" };
+      var preferred = chats.find(function (m) { return /qwen4/i.test(String(m.id || "")) || /qwen4/i.test(String(m.model || "")); }) || chats[0];
+      return { kind: "chat-paid", model: preferred.id };
     }
     if (mode.indexOf("model:") === 0) {
       var mid = mode.slice(6);
       if (/^holoio/i.test(mid) && holoModels.some(function (m) { return m.id === mid; })) return { kind: "holoio", model: mid };
     }
-    var proto = holoModels.filter(function (m) { return !m.helper && !/helper/.test(String(m.domain || "")) && m.id !== "holoio-chat" && m.id !== "holoio-vision"; });
+    var proto = holoModels.filter(function (m) { return !isGraphChat(m); });
     if (proto.length) return { kind: "holoio", model: proto[0].id };
     return { kind: "holoio", model: "holoio-2" };
   }

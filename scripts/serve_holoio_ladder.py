@@ -8,6 +8,7 @@ no peft dependency, and reports model/adapter sha256 in every response.
 """
 from __future__ import annotations
 import argparse, hashlib, json, os, pathlib, sys, threading, time
+import numpy as np
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +23,7 @@ from holoio.corpus import prompt_for
 
 LOCK = threading.Lock()
 T0 = time.time()
-STATE = {"holoio": {}, "specialists": {}, "specialist_base": None, "tok": None, "active_store": None, "specialist_index": {}, "pending_models": {}}
+STATE = {"holoio": {}, "specialists": {}, "specialist_base": None, "tok": None, "active_store": None, "specialist_index": {}, "pending_models": {}, "arrow_router": None, "arrow_modules": {}, "arrow_info": {}}
 
 
 def file_sha(path: str) -> str:
@@ -109,6 +110,13 @@ class MultiLoRALinear(torch.nn.Module):
         self.module_name = module_name
 
     def forward(self, x):
+        cap = self.store.get("capture")
+        if cap is not None:
+            try:
+                with torch.no_grad():
+                    cap[self.module_name] = x.detach().float().reshape(-1, x.shape[-1]).mean(0).cpu().numpy()
+            except Exception:
+                pass
         y = torch.nn.functional.linear(x, self.weight, self.bias)
         active = self.store.get("active")
         if active and active in self.store["adapters"]:
@@ -120,7 +128,7 @@ class MultiLoRALinear(torch.nn.Module):
         return y
 
 
-def load_specialists(base_id: str, adapter_root: str, device: torch.device):
+def load_specialists(base_id: str, adapter_root: str, device: torch.device, general_root: str = ""):
     os.environ.setdefault("USE_HUB_KERNELS", "0")
     from transformers import AutoTokenizer, AutoModelForCausalLM
     root = pathlib.Path(adapter_root)
@@ -158,16 +166,19 @@ def load_specialists(base_id: str, adapter_root: str, device: torch.device):
         if isinstance(orig, torch.nn.Linear):
             setattr(parent, child, MultiLoRALinear(orig, store, name))
     from safetensors.numpy import load_file as st_load
+    raw_ab = {}
     for cat, (cdir, man) in manifests.items():
         sf = cdir / "adapter.safetensors"
         if not sf.exists():
             continue
         tensors = st_load(str(sf))
         entries = {}
+        raw_ab[cat] = {}
         for n in man.get("modules", []):
             key = n.replace(".", "/")
             ka, kb = key + ".a", key + ".b"
             if ka in tensors and kb in tensors:
+                raw_ab[cat][n] = (tensors[ka].astype(np.float64), tensors[kb].astype(np.float64))
                 a = torch.from_numpy(tensors[ka]).float().to(device); b = torch.from_numpy(tensors[kb]).float().to(device)
                 entries[n] = (a, b, float(man.get("scale", 2.0)))
         store["adapters"][cat] = entries
@@ -182,6 +193,46 @@ def load_specialists(base_id: str, adapter_root: str, device: torch.device):
     STATE["specialist_base"] = model
     STATE["tok"] = tok
     STATE["active_store"] = store
+    # ---- Arrow router prototypes from real adapter A/B (with optional GenKnowSub) ----
+    try:
+        from swarm.router import Expert, ArrowRouter
+        modules = sorted(wrap_names)
+        midx = {n: i for i, n in enumerate(modules)}
+        gen_layers = None; used_gks = False
+        if general_root:
+            gp = pathlib.Path(general_root)
+            gman_p = gp / "manifest.json"; gsf = gp / "adapter.safetensors"
+            if gman_p.exists() and gsf.exists():
+                gman = json.loads(gman_p.read_text()); gt = st_load(str(gsf))
+                gen_layers = {}
+                for n in gman.get("modules", []):
+                    if n not in midx: continue
+                    key = n.replace(".", "/"); ka, kb = key + ".a", key + ".b"
+                    if ka in gt and kb in gt:
+                        gen_layers[midx[n]] = (gt[ka].astype(np.float64), gt[kb].astype(np.float64))
+                used_gks = bool(gen_layers)
+                print(json.dumps({"event": "arrow_general_loaded", "modules": len(gen_layers or {}), "sha": gman.get("adapter_sha256")}), flush=True)
+        exps = []
+        for cat, (cdir, man) in manifests.items():
+            ab = raw_ab.get(cat, {})
+            layers = {}
+            for n, (A, B) in ab.items():
+                if n in midx: layers[midx[n]] = (A, B)
+            if not layers: continue
+            verified = bool(man.get("verified", man.get("improved", True)))
+            ev = man.get("eval_after") or {}
+            trust = float(ev.get("acc", 1.0)) if isinstance(ev, dict) else 1.0
+            exps.append(Expert(id=cat, layers=layers, verified=verified, trust=max(0.0, trust), domain=cat))
+        router = ArrowRouter(exps, general_layers=gen_layers if used_gks else None, gks=used_gks, top_k=1, temperature=0.25, use_trust=True)
+        STATE["arrow_router"] = router
+        STATE["arrow_modules"] = midx
+        STATE["arrow_info"] = {"ready": bool(router.active_ids), "method": "arrow+genknowsub+trust" if used_gks else "arrow+trust",
+                               "gks": used_gks, "experts": list(router.active_ids), "gated": list(router.gated_ids),
+                               "modules": len(modules), "general_root": general_root}
+        print(json.dumps({"event": "arrow_router_ready", **STATE["arrow_info"]}), flush=True)
+    except Exception as e:
+        STATE["arrow_info"] = {"ready": False, "error": type(e).__name__ + ": " + str(e)[:240]}
+        print(json.dumps({"event": "arrow_router_err", **STATE["arrow_info"]}), flush=True)
 
 
 def gen_specialist(category: str, prompt: str, max_new_tokens: int = 32) -> dict:
@@ -208,6 +259,60 @@ def gen_specialist(category: str, prompt: str, max_new_tokens: int = 32) -> dict
         "output": tok.decode(out[0][plen:], skip_special_tokens=True).strip(),
         "base": STATE["specialist_base_id"],
         "adapter_sha256": STATE["specialist_index"][category]["adapter_sha256"],
+    }
+
+
+def arrow_route(prompt: str, top_k: int = 1) -> dict:
+    router = STATE.get("arrow_router")
+    if router is None or not router.active_ids:
+        raise ValueError("arrow router not ready: " + json.dumps(STATE.get("arrow_info", {}))[:200])
+    tok = STATE["tok"]; model = STATE["specialist_base"]; store = STATE["active_store"]
+    if getattr(tok, "chat_template", None):
+        text = tok.apply_chat_template([{"role": "user", "content": prompt}], tokenize=False, add_generation_prompt=True)
+    else:
+        text = prompt + "\n"
+    device = next(model.parameters()).device
+    enc = tok(text, return_tensors="pt", truncation=True, max_length=1024).to(device)
+    cap = {}
+    prev = store.get("capture"); store["capture"] = cap
+    try:
+        with torch.inference_mode():
+            model(**enc)
+    finally:
+        store["capture"] = prev
+    mods = STATE.get("arrow_modules", {})
+    acc = {eid: [] for eid in router.active_ids}
+    layer_decisions = {}
+    for name, layer_idx in mods.items():
+        x = cap.get(name)
+        if x is None:
+            continue
+        scores = router.score_layer(x, layer_idx)
+        dec = router.route_layer(x, layer_idx)
+        layer_decisions[name] = {"expert": dec.expert_ids[0], "weight": float(dec.weights[0])}
+        for eid, s in scores.items():
+            acc[eid].append(float(s))
+    raw_scores = {eid: (float(np.mean(v)) if v else 0.0) for eid, v in acc.items()}
+    eff = {eid: raw_scores[eid] * float(router.trust_vector[router._index[eid]]) for eid in router.active_ids}
+    ordered = sorted(eff.items(), key=lambda kv: (-kv[1], kv[0]))
+    k = max(1, min(int(top_k), len(ordered)))
+    sel = ordered[:k]
+    mx = max(v for _, v in sel) if sel else 0.0
+    exps = [float(np.exp((v - mx) / router.temperature)) for _, v in sel]
+    tot = sum(exps) or 1.0
+    weights = {sel[i][0]: exps[i] / tot for i in range(len(sel))}
+    return {
+        "chosen": sel[0][0] if sel else None,
+        "weights": weights,
+        "scores": {eid: round(v, 8) for eid, v in ordered},
+        "raw_arrow_scores": {eid: round(v, 8) for eid, v in raw_scores.items()},
+        "trust": {eid: float(router.trust_vector[router._index[eid]]) for eid in router.active_ids},
+        "gated": list(router.gated_ids),
+        "modules_used": len([n for n in mods if n in cap]),
+        "method": "arrow+genknowsub+trust" if router.gks else "arrow+trust",
+        "gks": bool(router.gks),
+        "base": STATE.get("specialist_base_id"),
+        "layer_choices": layer_decisions,
     }
 
 
@@ -241,6 +346,7 @@ class Handler(BaseHTTPRequestHandler):
                 "holoio_models": sorted(STATE["holoio"]), "pending_models": sorted(STATE["pending_models"]),
                 "specialists": sorted(STATE["specialist_index"]),
                 "specialist_base": STATE.get("specialist_base_id"),
+                "arrow": STATE.get("arrow_info"),
             })
         elif path == "/models":
             self._send(200, {
@@ -248,13 +354,24 @@ class Handler(BaseHTTPRequestHandler):
                 "specialists": [STATE["specialist_index"][k] for k in sorted(STATE["specialist_index"])],
             })
         elif path == "/specialists":
-            self._send(200, {"base": STATE.get("specialist_base_id"), "specialists": [STATE["specialist_index"][k] for k in sorted(STATE["specialist_index"])]})
+            self._send(200, {"base": STATE.get("specialist_base_id"), "specialists": [STATE["specialist_index"][k] for k in sorted(STATE["specialist_index"])], "arrow": STATE.get("arrow_info")})
+        elif path == "/route":
+            try:
+                from urllib.parse import parse_qs, urlparse
+                qs = parse_qs(urlparse(self.path).query)
+                prompt = (qs.get("prompt") or [""])[0]
+                if not prompt:
+                    raise ValueError("prompt query required; POST JSON {prompt}")
+                res = arrow_route(prompt, top_k=int((qs.get("top_k") or [1])[0]))
+                self._send(200, res)
+            except Exception as e:
+                self._send(400, {"error": f"{type(e).__name__}: {e}"})
         else:
             self._send(404, {"error": "not found"})
 
     def do_POST(self):
         path = self.path.split("?", 1)[0]
-        if path not in ("/run", "/specialist"):
+        if path not in ("/run", "/specialist", "/route"):
             return self._send(404, {"error": "not found"})
         try:
             n = int(self.headers.get("content-length", "0"))
@@ -285,13 +402,30 @@ class Handler(BaseHTTPRequestHandler):
                 })
             except Exception as e:
                 self._send(400, {"error": f"{type(e).__name__}: {e}"})
+        elif path == "/route":
+            try:
+                prompt = str(req.get("prompt") or "")
+                if not prompt:
+                    raise ValueError("prompt required")
+                res = arrow_route(prompt, top_k=int(req.get("top_k", 1)))
+                self._send(200, res)
+            except Exception as e:
+                self._send(400, {"error": f"{type(e).__name__}: {e}"})
         else:
             try:
                 category = str(req.get("specialist") or req.get("category") or "").split("/")[-1]
                 prompt = str(req["prompt"])
                 max_new = int(req.get("max_new_tokens", 32))
+                route_res = None
+                if category in ("", "auto", "arrow", "auto:arrow", "any"):
+                    route_res = arrow_route(prompt, top_k=1)
+                    category = route_res["chosen"]
+                    if not category:
+                        raise ValueError("arrow routed no category")
                 with LOCK:
                     res = gen_specialist(category, prompt, max_new)
+                if route_res is not None:
+                    res = dict(res); res["routed_by"] = "arrow"; res["route"] = route_res
                 self._send(200, res)
             except Exception as e:
                 self._send(400, {"error": f"{type(e).__name__}: {e}"})
@@ -304,6 +438,7 @@ def main():
     ap.add_argument("--model", action="append", default=[], help="name=path checkpoint")
     ap.add_argument("--specialist-base", default="")
     ap.add_argument("--specialist-adapters", default="")
+    ap.add_argument("--general-adapter", default="")
     a = ap.parse_args()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(json.dumps({"event": "start", "device": str(device), "models": a.model, "specialist_base": a.specialist_base, "specialist_adapters": a.specialist_adapters}), flush=True)
@@ -334,7 +469,7 @@ def main():
     if a.specialist_base and a.specialist_adapters:
         STATE["specialist_base_id"] = a.specialist_base
         try:
-            load_specialists(a.specialist_base, a.specialist_adapters, device)
+            load_specialists(a.specialist_base, a.specialist_adapters, device, general_root=a.general_adapter)
         except Exception as e:
             print(json.dumps({"event": "specialist_load_err", "err": type(e).__name__ + ": " + str(e)[:300]}), flush=True)
     print(json.dumps({"event": "ready", "port": a.port, "holoio": sorted(STATE["holoio"]), "specialists": sorted(STATE["specialist_index"])}), flush=True)
