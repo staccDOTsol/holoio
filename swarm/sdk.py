@@ -84,6 +84,9 @@ __all__ = [
     "verify_manifest",
     "compute_eval",
     "compute_fingerprint",
+    "graph_models",
+    "arrow_route",
+    "fetch_pricing",
 ]
 
 STATE_SCHEMA = "holoio-swarm-sdk-state/1"
@@ -1655,3 +1658,32 @@ class HoloClient:
         }
         self._append_event(state, job, "serve", "ok", detail)
         return ctx
+
+
+# ---------------------------------------------------------------------------
+# Live graph helpers (registry models, Arrow route, bonding-curve pricing)
+# ---------------------------------------------------------------------------
+
+def graph_models(registry: str = "https://rpc.holosol.xyz", timeout: float = 20.0) -> dict:
+    """Fetch the live availability-driven graph manifest (/v1/models)."""
+    import json as _json, urllib.request as _u
+    req = _u.Request(registry.rstrip("/") + "/v1/models", headers={"accept": "application/json", "user-agent": "holoio-sdk/1"})
+    with _u.urlopen(req, timeout=timeout) as r:
+        return _json.loads(r.read().decode("utf-8", "replace"))
+
+
+def arrow_route(prompt: str, pod: str = "https://n3vx92vid6irhx-19123.proxy.runpod.net", top_k: int = 2, timeout: float = 30.0) -> dict:
+    """Route a prompt through the live Arrow two-hop specialist router."""
+    import json as _json, urllib.request as _u
+    body = _json.dumps({"prompt": prompt, "top_k": top_k}).encode()
+    req = _u.Request(pod.rstrip("/") + "/route", data=body, headers={"content-type": "application/json", "accept": "application/json", "user-agent": "holoio-sdk/1"})
+    with _u.urlopen(req, timeout=timeout) as r:
+        return _json.loads(r.read().decode("utf-8", "replace"))
+
+
+def fetch_pricing(registry: str = "https://rpc.holosol.xyz", timeout: float = 20.0) -> dict:
+    """Fetch live scoped bonding-curve price quotes from the registry."""
+    import json as _json, urllib.request as _u
+    req = _u.Request(registry.rstrip("/") + "/holoio/v1/pricing", headers={"accept": "application/json", "user-agent": "holoio-sdk/1"})
+    with _u.urlopen(req, timeout=timeout) as r:
+        return _json.loads(r.read().decode("utf-8", "replace"))
