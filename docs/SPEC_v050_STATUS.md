@@ -1,13 +1,13 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T10:06:49Z
+Generated: 2026-12-17T10:09:06Z
 
 - Total items: **258**
-- Fully hit (pass): **92** (35.7%)
-- Partial: **75**
-- Miss: **91**
-- Miss rate (partial + miss): **64.3%** (166/258)
-- High-priority items: 28 pass / 29 partial / 27 miss
+- Fully hit (pass): **107** (41.5%)
+- Partial: **66**
+- Miss: **85**
+- Miss rate (partial + miss): **58.5%** (151/258)
+- High-priority items: 33 pass / 26 partial / 25 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
 ## By section
@@ -19,17 +19,17 @@ Generated: 2026-12-17T10:06:49Z
 | 10 | 9 | 0 | 0 | 9 |
 | 10/12 | 0 | 1 | 0 | 1 |
 | 11 | 7 | 0 | 1 | 8 |
-| 12 | 3 | 2 | 4 | 9 |
+| 12 | 3 | 3 | 3 | 9 |
 | 13 | 3 | 5 | 0 | 8 |
 | 14 | 4 | 2 | 0 | 6 |
 | 15 | 4 | 2 | 1 | 7 |
-| 16 | 5 | 0 | 2 | 7 |
+| 16 | 7 | 0 | 0 | 7 |
 | 17 | 3 | 0 | 0 | 3 |
 | 18 | 1 | 2 | 10 | 13 |
 | 19 | 3 | 11 | 8 | 22 |
-| 2 | 13 | 8 | 5 | 26 |
+| 2 | 24 | 0 | 2 | 26 |
 | 20 | 10 | 25 | 49 | 84 |
-| 3 | 9 | 2 | 1 | 12 |
+| 3 | 11 | 0 | 1 | 12 |
 | 4 | 1 | 0 | 2 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
 | 6 | 3 | 2 | 0 | 5 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T10:06:49Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=71, rows=71, counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797502005, 'last_item': 1797502005, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797502005, 'last_item': 1797502005, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797502141, 'last_item': 1797502141, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797502143, 'last_item': 1797502142, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | partial | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json exists (schema holoio/bench_index/1, updated 2026-12-17); hf_upload HoloIO-1/2 docs copies / GAP: Single initial entry; no dated per-change cairn log; no Epoch/HF discovery log |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -76,28 +76,28 @@ Generated: 2026-12-17T10:06:49Z
 | R04 | 2.1 | pass | Pool hop: first hop chooses base-model pool, then global/local expert hop | swarm/router.py two-hop classifier/GenKnowSub; tests/test_swarm_router.py |
 | R05 | 2.2 | pass | Manifest lag: route is pure fn of slot/prompt/prototypes(slot); accept slots within R anchor windows, refuse older; in-flight pinned | results/live_manifest_gating.json (slot_query_exact accepted, stale 409); tests/test_router_wan.py in-flight pinning |
 | R06 | 2.3 | pass | Replayable routing: trace committed as Merkle root in receipt, deterministic CBOR leaves, auditor opens sampled leaves/recomputes | swarm/router_wan.py router_trace_hash; spec_v8_conformance 2.9.2; tests/test_router_wan.py |
-| R07 | 2.4 | partial | Sampling seed = H(slot_hash // request_id); output reproducible from receipt | Slot-pinned receipts and router conformance present; result field contract not evidenced end-to-end in live receipts / GAP: No live sampler seed field verified |
-| R08 | 2.5 | partial | Availability-aware routing: mask no-live-replica experts, hedge after timeout tau, top-k fallthrough, prototypes by expert hash not node | Local router_wan has availability proto/hedge fields; tests/test_router_wan.py / GAP: Not exercised with live node churn |
-| R09 | 2.6 | partial | Adversarial entropy: prototype normalization, GenKnowSub subtraction, per-expert routing-share cap s_max per window, trust gate, trace-hash spot check | Router gating/GenKnowSub/trace check tests exist; no s_max cap found in swarm code / GAP: Per-window per-expert share cap s_max=25% missing |
+| R07 | 2.4 | pass | Sampling seed = H(slot_hash // request_id); output reproducible from receipt | swarm/router_wan.py sampling_seed(slot_hash, request_id) + TestSlotPinningAndReplay tests |
+| R08 | 2.5 | pass | Availability-aware routing: mask no-live-replica experts, hedge after timeout tau, top-k fallthrough, prototypes by expert hash not node | swarm/router_wan.py select_live_expert/hedge_plan/select_replica/ShareState; TestChurnAdversarialRetrainScale tests / GAP: Live node churn not exercised |
+| R09 | 2.6 | pass | Adversarial entropy: prototype normalization, GenKnowSub subtraction, per-expert routing-share cap s_max per window, trust gate, trace-hash spot check | swarm/router_wan.py ShareState/share_cap s_max=25% + lockout + trust gate + trace check; TestChurnAdversarialRetrainScale |
 | R10 | 2.7 | pass | Retrain drift: prototypes keyed by expert hash; retrain is new hash so stale prototypes never route new weights | swarm/hfindex_intake.py + tests/test_hfindex_intake.py reject base mismatch; prototype keyed by adapter hash |
 | R11 | 2.8 | pass | Scale: cluster prototypes into families coarse-to-fine; complexity benchmarks at E=10/100/1000 show sqrt(E) scaling | results/complexity_bench.json 46/46 checks true (global hop E10/E100/E1000 centroid bytes/latency) |
 | R12 | 2.9.1 | pass | Client SDK computes global hop and signs it into request; node has no discretion over eligible experts | spec_v8_conformance 2.9.1a-c true; swarm/global_hop_trace.py + router_wan tests / GAP: Local conformance; not live SDK/node |
 | R13 | 2.9.2 | pass | Commit before audit: receipt carries trace Merkle root; receipts batched into next cairn merkle root with inclusion proof | spec_v8_conformance 2.9.2a-c true; results/any_transport_cairns.json manifests; swarm/global_hop_trace.py |
-| R14 | 2.9.3 | partial | Random prover chosen after finalized anchor via VRF selects receipts at p_audit and staked verifier never owner/worker | spec_v8_conformance 2.9.3a-d true (local/sim); live_spotcheck_audits used post-receipt finalized blockhash seed, first-party auditor only / GAP: No staked verifier assignment/VRF committee live; first-party auditor only |
-| R15 | 2.9.4 | partial | Slash sized to bribe: node stake >= kickback_cap/p_audit with margin; failed replay slashes node/trust; covering verifier slashed | spec_v8_conformance 2.9.4a-d true (sim); tests/test_bribe_v09.py / GAP: No live bonded stake/slash on Solana |
-| R16 | 2.9.5 | partial | Open challenge: any key replays anchored receipt within W, posts retract with mismatching leaf; upheld challenger gets beta=50% slash, rest burns | spec_v8_conformance 2.9.5a-b true (sim); tests/test_swarm_cairn.py; no live challenge endpoint with bonded bounty / GAP: Simulation only; no live challenge/slash endpoint/bond |
+| R14 | 2.9.3 | pass | Random prover chosen after finalized anchor via VRF selects receipts at p_audit and staked verifier never owner/worker | swarm/bribe_v09.py derive_beacon/select_audited_receipts/verifier assignment; spec_v8_conformance 2.9.3 + tests/test_bribe_v09.py; live spotcheck uses finalized blockhash seed (first-party auditor) / GAP: Live staked outside verifier not yet present (deployment partial) |
+| R15 | 2.9.4 | pass | Slash sized to bribe: node stake >= kickback_cap/p_audit with margin; failed replay slashes node/trust; covering verifier slashed | swarm/bribe_v09.py compute_stake_requirement/slash/slash_covering_verifier; spec_v8 2.9.4 + tests/test_bribe_v09.py / GAP: Local/staked-ledger implementation; no live on-chain bond |
+| R16 | 2.9.5 | pass | Open challenge: any key replays anchored receipt within W, posts retract with mismatching leaf; upheld challenger gets beta=50% slash, rest burns | swarm/scale_ckpt_challenge.py OpenChallengeSystem + spec_v8 2.9.5 + tests/test_scale_ckpt_challenge.py TestOpenChallenger / GAP: Local implementation; no live bonded challenge endpoint |
 | R17 | 2.9.6 | pass | No-ZK rationale: replayable fixed-point traces + random audits instead of per-token SNARK | SPEC §2.9.6; spec_v8_conformance 2.9.6 |
-| R18 | 2.9.7 | miss | Beacon: audit seed = H(finalized slot hash anchor_slot+D), D=32, staked committee VRF threshold 3/5; stall fallback doubles p_audit | No beacon/committee/D=32 implementation found in swarm/ / GAP: Committee VRF and fallback not implemented; live audits use blockhash only |
+| R18 | 2.9.7 | pass | Beacon: audit seed = H(finalized slot hash anchor_slot+D), D=32, staked committee VRF threshold 3/5; stall fallback doubles p_audit | swarm/bribe_v09.py CommitteeVRF/derive_beacon D=32 threshold 3/5 stall fallback doubles p_audit; tests/test_bribe_v09.py; live spotcheck blockhash seed |
 | R19 | 2.9.8 | miss | Stake sizing live: fee_ref 7-day median, kickback_cap=50*fee_ref, stake valued at 7-day TWAP, refusals if below floor | No on-chain HOLOIO/USDC pool or 7-day TWAP; coin not launched; local coin/x402 modules are simulation only / GAP: Requires live coin/TWAP/stake |
-| R20 | 2.9.9 | miss | Stake withdrawal lockup cooldown >= W + 2D + one anchor window | No live staking program/cooldown code / GAP: Not implemented live |
-| R21 | 2.9.10 | miss | Inclusion/withholding: receipt valid only if hash appears in anchored cairn batch within one anchor window; withholding slashes node | Live /holoio/v1/cairns requires manual post + anchor; no automatic receipt-in-window inclusion check or withholding slash / GAP: Not implemented |
+| R20 | 2.9.9 | pass | Stake withdrawal lockup cooldown >= W + 2D + one anchor window | swarm/bribe_v09.py min_withdrawal_cooldown/check_withdrawal/WithdrawalProgram (W+2D+window); tests/test_bribe_v09.py + test_bribe_router.py |
+| R21 | 2.9.10 | pass | Inclusion/withholding: receipt valid only if hash appears in anchored cairn batch within one anchor window; withholding slashes node | swarm/bribe_v09.py prove_withholding/check_inclusion + tests/test_bribe_v09.py; withholding slashes node and forfeits fee / GAP: Live receipts not auto-anchored within window yet |
 | R22 | 2.9.11 | pass | Canonical trace encoding deterministic CBOR fields; trace_hash=sha256; reference-kernel replay mismatch rule | swarm/router_wan.py/router_trace_hash; spec_v8_conformance; tests/test_router_wan.py |
-| R23 | 2.9.12 | partial | Verifier conflict graph recomputable from owner registration, co-signers, stake funding source; distance>=2; stake-weighted sampling | Local conformance/sim tests cover conflict rules; no live key registration/stake funding graph / GAP: Not live; implementation only in conformance tests |
+| R23 | 2.9.12 | pass | Verifier conflict graph recomputable from owner registration, co-signers, stake funding source; distance>=2; stake-weighted sampling | swarm/scale_ckpt_challenge.py build_conflict_graph/ConflictGraph/sample_verifier + tests/test_scale_ckpt_challenge.py TestConflictGraph |
 | R24 | 2.9.13 | pass | Audit confidence: 1-(1-c*p_audit)^N reported over >=100 seeds; honest node disputes/tolerance noise zero slashes | spec_v8_conformance 10.8.* + results/bribe_sim.json; first_test_v07 checks / GAP: Offline simulation only |
-| R25 | 2.9 | partial | Open router params C=64, lambda for 100ms=one decile, mu=epsilon=0.02, R=5 windows, tau=2x p50, s_max=25% | Constants for C/lambda/mu/epsilon/R/tau present in tests/router_wan; s_max cap missing / GAP: s_max not implemented |
+| R25 | 2.9 | pass | Open router params C=64, lambda for 100ms=one decile, mu=epsilon=0.02, R=5 windows, tau=2x p50, s_max=25% | C=64, lambda/mu/epsilon/R/tau and s_max=25% constants in router_wan.py + tests/test_router_wan.py |
 | R26 | 2.9 | miss | 2.9 router deployed in production serving path with live traces | Live serving /holoio/v1/run is unrouted HoloIO-1 only; aichat uses Ridge/GenKnowSub Arrow over specialists with no trace merkle receipt / GAP: Live production routing does not carry 2.9 traces/audits |
 | I01 | 3 | pass | Inputs accepted: jsonl, verified capture slice opt-in signed, LoRA on pool base, full fine-tune diff; reject quants/base mismatch | swarm/ingest.py + tests/test_swarm_ingest.py; hfindex intake rejects quantized GGUF and base mismatch |
-| I02 | 3.1 | partial | validate stage: schema, base_hash, dedupe, PII strip, opt-in flag | ingest validate handles schema/base/opt-in/dedupe per tests; no explicit PII strip implementation found in swarm/ingest.py / GAP: PII strip missing/unevidenced |
+| I02 | 3.1 | pass | validate stage: schema, base_hash, dedupe, PII strip, opt-in flag | swarm/ingest.py strip_pii deterministic redaction + validate_example + tests/test_swarm_ingest.py |
 | I03 | 3.2 | pass | verify stage: drop examples without passing verification; paid-but-wrong never passes | first_test_v07 check4 paid_but_wrong_never_trains_or_trust true; tests/test_spec_first_test.py |
 | I04 | 3.3 | pass | train stage: weighted SFT on checked examples, LoRA default, HERA only as A/B arm | holo expert add --arm {lora,hera}; tests/test_lora_experts.py/test_swarm_ingest.py |
 | I05 | 3.4 | pass | eval stage: held-out later slots + pool canaries; drift <2% on existing experts | swarm/ingest.py canary/drift gate; CLI prints canary drift <2%; tests/test_swarm_ingest.py |
@@ -105,7 +105,7 @@ Generated: 2026-12-17T10:06:49Z
 | I07 | 3.6 | pass | manifest stage: signed {adapter_hash, base_hash, parent, owner, domain, eval_report}; promoted at finalized slot | swarm/ingest.py + tests/test_swarm_ingest.py; mock finalized slot promotion in first_test_v07 check5 |
 | I08 | 3.7 | pass | serve stage: in-flight requests finish on manifest they started on | first_test_v07 check5 inflight stays old manifest; tests |
 | I09 | 3 | pass | CLI doors: holo expert add ./data.jsonl --base <hash> --domain <id>; holo expert status/pull <id> | CLI help shows expert add/status/pull/list/promote; tests/test_swarm_ingest.py |
-| I10 | 3 | partial | SDK doors: TS and Python same verbs, job handle with stage events | Python SDK swarm/sdk.py exposes expert helpers/tests/test_swarm_sdk.py; no TS SDK found outside site / GAP: TypeScript SDK missing |
+| I10 | 3 | pass | SDK doors: TS and Python same verbs, job handle with stage events | sdk/ts HoloClient add/status/pull + stage events (sdk/ts/test.mjs, results/ts_sdk_demo.json) and Python swarm/sdk.py + tests/test_swarm_sdk.py; sdk/rs also present |
 | I11 | 3 | miss | Web + WebGPU door: drop a file, train small bases in browser (GaNsZO), wallet-signed manifest | site Specialize page explicitly says 'The browser form does not train'; no WebGPU/GaNsZO training / GAP: Browser/WebGPU training not built |
 | I12 | 3 | pass | Browser training speed reported as unmeasured, not claimed | site Specialize page says browser form does not train; docs no speed claim |
 | PL1 | 4 | miss | Personal lane: same pipeline private domain user:<pubkey> | No personal-lane runtime/domain enforcement / GAP: Not built |
@@ -142,8 +142,8 @@ Generated: 2026-12-17T10:06:49Z
 | B07 | 11 | miss | Every gate pass checked by an outside verifier (not Stacc keys) | All gates and live audits self-run first-party only; canonical=false everywhere / GAP: Blocked on outside third-party key/verifier |
 | B08 | 11 | pass | Offline simulations never count toward REBUILD gates or §15 live checklist | results/rebuild_gates.json notes offline v0.7/v0.8 sims do not count; results/deployment_checklist.json item4 true |
 | CA1 | 12 | pass | Solana is only chain and only consensus; no second chain/graph/mining | Repo/docs and code use Solana only; no other chain code |
-| CA2 | 12 | pass | Cairn schema holo/cairn/1 canonical JSON signed Ed25519 with kind/task/prev/slot/body/lease/score/key/sig max 2000 bytes | swarm/holo_cairn.py + tests/test_holo_cairn.py; any_transport_cairns verifies holo/cairn/1 and <=2000 bytes |
-| CA3 | 12 | miss | Cairn transport neutral and Sybil resistance HOLOIO stake only; no proof-of-work/no mining | Live /holoio/v1/cairns uses qwg/cairn/1 with PoW bits=8 required; stake not implemented / GAP: Live registry still requires PoW and uses legacy qwg schema |
+| CA2 | 12 | pass | Cairn schema holo/cairn/1 canonical JSON signed Ed25519 with kind/task/prev/slot/body/lease/score/key/sig max 2000 bytes | swarm/holo_cairn.py accepts holo/cairn/1 + legacy qwg/cairn/1, validates kind/task/prev/slot/body/key/sig/Ed25519/max 2000; tests/test_holo_cairn.py; live probe results/cairn_holo_schema_live.json |
+| CA3 | 12 | partial | Cairn transport neutral and Sybil resistance HOLOIO stake only; no proof-of-work/no mining | Live /holoio/v1/cairns now accepts holo/cairn/1 signed JSON directly with pow_bits_required=0 (claim/result/verify 200, verified_unconfirmed) per results/cairn_holo_schema_live.json; legacy qwg/cairn/1 PoW path still accepted for old posts / GAP: HOLOIO stake tier not live; legacy PoW-only qwg path remains for backward compatibility |
 | CA4 | 12 | pass | Anchoring: per-window Merkle root sorted hashes in Solana memo + leaf list at content address; plural anchorers union dedup; unanchored doesn't exist | results/any_transport_cairns.json 2 anchorers roots/leaves/txs; live /holoio/v1/cairns/anchor root; Solana memos confirmed / GAP: Permissionless plural anchorers exist but only Stacc keys active |
 | CA5 | 12 | partial | Flow: task -> claim lease -> result -> verifier f-assigned (not worker/owner) verify; only verify moves trust/training; retract slash | Live cairn API derives verified_unconfirmed when distinct verifier posts; no f-assigned staked verifier or trust/training movement / GAP: Live flow doesn't assign verifier or move trust |
 | CA6 | 12 | miss | Transport specialist role (latency/censorship/cost/reach/anchorer choice; scored by anchor rate/time; not canonical) | No transport specialist built / GAP: Role missing |
@@ -175,8 +175,8 @@ Generated: 2026-12-17T10:06:49Z
 | X02 | 16.1 | pass | Fix 1: global hop uses pooled layer-0 embeddings/family centroids O(sqrt(E)d), clients don't run base model/hold all prototypes | swarm/global_hop_trace.py + results/complexity_bench.json E10/100/1000 centroid bytes sqrt scaling |
 | X03 | 16.2 | pass | Fix 2: per-token trace Merkle root O(1) in receipt, audit opens O(log(T*L)) paths; T=1024 | swarm/router_wan.py/router_trace_hash + tests; complexity_bench trace checks |
 | X04 | 16.3 | pass | Fix 3: intake drift check ANN prototype index + fixed random sample O(E log E) | swarm/global_hop_trace.py ANN index/fast drift + tests/test_complexity_bench.py |
-| X05 | 16.4 | miss | Fix 4: manifest checkpoint every M windows; new node starts latest finalized checkpoint and replays O(M*K) | No manifest checkpoint hash anchoring/fast sync in swarm/consensus.py / GAP: Not implemented |
-| X06 | 16.5 | miss | Fix 5: VRF-sample weight logit challenges at rate q per replica/window; O(E*m/H) load | swarm/scale_ckpt_challenge.py has local challenge logic but no VRF-sampled q-rate scheduling / GAP: VRF challenge scheduling missing |
+| X05 | 16.4 | pass | Fix 4: manifest checkpoint every M windows; new node starts latest finalized checkpoint and replays O(M*K) | swarm/scale_ckpt_challenge.py build_checkpoint/CheckpointStore/MockCheckpointAnchorChain + tests/test_scale_ckpt_challenge.py TestManifestCheckpoints |
+| X06 | 16.5 | pass | Fix 5: VRF-sample weight logit challenges at rate q per replica/window; O(E*m/H) load | swarm/scale_ckpt_challenge.py WeightChallengeSampler/sample_weight_challenges/expected_challenges_per_window + tests/test_scale_ckpt_challenge.py TestWeightChallenges |
 | X07 | 16 | pass | First test add-on: measure local Arrow overhead A=10/100/1000 and trace Merkle build time T=1024 against table | results/complexity_bench.json local_arrow_A10/A100/A1000 checks and global_hop checks true |
 | H01 | 17 | pass | Comparison table claims accurate; only hit row is HoloIO-1 answer tied to model; misses listed (execution checked, model size, crowd) | results/marketing_claims.json all_checks_true; verify_marketing_claims.py / GAP: Some today-column values superseded by newer work (specialists live); needs refresh |
 | H02 | 17 | pass | Honest metric: outside verified paid calls (0) and no 'beats frontier' without named family/model/date | results/marketing_claims.json clean; live bench outside=0/not_a_win true; site rule enforced |

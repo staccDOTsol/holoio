@@ -21,6 +21,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 
 CAIRN_SCHEMA = "qwg/cairn/1"
+HOLO_SCHEMA = "holo/cairn/1"
+ACCEPTED_SCHEMAS = (CAIRN_SCHEMA, HOLO_SCHEMA)
 MAX_CAIRN_BYTES = 2000
 KINDS = ("claim", "result", "verify", "handoff", "retract")
 
@@ -62,8 +64,21 @@ def sign_cairn(fields: dict, key: Ed25519PrivateKey) -> dict:
 
 
 def verify_cairn(cairn: dict) -> bool:
-    """Return True iff the object is a well-formed, untampered signed cairn."""
+    """Return True iff the object is a well-formed, untampered signed cairn.
+
+    Accepts both the v0.50 spec schema ``holo/cairn/1`` and the legacy
+    ``qwg/cairn/1`` schema used by older transports.
+    """
     if not isinstance(cairn, dict):
+        return False
+    if cairn.get("schema") not in ACCEPTED_SCHEMAS:
+        return False
+    if cairn.get("kind") not in KINDS:
+        return False
+    for fld in ("task", "prev", "body"):
+        if not isinstance(cairn.get(fld), str) or not cairn.get(fld):
+            return False
+    if not isinstance(cairn.get("slot"), int) or isinstance(cairn.get("slot"), bool):
         return False
     key_hex = cairn.get("key")
     sig_hex = cairn.get("sig")

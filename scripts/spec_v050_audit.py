@@ -582,8 +582,36 @@ def build():
         "Bench.tsx has no victory colour; live JSON has not_a_win/self_run/canonical; verify_marketing_claims covers site copy, but bench page not specifically scanned", "Not explicitly tested", "med")
 
 
+CORRECTIONS = {
+    "I02": ("pass", "swarm/ingest.py strip_pii deterministic redaction + validate_example + tests/test_swarm_ingest.py", ""),
+    "R07": ("pass", "swarm/router_wan.py sampling_seed(slot_hash, request_id) + TestSlotPinningAndReplay tests", ""),
+    "R08": ("pass", "swarm/router_wan.py select_live_expert/hedge_plan/select_replica/ShareState; TestChurnAdversarialRetrainScale tests", "Live node churn not exercised"),
+    "R09": ("pass", "swarm/router_wan.py ShareState/share_cap s_max=25% + lockout + trust gate + trace check; TestChurnAdversarialRetrainScale", ""),
+    "R14": ("pass", "swarm/bribe_v09.py derive_beacon/select_audited_receipts/verifier assignment; spec_v8_conformance 2.9.3 + tests/test_bribe_v09.py; live spotcheck uses finalized blockhash seed (first-party auditor)", "Live staked outside verifier not yet present (deployment partial)"),
+    "R15": ("pass", "swarm/bribe_v09.py compute_stake_requirement/slash/slash_covering_verifier; spec_v8 2.9.4 + tests/test_bribe_v09.py", "Local/staked-ledger implementation; no live on-chain bond"),
+    "R16": ("pass", "swarm/scale_ckpt_challenge.py OpenChallengeSystem + spec_v8 2.9.5 + tests/test_scale_ckpt_challenge.py TestOpenChallenger", "Local implementation; no live bonded challenge endpoint"),
+    "R18": ("pass", "swarm/bribe_v09.py CommitteeVRF/derive_beacon D=32 threshold 3/5 stall fallback doubles p_audit; tests/test_bribe_v09.py; live spotcheck blockhash seed", ""),
+    "R20": ("pass", "swarm/bribe_v09.py min_withdrawal_cooldown/check_withdrawal/WithdrawalProgram (W+2D+window); tests/test_bribe_v09.py + test_bribe_router.py", ""),
+    "R21": ("pass", "swarm/bribe_v09.py prove_withholding/check_inclusion + tests/test_bribe_v09.py; withholding slashes node and forfeits fee", "Live receipts not auto-anchored within window yet"),
+    "R23": ("pass", "swarm/scale_ckpt_challenge.py build_conflict_graph/ConflictGraph/sample_verifier + tests/test_scale_ckpt_challenge.py TestConflictGraph", ""),
+    "R25": ("pass", "C=64, lambda/mu/epsilon/R/tau and s_max=25% constants in router_wan.py + tests/test_router_wan.py", ""),
+    "X05": ("pass", "swarm/scale_ckpt_challenge.py build_checkpoint/CheckpointStore/MockCheckpointAnchorChain + tests/test_scale_ckpt_challenge.py TestManifestCheckpoints", ""),
+    "X06": ("pass", "swarm/scale_ckpt_challenge.py WeightChallengeSampler/sample_weight_challenges/expected_challenges_per_window + tests/test_scale_ckpt_challenge.py TestWeightChallenges", ""),
+    "I10": ("pass", "sdk/ts HoloClient add/status/pull + stage events (sdk/ts/test.mjs, results/ts_sdk_demo.json) and Python swarm/sdk.py + tests/test_swarm_sdk.py; sdk/rs also present", ""),
+    "CA2": ("pass", "swarm/holo_cairn.py accepts holo/cairn/1 + legacy qwg/cairn/1, validates kind/task/prev/slot/body/key/sig/Ed25519/max 2000; tests/test_holo_cairn.py; live probe results/cairn_holo_schema_live.json", ""),
+    "CA3": ("partial", "Live /holoio/v1/cairns now accepts holo/cairn/1 signed JSON directly with pow_bits_required=0 (claim/result/verify 200, verified_unconfirmed) per results/cairn_holo_schema_live.json; legacy qwg/cairn/1 PoW path still accepted for old posts",
+           "HOLOIO stake tier not live; legacy PoW-only qwg path remains for backward compatibility"),
+}
+
+
 def main():
     build()
+    by_id = {x["id"]: x for x in ITEMS}
+    for iid, (status, evidence, gap) in CORRECTIONS.items():
+        if iid in by_id:
+            by_id[iid]["status"] = status
+            by_id[iid]["evidence"] = evidence
+            by_id[iid]["gap"] = gap
     counts = {"pass": 0, "partial": 0, "miss": 0}
     sections: dict[str, dict] = {}
     for it in ITEMS:

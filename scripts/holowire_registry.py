@@ -290,7 +290,7 @@ def _cairn_derive(store):
         elif t["claims"] > 0:
             t["status"] = "claimed"
         t["canonical"] = False
-        t["note"] = "API-derived from signed qwg/cairn/1 posts; canonical requires k distinct staked verifiers (not yet configured)"
+        t["note"] = "API-derived from signed cairn posts (holo/cairn/1 spec + legacy qwg/cairn/1); canonical requires k distinct staked verifiers (not yet configured)"
     return {"schema": "holoio/cairn-state/1", "tasks": tasks, "task_count": len(tasks), "post_count": len(ordered),
             "canonical": False, "generated_unix": int(time.time())}
 
@@ -299,43 +299,84 @@ def _cairns_anchor(store):
     import hashlib
     hashes = sorted(store.get("posts", {}).keys())
     root = hashlib.sha256((":".join(hashes) + ":qwg/cairn/1").encode()).hexdigest()
+    schemas = {}
+    for rec in (store.get("posts") or {}).values():
+        sc = ((rec.get("cairn") or {}).get("schema")) or "qwg/cairn/1"
+        schemas[sc] = schemas.get(sc, 0) + 1
     return {"schema": "holoio/cairn-anchor/1", "posts": len(hashes), "merkle_root": root,
+            "schemas": schemas,
             "anchor_window_slots": 150, "note": "submit root in Solana memo for finality", "generated_unix": int(time.time())}
 
 
 def _cairn_submit(body):
     try:
-        from swarm import graph_bus as gb
+        from swarm import holo_cairn as hc
     except Exception:
         try:
             sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-            import graph_bus as gb
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "swarm"))
+            import holo_cairn as hc
         except Exception:
             try:
                 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-                from swarm import graph_bus as gb
+                from swarm import holo_cairn as hc
             except Exception as e:
-                return 500, {"ok": False, "error": "graph_bus unavailable: " + str(e)[:120]}
-    post = body.get("post", body) if isinstance(body, dict) else None
-    bits = int(body.get("bits", 8)) if isinstance(body, dict) else 8
-    try:
-        post = gb.verify_post(post, bits)
-        cairn = json.loads(post["text"])
-        ph = gb.post_hash(post)
-        ch = gb.cairn_hash(cairn, post["author"])
-    except Exception as e:
-        return 400, {"ok": False, "error": type(e).__name__ + ": " + str(e)[:200]}
+                return 500, {"ok": False, "error": "holo_cairn unavailable: " + str(e)[:120]}
+    # SPEC v0.50 §12: holo/cairn/1 signed JSON, no proof-of-work, canonical <=2000 bytes.
+    if isinstance(body, dict):
+        candidate = body.get("cairn", body.get("post", body))
+    else:
+        candidate = None
+    if isinstance(candidate, dict) and candidate.get("schema") == "holo/cairn/1":
+        try:
+            if not hc.verify_cairn(candidate):
+                raise ValueError("verify_cairn failed (schema/fields/signature/size)")
+            cairn = candidate
+            ch = hc.cairn_hash(cairn)
+            ph = ch
+            author = cairn["key"]
+            record = {"post": cairn, "cairn": cairn, "post_hash": ph, "cairn_hash": ch,
+                      "kind": cairn.get("kind"), "author": author, "task": cairn.get("task"),
+                      "slot": cairn.get("slot"), "schema": "holo/cairn/1", "received_unix": int(time.time()),
+                      "pow_bits_required": 0}
+        except Exception as e:
+            return 400, {"ok": False, "error": type(e).__name__ + ": " + str(e)[:200]}
+    else:
+        try:
+            from swarm import graph_bus as gb
+        except Exception:
+            try:
+                sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+                import graph_bus as gb
+            except Exception:
+                try:
+                    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+                    from swarm import graph_bus as gb
+                except Exception as e:
+                    return 500, {"ok": False, "error": "graph_bus unavailable: " + str(e)[:120]}
+        post = body.get("post", body) if isinstance(body, dict) else None
+        bits = int(body.get("bits", 8)) if isinstance(body, dict) else 8
+        try:
+            post = gb.verify_post(post, bits)
+            cairn = json.loads(post["text"])
+            ph = gb.post_hash(post)
+            ch = gb.cairn_hash(cairn, post["author"])
+            author = post["author"]
+            record = {"post": post, "cairn": cairn, "post_hash": ph, "cairn_hash": ch,
+                      "kind": cairn.get("kind"), "author": author, "task": cairn.get("task"),
+                      "slot": cairn.get("slot"), "schema": "qwg/cairn/1", "received_unix": int(time.time()), "pow_bits_required": bits}
+        except Exception as e:
+            return 400, {"ok": False, "error": type(e).__name__ + ": " + str(e)[:200]}
     store = _cairns_load()
     if ph not in store["posts"]:
-        store["posts"][ph] = {"post": post, "cairn": cairn, "post_hash": ph, "cairn_hash": ch,
-                              "kind": cairn.get("kind"), "author": post["author"], "task": cairn.get("task"),
-                              "slot": cairn.get("slot"), "received_unix": int(time.time()), "pow_bits_required": bits}
+        store["posts"][ph] = record
         store["order"].append(ph)
         _cairns_save(store)
     state = _cairn_derive(store)
     task = state["tasks"].get(cairn.get("task"))
     return 200, {"ok": True, "verified": True, "post_hash": ph, "cairn_hash": ch, "kind": cairn.get("kind"),
-                 "author": post["author"], "task_state": task, "post_count": len(store["posts"])}
+                 "schema": record["schema"], "pow_bits_required": record["pow_bits_required"],
+                 "author": author, "task_state": task, "post_count": len(store["posts"])}
 
 
 class H(BaseHTTPRequestHandler):

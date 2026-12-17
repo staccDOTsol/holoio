@@ -1,0 +1,49 @@
+{
+  "schema": "holoio/cairn-holo-schema-live/1",
+  "task_hash": "dd7be5af3c264c474ff1a81b5ce89afa22bba00d84fea58ee92c3d1ef618761c",
+  "worker_pubkey": "ebbcc7cefada840f9217e270de730d19a13cd571a33c0d15ea94f936c334fb86",
+  "verifier_pubkey": "010ed8977db3d5eb35f642d37310c53288c1241050ae1b206010f18ae805d2cf",
+  "steps": [
+    {
+      "kind": "claim",
+      "http": 200,
+      "ok": true,
+      "schema": "holo/cairn/1",
+      "pow_bits_required": 0,
+      "task_status": "claimed",
+      "post_hash": "339b0bbaf7a1078ea1c8f8e0a8fb0672ff62da298f9dbdf5cbfa204e5299f158"
+    },
+    {
+      "kind": "result",
+      "http": 200,
+      "ok": true,
+      "schema": "holo/cairn/1",
+      "pow_bits_required": 0,
+      "task_status": "result_submitted",
+      "post_hash": "16b799f9a762851b1b9880c29649619f879b4c48d875fa6c421cb24688f97f08"
+    },
+    {
+      "kind": "verify",
+      "http": 200,
+      "ok": true,
+      "schema": "holo/cairn/1",
+      "pow_bits_required": 0,
+      "task_status": "verified_unconfirmed",
+      "post_hash": "2f97ba46b8eaa7a9f2a3a1ac72a7230f97ea2d3a5f8be9355ac9cebf4df1bfd9"
+    }
+  ],
+  "tampered_rejected": true,
+  "task_state": {
+    "status": "verified_unconfirmed",
+    "claims": 1,
+    "results": 1,
+    "verifies": 1,
+    "canonical": false
+  },
+  "post_count": 188,
+  "anchor_schemas": {
+    "holo/cairn/1": 3,
+    "qwg/cairn/1": 185
+  },
+  "all_checks_true": true
+}
