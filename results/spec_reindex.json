@@ -77,9 +77,9 @@
   ],
   "counts": {
     "miss": 22,
-    "partial": 54,
+    "partial": 55,
     "pass": 234,
-    "blocked": 3
+    "blocked": 2
   },
   "fully_hit": 232,
   "hit_rate": 0.7412,
@@ -4990,8 +4990,8 @@
       "section": "21",
       "title": "Disk installer: holoio.install=/dev/nvme0n1 or /dev/sda (or =1 first disk; non-default GRUB install entry) creates GPT 1.5GiB ESP + ext4 HOLOIO_DATA, copies kernel/initramfs, GRUB x86_64-efi; persists /var/lib/holoio + workspace; tested via scripts/e2e_install_test.sh",
       "status": "pass",
-      "evidence": "userland release e2e_install.json all_checks_true: mode blank 6GiB qcow2 /dev/vda, OVMF UEFI q35, esp_label HOLOIO_ESP, data_label HOLOIO_DATA, bootloader EFI/BOOT/BOOTX64.EFI (GRUB x86_64-efi), install_exit_rc_0=true, install_ok=true, installed_boot_all_checks_true=true; repo scripts/e2e_install_test.sh",
-      "gap": "Verified on virtual /dev/vda qcow2 under OVMF UEFI, not physical nvme0n1 or /dev/sda paths; 1.5GiB ESP partition size and persistence of workspace not independently re-inspected beyond install/boot E2E.",
+      "evidence": "userland release e2e_install.json all_checks_true: mode blank 6GiB qcow2 /dev/vda, OVMF UEFI q35, esp_label HOLOIO_ESP, data_label HOLOIO_DATA, bootloader EFI/BOOT/BOOTX64.EFI (GRUB x86_64-efi), install_exit_rc_0=true, install_ok=true, installed_boot_all_checks_true=true; repo scripts/e2e_install_test.sh [2026-12-17 physical ASUS ROG Flow Z13 nvme0n1: verbose GRUB (console=tty0 loglevel=7) -> HoloIO installer local /holoio source fallback -> INSTALL_OK -> poweroff -> booted installed HoloIO autonomous agent loop (user-reported).]",
+      "gap": "Verified on virtual qcow2 under OVMF and physical ASUS ROG Flow Z13 nvme0n1 (user-reported boot); outside third-party replay still absent.",
       "priority": "med",
       "origin": "v0.53-add"
     },
@@ -5000,7 +5000,7 @@
       "section": "21",
       "title": "GPU backend bundle pipeline exists: .github/workflows/gpu.yml + scripts/build_gpu_backend.sh + docs/GPU.md build CUDA/ROCm/Vulkan llama.cpp bundles via GitHub Actions",
       "status": "pass",
-      "evidence": "fetched userland repo .github/workflows/gpu.yml (matrix cuda/rocm/vulkan), scripts/build_gpu_backend.sh (GGML_CUDA/HIPBLAS/VULKAN flags, bundle + backend.json), docs/GPU.md; CPU baseline ISO shipped and E2E verified",
+      "evidence": "fetched userland repo .github/workflows/gpu.yml (matrix cuda/rocm/vulkan), scripts/build_gpu_backend.sh (GGML_CUDA/HIPBLAS/VULKAN flags, bundle + backend.json), docs/GPU.md; CPU baseline ISO shipped and E2E verified [2026-12-17 Vulkan GPU initramfs built locally (not CI artifacts): linux-lts 7.3.9-lts + RADV + llama.cpp-libs Vulkan; QEMU validated.]",
       "gap": "Pipeline/CI artifacts were not downloaded or run in this worker; no GPU-enabled ISO released; docs/GPU.md explicitly says needs matching drivers/firmware and real GPU hardware validation.",
       "priority": "med",
       "origin": "v0.53-add"
@@ -5009,9 +5009,9 @@
       "id": "U25",
       "section": "21",
       "title": "GPU ISO variants: baked matching GPU drivers/firmware + real GPU hardware validation (do not claim GPU ISO validated)",
-      "status": "blocked",
-      "evidence": "userland docs/GPU.md: CUDA/ROCm/Vulkan bundles are cloud builds needing real GPU hardware validation; GPU ISO variants need matching kernel drivers/firmware baked; AGENT_CONTEXT says CPU baseline ISO only verified, GPU ISOs still need baked drivers/firmware + real GPU hardware validation; no GPU ISO in v0.2.0 releases",
-      "gap": "Blocked on real NVIDIA/AMD/Vulkan GPU hardware + driver/firmware baking and validation; no GPU ISO claimed or validated.",
+      "status": "partial",
+      "evidence": "userland docs/GPU.md: CUDA/ROCm/Vulkan bundles are cloud builds needing real GPU hardware validation; GPU ISO variants need matching kernel drivers/firmware baked; AGENT_CONTEXT says CPU baseline ISO only verified, GPU ISOs still need baked drivers/firmware + real GPU hardware validation; no GPU ISO in v0.2.0 releases [2026-12-17 GPU initramfs built: Alpine edge linux-lts 7.3.9-0-lts + amdgpu/gfx1151 firmware (gc_11_5_*) + MT7925 firmware + Mesa RADV 26.3.2 + llama.cpp-libs/llama-completion Vulkan + bwrap /dev/dri binds; QEMU oneshot pass initramfs sha 5fb88bc..., QEMU OVMF GRUB install E2E pass sha cb1818...; real ASUS ROG Flow Z13 (Ryzen AI MAX+ 395 Radeon 8060S gfx1151) installed HoloIO and booted to autonomous agent loop (user-reported). Evidence holoio-userland/results/gpu_vulkan_initramfs_uat.json + results/graph_buy_sell_uat.json.]",
+      "gap": "Real-hardware Vulkan inference not yet benchmarked/proven (installed AMD image predates latest bwrap /dev/dri binds + graph sell code); no GPU ISO release artifact; U25 partial, not pass.",
       "priority": "med",
       "origin": "v0.53-add"
     },
@@ -5243,21 +5243,13 @@
     }
   ],
   "worker_updates": {
-    "updated_utc": "2026-12-17T22:36:12Z",
-    "source": "fleet/20261217/gaps RESULT.md proposed statuses reviewed",
-    "applied_passes": [
-      "K04",
-      "K10"
-    ],
-    "kept_partial": [
-      "G18"
-    ],
-    "evidence_root": "fleet/20261217/gaps",
+    "updated_utc": "2026-12-17T23:16:36Z",
+    "note": "U25 blocked->partial with GPU Vulkan initramfs + real hardware boot evidence; U23 physical nvme0n1 install note; counts updated",
     "counts_after": {
       "miss": 22,
-      "partial": 54,
+      "partial": 55,
       "pass": 234,
-      "blocked": 3
+      "blocked": 2
     }
   }
 }
