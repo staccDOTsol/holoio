@@ -65,3 +65,17 @@ Evidence: results/grpc_conformance.json, scripts/conformance_grpc.py (grpcio 1.8
 - ChatStream yields start chunk (sequence 0), delta chunks, then done chunk with usage, content_sha256, transcript_sha256, receipt.
 - Embed returns deterministic hashing embeddings per input with receipt.
 - hr1 Ed25519 receipt is over canonical JSON payload (or stream transcript), verified against pinned pubkey, and mirrored in trailing metadata `x-holo-receipt`.
+
+## Provider shapes, Gemini Live, files/batches, Bedrock, Vertex (38/38 conformance)
+
+Evidence: results/provider_shapes_conformance.json, scripts/conformance_provider_shapes.py.
+
+- Cohere `/v2/chat`: JSON response `message.content[{type:text}]` with `finish_reason: COMPLETE` and billed/token usage; SSE stream `message-start`, `content-delta`, `message-end`; hr1 receipt.
+- Provider aliases: `/mistral/v1/chat/completions`, `/groq/openai/v1/chat/completions`, `/together/v1/chat/completions`, `/deepseek/chat/completions`, `/xai/v1/chat/completions`, `/openrouter/api/v1/chat/completions` route to the OpenAI-compatible handler for routed HoloIO models.
+- Azure `/openai/deployments/{deployment}/chat/completions?api-version=...` with `api-key: hs_...` header; deployment name becomes default model.
+- Gemini Live API WebSocket at `/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=hs_...`: `setup` -> `setupComplete`; `clientContent` turns -> `serverContent` modelTurn text chunks, `turnComplete`, `usageMetadata`; final message carries `holoio.receipt` over canonical transcript; multi-turn reuse and missing-key error frame tested.
+- OpenAI files + batches: `/v1/files` multipart and JSON upload, list, get, content, delete; `/v1/batches` create (JSONL chat/embeddings lines), retrieve, list, cancel, `output_file_id` JSONL output. Official openai SDK `files.create`, `batches.create`, `batches.retrieve`, `files.content`, `files.delete` pass. Anthropic batches live from earlier work.
+- Gemini files: `/upload/v1beta/files` multipart, `/v1beta/files` JSON upload/list, get, delete. Resumable upload protocol is NOT implemented.
+- AWS Bedrock `/model/{modelId}/converse` JSON and `/converse-stream` AWS eventstream binary frames (`:event-type`, `:content-type`, `:message-type` headers, prelude CRC32 and message CRC32 verified by decoder) with messageStart/contentBlockDelta/contentBlockStop/messageStop/metadata events and transcript hr1 receipt.
+- Vertex `:predict` (instances prompt -> predictions content) and `:generateContent` under `/v1/projects/{project}/locations/{loc}/publishers/google/models/{model}` with hr1 receipts.
+- Cloud shapes accept HoloSol prepaid key bearer/api-key auth rather than AWS SigV4 / Google IAM / Azure Entra. Files and batches are stored in memory on the adapter instance.

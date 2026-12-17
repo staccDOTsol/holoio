@@ -1,0 +1,260 @@
+{
+  "schema": "holoio/provider-shapes-conformance/1",
+  "generated_unix": 1797505925,
+  "checks": {
+    "cohere_chat_json": true,
+    "cohere_chat_receipt": true,
+    "cohere_chat_stream_sse": true,
+    "cohere_chat_stream_receipt": true,
+    "provider_aliases_chat": true,
+    "provider_aliases_receipts": true,
+    "azure_deployments_chat": true,
+    "azure_deployments_receipt": true,
+    "gemini_live_setup_complete": true,
+    "gemini_live_text_turn": true,
+    "gemini_live_receipt": true,
+    "gemini_live_second_turn": true,
+    "gemini_live_missing_key_error": true,
+    "files_multipart_upload": true,
+    "files_multipart_receipt": true,
+    "files_get_meta": true,
+    "files_get_content": true,
+    "batches_create_completed": true,
+    "batches_create_receipt": true,
+    "batches_retrieve": true,
+    "batch_output_jsonl": true,
+    "files_json_upload_and_mixed_batch": true,
+    "openai_sdk_files_batches": true,
+    "openai_sdk_file_delete": true,
+    "gemini_files_upload": true,
+    "gemini_files_receipt": true,
+    "gemini_files_get": true,
+    "gemini_files_json_upload": true,
+    "gemini_files_delete": true,
+    "bedrock_converse_json": true,
+    "bedrock_converse_receipt": true,
+    "bedrock_converse_stream_eventstream": true,
+    "bedrock_converse_stream_receipt": true,
+    "vertex_predict": true,
+    "vertex_predict_receipt": true,
+    "vertex_generate_content": true,
+    "vertex_generate_receipt": true,
+    "new_paths_missing_key_401": true
+  },
+  "details": {
+    "cohere_chat": {
+      "status": 200,
+      "finish_reason": "COMPLETE",
+      "text": "Hello",
+      "usage": {
+        "billed_units": {
+          "input_tokens": 7,
+          "output_tokens": 2
+        },
+        "tokens": {
+          "input_tokens": 7,
+          "output_tokens": 2
+        }
+      },
+      "receipt": true
+    },
+    "cohere_chat_stream": {
+      "status": 200,
+      "events": [
+        "message-start",
+        "content-delta",
+        "message-end"
+      ],
+      "text": "Hello",
+      "receipt": true
+    },
+    "provider_aliases": {
+      "/mistral/v1/chat/completions": {
+        "status": 200,
+        "object": "chat.completion",
+        "text": "Hello",
+        "receipt": true
+      },
+      "/groq/openai/v1/chat/completions": {
+        "status": 200,
+        "object": "chat.completion",
+        "text": "Hello",
+        "receipt": true
+      },
+      "/together/v1/chat/completions": {
+        "status": 200,
+        "object": "chat.completion",
+        "text": "Hello",
+        "receipt": true
+      },
+      "/deepseek/chat/completions": {
+        "status": 200,
+        "object": "chat.completion",
+        "text": "Hello",
+        "receipt": true
+      },
+      "/xai/v1/chat/completions": {
+        "status": 200,
+        "object": "chat.completion",
+        "text": "Hello",
+        "receipt": true
+      },
+      "/openrouter/api/v1/chat/completions": {
+        "status": 200,
+        "object": "chat.completion",
+        "text": "Hello",
+        "receipt": true
+      }
+    },
+    "azure_chat": {
+      "status": 200,
+      "text": "Hello",
+      "receipt": true,
+      "error": null
+    },
+    "gemini_live": {
+      "setup": {
+        "setupComplete": {}
+      },
+      "messages": 1,
+      "text": "Hello",
+      "usage": {
+        "promptTokenCount": 7,
+        "candidatesTokenCount": 2,
+        "totalTokenCount": 9
+      },
+      "receipt": true
+    },
+    "gemini_live_turn2": {
+      "messages": 1,
+      "text": "world",
+      "has_receipt": true
+    },
+    "gemini_live_missing_key": {
+      "error": {
+        "code": "missing_api_key",
+        "message": "Provide key query or Authorization Bearer hs_..."
+      }
+    },
+    "openai_files_multipart": {
+      "status": 200,
+      "file": {
+        "id": "file_6924a5895e364a589c96",
+        "object": "file",
+        "bytes": 373,
+        "created_at": 1797505971,
+        "filename": "batch_in.jsonl",
+        "purpose": "batch",
+        "status": "processed",
+        "status_details": null
+      },
+      "receipt": true
+    },
+    "openai_batch": {
+      "status": 200,
+      "batch": {
+        "id": "batch_a840a93c0af84d87935e",
+        "status": "completed",
+        "output_file_id": "file_36ecedcb030a41fda9d4",
+        "request_counts": {
+          "total": 2,
+          "completed": 2,
+          "failed": 0
+        },
+        "endpoint": "/v1/chat/completions"
+      },
+      "receipt": true
+    },
+    "batch_output": {
+      "status": 200,
+      "lines": 2,
+      "custom_ids": [
+        "r1",
+        "r2"
+      ],
+      "texts": [
+        "alpha",
+        "beta"
+      ]
+    },
+    "mixed_batch": {
+      "json_upload_receipt": true,
+      "batch_status": "completed",
+      "lines": 2,
+      "emb_ok": true,
+      "chat_ok": true
+    },
+    "openai_sdk_files_batches": {
+      "file_id": "file_a13c1e9fcf4048f58bab",
+      "batch_id": "batch_f5da707a223d47b5a13e",
+      "status": "completed",
+      "counts": {
+        "completed": 2,
+        "failed": 0,
+        "total": 2
+      },
+      "output_lines": 2
+    },
+    "gemini_files_upload": {
+      "status": 200,
+      "name": "files/f506c509d7104e84923e",
+      "state": "ACTIVE",
+      "sizeBytes": "18",
+      "receipt": true,
+      "error": null
+    },
+    "bedrock_converse": {
+      "status": 200,
+      "text": "Hello",
+      "stopReason": "end_turn",
+      "usage": {
+        "inputTokens": 7,
+        "outputTokens": 2,
+        "totalTokens": 9
+      },
+      "receipt": true,
+      "holoio": {
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiNDgxYThhMzBkNTQ4N2Y4MmM2ZTdhZjI5ZjZjMDEyOGJiYmI2ZmY2MjZkOWQyMzc0ZmEwNzk0ODBmZDMzZTg5OCIsImYiOiJob2xvLWYvMSIsImlkIjoiM2U1OTVmOTg3MjI4YmY2ZDg1NmVjNGI5NjY2ZmU3M2IxMDZkYjAxMGE5MDcxMzFmZDYyMTMyY2Q2ZjRiNjM4ZCIsImlucHV0X3NoYSI6IjM5MzAyNjQwOWY4MTY0NTM5MTZlMjMwZjVlMTI5NjQzOWE3Y2I2ZGNkZTA0NmFkZDg4YjlmN2U5M2Y0YjZjZDMiLCJraW5kIjoiaW5mZXJlbmNlIiwibW9kZWxfc2hhIjoiMjk1ZGM3ZjQ1OWM5Nzk2Y2RmYzExOTRjOTIwYTY5YTRiMzg0MTRjNDgzNWU4OWNkNDkxNWQwNzQxMTg1MTJlMSIsIm91dHB1dF9zaGEiOiIxODVmOGRiMzIyNzFmZTI1ZjU2MWE2ZmM5MzhiMmUyNjQzMDZlYzMwNGVkYTUxODAwN2QxNzY0ODI2MzgxOTY5IiwicGF5bWVudCI6bnVsbCwic2lnX2FsZyI6ImVkMjU1MTkiLCJzbG90Ijo0ODI1ODQ2NDAsInRzIjoxNzk3NTA2MDA0MDU4LCJ2IjoiaG9sby9yZWNlaXB0LzEiLCJ2ZXJpZmljYXRpb24iOnsicmVmIjpudWxsLCJzdGF0dXMiOiJ1bnZlcmlmaWVkIn19.7pqp3afZoA3FsdRKjoBr1XVaXtet9mUNSmRLME9P17cg4Ibbeff_iGezzPA2za8Q_8OwERY8vLEb6vavVfBhBQ",
+        "creditsCharged": 6,
+        "quoteMicroUsd": 310
+      }
+    },
+    "bedrock_converse_stream": {
+      "status": 200,
+      "ct": "application/vnd.amazon.eventstream",
+      "crc_ok": true,
+      "event_types": [
+        "messageStart",
+        "contentBlockDelta",
+        "contentBlockStop",
+        "messageStop",
+        "metadata"
+      ],
+      "text": "Hello",
+      "usage": {
+        "inputTokens": 7,
+        "outputTokens": 2,
+        "totalTokens": 9
+      },
+      "receipt": true
+    },
+    "vertex_predict": {
+      "status": 200,
+      "text": "Hello",
+      "modelVersion": "holowire-qwen3.5-9b",
+      "receipt": true,
+      "error": null
+    },
+    "vertex_generate": {
+      "status": 200,
+      "text": "Hello",
+      "receipt": true
+    },
+    "missing_key": {
+      "cohere": 401,
+      "files": 401,
+      "bedrock": 401
+    }
+  },
+  "all_checks_true": true
+}

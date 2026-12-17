@@ -26,6 +26,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 try:
@@ -158,7 +159,7 @@ def extract_session(headers) -> str:
     tok = (headers.get("X-Holosol-Session") or headers.get("x-holosol-session") or "").strip()
     if SESSION_RE.match(tok):
         return tok
-    tok = (headers.get("x-api-key") or headers.get("X-Api-Key") or headers.get("x-goog-api-key") or "").strip()
+    tok = (headers.get("x-api-key") or headers.get("X-Api-Key") or headers.get("x-goog-api-key") or headers.get("api-key") or "").strip()
     if SESSION_RE.match(tok):
         return tok
     return ""
@@ -603,6 +604,77 @@ def cosine_sim(a: list[float], b: list[float]) -> float:
 
 def dot_tokens(text: str) -> int:
     return len(re.findall(r"[A-Za-z0-9]+", text or ""))
+
+
+_FILES: dict[str, dict] = {}
+_FILE_CONTENT: dict[str, bytes] = {}
+_BATCHES_OPENAI: dict[str, dict] = {}
+_GEMINI_FILES: dict[str, dict] = {}
+
+
+def parse_multipart(content_type: str, raw: bytes) -> dict:
+    m = re.search(r'boundary="?([^";]+)"?', content_type or "")
+    if not m:
+        return {}
+    boundary = ("--" + m.group(1)).encode()
+    out = {}
+    for part in raw.split(boundary):
+        if not part or part in (b"--", b"--\r\n", b"\r\n"):
+            continue
+        part = part.lstrip(b"\r\n")
+        if part.endswith(b"--"):
+            part = part[:-2]
+        if part.endswith(b"\r\n"):
+            part = part[:-2]
+        if b"\r\n\r\n" not in part:
+            continue
+        hdrs, body = part.split(b"\r\n\r\n", 1)
+        h = hdrs.decode("utf-8", "replace")
+        nm = re.search(r'name="([^"]+)"', h)
+        if not nm:
+            continue
+        fn = re.search(r'filename="([^"]*)"', h)
+        ct = re.search(r'Content-Type:\s*([^\r\n]+)', h, re.I)
+        out[nm.group(1)] = {"filename": fn.group(1) if fn else None, "content": body, "content_type": ct.group(1).strip() if ct else "application/octet-stream"}
+    return out
+
+
+def aws_event_headers(headers: dict) -> bytes:
+    out = b""
+    for k, v in headers.items():
+        kb = k.encode("utf-8"); vb = str(v).encode("utf-8")
+        out += bytes([len(kb)]) + kb + b"\x07" + struct.pack("!H", len(vb)) + vb
+    return out
+
+
+def aws_event_frame(event_type: str, payload: dict) -> bytes:
+    hdrs = aws_event_headers({":event-type": event_type, ":content-type": "application/json", ":message-type": "event"})
+    body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    total = 12 + len(hdrs) + len(body) + 4
+    prelude = struct.pack("!II", total, len(hdrs))
+    prelude_crc = struct.pack("!I", zlib.crc32(prelude) & 0xFFFFFFFF)
+    msg = prelude + prelude_crc + hdrs + body
+    return msg + struct.pack("!I", zlib.crc32(msg) & 0xFFFFFFFF)
+
+
+def store_file(filename: str, purpose: str, data: bytes) -> dict:
+    fid = "file_" + uuid.uuid4().hex[:20]
+    meta = {"id": fid, "object": "file", "bytes": len(data), "created_at": int(time.time()), "filename": filename or "upload.jsonl",
+            "purpose": purpose or "batch", "status": "processed", "status_details": None}
+    _FILES[fid] = meta
+    _FILE_CONTENT[fid] = data
+    return meta
+
+
+def store_gemini_file(display_name: str, mime_type: str, data: bytes) -> dict:
+    fid = uuid.uuid4().hex[:20]
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    meta = {"name": "files/" + fid, "displayName": display_name or ("upload-" + fid[:6]), "mimeType": mime_type or "application/octet-stream",
+            "sizeBytes": str(len(data)), "createTime": now, "updateTime": now, "expirationTime": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 172800)),
+            "sha256Hash": base64.b64encode(hashlib.sha256(data).digest()).decode(), "uri": PUBLIC + "/v1beta/files/" + fid, "state": "ACTIVE"}
+    _GEMINI_FILES[fid] = meta
+    _FILE_CONTENT["gfile_" + fid] = data
+    return meta
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -1290,8 +1362,463 @@ class Handler(BaseHTTPRequestHandler):
             return send_json(obj, "jina-rerank", {"model": model, "query": query, "documents": docs, "top_n": top_n}, model)
         return self._error(404, "Not found", "not_found")
 
+    # ---------------- Gemini Live API (BidiGenerateContent WebSocket) ----------------
+    def _handle_gemini_live_ws(self):
+        key = (self.headers.get("Sec-WebSocket-Key") or "").strip()
+        upgrade = (self.headers.get("Upgrade") or "").lower()
+        if not key or "websocket" not in upgrade:
+            return self._error(426, "WebSocket upgrade required", "upgrade_required")
+        from urllib.parse import parse_qs
+        qs = parse_qs(self.path.split("?", 1)[1]) if "?" in self.path else {}
+        qkey = (qs.get("key") or [""])[0].strip()
+        session0 = qkey if SESSION_RE.match(qkey) else extract_session(self.headers)
+        self.connection.sendall(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + ws_accept_key(key) + "\r\n\r\n").encode())
+        self.close_connection = True
+        model = DEFAULT_MODEL
+        max_tokens = 128
+        try:
+            while True:
+                opcode, payload = self._ws_read_frame()
+                if opcode == 0x8:
+                    self._ws_send_frame(0x8, b"")
+                    break
+                if opcode == 0x9:
+                    self._ws_send_frame(0xA, payload)
+                    continue
+                if opcode != 0x1:
+                    continue
+                try:
+                    msg = json.loads(payload.decode("utf-8"))
+                except Exception as e:
+                    self._ws_send_json({"error": {"code": "invalid_json", "message": str(e)[:120]}})
+                    continue
+                if "setup" in msg:
+                    st = msg.get("setup") or {}
+                    mdl = str(st.get("model") or "")
+                    if mdl.startswith("models/"):
+                        mdl = mdl[len("models/"):]
+                    if mdl:
+                        model = mdl
+                    gc = st.get("generationConfig") or {}
+                    if gc.get("maxOutputTokens"):
+                        max_tokens = int(gc["maxOutputTokens"])
+                    self._ws_send_json({"setupComplete": {}})
+                    continue
+                if "clientContent" in msg:
+                    cc = msg.get("clientContent") or {}
+                    texts = []
+                    for turn in cc.get("turns") or []:
+                        if not isinstance(turn, dict):
+                            continue
+                        for p in turn.get("parts") or []:
+                            if isinstance(p, dict) and isinstance(p.get("text"), str):
+                                texts.append(p["text"])
+                    prompt = "\n".join(texts).strip()
+                    if not prompt:
+                        self._ws_send_json({"error": {"code": "invalid_content", "message": "clientContent text required"}})
+                        continue
+                    if not session0:
+                        self._ws_send_json({"error": {"code": "missing_api_key", "message": "Provide key query or Authorization Bearer hs_..."}})
+                        continue
+                    slot = finalized_slot()
+                    if slot <= 0:
+                        self._ws_send_json({"error": {"code": "receipt_slot_unavailable", "message": "Finalized Solana slot unavailable"}})
+                        continue
+                    up = upstream_chat(session0, model, [{"role": "user", "content": prompt}], max_tokens, None)
+                    if up["status"] != 200:
+                        self._ws_send_json({"error": {"code": "upstream_error", "status": up["status"], "upstream": up.get("json")}})
+                        continue
+                    uj = up["json"]
+                    content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+                    resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+                    usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+                    words = content.split(" ")
+                    pieces = []
+                    for i in range(0, len(words), 6):
+                        piece = " ".join(words[i:i + 6]) + (" " if i + 6 < len(words) else "")
+                        pieces.append(piece)
+                    if not pieces:
+                        pieces = [""]
+                    events = []
+                    for idx, piece in enumerate(pieces):
+                        events.append({"serverContent": {"modelTurn": {"parts": [{"text": piece}]}, "turnComplete": idx == len(pieces) - 1}})
+                    transcript = json.dumps(events, sort_keys=True, separators=(",", ":")).encode()
+                    in_sha = sha256_hex(canonical_json({"model": model, "prompt": prompt, "max_tokens": max_tokens}))
+                    out_sha = sha256_hex(content)
+                    hdr, _ = make_receipt_header(transcript, in_sha, out_sha, model, resolved, slot)
+                    in_tok = int(usage.get("prompt_tokens") or 0)
+                    out_tok = int(usage.get("completion_tokens") or 0)
+                    for idx, ev in enumerate(events):
+                        if idx == len(events) - 1:
+                            ev = dict(ev)
+                            ev["usageMetadata"] = {"promptTokenCount": in_tok, "candidatesTokenCount": out_tok, "totalTokenCount": int(usage.get("total_tokens") or (in_tok + out_tok))}
+                            ev["holoio"] = {"receipt": hdr, "contentSha256": out_sha, "transcriptSha256": sha256_hex(transcript), "model": resolved}
+                        self._ws_send_json(ev)
+                    continue
+                self._ws_send_json({"error": {"code": "unsupported_message", "message": "Send setup or clientContent"}})
+        except (EOFError, ConnectionError, BrokenPipeError, OSError):
+            pass
+        except Exception:
+            pass
+        finally:
+            try:
+                self.connection.close()
+            except Exception:
+                pass
+
+    # ---------------- Cohere native chat ----------------
+    def _handle_cohere_chat(self, req: dict, session: str):
+        model = str(req.get("model") or "command-a-03-2025")
+        raw_msgs = req.get("messages") or []
+        msgs_in = []
+        for m in raw_msgs:
+            if not isinstance(m, dict):
+                continue
+            c = m.get("content")
+            if isinstance(c, list):
+                c = " ".join(str(x.get("text") or "") for x in c if isinstance(x, dict))
+            msgs_in.append({"role": str(m.get("role") or "user"), "content": c if isinstance(c, str) else str(c or "")})
+        sys_parts, conv = normalize_chat_messages(msgs_in)
+        messages = ([{"role": "system", "content": " ".join(sys_parts)}] if sys_parts else []) + conv
+        if not messages:
+            return self._error(400, "messages required", "invalid_messages")
+        max_tokens = int(req.get("max_tokens") or 256)
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._error(503, "Finalized Solana slot unavailable", "receipt_slot_unavailable", "service_unavailable_error")
+        up = upstream_chat(session, model, messages, max_tokens, req)
+        if up["status"] != 200:
+            return self._send(up["status"], json.dumps(up["json"]).encode())
+        uj = up["json"]
+        content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+        resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+        usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+        in_tok = int(usage.get("prompt_tokens") or 0); out_tok = int(usage.get("completion_tokens") or 0)
+        cid = "chat_" + uuid.uuid4().hex[:20]
+        in_sha = sha256_hex(canonical_json({"model": model, "messages": messages}))
+        out_sha = sha256_hex(content)
+        extra = {"X-Holoio-Adapter": "cohere-chat", "X-Aichat-Resolved-Model": resolved}
+        billed = {"billed_units": {"input_tokens": in_tok, "output_tokens": out_tok}, "tokens": {"input_tokens": in_tok, "output_tokens": out_tok}}
+        if req.get("stream"):
+            pieces = []
+            words = content.split(" ")
+            for i in range(0, len(words), 6):
+                pieces.append(" ".join(words[i:i + 6]) + (" " if i + 6 < len(words) else ""))
+            if not pieces:
+                pieces = [""]
+            evs = [("message-start", {"type": "message-start", "id": cid, "delta": {"message": {"role": "assistant", "content": []}}})]
+            for piece in pieces:
+                evs.append(("content-delta", {"type": "content-delta", "id": cid, "delta": {"message": {"content": {"text": piece}}}}))
+            evs.append(("message-end", {"type": "message-end", "id": cid, "delta": {"finish_reason": "COMPLETE", "usage": billed}}))
+            body = "".join("event: " + n + "\ndata: " + json.dumps(o, separators=(",", ":")) + "\n\n" for n, o in evs).encode()
+            hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+            extra["X-Holo-Receipt"] = hdr
+            return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
+        obj = {"id": cid, "message": {"role": "assistant", "content": [{"type": "text", "text": content}]}, "finish_reason": "COMPLETE", "usage": billed}
+        body = json.dumps(obj, separators=(",", ":")).encode()
+        hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+        extra["X-Holo-Receipt"] = hdr
+        return self._send(200, body, extra_headers=extra)
+
+    # ---------------- Files and batches ----------------
+    def _send_signed_json(self, obj: dict, adapter_name: str, in_obj, model: str, slot: int):
+        body = json.dumps(obj, separators=(",", ":")).encode()
+        hdr, _ = make_receipt_header(body, sha256_hex(canonical_json(in_obj)), sha256_hex(body), model, model, slot)
+        return self._send(200, body, extra_headers={"X-Holo-Receipt": hdr, "X-Holoio-Adapter": adapter_name})
+
+    def _handle_multipart_upload(self, path: str, query: str, raw: bytes):
+        from urllib.parse import parse_qs
+        ct = self.headers.get("Content-Type") or ""
+        parts = parse_multipart(ct, raw)
+        session = extract_session(self.headers)
+        if not session:
+            qs = parse_qs(query)
+            qk = (qs.get("key") or [""])[0].strip()
+            if SESSION_RE.match(qk):
+                session = qk
+        if not session:
+            return self._error(401, "Provide Authorization: Bearer hs_... or X-Holosol-Session", "missing_api_key")
+        slot = finalized_slot()
+        filepart = parts.get("file") or next((v for v in parts.values() if v.get("filename")), None)
+        if path == "/v1/files":
+            if not filepart:
+                return self._error(400, "file field required", "invalid_request_error")
+            purpose = (parts.get("purpose") or {}).get("content", b"batch").decode("utf-8", "replace").strip() or "batch"
+            meta = store_file(filepart.get("filename") or "upload.jsonl", purpose, filepart["content"])
+            if slot > 0:
+                return self._send_signed_json(meta, "openai-files", {"filename": meta["filename"], "purpose": purpose, "bytes": meta["bytes"]}, "files", slot)
+            return self._send(200, json.dumps(meta).encode())
+        if path == "/upload/v1beta/files":
+            if not filepart:
+                return self._error(400, "file field required", "invalid_request_error")
+            dn = (parts.get("displayName") or {}).get("content", b"").decode("utf-8", "replace").strip() or filepart.get("filename") or ""
+            meta = store_gemini_file(dn, filepart.get("content_type") or "application/octet-stream", filepart["content"])
+            obj = {"file": meta}
+            if slot > 0:
+                return self._send_signed_json(obj, "google-gemini-files", {"displayName": dn, "bytes": len(filepart["content"])}, "files", slot)
+            return self._send(200, json.dumps(obj).encode())
+        return self._error(404, "Not found", "not_found")
+
+    def _handle_files_batches_json(self, path: str, req: dict, session: str):
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._error(503, "Finalized Solana slot unavailable", "receipt_slot_unavailable", "service_unavailable_error")
+        if path == "/v1/files":
+            content = req.get("content")
+            if isinstance(content, str):
+                data = base64.b64decode(content) if req.get("encoding") == "base64" else content.encode("utf-8")
+            elif isinstance(content, list):
+                data = ("\n".join(json.dumps(x, separators=(",", ":")) for x in content) + "\n").encode("utf-8")
+            else:
+                return self._error(400, "content must be a string, base64, or list of JSON objects", "invalid_request_error")
+            meta = store_file(str(req.get("filename") or "upload.jsonl"), str(req.get("purpose") or "batch"), data)
+            return self._send_signed_json(meta, "openai-files", {"filename": meta["filename"], "purpose": meta["purpose"], "bytes": meta["bytes"]}, "files", slot)
+        if path == "/v1/batches":
+            input_file_id = req.get("input_file_id")
+            if not isinstance(input_file_id, str) or input_file_id not in _FILES:
+                return self._error(404, "input_file_id not found", "not_found")
+            endpoint = str(req.get("endpoint") or "/v1/chat/completions")
+            raw = _FILE_CONTENT[input_file_id].decode("utf-8", "replace")
+            results = []
+            completed = 0
+            failed = 0
+            for line in raw.splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    item = json.loads(line)
+                except Exception:
+                    item = {}
+                cid = str(item.get("custom_id") or uuid.uuid4().hex[:12])
+                url = str(item.get("url") or endpoint)
+                body = item.get("body") if isinstance(item.get("body"), dict) else {}
+                rid = "batch_req_" + uuid.uuid4().hex[:20]
+                if url.endswith("/embeddings"):
+                    inp = body.get("input")
+                    texts = [inp] if isinstance(inp, str) else ([x for x in inp if isinstance(x, str)] if isinstance(inp, list) else [])
+                    dims = max(8, min(int(body.get("dimensions") or 256), 1024))
+                    model = str(body.get("model") or "holoio-embed-hash-256")
+                    data = [{"object": "embedding", "index": i, "embedding": deterministic_embed(t, dims)} for i, t in enumerate(texts)]
+                    tokens = sum(dot_tokens(t) for t in texts)
+                    resp_body = {"object": "list", "data": data, "model": model, "usage": {"prompt_tokens": tokens, "total_tokens": tokens}}
+                    results.append({"id": rid, "custom_id": cid, "response": {"status_code": 200, "request_id": "req_" + uuid.uuid4().hex[:16], "body": resp_body}, "error": None})
+                    completed += 1
+                    continue
+                model = str(body.get("model") or DEFAULT_MODEL)
+                msgs_in = body.get("messages") if isinstance(body.get("messages"), list) else ([{"role": "user", "content": str(body.get("prompt") or "")}] if body.get("prompt") else [])
+                sys_parts, conv = normalize_chat_messages(msgs_in)
+                messages = ([{"role": "system", "content": " ".join(sys_parts)}] if sys_parts else []) + conv
+                up = upstream_chat(session, model, messages, int(body.get("max_tokens") or 256), body)
+                if up["status"] == 200:
+                    uj = up["json"]
+                    content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+                    resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+                    resp_body = {"id": "chatcmpl-" + uuid.uuid4().hex[:20], "object": "chat.completion", "created": int(time.time()), "model": resolved,
+                                 "choices": [{"index": 0, "message": {"role": "assistant", "content": content}, "finish_reason": "stop"}], "usage": uj.get("usage") or {}}
+                    results.append({"id": rid, "custom_id": cid, "response": {"status_code": 200, "request_id": "req_" + uuid.uuid4().hex[:16], "body": resp_body}, "error": None})
+                    completed += 1
+                else:
+                    results.append({"id": rid, "custom_id": cid, "response": {"status_code": up["status"], "request_id": "req_" + uuid.uuid4().hex[:16], "body": up.get("json") or {}}, "error": {"code": "upstream_error", "message": f"upstream HTTP {up['status']}"}})
+                    failed += 1
+            out_data = ("\n".join(json.dumps(r, separators=(",", ":")) for r in results) + "\n").encode("utf-8")
+            out_meta = store_file("batch_output.jsonl", "batch_output", out_data)
+            bid = "batch_" + uuid.uuid4().hex[:20]
+            now = int(time.time())
+            batch = {"id": bid, "object": "batch", "endpoint": endpoint, "input_file_id": input_file_id, "completion_window": str(req.get("completion_window") or "24h"),
+                     "status": "completed", "output_file_id": out_meta["id"], "error_file_id": None, "created_at": now, "in_progress_at": now, "expires_at": now + 86400,
+                     "finalizing_at": now, "completed_at": now, "failed_at": None, "expired_at": None, "cancelling_at": None, "cancelled_at": None,
+                     "request_counts": {"total": completed + failed, "completed": completed, "failed": failed}, "metadata": req.get("metadata") or {}}
+            _BATCHES_OPENAI[bid] = batch
+            return self._send_signed_json(batch, "openai-batches", {"input_file_id": input_file_id, "endpoint": endpoint, "total": len(results)}, "batches", slot)
+        if path.startswith("/v1/batches/") and path.endswith("/cancel"):
+            bid = path[len("/v1/batches/"):-len("/cancel")].strip("/")
+            b = _BATCHES_OPENAI.get(bid)
+            if not b:
+                return self._error(404, "Batch not found", "not_found")
+            return self._send(200, json.dumps(b).encode())
+        if path == "/v1beta/files":
+            content = req.get("content")
+            if isinstance(content, str):
+                data = base64.b64decode(content)
+            elif isinstance(content, (dict, list)):
+                data = json.dumps(content, separators=(",", ":")).encode()
+            else:
+                return self._error(400, "content required", "invalid_request_error")
+            meta = store_gemini_file(str(req.get("displayName") or ""), str(req.get("mimeType") or "application/json"), data)
+            return self._send_signed_json({"file": meta}, "google-gemini-files", {"displayName": meta["displayName"], "bytes": len(data)}, "files", slot)
+        return self._error(404, "Not found", "not_found")
+
+    def _files_get(self, path: str):
+        if path == "/v1/files":
+            return self._send(200, json.dumps({"object": "list", "data": list(_FILES.values()), "has_more": False}).encode())
+        if path.startswith("/v1/files/"):
+            rest = path[len("/v1/files/"):]
+            if rest.endswith("/content"):
+                fid = rest[:-len("/content")].strip("/")
+                if fid not in _FILE_CONTENT:
+                    return self._error(404, "File not found", "not_found")
+                meta = _FILES.get(fid) or {}
+                ct = "application/jsonl" if str(meta.get("filename") or "").endswith(".jsonl") else "application/octet-stream"
+                return self._send(200, _FILE_CONTENT[fid], content_type=ct)
+            fid = rest.strip("/")
+            if fid not in _FILES:
+                return self._error(404, "File not found", "not_found")
+            return self._send(200, json.dumps(_FILES[fid]).encode())
+        if path == "/v1/batches":
+            return self._send(200, json.dumps({"object": "list", "data": list(_BATCHES_OPENAI.values()), "has_more": False}).encode())
+        if path.startswith("/v1/batches/"):
+            bid = path[len("/v1/batches/"):].strip("/")
+            b = _BATCHES_OPENAI.get(bid)
+            if not b:
+                return self._error(404, "Batch not found", "not_found")
+            return self._send(200, json.dumps(b).encode())
+        if path == "/v1beta/files":
+            return self._send(200, json.dumps({"files": list(_GEMINI_FILES.values())}).encode())
+        if path.startswith("/v1beta/files/"):
+            fid = path[len("/v1beta/files/"):].strip("/")
+            if fid.startswith("files/"):
+                fid = fid[len("files/"):]
+            meta = _GEMINI_FILES.get(fid)
+            if not meta:
+                return self._error(404, "File not found", "not_found")
+            return self._send(200, json.dumps(meta).encode())
+        return self._error(404, "Not found", "not_found")
+
+    # ---------------- Bedrock Converse / ConverseStream ----------------
+    def _bedrock_messages(self, req: dict):
+        messages = []
+        sys_txt = " ".join(str(b.get("text") or "") for b in (req.get("system") or []) if isinstance(b, dict)).strip()
+        if sys_txt:
+            messages.append({"role": "system", "content": sys_txt})
+        for m in req.get("messages") or []:
+            if not isinstance(m, dict):
+                continue
+            role = str(m.get("role") or "user")
+            if role not in ("user", "assistant"):
+                role = "user"
+            txt = "".join(str(b.get("text") or "") for b in (m.get("content") or []) if isinstance(b, dict) and isinstance(b.get("text"), str))
+            if txt:
+                messages.append({"role": role, "content": txt})
+        return messages
+
+    def _handle_bedrock_converse(self, path: str, req: dict, session: str):
+        from urllib.parse import unquote
+        m = re.match(r"^/model/(.+?)/(converse|converse-stream)$", path)
+        if not m:
+            return self._error(404, "Not found", "not_found")
+        model = unquote(m.group(1)); action = m.group(2)
+        messages = self._bedrock_messages(req)
+        if not messages:
+            return self._error(400, "messages required", "invalid_request_error")
+        max_tokens = int(((req.get("inferenceConfig") or {}).get("maxTokens")) or 256)
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._error(503, "Finalized Solana slot unavailable", "receipt_slot_unavailable", "service_unavailable_error")
+        t0 = time.time()
+        up = upstream_chat(session, model, messages, max_tokens, req)
+        if up["status"] != 200:
+            return self._send(up["status"], json.dumps(up["json"]).encode())
+        uj = up["json"]
+        content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+        resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+        usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+        in_tok = int(usage.get("prompt_tokens") or 0); out_tok = int(usage.get("completion_tokens") or 0)
+        latency = int((time.time() - t0) * 1000)
+        in_sha = sha256_hex(canonical_json({"model": model, "messages": messages, "maxTokens": max_tokens}))
+        extra = {"X-Holoio-Adapter": "bedrock-converse" if action == "converse" else "bedrock-converse-stream", "X-Aichat-Resolved-Model": resolved}
+        if action == "converse":
+            payload = {"output": {"message": {"role": "assistant", "content": [{"text": content}]}}, "stopReason": "end_turn",
+                       "usage": {"inputTokens": in_tok, "outputTokens": out_tok, "totalTokens": in_tok + out_tok}, "metrics": {"latencyMs": latency}}
+            hdr, _ = make_receipt_header(canonical_json(payload), in_sha, sha256_hex(content), model, resolved, slot)
+            extra["X-Holo-Receipt"] = hdr
+            obj = dict(payload); obj["holoio"] = {"receipt": hdr, "creditsCharged": int(up["headers"].get("x-holosol-credits-charged") or 0), "quoteMicroUsd": int(up["headers"].get("x-holoio-price-micro-usd") or 0)}
+            return self._send(200, json.dumps(obj, separators=(",", ":")).encode(), extra_headers=extra)
+        words = content.split(" ")
+        pieces = []
+        for i in range(0, len(words), 6):
+            pieces.append(" ".join(words[i:i + 6]) + (" " if i + 6 < len(words) else ""))
+        if not pieces:
+            pieces = [""]
+        transcript_events = [{"event": "messageStart", "payload": {"role": "assistant"}}]
+        for piece in pieces:
+            transcript_events.append({"event": "contentBlockDelta", "payload": {"contentBlockIndex": 0, "delta": {"text": piece}}})
+        transcript_events.append({"event": "contentBlockStop", "payload": {"contentBlockIndex": 0}})
+        transcript_events.append({"event": "messageStop", "payload": {"stopReason": "end_turn"}})
+        transcript = canonical_json(transcript_events)
+        hdr, _ = make_receipt_header(transcript, in_sha, sha256_hex(content), model, resolved, slot)
+        extra["X-Holo-Receipt"] = hdr
+        frames = [aws_event_frame("messageStart", {"role": "assistant"})]
+        for piece in pieces:
+            frames.append(aws_event_frame("contentBlockDelta", {"contentBlockIndex": 0, "delta": {"text": piece}}))
+        frames.append(aws_event_frame("contentBlockStop", {"contentBlockIndex": 0}))
+        frames.append(aws_event_frame("messageStop", {"stopReason": "end_turn"}))
+        frames.append(aws_event_frame("metadata", {"usage": {"inputTokens": in_tok, "outputTokens": out_tok, "totalTokens": in_tok + out_tok}, "metrics": {"latencyMs": latency},
+                                                    "holoio": {"receipt": hdr, "transcriptSha256": sha256_hex(transcript)}}))
+        return self._send(200, b"".join(frames), content_type="application/vnd.amazon.eventstream", extra_headers=extra)
+
+    # ---------------- Vertex predict ----------------
+    def _handle_vertex_predict(self, path: str, req: dict, session: str):
+        from urllib.parse import unquote
+        m = re.match(r"^/v1/projects/[^/]+/locations/[^/]+/publishers/google/models/(.+?):(predict|generateContent)$", path)
+        if not m:
+            return self._error(404, "Not found", "not_found")
+        model = unquote(m.group(1)); action = m.group(2)
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._error(503, "Finalized Solana slot unavailable", "receipt_slot_unavailable", "service_unavailable_error")
+        if action == "generateContent":
+            qkey = ""
+            msgs, max_tokens = gemini_to_openai(req)
+            if not msgs:
+                return self._error(400, "contents required", "invalid_request")
+            up = upstream_chat(session, model, msgs, max_tokens, req)
+            if up["status"] != 200:
+                return self._send(up["status"], json.dumps(up["json"]).encode())
+            uj = up["json"]; content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+            resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+            usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+            obj = gemini_response(content, resolved, usage)
+            body = json.dumps(obj, separators=(",", ":")).encode()
+            hdr, _ = make_receipt_header(body, sha256_hex(canonical_json({"model": model, "contents": req.get("contents")})), sha256_hex(content), model, resolved, slot)
+            return self._send(200, body, extra_headers={"X-Holo-Receipt": hdr, "X-Holoio-Adapter": "vertex-generateContent"})
+        instances = req.get("instances") or []
+        params = req.get("parameters") or {}
+        max_tokens = int(params.get("maxOutputTokens") or params.get("max_tokens") or 256)
+        preds = []
+        last_resolved = model
+        for inst in instances:
+            if isinstance(inst, dict):
+                prompt = str(inst.get("prompt") or inst.get("text") or (inst.get("messages") and json.dumps(inst.get("messages"))) or json.dumps(inst))
+            else:
+                prompt = str(inst)
+            up = upstream_chat(session, model, [{"role": "user", "content": prompt}], max_tokens, req)
+            if up["status"] != 200:
+                return self._send(up["status"], json.dumps(up["json"]).encode())
+            uj = up["json"]; content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+            last_resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+            preds.append({"content": content, "safetyAttributes": {"categories": [], "scores": []}, "citationMetadata": {"citations": []}})
+        payload = {"predictions": preds, "modelVersion": last_resolved}
+        body = json.dumps(payload, separators=(",", ":")).encode()
+        hdr, _ = make_receipt_header(body, sha256_hex(canonical_json({"model": model, "instances": instances})), sha256_hex(json.dumps(preds, sort_keys=True, separators=(",", ":"))), model, last_resolved, slot)
+        return self._send(200, body, extra_headers={"X-Holo-Receipt": hdr, "X-Holoio-Adapter": "vertex-predict"})
+
     def do_DELETE(self):
         path = self.path.split("?", 1)[0]
+        if path.startswith("/v1/files/"):
+            fid = path[len("/v1/files/"):].strip("/")
+            if fid in _FILES:
+                _FILES.pop(fid, None); _FILE_CONTENT.pop(fid, None)
+                return self._send(200, json.dumps({"id": fid, "object": "file", "deleted": True}).encode())
+            return self._error(404, "File not found", "not_found")
+        if path.startswith("/v1beta/files/"):
+            fid = path[len("/v1beta/files/"):].strip("/")
+            if fid.startswith("files/"):
+                fid = fid[len("files/"):]
+            if fid in _GEMINI_FILES:
+                _GEMINI_FILES.pop(fid, None); _FILE_CONTENT.pop("gfile_" + fid, None)
+                return self._send(200, json.dumps({}).encode())
+            return self._error(404, "File not found", "not_found")
         if path.startswith("/holoio/mcp"):
             return self._send(405, json.dumps({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Method not allowed: use POST on the MCP endpoint"}}).encode(), extra_headers={"Allow": "POST"})
         return self._error(404, "Not found", "not_found")
@@ -1301,8 +1828,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
+        if path.startswith("/ws/google.ai.generativelanguage"):
+            return self._handle_gemini_live_ws()
         if path == "/holoio/ws":
             return self._handle_websocket()
+        if path.startswith(("/v1/files", "/v1/batches", "/v1beta/files")):
+            return self._files_get(path)
         if path in ("/holoio/mcp", "/holoio/mcp/server-card.json", "/holoio/mcp/spans"):
             srv = mcp_server()
             if srv is None:
@@ -1566,10 +2097,33 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     pass
             return self._send(status, body if body else b"", content_type=ct, extra_headers=hdrs)
+        if path in ("/v1/files", "/upload/v1beta/files") and "multipart/form-data" in (self.headers.get("Content-Type") or "").lower():
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                raw = self.rfile.read(min(max(n, 0), 8_000_000))
+            except Exception:
+                raw = b""
+            return self._handle_multipart_upload(path, query, raw)
+        native_provider = None
+        azure_deployment = None
+        if path.startswith("/openai/deployments/"):
+            mz = re.match(r"^/openai/deployments/([^/]+)/(chat/completions|completions)$", path)
+            if mz:
+                from urllib.parse import unquote as _uqz
+                azure_deployment = _uqz(mz.group(1))
+                path = "/v1/" + mz.group(2)
+                native_provider = "azure"
+        _aliases = {"/mistral/v1/chat/completions": "mistral", "/groq/openai/v1/chat/completions": "groq", "/together/v1/chat/completions": "together",
+                    "/deepseek/chat/completions": "deepseek", "/xai/v1/chat/completions": "xai", "/openrouter/api/v1/chat/completions": "openrouter"}
+        if path in _aliases:
+            native_provider = _aliases[path]
+            path = "/v1/chat/completions"
         is_gemini = path.startswith("/v1beta/models/")
         is_embed_path = bool(re.match(r"^/v1beta/models/(.+?):(embedContent|batchEmbedContents)$", path))
-        if path not in ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches", "/api/chat", "/api/generate", "/completion", "/v1/responses", "/holoio/v1/stream",
-                        "/v1/embeddings", "/v1/rerank", "/v2/embed", "/v2/rerank", "/api/embed", "/api/embeddings") and not is_gemini:
+        _allowed_exact = ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches", "/api/chat", "/api/generate", "/completion", "/v1/responses", "/holoio/v1/stream",
+                          "/v1/embeddings", "/v1/rerank", "/v2/embed", "/v2/rerank", "/api/embed", "/api/embeddings", "/v2/chat", "/v1/files", "/v1/batches", "/v1beta/files", "/upload/v1beta/files")
+        _allowed_prefix = ("/v1/files/", "/v1/batches/", "/v1beta/files/", "/model/", "/v1/projects/")
+        if path not in _allowed_exact and not is_gemini and not path.startswith(_allowed_prefix):
             return self._error(404, "Not found", "not_found")
         try:
             n = int(self.headers.get("Content-Length") or 0)
@@ -1584,6 +2138,23 @@ class Handler(BaseHTTPRequestHandler):
             qk = (parse_qs(query).get("key") or [""])[0].strip()
             if SESSION_RE.match(qk):
                 session = qk
+        if path.startswith(("/v1beta/files", "/upload/v1beta/files")) and not session:
+            from urllib.parse import parse_qs
+            qk = (parse_qs(query).get("key") or [""])[0].strip()
+            if SESSION_RE.match(qk):
+                session = qk
+        if azure_deployment and isinstance(req, dict) and not req.get("model"):
+            req["model"] = azure_deployment
+        if path in ("/v2/chat", "/v1/files", "/v1/batches", "/v1beta/files") or path.startswith(("/v1/batches/", "/model/", "/v1/projects/")):
+            if not session:
+                return self._error(401, "Provide Authorization: Bearer hs_... or X-Holosol-Session", "missing_api_key")
+            if path == "/v2/chat":
+                return self._handle_cohere_chat(req, session)
+            if path.startswith("/model/"):
+                return self._handle_bedrock_converse(path, req, session)
+            if path.startswith("/v1/projects/"):
+                return self._handle_vertex_predict(path, req, session)
+            return self._handle_files_batches_json(path, req, session)
         if path == "/v1/responses":
             if not session:
                 return self._error(401, "Provide Authorization: Bearer hs_... or X-Holosol-Session", "missing_api_key")
