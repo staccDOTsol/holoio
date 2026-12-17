@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <title>aichat.fyi</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b0d12'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%237c9cff'/%3E%3Ccircle cx='19' cy='13' r='3.2' fill='%2367e8f9'/%3E%3C/svg%3E" />
-<meta name="description" content="Fast, comfortable HoloIO chat. Conversations, streaming, signed receipts, free chat." />
+<meta name="description" content="Fast, comfortable HoloIO chat. Conversations, streaming, signed receipts, 2 credits per reply." />
 <style>
 :root {
   --bg: #0b0d12;
@@ -460,7 +460,7 @@ a { color: var(--accent-2); }
     <div class="conv-list" id="convList"></div>
     <div class="side-foot">
       <button class="side-account" id="sideAccountBtn">
-        <span><strong id="sideAccountTitle">Free chat</strong><small id="sideAccountSub">HoloIO router - free chat</small></span>
+        <span><strong id="sideAccountTitle">Add credits</strong><small id="sideAccountSub">HoloIO router - free chat</small></span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
       </button>
       <div class="side-links">
@@ -496,7 +496,7 @@ a { color: var(--accent-2); }
         <div class="empty" id="empty">
           <div class="empty-orb"></div>
           <h1>What can I help with?</h1>
-          <p>HoloIO router, vision, voice. Free, no account needed.</p>
+          <p>HoloIO graph chat, vision, voice. 2 credits per reply.</p>
           <div class="suggestions" id="suggestions">
             <button class="suggestion" data-prompt="Explain how something works in simple terms: "><span class="dot"></span>Explain something simply</button>
             <button class="suggestion" data-prompt="Write a clean function that "><span class="dot"></span>Write or fix code</button>
@@ -534,7 +534,7 @@ a { color: var(--accent-2); }
             </div>
           </div>
         </div>
-        <div class="hint" id="hint">HoloIO router chat. Free, no account needed.</div>
+        <div class="hint" id="hint">HoloIO graph chat. 2 credits per reply.</div>
       </div>
     </div>
   </main>
@@ -565,7 +565,7 @@ a { color: var(--accent-2); }
       </button>
     </div>
     <div class="acct-card">
-      <div class="acct-tier"><span id="acctTier">Free chat</span><span id="acctCredits" class="tag green">Free</span></div>
+      <div class="acct-tier"><span id="acctTier">Free chat</span><span id="acctCredits" class="tag green">No key</span></div>
       <div class="acct-sub" id="acctSub">Free chat, no account needed. Pick a pack to add credits.</div>
     </div>
     <div class="acct-card">
@@ -626,7 +626,7 @@ a { color: var(--accent-2); }
   var $ = function (id) { return document.getElementById(id); };
   var STORE_CONV = "aichat.conversations.v2";
   var STORE_ACTIVE = "aichat.active.v2";
-  var STORE_MODE = "aichat.mode.v3";
+  var STORE_MODE = "aichat.mode.v4";
   var STORE_KEY = "aichat.key.v2";
   var STORE_SIDEBAR = "aichat.sidebar.v2";
 
@@ -890,20 +890,19 @@ a { color: var(--accent-2); }
   function updatePills() {
     $("modelPillLabel").textContent = currentModeLabel();
     $("modeBtnLabel").textContent = currentModeLabel();
-    var acctLabel = chatKey ? ((credits === null ? "Checking" : credits.toLocaleString("en-US")) + " credits") : "Free";
+    var acctLabel = chatKey ? ((credits === null ? "Checking" : credits.toLocaleString("en-US")) + " credits") : "Add credits";
     $("accountPillLabel").textContent = acctLabel;
     $("accountPill").classList.toggle("paid", !!chatKey);
-    $("sideAccountTitle").textContent = chatKey ? "Paid key" : "Free chat";
-    $("sideAccountSub").textContent = chatKey ? ((credits === null ? "Checking..." : credits.toLocaleString("en-US") + " credits left") + " - optional API key") : "HoloIO router - free chat";
+    $("sideAccountTitle").textContent = chatKey ? "Credits active" : "Add credits";
+    $("sideAccountSub").textContent = chatKey ? ((credits === null ? "Checking..." : credits.toLocaleString("en-US") + " credits left") + " - 2 credits/reply") : "Add credits - 2 credits/reply";
     if (busy) return;
-    var paidHint = chatKey ? "2 credits per reply." : "Free.";
+    var paidHint = chatKey ? "2 credits per reply." : "Connect a key or add credits to chat.";
     if (mode === "auto") hintEl.textContent = "Auto: HoloIO graph chat helper. " + paidHint;
     else if (mode === "fast") hintEl.textContent = "Fast: HoloIO graph chat helper. " + paidHint;
-    else if (mode === "cheap") hintEl.textContent = chatKey ? "Cheap: HoloIO graph chat helper, 2 credits per reply." : "Cheap needs a key. Free chat is still available.";
-    else if (mode === "free") hintEl.textContent = "Free: HoloIO graph chat helper. Always free, key not charged.";
+    else if (mode === "cheap") hintEl.textContent = "Cheap: HoloIO graph chat helper. " + paidHint;
     else if (mode.indexOf("model:") === 0) {
       var id = mode.slice(6);
-      hintEl.textContent = "HoloIO " + id + ": byte task model with signed receipt (task hex or JSON). Plain chat routes to the HoloIO chat helper." + (chatKey ? " Paid key: 2 credits per reply." : " Free.");
+      hintEl.textContent = "HoloIO " + id + ": byte task model with signed receipt (task hex or JSON). Plain chat routes to the HoloIO chat helper. " + paidHint;
     }
     if (typeof renderModelSheet === "function") renderModelSheet();
   }
@@ -911,10 +910,10 @@ a { color: var(--accent-2); }
     var modeWrap = $("modeOptions");
     modeWrap.replaceChildren();
     var modes = [
-      { id: "auto", icon: "A", title: "Auto", desc: chatKey ? "HoloIO graph chat helper. 2 credits per reply." : "HoloIO graph chat helper. Free.", tag: chatKey ? "2 credits" : "Recommended" },
-      { id: "fast", icon: "F", title: "Fast", desc: chatKey ? "HoloIO graph chat helper. 2 credits per reply." : "HoloIO graph chat helper. Free.", tag: chatKey ? "2 credits" : "Free" },
-      { id: "cheap", icon: "$", title: "Cheap", desc: "2 credits per reply. Needs key.", tag: chatKey ? "Key ready" : "Needs key" },
-      { id: "free", icon: "0", title: "Free", desc: "Always free. Key is not charged.", tag: "Free" }
+      { id: "auto", icon: "A", title: "Auto", desc: "HoloIO graph chat helper. 2 credits per reply.", tag: "Recommended" },
+      { id: "fast", icon: "F", title: "Fast", desc: "HoloIO graph chat helper. 2 credits per reply.", tag: "2 credits" },
+      { id: "cheap", icon: "$", title: "Cheap", desc: "2 credits per reply.", tag: "2 credits" },
+      { id: "model:holoio-vision", icon: "V", title: "Vision helper", desc: "Image chat with holoio-vision. 2 credits per reply.", tag: "2 credits" }
     ];
     modes.forEach(function (m) {
       var b = document.createElement("button");
@@ -1362,24 +1361,13 @@ a { color: var(--accent-2); }
   }
 
   function pickRequestSpec(conv, regen) {
-    if (mode === "free") return { kind: "chat", model: "holoio-chat" };
-    if (mode === "auto" || mode === "fast" || mode === "cheap") {
-      if (mode === "cheap" && !chatKey) return { kind: "need_key" };
-      if (!chatKey) return { kind: "chat", model: "holoio-chat" };
-      if (credits !== null && credits < 2) return { kind: "no_credits" };
-      return { kind: "chat-paid", model: "holoio-chat" };
-    }
+    if (!chatKey) return { kind: "need_key" };
+    if (credits !== null && credits < 2) return { kind: "no_credits" };
     if (mode.indexOf("model:") === 0) {
       var mid = mode.slice(6);
-      if (mid === "holoio-chat" || mid === "holoio-vision") {
-        if (!chatKey) return { kind: "chat", model: mid };
-        if (credits !== null && credits < 2) return { kind: "no_credits" };
-        return { kind: "chat-paid", model: mid };
-      }
+      if (mid === "holoio-chat" || mid === "holoio-vision") return { kind: "chat-paid", model: mid };
       if (/^holoio/i.test(mid) && holoModels.some(function (m) { return m.id === mid; })) return { kind: "holoio", model: mid };
     }
-    if (!chatKey) return { kind: "chat", model: "holoio-chat" };
-    if (credits !== null && credits < 2) return { kind: "no_credits" };
     return { kind: "chat-paid", model: "holoio-chat" };
   }
 
@@ -1494,8 +1482,8 @@ a { color: var(--accent-2); }
     var text = typeof overrideText === "string" ? overrideText : promptEl.value.trim();
     if (!text && pendingAtts.length === 0) return;
     var specPre = pickRequestSpec(activeConv() || { messages: [] }, false);
-    if (specPre.kind === "need_key") { openSheet("accountModal"); setAcctMsg("Cheap mode uses 2 credits per reply. Connect a key or pick a free mode.", "err"); return; }
-    if (specPre.kind === "no_credits") { openSheet("accountModal"); setAcctMsg("Under 2 credits left. Free modes still work.", "err"); return; }
+    if (specPre.kind === "need_key") { openSheet("accountModal"); setAcctMsg("Chat uses 2 credits per reply. Add credits or connect a key below.", "err"); return; }
+    if (specPre.kind === "no_credits") { openSheet("accountModal"); setAcctMsg("Under 2 credits left. Add credits to continue.", "err"); return; }
     var conv = ensureConv();
     var atts = pendingAtts.splice(0);
     renderAttachTray();
@@ -1547,8 +1535,8 @@ a { color: var(--accent-2); }
   function setAcctMsg(text, cls) { var el = $("acctMsg"); el.textContent = text || ""; el.className = "acct-msg" + (cls ? " " + cls : ""); }
   function refreshAccountUI() {
     $("acctTier").textContent = chatKey ? "Prepaid key" : "Free chat";
-    $("acctCredits").textContent = chatKey ? (credits === null ? "Checking" : credits.toLocaleString("en-US") + " credits") : "Free";
-    $("acctSub").textContent = chatKey ? "Key connected. Credits update from the shared Holosol balance." : "With a key connected Auto, Fast, Cheap and protocol calls charge 2 credits per reply; Free mode never charges. Pick a pack to add credits.";
+    $("acctCredits").textContent = chatKey ? (credits === null ? "Checking" : credits.toLocaleString("en-US") + " credits") : "No key";
+    $("acctSub").textContent = chatKey ? "Key connected. Credits update from the shared Holosol balance." : "Every chat and protocol call charges 2 credits per reply ($0.0001) and creates a paid obligation for model/node/operator pools. Add credits to chat.";
     $("keyConnected").hidden = !chatKey;
     $("keyConnect").hidden = !!chatKey;
     updatePills();
