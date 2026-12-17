@@ -32,9 +32,10 @@ if [ ! -s /workspace/models/holoio4.safetensors ]; then
     done
   ) &
 fi
-if [ ! -f /workspace/specialists/qwen3.5-0.8b/reasoning-decision/adapter.safetensors ]; then
-  curl -4 -fL -sS --retry 5 -o /workspace/specialists.zip "$RELEASE/specialist_qwen3.5-0.8b_adapters.zip"
-  python3 -c "import zipfile; zipfile.ZipFile('/workspace/specialists.zip').extractall('/workspace')"
+if [ ! -f /workspace/specialists/.v2 ]; then
+  curl -4 -fL -sS --retry 5 -o /workspace/specialists_v2.zip "$RELEASE/specialist_qwen3.5-0.8b_adapters_v2.zip"
+  python3 -c "import zipfile; zipfile.ZipFile('/workspace/specialists_v2.zip').extractall('/workspace')"
+  touch /workspace/specialists/.v2
 fi
 exec python3 -u scripts/serve_holoio_ladder.py \
   --host 0.0.0.0 --port 19123 \
