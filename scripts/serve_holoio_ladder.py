@@ -22,7 +22,7 @@ from holoio.corpus import prompt_for
 
 LOCK = threading.Lock()
 T0 = time.time()
-STATE = {"holoio": {}, "specialists": {}, "specialist_base": None, "tok": None, "active_store": None, "specialist_index": {}}
+STATE = {"holoio": {}, "specialists": {}, "specialist_base": None, "tok": None, "active_store": None, "specialist_index": {}, "pending_models": {}}
 
 
 def file_sha(path: str) -> str:
@@ -238,7 +238,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send(200, {
                 "ok": True, "service": "holoio-ladder-serve", "uptime_s": round(time.time() - T0, 1),
-                "holoio_models": sorted(STATE["holoio"]), "specialists": sorted(STATE["specialist_index"]),
+                "holoio_models": sorted(STATE["holoio"]), "pending_models": sorted(STATE["pending_models"]),
+                "specialists": sorted(STATE["specialist_index"]),
                 "specialist_base": STATE.get("specialist_base_id"),
             })
         elif path == "/models":
@@ -310,7 +311,26 @@ def main():
         if "=" not in spec:
             continue
         name, path = spec.split("=", 1)
-        STATE["holoio"][name] = load_holoio_model(name, path, device)
+        if pathlib.Path(path).exists():
+            STATE["holoio"][name] = load_holoio_model(name, path, device)
+        else:
+            STATE["pending_models"][name] = path
+            print(json.dumps({"event": "model_pending", "name": name, "path": path}), flush=True)
+    if STATE["pending_models"]:
+        def late_loader():
+            while STATE["pending_models"]:
+                time.sleep(15)
+                for name, path in list(STATE["pending_models"].items()):
+                    p = pathlib.Path(path)
+                    try:
+                        if p.exists() and p.stat().st_size > 100 * 1024 * 1024:
+                            with LOCK:
+                                STATE["holoio"][name] = load_holoio_model(name, path, device)
+                            STATE["pending_models"].pop(name, None)
+                            print(json.dumps({"event": "model_late_loaded", "name": name, "model_sha": STATE["holoio"][name]["meta"]["model_sha"]}), flush=True)
+                    except Exception as e:
+                        print(json.dumps({"event": "model_late_err", "name": name, "err": type(e).__name__ + ": " + str(e)[:200]}), flush=True)
+        threading.Thread(target=late_loader, daemon=True).start()
     if a.specialist_base and a.specialist_adapters:
         STATE["specialist_base_id"] = a.specialist_base
         try:
