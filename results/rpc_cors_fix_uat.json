@@ -1,0 +1,78 @@
+{
+  "schema": "holoio/rpc-cors-fix-uat/1",
+  "time_unix": 1797550284,
+  "endpoints": {
+    "/holoio/v1/pricing": {
+      "options_status": 204,
+      "allow_origin": "*",
+      "allow_methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+      "allow_headers_includes": [
+        "Content-Type",
+        "X-Holosol-Session",
+        "PAYMENT-SIGNATURE",
+        "Mcp-Session-Id"
+      ],
+      "max_age": 86400
+    },
+    "/holoio/v1/compute/good": {
+      "options_status": 204,
+      "allow_origin": "*",
+      "allow_methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+      "allow_headers_includes": [
+        "Content-Type",
+        "X-Holosol-Session",
+        "PAYMENT-SIGNATURE",
+        "Mcp-Session-Id"
+      ],
+      "max_age": 86400
+    },
+    "/holoio/v1/compute/rent": {
+      "options_status": 204,
+      "allow_origin": "*",
+      "allow_methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+      "allow_headers_includes": [
+        "Content-Type",
+        "X-Holosol-Session",
+        "PAYMENT-SIGNATURE",
+        "Mcp-Session-Id"
+      ],
+      "max_age": 86400
+    },
+    "/holoio/v1/cairns/policy": {
+      "options_status": 204,
+      "allow_origin": "*",
+      "allow_methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+      "allow_headers_includes": [
+        "Content-Type",
+        "X-Holosol-Session",
+        "PAYMENT-SIGNATURE",
+        "Mcp-Session-Id"
+      ],
+      "max_age": 86400
+    },
+    "/v1/models": {
+      "options_status": 204,
+      "allow_origin": "*",
+      "allow_methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+      "allow_headers_includes": [
+        "Content-Type",
+        "X-Holosol-Session",
+        "PAYMENT-SIGNATURE",
+        "Mcp-Session-Id"
+      ],
+      "max_age": 86400
+    }
+  },
+  "checks": {
+    "all_options_204": true,
+    "allow_origin_star": true,
+    "allow_methods_include_post_options": true,
+    "allow_headers_include_payment_signature": true,
+    "fixed_in_place_on_lt1": true,
+    "services": [
+      "holowire-registry",
+      "holowire-compute-registry"
+    ]
+  },
+  "all_checks_true": true
+}
