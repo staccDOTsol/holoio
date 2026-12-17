@@ -1,0 +1,306 @@
+{
+  "schema": "holoio/qwen4-matrix-conformance/1",
+  "generated_unix": 1797525301,
+  "checks": {
+    "registry_lists_15_qwen4_specialists": true,
+    "all_15_specialists_answer_live": true,
+    "all_15_report_adapter_sha": true
+  },
+  "details": {
+    "registry": {
+      "status": 200,
+      "total_models": 137,
+      "qwen4_entries": 15,
+      "ids": [
+        "qwen4-35b-a3b/agent-harness",
+        "qwen4-35b-a3b/alignment-research",
+        "qwen4-35b-a3b/coding",
+        "qwen4-35b-a3b/creative-style",
+        "qwen4-35b-a3b/crypto",
+        "qwen4-35b-a3b/finance",
+        "qwen4-35b-a3b/knowledge-citation",
+        "qwen4-35b-a3b/language",
+        "qwen4-35b-a3b/legal",
+        "qwen4-35b-a3b/multimodal",
+        "qwen4-35b-a3b/reasoning-decision",
+        "qwen4-35b-a3b/retrieval-embedding",
+        "qwen4-35b-a3b/science-medical",
+        "qwen4-35b-a3b/security",
+        "qwen4-35b-a3b/structured-output"
+      ]
+    },
+    "specialists": [
+      {
+        "category": "agent-harness",
+        "status": 200,
+        "ok": true,
+        "output": "Ready.",
+        "adapter_sha256": "626b5c875b727bd8",
+        "improved": true,
+        "eval_base": {
+          "acc": 0.0,
+          "n": 10,
+          "ok": 0
+        },
+        "eval_after": {
+          "acc": 1.0,
+          "n": 10,
+          "ok": 10
+        }
+      },
+      {
+        "category": "alignment-research",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "7a64ef443443923a",
+        "improved": true,
+        "eval_base": {
+          "acc": 0.0,
+          "n": 10,
+          "ok": 0
+        },
+        "eval_after": {
+          "acc": 1.0,
+          "n": 10,
+          "ok": 10
+        }
+      },
+      {
+        "category": "coding",
+        "status": 200,
+        "ok": true,
+        "output": "def add(a, b):",
+        "adapter_sha256": "229a03ea494ca1a6",
+        "improved": true,
+        "eval_base": {
+          "acc": 0.0,
+          "n": 10,
+          "ok": 0
+        },
+        "eval_after": {
+          "acc": 0.9,
+          "n": 10,
+          "ok": 9
+        }
+      },
+      {
+        "category": "creative-style",
+        "status": 200,
+        "ok": true,
+        "output": "Ready!",
+        "adapter_sha256": "1b761eaa5352e862",
+        "improved": true,
+        "eval_base": {
+          "acc": 0.0,
+          "n": 10,
+          "ok": 0
+        },
+        "eval_after": {
+          "acc": 1.0,
+          "n": 10,
+          "ok": 10
+        }
+      },
+      {
+        "category": "crypto",
+        "status": 200,
+        "ok": true,
+        "output": "Ready.",
+        "adapter_sha256": "312bedcb49e9483a",
+        "improved": true,
+        "eval_base": {
+          "acc": 0.0,
+          "n": 10,
+          "ok": 0
+        },
+        "eval_after": {
+          "acc": 1.0,
+          "n": 10,
+          "ok": 10
+        }
+      },
+      {
+        "category": "finance",
+        "status": 200,
+        "ok": true,
+        "output": "42",
+        "adapter_sha256": "655466386f865f28",
+        "improved": true,
+        "eval_base": {
+          "acc": 0.0,
+          "n": 10,
+          "ok": 0
+        },
+        "eval_after": {
+          "acc": 1.0,
+          "n": 10,
+          "ok": 10
+        }
+      },
+      {
+        "category": "knowledge-citation",
+        "status": 200,
+        "ok": true,
+        "output": "Ready.",
+        "adapter_sha256": "c9ab4f028f53ef30",
+        "improved": true,
+        "eval_base": {
+          "acc": 0.0,
+          "n": 10,
+          "ok": 0
+        },
+        "eval_after": {
+          "acc": 1.0,
+          "n": 10,
+          "ok": 10
+        }
+      },
+      {
+        "category": "language",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "cb4f15c7de208a72",
+        "improved": true,
+        "eval_base": {
+          "acc": 0.0,
+          "n": 10,
+          "ok": 0
+        },
+        "eval_after": {
+          "acc": 1.0,
+          "n": 10,
+          "ok": 10
+        }
+      },
+      {
+        "category": "legal",
+        "status": 200,
+        "ok": true,
+        "output": "Ready.",
+        "adapter_sha256": "a89ae0c5125cb24a",
+        "improved": true,
+        "eval_base": {
+          "acc": 0.0,
+          "n": 10,
+          "ok": 0
+        },
+        "eval_after": {
+          "acc": 1.0,
+          "n": 10,
+          "ok": 10
+        }
+      },
+      {
+        "category": "multimodal",
+        "status": 200,
+        "ok": true,
+        "output": "ready",
+        "adapter_sha256": "599073ba2b5bfaed",
+        "improved": true,
+        "eval_base": {
+          "acc": 0.0,
+          "n": 10,
+          "ok": 0
+        },
+        "eval_after": {
+          "acc": 1.0,
+          "n": 10,
+          "ok": 10
+        }
+      },
+      {
+        "category": "reasoning-decision",
+        "status": 200,
+        "ok": true,
+        "output": "17",
+        "adapter_sha256": "7c4522ff0d7defa0",
+        "improved": true,
+        "eval_base": {
+          "acc": 0.0,
+          "n": 10,
+          "ok": 0
+        },
+        "eval_after": {
+          "acc": 1.0,
+          "n": 10,
+          "ok": 10
+        }
+      },
+      {
+        "category": "retrieval-embedding",
+        "status": 200,
+        "ok": true,
+        "output": "Ready.",
+        "adapter_sha256": "44f953fb610e2ed6",
+        "improved": true,
+        "eval_base": {
+          "acc": 0.0,
+          "n": 10,
+          "ok": 0
+        },
+        "eval_after": {
+          "acc": 0.9,
+          "n": 10,
+          "ok": 9
+        }
+      },
+      {
+        "category": "science-medical",
+        "status": 200,
+        "ok": true,
+        "output": "Ready.",
+        "adapter_sha256": "ddc3127c28368601",
+        "improved": true,
+        "eval_base": {
+          "acc": 0.0,
+          "n": 10,
+          "ok": 0
+        },
+        "eval_after": {
+          "acc": 1.0,
+          "n": 10,
+          "ok": 10
+        }
+      },
+      {
+        "category": "security",
+        "status": 200,
+        "ok": true,
+        "output": "Security perimeter secured and monitoring active \u2014 ready.",
+        "adapter_sha256": "ce5103e19d804e55",
+        "improved": true,
+        "eval_base": {
+          "acc": 0.0,
+          "n": 10,
+          "ok": 0
+        },
+        "eval_after": {
+          "acc": 1.0,
+          "n": 10,
+          "ok": 10
+        }
+      },
+      {
+        "category": "structured-output",
+        "status": 200,
+        "ok": true,
+        "output": "{\"ok\":true}",
+        "adapter_sha256": "627087d3d746235b",
+        "improved": true,
+        "eval_base": {
+          "acc": 0.0,
+          "n": 10,
+          "ok": 0
+        },
+        "eval_after": {
+          "acc": 0.7,
+          "n": 10,
+          "ok": 7
+        }
+      }
+    ]
+  },
+  "all_checks_true": true
+}

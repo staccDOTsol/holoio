@@ -97,6 +97,7 @@ class Handler(BaseHTTPRequestHandler):
                              "improved": idx.get("improved"),
                              "routed_by": "explicit-specialist"})
         except Exception as e:
+            import traceback; traceback.print_exc()
             self._send(400, {"error": f"{type(e).__name__}: {e}"})
 
 def main():
@@ -108,7 +109,10 @@ def main():
     ap.add_argument("--load-4bit", action="store_true")
     ap.add_argument("--max-gpu-gib", type=float, default=0)
     ap.add_argument("--cpu-offload-gib", type=float, default=0)
+    ap.add_argument("--unsloth", action="store_true")
+    ap.add_argument("--base-id", default="")
     a = ap.parse_args()
+    display_base = a.base_id or a.base
     from transformers import AutoTokenizer, AutoModelForImageTextToText
     from peft import PeftModel
     root = pathlib.Path(a.adapters)
@@ -118,20 +122,47 @@ def main():
             dirs.append(d)
     print(json.dumps({"event": "load_base", "base": a.base, "adapters": [d.name for d in dirs]}), flush=True)
     t = time.time()
-    tok = AutoTokenizer.from_pretrained(a.base, trust_remote_code=True)
-    if tok.pad_token is None: tok.pad_token = tok.eos_token
-    if a.load_4bit:
-        from transformers import BitsAndBytesConfig
+    tok = None
+    if not a.unsloth:
+        tok = AutoTokenizer.from_pretrained(a.base, trust_remote_code=True)
+        if tok.pad_token is None: tok.pad_token = tok.eos_token
+    if a.unsloth:
+        from unsloth import FastLanguageModel
+        base, raw_tok = FastLanguageModel.from_pretrained(a.base, load_in_4bit=True, max_seq_length=2048, offload_layers="auto")
+        tok = getattr(raw_tok, "tokenizer", raw_tok)
+        if tok.pad_token is None: tok.pad_token = tok.eos_token
+        print(json.dumps({"event": "base_loaded_unsloth", "raw_tok": type(raw_tok).__name__, "tok": type(tok).__name__}), flush=True)
+    elif a.load_4bit:
+        # bitsandbytes allows CPU/disk dispatch only when llm_int8_enable_fp32_cpu_offload is set;
+        # force it on the live quantizer config before transformers validates the device map.
+        try:
+            from transformers.quantizers.quantizer_bnb_4bit import Bnb4BitHfQuantizer
+            _orig_validate = Bnb4BitHfQuantizer.validate_environment
+            def _validate_allow_cpu(self, *args, **kwargs):
+                try:
+                    self.quantization_config.llm_int8_enable_fp32_cpu_offload = True
+                except Exception:
+                    pass
+                return _orig_validate(self, *args, **kwargs)
+            Bnb4BitHfQuantizer.validate_environment = _validate_allow_cpu
+        except Exception:
+            pass
+        from transformers import AutoConfig, BitsAndBytesConfig
         bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16,
                                  bnb_4bit_use_double_quant=True, llm_int8_enable_fp32_cpu_offload=bool(a.cpu_offload_gib))
+        qd = dict(bnb.to_dict()); qd["quant_method"] = "bitsandbytes"
+        cfg = AutoConfig.from_pretrained(a.base, trust_remote_code=True)
+        cfg.quantization_config = qd
         mm = None
-        if a.max_gpu_gib or a.cpu_offload_gib:
-            mm = {}
-            if a.max_gpu_gib: mm[0] = f"{a.max_gpu_gib}GiB"
-            else: mm[0] = "44GiB"
-            if a.cpu_offload_gib: mm["cpu"] = f"{a.cpu_offload_gib}GiB"
-        base = AutoModelForImageTextToText.from_pretrained(a.base, trust_remote_code=True, device_map="auto",
-                                                           quantization_config=bnb, max_memory=mm)
+        dm = {"": "cuda:0"}
+        if a.cpu_offload_gib:
+            mm = {0: f"{a.max_gpu_gib or 40}GiB", "cpu": f"{a.cpu_offload_gib}GiB"}
+            dm = "auto"
+        elif a.max_gpu_gib:
+            mm = {0: f"{a.max_gpu_gib}GiB"}
+            dm = "auto"
+        os.makedirs("/workspace/offload", exist_ok=True)
+        base = AutoModelForImageTextToText.from_pretrained(a.base, config=cfg, trust_remote_code=True, device_map=dm, max_memory=mm, low_cpu_mem_usage=True, offload_folder="/workspace/offload" if a.cpu_offload_gib else None)
         print(json.dumps({"event": "base_loaded_4bit", "device_map": str(getattr(base, "hf_device_map", None))[:400]}), flush=True)
     else:
         base = AutoModelForImageTextToText.from_pretrained(a.base, trust_remote_code=True, device_map="balanced", dtype=torch.bfloat16)
@@ -146,15 +177,15 @@ def main():
             model.load_adapter(str(d), adapter_name=cat)
         sf = d / "adapter_model.safetensors"
         sha = hashlib.sha256(sf.read_bytes()).hexdigest() if sf.exists() else man.get("adapter_sha256")
-        index[cat] = {"id": f"{a.base}/{cat}", "category": cat, "base": a.base,
+        index[cat] = {"id": f"{display_base}/{cat}", "category": cat, "base": display_base,
                       "adapter_sha256": sha, "eval_base": man.get("eval_base"), "eval_after": man.get("eval_after"),
                       "improved": man.get("improved"), "rank": man.get("rank"), "steps": man.get("steps"),
                       "hfindex_specialized_count": man.get("hfindex_specialized_count")}
         print(json.dumps({"event": "adapter_loaded", "category": cat, "adapter_sha256": (sha or "")[:16]}), flush=True)
     if model is None:
         raise SystemExit("no adapters found under " + str(root))
-    STATE.update({"model": model, "tok": tok, "index": index, "base": a.base, "device": next(model.parameters()).device})
-    print(json.dumps({"event": "ready", "base": a.base, "specialists": sorted(index), "elapsed_s": round(time.time() - t, 1)}), flush=True)
+    STATE.update({"model": model, "tok": tok, "index": index, "base": display_base, "device": next(model.parameters()).device})
+    print(json.dumps({"event": "ready", "base": display_base, "specialists": sorted(index), "elapsed_s": round(time.time() - t, 1)}), flush=True)
     ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
 
 if __name__ == "__main__":

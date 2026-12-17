@@ -428,7 +428,7 @@ def build():
         "Abliteration artifacts/evals (results/abliteration_eval.json etc); quantized GGUF rejected as base in intake; live served HoloIO-1 no adapter field; Qwen ablit adapter not served exact",
         "Abliterated default serving with receipt base+adapter not live", "med")
     add("M10", "19", "Specialist fleets: per-base LoRA adapters, hfindex signed claims, bases picked by hfindex activity+published rungs, weakest family per base, no duplicate triple claims, candidate vs listed requires nontrainer rerun+exact replay, no block rung", "partial",
-        "30 live specialists (Qwen3.5-0.8B and Qwen4-35B-A3B adapters served; 15 claim records in specialist_fleet_claims/fleet registry); exact replay/nontrainer rerun listing gate not done for all; trained on synthetic/public not verified Holosol traffic",
+        "30 live specialists: 15 Qwen3.5-0.8B specialists on CPU nodes plus 15 Qwen4-35B-A3B LoRA specialists live on RTX PRO 6000 MIG pod via Unsloth 4-bit loader; registry lists 137 models and results/qwen4_matrix_conformance.json confirms all 15 qwen4-35b-a3b/<category> answer with adapter sha256; exact replay/nontrainer rerun listing gate not done for all; trained on synthetic/public not verified Holosol traffic",
         "Listing rule (nontrainer rerun/exact replay) and verified-traffic training missing", "med")
     add("M11", "19", "Bench speedrun step 1: official harnesses on chi-1 point at /holoio/v1/run, first cycle HoloIO-1 full index + 11 protocol families", "partial",
         "Live /holoio/v1/bench cycle running on chi-1+lt-1: index_suites=71, suites_done=19, items_scored=27893, 11 HoloIO protocol rows done, 43 harness_pending; lm_eval runners active",

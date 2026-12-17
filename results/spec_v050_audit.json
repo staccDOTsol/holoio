@@ -1,7 +1,7 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797522389.0854678,
+  "generated_at_unix": 1797525807.4133902,
   "total_items": 258,
   "counts": {
     "pass": 191,
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797522385, 'last_item': 1797522384, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797522383, 'last_item': 1797522383, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797525801, 'last_item': 1797525800, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797525799, 'last_item': 1797525797, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1612,7 +1612,7 @@
       "section": "19",
       "title": "Specialist fleets: per-base LoRA adapters, hfindex signed claims, bases picked by hfindex activity+published rungs, weakest family per base, no duplicate triple claims, candidate vs listed requires nontrainer rerun+exact replay, no block rung",
       "status": "partial",
-      "evidence": "30 live specialists (Qwen3.5-0.8B and Qwen4-35B-A3B adapters served; 15 claim records in specialist_fleet_claims/fleet registry); exact replay/nontrainer rerun listing gate not done for all; trained on synthetic/public not verified Holosol traffic",
+      "evidence": "30 live specialists: 15 Qwen3.5-0.8B specialists on CPU nodes plus 15 Qwen4-35B-A3B LoRA specialists live on RTX PRO 6000 MIG pod via Unsloth 4-bit loader; registry lists 137 models and results/qwen4_matrix_conformance.json confirms all 15 qwen4-35b-a3b/<category> answer with adapter sha256; exact replay/nontrainer rerun listing gate not done for all; trained on synthetic/public not verified Holosol traffic",
       "gap": "Listing rule (nontrainer rerun/exact replay) and verified-traffic training missing",
       "priority": "med"
     },
