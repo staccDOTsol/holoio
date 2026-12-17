@@ -37,9 +37,18 @@ if [ ! -f /workspace/specialists/.v2 ]; then
   python3 -c "import zipfile; zipfile.ZipFile('/workspace/specialists_v2.zip').extractall('/workspace')"
   touch /workspace/specialists/.v2
 fi
+if [ ! -f /workspace/general/qwen3.5-0.8b/adapter.safetensors ]; then
+  mkdir -p /workspace/general
+  python3 -u scripts/train_general_adapter.py --model Qwen/Qwen3.5-0.8B --out-dir /workspace/general/qwen3.5-0.8b --steps 300 || true
+fi
+GENERAL_ARG=""
+if [ -f /workspace/general/qwen3.5-0.8b/manifest.json ]; then
+  GENERAL_ARG="--general-adapter /workspace/general/qwen3.5-0.8b"
+fi
 exec python3 -u scripts/serve_holoio_ladder.py \
   --host 0.0.0.0 --port 19123 \
   --model holoio-3=/workspace/models/holoio3_v4.safetensors \
   --model holoio-4=/workspace/models/holoio4.safetensors \
   --specialist-base Qwen/Qwen3.5-0.8B \
-  --specialist-adapters /workspace/specialists/qwen3.5-0.8b
+  --specialist-adapters /workspace/specialists/qwen3.5-0.8b \
+  $GENERAL_ARG
