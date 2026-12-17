@@ -726,6 +726,35 @@ def _diversity_payload():
     return obj
 
 
+def _lanes_status_payload():
+    """M22 lanes monitor readout; continuous samples written by holoio-lanes-monitor.timer."""
+    now = int(time.time())
+    path = pathlib.Path(os.environ.get("LANES_MONITOR_FILE", "/mnt/holosol/lanes_monitor.json"))
+    out = {"schema": "holoio/lanes-status/1", "generated_unix": int(now), "monitor_file": str(path)}
+    try:
+        m = json.loads(path.read_text())
+    except Exception as e:
+        out.update({"available": False, "error": type(e).__name__ + ": " + str(e)[:160], "never_parked": False})
+        return out
+    updated = int(m.get("updated_unix") or 0)
+    stale = max(0, now - updated)
+    lanes = m.get("lanes") or {}
+    inactive = sorted([k for k, v in lanes.items() if not (isinstance(v, dict) and v.get("active"))])
+    out.update({
+        "available": True, "host": m.get("host"), "monitor_updated_unix": updated, "stale_seconds": stale,
+        "monitor_fresh": stale <= 120, "monitor_timer_active": bool(m.get("monitor_timer_active")),
+        "samples_total": int(m.get("samples_total") or 0), "paused_samples_total": int(m.get("paused_samples_total") or 0),
+        "consecutive_active": int(m.get("consecutive_active") or 0),
+        "first_sample_unix": m.get("first_sample_unix"), "last_sample_unix": m.get("last_sample_unix"),
+        "all_lanes_active": bool(m.get("all_lanes_active")), "inactive_lanes": inactive,
+        "lanes": {k: (v.get("active") if isinstance(v, dict) else False) for k, v in lanes.items()},
+        "bench": m.get("bench"),
+        "never_parked": bool(m.get("all_lanes_active") and int(m.get("paused_samples_total") or 0) == 0 and stale <= 120),
+        "note": "Continuous monitor checks every HoloIO systemd lane, local HTTP health, and both bench runner heartbeats; paused_samples_total must stay 0.",
+    })
+    return out
+
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
@@ -739,6 +768,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, _diversity_payload())
             except Exception as e:
                 return self._send(500, {"error": "diversity monitor failed: " + type(e).__name__ + ": " + str(e)[:200]})
+        if path == "/holoio/v1/lanes/status":
+            return self._send(200, _lanes_status_payload())
         if path in ("/holoio/openapi.json", "/holoio/v1/openapi.json", "/openapi.json"):
             return self._send(200, _openapi_payload())
         if path == "/holoio/v1/cairns":

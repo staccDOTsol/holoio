@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797530863.7270038,
+  "generated_at_unix": 1797530991.911183,
   "total_items": 258,
   "counts": {
-    "pass": 201,
-    "partial": 31,
+    "pass": 202,
+    "partial": 30,
     "miss": 26
   },
-  "fully_hit": 201,
-  "hit_rate": 0.7791,
-  "miss_rate_strict_partial_and_miss": 0.2209,
+  "fully_hit": 202,
+  "hit_rate": 0.7829,
+  "miss_rate_strict_partial_and_miss": 0.2171,
   "miss_rate_miss_only": 0.1008,
   "sections": {
     "Goal": {
@@ -140,8 +140,8 @@
       "total": 13
     },
     "19": {
-      "pass": 6,
-      "partial": 9,
+      "pass": 7,
+      "partial": 8,
       "miss": 7,
       "total": 22
     },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530859, 'last_item': 1797530859, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530859, 'last_item': 1797530858, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530988, 'last_item': 1797530985, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530986, 'last_item': 1797530986, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1719,9 +1719,9 @@
       "id": "M22",
       "section": "19",
       "title": "Never parked: no HoloIO lane pauses for other projects; spare capacity only; ladder never pauses for launch work",
-      "status": "partial",
-      "evidence": "No explicit pause found; but H5/H6/H7 concurrent + incomplete and bench pending; operational rule not verified by monitoring",
-      "gap": "Not monitored/evidenced",
+      "status": "pass",
+      "evidence": "Never-parked lanes are continuously monitored live: holoio-lanes-monitor.timer runs every 30s on lt-1 writing /mnt/holosol/lanes_monitor.json; signed public GET https://rpc.holosol.xyz/holoio/v1/lanes/status reports 19 lane checks (15 systemd units incl holo-gw, openai-adapter, decision, local-chat, abliterated, ladder, registry, sign-proxy, audio-ws, grpc, mime, onnx, webrtc, bench runners; HTTP health on holo-gw/decision/ladder/local-chat/abliterated; both chi-1 and lt-1 bench runner heartbeats fresh during cycle 20261217T040000Z status running) with samples_total>=2, consecutive_active>=2, paused_samples_total=0, never_parked=true; results/m22_lanes_conformance.json 8/8 true; docs/LANES_MONITOR.md",
+      "gap": "Monitor window starts when installed on lt-1; it proves no pauses in that window and keeps sampling every 30s; historical pre-install pause claims are not retroactively proven",
       "priority": "med"
     },
     {

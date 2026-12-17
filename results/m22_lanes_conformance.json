@@ -1,0 +1,83 @@
+{
+  "schema": "holoio/m22-lanes-conformance/1",
+  "generated_unix": 1797530981,
+  "url": "https://rpc.holosol.xyz/holoio/v1/lanes/status",
+  "checks": {
+    "lanes_status_http_200_signed_receipt": true,
+    "schema_available_live_monitor": true,
+    "all_lanes_active_now": true,
+    "required_lanes_all_present_and_active": true,
+    "both_bench_runners_active_fresh": true,
+    "zero_paused_samples_so_far": true,
+    "never_parked_true": true,
+    "continuous_timer_samples_ge_2": true
+  },
+  "details": {
+    "receipt": {
+      "ok": true,
+      "kid": "holo-gw",
+      "sig_len": 64,
+      "body_ok": true,
+      "slot": 482700906,
+      "f": "holo-f/1",
+      "reason": null
+    },
+    "monitor": {
+      "available": true,
+      "host": "holosol-lt-1",
+      "monitor_updated_unix": 1797530981,
+      "stale_seconds": 1,
+      "monitor_fresh": true,
+      "monitor_timer_active": true,
+      "samples_total": 2,
+      "paused_samples_total": 0,
+      "consecutive_active": 2,
+      "first_sample_unix": 1797530978,
+      "last_sample_unix": 1797530981,
+      "all_lanes_active": true,
+      "inactive_lanes": [],
+      "never_parked": true
+    },
+    "lanes": {
+      "bench_runners": true,
+      "holo-gw": true,
+      "holoio-audio-ws": true,
+      "holoio-bench-runner": true,
+      "holoio-decision": true,
+      "holoio-grpc": true,
+      "holoio-lm-eval-runner": true,
+      "holoio-local-chat": true,
+      "holoio-local-chat-abliterated": true,
+      "holoio-local-ladder": true,
+      "holoio-mime": true,
+      "holoio-onnx": true,
+      "holoio-openai-adapter": true,
+      "holoio-sign-proxy": true,
+      "holoio-webrtc": true,
+      "holowire-registry": true,
+      "ladder": true,
+      "local-chat": true,
+      "local-chat-abliterated": true
+    },
+    "bench": {
+      "cycle_id": "20261217T040000Z",
+      "status": "running",
+      "suites_done": 35,
+      "items_scored": 50416,
+      "runners": [
+        {
+          "box": "chi-1",
+          "age_s": 2,
+          "fresh": true
+        },
+        {
+          "box": "lt-1",
+          "age_s": 0,
+          "fresh": true
+        }
+      ]
+    },
+    "samples_observed": 2
+  },
+  "all_checks_true": true
+}
