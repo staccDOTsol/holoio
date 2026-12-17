@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797532320.246321,
+  "generated_at_unix": 1797532329.885369,
   "total_items": 258,
   "counts": {
-    "pass": 206,
-    "partial": 27,
+    "pass": 207,
+    "partial": 26,
     "miss": 25
   },
-  "fully_hit": 206,
-  "hit_rate": 0.7984,
-  "miss_rate_strict_partial_and_miss": 0.2016,
+  "fully_hit": 207,
+  "hit_rate": 0.8023,
+  "miss_rate_strict_partial_and_miss": 0.1977,
   "miss_rate_miss_only": 0.0969,
   "sections": {
     "Goal": {
@@ -98,8 +98,8 @@
       "total": 8
     },
     "12": {
-      "pass": 6,
-      "partial": 3,
+      "pass": 7,
+      "partial": 2,
       "miss": 0,
       "total": 9
     },
@@ -153,8 +153,8 @@
     }
   },
   "high_priority": {
-    "pass": 52,
-    "partial": 19,
+    "pass": 53,
+    "partial": 18,
     "miss": 13
   },
   "items": [
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797532315, 'last_item': 1797532315, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797532315, 'last_item': 1797532313, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797532324, 'last_item': 1797532324, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797532326, 'last_item': 1797532326, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1071,9 +1071,9 @@
       "id": "CA3",
       "section": "12",
       "title": "Cairn transport neutral and Sybil resistance HOLOIO stake only; no proof-of-work/no mining",
-      "status": "partial",
-      "evidence": "Live /holoio/v1/cairns now accepts holo/cairn/1 signed JSON directly with pow_bits_required=0 (claim/result/verify 200, verified_unconfirmed) per results/cairn_holo_schema_live.json; legacy qwg/cairn/1 PoW path still accepted for old posts",
-      "gap": "HOLOIO stake tier not live; legacy PoW-only qwg path remains for backward compatibility",
+      "status": "pass",
+      "evidence": "Live cairn transport policy is holo/cairn/1 signed JSON only with no proof-of-work: registry rejects legacy qwg/cairn/1 signed cairns and PoW post shapes with HTTP 400 (legacy_qwg_pow_path disabled); signed GET https://rpc.holosol.xyz/holoio/v1/cairns/policy reports accepted_schema holo/cairn/1, pow_bits_required 0, mining false, transport_neutral true, sybil_resistance holoio-stake-only and stake_tier token HOLOIO/no_pow; /holoio/v1/cairns/state includes policy and rejects legacy without incrementing post_count; holo/cairn/1 signed claim accepted 200 with valid hr1 receipt; results/ca3_cairn_policy_conformance.json 6/6 true; docs/CAIRN_POLICY.md",
+      "gap": "stake_tier.enabled is false until HOLOIO coin launch (K items); no PoW fallback exists; canonical remains false until staked verifiers",
       "priority": "high"
     },
     {
