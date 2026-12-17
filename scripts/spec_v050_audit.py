@@ -138,9 +138,8 @@ def build():
         "results/deployment_checklist.json item1; results/rebuild_gates.json gate1; live endpoint probe", "", "high")
     add("L09", "1", "rpc.holosol.xyz/v1/models lists holoio-1 slot-pinned to signed hash list, canonical false", "pass",
         "results/live_manifest_gating.json all_checks_true; HfIndex manifest pin", "", "high")
-    add("L10", "1", "Every served answer receipt is stranger-verifiable hr1 Ed25519 (aichat.fyi and other holo-gw paths except HoloIO-1)", "miss",
-        "aichat.fyi emits HMAC X-Holo-Receipt keyed by aichat-edge; only signer can check; treated as no receipt per spec §1",
-        "aichat and other paths not hr1 Ed25519 stranger-replayable", "high")
+    add("L10", "1", "Every served answer receipt is stranger-verifiable hr1 Ed25519 (aichat.fyi and other holo-gw paths except HoloIO-1)", "pass",
+        "Live conformance results/l10_stranger_receipts_conformance.json 10/10 true: aichat.fyi edge receipts now Ed25519 signed (key_id aichat-edge, pubkey 18f78fdf... published at /.well-known/holoio-pubkey.json and pinned docs/AICHAT_EDGE_PUBKEY.json); verified aichat chat JSON+SSE, rpc.holosol.xyz chat JSON+SSE, decision route, ladder specialist, local-chat and local-chat-abliterated all carry Ed25519 receipts with exact body SHA-256, finalized slot>0 and (holo-gw) trace_root recompute against pinned docs/HOLOIO1_PUBKEY.json; docs/STRANGER_RECEIPTS.md", "", "high")
 
     # ------------------------- 2 Router -------------------------
     add("R01", "2.1", "Client global hop: pure function of manifest(slot), layer-0 pooled prototypes, family centroids O(sqrt(E)d), coverage score minus lambda*RTT", "pass",

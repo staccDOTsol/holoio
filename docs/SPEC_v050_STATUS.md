@@ -1,13 +1,13 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T17:34:23Z
+Generated: 2026-12-17T17:49:56Z
 
 - Total items: **258**
-- Fully hit (pass): **193** (74.8%)
+- Fully hit (pass): **194** (75.2%)
 - Partial: **36**
-- Miss: **29**
-- Miss rate (partial + miss): **25.2%** (65/258)
-- High-priority items: 49 pass / 20 partial / 15 miss
+- Miss: **28**
+- Miss rate (partial + miss): **24.8%** (64/258)
+- High-priority items: 50 pass / 20 partial / 14 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
 ## By section
@@ -15,7 +15,7 @@ Generated: 2026-12-17T17:34:23Z
 | Section | Pass | Partial | Miss | Total |
 |---|---:|---:|---:|---:|
 | 0 | 3 | 0 | 0 | 3 |
-| 1 | 6 | 2 | 2 | 10 |
+| 1 | 7 | 2 | 1 | 10 |
 | 10 | 9 | 0 | 0 | 9 |
 | 10/12 | 0 | 1 | 0 | 1 |
 | 11 | 7 | 0 | 1 | 8 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T17:34:23Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 44, 'holoio_only': 25, 'not_matched': 16, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797528857, 'last_item': 1797528857, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797528858, 'last_item': 1797528858, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797529791, 'last_item': 1797529789, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797529792, 'last_item': 1797529791, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -69,7 +69,7 @@ Generated: 2026-12-17T17:34:23Z
 | L07 | 1 | partial | Router 2.9 decentralized bribe-resistant routing implemented live | Local conformance/sim: spec_v8_conformance 2.9.* pass; bribe_v09 tests; live spotcheck audits first-party only / GAP: No staked VRF-assigned verifier network live; slash/bond not exercised on-chain |
 | L08 | 1 | pass | HoloIO-1 endpoint rpc.holosol.xyz/holoio/v1/run returns Ed25519 hr1 receipt replayable, key pinned by Solana memo | results/deployment_checklist.json item1; results/rebuild_gates.json gate1; live endpoint probe |
 | L09 | 1 | pass | rpc.holosol.xyz/v1/models lists holoio-1 slot-pinned to signed hash list, canonical false | results/live_manifest_gating.json all_checks_true; HfIndex manifest pin |
-| L10 | 1 | miss | Every served answer receipt is stranger-verifiable hr1 Ed25519 (aichat.fyi and other holo-gw paths except HoloIO-1) | aichat.fyi emits HMAC X-Holo-Receipt keyed by aichat-edge; only signer can check; treated as no receipt per spec §1 / GAP: aichat and other paths not hr1 Ed25519 stranger-replayable |
+| L10 | 1 | pass | Every served answer receipt is stranger-verifiable hr1 Ed25519 (aichat.fyi and other holo-gw paths except HoloIO-1) | Live conformance results/l10_stranger_receipts_conformance.json 10/10 true: aichat.fyi edge receipts now Ed25519 signed (key_id aichat-edge, pubkey 18f78fdf... published at /.well-known/holoio-pubkey.json and pinned docs/AICHAT_EDGE_PUBKEY.json); verified aichat chat JSON+SSE, rpc.holosol.xyz chat JSON+SSE, decision route, ladder specialist, local-chat and local-chat-abliterated all carry Ed25519 receipts with exact body SHA-256, finalized slot>0 and (holo-gw) trace_root recompute against pinned docs/HOLOIO1_PUBKEY.json; docs/STRANGER_RECEIPTS.md |
 | R01 | 2.1 | pass | Client global hop: pure function of manifest(slot), layer-0 pooled prototypes, family centroids O(sqrt(E)d), coverage score minus lambda*RTT | tests/test_router_wan.py; spec_v8_conformance 2.1.a/b; complexity_bench global_hop_* checks / GAP: Local implementation; not live WAN |
 | R02 | 2.1 | pass | Local hop: per-token per-layer Arrow over resident experts, fixed point int16 scores, ties expert hash, hysteresis epsilon | spec_v8_conformance 2.1.c; swarm/router_wan.py fixed-point trace |
 | R03 | 2.1 | pass | Migration: handoff at chunk boundary to better node by margin mu, one re-prefill same base, no KV transfer | swarm/router_wan.py migration_mu_i16/migrated trace; test_router_wan |

@@ -1,6 +1,6 @@
 {
   "schema": "holoio/nvidia-decision-conformance/1",
-  "generated_unix": 1797522078,
+  "generated_unix": 1797529691,
   "checks": {
     "models_list_family_and_decision": true,
     "decision_listed_with_specialists": true,
@@ -17,7 +17,7 @@
   "details": {
     "models": {
       "status": 200,
-      "total": 122,
+      "total": 159,
       "family": [
         {
           "id": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
@@ -202,22 +202,22 @@
       },
       "receipt": {
         "ok": true,
-        "slot": 482659504,
+        "slot": 482694922,
         "manifest_slot": null,
         "f_version": null,
         "trace_root": null,
         "payload": {
-          "body": "75c21e038b9690c2f28f0c3fd328c2adb623110cec1b1ebefa23965038cffca7",
+          "body": "53aea948180a6c1eb709c6e9e3397fda3e763a8cb91e1f88b584c8d07acf3e3f",
           "f": "holo-f/1",
-          "id": "b6f7bd141b9d85aaeb8ce8d97ccb18f103610efb5cf77ff0092e4afb3fea8aef",
+          "id": "a2f460c0db8806ba2c87bfe698d10ecc4078e579ce5b950d03baabb69b5f16eb",
           "input_sha": "190f1272bcf703503dbb78b2b8e8f281e2f98a39ae32e8bbe70caa47a60feb0e",
           "kind": "registry",
           "model_sha": "ccf867f28636beb199e6562277d0a4cee3afda0fc97ce185dc80b89eef65f2cd",
-          "output_sha": "75c21e038b9690c2f28f0c3fd328c2adb623110cec1b1ebefa23965038cffca7",
+          "output_sha": "53aea948180a6c1eb709c6e9e3397fda3e763a8cb91e1f88b584c8d07acf3e3f",
           "payment": null,
           "sig_alg": "ed25519",
-          "slot": 482659504,
-          "ts": 1797522079224,
+          "slot": 482694922,
+          "ts": 1797529693619,
           "v": "holo/receipt/1",
           "verification": {
             "ref": null,
@@ -359,15 +359,16 @@
       "artifact_sha256": "6062a3d18dd86242222b01405ba3ce54135ad36297bbd84ea91f213d7f51cd74",
       "receipt": {
         "ok": true,
-        "slot": 482659478,
+        "slot": 482694907,
         "manifest_slot": 482468394,
         "f_version": "holo-f/1",
-        "trace_root": "a5f898495d4d0af036ea0f3f044386e6a26b5ccfeb7ca77b9b592378935a9a36",
+        "trace_root": "d2bbd42a135f47fbff5108cd7c5118490707c873b8c4bd8e6ccd907321836bbe",
         "payload": {
+          "adapter": "nemotron-3.5-decision-8b-q5_k_m",
           "body": "9020cf808052d35112d1edae1c0fa9885e67bf0de434a676d83a526e39816e5b",
           "f": "holo-f/1",
           "f_version": "holo-f/1",
-          "id": "b93947a9710261115eef0fd5b2f9ee3c32a8f96050c03f5ca86f80b782938e2a",
+          "id": "af5203bd89689f8e42a4162507b8f4cfc2574c2fc80305212d9fc1d3403ae35a",
           "input_sha": "474c688cbde40709d0792ce7d57f2b0f1ca6e5fb8858dc643110f780dbcea5c1",
           "kind": "inference",
           "manifest_slot": 482468394,
@@ -376,9 +377,9 @@
           "payment": null,
           "seed": 1196189836,
           "sig_alg": "ed25519",
-          "slot": 482659478,
-          "trace_root": "a5f898495d4d0af036ea0f3f044386e6a26b5ccfeb7ca77b9b592378935a9a36",
-          "ts": 1797522080327,
+          "slot": 482694907,
+          "trace_root": "d2bbd42a135f47fbff5108cd7c5118490707c873b8c4bd8e6ccd907321836bbe",
+          "ts": 1797529694831,
           "v": "holo/receipt/1",
           "verification": {
             "ref": null,
@@ -407,29 +408,29 @@
           "type": "choice",
           "choice": "operations",
           "probabilities": {
-            "billing": 0.0009912900425467685,
-            "operations": 0.9990087099574533
+            "billing": 0.0009915408205871969,
+            "operations": 0.9990084591794128
           },
-          "confidence": 0.9980174199149066
+          "confidence": 0.9980169183588257
         },
         "urgent": {
           "type": "noul",
-          "noul": 0.9982452352479531
+          "noul": 0.9982400548100725
         },
         "severity": {
           "type": "score",
-          "score": 1.9976243712804322,
+          "score": 1.99772415968299,
           "legend": {
             "0": "Low impact",
             "1": "Degraded service",
             "2": "Service unavailable"
           },
           "probabilities": {
-            "0": 0.0007910806237619192,
-            "1": 0.0007934674720441224,
-            "2": 0.998415451904194
+            "0": 0.0007475736278613594,
+            "1": 0.0007806930612873833,
+            "2": 0.9984717333108513
           },
-          "confidence": 0.996436556920648
+          "confidence": 0.9965862395244849
         }
       },
       "usage": {
@@ -487,7 +488,7 @@
         "prompt_tokens": 21,
         "completion_tokens": 2,
         "total_tokens": 23,
-        "cost": 7.25e-07,
+        "cost": 1.58e-06,
         "is_byok": false,
         "prompt_tokens_details": {
           "cached_tokens": 0,
@@ -496,9 +497,9 @@
           "video_tokens": 0
         },
         "cost_details": {
-          "upstream_inference_cost": 7.25e-07,
-          "upstream_inference_prompt_cost": 5.25e-07,
-          "upstream_inference_completions_cost": 2e-07
+          "upstream_inference_cost": 1.58e-06,
+          "upstream_inference_prompt_cost": 1.26e-06,
+          "upstream_inference_completions_cost": 3.2e-07
         },
         "completion_tokens_details": {
           "reasoning_tokens": 0,
@@ -508,7 +509,7 @@
       },
       "receipt": {
         "ok": true,
-        "slot": 482659575,
+        "slot": 482694995,
         "f_version": "holo-f/1",
         "manifest_slot": 482468394
       }
@@ -518,12 +519,12 @@
       "resolved": "nemotron-3.5-lightning-30b-a3b/coding",
       "lane": null,
       "holoio_lane": null,
-      "content": "def add(a, b):\n    return a + b",
+      "content": "```python\ndef add(a, b):\n    return a + b\n```",
       "usage": {
         "prompt_tokens": 57,
-        "completion_tokens": 12,
-        "total_tokens": 69,
-        "cost": 3.51e-06,
+        "completion_tokens": 17,
+        "total_tokens": 74,
+        "cost": 6.25e-06,
         "is_byok": false,
         "prompt_tokens_details": {
           "cached_tokens": 0,
@@ -532,9 +533,9 @@
           "video_tokens": 0
         },
         "cost_details": {
-          "upstream_inference_cost": 3.51e-06,
-          "upstream_inference_prompt_cost": 1.71e-06,
-          "upstream_inference_completions_cost": 1.8e-06
+          "upstream_inference_cost": 6.25e-06,
+          "upstream_inference_prompt_cost": 2.85e-06,
+          "upstream_inference_completions_cost": 3.4e-06
         },
         "completion_tokens_details": {
           "reasoning_tokens": 0,
@@ -544,7 +545,7 @@
       },
       "receipt": {
         "ok": true,
-        "slot": 482659575,
+        "slot": 482694995,
         "f_version": "holo-f/1",
         "manifest_slot": 482468394
       }

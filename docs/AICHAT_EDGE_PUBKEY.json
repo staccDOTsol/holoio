@@ -1,0 +1,10 @@
+{
+  "schema": "holoio/pubkey/1",
+  "key_id": "aichat-edge",
+  "alg": "ed25519",
+  "public_key_hex": "18f78fdf2a4e86382cf25cac5803e929018bd7e2f4548a1a624a71d7e24ca9e1",
+  "endpoint": "https://aichat.fyi/.well-known/holoio-pubkey.json",
+  "f_version": "holo-f/1",
+  "receipt_format": "hr1.<kid>.<b64url(payload)>.<b64url(ed25519_sig)>",
+  "verify": "Ed25519 verify over ASCII bytes of hr1.<kid>.<payloadB64> using public_key_hex; payload.body must equal sha256 hex of exact response body; payload.slot > 0"
+}

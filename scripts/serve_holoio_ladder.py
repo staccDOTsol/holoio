@@ -25,6 +25,52 @@ LOCK = threading.Lock()
 T0 = time.time()
 STATE = {"holoio": {}, "specialists": {}, "specialist_base": None, "tok": None, "active_store": None, "specialist_index": {}, "pending_models": {}, "arrow_router": None, "arrow_modules": {}, "arrow_info": {}}
 
+try:
+    import holoio_openai_adapter as _adapter
+except Exception:
+    if "/opt/holoio-decision" not in sys.path:
+        sys.path.insert(0, "/opt/holoio-decision")
+    try:
+        import holoio_openai_adapter as _adapter
+    except Exception:
+        _adapter = None
+
+_SIGN = {"slot": 0, "started": False}
+
+
+def _start_signer():
+    if _adapter is None or _SIGN["started"]:
+        return
+    _SIGN["started"] = True
+    def _loop():
+        while True:
+            try:
+                s = _adapter.finalized_slot()
+                if s and int(s) > 0:
+                    _SIGN["slot"] = int(s)
+            except Exception:
+                pass
+            try:
+                _adapter.current_manifest_slot()
+            except Exception:
+                pass
+            try:
+                _adapter.model_catalog()
+            except Exception:
+                pass
+            time.sleep(8)
+    threading.Thread(target=_loop, daemon=True).start()
+
+
+def _receipt_header(raw: bytes, input_sha: str, model_id: str, resolved: str):
+    if _adapter is None or int(_SIGN.get("slot") or 0) <= 0:
+        return None
+    try:
+        hdr, _rc = _adapter.make_receipt_header(raw, input_sha, _adapter.sha256_hex(raw), model_id, resolved, int(_SIGN["slot"]))
+        return hdr
+    except Exception:
+        return None
+
 
 def file_sha(path: str) -> str:
     h = hashlib.sha256()
@@ -399,12 +445,19 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    def _send(self, status: int, body: dict):
+    def _send(self, status: int, body: dict, input_sha: str | None = None, model_id: str | None = None, resolved: str | None = None, sign: bool = False):
         raw = json.dumps(body, sort_keys=True, separators=(",", ":")).encode()
+        hdrs = {"content-type": "application/json", "access-control-allow-origin": "*", "content-length": str(len(raw))}
+        if sign and status == 200 and input_sha and model_id:
+            hdr = _receipt_header(raw, input_sha, model_id, resolved or model_id)
+            hdrs["access-control-expose-headers"] = "X-Holo-Receipt, X-Holoio-Adapter"
+            hdrs["X-Holoio-Adapter"] = "holoio-ladder"
+            hdrs["cache-control"] = "no-store"
+            if hdr:
+                hdrs["X-Holo-Receipt"] = hdr
         self.send_response(status)
-        self.send_header("content-type", "application/json")
-        self.send_header("access-control-allow-origin", "*")
-        self.send_header("content-length", str(len(raw)))
+        for k, v in hdrs.items():
+            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(raw)
 
@@ -454,7 +507,9 @@ class Handler(BaseHTTPRequestHandler):
             n = int(self.headers.get("content-length", "0"))
             if n <= 0 or n > 262144:
                 raise ValueError("bad content length")
-            req = json.loads(self.rfile.read(n))
+            req_raw = self.rfile.read(n)
+            req = json.loads(req_raw)
+            req_sha = hashlib.sha256(req_raw).hexdigest()
         except Exception as e:
             return self._send(400, {"error": f"bad request: {type(e).__name__}: {e}"})
         if path == "/run":
@@ -476,7 +531,7 @@ class Handler(BaseHTTPRequestHandler):
                     "output_sha": hashlib.sha256(out).hexdigest(),
                     "output_hex": out.hex(), "output_len": len(out),
                     "verification": {"status": "unverified", "ref": None},
-                })
+                }, input_sha=req_sha, model_id=name, resolved=name, sign=True)
             except Exception as e:
                 self._send(400, {"error": f"{type(e).__name__}: {e}"})
         elif path == "/route":
@@ -485,7 +540,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not prompt:
                     raise ValueError("prompt required")
                 res = arrow_route(prompt, top_k=int(req.get("top_k", 1)))
-                self._send(200, res)
+                self._send(200, res, input_sha=req_sha, model_id="holoio-arrow-router", resolved="qwen3.5-0.8b/arrow-router", sign=True)
             except Exception as e:
                 self._send(400, {"error": f"{type(e).__name__}: {e}"})
         else:
@@ -503,7 +558,9 @@ class Handler(BaseHTTPRequestHandler):
                     res = gen_specialist(category, prompt, max_new)
                 if route_res is not None:
                     res = dict(res); res["routed_by"] = "arrow"; res["route"] = route_res
-                self._send(200, res)
+                cat_label = str(res.get("category") or category)
+                mdl = "qwen3.5-0.8b/" + cat_label
+                self._send(200, res, input_sha=req_sha, model_id=mdl, resolved=mdl, sign=True)
             except Exception as e:
                 self._send(400, {"error": f"{type(e).__name__}: {e}"})
 
@@ -517,6 +574,7 @@ def main():
     ap.add_argument("--specialist-adapters", default="")
     ap.add_argument("--general-adapter", default="")
     a = ap.parse_args()
+    _start_signer()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(json.dumps({"event": "start", "device": str(device), "models": a.model, "specialist_base": a.specialist_base, "specialist_adapters": a.specialist_adapters}), flush=True)
     for spec in a.model:

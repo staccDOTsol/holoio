@@ -7,15 +7,62 @@ Used to keep base chat models live in HoloWire/aichat without renting GPU pods.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import sys
 import threading
 import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+try:
+    import holoio_openai_adapter as _adapter
+except Exception:
+    if "/opt/holoio-decision" not in sys.path:
+        sys.path.insert(0, "/opt/holoio-decision")
+    try:
+        import holoio_openai_adapter as _adapter
+    except Exception:
+        _adapter = None
+
 LOCK = threading.Lock()
 STATE = {"model": None, "tok": None, "model_id": "local", "t0": time.time(), "device": "cpu", "max_new": 128}
+_SIGN = {"slot": 0, "started": False}
+
+
+def _start_signer():
+    if _adapter is None or _SIGN["started"]:
+        return
+    _SIGN["started"] = True
+    def _loop():
+        while True:
+            try:
+                s = _adapter.finalized_slot()
+                if s and int(s) > 0:
+                    _SIGN["slot"] = int(s)
+            except Exception:
+                pass
+            try:
+                _adapter.current_manifest_slot()
+            except Exception:
+                pass
+            try:
+                _adapter.model_catalog()
+            except Exception:
+                pass
+            time.sleep(8)
+    threading.Thread(target=_loop, daemon=True).start()
+
+
+def _receipt_header(raw: bytes, input_sha: str, model_id: str):
+    if _adapter is None or int(_SIGN.get("slot") or 0) <= 0:
+        return None
+    try:
+        hdr, _rc = _adapter.make_receipt_header(raw, input_sha, _adapter.sha256_hex(raw), model_id, model_id, int(_SIGN["slot"]))
+        return hdr
+    except Exception:
+        return None
 
 
 def _generate(messages: list, max_new_tokens: int) -> tuple[str, int, int]:
@@ -42,12 +89,19 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def _send(self, code: int, obj: dict):
+    def _send(self, code: int, obj: dict, input_sha: str | None = None, sign: bool = False):
         raw = json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode()
+        hdrs = {"Content-Type": "application/json", "Content-Length": str(len(raw)), "Access-Control-Allow-Origin": "*"}
+        if sign and input_sha:
+            hdr = _receipt_header(raw, input_sha, STATE["model_id"])
+            hdrs["Access-Control-Expose-Headers"] = "X-Holo-Receipt, X-Holoio-Adapter"
+            hdrs["X-Holoio-Adapter"] = "holoio-local-chat"
+            hdrs["Cache-Control"] = "no-store"
+            if hdr:
+                hdrs["X-Holo-Receipt"] = hdr
         self.send_response(code)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(raw)))
-        self.send_header("Access-Control-Allow-Origin", "*")
+        for k, v in hdrs.items():
+            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(raw)
 
@@ -74,9 +128,11 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path not in ("/v1/chat/completions", "/chat/completions"):
             self._send(404, {"error": {"message": "not found", "type": "not_found"}}); return
+        req_raw = b""
         try:
             n = int(self.headers.get("Content-Length") or 0)
-            req = json.loads(self.rfile.read(n)) if 0 < n <= 2_000_000 else {}
+            req_raw = self.rfile.read(n) if 0 < n <= 2_000_000 else b""
+            req = json.loads(req_raw) if req_raw else {}
             if not isinstance(req, dict):
                 raise ValueError("JSON object required")
             msgs = req.get("messages")
@@ -92,7 +148,7 @@ class Handler(BaseHTTPRequestHandler):
             "choices": [{"index": 0, "message": {"role": "assistant", "content": reply}, "finish_reason": "stop"}],
             "usage": {"prompt_tokens": pt, "completion_tokens": ct, "total_tokens": pt + ct},
             "holoio": {"source": "local-cpu", "self_run": True, "canonical": False},
-        })
+        }, input_sha=hashlib.sha256(req_raw).hexdigest(), sign=True)
 
 
 def main():
@@ -114,6 +170,7 @@ def main():
     model = AutoModelForCausalLM.from_pretrained(a.model_path, torch_dtype=dtype, trust_remote_code=True)
     model.eval()
     STATE.update({"model": model, "tok": tok, "model_id": a.model_id, "max_new": a.max_new})
+    _start_signer()
     print(json.dumps({"event": "loaded", "model_id": a.model_id, "path": a.model_path, "dtype": a.dtype, "threads": a.threads}), flush=True)
     ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
 

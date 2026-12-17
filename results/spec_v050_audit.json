@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797528863.402576,
+  "generated_at_unix": 1797529796.551049,
   "total_items": 258,
   "counts": {
-    "pass": 193,
+    "pass": 194,
     "partial": 36,
-    "miss": 29
+    "miss": 28
   },
-  "fully_hit": 193,
-  "hit_rate": 0.7481,
-  "miss_rate_strict_partial_and_miss": 0.2519,
-  "miss_rate_miss_only": 0.1124,
+  "fully_hit": 194,
+  "hit_rate": 0.7519,
+  "miss_rate_strict_partial_and_miss": 0.2481,
+  "miss_rate_miss_only": 0.1085,
   "sections": {
     "Goal": {
       "pass": 5,
@@ -26,9 +26,9 @@
       "total": 3
     },
     "1": {
-      "pass": 6,
+      "pass": 7,
       "partial": 2,
-      "miss": 2,
+      "miss": 1,
       "total": 10
     },
     "2": {
@@ -153,9 +153,9 @@
     }
   },
   "high_priority": {
-    "pass": 49,
+    "pass": 50,
     "partial": 20,
-    "miss": 15
+    "miss": 14
   },
   "items": [
     {
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797528857, 'last_item': 1797528857, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797528858, 'last_item': 1797528858, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797529791, 'last_item': 1797529789, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797529792, 'last_item': 1797529791, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -405,9 +405,9 @@
       "id": "L10",
       "section": "1",
       "title": "Every served answer receipt is stranger-verifiable hr1 Ed25519 (aichat.fyi and other holo-gw paths except HoloIO-1)",
-      "status": "miss",
-      "evidence": "aichat.fyi emits HMAC X-Holo-Receipt keyed by aichat-edge; only signer can check; treated as no receipt per spec \u00a71",
-      "gap": "aichat and other paths not hr1 Ed25519 stranger-replayable",
+      "status": "pass",
+      "evidence": "Live conformance results/l10_stranger_receipts_conformance.json 10/10 true: aichat.fyi edge receipts now Ed25519 signed (key_id aichat-edge, pubkey 18f78fdf... published at /.well-known/holoio-pubkey.json and pinned docs/AICHAT_EDGE_PUBKEY.json); verified aichat chat JSON+SSE, rpc.holosol.xyz chat JSON+SSE, decision route, ladder specialist, local-chat and local-chat-abliterated all carry Ed25519 receipts with exact body SHA-256, finalized slot>0 and (holo-gw) trace_root recompute against pinned docs/HOLOIO1_PUBKEY.json; docs/STRANGER_RECEIPTS.md",
+      "gap": "",
       "priority": "high"
     },
     {

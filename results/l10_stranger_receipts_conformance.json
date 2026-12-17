@@ -1,0 +1,218 @@
+{
+  "schema": "holoio/l10-stranger-receipts-conformance/1",
+  "generated_unix": 1797529644,
+  "keys": {
+    "aichat_edge": {
+      "url": "https://aichat.fyi/.well-known/holoio-pubkey.json",
+      "status": 200,
+      "key_id": "aichat-edge",
+      "alg": "ed25519",
+      "live_public_key_hex": "18f78fdf2a4e86382cf25cac5803e929018bd7e2f4548a1a624a71d7e24ca9e1",
+      "pinned_public_key_hex": "18f78fdf2a4e86382cf25cac5803e929018bd7e2f4548a1a624a71d7e24ca9e1",
+      "matches_pinned": true
+    },
+    "holo_gw": {
+      "url": "https://rpc.holosol.xyz/holoio/v1/pubkey",
+      "status": 200,
+      "key_id": "holo-gw",
+      "alg": "ed25519",
+      "live_public_key_hex": "f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087",
+      "pinned_public_key_hex": "f73172f01e65e259429d7c1044731d9e7202f1f2365b71175dd14a5b401cc087",
+      "matches_pinned": true
+    }
+  },
+  "checks": {
+    "aichat_pubkey_live_matches_pinned_ed25519": true,
+    "rpc_pubkey_live_matches_pinned_ed25519": true,
+    "aichat_chat_json_ed25519_receipt": true,
+    "aichat_chat_sse_ed25519_receipt": true,
+    "rpc_chat_json_holo_gw_ed25519_receipt": true,
+    "rpc_chat_sse_holo_gw_ed25519_receipt": true,
+    "rpc_decision_holo_gw_ed25519_receipt": true,
+    "rpc_ladder_specialist_holo_gw_ed25519_receipt": true,
+    "rpc_local_chat_holo_gw_ed25519_receipt": true,
+    "rpc_local_chat_abliterated_holo_gw_ed25519_receipt": true
+  },
+  "details": {
+    "aichat_chat_json": {
+      "status": 200,
+      "resolved": "Qwen/Qwen3.5-0.8B",
+      "receipt_ok": true,
+      "receipt": {
+        "ok": true,
+        "kid": "aichat-edge",
+        "kid_ok": true,
+        "sig_alg": "ed25519",
+        "sig_len": 64,
+        "sig_ok": true,
+        "body_ok": true,
+        "slot": 482694712,
+        "f_version": "holo-f/1",
+        "manifest_slot": null,
+        "model_sha": null,
+        "adapter": "aichat-edge",
+        "seed": null,
+        "reason": null
+      },
+      "body_sha256": "6ccebf4ba695f8c5bfed6bef973bb0ff3febf114ef85e004781d993337d60488",
+      "adapter_ok": true
+    },
+    "aichat_chat_sse": {
+      "status": 200,
+      "resolved": "Qwen/Qwen3.5-0.8B",
+      "receipt_ok": true,
+      "receipt": {
+        "ok": true,
+        "kid": "aichat-edge",
+        "kid_ok": true,
+        "sig_alg": "ed25519",
+        "sig_len": 64,
+        "sig_ok": true,
+        "body_ok": true,
+        "slot": 482694712,
+        "f_version": "holo-f/1",
+        "manifest_slot": null,
+        "model_sha": null,
+        "adapter": "aichat-edge",
+        "seed": null,
+        "reason": null
+      },
+      "contains_done": true,
+      "body_sha256": "46cbf3bdf67b62d63afd9490606bbc883f4de81cdd7cec5bec6cf24a93db2f28"
+    },
+    "rpc_chat_json": {
+      "status": 200,
+      "resolved": "Qwen/Qwen3.5-0.8B",
+      "receipt_ok": true,
+      "receipt": {
+        "ok": true,
+        "kid": "holo-gw",
+        "kid_ok": true,
+        "sig_alg": "ed25519",
+        "sig_len": 64,
+        "sig_ok": true,
+        "body_ok": true,
+        "slot": 482694725,
+        "f_version": "holo-f/1",
+        "manifest_slot": 482468394,
+        "model_sha": "aa16881422b041cf2fda1fcf01ad5723f280cd62e0e9a76910708db7cdddc8ca",
+        "adapter": "Qwen/Qwen3.5-0.8B",
+        "seed": 1049880031,
+        "reason": null
+      },
+      "trace_root_ok": true
+    },
+    "rpc_chat_sse": {
+      "status": 200,
+      "receipt_ok": true,
+      "receipt": {
+        "ok": true,
+        "kid": "holo-gw",
+        "kid_ok": true,
+        "sig_alg": "ed25519",
+        "sig_len": 64,
+        "sig_ok": true,
+        "body_ok": true,
+        "slot": 482694746,
+        "f_version": "holo-f/1",
+        "manifest_slot": 482468394,
+        "model_sha": "7c02e8c650cc7e88369dfab5ffdb80cc0b89f8f9f0104bce861a98e2ca87feb7",
+        "adapter": "holoio-stream",
+        "seed": 775657212,
+        "reason": null
+      },
+      "trace_root_ok": true,
+      "contains_done": true
+    },
+    "rpc_decision_route": {
+      "status": 200,
+      "receipt_ok": true,
+      "receipt": {
+        "ok": true,
+        "kid": "holo-gw",
+        "kid_ok": true,
+        "sig_alg": "ed25519",
+        "sig_len": 64,
+        "sig_ok": true,
+        "body_ok": true,
+        "slot": 482694755,
+        "f_version": "holo-f/1",
+        "manifest_slot": 482468394,
+        "model_sha": "f949d72392821a316de01491e1d45524b25fce19eb297bd0f20c8e6894c688fe",
+        "adapter": "nemotron-3.5-decision-8b-q5_k_m",
+        "seed": 2771781884,
+        "reason": null
+      },
+      "adapter": "nemotron-3.5-decision-8b-q5_k_m",
+      "trace_root_ok": true
+    },
+    "rpc_ladder_specialist": {
+      "status": 200,
+      "receipt_ok": true,
+      "receipt": {
+        "ok": true,
+        "kid": "holo-gw",
+        "kid_ok": true,
+        "sig_alg": "ed25519",
+        "sig_len": 64,
+        "sig_ok": true,
+        "body_ok": true,
+        "slot": 482694767,
+        "f_version": "holo-f/1",
+        "manifest_slot": 482468394,
+        "model_sha": "c6e6ba94406ea25d5370d8bcd13c34dd820dd4f66c589d8751fd88c2b4d282fe",
+        "adapter": "qwen3.5-0.8b/coding@s8403",
+        "seed": 2100332659,
+        "reason": null
+      },
+      "response_adapter_sha256": "c6e6ba94406ea25d5370d8bcd13c34dd820dd4f66c589d8751fd88c2b4d282fe",
+      "category": "coding@s8403",
+      "trace_root_ok": true
+    },
+    "rpc_local_chat": {
+      "status": 200,
+      "receipt_ok": true,
+      "receipt": {
+        "ok": true,
+        "kid": "holo-gw",
+        "kid_ok": true,
+        "sig_alg": "ed25519",
+        "sig_len": 64,
+        "sig_ok": true,
+        "body_ok": true,
+        "slot": 482694759,
+        "f_version": "holo-f/1",
+        "manifest_slot": 482468394,
+        "model_sha": "aa16881422b041cf2fda1fcf01ad5723f280cd62e0e9a76910708db7cdddc8ca",
+        "adapter": "Qwen/Qwen3.5-0.8B",
+        "seed": 3638890180,
+        "reason": null
+      },
+      "adapter": "Qwen/Qwen3.5-0.8B",
+      "trace_root_ok": true
+    },
+    "rpc_local_chat_abliterated": {
+      "status": 200,
+      "receipt_ok": true,
+      "receipt": {
+        "ok": true,
+        "kid": "holo-gw",
+        "kid_ok": true,
+        "sig_alg": "ed25519",
+        "sig_len": 64,
+        "sig_ok": true,
+        "body_ok": true,
+        "slot": 482694791,
+        "f_version": "holo-f/1",
+        "manifest_slot": 482468394,
+        "model_sha": "98c04ab344f48a1599ca9e380122dc9c029855dfa940705ccb0f2584cb7555c0",
+        "adapter": "Qwen/Qwen3.5-0.8B-abliteration-v3",
+        "seed": 1010453294,
+        "reason": null
+      },
+      "adapter": "Qwen/Qwen3.5-0.8B-abliteration-v3",
+      "trace_root_ok": true
+    }
+  },
+  "all_checks_true": true
+}

@@ -7390,21 +7390,22 @@ function __holoHex(bytes) {
 }
 async function __holoReceiptHeader(buf, env) {
   try {
-    const keyHex = (env && env.HOLO_RECEIPT_KEY_HEX) ? String(env.HOLO_RECEIPT_KEY_HEX).trim() : "";
-    if (!keyHex) return null;
+    const pkcs8Hex = (env && env.HOLOIO_ED25519_PKCS8_HEX) ? String(env.HOLOIO_ED25519_PKCS8_HEX).trim() : "";
+    if (!pkcs8Hex) return null;
     const slot = await __holoFinalizedSlot();
     if (!(slot > 0)) return null;
+    const nowTs = Date.now();
     const bodyHex = __holoHex(new Uint8Array(await crypto.subtle.digest("SHA-256", buf)));
-    const idBytes = new TextEncoder().encode(bodyHex + "|" + String(slot) + "|" + String(Date.now()) + "|" + Math.random());
+    const idBytes = new TextEncoder().encode(bodyHex + "|" + String(slot) + "|" + String(nowTs) + "|" + Math.random());
     const id = __holoHex(new Uint8Array(await crypto.subtle.digest("SHA-256", idBytes)));
-    const receipt = { body: bodyHex, f: "holo-f/1", id: id, kind: "inference", payment: null, slot: slot, v: "holo/receipt/1", verification: { ref: null, status: "unverified" } };
+    const receipt = { adapter: "aichat-edge", body: bodyHex, f: "holo-f/1", f_version: "holo-f/1", id: id, kind: "inference", payment: null, sig_alg: "ed25519", slot: slot, ts: nowTs, v: "holo/receipt/1", verification: { ref: null, status: "unverified" } };
     const payloadB64 = __holoB64u(new TextEncoder().encode(JSON.stringify(receipt)));
     const kid = (env && env.HOLO_RECEIPT_KEY_ID) ? String(env.HOLO_RECEIPT_KEY_ID) : "aichat-edge";
     const signingInput = "hr1." + kid + "." + payloadB64;
-    const rawKey = new Uint8Array(keyHex.match(/.{2}/g).map((x) => parseInt(x, 16)));
-    const ck = await crypto.subtle.importKey("raw", rawKey, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-    const mac = new Uint8Array(await crypto.subtle.sign("HMAC", ck, new TextEncoder().encode(signingInput)));
-    return signingInput + "." + __holoB64u(mac);
+    const der = new Uint8Array(pkcs8Hex.match(/.{2}/g).map((x) => parseInt(x, 16)));
+    const ck = await crypto.subtle.importKey("pkcs8", der, { name: "Ed25519" }, false, ["sign"]);
+    const sig = new Uint8Array(await crypto.subtle.sign({ name: "Ed25519" }, ck, new TextEncoder().encode(signingInput)));
+    return signingInput + "." + __holoB64u(sig);
   } catch (e) { return null; }
 }
 async function __holoSignResponse(resp, env) {
@@ -8478,6 +8479,10 @@ var worker_default = {
     const __hoUrl = new URL(request.url);
     const __hoPath = __hoUrl.pathname;
     const __hoMethod = request.method.toUpperCase();
+    if ((__hoMethod === "GET" || __hoMethod === "HEAD") && __hoPath === "/.well-known/holoio-pubkey.json") {
+      const __pk = { schema: "holoio/pubkey/1", key_id: "aichat-edge", alg: "ed25519", public_key_hex: "18f78fdf2a4e86382cf25cac5803e929018bd7e2f4548a1a624a71d7e24ca9e1", f_version: "holo-f/1", signing_input: "hr1.<key_id>.<base64url(canonical-payload-json)>.<base64url(ed25519_sig)>", verify: "Verify sig over ASCII bytes of hr1.<kid>.<payloadB64>; payload.body equals hex SHA-256 of the exact HTTP response body; payload.slot is a finalized Solana slot.", note: "aichat.fyi edge hr1 receipts are signed with Ed25519; key is pinned in github.com/staccDOTsol/holoio docs/AICHAT_EDGE_PUBKEY.json" };
+      return new Response(__hoMethod === "HEAD" ? null : JSON.stringify(__pk), { status: 200, headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "cache-control": "public, max-age=300" } });
+    }
     const __topupResp = await __aichatTopupRoute(request, env, ctx);
     if (__topupResp) return __topupResp;
     if ((__hoMethod === "GET" || __hoMethod === "HEAD") && (__hoPath === "/" || __hoPath === "/index.html" || __hoPath === "/chat" || __hoPath === "/new")) {
