@@ -1,7 +1,7 @@
 {
   "schema": "holoio/bench_index/1",
   "updated": "2026-12-17",
-  "status": "first_cycle_finished_self_run",
+  "status": "corrected_cycle_finished_self_run",
   "note": "Dated bench index file per SPEC v0.41. Every add, harness change or saturation mark becomes a new dated entry. Not yet live; only /holoio/v1/run is live.",
   "entries": [
     {
@@ -85,6 +85,22 @@
       "self_run": true,
       "canonical": false,
       "note": "First HoloIO-1 cycle; 11 protocol families exact-eval at 396/436; gsm8k lm-eval partial smoke row other side unmatched; non-lm-eval official harnesses pending."
+    },
+    {
+      "date": "2026-12-17",
+      "action": "measurement_fix_cycle",
+      "cycle_id": "20261217T032155Z",
+      "model": "HoloIO-1",
+      "seed": 8601,
+      "harness_box": "holosol-chi-1",
+      "endpoint": "https://rpc.holosol.xyz",
+      "protocol_ok": 396,
+      "protocol_n": 436,
+      "protocol_score": 0.9083,
+      "time_basis": "end-to-end at caller over public URL; p50 413ms (was local compute 0.23ms)",
+      "usd_per_item_example": 3.887e-05,
+      "cost_basis": "chi-1 machine hours at 0.2958 EUR/hr x EURUSD 1.0704; not 0.0",
+      "note": "Supersedes measurement columns of cycle 20261217T031244Z (local compute time, 0 cost). Same fresh seed 8601 used for HoloIO-1 and HoloIO-2 comparison; seeds 8501/8008 not compared."
     }
   ]
 }

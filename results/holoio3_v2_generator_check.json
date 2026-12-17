@@ -1,0 +1,12 @@
+{
+  "schema": "holoio/holoio3_v2_generator_check/1",
+  "sampled_examples": 64000,
+  "unique": 61917,
+  "duplicates": 2083,
+  "dup_rate": 0.0325,
+  "sample_n": 4000,
+  "exact_overlap_seed8008": 29,
+  "items_with_13gram_overlap_seed8008": 936,
+  "overlap_rate_13gram": 0.234,
+  "note": "sampled from both the same per-step deterministic generator seeds 9201+step*1000003; full training log reported unique_examples 264150/8550*32=273600"
+}
