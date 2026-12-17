@@ -1,12 +1,25 @@
 {
   "name": "holoio-sdk-ts",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "type": "module",
-  "description": "HoloIO TS/ESM SDK door: add/status/pull with ordered stage events, ed25519 mock manifests, pinned in-flight requests. No external deps.",
+  "description": "HoloIO Swarm TS/ESM SDK: holo expert add, status, pull; ordered stage events; Ed25519 manifests; no external deps",
   "main": "index.mjs",
   "exports": "./index.mjs",
   "scripts": {
     "test": "node test.mjs"
+  },
+  "license": "MIT",
+  "files": [
+    "*.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/staccDOTsol/holoio.git",
+    "directory": "sdk/ts"
   }
 }

@@ -1,0 +1,19 @@
+{
+  "schema": "holoio/same_seed_comparison/1",
+  "seed": 8601,
+  "holoio1": {
+    "ok": 396,
+    "n": 436,
+    "overall": 0.9083,
+    "source": "results/bench_cycle_holoio1_v045.json cycle 20261217T032155Z"
+  },
+  "holoio2": {
+    "ok": 397,
+    "n": 436,
+    "overall": 0.9106,
+    "source": "results/eval_holoio2_seed8601.json"
+  },
+  "note": "same fresh seed 8601; HoloIO-2 397/436 beats HoloIO-1 396/436 by 1 item; cross-seed claims withdrawn",
+  "seed_overlap_8601_vs_8008": 1,
+  "seed_overlap_8601_vs_8501": 1
+}

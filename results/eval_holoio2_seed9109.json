@@ -1,0 +1,197 @@
+{
+  "checkpoint": "hf_upload/HoloIO-2/model.safetensors",
+  "backend": "torch-cpu",
+  "meta": {
+    "delta_ram_width": "32",
+    "polish2_source_sha256": "2eec6990de84b5e872f138ac6f01965952fe2f5fa9eb4c9312fde2c3dac4eb7b",
+    "max_len": "176",
+    "format": "holoio-1",
+    "phase": "phase1 mac1 8000 + amd DirectML polish1 2000 + polish2 1500",
+    "holo_dim": "2048",
+    "amd_directml_from": "holoio2_phase1.safetensors -> holoio2_amd_polish.safetensors",
+    "step": "11500",
+    "amd_polish2_steps": "1500",
+    "loss": "0.005",
+    "delta_ram_slots": "1024",
+    "seed": "11",
+    "holo_slots": "64",
+    "trained_on": "mac1 M5 Pro (8000 steps, corpus v2) -> AMD Radeon 8060S torch-directml polish1 (2000 steps, lr 8e-5) -> polish2 (1500 steps, lr 5e-5)",
+    "amd_polish1_steps": "2000",
+    "data_seed": "1101",
+    "amd_directml_lr": "8e-05+5e-05",
+    "notes": "Polish2 weights re-evaluated on fresh held-out seed 7007 (headline) and seed 3003 before republishing; extras unchanged from polish1 pack.",
+    "amd_directml_steps": "2000+1500",
+    "train_steps": "8000",
+    "circuits": "sha256,sha512,sha1,sha3_256,base32,ed25519,tor_v3,inet_checksum",
+    "config": "{\"vocab_size\": 272, \"dim\": 384, \"n_layers\": 8, \"n_heads\": 6, \"n_kv_heads\": 6, \"ff_dim\": 1024, \"max_len\": 176, \"rope_base\": 10000.0}",
+    "amd_directml_device": "privateuseone:0",
+    "corpus": "v2"
+  },
+  "corpus": "v2",
+  "heldout_exact": {
+    "overall": 0.8945,
+    "ok": 390,
+    "n": 436,
+    "per_task": {
+      "ack": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_ext": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_hs": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "bt_msg": {
+        "ok": 36,
+        "n": 36,
+        "acc": 1.0
+      },
+      "ctx": {
+        "ok": 16,
+        "n": 40,
+        "acc": 0.4
+      },
+      "dns_q": {
+        "ok": 20,
+        "n": 40,
+        "acc": 0.5
+      },
+      "echo": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "frame": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "http_req": {
+        "ok": 39,
+        "n": 40,
+        "acc": 0.975
+      },
+      "http_resp": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      },
+      "tracker": {
+        "ok": 40,
+        "n": 40,
+        "acc": 1.0
+      }
+    },
+    "sample_misses": [
+      {
+        "task": "echo",
+        "want": "3f85c58621ebeba8a74d1949e0c2f4c3023e98bac6e3d0778573df5324e5d637",
+        "got": "3f85c58621ebeba8a74d1949e0c2f4c3023e98bac6e3d0c6e3d0778573df5324e5d637"
+      },
+      {
+        "task": "ctx",
+        "want": "b612da2a",
+        "got": "3f8b49f8"
+      },
+      {
+        "task": "ctx",
+        "want": "b080e382",
+        "got": "23d59d4e"
+      },
+      {
+        "task": "ctx",
+        "want": "f02a7066",
+        "got": "63553f8c"
+      },
+      {
+        "task": "ctx",
+        "want": "fdbda30c",
+        "got": "d6f6a7c3"
+      },
+      {
+        "task": "ctx",
+        "want": "e1559261",
+        "got": "25ff0b98"
+      },
+      {
+        "task": "ctx",
+        "want": "fb1fadf6",
+        "got": "720c2668"
+      },
+      {
+        "task": "ctx",
+        "want": "343aeda1",
+        "got": "ad1ff97b"
+      },
+      {
+        "task": "ctx",
+        "want": "159f8f22",
+        "got": "e68b10e0"
+      },
+      {
+        "task": "ctx",
+        "want": "017f118e",
+        "got": "20cdd49b"
+      },
+      {
+        "task": "ctx",
+        "want": "1334ac33",
+        "got": "df72cf4b"
+      },
+      {
+        "task": "ctx",
+        "want": "074fad8b",
+        "got": "73ef8110"
+      },
+      {
+        "task": "ctx",
+        "want": "5a218c80",
+        "got": "4f7ca4d0"
+      },
+      {
+        "task": "ctx",
+        "want": "417420a1",
+        "got": "fb017e47"
+      },
+      {
+        "task": "ctx",
+        "want": "53c0a4d8",
+        "got": "0129ba08"
+      },
+      {
+        "task": "ctx",
+        "want": "95b5baef",
+        "got": "950ab6f5"
+      },
+      {
+        "task": "ctx",
+        "want": "da61888f",
+        "got": "097beaf5"
+      },
+      {
+        "task": "ctx",
+        "want": "1caf3d51",
+        "got": "339fc596"
+      },
+      {
+        "task": "ctx",
+        "want": "3a50be1a",
+        "got": "f106c12d"
+      },
+      {
+        "task": "ctx",
+        "want": "ee0cc8b5",
+        "got": "aa790f87"
+      }
+    ]
+  },
+  "heldout_seed": 9109,
+  "elapsed_s": 360.9
+}

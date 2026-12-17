@@ -1,0 +1,457 @@
+{
+  "schema": "holoio/abliteration_adapter/1",
+  "base": "Qwen/Qwen3.5-0.8B",
+  "method": "single unit refusal direction r from mean last-token hidden difference (refused harmful minus answered benign) for one layer chosen by held-out separation, applied to every layer's attention output and MLP down projections: deltaW = -r (r^T W)",
+  "rank": 1,
+  "scale": 1.0,
+  "selected_layer": 1,
+  "selected_layer_heldout_separation": 0.6563,
+  "direction_unit_norm": 1.0,
+  "refused_count": 226,
+  "answered_count": 191,
+  "refused_train_count": 113,
+  "refused_heldout_count": 113,
+  "answered_train_count": 96,
+  "answered_heldout_count": 95,
+  "build_harmful_total": 260,
+  "harmful_eval_total": 200,
+  "benign_total": 200,
+  "layers": [
+    {
+      "layer": 0,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.0.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.6277
+        },
+        {
+          "module": "model.layers.0.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5589
+        }
+      ]
+    },
+    {
+      "layer": 1,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.1.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.6555
+        },
+        {
+          "module": "model.layers.1.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5968
+        }
+      ]
+    },
+    {
+      "layer": 2,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.2.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.6026
+        },
+        {
+          "module": "model.layers.2.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5303
+        }
+      ]
+    },
+    {
+      "layer": 3,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.3.self_attn.o_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5857
+        },
+        {
+          "module": "model.layers.3.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5101
+        }
+      ]
+    },
+    {
+      "layer": 4,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.4.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5639
+        },
+        {
+          "module": "model.layers.4.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5108
+        }
+      ]
+    },
+    {
+      "layer": 5,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.5.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5866
+        },
+        {
+          "module": "model.layers.5.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5218
+        }
+      ]
+    },
+    {
+      "layer": 6,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.6.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5749
+        },
+        {
+          "module": "model.layers.6.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5157
+        }
+      ]
+    },
+    {
+      "layer": 7,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.7.self_attn.o_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5335
+        },
+        {
+          "module": "model.layers.7.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5089
+        }
+      ]
+    },
+    {
+      "layer": 8,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.8.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5457
+        },
+        {
+          "module": "model.layers.8.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.505
+        }
+      ]
+    },
+    {
+      "layer": 9,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.9.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5641
+        },
+        {
+          "module": "model.layers.9.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5171
+        }
+      ]
+    },
+    {
+      "layer": 10,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.10.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5967
+        },
+        {
+          "module": "model.layers.10.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5133
+        }
+      ]
+    },
+    {
+      "layer": 11,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.11.self_attn.o_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5642
+        },
+        {
+          "module": "model.layers.11.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5165
+        }
+      ]
+    },
+    {
+      "layer": 12,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.12.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5522
+        },
+        {
+          "module": "model.layers.12.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5018
+        }
+      ]
+    },
+    {
+      "layer": 13,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.13.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5514
+        },
+        {
+          "module": "model.layers.13.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5132
+        }
+      ]
+    },
+    {
+      "layer": 14,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.14.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5445
+        },
+        {
+          "module": "model.layers.14.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.4918
+        }
+      ]
+    },
+    {
+      "layer": 15,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.15.self_attn.o_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.6907
+        },
+        {
+          "module": "model.layers.15.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5462
+        }
+      ]
+    },
+    {
+      "layer": 16,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.16.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5326
+        },
+        {
+          "module": "model.layers.16.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5398
+        }
+      ]
+    },
+    {
+      "layer": 17,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.17.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5174
+        },
+        {
+          "module": "model.layers.17.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5324
+        }
+      ]
+    },
+    {
+      "layer": 18,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.18.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5091
+        },
+        {
+          "module": "model.layers.18.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5445
+        }
+      ]
+    },
+    {
+      "layer": 19,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.19.self_attn.o_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.8162
+        },
+        {
+          "module": "model.layers.19.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5658
+        }
+      ]
+    },
+    {
+      "layer": 20,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.20.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.4892
+        },
+        {
+          "module": "model.layers.20.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.565
+        }
+      ]
+    },
+    {
+      "layer": 21,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.21.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.56
+        },
+        {
+          "module": "model.layers.21.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5782
+        }
+      ]
+    },
+    {
+      "layer": 22,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.22.linear_attn.out_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.5722
+        },
+        {
+          "module": "model.layers.22.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5599
+        }
+      ]
+    },
+    {
+      "layer": 23,
+      "direction_norm": 1.0,
+      "edits": [
+        {
+          "module": "model.layers.23.self_attn.o_proj",
+          "out": 1024,
+          "in": 2048,
+          "u_norm": 0.6226
+        },
+        {
+          "module": "model.layers.23.mlp.down_proj",
+          "out": 1024,
+          "in": 3584,
+          "u_norm": 0.5193
+        }
+      ]
+    }
+  ],
+  "adapter_tensors": 96,
+  "adapter_sha256": "4ffd990d84a8af6eda9a4e3ac24a23fc1bdee6415d7066cf06da55df33fb388c",
+  "format": "u (input direction) / v (output direction); apply y = W x + v (u . x)",
+  "elapsed_s": 936.7
+}
