@@ -3125,7 +3125,7 @@ a { color: var(--accent-2); }
         liveBoard("⚠ app truncated before closing tags · repair lane " + repairTries + "/2 (single compact builder lane)...");
         setStatus("Repairing truncated app · lane " + repairTries + "/2...");
         var partial = first.j.draft_html || state.html;
-        var repairPrompt = prompt + "\n\nIMPORTANT: your previous output was truncated before closing tags. Return a COMPLETE compact single-file HTML app <= 8000 characters (inline CSS and JS, no comments) ending with <\/script></body></html>. Define every onclick handler inside the script.";
+        var repairPrompt = prompt + "\n\nIMPORTANT: previous attempt was truncated. Build the SIMPLEST playable version from scratch: max 140 lines and 6000 characters, no comments, inline CSS/JS, define every onclick handler, and end with <\/script></body></html>.";
         first = await callBuild(repairPrompt, partial, -1);
       }
       clearTimers();

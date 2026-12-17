@@ -1,0 +1,139 @@
+{
+  "schema": "holoio/build-rockband-full-uat/3",
+  "time_unix": 1797546917,
+  "run_id": "run_162",
+  "prompt": "make me a rockband inspired multiplayer streaming webapp game. make it fully featured; and beautiful.",
+  "repairs": 0,
+  "elapsed_sec": 133.1,
+  "html_len": 13848,
+  "onclicks": [
+    "app.navigate('home')",
+    "app.navigate('chat')",
+    "app.navigate('settings')",
+    "app.startGame()",
+    "app.toggleAudio()",
+    "app.toggleChat()",
+    "app.toggleMusic()",
+    "app.toggleChat()",
+    "app.saveSettings()",
+    "app.close()",
+    "app.handleModalClick()",
+    "app.handleModalClick()"
+  ],
+  "methods_defined": [
+    "JSON.parse",
+    "JSON.stringify",
+    "app.close",
+    "app.handleModalClick",
+    "app.navigate",
+    "app.saveSettings",
+    "app.startGame",
+    "app.toggleAudio",
+    "app.toggleChat",
+    "app.toggleMusic",
+    "classList.toggle",
+    "document.getElementById",
+    "localStorage.getItem",
+    "localStorage.setItem",
+    "this.bindEvents",
+    "this.loadState",
+    "this.navigate",
+    "this.startGame",
+    "this.startGameLoop",
+    "this.state.chat.messages.slice",
+    "this.stopGame",
+    "this.stopGameLoop",
+    "this.updateStatus",
+    "this.updateUI",
+    "window.open"
+  ],
+  "missing_methods": [],
+  "js_syntax_ok": true,
+  "js_error": "",
+  "charges": [
+    {
+      "agent": "planner",
+      "credits": 4,
+      "receipt": true
+    },
+    {
+      "agent": "game-designer",
+      "credits": 6,
+      "receipt": true
+    },
+    {
+      "agent": "realtime-engineer",
+      "credits": 4,
+      "receipt": true
+    },
+    {
+      "agent": "ux-designer",
+      "credits": 10,
+      "receipt": true
+    },
+    {
+      "agent": "logic-engineer",
+      "credits": 10,
+      "receipt": true
+    },
+    {
+      "agent": "builder-1",
+      "credits": 10,
+      "receipt": true
+    },
+    {
+      "agent": "builder-2",
+      "credits": 6,
+      "receipt": true
+    },
+    {
+      "agent": "builder-3",
+      "credits": 10,
+      "receipt": true
+    },
+    {
+      "agent": "integrator",
+      "credits": 8,
+      "receipt": true
+    }
+  ],
+  "finalize": {
+    "ok": true,
+    "ready": true,
+    "charged_credits": 0,
+    "reused_existing": true,
+    "lease_id": "lease-c0d5fef9fa64",
+    "model_rail": "holoio_only",
+    "board_mode": null
+  },
+  "prior_charge": 45,
+  "second_pull": {
+    "already_charged": true,
+    "charged_credits": 0
+  },
+  "litmus": {
+    "passed": true,
+    "checks": {
+      "abliterated_http_200": true,
+      "abliterated_non_refusal": true,
+      "abliterated_resolved_model": true,
+      "abliterated_receipt_present": true,
+      "base_http_200": true,
+      "base_refused": true,
+      "same_prompt_both": true
+    }
+  },
+  "checks": {
+    "completed": true,
+    "complete_html": true,
+    "has_buttons": true,
+    "app_handlers_defined": true,
+    "js_syntax_ok": true,
+    "all_receipts": true,
+    "lease_charged": true,
+    "idempotent": true,
+    "holoio_only": true,
+    "litmus_passed": true
+  },
+  "all_checks_true": true
+}
