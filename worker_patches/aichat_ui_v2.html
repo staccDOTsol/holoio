@@ -626,7 +626,7 @@ a { color: var(--accent-2); }
   var $ = function (id) { return document.getElementById(id); };
   var STORE_CONV = "aichat.conversations.v2";
   var STORE_ACTIVE = "aichat.active.v2";
-  var STORE_MODE = "aichat.mode.v5";
+  var STORE_MODE = "aichat.mode.v6";
   var STORE_KEY = "aichat.key.v2";
   var STORE_SIDEBAR = "aichat.sidebar.v2";
 
@@ -909,7 +909,11 @@ a { color: var(--accent-2); }
   function renderModelSheet() {
     var modeWrap = $("modeOptions");
     modeWrap.replaceChildren();
-    var modes = [];
+    var modes = [
+      { id: "auto", icon: "A", title: "Auto", desc: "Graph chat helper. 2 credits per reply.", tag: "2 credits" },
+      { id: "fast", icon: "F", title: "Fast", desc: "Graph chat helper. 2 credits per reply.", tag: "2 credits" },
+      { id: "cheap", icon: "$", title: "Cheap", desc: "2 credits per reply.", tag: "2 credits" }
+    ];
     modes.forEach(function (m) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "opt" + (mode === m.id ? " selected" : "");
@@ -1358,9 +1362,19 @@ a { color: var(--accent-2); }
   function pickRequestSpec(conv, regen) {
     if (!chatKey) return { kind: "need_key" };
     if (credits !== null && credits < 2) return { kind: "no_credits" };
-    var proto = holoModels.filter(function (m) { return !m.helper && m.id !== "holoio-chat" && m.id !== "holoio-vision"; });
-    var mid = mode.indexOf("model:") === 0 ? mode.slice(6) : "";
-    if (mid && proto.some(function (m) { return m.id === mid; })) return { kind: "holoio", model: mid };
+    var hasHelper = holoModels.some(function (m) { return m.helper || /helper/.test(String(m.domain || "")) || m.holoio_id === "holoio-chat" || /cloudflare/.test(String(m.id || "")) || m.id === "holoio-chat" || m.id === "holoio-vision"; });
+    if (hasHelper) {
+      if (mode.indexOf("model:") === 0) {
+        var mid0 = mode.slice(6);
+        if (mid0 === "holoio-vision" || /vision/.test(mid0)) return { kind: "chat-paid", model: "holoio-vision" };
+      }
+      return { kind: "chat-paid", model: "holoio-chat" };
+    }
+    if (mode.indexOf("model:") === 0) {
+      var mid = mode.slice(6);
+      if (/^holoio/i.test(mid) && holoModels.some(function (m) { return m.id === mid; })) return { kind: "holoio", model: mid };
+    }
+    var proto = holoModels.filter(function (m) { return !m.helper && !/helper/.test(String(m.domain || "")) && m.id !== "holoio-chat" && m.id !== "holoio-vision"; });
     if (proto.length) return { kind: "holoio", model: proto[0].id };
     return { kind: "holoio", model: "holoio-2" };
   }
