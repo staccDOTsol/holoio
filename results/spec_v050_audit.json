@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797519858.029134,
+  "generated_at_unix": 1797522389.0854678,
   "total_items": 258,
   "counts": {
-    "pass": 188,
-    "partial": 39,
-    "miss": 31
+    "pass": 191,
+    "partial": 38,
+    "miss": 29
   },
-  "fully_hit": 188,
-  "hit_rate": 0.7287,
-  "miss_rate_strict_partial_and_miss": 0.2713,
-  "miss_rate_miss_only": 0.1202,
+  "fully_hit": 191,
+  "hit_rate": 0.7403,
+  "miss_rate_strict_partial_and_miss": 0.2597,
+  "miss_rate_miss_only": 0.1124,
   "sections": {
     "Goal": {
       "pass": 3,
@@ -44,9 +44,9 @@
       "total": 12
     },
     "4": {
-      "pass": 2,
+      "pass": 3,
       "partial": 0,
-      "miss": 1,
+      "miss": 0,
       "total": 3
     },
     "5": {
@@ -146,9 +146,9 @@
       "total": 22
     },
     "20": {
-      "pass": 77,
-      "partial": 4,
-      "miss": 3,
+      "pass": 79,
+      "partial": 3,
+      "miss": 2,
       "total": 84
     }
   },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797519854, 'last_item': 1797519853, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797519852, 'last_item': 1797519851, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797522385, 'last_item': 1797522384, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797522383, 'last_item': 1797522383, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -765,9 +765,9 @@
       "id": "PL2",
       "section": "4",
       "title": "Personal memory can follow SpillKV bounds (GPU cache only, notes limitations)",
-      "status": "miss",
-      "evidence": "No per-user memory/SpillKV implementation",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "PersonalLane in swarm/specialist_roles.py attaches SpillKV memory policy to every registered per-user adapter: bounds gpu_cache_only, host_storage_bounded false, reread_time_bounded false, explicit note that SpillKV bounds cover GPU cache only and not host storage or re-read time; signed per-user manifest includes memory policy; tests/test_specialist_roles.py 4 passed",
+      "gap": "Local runtime policy fields and tests; no GPU cache allocator integration",
       "priority": "low"
     },
     {
@@ -1746,9 +1746,9 @@
       "id": "IO03",
       "section": "20 Chat",
       "title": "OpenAI Realtime WebSocket/WebRTC sessions audio frames",
-      "status": "miss",
-      "evidence": "No WebRTC/Realtime adapter",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "OpenAI Realtime sessions live on both transports at wss://rpc.holosol.xyz/v1/realtime and POST /v1/realtime/calls (WebRTC SDP + oai-events data channel): session.created/update, input_audio_buffer.append/commit with base64 PCM16 audio frames, faster-whisper transcription events, response.create -> text + audio PCM16 delta frames via espeak-ng, response.done with hr1 Ed25519 receipt, unknown-event error, missing auth 401 on both transports; results/realtime_conformance.json 12/12 true",
+      "gap": "Realtime response generation uses a routed chat model; turn detection is client-driven (no server VAD); audio is PCM16 mono 24kHz",
       "priority": "low"
     },
     {
@@ -2304,9 +2304,9 @@
       "id": "OR26",
       "section": "20 20.1",
       "title": "Can be: OpenAI Realtime / Gemini Live",
-      "status": "partial",
-      "evidence": "Gemini Live API WebSocket live at /ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent: setupComplete, clientContent -> serverContent text turns, usageMetadata, multi-turn reuse, transcript hr1 receipt (results/provider_shapes_conformance.json)",
-      "gap": "Audio frames are not implemented; OpenAI Realtime WebSocket/WebRTC session shape is not built",
+      "status": "pass",
+      "evidence": "OpenAI Realtime WebSocket + WebRTC sessions with bidirectional events and PCM16 audio frames live in addition to Gemini Live API WebSocket text turns (setupComplete, clientContent -> serverContent, usageMetadata, transcript receipt); results/realtime_conformance.json 12/12 true and results/provider_shapes_conformance.json",
+      "gap": "Realtime audio output via local espeak-ng TTS of routed chat replies",
       "priority": "low"
     },
     {

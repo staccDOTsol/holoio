@@ -35,6 +35,11 @@ try:
 except Exception:
     holoio_mcp = None
 
+try:
+    import holowire_nvidia
+except Exception:
+    holowire_nvidia = None
+
 _BILLING = threading.local()
 PUBLIC = "https://rpc.holosol.xyz"
 AICHAT = "https://aichat.fyi/v1/chat/completions"
@@ -214,6 +219,12 @@ def upstream_chat(session: str, model: str, messages: list, max_tokens: int | No
         for k in ("temperature", "top_p", "stop", "presence_penalty", "frequency_penalty", "seed"):
             if k in extra and extra[k] is not None:
                 body[k] = extra[k]
+    if holowire_nvidia is not None:
+        try:
+            if holowire_nvidia.is_family_model(model):
+                return holowire_nvidia.router_chat(session, model, body)
+        except Exception:
+            pass
     data = json.dumps(body).encode()
     req = urllib.request.Request(AICHAT, data=data, method="POST", headers={
         "User-Agent": "Mozilla/5.0",

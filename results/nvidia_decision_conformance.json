@@ -1,0 +1,554 @@
+{
+  "schema": "holoio/nvidia-decision-conformance/1",
+  "generated_unix": 1797522078,
+  "checks": {
+    "models_list_family_and_decision": true,
+    "decision_listed_with_specialists": true,
+    "nvidia_dynamic_lane_matrix": true,
+    "decision_health_live_with_receipt": true,
+    "decision_specialists_roles": true,
+    "decision_choice_noul_score": true,
+    "decision_response_receipt_consistent": true,
+    "decision_route_choice": true,
+    "decision_missing_auth_401": true,
+    "family_chat_ok_and_receipt": true,
+    "nvidia_lane_chat_served_with_receipt": true
+  },
+  "details": {
+    "models": {
+      "status": 200,
+      "total": 122,
+      "family": [
+        {
+          "id": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+          "providers": [
+            "nebius"
+          ],
+          "specialists": [
+            "security",
+            "language",
+            "creative-style",
+            "crypto",
+            "structured-output",
+            "agent-harness",
+            "reasoning-decision",
+            "coding",
+            "science-medical",
+            "finance",
+            "knowledge-citation",
+            "alignment-research",
+            "legal",
+            "multimodal",
+            "retrieval-embedding",
+            "language-fix",
+            "dialogue-care",
+            "marketing-seo"
+          ],
+          "context_length": 262144
+        },
+        {
+          "id": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-FP8",
+          "providers": [
+            "deepinfra"
+          ],
+          "specialists": [
+            "knowledge-citation",
+            "science-medical",
+            "legal",
+            "reasoning-decision",
+            "structured-output",
+            "agent-harness",
+            "coding",
+            "security",
+            "language",
+            "crypto",
+            "finance",
+            "alignment-research",
+            "creative-style",
+            "multimodal",
+            "retrieval-embedding",
+            "language-fix",
+            "dialogue-care",
+            "marketing-seo"
+          ],
+          "context_length": 262144
+        },
+        {
+          "id": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
+          "providers": [
+            "baseten",
+            "coreweave",
+            "deepinfra",
+            "fireworks-ai"
+          ],
+          "specialists": [
+            "alignment-research",
+            "science-medical",
+            "legal",
+            "reasoning-decision",
+            "knowledge-citation",
+            "structured-output",
+            "agent-harness",
+            "coding",
+            "security",
+            "language",
+            "crypto",
+            "finance",
+            "creative-style",
+            "multimodal",
+            "retrieval-embedding",
+            "language-fix",
+            "dialogue-care",
+            "marketing-seo"
+          ],
+          "context_length": 262144
+        },
+        {
+          "id": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+          "providers": [
+            "coreweave",
+            "deepinfra",
+            "fireworks-ai",
+            "modelrun"
+          ],
+          "specialists": [
+            "agent-harness",
+            "coding",
+            "finance",
+            "crypto",
+            "reasoning-decision",
+            "structured-output",
+            "knowledge-citation",
+            "science-medical",
+            "security",
+            "language",
+            "alignment-research",
+            "creative-style",
+            "legal",
+            "multimodal",
+            "retrieval-embedding",
+            "language-fix",
+            "dialogue-care",
+            "marketing-seo"
+          ],
+          "context_length": 1048576
+        },
+        {
+          "id": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
+          "providers": [
+            "baseten",
+            "coreweave",
+            "crusoe",
+            "deepinfra",
+            "nebius",
+            "primalabs",
+            "river"
+          ],
+          "specialists": [
+            "multimodal",
+            "science-medical",
+            "knowledge-citation",
+            "legal",
+            "document-parse",
+            "reasoning-decision",
+            "structured-output",
+            "agent-harness",
+            "coding",
+            "security",
+            "language",
+            "crypto",
+            "finance",
+            "alignment-research",
+            "creative-style",
+            "retrieval-embedding",
+            "language-fix",
+            "dialogue-care",
+            "marketing-seo"
+          ],
+          "context_length": 1048576
+        }
+      ],
+      "decision": {
+        "available": true,
+        "canonical": false,
+        "category": null,
+        "context_length": null,
+        "domain": "decision",
+        "endpoint": "/holoio/v1/decision",
+        "f": "holo-f/1",
+        "holoio_id": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B",
+        "id": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B",
+        "lane_base": null,
+        "lane_kind": null,
+        "listed": true,
+        "manifest_slot": 482468394,
+        "model": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B",
+        "model_sha": "6062a3d18dd86242222b01405ba3ce54135ad36297bbd84ea91f213d7f51cd74",
+        "object": "model",
+        "owned_by": "nvidia",
+        "params": "8.49B",
+        "providers": null,
+        "self_run": true,
+        "source_url": null,
+        "specialists": [
+          "decision-router",
+          "model-router",
+          "tool-selector",
+          "escalation-gate",
+          "policy-check",
+          "triage",
+          "structured-output"
+        ]
+      },
+      "receipt": {
+        "ok": true,
+        "slot": 482659504,
+        "manifest_slot": null,
+        "f_version": null,
+        "trace_root": null,
+        "payload": {
+          "body": "75c21e038b9690c2f28f0c3fd328c2adb623110cec1b1ebefa23965038cffca7",
+          "f": "holo-f/1",
+          "id": "b6f7bd141b9d85aaeb8ce8d97ccb18f103610efb5cf77ff0092e4afb3fea8aef",
+          "input_sha": "190f1272bcf703503dbb78b2b8e8f281e2f98a39ae32e8bbe70caa47a60feb0e",
+          "kind": "registry",
+          "model_sha": "ccf867f28636beb199e6562277d0a4cee3afda0fc97ce185dc80b89eef65f2cd",
+          "output_sha": "75c21e038b9690c2f28f0c3fd328c2adb623110cec1b1ebefa23965038cffca7",
+          "payment": null,
+          "sig_alg": "ed25519",
+          "slot": 482659504,
+          "ts": 1797522079224,
+          "v": "holo/receipt/1",
+          "verification": {
+            "ref": null,
+            "status": "unverified"
+          }
+        }
+      }
+    },
+    "dynamic_lanes": {
+      "router_lane_count": 91,
+      "decision_lane_count": 7,
+      "categories_covered": [
+        "agent-harness",
+        "alignment-research",
+        "coding",
+        "creative-style",
+        "crypto",
+        "dialogue-care",
+        "document-parse",
+        "finance",
+        "knowledge-citation",
+        "language",
+        "language-fix",
+        "legal",
+        "marketing-seo",
+        "multimodal",
+        "reasoning-decision",
+        "retrieval-embedding",
+        "science-medical",
+        "security",
+        "structured-output"
+      ],
+      "families_with_lanes": [
+        "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+        "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-FP8",
+        "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
+        "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+        "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+      ],
+      "decision_roles": [
+        "decision-router",
+        "escalation-gate",
+        "model-router",
+        "policy-check",
+        "structured-output",
+        "tool-selector",
+        "triage"
+      ],
+      "sample": [
+        {
+          "available": true,
+          "canonical": false,
+          "category": "agent-harness",
+          "context_length": 262144,
+          "domain": "chat",
+          "endpoint": "https://rpc.holosol.xyz/v1/chat/completions",
+          "f": "holo-f/1",
+          "holoio_id": "nemotron-3-nano-30b-a3b/agent-harness",
+          "id": "nemotron-3-nano-30b-a3b/agent-harness",
+          "lane_base": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+          "lane_kind": "router-prompt-lane",
+          "listed": true,
+          "manifest_slot": 482468394,
+          "model": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+          "model_sha": null,
+          "object": "model",
+          "owned_by": "nvidia",
+          "params": null,
+          "providers": [
+            "nebius"
+          ],
+          "self_run": false,
+          "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+          "specialists": [
+            "agent-harness"
+          ]
+        },
+        {
+          "available": true,
+          "canonical": false,
+          "category": "alignment-research",
+          "context_length": 262144,
+          "domain": "chat",
+          "endpoint": "https://rpc.holosol.xyz/v1/chat/completions",
+          "f": "holo-f/1",
+          "holoio_id": "nemotron-3-nano-30b-a3b/alignment-research",
+          "id": "nemotron-3-nano-30b-a3b/alignment-research",
+          "lane_base": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+          "lane_kind": "router-prompt-lane",
+          "listed": true,
+          "manifest_slot": 482468394,
+          "model": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+          "model_sha": null,
+          "object": "model",
+          "owned_by": "nvidia",
+          "params": null,
+          "providers": [
+            "nebius"
+          ],
+          "self_run": false,
+          "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+          "specialists": [
+            "alignment-research"
+          ]
+        },
+        {
+          "available": true,
+          "canonical": false,
+          "category": "coding",
+          "context_length": 262144,
+          "domain": "chat",
+          "endpoint": "https://rpc.holosol.xyz/v1/chat/completions",
+          "f": "holo-f/1",
+          "holoio_id": "nemotron-3-nano-30b-a3b/coding",
+          "id": "nemotron-3-nano-30b-a3b/coding",
+          "lane_base": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+          "lane_kind": "router-prompt-lane",
+          "listed": true,
+          "manifest_slot": 482468394,
+          "model": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+          "model_sha": null,
+          "object": "model",
+          "owned_by": "nvidia",
+          "params": null,
+          "providers": [
+            "nebius"
+          ],
+          "self_run": false,
+          "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+          "specialists": [
+            "coding"
+          ]
+        }
+      ]
+    },
+    "health": {
+      "status": 200,
+      "ok": true,
+      "artifact_sha256": "6062a3d18dd86242222b01405ba3ce54135ad36297bbd84ea91f213d7f51cd74",
+      "receipt": {
+        "ok": true,
+        "slot": 482659478,
+        "manifest_slot": 482468394,
+        "f_version": "holo-f/1",
+        "trace_root": "a5f898495d4d0af036ea0f3f044386e6a26b5ccfeb7ca77b9b592378935a9a36",
+        "payload": {
+          "body": "9020cf808052d35112d1edae1c0fa9885e67bf0de434a676d83a526e39816e5b",
+          "f": "holo-f/1",
+          "f_version": "holo-f/1",
+          "id": "b93947a9710261115eef0fd5b2f9ee3c32a8f96050c03f5ca86f80b782938e2a",
+          "input_sha": "474c688cbde40709d0792ce7d57f2b0f1ca6e5fb8858dc643110f780dbcea5c1",
+          "kind": "inference",
+          "manifest_slot": 482468394,
+          "model_sha": "f949d72392821a316de01491e1d45524b25fce19eb297bd0f20c8e6894c688fe",
+          "output_sha": "9020cf808052d35112d1edae1c0fa9885e67bf0de434a676d83a526e39816e5b",
+          "payment": null,
+          "seed": 1196189836,
+          "sig_alg": "ed25519",
+          "slot": 482659478,
+          "trace_root": "a5f898495d4d0af036ea0f3f044386e6a26b5ccfeb7ca77b9b592378935a9a36",
+          "ts": 1797522080327,
+          "v": "holo/receipt/1",
+          "verification": {
+            "ref": null,
+            "status": "unverified"
+          }
+        }
+      }
+    },
+    "specialists": {
+      "status": 200,
+      "roles": [
+        "decision-router",
+        "model-router",
+        "tool-selector",
+        "escalation-gate",
+        "policy-check",
+        "triage",
+        "structured-output"
+      ],
+      "receipt_ok": true
+    },
+    "decision": {
+      "status": 200,
+      "answers": {
+        "team": {
+          "type": "choice",
+          "choice": "operations",
+          "probabilities": {
+            "billing": 0.0009912900425467685,
+            "operations": 0.9990087099574533
+          },
+          "confidence": 0.9980174199149066
+        },
+        "urgent": {
+          "type": "noul",
+          "noul": 0.9982452352479531
+        },
+        "severity": {
+          "type": "score",
+          "score": 1.9976243712804322,
+          "legend": {
+            "0": "Low impact",
+            "1": "Degraded service",
+            "2": "Service unavailable"
+          },
+          "probabilities": {
+            "0": 0.0007910806237619192,
+            "1": 0.0007934674720441224,
+            "2": 0.998415451904194
+          },
+          "confidence": 0.996436556920648
+        }
+      },
+      "usage": {
+        "input_tokens": 429,
+        "output_tokens": 0
+      },
+      "x_holoio": {
+        "model_id": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B",
+        "holoio_id": "nemotron-3.5-decision-8b",
+        "f_version": "holo-f/1",
+        "manifest_slot": 482468394,
+        "artifact_sha256": "6062a3d18dd86242222b01405ba3ce54135ad36297bbd84ea91f213d7f51cd74",
+        "gguf": "/opt/holoio-decision/models/Nemotron-3.5-Decision-8B-Q5_K_M.gguf",
+        "specialists": [
+          "decision-router",
+          "model-router",
+          "tool-selector",
+          "escalation-gate",
+          "policy-check",
+          "triage",
+          "structured-output"
+        ],
+        "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16",
+        "license": "OpenMDW-1.1",
+        "canonical": false,
+        "note": "one bidirectional forward pass per question; probabilities are confidence scores, not calibrated correctness"
+      },
+      "receipt_ok": true,
+      "receipt_manifest_slot": 482468394
+    },
+    "route": {
+      "status": 200,
+      "choice": "policy_gate",
+      "decision": {
+        "type": "choice",
+        "choice": "policy_gate",
+        "probabilities": {
+          "local_small": 0.003600606320174582,
+          "policy_gate": 0.9963993936798254
+        },
+        "confidence": 0.9927987873596509
+      },
+      "receipt_ok": true
+    },
+    "missing_auth": {
+      "status": 401,
+      "body": "{\"error\":{\"message\":\"Provide Authorization: Bearer hs_... or X-Holosol-Session\",\"type\":\"decision_error\",\"code\":\"missing_api_key\"}}"
+    },
+    "family_chat": {
+      "status": 200,
+      "content": "OK",
+      "resolved": "nvidia/nemotron-3.5-lightning",
+      "provider": null,
+      "usage": {
+        "prompt_tokens": 21,
+        "completion_tokens": 2,
+        "total_tokens": 23,
+        "cost": 7.25e-07,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 7.25e-07,
+          "upstream_inference_prompt_cost": 5.25e-07,
+          "upstream_inference_completions_cost": 2e-07
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "receipt": {
+        "ok": true,
+        "slot": 482659575,
+        "f_version": "holo-f/1",
+        "manifest_slot": 482468394
+      }
+    },
+    "lane_chat": {
+      "status": 200,
+      "resolved": "nemotron-3.5-lightning-30b-a3b/coding",
+      "lane": null,
+      "holoio_lane": null,
+      "content": "def add(a, b):\n    return a + b",
+      "usage": {
+        "prompt_tokens": 57,
+        "completion_tokens": 12,
+        "total_tokens": 69,
+        "cost": 3.51e-06,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 3.51e-06,
+          "upstream_inference_prompt_cost": 1.71e-06,
+          "upstream_inference_completions_cost": 1.8e-06
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "receipt": {
+        "ok": true,
+        "slot": 482659575,
+        "f_version": "holo-f/1",
+        "manifest_slot": 482468394
+      }
+    }
+  },
+  "all_checks_true": true
+}

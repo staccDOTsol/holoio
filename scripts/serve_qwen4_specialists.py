@@ -105,6 +105,9 @@ def main():
     ap.add_argument("--port", type=int, default=19123)
     ap.add_argument("--base", default="Qwen/Qwen4-35B-A3B")
     ap.add_argument("--adapters", default="/workspace/specialists/qwen4-35b-a3b")
+    ap.add_argument("--load-4bit", action="store_true")
+    ap.add_argument("--max-gpu-gib", type=float, default=0)
+    ap.add_argument("--cpu-offload-gib", type=float, default=0)
     a = ap.parse_args()
     from transformers import AutoTokenizer, AutoModelForImageTextToText
     from peft import PeftModel
@@ -117,7 +120,21 @@ def main():
     t = time.time()
     tok = AutoTokenizer.from_pretrained(a.base, trust_remote_code=True)
     if tok.pad_token is None: tok.pad_token = tok.eos_token
-    base = AutoModelForImageTextToText.from_pretrained(a.base, trust_remote_code=True, device_map="balanced", dtype=torch.bfloat16)
+    if a.load_4bit:
+        from transformers import BitsAndBytesConfig
+        bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16,
+                                 bnb_4bit_use_double_quant=True, llm_int8_enable_fp32_cpu_offload=bool(a.cpu_offload_gib))
+        mm = None
+        if a.max_gpu_gib or a.cpu_offload_gib:
+            mm = {}
+            if a.max_gpu_gib: mm[0] = f"{a.max_gpu_gib}GiB"
+            else: mm[0] = "44GiB"
+            if a.cpu_offload_gib: mm["cpu"] = f"{a.cpu_offload_gib}GiB"
+        base = AutoModelForImageTextToText.from_pretrained(a.base, trust_remote_code=True, device_map="auto",
+                                                           quantization_config=bnb, max_memory=mm)
+        print(json.dumps({"event": "base_loaded_4bit", "device_map": str(getattr(base, "hf_device_map", None))[:400]}), flush=True)
+    else:
+        base = AutoModelForImageTextToText.from_pretrained(a.base, trust_remote_code=True, device_map="balanced", dtype=torch.bfloat16)
     model = None
     index = {}
     for d in dirs:

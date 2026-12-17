@@ -143,6 +143,73 @@ def build():
                  "served": True, "self_run": True,
                  "listed_reason": "live local worker probe passed; availability-driven registry",
                  "note": f"{name} served locally ({url})"}, replica=url)
+    # NVIDIA Nemotron family: live Hugging Face router discovery + local Decision-8B probe
+    try:
+        try:
+            import holowire_nvidia
+        except Exception:
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+            import holowire_nvidia
+        nv_models = holowire_nvidia.discover_models()
+        probes.append({"source": holowire_nvidia.ROUTER_MODELS_URL, "live": bool(nv_models), "kinds": ["nvidia-family"], "count": len(nv_models), "error": holowire_nvidia._CACHE.get("error")})
+        for lane in holowire_nvidia.lanes_for_models():
+            add({
+                "id": lane["lane_id"], "holoio_id": lane["lane_id"], "model": lane["base_model"], "object": "model",
+                "owned_by": "nvidia", "domain": "chat", "category": lane["category"],
+                "endpoint": lane["endpoint"], "model_sha": None, "context_len": lane.get("context_length"),
+                "specialists": [lane["category"]], "providers": lane.get("providers"),
+                "lane_base": lane["base_model"], "lane_kind": "router-prompt-lane",
+                "capabilities": {"chat": True},
+                "listed": True, "canonical": False, "served": True, "self_run": False,
+                "source_url": "https://huggingface.co/" + lane["base_model"],
+                "listed_reason": "NVIDIA dynamic hfindex specialist lane matrix (prompt-routed capability lane)",
+                "note": "NVIDIA " + lane["base_model"] + " -> " + lane["category"] + " lane",
+            }, replica="https://router.huggingface.co")
+        for m in nv_models:
+            add({
+                "id": m["id"], "holoio_id": m["id"], "model": m["id"], "object": "model",
+                "owned_by": "nvidia", "domain": "chat", "endpoint": "https://router.huggingface.co/v1/chat/completions",
+                "model_sha": None, "context_len": m.get("context_length"),
+                "capabilities": {"tools": m.get("supports_tools"), "structured_output": m.get("supports_structured_output")},
+                "specialists": m.get("specialists"), "providers": m.get("providers"),
+                "listed": True, "canonical": False, "served": True, "self_run": False,
+                "source_url": m.get("source_url"),
+                "listed_reason": m.get("listed_reason"),
+                "note": "NVIDIA " + m["id"] + " served via Hugging Face router live providers " + ",".join(m.get("providers") or []),
+            }, replica="https://router.huggingface.co")
+    except Exception as e:
+        probes.append({"source": "nvidia-family", "live": False, "kinds": [], "error": type(e).__name__ + ": " + str(e)[:120]})
+    try:
+        dreq = urllib.request.Request("http://127.0.0.1:17427/holoio/v1/decision/health", headers={"User-Agent": "holowire-registry/2"})
+        dh = json.loads(urllib.request.urlopen(dreq, timeout=6.0).read())
+        if dh.get("ok"):
+            art = dh.get("artifact") or {}
+            add({
+                "id": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B", "holoio_id": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B",
+                "model": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B", "object": "model", "owned_by": "nvidia",
+                "domain": "decision", "endpoint": "/holoio/v1/decision",
+                "model_sha": art.get("gguf_sha256"), "params": "8.49B", "quant": "Q5_K_M",
+                "specialists": dh.get("specialists") or ["decision-router"],
+                "listed": True, "canonical": False, "served": True, "self_run": True,
+                "listed_reason": "live local holoio-decision System One probe passed",
+                "note": "NVIDIA-Nemotron-3.5-Decision-8B GGUF via llama.cpp System One API; bidirectional decision scorer, not chat",
+            }, replica="tcp://127.0.0.1:17427")
+            probes.append({"source": "http://127.0.0.1:17427/holoio/v1/decision/health", "live": True, "kinds": ["decision"]})
+            for role in dh.get("specialists") or []:
+                add({
+                    "id": "nemotron-3.5-decision-8b/" + role, "holoio_id": "nemotron-3.5-decision-8b/" + role,
+                    "model": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B", "object": "model", "owned_by": "nvidia",
+                    "domain": "specialist:" + role, "category": role, "endpoint": "/holoio/v1/decision",
+                    "model_sha": art.get("gguf_sha256"), "params": "8.49B",
+                    "specialists": [role], "lane_kind": "decision-systemone",
+                    "listed": True, "canonical": False, "served": True, "self_run": True,
+                    "listed_reason": "local NVIDIA-Nemotron-3.5-Decision-8B System One lane",
+                    "note": "Decision-8B " + role + " lane via signed /holoio/v1/decision (not chat completions)",
+                }, replica="tcp://127.0.0.1:17427")
+        else:
+            probes.append({"source": "http://127.0.0.1:17427/holoio/v1/decision/health", "live": False, "kinds": ["decision"]})
+    except Exception as e:
+        probes.append({"source": "http://127.0.0.1:17427/holoio/v1/decision/health", "live": False, "kinds": ["decision"], "error": type(e).__name__})
     ordered = sorted(experts.values(), key=lambda e: (e.get("domain", ""), e["holoio_id"]))
     served = [e["holoio_id"] for e in ordered]
     canon = json.dumps({"experts": ordered, "f": "holo-f/1", "rule": "availability-driven dynamic manifest; entries appear only after live probe; canonical=false for all",
@@ -153,8 +220,12 @@ def build():
         data.append({"id": e["id"], "holoio_id": e["holoio_id"], "object": "model", "owned_by": e.get("owned_by", "holoio"),
                      "model": e.get("model"), "domain": e.get("domain"), "endpoint": e.get("endpoint"),
                      "model_sha": e.get("model_sha"), "category": e.get("category"),
-                     "listed": True, "canonical": False, "available": True, "self_run": True,
-                     "manifest_slot": SLOT, "f": "holo-f/1"})
+                     "listed": True, "canonical": False, "available": True, "self_run": bool(e.get("self_run")),
+                     "manifest_slot": SLOT, "f": "holo-f/1",
+                     "specialists": e.get("specialists"), "providers": e.get("providers"),
+                     "context_length": e.get("context_len"), "source_url": e.get("source_url"),
+                     "lane_kind": e.get("lane_kind"), "lane_base": e.get("lane_base"),
+                     "params": e.get("params")})
     manifest = {"f": "holo-f/1", "schema": "holo/manifest/1", "slot": SLOT, "sha256": sha,
                 "served_models": served, "canonical": False, "dynamic": True,
                 "generated_unix": int(time.time()), "probes": probes,
@@ -540,6 +611,19 @@ def _openapi_payload():
 
 
 
+_BUILD_CACHE = {"ts": 0.0, "obj": None}
+_BUILD_LOCK = __import__("threading").Lock()
+
+
+def build_cached(ttl: float = 5.0):
+    now = time.time()
+    with _BUILD_LOCK:
+        if _BUILD_CACHE["obj"] is not None and now - _BUILD_CACHE["ts"] < ttl:
+            return _BUILD_CACHE["obj"]
+        obj = build()
+        _BUILD_CACHE.update({"ts": time.time(), "obj": obj})
+        return obj
+
 _REG_SIGN = {"key": None, "slot": 0, "slot_ts": 0.0, "key_ts": 0.0}
 _REG_RPC = ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com", "https://solana.drpc.org"]
 def _reg_key():
@@ -609,7 +693,7 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, _cairns_anchor(_cairns_load()))
         if path not in ("/v1/models", "/holoio/v1/manifest", "/holoio/manifest", "/manifest"):
             return self._send(404, {"error": "not found"})
-        return self._send(200, build())
+        return self._send(200, build_cached())
     def do_POST(self):
         path = self.path.split("?", 1)[0]
         if path != "/holoio/v1/cairns":
