@@ -6,7 +6,8 @@ set -euo pipefail
 export USE_HUB_KERNELS=0
 RELEASE="${HOLOIO_RELEASE_URL:-https://github.com/staccDOTsol/holoio/releases/download/holoio-ladder-20261217}"
 mkdir -p /workspace/models /workspace/specialists
-python3 -m pip install -q -U numpy safetensors cryptography transformers accelerate
+python3 -c "import numpy, safetensors, cryptography" 2>/dev/null || python3 -m pip install -q numpy safetensors cryptography
+python3 -m pip install -q -U transformers accelerate
 if [ ! -s /workspace/models/holoio3_v4.safetensors ]; then
   while true; do
     if curl -fL -sS --retry 2 --max-time 900 -o /workspace/models/holoio3_v4.safetensors.part "$RELEASE/holoio3_v4.safetensors"; then
