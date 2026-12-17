@@ -6,7 +6,7 @@ whatever actually answers. Nothing is listed unless its probe passes. Source
 list comes from /etc/holowire/sources.json when present (or HOLOWIRE_SOURCES).
 """
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import json, os, time, urllib.request, urllib.error, hashlib, socket, pathlib
+import json, os, time, urllib.request, urllib.error, hashlib, socket, pathlib, sys
 
 SLOT = 482468394
 LOCAL_DEFAULT = ["tcp://127.0.0.1:17420"]
@@ -169,12 +169,73 @@ def build():
         manifest["counts"]["by_domain"][dom] = manifest["counts"]["by_domain"].get(dom, 0) + 1
     return {"object": "list", "data": data, "manifest": manifest, "experts": ordered}
 
+def _pricing_payload():
+    """Live scoped realtime pricing derived from paid-obligation events (demand signal)."""
+    try:
+        obs = fetch("https://rpc.holosol.xyz/holoio/v1/obligations", timeout=4.0).get("data", [])
+    except Exception:
+        obs = []
+    now = int(time.time())
+    events = {"global": [], "base": [], "variant": [], "node": []}
+    models = {}
+    for o in obs:
+        if not o or not o.get("paid_usd"):
+            continue
+        ref = str(o.get("rail_ref") or "")
+        kv = {}
+        for part in ref.split(";"):
+            if "=" in part:
+                k, v = part.split("=", 1); kv[k.strip()] = v.strip()
+        model = kv.get("model") or "unknown"
+        node = kv.get("node") or "unknown"
+        ts = int(o.get("created_unix") or now)
+        models.setdefault(model, {"variant": model, "base": str(model).split("/")[0], "node": node, "events": []})
+        models[model]["events"].append((ts, 1))
+        events["global"].append((ts, 1))
+        events["base"].append((ts, 1))
+        events["variant"].append((ts, 1))
+        events["node"].append((ts, 1))
+    try:
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+        from swarm.realtime_pricing import RateScope, ScopedPricingProfile
+        from swarm.realtime_pricing import pricing_trace, effective_price_micro_usd, credits_to_micro_usd, micro_usd_to_credits_str
+        profile = ScopedPricingProfile(
+            floor_micro_usd=2, base_micro_usd=100, ceiling_micro_usd=5000,
+            scopes={
+                "global": RateScope(bump_bps=50, half_life_seconds=180, ceiling_bps=15000),
+                "base": RateScope(bump_bps=100, half_life_seconds=120, ceiling_bps=20000),
+                "variant": RateScope(bump_bps=300, half_life_seconds=60, ceiling_bps=30000),
+                "node": RateScope(bump_bps=700, half_life_seconds=30, ceiling_bps=50000),
+            },
+        )
+        per_model = {}
+        for m, info in sorted(models.items()):
+            evs = {"global": events["global"][-200:], "base": info["events"][-200:], "variant": info["events"][-200:], "node": info["events"][-200:]}
+            tr = pricing_trace(profile, profile.base_micro_usd, evs, now)
+            per_model[m] = {"model": m, "paid_events": len(info["events"]), "effective_price_micro_usd": tr["price_micro_usd"],
+                            "credits_equiv": micro_usd_to_credits_str(tr["price_micro_usd"]),
+                            "surges_bps": {k: v["surge_bps"] for k, v in tr["scopes"].items()}}
+        return {"service": "holoio-pricing/1", "mode": "scoped_bonding_curve", "deterministic": "Q32 integer micro-USD",
+                "scope_rates": {"global": {"bump_bps": 50, "half_life_s": 180, "ceiling_bps": 15000},
+                                "base": {"bump_bps": 100, "half_life_s": 120, "ceiling_bps": 20000},
+                                "variant": {"bump_bps": 300, "half_life_s": 60, "ceiling_bps": 30000},
+                                "node": {"bump_bps": 700, "half_life_s": 30, "ceiling_bps": 50000}},
+                "base_micro_usd": 100, "floor_micro_usd": 2, "ceiling_micro_usd": 5000,
+                "micro_usd_per_credit": 50, "paid_obligation_events": len(obs), "models": per_model,
+                "live_billing": "aichat charges flat 2 credits ($0.0001); scoped quotes are live here and exposed for metering",
+                "generated_unix": now}
+    except Exception as e:
+        return {"service": "holoio-pricing/1", "error": type(e).__name__ + ": " + str(e)[:200], "paid_obligation_events": len(obs), "generated_unix": now}
+
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
         path = self.path.split("?", 1)[0]
         if path == "/health":
             return self._send(200, {"ok": True, "service": "holowire-registry/2", "dynamic": True})
+        if path == "/holoio/v1/pricing":
+            return self._send(200, _pricing_payload())
         if path not in ("/v1/models", "/holoio/v1/manifest", "/holoio/manifest", "/manifest"):
             return self._send(404, {"error": "not found"})
         return self._send(200, build())

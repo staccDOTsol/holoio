@@ -7883,8 +7883,8 @@ async function __holoioChatIntercept(request, env, ctx) {
   }
   const modelId = String(entry.id || requested);
   const endpoint = String(entry.endpoint || "/holoio/v2/run");
-  const ep = endpoint.startsWith("/") ? endpoint : "/" + endpoint;
-  const target = "https://rpc.holosol.xyz" + ep + "?task=" + encodeURIComponent(task) + "&src=" + encodeURIComponent(srcHex);
+  const __absEndpoint = /^https?:\/\//.test(endpoint);
+  const target = __absEndpoint ? (endpoint + (endpoint.indexOf("?") >= 0 ? "&" : "?") + "task=" + encodeURIComponent(task) + "&src=" + encodeURIComponent(srcHex)) : ("https://rpc.holosol.xyz" + (endpoint.startsWith("/") ? endpoint : "/" + endpoint) + "?task=" + encodeURIComponent(task) + "&src=" + encodeURIComponent(srcHex));
   let up, j, receipt = null, upText = "";
   try {
     up = await fetch(target, {
