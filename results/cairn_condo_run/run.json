@@ -1,0 +1,480 @@
+{
+  "schema": "holoio/cairn-condo-run/1",
+  "run_id": "condo-001",
+  "task_title": "Can Maya afford the $420k condo?",
+  "space": "staccs/cairn-condo-run",
+  "space_url": "https://huggingface.co/spaces/staccs/cairn-condo-run",
+  "space_raw": "https://staccs-cairn-condo-run.static.hf.space/",
+  "generated_at_unix": 1797500654,
+  "complete": true,
+  "public": "https://rpc.holosol.xyz",
+  "project_id": "proj_005",
+  "task_hash": "c0f5368e178500b0297d2614034f403e783fc3510f5e19da92064461a43232bd",
+  "worker_pubkey": "9e6f44ab48e5bcbb493748154b8bbdde1ee3bcdcf4d6e1bd062d1f0b46a1ea94",
+  "verifier_pubkey": "3fa53d7714c9df693dbafa2a0acf0b3e5134a562de0eddb8ff7b02d1250c0361",
+  "origin": "Maya earns $92,000/yr gross. She has $38,000 saved. Her car payment is $650/mo. Target condo: $420,000 purchase price, 30-year fixed at 6.4% APR. Texas property tax 1.8%/yr of purchase price; home insurance $1,800/yr; HOA $180/mo. PMI 0.5%/yr of loan balance while loan-to-value > 80%. Closing costs 3% of purchase price paid from savings; the remainder of savings is down payment; no other cash. Lending limits: 28% front-end DTI (housing payment / gross monthly income) and 36% back-end DTI (total debt / gross monthly income).",
+  "goal": "A defensible YES or NO verdict on whether Maya can afford the $420,000 condo, the maximum affordable purchase price, the full monthly payment breakdown at the target price and at the max price, the binding constraint, and the PMI status. Every number reproducible from the origin facts.",
+  "hints": [
+    "Round each line item to cents half-up; total monthly payment is the sum of the rounded line items.",
+    "Use the closed-form 30-year fixed mortgage payment for principal and interest; verifier recomputes with independent arithmetic.",
+    "Closing costs are 3% of purchase price paid from the $38,000 savings; the remainder is down payment; no other cash.",
+    "PMI is 0.5%/yr of loan balance while loan-to-value > 80%.",
+    "Binding constraint = whichever limit sets the max price first among front-end DTI, back-end DTI, and cash.",
+    "Keep 5 derived facts and one completed verdict; state all assumptions explicitly."
+  ],
+  "facts": {
+    "f001": "Gross monthly income $7,666.67. Front-end 28% DTI cap $2,146.67/mo. Back-end 36% DTI cap $2,760.00/mo total debt; after the $650.00/mo car payment, max housing payment is $2,110.00/mo. Back-end cap binds housing by $36.67/mo.",
+    "f002": "At the $420,000 target: closing costs $12,600.00; down payment $25,400.00 (6.0476%, which is $58,600.00 short of a 20% down payment including closing costs: $96,600.00 needed vs $38,000.00 saved); loan $394,600.00; LTV 93.9524%, so PMI applies. Monthly payment: P&I $2,468.25, PMI $164.42, property tax $630.00, insurance $150.00, HOA $180.00; total $3,592.67. This exceeds the $2,110.00 back-end housing cap by $1,482.67/mo and the $2,146.67 front-end cap by $1,446.00/mo.",
+    "f003": "Maximum affordable purchase price is $242,900.43. At that price: closing costs $7,287.01; down payment $30,712.99 (12.6443%); loan $212,187.44; LTV 87.3557%, so PMI applies. Monthly payment: P&I $1,327.24, PMI $88.41, property tax $364.35, insurance $150.00, HOA $180.00; total $2,110.00. Binding constraint: back-end 36% DTI with the $650.00/mo car payment. The front-end 28% cap alone would allow $247,280.57 (monthly $2,146.67); cash is not binding because $38,000.00 covers closing plus down at this price.",
+    "f004": "Verdict: NO. At $420,000 the monthly payment is $3,592.67 versus a $2,110.00 maximum housing payment (over by $1,482.67/mo). Maximum affordable price is $242,900.43, which is $177,099.57 below the $420,000 target. At the target, a 20% down payment plus 3% closing costs needs $96,600.00 cash versus $38,000.00 saved (short $58,600.00), and LTV 93.9524% forces PMI of $164.42/mo. Binding constraint: back-end 36% DTI with the $650.00/mo car payment.",
+    "f005": "If the $650.00/mo car payment were removed, the back-end housing cap rises to $2,760.00/mo, so the front-end 28% cap of $2,146.67/mo becomes binding. Maximum affordable price becomes $247,280.57 (monthly total $2,146.67), $4,380.14 above the $242,900.43 max with the car payment. Loan $216,698.99, LTV 87.6328%, PMI $90.29/mo, P&I $1,355.46, property tax $370.92, insurance $150.00, HOA $180.00, closing costs $7,418.42, down payment $30,581.58."
+  },
+  "metrics": {
+    "income": "7666.67",
+    "front": "2146.67",
+    "back_total": "2760.00",
+    "back_house": "2110.00",
+    "max_price": "242900.43",
+    "max_front": "247280.57",
+    "down_pct_target": "6.0476",
+    "down_pct_max": "12.6443",
+    "ltv_target_pct": "93.9524",
+    "ltv_max_pct": "87.3557",
+    "ltv_front_pct": "87.6328",
+    "need_20pct_cash": "96600.00",
+    "target_gap": "-177099.57",
+    "over_back": "1482.67",
+    "over_front": "1446.00",
+    "front_minus_back": "36.67",
+    "front_delta": "4380.14"
+  },
+  "calls": [
+    {
+      "n": 1,
+      "purpose": "DTI limits",
+      "requested_model": "qwen4-35b-a3b/finance",
+      "resolved_model": "qwen4-35b-a3b/finance",
+      "route_chosen": "finance",
+      "helper": "specialist:finance (Qwen/Qwen4-35B-A3B)",
+      "rail": "holosol_prepaid_key",
+      "http_status": 200,
+      "credits_charged": 2,
+      "credits_remaining": "19878",
+      "quote_micro_usd": 117,
+      "price_credits_equiv": "2.34",
+      "price_mode": "scoped_bonding_curve",
+      "billing": "scoped_bonding_curve_charge",
+      "charge_rule": "half_up_nearest_whole_credit_from_micro_usd",
+      "surges_bps": {
+        "base": 10192,
+        "global": 10269,
+        "node": 10718,
+        "variant": 10444
+      },
+      "prompt_sha256": "a5b42b311450922a65aa2c6b5756679241236f3187a12934410397133648fdc5",
+      "output": "Assistant: $2,300.00",
+      "output_sha256": "4483c352449a48cdd2e54ae18f10909676105fb996a3dd4cd8dd02a759dc7542",
+      "receipt_sha256": "6396c43bca6a5f96e4b74200ee68a8585098d37500c5aa65391438bff418dae3",
+      "receipt_verified": true,
+      "receipt_slot": 482559360,
+      "receipt_kind": "inference",
+      "receipt_body_sha256": "faa0b6c0ee5dd15f86ef62f3eead76ec4945f9db703d64fdaf56f198586c707e",
+      "at": "2026-12-17T09:43:10Z"
+    },
+    {
+      "n": 2,
+      "purpose": "$420k payment",
+      "requested_model": "qwen4-35b-a3b/finance",
+      "resolved_model": "qwen4-35b-a3b/finance",
+      "route_chosen": "finance",
+      "helper": "specialist:finance (Qwen/Qwen4-35B-A3B)",
+      "rail": "holosol_prepaid_key",
+      "http_status": 200,
+      "credits_charged": 3,
+      "credits_remaining": "19875",
+      "quote_micro_usd": 125,
+      "price_credits_equiv": "2.50",
+      "price_mode": "scoped_bonding_curve",
+      "billing": "scoped_bonding_curve_charge",
+      "charge_rule": "half_up_nearest_whole_credit_from_micro_usd",
+      "surges_bps": {
+        "base": 10271,
+        "global": 10304,
+        "node": 11063,
+        "variant": 10645
+      },
+      "prompt_sha256": "98601359e1b46b0ca8f2165bd7ab8ba942e25cfbf1164593112a61003424bb8b",
+      "output": "Closing costs: $12,600",
+      "output_sha256": "0627f84e64a67024fcbc7ed549a0ff26e3ef97c85192fdabfb940aed90ba19ea",
+      "receipt_sha256": "5df00ae33c0a14584510cb796b6a8795d00ccb52b1fd71313ee2f8bffb9a9043",
+      "receipt_verified": true,
+      "receipt_slot": 482559423,
+      "receipt_kind": "inference",
+      "receipt_body_sha256": "2091c8dbc29b0292217f608e516cc8aacf3c5a033f63bebbed2c84c42c9e0545",
+      "at": "2026-12-17T09:43:23Z"
+    },
+    {
+      "n": 3,
+      "purpose": "Max price",
+      "requested_model": "qwen4-35b-a3b/finance",
+      "resolved_model": "qwen4-35b-a3b/finance",
+      "route_chosen": "finance",
+      "helper": "specialist:finance (Qwen/Qwen4-35B-A3B)",
+      "rail": "holosol_prepaid_key",
+      "http_status": 200,
+      "credits_charged": 3,
+      "credits_remaining": "19872",
+      "quote_micro_usd": 132,
+      "price_credits_equiv": "2.64",
+      "price_mode": "scoped_bonding_curve",
+      "billing": "scoped_bonding_curve_charge",
+      "charge_rule": "half_up_nearest_whole_credit_from_micro_usd",
+      "surges_bps": {
+        "base": 10347,
+        "global": 10338,
+        "node": 11360,
+        "variant": 10830
+      },
+      "prompt_sha256": "2ae88f961ef83bb5811b3eaf5dfad03b2802dd8e4249314d141ccd409bbf1361",
+      "output": "Answer",
+      "output_sha256": "b2a3aa602762a782e47a4f8e93bb5ae1b8819d1b92b7e6ceb3ef46a3c7077eb0",
+      "receipt_sha256": "d6c8da0263802da146e55b9c78ac0d550a2a226ac4f6f94e21603e04e1d8f22d",
+      "receipt_verified": true,
+      "receipt_slot": 482559484,
+      "receipt_kind": "inference",
+      "receipt_body_sha256": "d5303cd0fb90874a9e4bf03354f944052d0b3cc818ceba06f42089d257271836",
+      "at": "2026-12-17T09:43:37Z"
+    },
+    {
+      "n": 4,
+      "purpose": "Verdict",
+      "requested_model": "qwen4-35b-a3b/finance",
+      "resolved_model": "qwen4-35b-a3b/finance",
+      "route_chosen": "finance",
+      "helper": "specialist:finance (Qwen/Qwen4-35B-A3B)",
+      "rail": "holosol_prepaid_key",
+      "http_status": 200,
+      "credits_charged": 3,
+      "credits_remaining": "19869",
+      "quote_micro_usd": 139,
+      "price_credits_equiv": "2.78",
+      "price_mode": "scoped_bonding_curve",
+      "billing": "scoped_bonding_curve_charge",
+      "charge_rule": "half_up_nearest_whole_credit_from_micro_usd",
+      "surges_bps": {
+        "base": 10423,
+        "global": 10374,
+        "node": 11684,
+        "variant": 11020
+      },
+      "prompt_sha256": "9871d85da9eadc7bcd8f96e4637307790fb5c8f67cf3757f36c6037e81620b7d",
+      "output": "NO: the $3,592.67/mo payment exceeds the $2,110.00/mo cap, the $420,000 price exceeds the $242,900.43 affordable limit, and the $96,60",
+      "output_sha256": "15497ee1a6bdcfae2d17e4bd32a302df180768e70b96846f57e618a327a0fad3",
+      "receipt_sha256": "2b00b021fe7b0b6e8e4db483bcf4898c230e8c1628347a89948b8216db782899",
+      "receipt_verified": true,
+      "receipt_slot": 482559523,
+      "receipt_kind": "inference",
+      "receipt_body_sha256": "3657e3087a3d8d7d7723dc6d867d55c5921a81eb901f66807942aee7cf75763c",
+      "at": "2026-12-17T09:43:48Z"
+    },
+    {
+      "n": 5,
+      "purpose": "Car paid off",
+      "requested_model": "qwen4-35b-a3b/finance",
+      "resolved_model": "qwen4-35b-a3b/finance",
+      "route_chosen": "finance",
+      "helper": "specialist:finance (Qwen/Qwen4-35B-A3B)",
+      "rail": "holosol_prepaid_key",
+      "http_status": 200,
+      "credits_charged": 3,
+      "credits_remaining": "19866",
+      "quote_micro_usd": 145,
+      "price_credits_equiv": "2.90",
+      "price_mode": "scoped_bonding_curve",
+      "billing": "scoped_bonding_curve_charge",
+      "charge_rule": "half_up_nearest_whole_credit_from_micro_usd",
+      "surges_bps": {
+        "base": 10490,
+        "global": 10405,
+        "node": 11865,
+        "variant": 11165
+      },
+      "prompt_sha256": "fccdd916c58f25fa573c24cb98f2ebb84929899a0c9906e1f049d4de41397652",
+      "output": "$1,000,000, 28% front-end cap binds.",
+      "output_sha256": "c7d5c7ded83bd2a1a251fad89940e67275192c2469781bfdce729f9412f4ebee",
+      "receipt_sha256": "09f56483fe952eb50efa48fb37cbe316d4e0ccc73ed7d1974ca7773ccdaf5ee8",
+      "receipt_verified": true,
+      "receipt_slot": 482559597,
+      "receipt_kind": "inference",
+      "receipt_body_sha256": "8931d2d76a52b1224d137ae3e6d06b2c61e9dbaeb540abdb621a8731eaea9351",
+      "at": "2026-12-17T09:44:00Z"
+    }
+  ],
+  "spend": {
+    "calls": 5,
+    "credits_charged": 14,
+    "quote_micro_usd": 658,
+    "receipts_verified": 5,
+    "credits_remaining": "19866"
+  },
+  "verifier": {
+    "pubkey": "3fa53d7714c9df693dbafa2a0acf0b3e5134a562de0eddb8ff7b02d1250c0361",
+    "method": "independent Fraction arithmetic with closed-form amortization and half-up integer-cent rounding",
+    "checks": {
+      "income": true,
+      "front_cap": true,
+      "back_total_cap": true,
+      "back_housing_cap": true,
+      "target_total": true,
+      "max_price": true,
+      "max_total": true,
+      "max_down": true,
+      "max_loan": true,
+      "max_pmi": true,
+      "front_only_max_price": true,
+      "front_only_total": true
+    },
+    "all_numbers_match": true
+  },
+  "protocol": {
+    "task_hash": "c0f5368e178500b0297d2614034f403e783fc3510f5e19da92064461a43232bd",
+    "posts": [
+      {
+        "kind": "claim",
+        "ok": true,
+        "status": 200,
+        "post_hash": "e0522efa2a4c5d6e449c0eadfb994475cbeabb854ed2fbc5a40a70147782d50c",
+        "cairn_hash": "cb3c69e959dd3ef4b4a14fbb181b4410e2dc938fde0065008c37e6ffa77ade3e",
+        "author": "9e6f44ab48e5bcbb493748154b8bbdde1ee3bcdcf4d6e1bd062d1f0b46a1ea94",
+        "task_status": "claimed"
+      },
+      {
+        "kind": "result",
+        "ok": true,
+        "status": 200,
+        "post_hash": "cf9985c7db4181d07962e7c220506b5fe06d86b14814a97d540e795a8ebba2b2",
+        "cairn_hash": "b712cae1bfd3aeaa0fee65fb77888db5a746ad9eb466ec748121c9f95ea35d65",
+        "author": "9e6f44ab48e5bcbb493748154b8bbdde1ee3bcdcf4d6e1bd062d1f0b46a1ea94",
+        "task_status": "result_submitted"
+      },
+      {
+        "kind": "verify",
+        "ok": true,
+        "status": 200,
+        "post_hash": "7d8c94ed72a7d556b34c249d718b3d0d457b8a2774ec637fb8fa57112ff9ef34",
+        "cairn_hash": "89713f9a1a948939cced935e9ff32767767318dc9a081ac0e9f737cb3bc2414a",
+        "author": "3fa53d7714c9df693dbafa2a0acf0b3e5134a562de0eddb8ff7b02d1250c0361",
+        "task_status": "verified_unconfirmed"
+      }
+    ],
+    "final_status": "verified_unconfirmed",
+    "final_state": {
+      "authors": [
+        "9e6f44ab48e5bcbb493748154b8bbdde1ee3bcdcf4d6e1bd062d1f0b46a1ea94",
+        "3fa53d7714c9df693dbafa2a0acf0b3e5134a562de0eddb8ff7b02d1250c0361"
+      ],
+      "bonds": 0,
+      "canonical": false,
+      "claims": 1,
+      "handoffs": 0,
+      "latest_slot": 482559318,
+      "note": "API-derived from signed qwg/cairn/1 posts; canonical requires k distinct staked verifiers (not yet configured)",
+      "posts": [
+        "e0522efa2a4c5d6e449c0eadfb994475cbeabb854ed2fbc5a40a70147782d50c",
+        "cf9985c7db4181d07962e7c220506b5fe06d86b14814a97d540e795a8ebba2b2",
+        "7d8c94ed72a7d556b34c249d718b3d0d457b8a2774ec637fb8fa57112ff9ef34"
+      ],
+      "results": 1,
+      "retracts": 0,
+      "status": "verified_unconfirmed",
+      "task": "c0f5368e178500b0297d2614034f403e783fc3510f5e19da92064461a43232bd",
+      "verifiers": [
+        "3fa53d7714c9df693dbafa2a0acf0b3e5134a562de0eddb8ff7b02d1250c0361"
+      ],
+      "verifies": 1
+    },
+    "canonical": false
+  },
+  "anchor": {
+    "root": "b92acee5c647038292fe142afebdca4719da1f859cda3cbc77e89750568fb9a0",
+    "posts": 14,
+    "memo": "holoio-cairn-condo:v1:task:c0f5368e178500b0297d2614034f403e783fc3510f5e19da92064461a43232bd:root:b92acee5c647038292fe142afebdca4719da1f859cda3cbc77e89750568fb9a0:posts:14",
+    "signature": "4FfVvpY7ocnJnuweyVBqNhRx27MkQ2XJVJKU79tJKZXRBKJbeLs78Hi9FYmi2RMYqoQHabdjsvsSz73BVYkvAkRv",
+    "slot": 482559649,
+    "memo_matches": true,
+    "ok": true,
+    "address": "AZ5b8mPju2MFNbY1SKXXHfVxKpqNjMoZCRMSq2bAEsLe",
+    "rpc": "https://api.mainnet-beta.solana.com"
+  },
+  "space_commits": [
+    {
+      "state": 1,
+      "commit": "991c96b5620b1bef495d9a7964c4e2155d912483",
+      "event": "Project proj_005 created with origin, goal and 6 hints",
+      "at": "2026-12-17T09:43:02Z"
+    },
+    {
+      "state": 2,
+      "commit": "929aa5953bfc59f370a8cc2acd30d1296da32423",
+      "event": "Intent i001 opened from origin: Compute gross monthly income, the 28% front-end and 36% back-end DTI caps, and max housing payment after the car payment.",
+      "at": "2026-12-17T09:43:03Z"
+    },
+    {
+      "state": 3,
+      "commit": "5733e6a1bc8cdf2e740fdcce4167a4c2b3e5f91a",
+      "event": "Worker maya-auditor-worker claimed intent i001 with heartbeat",
+      "at": "2026-12-17T09:43:04Z"
+    },
+    {
+      "state": 4,
+      "commit": "f07eed38b456a65c9498b482725875e2856fd21b",
+      "event": "Paid call 1 (DTI limits): qwen4-35b-a3b/finance charged 2 credits at 117 micro-USD quote, receipt verified",
+      "at": "2026-12-17T09:43:10Z"
+    },
+    {
+      "state": 5,
+      "commit": "310a00ed907db7f7c3c96839f65b18ff9a5b8777",
+      "event": "Intent i001 concluded by maya-auditor-worker: fact f001 added to the board",
+      "at": "2026-12-17T09:43:12Z"
+    },
+    {
+      "state": 6,
+      "commit": "e68929e0f18e67dccfcf5fbff8ff0a055256d750",
+      "event": "Intent i002 opened from f001: At the $420,000 target compute closing costs, down payment, loan, LTV, PMI and the full monthly payment; compare with the DTI caps.",
+      "at": "2026-12-17T09:43:13Z"
+    },
+    {
+      "state": 7,
+      "commit": "1151e18075e8f153b1331892798e955224d05a2f",
+      "event": "Worker maya-auditor-worker claimed intent i002 with heartbeat",
+      "at": "2026-12-17T09:43:14Z"
+    },
+    {
+      "state": 8,
+      "commit": "15a638855a4cef737291ea40baa75800cc9f126a",
+      "event": "Paid call 2 ($420k payment): qwen4-35b-a3b/finance charged 3 credits at 125 micro-USD quote, receipt verified",
+      "at": "2026-12-17T09:43:24Z"
+    },
+    {
+      "state": 9,
+      "commit": "5241c4b5ef9727f7500cb5805b4d39bf71e5b6de",
+      "event": "Intent i002 concluded by maya-auditor-worker: fact f002 added to the board",
+      "at": "2026-12-17T09:43:25Z"
+    },
+    {
+      "state": 10,
+      "commit": "1856193bb9a5a9d6f9fa6acae449be27c3ca6d6a",
+      "event": "Intent i003 opened from f001, f002: Solve for the maximum affordable purchase price under cash, front-end and back-end DTI limits; state breakdown and binding constraint.",
+      "at": "2026-12-17T09:43:27Z"
+    },
+    {
+      "state": 11,
+      "commit": "05fb464c201875e07269efcfe734dfcf34fc3026",
+      "event": "Worker maya-auditor-worker claimed intent i003 with heartbeat",
+      "at": "2026-12-17T09:43:28Z"
+    },
+    {
+      "state": 12,
+      "commit": "5550085a68de5e0d5593f186474e31f217455872",
+      "event": "Paid call 3 (Max price): qwen4-35b-a3b/finance charged 3 credits at 132 micro-USD quote, receipt verified",
+      "at": "2026-12-17T09:43:37Z"
+    },
+    {
+      "state": 13,
+      "commit": "b4b7b1662f685d6ca01051a9d14e864572ac71ae",
+      "event": "Intent i003 concluded by maya-auditor-worker: fact f003 added to the board",
+      "at": "2026-12-17T09:43:39Z"
+    },
+    {
+      "state": 14,
+      "commit": "7a194b300fc24f1f5b17d8f0337b9c859115a1d5",
+      "event": "Intent i004 opened from f002, f003: State the verdict on the $420,000 condo with monthly shortfall, price gap, cash gap for 20% down, and PMI.",
+      "at": "2026-12-17T09:43:40Z"
+    },
+    {
+      "state": 15,
+      "commit": "d906c23dc12801e4583c60d6cd03429a63a12da7",
+      "event": "Worker maya-auditor-worker claimed intent i004 with heartbeat",
+      "at": "2026-12-17T09:43:42Z"
+    },
+    {
+      "state": 16,
+      "commit": "77838a726c1948fcd1bb211f847e36b0fc99fcc0",
+      "event": "Paid call 4 (Verdict): qwen4-35b-a3b/finance charged 3 credits at 139 micro-USD quote, receipt verified",
+      "at": "2026-12-17T09:43:48Z"
+    },
+    {
+      "state": 17,
+      "commit": "e3ea12dea569c459398fa7dd0855430f254b6484",
+      "event": "Intent i004 concluded by maya-auditor-worker: fact f004 added to the board",
+      "at": "2026-12-17T09:43:50Z"
+    },
+    {
+      "state": 18,
+      "commit": "3af0eaf68941760fa7de99636b45f4aed44e9be0",
+      "event": "Intent i005 opened from f003: Sensitivity: if the $650/mo car payment is removed, recompute the binding DTI cap and maximum affordable price.",
+      "at": "2026-12-17T09:43:51Z"
+    },
+    {
+      "state": 19,
+      "commit": "6a509334942f095634aea9a814dcd2601c2ad873",
+      "event": "Worker maya-auditor-worker claimed intent i005 with heartbeat",
+      "at": "2026-12-17T09:43:53Z"
+    },
+    {
+      "state": 20,
+      "commit": "ea6ca9dae10b67682f1ea3d0e3b3692624a6397a",
+      "event": "Paid call 5 (Car paid off): qwen4-35b-a3b/finance charged 3 credits at 145 micro-USD quote, receipt verified",
+      "at": "2026-12-17T09:44:01Z"
+    },
+    {
+      "state": 21,
+      "commit": "8447521d68a64e0c54729e80aa40062849b3605f",
+      "event": "Intent i005 concluded by maya-auditor-worker: fact f005 added to the board",
+      "at": "2026-12-17T09:44:03Z"
+    },
+    {
+      "state": 22,
+      "commit": "0c00043be7a1326f750c167ef03f0236db8600b9",
+      "event": "Project proj_005 completed toward goal from facts f004, f005",
+      "at": "2026-12-17T09:44:04Z"
+    },
+    {
+      "state": 23,
+      "commit": "b26bfe602291883d95ab8833073b188903f5796f",
+      "event": "Protocol claim posted by worker key 9e6f44ab48e5...",
+      "at": "2026-12-17T09:44:06Z"
+    },
+    {
+      "state": 24,
+      "commit": "18361bf2ccbac270a4e1cf0df60085d72c8e11cf",
+      "event": "Protocol result posted by worker key 9e6f44ab48e5... with verdict NO and head ec09831d16af",
+      "at": "2026-12-17T09:44:07Z"
+    },
+    {
+      "state": 25,
+      "commit": "a5250a889d7bb04f305b54f261ac23fefb6d4bc9",
+      "event": "Protocol verify posted by distinct verifier key 3fa53d7714c9...: status verified_unconfirmed, canonical false",
+      "at": "2026-12-17T09:44:09Z"
+    },
+    {
+      "state": 26,
+      "commit": "c19dff97e994fd6c51a9bb18dce2578747256b75",
+      "event": "Solana memo anchor confirmed at slot 482559649 for root b92acee5c6470382...",
+      "at": "2026-12-17T09:44:12Z"
+    },
+    {
+      "state": 27,
+      "commit": "4b864a0092dae285f25fb6eff01ffdf2bb025898",
+      "event": "Run complete: project proj_005 completed, verifier confirmed with distinct key, Solana memo anchored at slot 482559649",
+      "at": "2026-12-17T09:44:13Z"
+    }
+  ],
+  "history_states": 27,
+  "head_sha256": "77f7df34d7c3f1688a5b269f5536e9a8fafa3f02107aa6f140d414470ded3aba",
+  "honest_limits": [
+    "Self-run first-party verifier only; protocol cairn state is verified_unconfirmed and canonical=false.",
+    "Facts are computed by the worker Decimal calculator; the Qwen4/finance specialist calls are paid reasoning steps with verified signed receipts, not the arithmetic source of truth.",
+    "HoloSol ledger debits whole credits using half-up nearest credit from the live curve quote; exact quote micro-USD is recorded per call."
+  ]
+}
