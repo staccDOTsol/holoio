@@ -231,6 +231,113 @@ def _pricing_payload():
         return {"service": "holoio-pricing/1", "error": type(e).__name__ + ": " + str(e)[:200], "paid_obligation_events": len(obs), "generated_unix": now}
 
 
+CAIRN_STORE = pathlib.Path("/var/lib/holowire/cairns.json")
+
+
+def _cairns_load():
+    try:
+        if CAIRN_STORE.exists():
+            d = json.loads(CAIRN_STORE.read_text())
+            if isinstance(d, dict) and isinstance(d.get("posts"), dict):
+                return d
+    except Exception:
+        pass
+    return {"schema": "holoio/cairn-store/1", "posts": {}, "order": []}
+
+
+def _cairns_save(d):
+    try:
+        CAIRN_STORE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = CAIRN_STORE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(d, indent=1, sort_keys=True))
+        tmp.replace(CAIRN_STORE)
+    except Exception:
+        pass
+
+
+def _cairn_derive(store):
+    tasks = {}
+    posts = store.get("posts", {})
+    ordered = [posts[h] for h in store.get("order", []) if h in posts]
+    for rec in ordered:
+        c = rec.get("cairn") or {}
+        task = c.get("task") or "unknown"
+        t = tasks.setdefault(task, {"task": task, "claims": 0, "results": 0, "verifies": 0, "retracts": 0,
+                                    "handoffs": 0, "bonds": 0, "verifiers": [], "authors": [], "latest_slot": 0,
+                                    "status": "open", "canonical": False, "posts": []})
+        kind = c.get("kind") or rec.get("kind") or "unknown"
+        if kind == "claim": t["claims"] += 1
+        elif kind == "result": t["results"] += 1
+        elif kind == "verify":
+            t["verifies"] += 1
+            a = rec.get("author")
+            if a and a not in t["verifiers"]: t["verifiers"].append(a)
+        elif kind == "retract": t["retracts"] += 1
+        elif kind == "handoff": t["handoffs"] += 1
+        elif kind == "bond": t["bonds"] += 1
+        a = rec.get("author")
+        if a and a not in t["authors"]: t["authors"].append(a)
+        t["latest_slot"] = max(int(t["latest_slot"]), int(c.get("slot") or 0))
+        t["posts"].append(rec.get("post_hash"))
+    for t in tasks.values():
+        independent = [v for v in t["verifiers"] if v not in (t["authors"][:1] if t["authors"] else [])]
+        if t["verifies"] > 0 and independent:
+            t["status"] = "verified_unconfirmed"
+        elif t["verifies"] > 0:
+            t["status"] = "self_verify_only"
+        elif t["results"] > 0:
+            t["status"] = "result_submitted"
+        elif t["claims"] > 0:
+            t["status"] = "claimed"
+        t["canonical"] = False
+        t["note"] = "API-derived from signed qwg/cairn/1 posts; canonical requires k distinct staked verifiers (not yet configured)"
+    return {"schema": "holoio/cairn-state/1", "tasks": tasks, "task_count": len(tasks), "post_count": len(ordered),
+            "canonical": False, "generated_unix": int(time.time())}
+
+
+def _cairns_anchor(store):
+    import hashlib
+    hashes = sorted(store.get("posts", {}).keys())
+    root = hashlib.sha256((":".join(hashes) + ":qwg/cairn/1").encode()).hexdigest()
+    return {"schema": "holoio/cairn-anchor/1", "posts": len(hashes), "merkle_root": root,
+            "anchor_window_slots": 150, "note": "submit root in Solana memo for finality", "generated_unix": int(time.time())}
+
+
+def _cairn_submit(body):
+    try:
+        from swarm import graph_bus as gb
+    except Exception:
+        try:
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+            import graph_bus as gb
+        except Exception:
+            try:
+                sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+                from swarm import graph_bus as gb
+            except Exception as e:
+                return 500, {"ok": False, "error": "graph_bus unavailable: " + str(e)[:120]}
+    post = body.get("post", body) if isinstance(body, dict) else None
+    bits = int(body.get("bits", 8)) if isinstance(body, dict) else 8
+    try:
+        post = gb.verify_post(post, bits)
+        cairn = json.loads(post["text"])
+        ph = gb.post_hash(post)
+        ch = gb.cairn_hash(cairn, post["author"])
+    except Exception as e:
+        return 400, {"ok": False, "error": type(e).__name__ + ": " + str(e)[:200]}
+    store = _cairns_load()
+    if ph not in store["posts"]:
+        store["posts"][ph] = {"post": post, "cairn": cairn, "post_hash": ph, "cairn_hash": ch,
+                              "kind": cairn.get("kind"), "author": post["author"], "task": cairn.get("task"),
+                              "slot": cairn.get("slot"), "received_unix": int(time.time()), "pow_bits_required": bits}
+        store["order"].append(ph)
+        _cairns_save(store)
+    state = _cairn_derive(store)
+    task = state["tasks"].get(cairn.get("task"))
+    return 200, {"ok": True, "verified": True, "post_hash": ph, "cairn_hash": ch, "kind": cairn.get("kind"),
+                 "author": post["author"], "task_state": task, "post_count": len(store["posts"])}
+
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
@@ -239,9 +346,36 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"ok": True, "service": "holowire-registry/2", "dynamic": True})
         if path == "/holoio/v1/pricing":
             return self._send(200, _pricing_payload())
+        if path == "/holoio/v1/cairns":
+            from urllib.parse import parse_qs, urlparse
+            qs = parse_qs(urlparse(self.path).query)
+            store = _cairns_load()
+            if qs.get("state"):
+                return self._send(200, _cairn_derive(store))
+            items = [store["posts"][h] for h in store["order"] if h in store["posts"]]
+            task = (qs.get("task") or [None])[0]; kind = (qs.get("kind") or [None])[0]
+            if task: items = [x for x in items if x.get("task") == task or x.get("cairn", {}).get("task") == task]
+            if kind: items = [x for x in items if x.get("kind") == kind]
+            return self._send(200, {"schema": "holoio/cairn-store/1", "posts": items[-200:], "count": len(items), "state": _cairn_derive(store)})
+        if path == "/holoio/v1/cairns/state":
+            return self._send(200, _cairn_derive(_cairns_load()))
+        if path == "/holoio/v1/cairns/anchor":
+            return self._send(200, _cairns_anchor(_cairns_load()))
         if path not in ("/v1/models", "/holoio/v1/manifest", "/holoio/manifest", "/manifest"):
             return self._send(404, {"error": "not found"})
         return self._send(200, build())
+    def do_POST(self):
+        path = self.path.split("?", 1)[0]
+        if path != "/holoio/v1/cairns":
+            return self._send(404, {"error": "not found"})
+        try:
+            n = int(self.headers.get("content-length", "0"))
+            body = json.loads(self.rfile.read(n)) if 0 < n <= 262144 else {}
+        except Exception as e:
+            return self._send(400, {"ok": False, "error": "bad json: " + str(e)})
+        code, out = _cairn_submit(body)
+        return self._send(code, out)
+
     def _send(self, code, obj):
         raw = json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()
         self.send_response(code)
