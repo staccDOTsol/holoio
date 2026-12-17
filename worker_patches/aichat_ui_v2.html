@@ -565,8 +565,8 @@ a { color: var(--accent-2); }
       </button>
     </div>
     <div class="acct-card">
-      <div class="acct-tier"><span id="acctTier">Free chat</span><span id="acctCredits" class="tag green">No key</span></div>
-      <div class="acct-sub" id="acctSub">Free chat, no account needed. Pick a pack to add credits.</div>
+      <div class="acct-tier"><span id="acctTier">No key</span><span id="acctCredits" class="tag green">No key</span></div>
+      <div class="acct-sub" id="acctSub">2 credits per reply. Add credits to chat; credits stay server-side in HoloSol billing.</div>
     </div>
     <div class="acct-card">
       <div class="acct-tier"><span>Top up credits</span><span class="tag">Same-site</span></div>
@@ -613,7 +613,7 @@ a { color: var(--accent-2); }
         </div>
       </div>
     </details>
-    <div class="acct-note">Prepaid keys share one balance across Holosol RPC and aichat.fyi. With a key connected, Auto/Fast/Cheap and protocol calls charge 2 credits per reply and create a paid obligation; Free mode stays free. Payments never change trust or routing. Chat modes use graph-listed HoloIO helpers (holoio-chat, holoio-vision); holoio-1/2 are byte-protocol receipt models. Wallet top-ups: x402 upto on EVM chains and x402 exact on Solana. Self-run, not canonical.</div>
+    <div class="acct-note">Prepaid keys share one balance across Holosol RPC and aichat.fyi. With a key connected, Auto/Fast/Cheap and protocol calls charge 2 credits per reply and create a paid obligation; Free mode stays free. Payments never change trust or routing. Chat uses graph-discovered models from the live HoloWire registry (Qwen3.5-9B, Qwen3.5-0.8B specialists, Qwen4-35B-A3B; more appear automatically when serving probes pass). Credits are server-side in HoloSol billing; the UI only displays server balances. holoio-1/2/3/4 are byte-protocol receipt models. Wallet top-ups: x402 upto on EVM chains and x402 exact on Solana. Self-run, not canonical.</div>
   </div>
 </div>
 
@@ -897,9 +897,9 @@ a { color: var(--accent-2); }
     $("sideAccountSub").textContent = chatKey ? ((credits === null ? "Checking..." : credits.toLocaleString("en-US") + " credits left") + " - 2 credits/reply") : "Add credits - 2 credits/reply";
     if (busy) return;
     var paidHint = chatKey ? "2 credits per reply." : "Connect a key or add credits to chat.";
-    if (mode === "auto") hintEl.textContent = "Auto: HoloIO graph chat helper. " + paidHint;
-    else if (mode === "fast") hintEl.textContent = "Fast: HoloIO graph chat helper. " + paidHint;
-    else if (mode === "cheap") hintEl.textContent = "Cheap: HoloIO graph chat helper. " + paidHint;
+    if (mode === "auto") hintEl.textContent = "Auto: Graph-discovered chat model. " + paidHint;
+    else if (mode === "fast") hintEl.textContent = "Fast: Graph-discovered chat model. " + paidHint;
+    else if (mode === "cheap") hintEl.textContent = "Cheap: Graph-discovered chat model. " + paidHint;
     else if (mode.indexOf("model:") === 0) {
       var id = mode.slice(6);
       var mm = holoModels.find(function (x) { return x.id === id; });
@@ -912,8 +912,8 @@ a { color: var(--accent-2); }
     var modeWrap = $("modeOptions");
     modeWrap.replaceChildren();
     var modes = [
-      { id: "auto", icon: "A", title: "Auto", desc: "Graph chat helper. 2 credits per reply.", tag: "2 credits" },
-      { id: "fast", icon: "F", title: "Fast", desc: "Graph chat helper. 2 credits per reply.", tag: "2 credits" },
+      { id: "auto", icon: "A", title: "Auto", desc: "Graph-discovered chat model. 2 credits per reply.", tag: "2 credits" },
+      { id: "fast", icon: "F", title: "Fast", desc: "Graph-discovered chat model. 2 credits per reply.", tag: "2 credits" },
       { id: "cheap", icon: "$", title: "Cheap", desc: "2 credits per reply.", tag: "2 credits" }
     ];
     modes.forEach(function (m) {
@@ -1408,9 +1408,10 @@ a { color: var(--accent-2); }
         });
       }
       if (sentKey) {
-        var rem = Number(resp.headers.get("X-Holosol-Credits-Remaining"));
-        if (Number.isFinite(rem)) credits = rem; else if (credits !== null) credits = Math.max(0, credits - 2);
-        updatePills(); refreshAccountUI();
+        var remHdr = resp.headers.get("X-Holosol-Credits-Remaining");
+        var rem = remHdr === null || remHdr === "" ? NaN : Number(remHdr);
+        if (Number.isFinite(rem)) { credits = rem; updatePills(); refreshAccountUI(); }
+        else { checkSavedKey(); }
       }
       var resolved = resp.headers.get("X-Aichat-Resolved-Model") || "";
       var receipt = resp.headers.get("x-holo-receipt") || "";
@@ -1548,7 +1549,7 @@ a { color: var(--accent-2); }
   /* ----- Account ----- */
   function setAcctMsg(text, cls) { var el = $("acctMsg"); el.textContent = text || ""; el.className = "acct-msg" + (cls ? " " + cls : ""); }
   function refreshAccountUI() {
-    $("acctTier").textContent = chatKey ? "Prepaid key" : "Free chat";
+    $("acctTier").textContent = chatKey ? "Prepaid key" : "No key";
     $("acctCredits").textContent = chatKey ? (credits === null ? "Checking" : credits.toLocaleString("en-US") + " credits") : "No key";
     $("acctSub").textContent = chatKey ? "Key connected. Credits update from the shared Holosol balance." : "Every chat and protocol call charges 2 credits per reply ($0.0001) and creates a paid obligation for model/node/operator pools. Add credits to chat.";
     $("keyConnected").hidden = !chatKey;
@@ -1567,7 +1568,7 @@ a { color: var(--accent-2); }
       if (!data || data.label === "invalid-holosol-key") throw new Error("Key not recognized. Copy the key again from Holosol.");
       if (data.verified !== true || !Number.isSafeInteger(data.credits_remaining)) throw new Error("Could not verify this key.");
       if (data.is_free_tier === true) throw new Error("Trial keys have the same 512-token limit as free chat.");
-      if (data.credits_remaining < 2) throw new Error("Under 2 credits left. Free chat is still on.");
+      if (data.credits_remaining < 2) throw new Error("Under 2 credits left. Add credits to chat.");
       if (data.is_free_tier !== false || data.max_completion_tokens !== 4096) throw new Error("Could not verify this key.");
       chatKey = raw; credits = data.credits_remaining;
       $("keyInput").value = ""; saveState(); refreshAccountUI();
@@ -1580,7 +1581,7 @@ a { color: var(--accent-2); }
     }).finally(function () { $("connectBtn").disabled = false; });
   }
   function disconnectKey() {
-    chatKey = ""; credits = null; saveState(); refreshAccountUI(); setAcctMsg("Key disconnected. Free chat is on.", "ok");
+    chatKey = ""; credits = null; saveState(); refreshAccountUI(); setAcctMsg("Key disconnected. Connect a key or add credits to chat.", "ok");
   }
   function checkSavedKey() {
     if (!chatKey) { refreshAccountUI(); return; }

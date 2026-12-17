@@ -252,7 +252,7 @@ def load_specialists(base_id: str, adapter_root: str, device: torch.device, gene
                     _X.append(_pf(_p)); _y.append(_c)
             STATE["arrow_clf"] = RidgeClassifier(alpha=1.0).fit(np.asarray(_X), _y)
             STATE["arrow_pf"] = _pf
-            STATE["arrow_info"]["two_hop"] = {"classifier": "ridge-text-hash", "features": _DIM, "train_n": len(_X)}
+            STATE["arrow_info"]["two_hop"] = {"classifier": "ridge-text-hash", "features": _DIM, "train_n": len(_X), "clf_ready": bool(STATE.get("arrow_clf") is not None and STATE.get("arrow_pf") is not None)}
             print(json.dumps({"event": "arrow_two_hop_ready", "train_n": len(_X)}), flush=True)
         except Exception as _e:
             STATE["arrow_clf"] = None
@@ -306,9 +306,9 @@ def arrow_route(prompt: str, top_k: int = 1) -> dict:
     clf = STATE.get("arrow_clf"); pf = STATE.get("arrow_pf")
     if clf is not None and pf is not None:
         try:
-            scores = clf.decision_function(pf(prompt))
+            scores = np.asarray(clf.decision_function(np.asarray([pf(prompt)], dtype=np.float64))[0], dtype=np.float64)
             classes = np.array(clf.classes_)
-            order = [str(c) for c in classes[np.argsort(-np.asarray(scores, dtype=np.float64))]]
+            order = [str(c) for c in classes[np.argsort(-scores)]]
             ranked = [c for c in order if c in router.active_ids]
             if ranked:
                 cand_ids = ranked[: max(1, min(3, len(ranked)))]
