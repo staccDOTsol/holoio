@@ -56,16 +56,19 @@ def holoio_rung_card(rung: str, ckpt: pathlib.Path, eval_name: str, sha256: str,
             "\n## Relation to the ladder\n\n"
             "- HoloIO-3 v4 is the first rung to clear the HoloIO-2 seed-9109 baseline of 390/436 = 89.45%: "
             "432/436 = 99.08% (+42 items).\n"
-            "- HoloIO-4 was trained after this and measured 428/436 = 98.17% on the same seed, 4 items below HoloIO-3 v4. "
-            "Bigger is not automatically better on this seed; both results are reported.\n"
+            "- HoloIO-4 (143.8M params, next ~150M rung) was trained after this and measured 428/436 = 98.17% on the same seed, "
+            "4 items below HoloIO-3 v4; HoloIO-3 v4 remains the rung that cleared the fresh-seed bar.\n"
             "- It is not exact: misses were ack 1/40, ctx 2/40 and echo 1/40.\n"
         )
     else:
         extra = (
-            "\n## Relation to the ladder\n\n"
-            "- HoloIO-4 is 143.8M params (vs 48.1M for HoloIO-3) and scored 428/436 = 98.17% on seed 9109, "
-            "4 items below HoloIO-3 v4 (432/436 = 99.08%) on the same seed. This is reported as measured, not hidden.\n"
+            "\n## Config and ladder status\n\n"
+            "- Params: 143,825,760 from `configs/holoio4.json`: vocab 272, dim 864, 16 layers, 12 heads, ff 2304, max_len 176. "
+            "The ladder targets about 3x per rung (5.25M, 14.37M, 48.1M, ~150M, ~500M), so ~150M is the next rung after HoloIO-3.\n"
+            "- Seed 9109 result: 428/436 = 98.17%, below HoloIO-3 v4 (432/436 = 99.08%) on the same seed by 4 items. "
+            "It does not clear the publish requirement that a fresh seed result beats the previous rung.\n"
             "- Misses: bt_msg 1/36, dns_q 4/40, echo 1/40, http_req 1/40, http_resp 1/40.\n"
+            "- Status: configured and measured rung; not promoted as a published base above HoloIO-3 v4.\n"
         )
     return f"""---
 license: mit

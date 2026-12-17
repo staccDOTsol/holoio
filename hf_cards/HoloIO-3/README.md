@@ -52,7 +52,7 @@ Baseline recorded in eval meta: HoloIO-2 on same seed 9109 (390/436). Eval elaps
 ## Relation to the ladder
 
 - HoloIO-3 v4 is the first rung to clear the HoloIO-2 seed-9109 baseline of 390/436 = 89.45%: 432/436 = 99.08% (+42 items).
-- HoloIO-4 was trained after this and measured 428/436 = 98.17% on the same seed, 4 items below HoloIO-3 v4. Bigger is not automatically better on this seed; both results are reported.
+- HoloIO-4 (143.8M params, next ~150M rung) was trained after this and measured 428/436 = 98.17% on the same seed, 4 items below HoloIO-3 v4; HoloIO-3 v4 remains the rung that cleared the fresh-seed bar.
 - It is not exact: misses were ack 1/40, ctx 2/40 and echo 1/40.
 
 ## Honest limits

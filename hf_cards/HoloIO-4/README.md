@@ -49,10 +49,12 @@ Baseline recorded in eval meta: HoloIO-3 v4 pending on same seed 9109. Eval elap
 - `config.json` - architecture + config from eval meta
 - `evidence/eval_holoio4_seed9109.json` - self-run eval JSON
 
-## Relation to the ladder
+## Config and ladder status
 
-- HoloIO-4 is 143.8M params (vs 48.1M for HoloIO-3) and scored 428/436 = 98.17% on seed 9109, 4 items below HoloIO-3 v4 (432/436 = 99.08%) on the same seed. This is reported as measured, not hidden.
+- Params: 143,825,760 from `configs/holoio4.json`: vocab 272, dim 864, 16 layers, 12 heads, ff 2304, max_len 176. The ladder targets about 3x per rung (5.25M, 14.37M, 48.1M, ~150M, ~500M), so ~150M is the next rung after HoloIO-3.
+- Seed 9109 result: 428/436 = 98.17%, below HoloIO-3 v4 (432/436 = 99.08%) on the same seed by 4 items. It does not clear the publish requirement that a fresh seed result beats the previous rung.
 - Misses: bt_msg 1/36, dns_q 4/40, echo 1/40, http_req 1/40, http_resp 1/40.
+- Status: configured and measured rung; not promoted as a published base above HoloIO-3 v4.
 
 ## Honest limits
 
