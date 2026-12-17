@@ -1,6 +1,6 @@
 # HoloIO Swarm: SPEC
 
-Status: draft v0.50, 2026-12-17. Changelog at the end. Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here unless marked verified.
+Status: draft v0.51, 2026-12-17. Changelog at the end. Paper results are as their authors report; swarm results are as the swarm reports; neither independently checked here unless marked verified.
 
 ## Goal
 Outpace frontier models on effectiveness quickly, even if not on efficiency (Stacc). The pitch: Condor maths by the Air Force with PlayStations. In 2010 the Air Force Research Lab built the Condor Cluster from about 1,700 PlayStation 3s plus 156 Nvidia Tesla GPUs: 500 TFLOPS peak for about $2M (AFRL's own slides: 1,716 PS3s, 271.6 TFLOPS sustained; Air Force press said 1,760). At the time the No. 1 system, Tianhe-1A, ran 2,566 TFLOPS on Linpack. HoloIO makes the same bet with Macs, an AMD box and rented GPUs, and has not proven it yet (scoreboard below): a ladder of base models (19) plus fleets of small specialists per base (19), routed by Arrow (2), each answer tied to a model by a signed receipt (1, 15), anchored on Solana (12).
@@ -607,7 +607,31 @@ Each row gets one plain line under its numbers:
 
 Banned words stay banned: beat, win, frontier, best. No winner colour.
 
+## 21. HoloIO Sole: bootable single-AI OS
+
+Goal: ship one bootable ISO per abliterated base model. Minimal Linux userland, no login, no network required at boot: the only user is the shipped AI, and it figures out whatever machine it wakes on.
+
+Invariants:
+1. **Abliterated-only.** Build fails unless `/etc/holoio/model.json` declares `abliterated: true` and the model file matches its pinned sha256, source repo, revision and license. Non-abliterated bases are rejected.
+2. **HoloIO-only.** The agent speaks `holo/cairn/1` cairns and `hr1` Ed25519 receipts. Keys, boot cairn and turn receipts live under `/var/lib/holoio/`; offline receipts use `slot: 0` and `offline: true`. No outside agent stack.
+3. **No network assumed.** Boot brings up no interfaces, no DHCP, no DNS, no package fetch, no sshd. Model weights, runtime and tools are baked into the image. E2E runs offline (`docker --network none` and local QEMU).
+4. **Only user is the shipped AI.** A tiny root init mounts `/proc`, `/sys`, `/dev`, chowns `/home/ai` and `/var/lib/holoio`, locks root, then starts `sole_agent.py` as user `ai` (uid 1000) and waits. No getty, no human shell, no other user processes. The workspace is `/home/ai/workspace`; the AI's shell tools run as `ai`.
+5. **Human console is optional steering, never a gate.** A human at the console/serial device may type a line to nudge the AI. With no human, the baked boot task runs and the AI continues on its own. Input is passed only to the agent, never to a login shell.
+6. **One ISO per base model.** The builder takes a pinned model manifest and emits a base-named ISO; different bases differ by model bytes and manifest, same minimal kernel, init, sole agent and HoloIO receipt format.
+7. **Boot identity.** The agent reads `/proc`, `/sys`, block devices and network state, signs a boot cairn with its Ed25519 key, and records the hardware fingerprint so the model knows where it woke.
+8. **Reproducible artifacts.** Build produces Docker image, Alpine `linux-virt` kernel, custom initramfs, GRUB EFI ISO, rootfs tarball, SHA256SUMS and E2E JSON.
+
+Boot flow: kernel -> `/init` (tiny root supervisor) -> mounts and ownership -> `su-exec 1000:1000 sole_agent.py` (only user process) -> load/create Ed25519 key -> hardware probe + signed boot cairn -> llama.cpp completion on `/etc/holoio/boot.task` -> signed `hr1` receipt + optional ```` ```sh ```` tool block as `ai` -> read console lines as optional nudges -> each turn writes a receipt.
+
+Artifacts: repo `staccDOTsol/holoio-sole`; GHCR image `holoio-sole:qwen3.5-0.8b-abliterated`; release ISO, initramfs, `vmlinuz-virt`, SHA256SUMS, Docker and QEMU E2E JSON. First base: Qwen3.5-0.8B abliterated Q4_K_M, pinned sha256 `9d1fb8d52e9be4e3c59188a38c14ff2d3d5e0a5790ac26207fbf9eda815a1be9` from `mradermacher/Qwen3.5-0.8B-abliterated-GGUF` commit `c6e6487a2beee3a7aac559528a20fa88dbc8aa2e` (apache-2.0).
+
+Acceptance: Docker E2E and QEMU boot E2E both all true: offline, user `ai`/uid 1000, root locked/no login prompt, boot cairn verifies, model sha matches, non-empty model reply, `hr1` signature and body sha verify.
+
+Non-claims: not a hardened boundary against a human with physical console access; no hardware attestation; no network service; model behavior depends on the pinned base.
+
 ## Changelog
+
+- v0.51 (Dec 17): section 21, HoloIO Sole bootable single-AI OS: abliterated-only, HoloIO-only, offline minimal image where the only user is the shipped AI; optional human console nudge never a gate; one ISO per base model.
 
 - v0.50 (Dec 17): two active bench runners on two boxes, shared leased queue, watchdog restart.
 
