@@ -1,0 +1,36 @@
+{
+  "schema": "holoio/wholestack-overlay-report/1",
+  "applied_at": "2026-12-17T20:30:49Z",
+  "overlay_path": "wholestack/overlay/aichat-surface.json",
+  "overlay_sha256": "33e6264066c37cae6092eb0a76defc7bd9d6e73c0c75be3d2612186a3c74edb0",
+  "target_url": "https://aichat.fyi",
+  "destination_status": "copied_and_overlaid",
+  "patches_applied": 1,
+  "patches": [
+    {
+      "file": "wholestack/out/openzoo/lib/config.js",
+      "from": "https://x402-tokens.fly.dev",
+      "to": "https://aichat.fyi",
+      "occurrences": 1
+    }
+  ],
+  "files": [
+    {
+      "path": "grokbot-desktop/surface.json",
+      "action": "written",
+      "sha256": "dc9265fd4ad82093f66b28b857a47fad399f5be9fd783b0a6c7163e9b5fc0b59"
+    },
+    {
+      "path": "wholestack/out/openzoo/lib/config.js",
+      "action": "patched_default_api_base",
+      "from": "https://x402-tokens.fly.dev",
+      "to": "https://aichat.fyi",
+      "sha256": "bc7029c6d3e031bef7d7a83df3318fe968c55a34753d230be094015e0e69c3b5"
+    },
+    {
+      "path": "wholestack/out/openzoo/AICHAT_SURFACE.md",
+      "action": "added_docs",
+      "sha256": "d91ba51d5e77d31401b48e43ef5954a64f4d5c241714875830f739d5bbbc95c7"
+    }
+  ]
+}

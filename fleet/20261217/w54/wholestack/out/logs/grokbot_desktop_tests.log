@@ -1,0 +1,16 @@
+✔ default surface points at aichat.fyi as-is with build routes (0.644034ms)
+✔ surface.json on disk matches the shell defaults (0.102463ms)
+✔ normalizeTargetUrl accepts https and localhost dev, rejects unsafe schemes and credentials (0.352074ms)
+✔ resolves env override and refuses official vendor hosts (0.173196ms)
+✔ offline fallback file exists and is self-contained (0.234462ms)
+✔ main process loads configured target as-is and wires offline fallback (0.524008ms)
+✔ package.json declares mac, win, linux electron-builder targets (0.221117ms)
+✔ standalone shell contains no interception or hijack recipe (0.191901ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32.019722

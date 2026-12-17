@@ -1,0 +1,20 @@
+✔ only ChatGPT and Codex app identities match (0.475456ms)
+✔ switching apps hides overlays, own controls retain state, read failure hides them (26.762031ms)
+✔ an existing npm overlay cannot take the packaged launcher lock (1.917004ms)
+✔ a second packaged launcher still hands off to the first (0.803425ms)
+✔ normal launch after savings-only startup creates a functioning launcher window (0.659323ms)
+✔ relaunch restores a minimized window and recreates a closed window (0.581727ms)
+✔ macOS activation reopens the packaged launcher, including savings-only startup (0.844843ms)
+✔ a second savings request waits for the existing overlay to load before acknowledging (0.788968ms)
+✔ only the main launcher renderer can start ChatGPT (0.754653ms)
+✔ stable updates never downgrade or accept shell-like versions (0.470617ms)
+✔ child apps do not inherit Electron Node mode (0.140505ms)
+✔ offline launch selects newest complete cached CLI and skips incomplete updates (4.872125ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.956387

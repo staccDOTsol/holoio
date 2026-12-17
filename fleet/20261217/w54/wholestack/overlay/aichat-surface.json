@@ -1,0 +1,58 @@
+{
+  "schema": "holoio/aichat-surface/1",
+  "generated_for": "wholestack rebake",
+  "default_url": "https://aichat.fyi",
+  "routes": {
+    "index": "https://aichat.fyi/",
+    "build": "https://aichat.fyi/build",
+    "buildRun": "https://aichat.fyi/api/build/run",
+    "buildCairn": "https://aichat.fyi/api/build/cairn",
+    "mcp": "https://aichat.fyi/mcp",
+    "a2a": "https://aichat.fyi/a2a",
+    "models": "https://aichat.fyi/v1/models",
+    "chat": "https://aichat.fyi/v1/chat/completions",
+    "pricing": "https://aichat.fyi/pricing",
+    "llms": "https://aichat.fyi/llms.txt",
+    "openapi": "https://aichat.fyi/openapi.json",
+    "x402": "https://aichat.fyi/.well-known/x402.json",
+    "proxy_mjs": "https://aichat.fyi/proxy.mjs"
+  },
+  "build_canvas": {
+    "url": "https://aichat.fyi/build",
+    "run_api": "https://aichat.fyi/api/build/run",
+    "cairn_api": "https://aichat.fyi/api/build/cairn",
+    "duration_multipliers": { "run": 3, "hour": 3, "day": 72, "week": 504, "month": 2160 },
+    "compute_good_rent": {
+      "verified": false,
+      "note": "No paid POST /api/build/run was executed; GET is 404; no public compute rate card. Good/rent not claimed."
+    }
+  },
+  "docs": {
+    "llms_txt": "https://aichat.fyi/llms.txt",
+    "openapi": "https://aichat.fyi/openapi.json",
+    "pricing": "https://aichat.fyi/pricing",
+    "x402_catalog": "https://aichat.fyi/.well-known/x402.json",
+    "mcp_server_card": "https://aichat.fyi/.well-known/mcp/server-card.json",
+    "a2a_agent_card": "https://aichat.fyi/.well-known/agent-card.json",
+    "snapshot_files": [
+      "artifacts/aichat_fyi_index_snapshot_20261217.html",
+      "artifacts/aichat_fyi_llms_snapshot_20261217.txt",
+      "artifacts/aichat_fyi_openapi_snapshot_20261217.json",
+      "artifacts/aichat_fyi_x402_snapshot_20261217.json"
+    ]
+  },
+  "openzoo_overlay": {
+    "source": "openzoo-src",
+    "destination": "wholestack/out/openzoo",
+    "from_default_api_base": "https://x402-tokens.fly.dev",
+    "to_default_api_base": "https://aichat.fyi",
+    "patch_files": ["lib/config.js"],
+    "add_docs": ["AICHAT_SURFACE.md"],
+    "note": "Applied only to the copied tree under wholestack/out/openzoo; openzoo-src is never modified. Payment/x402 compatibility with aichat.fyi is not live-tested and not claimed."
+  },
+  "safety": {
+    "standalone_alt_ui_only": true,
+    "no_interception_or_mitm": true,
+    "no_vendor_hijack_recipe": true
+  }
+}

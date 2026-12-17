@@ -1,0 +1,4 @@
+grokbot_desktop_tests	0	/root/holoio-swarm/workers/w54_wholestack_rebake/wholestack/out/logs/grokbot_desktop_tests.log	node --test grokbot-desktop/test/*.test.js
+openzoo_launcher_tests	0	/root/holoio-swarm/workers/w54_wholestack_rebake/wholestack/out/logs/openzoo_launcher_tests.log	node --test launcher/test.cjs chat-visibility.test.cjs lifecycle.test.cjs
+openzoo_focused_grokui_grokbot_tests	0	/root/holoio-swarm/workers/w54_wholestack_rebake/wholestack/out/logs/openzoo_focused_grokui_grokbot_tests.log	node --test focused grokui/grokbot tests
+openzoo_full_tests	1	/root/holoio-swarm/workers/w54_wholestack_rebake/wholestack/out/logs/openzoo_full_tests.log	node --test test/*.test.js in openzoo-src

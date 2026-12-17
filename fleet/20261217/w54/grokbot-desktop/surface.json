@@ -1,0 +1,21 @@
+{
+  "schema": "holoio/aichat-surface/1",
+  "surface": "grokbot-desktop-alt",
+  "targetUrl": "https://aichat.fyi",
+  "routes": {
+    "index": "https://aichat.fyi/",
+    "build": "https://aichat.fyi/build",
+    "buildRun": "https://aichat.fyi/api/build/run",
+    "buildCairn": "https://aichat.fyi/api/build/cairn",
+    "mcp": "https://aichat.fyi/mcp",
+    "a2a": "https://aichat.fyi/a2a",
+    "models": "https://aichat.fyi/v1/models",
+    "chat": "https://aichat.fyi/v1/chat/completions",
+    "pricing": "https://aichat.fyi/pricing",
+    "llms": "https://aichat.fyi/llms.txt",
+    "openapi": "https://aichat.fyi/openapi.json",
+    "x402": "https://aichat.fyi/.well-known/x402.json",
+    "proxy_mjs": "https://aichat.fyi/proxy.mjs"
+  },
+  "overlay_sha256": "33e6264066c37cae6092eb0a76defc7bd9d6e73c0c75be3d2612186a3c74edb0"
+}

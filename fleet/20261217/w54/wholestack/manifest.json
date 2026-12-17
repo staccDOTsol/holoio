@@ -1,0 +1,403 @@
+{
+  "schema": "holoio/wholestack-manifest/1",
+  "generated_at": "2026-12-17",
+  "description": "Wholestack rebake manifest for FE, desktop, website, CLI, MCP and plugin/SDK surfaces. Targets aichat.fyi as-is including the Build canvas; openzoo is tracked at GitHub HEAD and npm latest separately. No live deployment or paid POST calls are claimed.",
+  "target": {
+    "origin": "https://aichat.fyi",
+    "surface_overlay": "wholestack/overlay/aichat-surface.json",
+    "routes": {
+      "index": "https://aichat.fyi/",
+      "build": "https://aichat.fyi/build",
+      "build_run": "https://aichat.fyi/api/build/run",
+      "build_cairn": "https://aichat.fyi/api/build/cairn",
+      "mcp": "https://aichat.fyi/mcp",
+      "a2a": "https://aichat.fyi/a2a",
+      "models": "https://aichat.fyi/v1/models",
+      "chat": "https://aichat.fyi/v1/chat/completions",
+      "pricing": "https://aichat.fyi/pricing",
+      "llms": "https://aichat.fyi/llms.txt",
+      "openapi": "https://aichat.fyi/openapi.json",
+      "x402": "https://aichat.fyi/.well-known/x402.json",
+      "proxy_mjs": "https://aichat.fyi/proxy.mjs"
+    },
+    "build_canvas": {
+      "source_url": "https://aichat.fyi/build",
+      "served_html_snapshot": "artifacts/aichat_fyi_index_snapshot_20261217.html",
+      "served_html_sha256": "92fe44145b815b91c31034348f4c77272d5c4d5702bde3c1a7eb77770073b362",
+      "ui_revision": "x-aichat-ui: v2",
+      "features": [
+        "HoloIO Build isolated per-build sandbox preview iframe",
+        "sandboxed E2E harness (title/body/interactive checks, 2.6s timeout)",
+        "duration select and bonding-curve multipliers",
+        "optional cairn attach on public/deploy shares",
+        "localStorage build state and hash-encoded #b= share links (private/public/deploy)"
+      ],
+      "duration_multipliers": {
+        "run": 3,
+        "hour": 3,
+        "day": 72,
+        "week": 504,
+        "month": 2160
+      },
+      "api": {
+        "run": {
+          "method": "POST",
+          "url": "https://aichat.fyi/api/build/run",
+          "request_fields": ["prompt", "html", "title", "duration", "build_id"],
+          "response_fields_observed_in_client": ["ok", "build_id", "html", "title", "charged_credits", "charge.base_curve_credits", "charge.duration_multiplier", "compute_offer"],
+          "live_get_probe": "HTTP 404 (GET not supported; POST not executed because it is curve-priced/charged)"
+        },
+        "cairn": {
+          "method": "POST",
+          "url": "https://aichat.fyi/api/build/cairn",
+          "request_fields": ["build_id", "title", "html", "visibility", "action", "e2e", "use_cairn"],
+          "response_fields_observed_in_client": ["ok", "cairn_used", "cairn_hash", "cairn_error"],
+          "live_get_probe": "HTTP 404 (GET not supported; POST not executed to avoid live writes)"
+        }
+      },
+      "compute_offer": {
+        "ui_render": "Built isolated · <charged_credits> cr charged (curve <base_curve_credits> x<duration_multiplier>) · <provider> quote $<price_usd>/<duration>",
+        "fields": ["provider", "price_usd", "duration"],
+        "observed_live": false,
+        "reason": "No paid POST /api/build/run was executed; GET returns 404; OpenAPI 3.1 snapshot (29 paths) documents no /build paths."
+      },
+      "compute_good_rent": {
+        "verified": false,
+        "verdict": "not established from live evidence",
+        "details": "The live canvas advertises isolated compute and curve-priced credits with duration multipliers (run x3, hour x3, day x72, week x504, month x2160), and a successful POST would return compute_offer {provider, price_usd, duration}. No public compute rate card was found and no paid build call was made, so good/rent economics are not computed or claimed. Tools: GET /api/build/run returns 404; GET /api/build/cairn returns 404; both are POST-only in the browser client."
+      }
+    }
+  },
+  "repos": [
+    {
+      "name": "openzoo",
+      "url": "https://github.com/staccDOTsol/openzoo",
+      "default_branch": "main",
+      "head_commit": "c6092e906e452273cf30c1d75ca480d1fe3159cb",
+      "head_date": "2026-12-17T00:02:29-04:00",
+      "head_subject": "Add FullStacc Radio hero + live player link",
+      "local_path": "openzoo-src",
+      "head_package_version": "0.51.29",
+      "head_package_lock_root_version": "0.51.23",
+      "npm_package": "openzoo",
+      "npm_latest": "0.51.32",
+      "npm_dist_tags": { "latest": "0.51.32" },
+      "releases_count": 36,
+      "release_assets_count": 284,
+      "latest_releases": {
+        "launcher": "launcher-v1.1.13",
+        "openzoo-bot": "openzoo-bot-v1.3.27",
+        "grokbot": "grokbot-v0.36.0",
+        "omarchymax-win": "omarchymax-win-v0.1.5",
+        "omarchymax-mac": "omarchymax-mac-v0.1.13",
+        "grokui": null
+      },
+      "release_note": "No grokui-v* tags or releases exist via GitHub API (36 releases / 44 tags inspected); grokui-app package version 1.5.97 has no published release artifact. staccDOTsol/grokui and staccDOTsol/grokbot return 404."
+    }
+  ],
+  "artifacts": {
+    "directory": "artifacts",
+    "checksums_file": "artifacts/CHECKSUMS.sha256",
+    "count_excluding_checksums": 26,
+    "total_bytes": 331363905,
+    "large_files": [
+      {
+        "name": "Grok_Bot_0.36.0_linux-x64.AppImage",
+        "release": "grokbot-v0.36.0",
+        "size": 131628000,
+        "sha256": "59b6d8231e1aea7887feb4ce1a9b70129d24a35c0848c5d968fe4b05758f31b3",
+        "matches_github_digest": true
+      },
+      {
+        "name": "openzoo-bot-1.3.27-x86_64.AppImage",
+        "release": "openzoo-bot-v1.3.27",
+        "size": 198792889,
+        "sha256": "1d19fb27d00e4788cacb9975894eff3c4b716bd23ac84c4f353fd577055ded91",
+        "matches_github_digest": true
+      }
+    ],
+    "npm_tarball": {
+      "name": "openzoo-0.51.32.tgz",
+      "size": 701232,
+      "sha256": "535e475e0a87076ff87a23706dcb5c6a0070518b18d2dc2338db55700e0cca4c",
+      "version": "0.51.32",
+      "total_files": 104,
+      "bin": { "openzoo": "bin/openzoo.js" },
+      "registry_sha1": "52626e151fef693fade24fc8057f8a7453cdc041",
+      "registry_integrity": "sha512-/RT0iETJopQF/yx4N3zrTx9smHgST+Eg2XZ4jQs/QSAXkfo/BjLM+P9MAYZd2SXIvwT6+4YrUZr1NYFEyKK3lQ==",
+      "head_vs_npm": "npm 0.51.32 is ahead of GitHub HEAD package.json 0.51.29; tarball contains lib/aichat-proxy.js and lib/holos-rpc.js which are absent at HEAD."
+    },
+    "not_downloaded": [
+      "Launcher latest AppImage 266177789 bytes > 250MB cap",
+      "Launcher mac DMGs 273-284MB and win EXEs 190-201MB (large and not Linux x64; skipped after keeping 2 large Linux AppImages)",
+      "OpenZoo Bot mac DMGs 443-450MB, win EXEs 140-284MB (over cap or not needed)",
+      "Grok Bot darwin zips 127-136MB and win EXEs 110-115MB (only one Linux AppImage per family kept; sha256 verified from release metadata)",
+      "Omarchy Max rootfs.ext4.zst 1.95GB, DMG 1.42GB, zip 230MB, etc. (outside the requested FE/desktop list or over cap; only small metadata assets downloaded)"
+    ]
+  },
+  "surfaces": [
+    {
+      "id": "aichat-web",
+      "name": "aichat.fyi web (as-is) including HoloIO Build canvas",
+      "kind": "web",
+      "source": {
+        "repo": null,
+        "repo_note": "No public source repo found under staccDOTsol for aichat.fyi; treated as live as-is surface.",
+        "head_commit": null,
+        "path": null,
+        "snapshot": "artifacts/aichat_fyi_index_snapshot_20261217.html",
+        "snapshot_sha256": "92fe44145b815b91c31034348f4c77272d5c4d5702bde3c1a7eb77770073b362",
+        "package": null,
+        "version": "live snapshot 2026-12-17 (x-aichat-ui: v2)"
+      },
+      "target_url": "https://aichat.fyi",
+      "target_paths": ["/", "/build", "/api/build/run", "/api/build/cairn"],
+      "build_command": "No public source/build; serve live as-is. Probe: curl -fsS https://aichat.fyi/ >/dev/null && curl -fsS https://aichat.fyi/build >/dev/null",
+      "status": {
+        "state": "live_as_is",
+        "evidence": "GET / 200 (160872 bytes), GET /build 200 (same SPA HTML), GET /v1/models 200 (124710 bytes), GET /pricing 200, GET /llms.txt 200, GET /openapi.json 200, GET /api/build/run 404, GET /api/build/cairn 404.",
+        "limitations": "Build POST endpoints were not called (would charge curve-priced credits / write cairns). Compute offer and good/rent economics unverified. No deployment or modification made."
+      }
+    },
+    {
+      "id": "grokui-alt-ui",
+      "name": "Grok Bot Alt UI Electron desktop (upstream grokui-app + lib/grokui.mjs)",
+      "kind": "desktop-electron",
+      "source": {
+        "repo": "https://github.com/staccDOTsol/openzoo",
+        "head_commit": "c6092e906e452273cf30c1d75ca480d1fe3159cb",
+        "path": "openzoo-src/grokui-app + openzoo-src/lib/grokui.mjs",
+        "package": "openzoo-grokui",
+        "version": "1.5.97",
+        "release_tag": null,
+        "release_note": "No grokui-v* tag/release in GitHub API at inspection time."
+      },
+      "target_url": "https://aichat.fyi",
+      "target_paths": ["/", "/build", "/api/build/run", "/api/build/cairn"],
+      "build_command": "cd openzoo-src/grokui-app && npm install --no-audit --no-fund && npm run bundle-ui && npx electron-builder --linux AppImage --x64",
+      "status": {
+        "state": "source_checked_not_packaged",
+        "evidence": "node --check grokui-app/main.js, grokui-app/preload.js and lib/grokui.mjs OK; 63 focused grokui/grokbot tests pass.",
+        "limitations": "Upstream app serves its own local sidecar UI on localhost:4173 and does not target aichat.fyi; installer not built here; no released grokui artifact exists to download."
+      }
+    },
+    {
+      "id": "grokbot-desktop-alt",
+      "name": "Grok Bot Alt standalone Electron shell (new, independent, mergeable)",
+      "kind": "desktop-electron",
+      "source": {
+        "repo": "local:wholestack rebake",
+        "head_commit": null,
+        "path": "grokbot-desktop/",
+        "package": "grokbot-desktop-alt",
+        "version": "0.1.0",
+        "release_tag": null
+      },
+      "target_url": "https://aichat.fyi",
+      "target_paths": ["/", "/build", "/api/build/run", "/api/build/cairn"],
+      "build_command": "cd grokbot-desktop && npm install --no-audit --no-fund && npm run dist:linux  # or dist:mac / dist:win",
+      "status": {
+        "state": "implemented_tested_not_packaged",
+        "evidence": "node --check main.js preload.js lib/shell-config.js OK; npm test 8/8 pass; npm install --no-audit --no-fund succeeded (405 packages, ~6s); main.js calls loadURL(cfg.targetUrl) for https://aichat.fyi with preload and did-fail-load offline.html fallback; electron-builder config declares mac dmg/zip, win nsis/portable, linux AppImage/deb.",
+        "limitations": "Installer binaries were not produced (electron-builder packaging not run); full GUI launch not exercised headlessly. Standalone alternative UI only: no traffic interception, MITM, /etc/hosts or vendor-app hijack."
+      }
+    },
+    {
+      "id": "openzoo-bot-desktop",
+      "name": "OpenZoo Bot desktop wrapper (bundles Node + openzoo sidecar, launches vendor Grok Bot)",
+      "kind": "desktop-electron",
+      "source": {
+        "repo": "https://github.com/staccDOTsol/openzoo",
+        "head_commit": "c6092e906e452273cf30c1d75ca480d1fe3159cb",
+        "path": "openzoo-src/grokbot-app",
+        "package": "openzoo-bot",
+        "version": "1.0.0",
+        "release_tag": "openzoo-bot-v1.3.27",
+        "release_artifact": "artifacts/openzoo-bot-1.3.27-x86_64.AppImage",
+        "release_artifact_sha256": "1d19fb27d00e4788cacb9975894eff3c4b716bd23ac84c4f353fd577055ded91"
+      },
+      "target_url": "https://aichat.fyi",
+      "target_paths": ["/", "/build", "/api/build/run", "/api/build/cairn"],
+      "build_command": "cd openzoo-src/grokbot-app && npm install --no-audit --no-fund && npm run dist:linux",
+      "status": {
+        "state": "release_artifact_verified_not_rebuilt",
+        "evidence": "node --check grokbot-app/main.js and preload.js OK; downloaded x86_64 AppImage size 198792889 matches GitHub digest ls; package version at HEAD 1.0.0 vs release tag 1.3.27 (tag-derived version).",
+        "limitations": "Upstream wrapper includes vendor-app hijack/hosts/TLS takeover code paths; excluded from rebake per safety rule (no interception/MITM recipe for official Grok Bot/xAI). Standalone grokbot-desktop/ is the rebaked alternative. Not rebuilt/run."
+      }
+    },
+    {
+      "id": "openzoo-cafe-shared-room",
+      "name": "OpenZoo cafe / shared-room website and grokroom bridge",
+      "kind": "website",
+      "source": {
+        "repo": "https://github.com/staccDOTsol/openzoo",
+        "head_commit": "c6092e906e452273cf30c1d75ca480d1fe3159cb",
+        "path": "openzoo-src/lib/grokbotweb.js, lib/grokbotAccount.js, lib/cursorbackend.js (grokroom bridge), HANDOFF_SITE.md, SITE_EDITS.md",
+        "package": "openzoo",
+        "version": "0.51.29 (HEAD) / 0.51.32 (npm latest)",
+        "release_tag": null
+      },
+      "target_url": "https://aichat.fyi",
+      "target_paths": ["/", "/build", "/api/build/run", "/api/build/cairn"],
+      "build_command": "node --check openzoo-src/lib/grokbotweb.js openzoo-src/lib/grokbotAccount.js openzoo-src/lib/cursorbackend.js; no site source/build in repo (only site handoff docs)",
+      "status": {
+        "state": "source_checked_site_offline",
+        "evidence": "node --check OK; openzoo.fun returns HTTP 402 with x-vercel-error: DEPLOYMENT_DISABLED on 2026-12-17; grokroomShareUrl defaults to https://openzoo.fun/r/<addr>; cafe visitor/house roster and room bridge code present at HEAD.",
+        "limitations": "Website source is not in this repo; openzoo.fun is currently undeployed/disabled; overlay target is aichat.fyi but no live cafe deployment is claimed and share-link origin remains openzoo.fun in upstream code."
+      }
+    },
+    {
+      "id": "openzoo-launcher",
+      "name": "OpenZoo Launcher (Electron installer for ChatGPT + bundled Node/openzoo)",
+      "kind": "desktop-electron",
+      "source": {
+        "repo": "https://github.com/staccDOTsol/openzoo",
+        "head_commit": "c6092e906e452273cf30c1d75ca480d1fe3159cb",
+        "path": "openzoo-src/launcher",
+        "package": "openzoo-launcher",
+        "version": "1.1.0",
+        "release_tag": "launcher-v1.1.13",
+        "release_assets_small": "artifacts/launcher-SHA256SUMS-*.txt"
+      },
+      "target_url": "https://aichat.fyi",
+      "target_paths": ["/", "/build", "/api/build/run", "/api/build/cairn"],
+      "build_command": "cd openzoo-src/launcher && npm ci --no-audit --no-fund && npm run prepare:bundle && npm run dist",
+      "status": {
+        "state": "release_metadata_tests_verified_not_rebuilt",
+        "evidence": "node --test launcher/test.cjs launcher/chat-visibility.test.cjs launcher/lifecycle.test.cjs: 12/12 pass; latest release launcher-v1.1.13 (12 assets, checksum files downloaded); HEAD package.json 1.1.0 lags release 1.1.13.",
+        "limitations": "Installers are 190-284MB each and were not downloaded (250MB cap / already kept 2 large files); electron-builder package not produced."
+      }
+    },
+    {
+      "id": "openzoo-cli",
+      "name": "openzoo CLI / local x402 proxy (bin/openzoo.js)",
+      "kind": "cli",
+      "source": {
+        "repo": "https://github.com/staccDOTsol/openzoo",
+        "head_commit": "c6092e906e452273cf30c1d75ca480d1fe3159cb",
+        "path": "openzoo-src/bin/openzoo.js + lib/",
+        "package": "openzoo",
+        "version": "0.51.29 (HEAD) / 0.51.32 (npm latest)",
+        "npm_tarball": "artifacts/openzoo-0.51.32.tgz",
+        "npm_tarball_sha256": "535e475e0a87076ff87a23706dcb5c6a0070518b18d2dc2338db55700e0cca4c"
+      },
+      "target_url": "https://aichat.fyi",
+      "target_paths": ["/", "/build", "/api/build/run", "/api/build/cairn", "/v1/models", "/v1/chat/completions"],
+      "build_command": "export PATH=/opt/node-v24.11.1-linux-x64/bin:$PATH; npm pack openzoo@latest --pack-destination artifacts; node --check openzoo-src/bin/openzoo.js",
+      "status": {
+        "state": "source_and_npm_verified_overlay_copied_only",
+        "evidence": "node --check bin/openzoo.js OK; npm view openzoo version=0.51.32 dist-tags.latest=0.51.32; tarball 701232 bytes, 104 files, package.json version 0.51.32, bin openzoo->bin/openzoo.js; overlay copy wholestack/out/openzoo/lib/config.js patched default API base to https://aichat.fyi plus docs.",
+        "limitations": "HEAD package.json 0.51.29 and package-lock root 0.51.23 lag npm latest 0.51.32; x402 payment compatibility of openzoo pay client against aichat.fyi was not live-tested (no paid calls); original openzoo-src untouched."
+      }
+    },
+    {
+      "id": "openzoo-mcp-server",
+      "name": "openzoo MCP server (stdio + Streamable HTTP /mcp)",
+      "kind": "mcp-server",
+      "source": {
+        "repo": "https://github.com/staccDOTsol/openzoo",
+        "head_commit": "c6092e906e452273cf30c1d75ca480d1fe3159cb",
+        "path": "openzoo-src/lib/mcp.js, lib/mcphttp.js, lib/mcpbridge.js",
+        "package": "openzoo",
+        "version": "0.51.29 (HEAD) / 0.51.32 (npm latest)"
+      },
+      "target_url": "https://aichat.fyi",
+      "target_paths": ["/mcp", "/build", "/api/build/run", "/api/build/cairn"],
+      "build_command": "node --check openzoo-src/lib/mcp.js openzoo-src/lib/mcphttp.js openzoo-src/lib/mcpbridge.js",
+      "status": {
+        "state": "source_checked_remote_mcp_documented",
+        "evidence": "node --check OK; aichat.fyi/llms.txt and OpenAPI snapshot document POST https://aichat.fyi/mcp (Streamable HTTP) and server card; openzoo local proxy mounts /mcp via lib/mcphttp.js.",
+        "limitations": "No live MCP initialize/tools/list handshake executed against aichat.fyi or local stdio server; tools that spend x402 were not called."
+      }
+    },
+    {
+      "id": "openzoo-sdk-compat",
+      "name": "OpenAI / Anthropic / OpenRouter SDK compatibility surfaces",
+      "kind": "sdk-compat",
+      "source": {
+        "repo": "https://github.com/staccDOTsol/openzoo",
+        "head_commit": "c6092e906e452273cf30c1d75ca480d1fe3159cb",
+        "path": "openzoo-src/README.md, lib/proxy.js, lib/models.js",
+        "package": "openzoo",
+        "version": "0.51.29 (HEAD) / 0.51.32 (npm latest)"
+      },
+      "target_url": "https://aichat.fyi",
+      "target_paths": ["/v1/models", "/v1/chat/completions", "/openrouter/v1/models", "/api/v1/key", "/build", "/api/build/run", "/api/build/cairn"],
+      "build_command": "No standalone SDK package in repo; use OpenAI/Anthropic/OpenRouter SDKs pointed at https://aichat.fyi/v1 (as-is) or local proxy. Verify docs with node --check lib/proxy.js lib/models.js",
+      "status": {
+        "state": "documented_not_end_to_end_tested",
+        "evidence": "aichat.fyi /llms.txt lists OpenAI, Anthropic, OpenRouter, x402, A2A, MCP and localhost proxy.mjs endpoints; /v1/models 200 live; upstream openzoo README documents OpenAI Python/JS clients against localhost:8402/v1.",
+        "limitations": "No SDK calls made (no paid inference / no account); no standalone Python/TS SDK package in openzoo HEAD to rebuild."
+      }
+    },
+    {
+      "id": "openzoo-voice-extension",
+      "name": "openzoo voice browser extension (Chrome MV3)",
+      "kind": "browser-extension",
+      "source": {
+        "repo": "https://github.com/staccDOTsol/openzoo",
+        "head_commit": "c6092e906e452273cf30c1d75ca480d1fe3159cb",
+        "path": "openzoo-src/extension",
+        "package": "openzoo voice",
+        "version": "0.2.0"
+      },
+      "target_url": "https://aichat.fyi",
+      "target_paths": ["/", "/build", "/api/build/run", "/api/build/cairn"],
+      "build_command": "No build step; load unpacked extension/manifest.json (content.js + manifest.json). Syntax check: node --check extension/content.js",
+      "status": {
+        "state": "source_present_not_loaded",
+        "evidence": "manifest MV3 version 0.2.0, host permission http://127.0.0.1/*, content script on x.com/twitter.com; syntax check not run in full npm test.",
+        "limitations": "Not loaded in a browser, not tested end-to-end, and still targets local openzoo shim rather than aichat.fyi directly."
+      }
+    },
+    {
+      "id": "openzoo-paperclip-adapter",
+      "name": "openzoo-paperclip-adapter (Paperclip external adapter, openzoo_claude)",
+      "kind": "sdk-adapter",
+      "source": {
+        "repo": "https://github.com/staccDOTsol/openzoo",
+        "head_commit": "c6092e906e452273cf30c1d75ca480d1fe3159cb",
+        "path": "openzoo-src/paperclip-adapter",
+        "package": "openzoo-paperclip-adapter",
+        "version": "0.1.6"
+      },
+      "target_url": "https://aichat.fyi",
+      "target_paths": ["/", "/build", "/api/build/run", "/api/build/cairn"],
+      "build_command": "cd openzoo-src/paperclip-adapter && npm install --no-audit --no-fund && node --check index.js ui-parser.cjs",
+      "status": {
+        "state": "source_present_not_installed",
+        "evidence": "package.json version 0.1.6, ESM main index.js, exports ui-parser.cjs; proxyBase defaults to http://localhost:8402/v1 in README.",
+        "limitations": "Dependencies not installed, no tests run, not installed into Paperclip, not repointed to aichat.fyi."
+      }
+    },
+    {
+      "id": "openzoo-claude-app-patch",
+      "name": "claude-app-patch (Claude desktop asar shim build script)",
+      "kind": "plugin-patch",
+      "source": {
+        "repo": "https://github.com/staccDOTsol/openzoo",
+        "head_commit": "c6092e906e452273cf30c1d75ca480d1fe3159cb",
+        "path": "openzoo-src/claude-app-patch/build.sh",
+        "package": null,
+        "version": "HEAD script only"
+      },
+      "target_url": "https://aichat.fyi",
+      "target_paths": ["/", "/build", "/api/build/run", "/api/build/cairn"],
+      "build_command": "No rebuild possible from HEAD alone: build.sh expects claude-app-patch/app which is absent at HEAD.",
+      "status": {
+        "state": "incomplete_source_present",
+        "evidence": "Only claude-app-patch/build.sh exists in HEAD; claude-app-patch/app directory is absent; script also depends on ~/Downloads/Claude.app and macOS codesign.",
+        "limitations": "Not buildable or testable here (missing app payload and macOS-only steps)."
+      }
+    }
+  ],
+  "honest_limitations": [
+    "No live deployment, DNS, site edit or paid inference call was performed.",
+    "aichat.fyi Build POST endpoints were not invoked; compute good/rent remains unverified and is explicitly marked false.",
+    "openzoo GitHub HEAD (0.51.29) is behind npm latest (0.51.32); both are recorded and the npm tarball 0.51.32 was inspected.",
+    "No grokui-v* release exists on GitHub API; the upstream grokui-app installer was not built.",
+    "Only two large release assets (<250MB Linux AppImages) were downloaded; all other large binaries were skipped and their release digests remain in results/grokbot_releases.json.",
+    "openzoo-src full npm test is environment-dependent and not green: latest rebake run 391 tests, 379 pass, 11 fail, 1 skipped (an earlier manual run saw 409 tests, 398 pass, 10 fail, 1 skipped). Failures include missing Grok Bot.app/asar, fetch/models network-dependent files, and funding/onramp assertion drift; these are recorded per-suite in results/wholestack_rebake_report.json. Focused grokui/grokbot tests: 63/63 pass; launcher tests: 12/12 pass; grokbot-desktop: 8/8 pass.",
+    "Safety: no traffic interception, MITM, hosts hijack or vendored vendor-app takeover is included or recommended; grokbot-desktop/ is a standalone alternative UI loading https://aichat.fyi as-is."
+  ]
+}

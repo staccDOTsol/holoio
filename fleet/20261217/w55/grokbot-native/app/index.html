@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Holo Bot</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="dragbar"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="app">
+    <aside id="sidebar">
+      <div id="brand">
+        <div class="avatar bot-avatar" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#1c1c1e"/><circle cx="20" cy="22" r="11" fill="#2c2c2e"/><circle cx="15.5" cy="20" r="2.2" fill="#b8f240"/><circle cx="24.5" cy="20" r="2.2" fill="#b8f240"/><path d="M15 26c1.6 1.6 3.3 2.3 5 2.3s3.4-.7 5-2.3" stroke="#b8f240" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M20 11v-4" stroke="#b8f240" stroke-width="1.6" stroke-linecap="round"/><circle cx="20" cy="6.5" r="1.8" fill="#b8f240"/></svg>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-name">Holo Bot</div>
+          <div class="brand-sub">aichat.fyi native</div>
+        </div>
+      </div>
+
+      <nav id="nav" aria-label="Views">
+        <button class="trow nav-item active" data-view="chat" type="button">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg></span>
+          <span class="tmeta"><span class="tname">Chat</span><span class="tprev">models, streaming, receipts</span></span>
+        </button>
+        <button class="trow nav-item" data-view="build" type="button">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/><path d="M13 4l-2 16"/></svg></span>
+          <span class="tmeta"><span class="tname">Build</span><span class="tprev">canvas, E2E, share, deploy</span></span>
+        </button>
+        <button class="trow nav-item" data-view="compute" type="button">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>
+          <span class="tmeta"><span class="tname">Compute</span><span class="tprev">good compute, x402, rent</span></span>
+        </button>
+        <button class="trow nav-item" data-view="status" type="button">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></span>
+          <span class="tmeta"><span class="tname">Status</span><span class="tprev">endpoints, key, health checks</span></span>
+        </button>
+      </nav>
+
+      <div id="threadSection">
+        <div class="section-head">
+          <span>CONVERSATIONS</span>
+          <button id="newChatBtn" class="icon-btn" title="New chat" aria-label="New chat" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+        <input id="threadSearch" placeholder="Search conversations" autocomplete="off">
+        <div id="threads"></div>
+      </div>
+
+      <div id="dockHud" data-component="status-strip">
+        <span><span class="dk">key</span> <span id="dockKey" class="dv">no</span></span>
+        <span><span class="dk">mode</span> <span id="dockMode" class="dv">loading</span></span>
+        <span><span class="dk">quote</span> <span id="dockQuote" class="dv">loading</span></span>
+        <span><span class="dk">credits</span> <span id="dockCredits" class="dv">not reported</span></span>
+        <span id="dockDots" class="dock-dots" title="Live health checks"></span>
+      </div>
+    </aside>
+
+    <main id="main">
+      <header id="chatHeader">
+        <div id="chatHeaderId">
+          <div class="avatar hdr-avatar" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#1c1c1e"/><circle cx="20" cy="22" r="11" fill="#2c2c2e"/><circle cx="15.5" cy="20" r="2.2" fill="#b8f240"/><circle cx="24.5" cy="20" r="2.2" fill="#b8f240"/><path d="M15 26c1.6 1.6 3.3 2.3 5 2.3s3.4-.7 5-2.3" stroke="#b8f240" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M20 11v-4" stroke="#b8f240" stroke-width="1.6" stroke-linecap="round"/><circle cx="20" cy="6.5" r="1.8" fill="#b8f240"/></svg>
+          </div>
+          <div class="hname">
+            <div id="viewTitle">Chat</div>
+            <div id="viewSub" class="hdir">aichat.fyi live APIs</div>
+          </div>
+        </div>
+        <div id="headerDials">
+          <button id="keyPill" class="dial" title="Prepaid key status" type="button">no key</button>
+          <span id="pricingPill" class="dial" title="Live pricing from rpc.holosol.xyz">pricing loading...</span>
+          <span id="creditsPill" class="dial" title="Values from response headers only">credits not reported</span>
+        </div>
+      </header>
+
+      <section id="view-chat" class="view active" aria-label="Chat">
+        <div id="keyBar" class="inline-bar">
+          <label class="key-label" for="keyInput">Prepaid key</label>
+          <input id="keyInput" type="password" placeholder="Paste X-Holosol-Session key" autocomplete="off" spellcheck="false">
+          <button id="keySaveBtn" class="secondary" type="button">Connect key</button>
+          <button id="keyDisconnectBtn" class="secondary" type="button" hidden>Disconnect</button>
+          <span id="keyState" class="status-text muted">Not connected. Stored locally only, sent as X-Holosol-Session.</span>
+        </div>
+        <div id="log"></div>
+        <div id="bar">
+          <div id="row-input">
+            <div id="pill">
+              <select id="modelSelect" class="model-select" aria-label="Model" title="Models from aichat.fyi/v1/models">
+                <option value="">models loading...</option>
+              </select>
+              <input id="inp" placeholder="Message" autocomplete="off">
+            </div>
+            <button id="send" title="Send" aria-label="Send" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
+            </button>
+          </div>
+          <div id="chatHint" class="chat-hint">Live chat via POST /v1/chat/completions. Streaming SSE when supported, JSON fallback. Receipts only from response headers.</div>
+        </div>
+      </section>
+
+      <section id="view-build" class="view" aria-label="Build canvas">
+        <div class="view-head">
+          <div>
+            <h2>Build canvas</h2>
+            <p class="muted">Prompt, run isolated build compute on prepaid credits, preview in a sandbox, add an optional cairn, then share or deploy a self-contained link.</p>
+          </div>
+          <span id="buildIsoBadge" class="badge muted">isolation: not run</span>
+        </div>
+
+        <div class="card">
+          <div class="form-row">
+            <label class="field">Title
+              <input id="buildTitle" value="HoloIO Build" maxlength="80" autocomplete="off">
+            </label>
+            <label class="field">Duration
+              <select id="buildDuration">
+                <option value="run">run (x3)</option>
+                <option value="hour">hour (x3)</option>
+                <option value="day">day (x72)</option>
+                <option value="week">week (x504)</option>
+                <option value="month">month (x2160)</option>
+              </select>
+            </label>
+            <label class="field-check"><input type="checkbox" id="buildUseCairn" checked> Attach cairn (optional, public only)</label>
+          </div>
+          <div class="form-row">
+            <input id="buildPrompt" class="grow" placeholder="Describe the app or edit to build..." autocomplete="off">
+            <button id="buildGenerateBtn" class="primary" type="button">Generate build</button>
+          </div>
+          <div id="buildRunInfo" class="run-info muted">No build run yet. POST /api/build/run sends X-Holosol-Session when a key is connected.</div>
+        </div>
+
+        <div class="build-grid">
+          <div class="panel">
+            <div class="panel-head"><span>HTML / CSS / JS</span><span class="muted">editable</span></div>
+            <textarea id="buildHtml" spellcheck="false" autocomplete="off"></textarea>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><span>Sandboxed preview</span><span class="muted">allow-scripts allow-forms allow-popups</span></div>
+            <iframe id="buildPreview" title="Build preview" sandbox="allow-scripts allow-forms allow-popups"></iframe>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="form-row">
+            <button id="buildE2eBtn" class="secondary" type="button">Run E2E</button>
+            <button id="buildPrivateBtn" class="secondary" type="button">Share Private</button>
+            <button id="buildPublicBtn" class="secondary" type="button">Share Public</button>
+            <button id="buildDeployBtn" class="secondary" type="button">Deploy</button>
+            <span id="buildStatus" class="status-text muted">ready</span>
+          </div>
+          <div id="buildE2eOut" class="run-info muted">E2E not run yet. The postMessage harness checks title, non-empty body, interactive controls and page errors.</div>
+          <div class="form-row">
+            <input id="buildShareUrl" class="grow mono" readonly placeholder="Share or deploy link appears here">
+            <button id="buildCopyBtn" class="secondary" type="button">Copy</button>
+            <button id="buildOpenBtn" class="secondary" type="button">Open</button>
+          </div>
+          <div class="form-row">
+            <input id="buildLoadUrl" class="grow mono" placeholder="Paste a shared /build#b=... link or fragment">
+            <button id="buildLoadBtn" class="secondary" type="button">Load shared</button>
+          </div>
+          <div id="buildCairnNote" class="run-info muted">Cairn is optional. Private shares never post a cairn. Public shares can attach one when checked. Links work with or without a cairn.</div>
+        </div>
+      </section>
+
+      <section id="view-compute" class="view" aria-label="Compute">
+        <div class="view-head">
+          <div>
+            <h2>What is good compute</h2>
+            <p class="muted">Query live x402 compute offers, inspect ranked fit and rejected reasons, then rent via x402 or run a build on prepaid credits.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="form-row">
+            <label class="field">Duration
+              <select id="computeDuration">
+                <option value="hour">hour</option>
+                <option value="day" selected>day</option>
+                <option value="week">week</option>
+                <option value="month">month</option>
+              </select>
+            </label>
+            <div class="chip-row" id="capChips" aria-label="Capability filters">
+              <button class="chip-toggle" data-cap="build" type="button">build</button>
+              <button class="chip-toggle" data-cap="sandbox" type="button">sandbox</button>
+              <button class="chip-toggle" data-cap="gpu" type="button">gpu</button>
+              <button class="chip-toggle" data-cap="container" type="button">container</button>
+              <button class="chip-toggle" data-cap="preview" type="button">preview</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="field small">min VRAM GB
+              <input id="minVram" type="number" min="0" step="1" placeholder="any">
+            </label>
+            <label class="field small">min RAM GB
+              <input id="minRam" type="number" min="0" step="1" placeholder="any">
+            </label>
+            <label class="field small">min CPU cores
+              <input id="minCpu" type="number" min="0" step="1" placeholder="any">
+            </label>
+            <label class="field small">max USD
+              <input id="maxUsd" type="number" min="0" step="0.01" placeholder="any">
+            </label>
+            <button id="computeFindBtn" class="primary" type="button">Find good compute</button>
+          </div>
+          <div id="computeStatus" class="run-info muted">Default duration is day. GET /holoio/v1/compute/good ranks live offers.</div>
+        </div>
+
+        <div id="computeResults"></div>
+      </section>
+
+      <section id="view-status" class="view" aria-label="Status and settings">
+        <div class="view-head">
+          <div>
+            <h2>Status and settings</h2>
+            <p class="muted">Endpoints, key state, live pricing and pass/fail health checks.</p>
+          </div>
+          <button id="healthRunBtn" class="primary" type="button">Run health checks</button>
+        </div>
+        <div class="status-grid">
+          <div class="card" id="statusEndpoints"></div>
+          <div class="card" id="statusKey"></div>
+          <div class="card" id="statusHealth"></div>
+          <div class="card" id="statusPricing"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

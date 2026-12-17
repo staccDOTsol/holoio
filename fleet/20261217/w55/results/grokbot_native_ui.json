@@ -1,0 +1,192 @@
+{
+  "worker": "w55_grokbot_native_ui",
+  "generated_at": "2026-12-17T20:43:05.033Z",
+  "node": "v24.11.1",
+  "platform": "linux x64",
+  "checks": [
+    {
+      "id": "build_page",
+      "description": "GET https://aichat.fyi/build returns 200 with buildDropdownBtn and canvas UI",
+      "ok": true,
+      "status": 200,
+      "detail": "HTTP 200, bytes 160841, buildDropdownBtn true, buildSheet true, buildGenerateBtn true"
+    },
+    {
+      "id": "models",
+      "description": "GET https://aichat.fyi/v1/models returns model list",
+      "ok": true,
+      "status": 200,
+      "detail": "HTTP 200, models 159, sample holoio-2, Qwen/Qwen3.5-0.8B, Qwen/Qwen3.5-0.8B-abliteration-v3, nemotron-3-nano-30b-a3b/agent-harness, nemotron-3-nano-30b-a3b/alignment-research",
+      "model_count": 159
+    },
+    {
+      "id": "pricing",
+      "description": "GET https://rpc.holosol.xyz/holoio/v1/pricing reports mode scoped_bonding_curve",
+      "ok": true,
+      "status": 200,
+      "detail": "HTTP 200, mode scoped_bonding_curve, models 160, micro_usd_per_credit 50",
+      "mode": "scoped_bonding_curve",
+      "models": 160
+    },
+    {
+      "id": "compute_good_default",
+      "description": "GET compute/good default duration day returns ranked offer and selected quote",
+      "ok": true,
+      "status": 200,
+      "detail": "HTTP 200, offers 1, selected holoio-local/holoio-build-isolate $1.2/day",
+      "offers": 1,
+      "selected": {
+        "id": "holoio-build-isolate",
+        "provider": "holoio-local",
+        "price_usd": 1.2,
+        "duration": "day"
+      }
+    },
+    {
+      "id": "compute_good_filter_gpu",
+      "description": "GET compute/good capability=gpu&min_vram_gb=24 returns rejection reasons when no GPU offer fits",
+      "ok": true,
+      "status": 200,
+      "detail": "HTTP 200, offers 0, rejected 1, reasons capability:gpu, vram_gb>=24.0",
+      "offers": 0,
+      "rejected": 1,
+      "reasons": [
+        "capability:gpu",
+        "vram_gb>=24.0"
+      ]
+    },
+    {
+      "id": "compute_good_filter_build_preview",
+      "description": "GET compute/good capability=build,preview matches the native build isolate offer",
+      "ok": true,
+      "status": 200,
+      "detail": "HTTP 200, offers 1, matched build+preview true",
+      "offers": 1
+    },
+    {
+      "id": "compute_rent_quote",
+      "description": "POST compute/rent week build returns 402 x402 accepts quote",
+      "ok": true,
+      "status": 402,
+      "detail": "HTTP 402, accepts 2, quote holoio-build-isolate $8.4/week",
+      "accepts": 2
+    },
+    {
+      "id": "compute_rent_no_match",
+      "description": "POST compute/rent month gpu returns 503 no_compute_offer_matches_capability_resources",
+      "ok": true,
+      "status": 503,
+      "detail": "HTTP 503, error no_compute_offer_matches_capability_resources, rejected 1",
+      "rejected": 1
+    },
+    {
+      "id": "build_run_no_key",
+      "description": "POST /api/build/run without key returns 402 build_compute_requires_prepaid_key",
+      "ok": true,
+      "status": 402,
+      "detail": "HTTP 402, error build_compute_requires_prepaid_key, message Connect a Holosol prepaid key to run isolated build compute (bonding-curve priced x duration multiplier).",
+      "error": "build_compute_requires_prepaid_key"
+    },
+    {
+      "id": "build_cairn_off",
+      "description": "POST /api/build/cairn with use_cairn false returns ok true and cairn_used false",
+      "ok": true,
+      "status": 200,
+      "detail": "HTTP 200, ok true, cairn_used false, reason cairn_optional_off",
+      "reason": "cairn_optional_off"
+    },
+    {
+      "id": "rpc_health",
+      "description": "GET https://rpc.holosol.xyz/health returns JSON",
+      "ok": true,
+      "status": 200,
+      "detail": "HTTP 200, json true"
+    }
+  ],
+  "live_checks_passed": 11,
+  "live_checks_total": 11,
+  "live_all_checks_true": true,
+  "syntax_checks": [
+    {
+      "file": "main.js",
+      "ok": true,
+      "detail": "node --check ok"
+    },
+    {
+      "file": "preload.js",
+      "ok": true,
+      "detail": "node --check ok"
+    },
+    {
+      "file": "server.mjs",
+      "ok": true,
+      "detail": "node --check ok"
+    },
+    {
+      "file": "app/core.mjs",
+      "ok": true,
+      "detail": "node --check ok"
+    },
+    {
+      "file": "app/app.js",
+      "ok": true,
+      "detail": "node --check ok"
+    },
+    {
+      "file": "tests/core.test.mjs",
+      "ok": true,
+      "detail": "node --check ok"
+    },
+    {
+      "file": "tests/server.test.mjs",
+      "ok": true,
+      "detail": "node --check ok"
+    },
+    {
+      "file": "tests/live_probe.mjs",
+      "ok": true,
+      "detail": "node --check ok"
+    }
+  ],
+  "syntax_all_ok": true,
+  "unit_tests": {
+    "ok": true,
+    "exit_code": 0,
+    "tests": 36,
+    "pass": 36,
+    "fail": 0,
+    "output_tail": ""
+  },
+  "all_checks_true": true,
+  "honest_limits": [
+    "Electron app not launched headless in this environment; renderer UI verified by static server, node --check, unit tests and live API probes only.",
+    "No paid chat or /api/build/run E2E without a prepaid Holosol key; the 402 gate is verified live and the billing path is not exercised.",
+    "electron-builder installers (mac dmg arm64/x64, win nsis arm64/x64, linux AppImage arm64/x64) were not built here; target config is checked statically.",
+    "No browser screenshot captured; the Grok Bot dark aesthetic is verified from CSS tokens (#262626 assistant pills, #57575c user pills, pill input bar) and source structure.",
+    "Live /api/build/cairn verified with use_cairn false only; public cairn publishing with use_cairn true was not repeated to avoid posting test cairns.",
+    "Live compute offer availability depends on registry state at probe time; absent GPU or container offers are reported as rejected reasons."
+  ],
+  "notes": {
+    "endpoints": {
+      "buildPage": "https://aichat.fyi/build",
+      "models": "https://aichat.fyi/v1/models",
+      "buildRun": "https://aichat.fyi/api/build/run",
+      "buildCairn": "https://aichat.fyi/api/build/cairn",
+      "pricing": "https://rpc.holosol.xyz/holoio/v1/pricing",
+      "computeGood": "https://rpc.holosol.xyz/holoio/v1/compute/good",
+      "computeRent": "https://rpc.holosol.xyz/holoio/v1/compute/rent",
+      "health": "https://rpc.holosol.xyz/health"
+    },
+    "source_root": "/root/holoio-swarm/workers/w55_grokbot_native_ui/grokbot-native",
+    "test_files": [
+      "main.js",
+      "preload.js",
+      "server.mjs",
+      "app/core.mjs",
+      "app/app.js",
+      "tests/core.test.mjs",
+      "tests/server.test.mjs",
+      "tests/live_probe.mjs"
+    ]
+  }
+}

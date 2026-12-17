@@ -1,0 +1,639 @@
+▶ billedWithActual is post-completion billed, not the quote reserve
+  ✔ proxy pairs usage.cost with settled billed, not x402.billedUsd reserve (0.9017ms)
+  ✖ JSON prepaid: reserved quote ≠ settled → HUD markupX is ~1× not 124× (1422.644772ms)
+  ✖ JSON prepaid: explicit billedActual is the HUD billed twin (553.864943ms)
+  ✖ SSE prepaid: actualUsd pairs with settled billed, not the reserve (543.772829ms)
+✖ billedWithActual is post-completion billed, not the quote reserve (2522.122322ms)
+✔ empty config gets a fresh header table (0.760714ms)
+✔ existing header table receives the key and keeps its neighbours (0.299835ms)
+✔ an old value for our key is replaced, not duplicated (0.11675ms)
+✔ inline-table form is edited in place, no header appended (0.187433ms)
+✔ a comma inside a quoted value does not split the inline table (0.124184ms)
+✔ the same key name in a different table is left alone (0.124925ms)
+✔ stripTomlTable removes only the named block (0.140564ms)
+✔ mergeAoeConfig is idempotent and declares the agent as a claude wrapper (0.225074ms)
+✔ --override-claude also routes the built-in claude through the zoo (0.156876ms)
+✔ a launch path with spaces survives the shell AoE hands it to (0.224163ms)
+✔ aoeConfigPath follows aoe: XDG on linux, existing dir first on macOS (0.537513ms)
+✔ a quote and internal direct cost do not establish final charge or savings (1.044489ms)
+✔ final billed cost stays distinct from provider cost and counterfactual (0.130767ms)
+✔ Responses final usage and trailing receipt survive fragmented streams (0.540048ms)
+✔ captured Responses receipt reports actual charge and comparison even on markup pricing (0.225195ms)
+✔ quiet mode drops wire noise and keeps milestones and problems (0.978855ms)
+✔ makeBotLogger: verbose prints everything, quiet prints milestones only (0.58858ms)
+✔ pay banner says where to send money, the card link, the chrome toggle, and what to type first (0.348177ms)
+✔ payBannerChat is the same facts shaped for a canvas (0.283043ms)
+✔ quiet mode still writes every line to the full log file (0.883957ms)
+✔ the full log appends across runs instead of truncating (0.992601ms)
+wrote /tmp/oz-pill-pYktvb/.openzoo/chatgpt/config.toml: model_provider = "openzoo" (http://localhost:8402/v1, responses), model = "deepseek-v4-flash"
+launching /fake/app
+  Codex / agent mode → the zoo, paid per turn by x402. Choose "sign in with API key" (any key).
+  the plain ChatGPT chat tab still talks to chatgpt.com — that half is not API-shaped.
+savings pill enabled · spent / estimated direct cost / saved · shared proxy totals
+kept /tmp/oz-pill-pYktvb/.openzoo/chatgpt/config.toml: model_provider = "openzoo" (http://localhost:8402/v1, responses), model = "deepseek-v4-flash"
+launching /fake/app
+  Codex / agent mode → the zoo, paid per turn by x402. Choose "sign in with API key" (any key).
+  the plain ChatGPT chat tab still talks to chatgpt.com — that half is not API-shaped.
+✔ savings use actual spend and counterfactual, including negative savings (0.899406ms)
+✔ renderer payload parses and cannot terminate a script with snapshot data (0.396888ms)
+✔ only local desktop page targets on the selected debug port are eligible (0.223181ms)
+✔ watcher uses host-side stats and one connection, survives proxy failure and reconnects after reload errors (2.315966ms)
+✔ watcher stops when the desktop closes (1.905793ms)
+✔ watcher lock prevents duplicate injectors and releases cleanly (0.895588ms)
+✔ chatgpt launch enables a loopback debug port and overlay, --no-pill opts out (3.398968ms)
+wrote /tmp/oz-chatgpt-DfBWrN/.openzoo/chatgpt/config.toml: model_provider = "openzoo" (http://localhost:8402/v1, responses), model = "deepseek-v4-flash"
+proxy up on :8402 (background)
+launching /test/app
+  Codex / agent mode → the zoo, paid per turn by x402. Choose "sign in with API key" (any key).
+  the plain ChatGPT chat tab still talks to chatgpt.com — that half is not API-shaped.
+savings pill enabled · spent / estimated direct cost / saved · shared proxy totals
+wrote /tmp/oz-chatgpt-2x1gDe/.openzoo/chatgpt/config.toml: model_provider = "openzoo" (http://localhost:8402/v1, responses), model = "deepseek-v4-flash"
+proxy up on :8402 (background)
+launching /test/app
+  Codex / agent mode → the zoo, paid per turn by x402. Choose "sign in with API key" (any key).
+  the plain ChatGPT chat tab still talks to chatgpt.com — that half is not API-shaped.
+savings pill enabled · spent / estimated direct cost / saved · shared proxy totals
+wrote /tmp/oz-chatgpt-Q7my5Y/.openzoo/chatgpt/config.toml: model_provider = "openzoo" (http://localhost:8402/v1, responses), model = "deepseek-v4-flash"
+proxy up on :8402 (background)
+launching /test/app
+  Codex / agent mode → the zoo, paid per turn by x402. Choose "sign in with API key" (any key).
+  the plain ChatGPT chat tab still talks to chatgpt.com — that half is not API-shaped.
+savings pill enabled · spent / estimated direct cost / saved · shared proxy totals
+wrote /tmp/oz-chatgpt-7I2mQD/config.toml: model_provider = "openzoo" (http://localhost:8402/v1, responses), model = "deepseek-v4-flash"
+launching /installed/app
+  Codex / agent mode → the zoo, paid per turn by x402. Choose "sign in with API key" (any key).
+  the plain ChatGPT chat tab still talks to chatgpt.com — that half is not API-shaped.
+kept /tmp/oz-chatgpt-7I2mQD/config.toml: model_provider = "openzoo" (http://localhost:8402/v1, responses), model = "deepseek-v4-flash"
+launching /installed/app
+  Codex / agent mode → the zoo, paid per turn by x402. Choose "sign in with API key" (any key).
+  the plain ChatGPT chat tab still talks to chatgpt.com — that half is not API-shaped.
+# written by `npx openzoo chatgpt` — rerun it to refresh, edit freely otherwise
+model = "deepseek-v4-flash"
+model_provider = "openzoo"
+
+[model_providers.openzoo]
+name = "openzoo"
+base_url = "http://localhost:8402/v1"
+wire_api = "responses"
+env_key = "OPENZOO_API_KEY"
+requires_openai_auth = false
+wrote /tmp/oz-chatgpt-AQd4WX/.openzoo/chatgpt/config.toml: model_provider = "openzoo" (http://localhost:8402/v1, responses), model = "deepseek-v4-flash"
+config only; no download, installation, proxy or app launch.
+wrote /tmp/oz-chatgpt-8AYbQA/.openzoo/chatgpt/config.toml: model_provider = "openzoo" (http://localhost:8402/v1, responses), model = "deepseek-v4-flash"
+✔ an empty config.toml gets our two top-level keys and the provider table (1.056111ms)
+✔ every other table survives; our stale table and old top-level keys are replaced (1.1513ms)
+✔ running the merge twice is a no-op (0.304955ms)
+✔ --bearer writes a static token instead of an env key; --wire chat is honoured (0.126939ms)
+✔ app resolution: explicit env wins, then the .deb layout, then the unpack dir, then PATH (0.433457ms)
+✔ the newest chatgpt*.deb in ~/Downloads is picked (0.701312ms)
+✔ config path honours CODEX_HOME (0.149181ms)
+✔ current official installer selected for darwin/x64 (0.187613ms)
+✔ current official installer selected for darwin/arm64 (0.877865ms)
+✔ darwin: configure, install if missing, start proxy, then launch (6.018767ms)
+✔ current official installer selected for win32/x64 (0.126128ms)
+✔ current official installer selected for win32/arm64 (0.104697ms)
+✔ win32: configure, install if missing, start proxy, then launch (1.998287ms)
+✔ current official installer selected for linux/x64 (0.095811ms)
+✔ current official installer selected for linux/arm64 (0.077727ms)
+✔ linux: configure, install if missing, start proxy, then launch (0.639175ms)
+✔ existing app skips download; --config controls launched CODEX_HOME; backup survives reruns (99.654866ms)
+✔ --no-launch only writes config, --print has no filesystem or process side effects (4.299906ms)
+✔ installation failure prevents proxy startup and launch (0.865682ms)
+✔ macOS launches a bundle through LaunchServices with the provider environment (0.210456ms)
+✔ Windows manifest resolution preserves paths with spaces (0.313791ms)
+✔ Windows installs MSIX and resolves package afterward without shell interpolation (3.122887ms)
+✔ macOS installation stages the app in user Applications and detaches the image (5.241651ms)
+✔ macOS verification failure still detaches and never copies the app (0.611914ms)
+✔ Linux downloads and unpacks the native package without sudo (1.309669ms)
+✔ download rejects HTTP errors and HTML, removes partial files (61.552967ms)
+✔ unsupported platforms and architectures fail explicitly (0.230634ms)
+✔ missing flag arguments fail before changing config (0.629717ms)
+✔ native launch rejects process creation and early exit failures (0.624207ms)
+✔ a malformed deb never deletes the previous unpacked app (8.549707ms)
+✔ claudePrintArgs is the official print loop, not a RUN: parser (0.814556ms)
+✔ foldClaudeEvent maps stream-json, not RUN:/WRITE: text (0.768789ms)
+✔ spawnClaudePrint reads NDJSON from a fake claude binary (37.707003ms)
+✔ runClaudeCode override and missing CLI (4.239903ms)
+✖ the funding hint follows the rails a live 402 offers (1.238224ms)
+✖ robinhood funds with USDG only, and needs no conversion gas (1.31565ms)
+✔ no funding copy names a memecoin the gateway stopped accepting (0.242477ms)
+✔ an unrecognised network the zoo starts quoting is skipped, not invented (0.615801ms)
+✔ no user-facing funding copy names a wrapper asset (0.154041ms)
+✖ fundingLine names the Solana rail explicitly (0.527294ms)
+✔ old unwrapped quotes are rejected before reading balances or signing (55.784744ms)
+✔ funding copy links only cooked mints and keeps native USDC (0.394544ms)
+✔ fake JWT has sub/email/exp so createLoggedInStatus is logged-in (0.741819ms)
+✔ auth/poll returns accessToken+refreshToken (asar waitForResult success) (0.226757ms)
+✔ oauth/token returns snake_case tokens (asar pue schema) (0.117311ms)
+✔ loginDeepControl is a local logged-in page, not cursor.com (0.13791ms)
+✔ passthrough/sniff does not fake login (0.114165ms)
+✔ empty {} is NOT a valid poll body (that was the Linux login wall) (0.145995ms)
+✔ Grok Bot launch env points website login at the hijack (0.565145ms)
+✔ xdg-open shim swallows loginDeepControl and lets other URLs through (7.149798ms)
+✔ asar descriptorKey canonicalizes the hijack URL (trailing slash) (0.64717ms)
+✔ asar accountKey is sha256(sand-account-slot || 0x00 || openzoo-user) (0.253428ms)
+✔ Linux userData is ~/.config/Grok Bot (Electron productName) (0.199065ms)
+✔ seedGrokBotFakeLogin writes plaintext JWTs into sand-secrets.json (1.263211ms)
+✔ claimGrokBotMachine writes version-1 binding so authorize short-circuits (1.049398ms)
+✔ packed sidecar overlay includes cursorbackend auth fake (1.142273ms)
+✔ mintTlsPems does not spawn openssl (203.503046ms)
+✔ ensureCert is node-minted, openssl is fallback only (1.025002ms)
+✔ every rail the gateway offers resolves to an RPC of its own (0.586075ms)
+✔ a chain we do not know reports no RPC rather than someone else's (0.082596ms)
+✔ funding instructions name the chain a human recognises (0.101792ms)
+▶ fetchHeaders + session unwedge
+  ✔ HEADERS_MS defaults to 10min; credit probe is 2.5s (0.669442ms)
+  ✔ fetchHeaders aborts when the upstream never sends headers (157.039374ms)
+✖ test/fetch.test.js (1030.141901ms)
+openzoo: skipping solana:mainnet — this call needs ≈$0.010000 — the wallet holds $0.00 USDC. Send native USDC or eat.ag cooked TOKEN, KISS, or LEOS on Solana to FNoBWTC43kEMva8g8duJ4K4TaSx8wmtNGdvqgBRqwBS. Unwrapped project tokens are not accepted. Cook first: KISS: https://eat.ag/cook/9TVSmJj6UbZHMoqdYwjTwTdr6AfT9tjTzT27hvyZxsbX · LEOS: https://eat.ag/cook/2tXdVsqrMYZhXGQSErTL5FmF2qCiL9tsQQ9pVafYmzf3 · TOKEN: https://eat.ag/cook/4JSgUyRRgrNSK5pA3wQMp61vP5RRuLeynmPbRwMkvrex.
+openzoo: paying on Base (eip155:8453)
+openzoo: skipping solana:mainnet — this call needs ≈$0.010000 — the wallet holds $0.00 USDC. Send native USDC or eat.ag cooked TOKEN, KISS, or LEOS on Solana to FNoBWTC43kEMva8g8duJ4K4TaSx8wmtNGdvqgBRqwBS. Unwrapped project tokens are not accepted. Cook first: KISS: https://eat.ag/cook/9TVSmJj6UbZHMoqdYwjTwTdr6AfT9tjTzT27hvyZxsbX · LEOS: https://eat.ag/cook/2tXdVsqrMYZhXGQSErTL5FmF2qCiL9tsQQ9pVafYmzf3 · TOKEN: https://eat.ag/cook/4JSgUyRRgrNSK5pA3wQMp61vP5RRuLeynmPbRwMkvrex.
+openzoo: paying on Base (eip155:8453)
+✔ a confirmed deposit is visible on the next refresh; outage never becomes zero (1.042946ms)
+✔ payment failures stay failed, but stream readable copy without transport diagnostics (1.11399ms)
+✔ a failed payment method is not preferred over a newly funded Solana wallet (75.376117ms)
+✔ an unreadable EVM balance does not produce a signed payment (34.69748ms)
+✔ accountSlug strips junk and rejects empty (2.234692ms)
+✔ account paths are under ~/.openzoo/grokbot/<id>/ (0.255472ms)
+✔ cached tray is never served to a different Cursor account (0.511284ms)
+✔ cafe visitors with no Cursor account get the house fallback (0.109116ms)
+✔ readHouseRoster is shared, not gated on a live Cursor account (1.301543ms)
+✔ shapeAgent fills the fields client persistence requires or it wipes the tray (0.50905ms)
+✔ shapeAgent keeps brief so a restart is not amnesia (0.275219ms)
+✔ briefFromName fills a job when spawn omitted brief (0.156756ms)
+✔ shapeAgent does not persist a UUID as the sidebar name (0.465278ms)
+✔ mergeAgentRecords first-seen id wins (0.172625ms)
+✔ mergeAgentRecords upgrades a UUID name from a later named pile (0.171703ms)
+✔ rosterForEvent does not truncate a 90-agent list (2.475146ms)
+✔ deleted agents stay dead across a merge from another pile (0.716781ms)
+✔ filterDeleted does not tombstone grokroom threads or bubble-members (0.770383ms)
+✔ callerKeyFromAuth is stable per token and differs across tokens (0.12738ms)
+✔ parseWakeupEvery floors at 60s so never-stop cannot storm (0.219344ms)
+✔ wantsWakeupCron matches NEVER STOP and CRON THE WAKEUPS (0.319332ms)
+✔ read/write wakeups round-trip under a temp home (0.748551ms)
+✔ parseWakeupEvery caps at 6h and floors 30s (0.0899ms)
+✔ wantsWakeupCron matches schedule-the-wakeups phrasing (0.091883ms)
+✔ shapeAgent keeps hidden + room so grokroom members stay off the tray (0.205949ms)
+✔ rosterForEvent hides bubble-members unless includeHidden (0.330383ms)
+✔ grokroom ids are stable and detect room vs member (0.202642ms)
+✔ grokroomFromHandle is paymaster-safe (0.195188ms)
+✔ grokroomShareUrl is openzoo.fun/r/<pubkey> (0.187463ms)
+✔ mintOnchainRoom gives each groupchat an openzoo.fun/r/<addr> (2.315815ms)
+✔ grokroomAddrFromShare reads /r/<addr> and /join for the other person's OpenZoo Bot (0.37623ms)
+✔ bindOnchainRoom joins an existing addr without minting a new key (82.660659ms)
+✔ resolveAppName maps aliases and passes through real titles (1.430607ms)
+✔ mapImageClick scales screenshot pixels onto screen points (0.416395ms)
+✔ noteShotMeta remembers the last screenshot for image_x clicks (0.107513ms)
+✔ hostKey maps platform/arch to feed keys (0.846837ms)
+✔ machineArch does not follow Rosetta process.arch on Apple Silicon (0.221016ms)
+✔ resolveGrokBotAsset prefers github grokbot-v* over later grokui tags (0.592587ms)
+✔ every host key has a feed target and matches the grokbot-v0.36.0 asset names (0.394113ms)
+✔ installDest / installedBinary for each OS (0.39773ms)
+✔ findAppBundle locates a fake .app (0.610591ms)
+✔ runBot fetches when the binary is missing (0.536892ms)
+✔ PATH shim bodies exec Electron-as-node (0.171464ms)
+✔ writeOpenzooShim creates an executable unix stub (0.89129ms)
+✔ overlay list includes grokbot fetch/shim (packed sidecar would otherwise be npm last week) (0.480716ms)
+✔ shared rooms: remotes are not local speakers; /join binds the share URL (4.745346ms)
+✔ groupReplyIsPass treats PASS and wrap-up lines as done (1.000526ms)
+✔ groupReplyIsPass: empty, short, and measured wrap-up phrases (0.161454ms)
+✔ groupReplyIsPass: real turns stay in the ping/pong (0.093276ms)
+✔ groupReplyIsPass treats loop/recursion meta-talk as done (0.215636ms)
+✔ openzoobot receipt includes openzoo.fun after this call (0.855904ms)
+✔ openzoobot receipt is three hard-broken lines (0.170552ms)
+✔ hard breaks survive X collapsing blank lines (0.186522ms)
+✔ X tweet form drops markdown and keeps (this call) openzoo.fun on one line (0.177064ms)
+✔ killListen kills other pids on the port, not us (1.333364ms)
+✔ grokBotPids on Windows uses tasklist, never pgrep (1.334335ms)
+✔ inspect on Windows finds Grok Bot via tasklist (1.229668ms)
+✔ killListen on Windows uses netstat + taskkill (no openssl/lsof) (0.268607ms)
+✔ startProxy bounces a listener instead of reusing it (0.723434ms)
+✔ every subcommand steals stale :8402 instead of hopping (0.386579ms)
+✔ quit plan: reboot login-item without hijack env gets bounced (0.155583ms)
+✔ quit plan: already-hijacked session is left alone (0.081564ms)
+✔ quit plan: hijacked without spend-chip debug port is bounced (0.116569ms)
+✔ quit plan: hijacked with spend-chip debug port is left alone (0.14346ms)
+✔ quit plan: not running just spawns (0.09581ms)
+✔ quit plan: --quit always bounces (0.073077ms)
+✔ quit plan: --no-quit never bounces even after reboot (0.054533ms)
+✔ inspect: env on the pid counts as hijacked (1.020744ms)
+✔ openzoo bot does not respawn Grok Bot on a timer (0.223161ms)
+✔ wantsBotDaemon is opt-in and skipped in the child (0.117722ms)
+✔ grokBotLaunchEnv strips Electron-as-node so Grok Bot can open a window (0.389524ms)
+✔ OpenZoo Bot wrapper launches the sidecar with --daemon (0.104407ms)
+✔ inspect: remote-debugging-port on the pid counts as chipDebug (0.966362ms)
+✔ inspect: login-item with no env and no 8443 conn is not hijacked (0.939822ms)
+✔ looksStoppedReply matches the measured park phrases (0.230935ms)
+✔ splitSpendText reads the ::oz-spend:: tag (2.812563ms)
+✔ splitSpendText still pills when React concatenates text nodes without newlines (0.296859ms)
+✔ splitSpendText falls back to this call $ when untagged (0.326485ms)
+✔ stripSpendFromText does not wipe list items (0.214725ms)
+✔ spendOnlyText is true for a footer with no reply (0.513818ms)
+✔ spendChipSource is the cafe ⓘ details IIFE (0.94925ms)
+✔ grokBotChromiumArgs open a localhost CDP port without asar edits (0.34477ms)
+✔ sessionSpendLabel reads ~/.openzoo/session.json (1.220871ms)
+✔ spend chip inject is one-shot so CDP does not freeze the composer (0.568993ms)
+✔ floating HUD stays up even when a message chip exists (0.487159ms)
+✔ injectSpendChip evaluates the IIFE on each page target (0.836627ms)
+✔ LOCAL_TOOLS includes screenshot, click/type, and create_agent (1.489969ms)
+✔ formatZooProgress is a visible working line (0.43521ms)
+✔ formatZooToolLine summarizes each call for the canvas (0.944721ms)
+✔ turn queue aborts the previous nonce for the same agent (0.21747ms)
+✔ turn queue does not abort a different agent (0.175862ms)
+✔ isSupersededError matches cancel, not a zoo timeout (0.145595ms)
+✔ combinedAbortSignal aborts when either side aborts (0.825456ms)
+✔ sendPrompt cancels in-flight zoo and interruptAgentRun is local (0.240654ms)
+✔ tool-loop progress is painted and screenshots attach as images (0.473913ms)
+✔ history skips ephemeral working bubbles (0.388483ms)
+✔ looksStoppedReply still catches the park copy (0.216919ms)
+✔ wakeups do not fire during Grok Bot boot (0.0692ms)
+✔ wakeup skips the focused canvas so the composer stays usable (0.092495ms)
+✔ wakeup cron is a host timer, not spawn (0.16971ms)
+✔ click tools and the openzoo/auto default are wired (0.218993ms)
+✔ normalizeExecFrame digs shell output out of nested helper frames (0.315745ms)
+✔ local-exec frame is agent.v1.ExecServerMessage, not a flat command (0.439348ms)
+✔ a daemon throw frame reads as an error, not raw JSON (0.240533ms)
+✔ shellStreamOf reads the ShellStream oneof and heartbeats are not results (0.150714ms)
+✔ a command the daemon spooled to a file is still read back (0.118714ms)
+✔ exec picks a shell that exists on this platform (0.236967ms)
+✔ formatZooToolLine summarizes click x,y (0.088186ms)
+✔ mapImageClick scales screenshot pixels to screen points (0.098085ms)
+✔ selectedPageId reads the [selected] page out of chrome-devtools output (0.104817ms)
+✔ every grok spelling, including x-ai/grok-4.6, lands on the bare bazaar id (0.087806ms)
+✔ capTools keeps locals and browser MCPs, drops the tail past 128 (0.436393ms)
+✔ a video/image model row turns the prompt into a render, not a chat (0.146477ms)
+✔ history folds same-role neighbours so strict providers accept it (0.219855ms)
+✔ an assistant entry with null content and no tool_calls is dropped from history (0.130896ms)
+✔ an empty finish=length reply is said once, never re-bought (0.107533ms)
+✔ history strips upstream-echo keys off assistant turns (0.10607ms)
+✔ max_tokens defaults to 32768 and clamps to the catalog cap (0.091052ms)
+✔ local-tool permission seed unblocks exec approval (332.383706ms)
+✔ mimeFromBytes sniffs png and jpeg (0.79077ms)
+✔ ingestUpload stores bytes and lookup finds the box path (1.325429ms)
+✔ ingestUpload rejects empty and oversize (0.184428ms)
+✖ asar is findable and index.html is the Grok Bot renderer (1.149747ms)
+✔ injectIndexHtml adds the shim and loosens connect-src (0.332557ms)
+✔ injectIndexHtml upgrades viewport for cover and phones (4.10595ms)
+✔ coordinator hello is answered with protocolVersion 1 + transport up (3.693032ms)
+✔ coordinator getHostStatus is the renderer-valid shape, not hijack {status:ready} (0.269017ms)
+✔ coordinator sendPrompt unwraps hijack {accepted:true} (0.23878ms)
+✔ coordinator uploadAttachment unwraps {path} so commit can finish (0.192463ms)
+✔ coordinator listAgents passes a raw array through (0.153529ms)
+✔ coordinator resolveAgentCreation is kind box so first-bot setup is not malformed-reply (0.166154ms)
+✔ coordinator host/box stubs match renderer ARt (isBusy, agentId+state, boolean tunnel) (0.235093ms)
+✔ hijack pod replies include box route, running box-status, and no pgrep (5.476403ms)
+✔ coordinator createAgent keeps agent.id for the renderer launcher (0.375047ms)
+✔ coordinator searchAgents always returns an array (0.169659ms)
+✔ createAgent sse is a full roster, not action:created (0.95511ms)
+✔ coordinator request frame replies with value present (void-safe) (0.922479ms)
+✖ web server serves shim + injected renderer without the hijack (0.67373ms)
+✔ web bind defaults to all interfaces unless env overrides (0.067888ms)
+✔ mintVisitor assigns unique shortnames, colors, and ids (0.820888ms)
+✔ oz_who cookie parse/serialize is stable (0.545459ms)
+✔ coordinator sendPrompt body includes visitor (0.188575ms)
+✔ visitor prompt prefix is for the canvas and strips before zoo (0.145354ms)
+✔ visitor richText gets the same shortname prefix the canvas actually renders (0.202222ms)
+✔ USDC counts as on-chain dollars without a quote (0.707544ms)
+✔ 402 tokenUsd turns a KISS pile into money (0.258838ms)
+✔ model wait stays mute-free and gains seconds after 2s (0.984095ms)
+✔ 402 retry copy distinguishes first pay from later x402 waits (0.160854ms)
+✔ directive trail is current tool + short arg, not the whole body (0.59403ms)
+✔ clipStatusArg collapses whitespace and ellipsizes (0.129113ms)
+✔ startModelWait mutates one line and stop() ends ticks (2201.047586ms)
+✔ a quiet reader fails STREAM_IDLE so the UI cannot sit on … forever (30.824779ms)
+✔ race status counts completions toward X, not mute waiting (0.171182ms)
+✔ parseClassifyScore prefers SCORE n and stays in 0–10 (0.199816ms)
+✔ pickRaceWinner: highest passing score wins; zero-pass ships last of X (0.168588ms)
+✔ empty, HTTP/pay/timeout, fetch failed, and last.error do not count toward X (0.782034ms)
+✔ raceLastShip is race-level when nobody countable — never a single model name (0.194307ms)
+✔ createRaceFeed forwards the fastest alive and replaces on a different winner (0.287643ms)
+✔ createRaceFeed paints a real error when settling a no-text race (0.079129ms)
+✔ idle / stale windows outlast the 120s first-byte budget (0.037771ms)
+✔ onBack after settle cannot paint racing 4/2 onto an idle thread (0.081775ms)
+✔ race savings cut is Y-based: 1→0%, 2→50%, 4→75% (0.075393ms)
+✔ formatSitrep is compact, 1-model 0%, prepaid yes/no, no keys (0.203965ms)
+✔ shortModelName drops the org prefix; clipRacePreview keeps an opening, not the whole answer (0.12174ms)
+✔ createRaceFeed spectator snapshot: Y cells, abandon after X, then judging/winner (0.276902ms)
+✔ failed racer snapshot is a fail kind, not a dumped 502 body (0.169108ms)
+✔ fetch-failed / empty / 5xx are retried; pay is not (0.187924ms)
+✔ parseTomlMcpServers reads grok-style stdio + http + headers (2.056407ms)
+✔ fromJsonMcpServers reads Claude mcp.json (0.232559ms)
+✔ loadHostMcpConfigs skips openzoo and always adds chrome-devtools (1.19883ms)
+✔ mcpToOpenAiTool prefixes server__tool for the zoo payload (0.245563ms)
+✔ flattenMcpResult keeps text and flags isError (0.269298ms)
+✔ chrome-devtools prefers the real Chrome (autoConnect), then real Brave, then a debug port, then its own profile (0.29192ms)
+✔ callHostMcp: a hung MCP tool comes back as a timeout error, not a frozen turn (61.89373ms)
+✔ Brave attaches by wsEndpoint when DevToolsActivePort carries a path (144+ style), else browserUrl (0.191481ms)
+✔ bot, voice and sonar save and recall only through the signed private gateway (978.193681ms)
+✔ chat completions: the command is read off the LAST user turn (2.223391ms)
+✔ chat completions: array content parts (0.160202ms)
+✔ responses api: string input, array input, and input_text parts (0.27558ms)
+✔ bare /model is the status form, and non-commands pass through (0.21781ms)
+✔ lastUserText ignores system and assistant turns (0.121258ms)
+✔ normalise drops the vendor prefix and folds . _ and spaces to - (0.184457ms)
+✔ suffix match, exact match, and the shortest/lexical tiebreak (0.366842ms)
+✔ too-short and unknown names resolve to nothing, never to a guess (0.125998ms)
+✔ a miss still suggests something to type next (0.581215ms)
+✔ override round-trips through ~/.openzoo/model in a temp HOME (1.608863ms)
+✔ with no catalog the id is taken as typed rather than refused (1.082641ms)
+✔ shapeForPath tells the four paid paths apart (0.178617ms)
+✔ chat completion reply is a well-formed, zero-usage completion (0.139943ms)
+✔ responses reply carries an output_text message (0.306477ms)
+✔ responses SSE fires the events in the order Codex parses them (0.539728ms)
+✔ responses non-stream serves JSON, not SSE (0.425662ms)
+✔ chat streaming goes through the proxy own SSE writer (0.098776ms)
+✔ anthropic messages: object and event script (0.235764ms)
+✔ the chat key comes from whichever id Codex sent (0.335202ms)
+✔ two chats hold two different models, and an unkeyed caller gets the default (117.073341ms)
+✔ applyModelCommand writes to the chat, not the machine (618.274205ms)
+✖ test/models.test.js (789.562822ms)
+✔ MoonPay docs signing vector (0.938179ms)
+✔ moonpayUsdcOnrampLink is null without keys (0.353276ms)
+✔ withOnrampLink no longer prepends MoonPay (0.385005ms)
+✔ every namespace header is signed by the supplied wallet (53.41232ms)
+✔ an invalid wallet throws instead of returning unsigned headers (87.001843ms)
+✔ stale session and mixed-case identity headers cannot override the active signer (2.573311ms)
+✔ withOnrampLink is a no-op when there is no solana dest (0.73734ms)
+✔ withOnrampLink is Whop copy-paste, no Stripe URL (0.331835ms)
+✔ withOnrampLink skips Whop on settle failure without underfunded (0.199055ms)
+✔ withOnrampLink defaults to the OpenZoo Whop product URL (0.152027ms)
+✔ isFundInstruction is true only for genuine fund-me copy (0.163388ms)
+✔ settleFailCopy surfaces gateway reason, never wallet underfunded (0.207041ms)
+✔ stripe 400 does not swallow into a URL-less success (0.377331ms)
+✖ funding prompt separates deposit address from LEOS and KISS mint addresses (6.041289ms)
+✔ openclawModelEntry converts USD/token to USD/Mtok (0.859059ms)
+✔ openclawModelEntry survives missing pricing and context (0.198534ms)
+✔ isReasoningId is conservative (0.115438ms)
+✔ merge preserves foreign providers and unrelated keys (0.31862ms)
+✔ merge claims the default when none exists, or when forced (0.244731ms)
+✔ re-merge replaces our provider block, not appends (0.55692ms)
+✔ wizard-created zoo providers get window + cost repaired; others untouched (0.231908ms)
+✔ openclaw is pointed at the LOCAL proxy, with no credential (0.246274ms)
+✔ balance cache re-reads zeros and expires in seconds, not a minute (1.111025ms)
+✔ rail memory still prefers a funded last-good row (0.156124ms)
+✔ the pay path holds no conversion machinery (0.426524ms)
+✔ no module ships a wrapper mint, an escrow, or a transfer tax (0.941004ms)
+✔ a stale positive balance cannot be served forever (0.178897ms)
+✔ installed version alone cannot disguise a stale running proxy (19.295465ms)
+✔ receipts deduplicate across stream events and restart; savings use matching calls (248.050464ms)
+✔ a body of plain function tools is left alone (0.82239ms)
+✔ namespace groups flatten to <ns>__<tool>; web_search is dropped (0.77458ms)
+✔ flat names never collide with an existing function tool (0.801371ms)
+✔ history function_call items carrying a namespace get the flat name (0.209154ms)
+✔ a history call whose namespace is no longer offered still flattens consistently (0.165422ms)
+✔ a reply function_call gets its namespace back, in JSON and SSE frames (0.428157ms)
+✔ recognises the gateway invalid_tools 400 (0.161775ms)
+✔ session spend file lives under ~/.openzoo (0.826769ms)
+✔ missing or corrupt session spend is a cold zero, not a throw (0.422206ms)
+✔ session spend survives a rewrite the way a proxy restart must (1.003532ms)
+✔ negative or garbage counters do not poison the HUD (0.29736ms)
+✔ detectForge: host decides the forge, auth decides the CLI, never assumes GitHub (1.14066ms)
+✔ slugBranch + newTaskId are branch-safe (0.274107ms)
+✔ parseReview tolerates fences and prose, normalizes bad enums, never throws (0.416255ms)
+✔ reviewGate follows the Grok Ship loop: error/auto-fix/ask-user block, info passes (0.221808ms)
+✔ reviewMessages is fresh: system + one user turn, carries the diff and the JSON shape (0.181241ms)
+✔ prCommand per forge CLI; no CLI is a clear error (0.372152ms)
+✔ workerPrompt forbids the PR and demands a push; workerCommand runs claude-zoo -p by default (0.240513ms)
+✔ tasks ledger round-trips and tolerates garbage (0.496466ms)
+✔ launchWorker: worktree from origin/base, detached worker, ledger row; resume reuses the branch (1.451215ms)
+✔ reviewBranch reads origin/<branch>, posts a fresh one-shot, stores gate; openPr refuses until clean (129.54821ms)
+✔ reviewBranch with no diff says so instead of reviewing nothing (0.3553ms)
+✔ briefs name the tools and the gate; ship tools are registered for bots (2.888124ms)
+✔ overlay nudges its user to set up Grok Ship, with the exact phrase to type (0.145123ms)
+✔ solscan link for a solana settle sig (0.906629ms)
+✔ basescan link for a base settle sig (0.187263ms)
+✔ no explorer link when tx is missing (0.141026ms)
+✔ x402 offer-set memo decodes who/asset/amount/resource/network (0.316517ms)
+✔ hex nonce (32 hex chars) is uniqueness, not a merkle proof (0.224333ms)
+✔ random hex does not get a false merkle claim (0.231255ms)
+✔ JSON merkle leaf/proof/root is the only merkle claim (0.170381ms)
+✔ spendChipLabel is spent · saved · %/multiplier (0.087124ms)
+✔ formatSpendFooter shape: spend lines then tx, memo, proves (0.15906ms)
+✔ formatSpendFooter lists the last settle, not the whole tool-loop wall (0.257916ms)
+✔ attachX402Proof copies settle tx + memo onto data.x402 (0.449868ms)
+✔ attachX402Proof does not invent a sig when receipt.tx is empty (0.080041ms)
+✔ spend chip tag uses session spent when this-call billed is zero (0.110519ms)
+✔ formatSpendFooter never throws (0.229243ms)
+✔ proxy JSON path and overlay are wired to spendProof (1.607611ms)
+✔ splitThink extracts think/thinking blocks and leaves the answer (0.913743ms)
+✔ takeThink / wrapThink round-trip; empty thinking is omitted (0.184208ms)
+✔ reasoningPlaintext covers provider fields and skips encrypted blobs (0.273986ms)
+✔ messageReasoning never treats message.content as a thought (0.168528ms)
+✔ think-only arrivals are not a race answer and stay out of the grid preview (0.213482ms)
+✔ dropping in a wallet replaces the client without changing an in-flight signer; partial copies pause (396.695695ms)
+✔ a balance read from the previous wallet cannot overwrite the replacement balance (0.235434ms)
+✔ Windows quoting preserves spaces, quotes, trailing slashes and shell metacharacters as data (0.46678ms)
+✔ MSIX launch enters its registered package context and explicitly passes isolated configuration (0.944761ms)
+✔ package startup failures are not reported as success (0.474244ms)
+﹣ Windows PowerShell parses both stages of packaged activation (0.380568ms) # SKIP
+✔ parse402 accepts the captured live body (0.542072ms)
+✔ parse402 rejects non-402 bodies (0.157276ms)
+✔ parse402 accepts a v2 challenge as well as a v1 one (0.095861ms)
+✔ pickAccept prefers the USDC solana rail (0.207801ms)
+✔ pickAccept falls back to the first solana row for unknown symbols (0.133993ms)
+✔ pickAccept prefers solana over EVM rows, and gates robinhood (0.314312ms)
+✔ forceRail (OPENZOO_RAIL) pins selection to the named rail (0.125577ms)
+✔ forceRail errors clearly when the live 402 does not offer that rail (0.133882ms)
+✔ buildPayment lays out the SVM exact scheme: CU limit, CU price, TransferChecked #3, memo (51.054546ms)
+✔ buildEvmPayment signs an EIP-3009 authorization with raw units (no decimal scaling) (21.38877ms)
+✔ the envelope carries the network the VERIFIER enforces, not the advertised one (1.350035ms)
+✔ both header names carry the same payload (0.102493ms)
+✔ receiptLine covers both pricing bases and names the rail (0.257055ms)
+✔ decodeSettleHeader tolerates junk (0.111591ms)
+✔ tweetIdFrom accepts status URLs and bare ids (0.744383ms)
+✔ two bots cannot hold the same tweet; the lease expires; done is permanent (510.604591ms)
+✔ release gives a claim back only to its holder; garbage file is tolerated (5.519896ms)
+✔ composePlan: real click on the box, then line / Enter / line, then a readback that checks Reply is enabled (0.934532ms)
+ℹ tests 391
+ℹ suites 1
+ℹ pass 379
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 2848.543309
+
+✖ failing tests:
+
+test at test/actual-billed.test.js:107:3
+✖ JSON prepaid: reserved quote ≠ settled → HUD markupX is ~1× not 124× (1422.644772ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///root/holoio-swarm/workers/w54_wholestack_rebake/openzoo-src/test/actual-billed.test.js:115:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/actual-billed.test.js:123:3
+✖ JSON prepaid: explicit billedActual is the HUD billed twin (553.864943ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 0.007962
+  
+      at TestContext.<anonymous> (file:///root/holoio-swarm/workers/w54_wholestack_rebake/openzoo-src/test/actual-billed.test.js:131:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0.007962,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/actual-billed.test.js:136:3
+✖ SSE prepaid: actualUsd pairs with settled billed, not the reserve (543.772829ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///root/holoio-swarm/workers/w54_wholestack_rebake/openzoo-src/test/actual-billed.test.js:152:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/config.test.js:5:1
+✖ the funding hint follows the rails a live 402 offers (1.238224ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'USDC or KISS or LEOS or TOKEN on Solana'
+  - 'USDC or KISS or LEOS on Solana'
+                           ^
+  
+      at TestContext.<anonymous> (file:///root/holoio-swarm/workers/w54_wholestack_rebake/openzoo-src/test/config.test.js:6:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'USDC or KISS or LEOS or TOKEN on Solana',
+    expected: 'USDC or KISS or LEOS on Solana',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/config.test.js:20:1
+✖ robinhood funds with USDG only, and needs no conversion gas (1.31565ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'USDC or KISS or LEOS or TOKEN on Solana · USDC on Base · USDG on Robinhood Chain'
+  - 'USDC or KISS or LEOS on Solana · USDC on Base · USDG on Robinhood Chain'
+  
+      at TestContext.<anonymous> (file:///root/holoio-swarm/workers/w54_wholestack_rebake/openzoo-src/test/config.test.js:21:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'USDC or KISS or LEOS or TOKEN on Solana · USDC on Base · USDG on Robinhood Chain',
+    expected: 'USDC or KISS or LEOS on Solana · USDC on Base · USDG on Robinhood Chain',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/config.test.js:57:1
+✖ fundingLine names the Solana rail explicitly (0.527294ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /on Solana to SoMeAddreSS$/. Input:
+  
+  'Send native USDC or eat.ag cooked TOKEN, KISS, or LEOS on Solana to SoMeAddreSS. Unwrapped project tokens are not accepted. Cook first: KISS: https://eat.ag/cook/9TVSmJj6UbZHMoqdYwjTwTdr6AfT9tjTzT27hvyZxsbX · LEOS: https://eat.ag/cook/2tXdVsqrMYZhXGQSErTL5FmF2qCiL9tsQQ9pVafYmzf3 · TOKEN: https://eat.ag/cook/4JSgUyRRgrNSK5pA3wQMp61vP5RRuLeynmPbRwMkvrex'
+  
+      at TestContext.<anonymous> (file:///root/holoio-swarm/workers/w54_wholestack_rebake/openzoo-src/test/config.test.js:59:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Send native USDC or eat.ag cooked TOKEN, KISS, or LEOS on Solana to SoMeAddreSS. Unwrapped project tokens are not accepted. Cook first: KISS: https://eat.ag/cook/9TVSmJj6UbZHMoqdYwjTwTdr6AfT9tjTzT27hvyZxsbX · LEOS: https://eat.ag/cook/2tXdVsqrMYZhXGQSErTL5FmF2qCiL9tsQQ9pVafYmzf3 · TOKEN: https://eat.ag/cook/4JSgUyRRgrNSK5pA3wQMp61vP5RRuLeynmPbRwMkvrex',
+    expected: /on Solana to SoMeAddreSS$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test/fetch.test.js:1:1
+✖ test/fetch.test.js (1030.141901ms)
+  'test failed'
+
+test at test/grokbot-web.test.js:27:1
+✖ asar is findable and index.html is the Grok Bot renderer (1.149747ms)
+  AssertionError [ERR_ASSERTION]: Grok Bot.app asar missing
+      at TestContext.<anonymous> (file:///root/holoio-swarm/workers/w54_wholestack_rebake/openzoo-src/test/grokbot-web.test.js:29:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/grokbot-web.test.js:206:1
+✖ web server serves shim + injected renderer without the hijack (0.67373ms)
+  Error: Grok Bot.app not found (looked in ./Grok Bot.app and /Applications).
+      at startGrokBotWeb (file:///root/holoio-swarm/workers/w54_wholestack_rebake/openzoo-src/lib/grokbotweb.js:740:11)
+      at TestContext.<anonymous> (file:///root/holoio-swarm/workers/w54_wholestack_rebake/openzoo-src/test/grokbot-web.test.js:208:25)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+
+test at test/models.test.js:1:1
+✖ test/models.test.js (789.562822ms)
+  'test failed'
+
+test at test/onramp.test.js:132:1
+✖ funding prompt separates deposit address from LEOS and KISS mint addresses (6.041289ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /LEOS mint \(CA\): 5xgsnby6P9zqGK71J7H4yJLxzqPvNbC7rDZxNzjHmj7e/. Input:
+  
+  'Funding options:\n' +
+    'Card: https://whop.com/staccoverflow/openzoo\n' +
+    'At checkout, use this Solana wallet address to link your purchase: DEPOSIT_WALLET\n' +
+    'Solana deposit wallet (native USDC / cooked LEOS / cooked KISS / cooked TOKEN): DEPOSIT_WALLET\n' +
+    'Cooked KISS mint (CA): 9TVSmJj6UbZHMoqdYwjTwTdr6AfT9tjTzT27hvyZxsbX — https://eat.ag/cook/9TVSmJj6UbZHMoqdYwjTwTdr6AfT9tjTzT27hvyZxsbX\n' +
+    'Cooked LEOS mint (CA): 2tXdVsqrMYZhXGQSErTL5FmF2qCiL9tsQQ9pVafYmzf3 — https://eat.ag/cook/2tXdVsqrMYZhXGQSErTL5FmF2qCiL9tsQQ9pVafYmzf3\n' +
+    'Cooked TOKEN mint (CA): 4JSgUyRRgrNSK5pA3wQMp61vP5RRuLeynmPbRwMkvrex — https://eat.ag/cook/4JSgUyRRgrNSK5pA3wQMp61vP5RRuLeynmPbRwMkvrex\n' +
+    'Cook TOKEN, KISS, or LEOS at eat.ag first. Unwrapped versions are not accepted. USDC stays native.\n' +
+    'Send funds to your deposit wallet, not the mint address.\n' +
+    'Base (USDC): BASE_WALLET\n' +
+    'Your balance refreshes automatically once the payment is confirmed.'
+  
+      at TestContext.<anonymous> (file:///root/holoio-swarm/workers/w54_wholestack_rebake/openzoo-src/test/onramp.test.js:135:9)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Funding options:\nCard: https://whop.com/staccoverflow/openzoo\nAt checkout, use this Solana wallet address to link your purchase: DEPOSIT_WALLET\nSolana deposit wallet (native USDC / cooked LEOS / cooked KISS / cooked TOKEN): DEPOSIT_WALLET\nCooked KISS mint (CA): 9TVSmJj6UbZHMoqdYwjTwTdr6AfT9tjTzT27hvyZxsbX — https://eat.ag/cook/9TVSmJj6UbZHMoqdYwjTwTdr6AfT9tjTzT27hvyZxsbX\nCooked LEOS mint (CA): 2tXdVsqrMYZhXGQSErTL5FmF2qCiL9tsQQ9pVafYmzf3 — https://eat.ag/cook/2tXdVsqrMYZhXGQSErTL5FmF2qCiL9tsQQ9pVafYmzf3\nCooked TOKEN mint (CA): 4JSgUyRRgrNSK5pA3wQMp61vP5RRuLeynmPbRwMkvrex — https://eat.ag/cook/4JSgUyRRgrNSK5pA3wQMp61vP5RRuLeynmPbRwMkvrex\nCook TOKEN, KISS, or LEOS at eat.ag first. Unwrapped versions are not accepted. USDC stays native.\nSend funds to your deposit wallet, not the mint address.\nBase (USDC): BASE_WALLET\nYour balance refreshes automatically once the payment is confirmed.',
+    expected: /LEOS mint \(CA\): 5xgsnby6P9zqGK71J7H4yJLxzqPvNbC7rDZxNzjHmj7e/,
+    operator: 'match',
+    diff: 'simple'
+  }

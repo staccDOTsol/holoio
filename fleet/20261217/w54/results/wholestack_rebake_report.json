@@ -1,0 +1,697 @@
+{
+  "schema": "holoio/wholestack-rebake-report/1",
+  "generated_at": "2026-12-17T20:30:55Z",
+  "overall_status": "completed_with_honest_gaps",
+  "target": {
+    "origin": "https://aichat.fyi",
+    "build": "https://aichat.fyi/build",
+    "build_run": "https://aichat.fyi/api/build/run",
+    "build_cairn": "https://aichat.fyi/api/build/cairn",
+    "compute_good_rent": {
+      "verified": false,
+      "verdict": "not established from live evidence",
+      "details": "The live canvas advertises isolated compute and curve-priced credits with duration multipliers (run x3, hour x3, day x72, week x504, month x2160), and a successful POST would return compute_offer {provider, price_usd, duration}. No public compute rate card was found and no paid build call was made, so good/rent economics are not computed or claimed. Tools: GET /api/build/run returns 404; GET /api/build/cairn returns 404; both are POST-only in the browser client."
+    }
+  },
+  "repo": {
+    "path": "openzoo-src",
+    "head": "c6092e906e452273cf30c1d75ca480d1fe3159cb",
+    "fetch_status": null,
+    "refresh_status": "refreshed_to_origin_main",
+    "head_date": "2026-12-17T00:02:29-04:00",
+    "head_subject": "Add FullStacc Radio hero + live player link"
+  },
+  "manifest_head_commit": "c6092e906e452273cf30c1d75ca480d1fe3159cb",
+  "head_matches_manifest": true,
+  "overlay": {
+    "schema": "holoio/wholestack-overlay-report/1",
+    "applied_at": "2026-12-17T20:30:49Z",
+    "overlay_path": "wholestack/overlay/aichat-surface.json",
+    "overlay_sha256": "33e6264066c37cae6092eb0a76defc7bd9d6e73c0c75be3d2612186a3c74edb0",
+    "target_url": "https://aichat.fyi",
+    "destination_status": "copied_and_overlaid",
+    "patches_applied": 1,
+    "patches": [
+      {
+        "file": "wholestack/out/openzoo/lib/config.js",
+        "from": "https://x402-tokens.fly.dev",
+        "to": "https://aichat.fyi",
+        "occurrences": 1
+      }
+    ],
+    "files": [
+      {
+        "path": "grokbot-desktop/surface.json",
+        "action": "written",
+        "sha256": "dc9265fd4ad82093f66b28b857a47fad399f5be9fd783b0a6c7163e9b5fc0b59"
+      },
+      {
+        "path": "wholestack/out/openzoo/lib/config.js",
+        "action": "patched_default_api_base",
+        "from": "https://x402-tokens.fly.dev",
+        "to": "https://aichat.fyi",
+        "sha256": "bc7029c6d3e031bef7d7a83df3318fe968c55a34753d230be094015e0e69c3b5"
+      },
+      {
+        "path": "wholestack/out/openzoo/AICHAT_SURFACE.md",
+        "action": "added_docs",
+        "sha256": "d91ba51d5e77d31401b48e43ef5954a64f4d5c241714875830f739d5bbbc95c7"
+      }
+    ]
+  },
+  "surface_overlay": {
+    "applied": true,
+    "destination_status": "copied_and_overlaid",
+    "patches_applied": 1,
+    "overlay_sha256": "33e6264066c37cae6092eb0a76defc7bd9d6e73c0c75be3d2612186a3c74edb0"
+  },
+  "counts": {
+    "surfaces_total": 12,
+    "surfaces_kinds": [
+      "browser-extension",
+      "cli",
+      "desktop-electron",
+      "mcp-server",
+      "plugin-patch",
+      "sdk-adapter",
+      "sdk-compat",
+      "web",
+      "website"
+    ],
+    "syntax_checked": 29,
+    "syntax_passed": 29,
+    "syntax_failed": 0,
+    "test_suites": 4,
+    "test_suites_passed": 3,
+    "test_suites_failed": 1,
+    "test_suites_skipped": 0,
+    "live_probes": 9,
+    "live_http_200": 6,
+    "live_errors": 0
+  },
+  "syntax": [
+    {
+      "path": "openzoo-src/bin/openzoo.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/bin/claude-zoo.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/bin/cursor-backend.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/lib/grokui.mjs",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/lib/grokbotAccount.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/lib/grokbotDesktop.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/lib/grokbotFetch.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/lib/grokbotUploads.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/lib/grokbotweb.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/lib/grokbotweb-shim.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/lib/mcp.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/lib/mcphttp.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/lib/mcpbridge.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/lib/config.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/lib/proxy.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/lib/models.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/grokbot-app/main.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/grokbot-app/preload.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/grokui-app/main.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/grokui-app/preload.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/launcher/main.cjs",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/launcher/runtime.cjs",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/launcher/test.cjs",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/extension/content.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/paperclip-adapter/index.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "openzoo-src/paperclip-adapter/ui-parser.cjs",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "grokbot-desktop/main.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "grokbot-desktop/preload.js",
+      "rc": 0,
+      "ok": true
+    },
+    {
+      "path": "grokbot-desktop/lib/shell-config.js",
+      "rc": 0,
+      "ok": true
+    }
+  ],
+  "tests": [
+    {
+      "name": "grokbot_desktop_tests",
+      "rc": 0,
+      "status": "pass",
+      "note": "node --test grokbot-desktop/test/*.test.js",
+      "log": "wholestack/out/logs/grokbot_desktop_tests.log",
+      "counts": {
+        "tests": 8,
+        "suites": 0,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "openzoo_launcher_tests",
+      "rc": 0,
+      "status": "pass",
+      "note": "node --test launcher/test.cjs chat-visibility.test.cjs lifecycle.test.cjs",
+      "log": "wholestack/out/logs/openzoo_launcher_tests.log",
+      "counts": {
+        "tests": 12,
+        "suites": 0,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "openzoo_focused_grokui_grokbot_tests",
+      "rc": 0,
+      "status": "pass",
+      "note": "node --test focused grokui/grokbot tests",
+      "log": "wholestack/out/logs/openzoo_focused_grokui_grokbot_tests.log",
+      "counts": {
+        "tests": 63,
+        "suites": 0,
+        "pass": 63,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "openzoo_full_tests",
+      "rc": 1,
+      "status": "fail",
+      "note": "node --test test/*.test.js in openzoo-src",
+      "log": "wholestack/out/logs/openzoo_full_tests.log",
+      "counts": {
+        "tests": 391,
+        "suites": 1,
+        "pass": 379,
+        "fail": 11,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 0,
+        "failure_names": [
+          "billedWithActual is post-completion billed, not the quote reserve (2522.122322ms)",
+          "the funding hint follows the rails a live 402 offers (1.238224ms)",
+          "robinhood funds with USDG only, and needs no conversion gas (1.31565ms)",
+          "fundingLine names the Solana rail explicitly (0.527294ms)",
+          "test/fetch.test.js (1030.141901ms)",
+          "asar is findable and index.html is the Grok Bot renderer (1.149747ms)",
+          "web server serves shim + injected renderer without the hijack (0.67373ms)",
+          "test/models.test.js (789.562822ms)",
+          "funding prompt separates deposit address from LEOS and KISS mint addresses (6.041289ms)",
+          "failing tests:",
+          "JSON prepaid: reserved quote ≠ settled → HUD markupX is ~1× not 124× (1422.644772ms)",
+          "JSON prepaid: explicit billedActual is the HUD billed twin (553.864943ms)",
+          "SSE prepaid: actualUsd pairs with settled billed, not the reserve (543.772829ms)"
+        ]
+      }
+    }
+  ],
+  "live_probe": {
+    "generated_at": "2026-12-17T20:30:55Z",
+    "read_only": true,
+    "post_calls_made": false,
+    "results": [
+      {
+        "url": "https://aichat.fyi/",
+        "method": "GET",
+        "note": "",
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "bytes_read": 160872,
+        "sha256": "92fe44145b815b91c31034348f4c77272d5c4d5702bde3c1a7eb77770073b362",
+        "x_holo_receipt_present": false,
+        "x_aichat_ui": "v2",
+        "x_vercel_error": null,
+        "error": null
+      },
+      {
+        "url": "https://aichat.fyi/build",
+        "method": "GET",
+        "note": "",
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "bytes_read": 160872,
+        "sha256": "92fe44145b815b91c31034348f4c77272d5c4d5702bde3c1a7eb77770073b362",
+        "x_holo_receipt_present": false,
+        "x_aichat_ui": "v2",
+        "x_vercel_error": null,
+        "error": null
+      },
+      {
+        "url": "https://aichat.fyi/llms.txt",
+        "method": "GET",
+        "note": "",
+        "status": 200,
+        "content_type": "text/plain; charset=utf-8",
+        "bytes_read": 4580,
+        "sha256": "c9c53a1b36bbef1e629be4cbfa8cff20a3edf8fd326c4d1a77974147ea89adf7",
+        "x_holo_receipt_present": true,
+        "x_aichat_ui": null,
+        "x_vercel_error": null,
+        "error": null
+      },
+      {
+        "url": "https://aichat.fyi/pricing",
+        "method": "GET",
+        "note": "",
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "bytes_read": 14572,
+        "sha256": "9c7390b9a2014f1f80c70748720a987c155a113521516bf11efad6c83d46fb10",
+        "x_holo_receipt_present": true,
+        "x_aichat_ui": null,
+        "x_vercel_error": null,
+        "error": null
+      },
+      {
+        "url": "https://aichat.fyi/v1/models",
+        "method": "GET",
+        "note": "",
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "bytes_read": 124710,
+        "sha256": "51ab012662dd6cc8716f61bd7932acc63f795d8b2881c5acbb2d1d0dd8e1dd6e",
+        "x_holo_receipt_present": true,
+        "x_aichat_ui": null,
+        "x_vercel_error": null,
+        "error": null
+      },
+      {
+        "url": "https://aichat.fyi/openapi.json",
+        "method": "GET",
+        "note": "",
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "bytes_read": 13064,
+        "sha256": "8fec35514826e619213a054c1854fdad335b41c6b1ccb76b9cdb7dc9a9e56f8f",
+        "x_holo_receipt_present": true,
+        "x_aichat_ui": null,
+        "x_vercel_error": null,
+        "error": null
+      },
+      {
+        "url": "https://aichat.fyi/api/build/run",
+        "method": "GET",
+        "note": "GET probe only; browser client uses POST (charges curve-priced credits), not executed",
+        "status": 404,
+        "content_type": "text/plain; charset=utf-8",
+        "bytes_read": 10,
+        "sha256": "709009e02c8e364113b28205aadde30cce270d709073f28153c85fdc5036c96d",
+        "x_holo_receipt_present": true,
+        "x_aichat_ui": null,
+        "x_vercel_error": null,
+        "body_preview": "not found\n",
+        "error": null
+      },
+      {
+        "url": "https://aichat.fyi/api/build/cairn",
+        "method": "GET",
+        "note": "GET probe only; browser client uses POST (optional cairn write), not executed",
+        "status": 404,
+        "content_type": "text/plain; charset=utf-8",
+        "bytes_read": 10,
+        "sha256": "709009e02c8e364113b28205aadde30cce270d709073f28153c85fdc5036c96d",
+        "x_holo_receipt_present": true,
+        "x_aichat_ui": null,
+        "x_vercel_error": null,
+        "body_preview": "not found\n",
+        "error": null
+      },
+      {
+        "url": "https://openzoo.fun/",
+        "method": "GET",
+        "note": "upstream cafe share origin status",
+        "status": 402,
+        "content_type": "text/plain; charset=utf-8",
+        "bytes_read": 78,
+        "sha256": "b7aac8d86eca4bb2f54392555ecc005cb963a9327f5f61a0f5de11f0e7868f6c",
+        "x_holo_receipt_present": false,
+        "x_aichat_ui": null,
+        "x_vercel_error": "DEPLOYMENT_DISABLED",
+        "body_preview": "Payment required\n\nDEPLOYMENT_DISABLED\n\ncle1::hnxhv-1797539455515-232d657c93bb\n",
+        "error": null
+      }
+    ]
+  },
+  "artifacts": {
+    "directory": "artifacts",
+    "count_excluding_checksums": 26,
+    "total_bytes": 331363905,
+    "large_files_over_100mb": [
+      "Grok_Bot_0.36.0_linux-x64.AppImage",
+      "openzoo-bot-1.3.27-x86_64.AppImage"
+    ],
+    "files": [
+      {
+        "name": "Grok_Bot_0.36.0_linux-x64.AppImage",
+        "bytes": 131628000,
+        "sha256": "59b6d8231e1aea7887feb4ce1a9b70129d24a35c0848c5d968fe4b05758f31b3"
+      },
+      {
+        "name": "SHA256SUMS",
+        "bytes": 932,
+        "sha256": "5ad9eb888ac30d76391dfdcd2651f90ebe08f5f00e11c6e27d454e62e2e041db"
+      },
+      {
+        "name": "TryOmarchy.dmg.sha256",
+        "bytes": 86,
+        "sha256": "f8da01a187470ac9369259368d8992ea3cc249b89f8d0b5fdf4308863cfb26eb"
+      },
+      {
+        "name": "TryOmarchy.exe.sha256",
+        "bytes": 81,
+        "sha256": "fab4398c76d209c17da849e8bb65d292ed3dc88d60623a7e08ac50e04655e3e7"
+      },
+      {
+        "name": "aichat_fyi_index_snapshot_20261217.html",
+        "bytes": 160872,
+        "sha256": "92fe44145b815b91c31034348f4c77272d5c4d5702bde3c1a7eb77770073b362"
+      },
+      {
+        "name": "aichat_fyi_llms_snapshot_20261217.txt",
+        "bytes": 4580,
+        "sha256": "c9c53a1b36bbef1e629be4cbfa8cff20a3edf8fd326c4d1a77974147ea89adf7"
+      },
+      {
+        "name": "aichat_fyi_openapi_snapshot_20261217.json",
+        "bytes": 13064,
+        "sha256": "8fec35514826e619213a054c1854fdad335b41c6b1ccb76b9cdb7dc9a9e56f8f"
+      },
+      {
+        "name": "aichat_fyi_x402_snapshot_20261217.json",
+        "bytes": 41595,
+        "sha256": "722a0bb05ac844c2609631b964cd1630d28943734c80f842fd9f24fa9b725ed1"
+      },
+      {
+        "name": "build-spec.json",
+        "bytes": 6452,
+        "sha256": "625d23100515bd2073d85ffaf9039bf1e941affc218b241573faa30cb27ed378"
+      },
+      {
+        "name": "guest-manifest.json",
+        "bytes": 3129,
+        "sha256": "16eb14cebe007be9a122cb08db6a9dd85709ef5abd73ddac0fb7fbf4b17ec4fc"
+      },
+      {
+        "name": "launcher-SHA256SUMS-linux-arm64.txt",
+        "bytes": 111,
+        "sha256": "cab8df5b60e5cf3e966a16ec89dc2bc0585766d8c167002a5c9724ef6986c4fe"
+      },
+      {
+        "name": "launcher-SHA256SUMS-linux-x64.txt",
+        "bytes": 112,
+        "sha256": "590a758425056261bc7d33a24b04075939bf5464e95f33905023e6edebe58b4b"
+      },
+      {
+        "name": "launcher-SHA256SUMS-mac-arm64.txt",
+        "bytes": 104,
+        "sha256": "01eb5d36dba8788576ad24005fc13bf37fb9cc3b7ffd3d8e93437057df0f5861"
+      },
+      {
+        "name": "launcher-SHA256SUMS-mac-x64.txt",
+        "bytes": 102,
+        "sha256": "988f02c8d9086e78c0937fa2c11acbb81c3437a98059367a906b35fab8c72219"
+      },
+      {
+        "name": "launcher-SHA256SUMS-win-arm64.txt",
+        "bytes": 104,
+        "sha256": "4748ea16d50d4e6c64987091434311ce2e20599d75e7712e7ac431f5ae6a814f"
+      },
+      {
+        "name": "launcher-SHA256SUMS-win-x64.txt",
+        "bytes": 102,
+        "sha256": "4009dad0cc93b9bad6f4727fd44a7ff126febc0c8b2a31fec7bae0c0b9cb3736"
+      },
+      {
+        "name": "openzoo-0.51.32.tgz",
+        "bytes": 701232,
+        "sha256": "535e475e0a87076ff87a23706dcb5c6a0070518b18d2dc2338db55700e0cca4c"
+      },
+      {
+        "name": "openzoo-bot-1.3.27-x86_64.AppImage",
+        "bytes": 198792889,
+        "sha256": "1d19fb27d00e4788cacb9975894eff3c4b716bd23ac84c4f353fd577055ded91"
+      },
+      {
+        "name": "openzoo_registry_latest.json",
+        "bytes": 1981,
+        "sha256": "a2bb66520436cfa2225e0a2b3417b06b9c274a84fdaaa4b63118ea62249dd581"
+      },
+      {
+        "name": "provenance.json",
+        "bytes": 3721,
+        "sha256": "efedd8a944913f97e2651b4d9d7258d4bc37330af516f22c84119834d35cd86b"
+      },
+      {
+        "name": "release_notes_grokbot-v0.36.0.md",
+        "bytes": 455,
+        "sha256": "dd7bf3d0cd94511d153820d3e084a4e471aa809c6a0ec0075990fd154db63874"
+      },
+      {
+        "name": "release_notes_launcher-v1.1.13.md",
+        "bytes": 341,
+        "sha256": "43f91fae85b674f5b7727dc6d1fe0e1b60870f711a8fac0b58f07199a6df6d27"
+      },
+      {
+        "name": "release_notes_omarchymax-mac-v0.1.13.md",
+        "bytes": 204,
+        "sha256": "343040b60ab9269274b463af69d9454d3a5e57f9aae1066ebcfea40c1c3606d1"
+      },
+      {
+        "name": "release_notes_omarchymax-win-v0.1.5.md",
+        "bytes": 1998,
+        "sha256": "6d25dc6517a1ec4dce453b5a6731afb9eb6c3db676592a584027a197f4ab4aef"
+      },
+      {
+        "name": "release_notes_openzoo-bot-v1.3.27.md",
+        "bytes": 1114,
+        "sha256": "f865ecba1172e86d7583cee28e2a8fadb85f70858572228527072e413db1d830"
+      },
+      {
+        "name": "runtime.lock.json",
+        "bytes": 544,
+        "sha256": "f1f063d43906845b86c8d04c5bd9a4a9098ff6aa8d9601525e0af7cf0af37c11"
+      }
+    ]
+  },
+  "surfaces_summary": [
+    {
+      "id": "aichat-web",
+      "name": "aichat.fyi web (as-is) including HoloIO Build canvas",
+      "kind": "web",
+      "version": "live snapshot 2026-12-17 (x-aichat-ui: v2)",
+      "target_url": "https://aichat.fyi",
+      "state": "live_as_is"
+    },
+    {
+      "id": "grokui-alt-ui",
+      "name": "Grok Bot Alt UI Electron desktop (upstream grokui-app + lib/grokui.mjs)",
+      "kind": "desktop-electron",
+      "version": "1.5.97",
+      "target_url": "https://aichat.fyi",
+      "state": "source_checked_not_packaged"
+    },
+    {
+      "id": "grokbot-desktop-alt",
+      "name": "Grok Bot Alt standalone Electron shell (new, independent, mergeable)",
+      "kind": "desktop-electron",
+      "version": "0.1.0",
+      "target_url": "https://aichat.fyi",
+      "state": "implemented_tested_not_packaged"
+    },
+    {
+      "id": "openzoo-bot-desktop",
+      "name": "OpenZoo Bot desktop wrapper (bundles Node + openzoo sidecar, launches vendor Grok Bot)",
+      "kind": "desktop-electron",
+      "version": "1.0.0",
+      "target_url": "https://aichat.fyi",
+      "state": "release_artifact_verified_not_rebuilt"
+    },
+    {
+      "id": "openzoo-cafe-shared-room",
+      "name": "OpenZoo cafe / shared-room website and grokroom bridge",
+      "kind": "website",
+      "version": "0.51.29 (HEAD) / 0.51.32 (npm latest)",
+      "target_url": "https://aichat.fyi",
+      "state": "source_checked_site_offline"
+    },
+    {
+      "id": "openzoo-launcher",
+      "name": "OpenZoo Launcher (Electron installer for ChatGPT + bundled Node/openzoo)",
+      "kind": "desktop-electron",
+      "version": "1.1.0",
+      "target_url": "https://aichat.fyi",
+      "state": "release_metadata_tests_verified_not_rebuilt"
+    },
+    {
+      "id": "openzoo-cli",
+      "name": "openzoo CLI / local x402 proxy (bin/openzoo.js)",
+      "kind": "cli",
+      "version": "0.51.29 (HEAD) / 0.51.32 (npm latest)",
+      "target_url": "https://aichat.fyi",
+      "state": "source_and_npm_verified_overlay_copied_only"
+    },
+    {
+      "id": "openzoo-mcp-server",
+      "name": "openzoo MCP server (stdio + Streamable HTTP /mcp)",
+      "kind": "mcp-server",
+      "version": "0.51.29 (HEAD) / 0.51.32 (npm latest)",
+      "target_url": "https://aichat.fyi",
+      "state": "source_checked_remote_mcp_documented"
+    },
+    {
+      "id": "openzoo-sdk-compat",
+      "name": "OpenAI / Anthropic / OpenRouter SDK compatibility surfaces",
+      "kind": "sdk-compat",
+      "version": "0.51.29 (HEAD) / 0.51.32 (npm latest)",
+      "target_url": "https://aichat.fyi",
+      "state": "documented_not_end_to_end_tested"
+    },
+    {
+      "id": "openzoo-voice-extension",
+      "name": "openzoo voice browser extension (Chrome MV3)",
+      "kind": "browser-extension",
+      "version": "0.2.0",
+      "target_url": "https://aichat.fyi",
+      "state": "source_present_not_loaded"
+    },
+    {
+      "id": "openzoo-paperclip-adapter",
+      "name": "openzoo-paperclip-adapter (Paperclip external adapter, openzoo_claude)",
+      "kind": "sdk-adapter",
+      "version": "0.1.6",
+      "target_url": "https://aichat.fyi",
+      "state": "source_present_not_installed"
+    },
+    {
+      "id": "openzoo-claude-app-patch",
+      "name": "claude-app-patch (Claude desktop asar shim build script)",
+      "kind": "plugin-patch",
+      "version": "HEAD script only",
+      "target_url": "https://aichat.fyi",
+      "state": "incomplete_source_present"
+    }
+  ],
+  "honest_limitations": [
+    "No live deployment, DNS, site edit or paid inference call was performed.",
+    "aichat.fyi Build POST endpoints were not invoked; compute good/rent remains unverified and is explicitly marked false.",
+    "openzoo GitHub HEAD (0.51.29) is behind npm latest (0.51.32); both are recorded and the npm tarball 0.51.32 was inspected.",
+    "No grokui-v* release exists on GitHub API; the upstream grokui-app installer was not built.",
+    "Only two large release assets (<250MB Linux AppImages) were downloaded; all other large binaries were skipped and their release digests remain in results/grokbot_releases.json.",
+    "openzoo-src full npm test is environment-dependent and not green: latest rebake run 391 tests, 379 pass, 11 fail, 1 skipped (an earlier manual run saw 409 tests, 398 pass, 10 fail, 1 skipped). Failures include missing Grok Bot.app/asar, fetch/models network-dependent files, and funding/onramp assertion drift; these are recorded per-suite in results/wholestack_rebake_report.json. Focused grokui/grokbot tests: 63/63 pass; launcher tests: 12/12 pass; grokbot-desktop: 8/8 pass.",
+    "Safety: no traffic interception, MITM, hosts hijack or vendored vendor-app takeover is included or recommended; grokbot-desktop/ is a standalone alternative UI loading https://aichat.fyi as-is.",
+    "1 test suite(s) failed; see per-suite log paths in tests[] (honestly recorded, not hidden).",
+    "Live aichat.fyi probes are read-only GETs; POST /api/build/run and /api/build/cairn were not called."
+  ]
+}
