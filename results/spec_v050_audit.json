@@ -1,22 +1,22 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797519651.59179,
+  "generated_at_unix": 1797519663.014266,
   "total_items": 258,
   "counts": {
-    "pass": 185,
+    "pass": 186,
     "partial": 41,
-    "miss": 32
+    "miss": 31
   },
-  "fully_hit": 185,
-  "hit_rate": 0.7171,
-  "miss_rate_strict_partial_and_miss": 0.2829,
-  "miss_rate_miss_only": 0.124,
+  "fully_hit": 186,
+  "hit_rate": 0.7209,
+  "miss_rate_strict_partial_and_miss": 0.2791,
+  "miss_rate_miss_only": 0.1202,
   "sections": {
     "Goal": {
-      "pass": 2,
+      "pass": 3,
       "partial": 8,
-      "miss": 5,
+      "miss": 4,
       "total": 15
     },
     "0": {
@@ -153,9 +153,9 @@
     }
   },
   "high_priority": {
-    "pass": 46,
+    "pass": 47,
     "partial": 22,
-    "miss": 16
+    "miss": 15
   },
   "items": [
     {
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797519647, 'last_item': 1797519647, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797519646, 'last_item': 1797519646, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797519658, 'last_item': 1797519658, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797519659, 'last_item': 1797519657, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -234,9 +234,9 @@
       "id": "G09",
       "section": "Goal",
       "title": "Every frontier cell cites source URL, date and harness settings; no published frontier score => listed unmatched not scored",
-      "status": "miss",
-      "evidence": "Live bench rows have no source_url/source_date fields; outside=0; not_matched rows have no cited source",
-      "gap": "Source/date/harness citation fields missing; 0 outside rows",
+      "status": "pass",
+      "evidence": "Every live bench row carries a frontier_citation block (85/85 rows): rows with an outside/frontier value must include source_url, source_date and harness_settings (scripts/bench_frontier_citations.py enforces and fails otherwise), while rows without a published frontier score are explicitly listed unmatched_no_published_frontier_score / harness_pending / holoio_only_no_frontier with scored_as_frontier=false and null citation; live cycle currently has 0 outside cells so no frontier cell lacks citations and schema enforcement is live; results/bench_frontier_citations.json 4/4 true",
+      "gap": "Live bench currently has 0 outside/frontier cells (harness pending/not matched/HoloIO only); G10 still requires actual official harness runs before outside cells can be cited",
       "priority": "high"
     },
     {
