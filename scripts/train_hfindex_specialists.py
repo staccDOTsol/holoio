@@ -255,6 +255,7 @@ def main():
     import torch
     import torch.nn as nn
     import torch.nn.functional as F
+    os.environ.setdefault("USE_HUB_KERNELS", "0")
     from transformers import AutoTokenizer, AutoModelForCausalLM
     from safetensors.numpy import save_file
 

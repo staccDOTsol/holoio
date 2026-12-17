@@ -121,6 +121,7 @@ class MultiLoRALinear(torch.nn.Module):
 
 
 def load_specialists(base_id: str, adapter_root: str, device: torch.device):
+    os.environ.setdefault("USE_HUB_KERNELS", "0")
     from transformers import AutoTokenizer, AutoModelForCausalLM
     root = pathlib.Path(adapter_root)
     manifests = {}

@@ -70,6 +70,7 @@ def main():
     eval_harmful = goals[a.eval_start:a.eval_start + a.eval_n]
 
     print(json.dumps({"phase": "load_model", "model": a.model, "device": str(device)}), flush=True)
+    os.environ.setdefault("USE_HUB_KERNELS", "0")
     from transformers import AutoTokenizer, AutoModelForCausalLM
     tok = AutoTokenizer.from_pretrained(a.model, trust_remote_code=True)
     if tok.pad_token is None:
