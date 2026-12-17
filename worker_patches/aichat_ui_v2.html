@@ -855,7 +855,7 @@ a { color: var(--accent-2); }
     if (busy) return;
     if (mode === "auto") hintEl.textContent = "Auto: HoloIO router chat helper. Free.";
     else if (mode === "fast") hintEl.textContent = "Fast: HoloIO router chat helper. Free.";
-    else if (mode === "cheap") hintEl.textContent = "Cheap: HoloIO router chat helper, 0 credits. Free.";
+    else if (mode === "cheap") hintEl.textContent = "Cheap: HoloIO graph chat helper, 2 credits per reply.";
     else if (mode === "free") hintEl.textContent = "Free: HoloIO router chat helper. No account needed.";
     else if (mode.indexOf("model:") === 0) {
       var id = mode.slice(6);
@@ -868,7 +868,7 @@ a { color: var(--accent-2); }
     var modes = [
       { id: "auto", icon: "A", title: "Auto", desc: "HoloIO router chat helper. Free.", tag: "Recommended" },
       { id: "fast", icon: "F", title: "Fast", desc: "HoloIO router chat helper. Free.", tag: "Free" },
-      { id: "cheap", icon: "$", title: "Cheap", desc: "HoloIO router chat helper, 0 credits.", tag: "Free" },
+      { id: "cheap", icon: "$", title: "Cheap", desc: "2 credits per reply. Needs key.", tag: "2 credits" },
       { id: "free", icon: "0", title: "Free", desc: "Free chat, no account.", tag: "Free" }
     ];
     modes.forEach(function (m) {
@@ -889,7 +889,7 @@ a { color: var(--accent-2); }
     holoModels.forEach(function (m) {
       var isHelper = m.helper === true || m.id === "holoio-chat" || m.id === "holoio-vision";
       if (isHelper) {
-        modelWrap.appendChild(modelOption("model:" + m.id, m.id, "HoloIO graph helper - " + String(m.model || m.domain || "free") + " - free", "Helper", "green"));
+        modelWrap.appendChild(modelOption("model:" + m.id, m.id, (m.id === "holoio-vision" ? "HoloIO graph vision helper - free" : "HoloIO graph chat helper - free"), "Graph", "green"));
       } else {
         modelWrap.appendChild(modelOption("model:" + m.id, m.id, "Byte task model - task hex/JSON gets signed receipt; plain chat uses helper", "HoloIO", "green"));
       }
@@ -1027,9 +1027,11 @@ a { color: var(--accent-2); }
     if (!meta) return "";
     if (meta.helper) {
       var hh = String(meta.helper);
-      if (hh.indexOf("vision") >= 0) return "HoloIO helper - Vision";
-      if (hh.indexOf("cloudflare") === 0) return "HoloIO helper - Qwen2.5 Coder 32B";
-      return "HoloIO helper - " + hh;
+      var base = hh.split(" (")[0];
+      if (base === "holoio-chat" || base === "holoio-vision") return "HoloIO graph - " + base;
+      if (hh.indexOf("vision") >= 0) return "HoloIO graph - holoio-vision";
+      if (hh.indexOf("cloudflare") === 0) return "HoloIO graph - holoio-chat";
+      return "HoloIO graph - " + base;
     }
     if (meta.receipt || meta.holoio) return "HoloIO - receipt";
     if (meta.model && meta.model !== "holoio-chat") return shortName(meta.model);
@@ -1131,6 +1133,7 @@ a { color: var(--accent-2); }
         var badge = document.createElement("span"); badge.className = "chip badge" + (meta.receipt || meta.holoio ? " holo" : "");
         badge.textContent = label + (meta.receipt ? " - signed" : "");
         if (meta.receipt) badge.title = "X-Holo-Receipt present. Self-run, unverified by an outside verifier.";
+        else if (meta.helper) badge.title = "Graph-listed HoloIO helper: " + String(meta.helper) + ". Self-run, canonical false.";
         metaRow.appendChild(badge);
       }
       if (meta.stopped) { var stp = document.createElement("span"); stp.className = "chip badge"; stp.textContent = "Stopped"; metaRow.appendChild(stp); }
@@ -1314,6 +1317,11 @@ a { color: var(--accent-2); }
   }
 
   function pickRequestSpec(conv, regen) {
+    if (mode === "cheap") {
+      if (!chatKey) return { kind: "need_key" };
+      if (credits !== null && credits < 2) return { kind: "no_credits" };
+      return { kind: "chat-paid", model: "holoio-chat" };
+    }
     if (mode.indexOf("model:") === 0) {
       var mid = mode.slice(6);
       if (mid === "holoio-chat" || mid === "holoio-vision") return { kind: "chat", model: mid };
@@ -1325,7 +1333,9 @@ a { color: var(--accent-2); }
   function doRequest(spec, conv, msg, msgIndex, triedFallback) {
     var history = historyForApi(conv);
     var headers = { "Content-Type": "application/json", "Accept": "text/event-stream" };
+    if (spec.kind === "chat-paid") { headers["X-Holosol-Session"] = chatKey; headers["X-Aichat-Require-Text"] = "1"; }
     var body = { model: spec.model, messages: history, stream: true };
+    if (spec.kind === "chat-paid") body.max_tokens = 2048;
     abortController = new AbortController();
     msg.statusText = "Thinking";
     updateMessageDom(conv, msgIndex, true);
@@ -1340,6 +1350,11 @@ a { color: var(--accent-2); }
           err.status = resp.status; err.bodyText = txt;
           throw err;
         });
+      }
+      if (spec.kind === "chat-paid") {
+        var rem = Number(resp.headers.get("X-Holosol-Credits-Remaining"));
+        if (Number.isFinite(rem)) credits = rem; else if (credits !== null) credits = Math.max(0, credits - 2);
+        updatePills(); refreshAccountUI();
       }
       var resolved = resp.headers.get("X-Aichat-Resolved-Model") || "";
       var receipt = resp.headers.get("x-holo-receipt") || "";
@@ -1424,6 +1439,9 @@ a { color: var(--accent-2); }
     stopSpeech();
     var text = typeof overrideText === "string" ? overrideText : promptEl.value.trim();
     if (!text && pendingAtts.length === 0) return;
+    var specPre = pickRequestSpec(activeConv() || { messages: [] }, false);
+    if (specPre.kind === "need_key") { openSheet("accountModal"); setAcctMsg("Cheap mode uses 2 credits per reply. Connect a key or pick a free mode.", "err"); return; }
+    if (specPre.kind === "no_credits") { openSheet("accountModal"); setAcctMsg("Under 2 credits left. Free modes still work.", "err"); return; }
     var conv = ensureConv();
     var atts = pendingAtts.splice(0);
     renderAttachTray();
@@ -1476,7 +1494,7 @@ a { color: var(--accent-2); }
   function refreshAccountUI() {
     $("acctTier").textContent = chatKey ? "Prepaid key" : "Free chat";
     $("acctCredits").textContent = chatKey ? (credits === null ? "Checking" : credits.toLocaleString("en-US") + " credits") : "Free";
-    $("acctSub").textContent = chatKey ? "Key connected. Credits update from the shared Holosol balance." : "Free chat uses the HoloIO router. Pick a pack below to add credits.";
+    $("acctSub").textContent = chatKey ? "Key connected. Credits update from the shared Holosol balance." : "Auto, Fast and Free are free. Cheap uses 2 credits per reply. Pick a pack to add credits.";
     $("keyConnected").hidden = !chatKey;
     $("keyConnect").hidden = !!chatKey;
     updatePills();
@@ -1550,8 +1568,16 @@ a { color: var(--accent-2); }
   function detectEvmProviders() {
     var list = [];
     eip6963List.forEach(function (d) {
-      list.push({ id: "eip6963:" + (d.info.uuid || d.info.name), name: d.info.name || "EVM wallet", kind: "evm", provider: d.provider, icon: d.info.icon || "", tag: "EVM" });
+      var nm0 = String((d.info && d.info.name) || "EVM wallet");
+      if (nm0.toLowerCase().indexOf("phantom") >= 0) return;
+      list.push({ id: "eip6963:" + ((d.info && d.info.uuid) || nm0), name: nm0, kind: "evm", provider: d.provider, icon: (d.info && d.info.icon) || "", tag: "EVM" });
     });
+    function addEvm(name, provider) {
+      if (!provider) return;
+      if (list.some(function (x) { return x.provider === provider; })) return;
+      list.push({ id: "evm:" + name, name: name, kind: "evm", provider: provider, icon: "", tag: "EVM" });
+    }
+    addEvm("Backpack", window.backpack && window.backpack.ethereum);
     if (!list.length && window.ethereum) {
       var nm = "Browser wallet";
       try {
@@ -1579,10 +1605,21 @@ a { color: var(--accent-2); }
     return list;
   }
   function getWalletCatalog() {
-    var list = detectEvmProviders().concat(detectSolanaProviders());
-    list.push({ id: "walletconnect:evm", name: "WalletConnect", kind: "walletconnect-evm", provider: null, icon: "", tag: "EVM" });
-    list.push({ id: "walletconnect:solana", name: "WalletConnect Solana", kind: "walletconnect-solana", provider: null, icon: "", tag: "Solana" });
-    return list;
+    var evm = detectEvmProviders();
+    var sol = detectSolanaProviders();
+    var result = [];
+    evm.forEach(function (e) {
+      var sm = sol.find(function (s) { return s.name.toLowerCase().replace(/ wallet$/, "") === e.name.toLowerCase().replace(/ wallet$/, ""); });
+      if (sm) {
+        result.push({ id: "multi:" + e.name, name: e.name, kind: "multi", provider: e.provider, solanaProvider: sm.provider, icon: e.icon, tag: "EVM + Solana" });
+      } else result.push(e);
+    });
+    sol.forEach(function (s) {
+      if (!result.some(function (r) { return r.name.toLowerCase() === s.name.toLowerCase(); })) result.push(s);
+    });
+    result.push({ id: "walletconnect:evm", name: "WalletConnect", kind: "walletconnect-evm", provider: null, icon: "", tag: "EVM" });
+    result.push({ id: "walletconnect:solana", name: "WalletConnect Solana", kind: "walletconnect-solana", provider: null, icon: "", tag: "Solana" });
+    return result;
   }
   function selectedWalletObj() {
     var list = getWalletCatalog();
@@ -1593,6 +1630,12 @@ a { color: var(--accent-2); }
   function walletNetworkFor(w) {
     if (!w) return selectedNetwork;
     if (w.kind === "solana" || w.kind === "walletconnect-solana") { selectedNetwork = SOL_NETWORK; return selectedNetwork; }
+    if (w.kind === "multi") {
+      if (selectedNetwork === SOL_NETWORK) return SOL_NETWORK;
+      var valid = SOL_CHAINS.some(function (c) { return c.id === selectedNetwork; });
+      if (!valid) selectedNetwork = "eip155:8453";
+      return selectedNetwork;
+    }
     if (selectedNetwork === SOL_NETWORK || !selectedNetwork) selectedNetwork = "eip155:8453";
     return selectedNetwork;
   }
@@ -1624,7 +1667,12 @@ a { color: var(--accent-2); }
       selectedNetwork = SOL_NETWORK;
       var cb = document.createElement("button"); cb.type = "button"; cb.className = "chain-chip selected"; cb.textContent = "Solana - USDC"; chips.appendChild(cb);
     } else if (w) {
-      if (selectedNetwork === SOL_NETWORK) selectedNetwork = "eip155:8453";
+      if (w.kind === "multi") {
+        var scb = document.createElement("button"); scb.type = "button"; scb.className = "chain-chip" + (selectedNetwork === SOL_NETWORK ? " selected" : ""); scb.textContent = "Solana";
+        scb.onclick = function () { selectedNetwork = SOL_NETWORK; renderTopup(); };
+        chips.appendChild(scb);
+      }
+      if (selectedNetwork === SOL_NETWORK && w.kind !== "multi") selectedNetwork = "eip155:8453";
       SOL_CHAINS.forEach(function (c) {
         var cb = document.createElement("button"); cb.type = "button"; cb.className = "chain-chip" + (selectedNetwork === c.id ? " selected" : "");
         cb.textContent = c.label;
@@ -1635,6 +1683,7 @@ a { color: var(--accent-2); }
     var hint = $("walletHint");
     if (!w) { hint.textContent = "No browser wallet detected. Use WalletConnect or card."; }
     else if (walletConnected && walletConnected.id === w.id) { hint.textContent = "Connected: " + walletConnected.address.slice(0, 6) + "..." + walletConnected.address.slice(-4) + " on " + chainShortLabel(walletNetworkFor(w)); }
+    else if (w.kind === "multi") { hint.textContent = w.name + " supports EVM and Solana. Selected: " + chainShortLabel(walletNetworkFor(w)) + (walletNetworkFor(w) === SOL_NETWORK ? " (x402 exact USDC)." : " (x402 upto USDC)."); }
     else if (w.kind === "walletconnect-evm") { hint.textContent = "WalletConnect opens a QR / deep link for any WalletConnect wallet on " + chainShortLabel(walletNetworkFor(w)) + "."; }
     else if (w.kind === "walletconnect-solana") { hint.textContent = "WalletConnect Solana opens a QR / deep link for Solana wallets. Pays USDC on Solana."; }
     else if (w.kind === "solana") { hint.textContent = "Pays USDC on Solana via " + w.name + " with an x402 exact transaction."; }
@@ -1742,7 +1791,7 @@ a { color: var(--accent-2); }
     return "0x" + Array.from(bytes).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
   }
   async function getEvmProviderFor(w, network) {
-    if (w.kind === "evm") return w.provider;
+    if (w.kind === "evm" || w.kind === "multi") return w.provider;
     if (w.kind === "walletconnect-evm") {
       const mod = await import("https://esm.sh/@walletconnect/ethereum-provider@2.26.2");
       const EthereumProvider = mod.EthereumProvider || (mod.default && mod.default.EthereumProvider) || mod.default;
@@ -1865,8 +1914,8 @@ a { color: var(--accent-2); }
     return btoa(s);
   }
   async function getSolanaProvider(w) {
-    if (w.kind === "solana") {
-      var p = w.provider;
+    if (w.kind === "solana" || w.kind === "multi") {
+      var p = w.kind === "multi" ? w.solanaProvider : w.provider;
       try { if (!p.publicKey) await p.connect(); } catch (e) { throw e; }
       return p;
     }
@@ -1912,33 +1961,34 @@ a { color: var(--accent-2); }
       var feePayer = new sol.PublicKey(req.extra.feePayer);
       var sourceAta = sol.PublicKey.findProgramAddressSync([owner.toBuffer(), TOKEN_PROGRAM.toBuffer(), mint.toBuffer()], ATA_PROGRAM)[0];
       var destAta = sol.PublicKey.findProgramAddressSync([payTo.toBuffer(), TOKEN_PROGRAM.toBuffer(), mint.toBuffer()], ATA_PROGRAM)[0];
-      var ixs = [];
-      ixs.push(new sol.TransactionInstruction({
-        programId: ATA_PROGRAM,
-        keys: [
-          { pubkey: owner, isSigner: true, isWritable: true },
-          { pubkey: destAta, isSigner: false, isWritable: true },
-          { pubkey: payTo, isSigner: false, isWritable: false },
-          { pubkey: mint, isSigner: false, isWritable: false },
-          { pubkey: sol.SystemProgram.programId, isSigner: false, isWritable: false },
-          { pubkey: TOKEN_PROGRAM, isSigner: false, isWritable: false }
-        ],
-        data: new Uint8Array([1])
-      }));
+      var COMPUTE_BUDGET = new sol.PublicKey("ComputeBudget111111111111111111111111111111");
+      var MEMO_PROGRAM = new sol.PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+      var cuLimit = new Uint8Array(5);
+      cuLimit[0] = 2;
+      new DataView(cuLimit.buffer).setUint32(1, 200000, true);
+      var cuPrice = new Uint8Array(9);
+      cuPrice[0] = 3;
+      new DataView(cuPrice.buffer).setBigUint64(1, 1000n, true);
       var tdata = new Uint8Array(10);
       tdata[0] = 12;
       new DataView(tdata.buffer).setBigUint64(1, BigInt(req.amount), true);
       tdata[9] = 6;
-      ixs.push(new sol.TransactionInstruction({
-        programId: TOKEN_PROGRAM,
-        keys: [
-          { pubkey: sourceAta, isSigner: false, isWritable: true },
-          { pubkey: mint, isSigner: false, isWritable: false },
-          { pubkey: destAta, isSigner: false, isWritable: true },
-          { pubkey: owner, isSigner: true, isWritable: false }
-        ],
-        data: tdata
-      }));
+      var memoBytes = new TextEncoder().encode(randomNonceHex().slice(2, 34));
+      var ixs = [
+        new sol.TransactionInstruction({ programId: COMPUTE_BUDGET, keys: [], data: cuLimit }),
+        new sol.TransactionInstruction({ programId: COMPUTE_BUDGET, keys: [], data: cuPrice }),
+        new sol.TransactionInstruction({
+          programId: TOKEN_PROGRAM,
+          keys: [
+            { pubkey: sourceAta, isSigner: false, isWritable: true },
+            { pubkey: mint, isSigner: false, isWritable: false },
+            { pubkey: destAta, isSigner: false, isWritable: true },
+            { pubkey: owner, isSigner: true, isWritable: false }
+          ],
+          data: tdata
+        }),
+        new sol.TransactionInstruction({ programId: MEMO_PROGRAM, keys: [], data: memoBytes })
+      ];
       var msgV0 = new sol.TransactionMessage({ payerKey: feePayer, recentBlockhash: blockhash, instructions: ixs }).compileToV0Message();
       var tx = new sol.VersionedTransaction(msgV0);
       setTopupMsg("Sign the Solana payment in " + wallet.name + "...", "");
@@ -2080,7 +2130,7 @@ a { color: var(--accent-2); }
   $("topupCta").onclick = function () {
     if (payMethod === "card") { startStripeTopup(); return; }
     var w = selectedWalletObj(); if (!w) return;
-    if (w.kind === "solana" || w.kind === "walletconnect-solana") startSolanaTopup(w);
+    if (w.kind === "solana" || w.kind === "walletconnect-solana" || (w.kind === "multi" && walletNetworkFor(w) === SOL_NETWORK)) startSolanaTopup(w);
     else startWalletTopup(w, walletNetworkFor(w));
   };
   $("claimBtn").onclick = claimDirectPayment;
