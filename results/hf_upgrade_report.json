@@ -1,7 +1,7 @@
 {
   "schema": "holoio/rolling_hf_upgrade/1",
   "probe_host": "DESKTOP-F7JEG1T",
-  "checked_at_unix": 1797473261,
+  "checked_at_unix": 1797473415,
   "repos": {
     "staccs/HoloIO-1": {
       "baseline_commit": "8a00ee184c83068c49620654cd9cd38a3cc6c9a5",
@@ -31,7 +31,8 @@
       "latest_commit": "82443b8af0c04cc7b3e64e6f1bd92a1068c902a7",
       "checks": {
         "readme_present": true,
-        "no_false_6_pass_claim": false,
+        "no_false_6_pass_claim": true,
+        "no_canonical_manifest_claim": false,
         "eval_evidence_present": true,
         "gate_evidence_present": true,
         "gates_1_to_5_pass": true,
@@ -52,7 +53,8 @@
       "latest_commit": "a87d0b9297273330b0746b59058568c66503a963",
       "checks": {
         "readme_present": true,
-        "no_false_6_pass_claim": false,
+        "no_false_6_pass_claim": true,
+        "no_canonical_manifest_claim": false,
         "fresh_seed7007_eval_evidence_present": true,
         "fresh_seed7007_valid": true,
         "gate_evidence_present": true,
@@ -80,12 +82,12 @@
       "holoio-1"
     ],
     "manifest_slot": 482428532,
-    "manifest_sha256": "63afc82844d4c4b942383749a4a9dcfcd4f015245a46edb83395d6d80bc7de70",
+    "manifest_sha256": "1506e0ed4244e06dbafbe934fd1660b7629d73283e2b5aa4733f2373ac373cf5",
     "manifest_lists_only_holoio1": true,
     "holoio1_receipt": {
       "prefix_ok": true,
       "sig_alg": "ed25519",
-      "slot": 482431800,
+      "slot": 482432527,
       "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
       "output_sha": "9484da1098f2368ce4cb512eebe2ccc09b4ed2d3e64d0973d7be9026f0010fcc",
       "output_matches": true
