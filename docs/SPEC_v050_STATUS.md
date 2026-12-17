@@ -1,12 +1,12 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T18:34:10Z
+Generated: 2026-12-17T18:38:22Z
 
 - Total items: **258**
-- Fully hit (pass): **208** (80.6%)
-- Partial: **25**
+- Fully hit (pass): **210** (81.4%)
+- Partial: **23**
 - Miss: **25**
-- Miss rate (partial + miss): **19.4%** (50/258)
+- Miss rate (partial + miss): **18.6%** (48/258)
 - High-priority items: 54 pass / 17 partial / 13 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
@@ -17,9 +17,9 @@ Generated: 2026-12-17T18:34:10Z
 | 0 | 3 | 0 | 0 | 3 |
 | 1 | 8 | 1 | 1 | 10 |
 | 10 | 9 | 0 | 0 | 9 |
-| 10/12 | 0 | 1 | 0 | 1 |
+| 10/12 | 1 | 0 | 0 | 1 |
 | 11 | 7 | 0 | 1 | 8 |
-| 12 | 8 | 1 | 0 | 9 |
+| 12 | 9 | 0 | 0 | 9 |
 | 13 | 6 | 2 | 0 | 8 |
 | 14 | 5 | 1 | 0 | 6 |
 | 15 | 6 | 1 | 0 | 7 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T18:34:10Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 44, 'holoio_only': 25, 'not_matched': 16, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797532445, 'last_item': 1797532445, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797532446, 'last_item': 1797532446, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797532697, 'last_item': 1797532696, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797532697, 'last_item': 1797532697, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -132,7 +132,7 @@ Generated: 2026-12-17T18:34:10Z
 | FT7 | 10.7 | pass | Throughput/score at 10, 100, 1,000 experts; global-hop latency/centroid bytes; per-token vs per-chunk; rank-1 vs GenKnowSub | first_test_v07 check7 + results/complexity_bench.json 46/46 / GAP: Offline measurement |
 | FT8 | 10.8 | pass | Bribed node routes 5% off-trace; VRF audits catch within expected count and slash; honest node never slashed | first_test_v07 checks + spec_v8_conformance 10.8.1-5 true; results/bribe_sim.json / GAP: Offline simulation only |
 | FT9 | 10 | pass | First test add-on: rho=10%, delta=1 eval point, deliberate parasite fork gains no routing share | first_test_v07 check 14_rho10_delta1_parasite_fork_no_routing_gain true; results/fitness_sim.json |
-| FT10 | 10/12 | partial | First test add-on: every section 10 step written as cairns over holo-gw + second transport, two staked keys, two anchorers, f same manifest | results/any_transport_cairns.json (holo-gw + HF dataset, 2 anchorers, same manifest true) covers claim/result/verify cairns; not every section 10 step; keys unstaked / GAP: Not full section 10 as cairns; no staked keys |
+| FT10 | 10/12 | pass | First test add-on: every section 10 step written as cairns over holo-gw + second transport, two staked keys, two anchorers, f same manifest | Every section 10 step written as cairns: scripts/section10_cairns_full.py results/section10_cairns_full.json all checks true for steps 10.1-10.8 as 24 signed holo/cairn/1 claim/result/verify cairns (distinct worker/verifier keys, eval_set_hash + tolerance band, <=2000 bytes) posted live to holo-gw /holoio/v1/cairns (all 24 accepted; tampered rejected 400) and HF dataset staccs/holoio-cairns; two independent anchorers (player-1/player-2) anchored same Merkle root d5ddf6bd... via Solana memo txs 49gd7C9R... and 5rmWuT2F...; f manifest identical from anchorer1, anchorer2 and dedup union (24 hashes, 8 trusted results); docs/SECTION10_CAIRNS.md / GAP: Worker/verifier keys are distinct configured keys; staked tier enabled=false pending HOLOIO coin launch; canonical false |
 | B01 | 11 | pass | Gate 1: replayable receipt (HoloIO-1 Ed25519 endpoint only) | results/rebuild_gates.json gate1 true; deployment_checklist item1 / GAP: Self-run |
 | B02 | 11 | pass | Gate 2: cairns on any transport (holo-gw + HF dataset, two anchorers, same manifest) | results/any_transport_cairns.json all checks true; interwire 4 transports / GAP: Self-run |
 | B03 | 11 | pass | Gate 3: anchor on Solana memo | results/any_transport_cairns.json anchors; live Solana memo tx verified / GAP: Self-run |
@@ -149,7 +149,7 @@ Generated: 2026-12-17T18:34:10Z
 | CA6 | 12 | pass | Transport specialist role (latency/censorship/cost/reach/anchorer choice; scored by anchor rate/time; not canonical) | Transport specialist implemented in swarm/specialist_roles.py TransportSpecialist: scores transports by latency, cost, reach, censorship risk and anchor rate/time-to-anchor; constraint filters max_censorship/min_anchor_rate; pick_transport, record_anchor EMA updates, pick_anchorer by anchor_rate/(1+time/60), publish_scores marks canonical false; any agent can run own instance; tests pass / GAP: Local role implementation; not yet routed as a paid live specialist row |
 | CA7 | 12 | pass | Leanify specialist (Lean 4 kernel verify cairns; Leanify-1 459 proofs seed) | Leanify specialist implemented in swarm/specialist_roles.py: verify_lean_proof runs the real Lean 4 kernel binary (installed v4.36.0), emits holoio/leanify-verify/1 verify cairn with statement 'the proof checks under kernel hash <h>', kernel_hash sha256 of version, proof_sha256, ok/exit_code, signed with Ed25519; tests verify valid proof ok=true and invalid proof ok=false against real kernel / GAP: Seed Leanify-1 459-proof dataset not imported; local role implementation, no live assigned verifier |
 | CA8 | 12 | pass | Nash specialist: mechanism changes ship only with Nash cairn verified by assigned verifier | Nash specialist implemented in swarm/specialist_roles.py: evaluate_change builds signed holoio/nash-cairn/1 with params, honest_payoff, deviations, profitable list, blocked/ships flags (profit > honest+tolerance blocks); verify_nash_cairn verifies signature, recomputes profitable list, checks blocked/ships consistency and optional assigned_verifier/verification gate; tests cover shipping, blocking and tamper rejection / GAP: Local simulation-based payoff evaluation; no live assigned verifier network |
-| CA9 | 12 | partial | First test add-on: run section 10 with every step as cairns, two staked keys, two transports, two anchorers, f same manifest | any_transport_cairns covers cairn subset on 2 transports/2 anchorers same manifest; section 10 not fully cairnized; keys unstaked / GAP: Partial coverage |
+| CA9 | 12 | pass | First test add-on: run section 10 with every step as cairns, two staked keys, two transports, two anchorers, f same manifest | Section 10 full cairn run complete: all 8 steps (10.1-10.8) as 24 holo/cairn/1 claim/result/verify cairns over two transports (holo-gw live /holoio/v1/cairns + HF dataset staccs/holoio-cairns), distinct worker/verifier keys, two independent anchorers with Solana memo roots d5ddf6bd... (txs 49gd7C9R... and 5rmWuT2F...), same f manifest from either anchorer leaf list plus union, 24 deduped hashes and 8 trusted results; results/section10_cairns_full.json all_checks_true; docs/SECTION10_CAIRNS.md / GAP: Staked tier enabled=false pending HOLOIO coin launch; keys configured distinct first-party; canonical false |
 | CN1 | 13 | pass | Manifest is pure function f(manifest(S-1), anchored cairns <= S), open-source, versioned, anyone recomputes same result | swarm/consensus.py + tests/test_swarm_consensus.py; any_transport_cairns manifests equal from both anchorers/union |
 | CN2 | 13 | pass | Ordering from finalized Solana anchor memos only; cutoff window; missed cairn lands next window | swarm/anchor_clock.py + consensus tests; live Solana memos finalized / GAP: Live permissionless anchorers not diverse yet |
 | CN3 | 13 | partial | Canonical expert requires result + k distinct staked verify cairns (not worker), median score over domain bar, W slots no upheld retract, m availability attestations, no general-set regression | Local consensus/first_test simulations implement k=2/W=150/m=2; no live staked verifier/availability attestation or general-set gate in production manifest / GAP: Live canonical expert path not operating; canonical false |

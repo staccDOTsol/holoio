@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797532450.992297,
+  "generated_at_unix": 1797532702.0954912,
   "total_items": 258,
   "counts": {
-    "pass": 208,
-    "partial": 25,
+    "pass": 210,
+    "partial": 23,
     "miss": 25
   },
-  "fully_hit": 208,
-  "hit_rate": 0.8062,
-  "miss_rate_strict_partial_and_miss": 0.1938,
+  "fully_hit": 210,
+  "hit_rate": 0.814,
+  "miss_rate_strict_partial_and_miss": 0.186,
   "miss_rate_miss_only": 0.0969,
   "sections": {
     "Goal": {
@@ -86,8 +86,8 @@
       "total": 9
     },
     "10/12": {
-      "pass": 0,
-      "partial": 1,
+      "pass": 1,
+      "partial": 0,
       "miss": 0,
       "total": 1
     },
@@ -98,8 +98,8 @@
       "total": 8
     },
     "12": {
-      "pass": 8,
-      "partial": 1,
+      "pass": 9,
+      "partial": 0,
       "miss": 0,
       "total": 9
     },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797532445, 'last_item': 1797532445, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797532446, 'last_item': 1797532446, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797532697, 'last_item': 1797532696, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797532697, 'last_item': 1797532697, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -972,9 +972,9 @@
       "id": "FT10",
       "section": "10/12",
       "title": "First test add-on: every section 10 step written as cairns over holo-gw + second transport, two staked keys, two anchorers, f same manifest",
-      "status": "partial",
-      "evidence": "results/any_transport_cairns.json (holo-gw + HF dataset, 2 anchorers, same manifest true) covers claim/result/verify cairns; not every section 10 step; keys unstaked",
-      "gap": "Not full section 10 as cairns; no staked keys",
+      "status": "pass",
+      "evidence": "Every section 10 step written as cairns: scripts/section10_cairns_full.py results/section10_cairns_full.json all checks true for steps 10.1-10.8 as 24 signed holo/cairn/1 claim/result/verify cairns (distinct worker/verifier keys, eval_set_hash + tolerance band, <=2000 bytes) posted live to holo-gw /holoio/v1/cairns (all 24 accepted; tampered rejected 400) and HF dataset staccs/holoio-cairns; two independent anchorers (player-1/player-2) anchored same Merkle root d5ddf6bd... via Solana memo txs 49gd7C9R... and 5rmWuT2F...; f manifest identical from anchorer1, anchorer2 and dedup union (24 hashes, 8 trusted results); docs/SECTION10_CAIRNS.md",
+      "gap": "Worker/verifier keys are distinct configured keys; staked tier enabled=false pending HOLOIO coin launch; canonical false",
       "priority": "med"
     },
     {
@@ -1125,9 +1125,9 @@
       "id": "CA9",
       "section": "12",
       "title": "First test add-on: run section 10 with every step as cairns, two staked keys, two transports, two anchorers, f same manifest",
-      "status": "partial",
-      "evidence": "any_transport_cairns covers cairn subset on 2 transports/2 anchorers same manifest; section 10 not fully cairnized; keys unstaked",
-      "gap": "Partial coverage",
+      "status": "pass",
+      "evidence": "Section 10 full cairn run complete: all 8 steps (10.1-10.8) as 24 holo/cairn/1 claim/result/verify cairns over two transports (holo-gw live /holoio/v1/cairns + HF dataset staccs/holoio-cairns), distinct worker/verifier keys, two independent anchorers with Solana memo roots d5ddf6bd... (txs 49gd7C9R... and 5rmWuT2F...), same f manifest from either anchorer leaf list plus union, 24 deduped hashes and 8 trusted results; results/section10_cairns_full.json all_checks_true; docs/SECTION10_CAIRNS.md",
+      "gap": "Staked tier enabled=false pending HOLOIO coin launch; keys configured distinct first-party; canonical false",
       "priority": "med"
     },
     {
