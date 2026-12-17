@@ -1,0 +1,102 @@
+{
+  "all_checks_true": true,
+  "base_micro_usd": 100,
+  "ceiling_micro_usd": 5000,
+  "floor_micro_usd": 2,
+  "micro_usd_per_credit": 50,
+  "mode": "scoped_bonding_curve",
+  "rule": "chargeCredits=max(1,floor((effective_price_micro_usd+25)/50))",
+  "scenarios": [
+    {
+      "charged_credits_half_up": 2,
+      "credits_equiv": "2",
+      "effective_price_micro_usd": 100,
+      "recent_paid_events": 0,
+      "surges_bps": {
+        "base": 10000,
+        "global": 10000,
+        "node": 10000,
+        "variant": 10000
+      }
+    },
+    {
+      "charged_credits_half_up": 3,
+      "credits_equiv": "2.90",
+      "effective_price_micro_usd": 145,
+      "recent_paid_events": 1,
+      "surges_bps": {
+        "base": 10400,
+        "global": 10150,
+        "node": 12500,
+        "variant": 11000
+      }
+    },
+    {
+      "charged_credits_half_up": 4,
+      "credits_equiv": "4.16",
+      "effective_price_micro_usd": 208,
+      "recent_paid_events": 2,
+      "surges_bps": {
+        "base": 10811,
+        "global": 10301,
+        "node": 15484,
+        "variant": 12075
+      }
+    },
+    {
+      "charged_credits_half_up": 6,
+      "credits_equiv": "5.92",
+      "effective_price_micro_usd": 296,
+      "recent_paid_events": 3,
+      "surges_bps": {
+        "base": 11234,
+        "global": 10453,
+        "node": 19045,
+        "variant": 13230
+      }
+    },
+    {
+      "charged_credits_half_up": 12,
+      "credits_equiv": "11.70",
+      "effective_price_micro_usd": 585,
+      "recent_paid_events": 5,
+      "surges_bps": {
+        "base": 12115,
+        "global": 10761,
+        "node": 28370,
+        "variant": 15807
+      }
+    },
+    {
+      "charged_credits_half_up": 41,
+      "credits_equiv": "40.56",
+      "effective_price_micro_usd": 2028,
+      "recent_paid_events": 10,
+      "surges_bps": {
+        "base": 14545,
+        "global": 11550,
+        "node": 50000,
+        "variant": 24139
+      }
+    }
+  ],
+  "schema": "holoio/bonding-curve-credit-pricing/1",
+  "scope_rates": {
+    "base": {
+      "bump_bps": 400,
+      "half_life_s": 120
+    },
+    "global": {
+      "bump_bps": 150,
+      "half_life_s": 180
+    },
+    "node": {
+      "bump_bps": 2500,
+      "half_life_s": 30
+    },
+    "variant": {
+      "bump_bps": 1000,
+      "half_life_s": 60
+    }
+  }
+}

@@ -105,7 +105,7 @@ export function WhitepaperPage() {
           <li><span className="text-text">Realtime full duplex:</span> wss://rpc.holosol.xyz/v1/realtime and POST /v1/realtime/calls (WebRTC oai-events data channel) accept PCM16 audio frames, transcribe, generate text+audio responses and close with hr1 receipts; results/realtime_conformance.json 12/12 true.</li>
           <li><span className="text-text">NVIDIA Decision-8B + dynamic lanes:</span> NVIDIA-Nemotron-3.5-Decision-8B served locally through llama.cpp System One API with signed choice/probability/score/route endpoints; 5 live NVIDIA router models expose 91 hfindex category lanes plus 7 Decision lanes; results/nvidia_decision_conformance.json 11/11 true.</li>
           <li><span className="text-text">Cairn engine (staccDOTsol/cairn):</span> full source vendored (server, dispatcher, Claude/Codex/Pi workers, local mode, tests). Live FastAPI server at rpc.holosol.xyz/cairn with projects, facts, intents, hints, reason, complete, reopen, export, settings and UI at /cairn/; live project proj_001 ("HoloIO Cairn") with hint + intent verified.</li>
-          <li><span className="text-text">Realtime pricing:</span> scoped global/base/variant/node compounding multiplier curves with exponential decay, floor/ceiling clamps and sub-credit micro-USD debit; live quote endpoint at rpc.holosol.xyz/holoio/v1/pricing from paid-obligation events, surfaced in aichat receipts/UI; billing remains flat 2 credits/reply.</li>
+          <li><span className="text-text">Realtime pricing:</span> scoped global/base/variant/node bonding-curve multiplier curves with exponential decay, floor/ceiling clamps and micro-USD quotes; live quote endpoint at rpc.holosol.xyz/holoio/v1/pricing from paid-obligation events; all paid chat paths now charge credits from the live curve quote (half-up whole credits, 1 credit = 50 micro-USD), surfaced in aichat receipts, headers and UI.</li>
         </ul>
       </div>
 
@@ -389,7 +389,7 @@ export function WhitepaperPage() {
         </ul>
         <h3 className="mt-8 border-t border-border pt-5 text-body font-medium text-text">Realtime bonding-curve charges</h3>
         <p>
-          Charges are live per-call (2 credits = $0.0001) and the spec adds scoped realtime curves so every use leaves a
+          Charges are computed per-call from the live scoped bonding-curve quote (base 2 credits = 100 micro-USD at idle, rising with recent paid use; 1 credit = 50 micro-USD) so every use leaves a
           decaying price bump. Four independent scopes combine multiplicatively: global, base model, variant
           (category/adapter), and node/operator. Each scope has its own bump in bps, its own half-life, and its own ceiling:
         </p>
@@ -582,7 +582,7 @@ export function WhitepaperPage() {
           <li>Qwen4-35B-A3B 15-specialist fleet is live on pod xcsnm6iagj9323 and conformance 3/3 true; Qwen3.5-0.8B serves 18 categories including 3 new seed 8402 categories. Legal and dialogue-care remain gated out of Arrow routing where base eval already scored 1.0; training is self-run synthetic category templates, not verified Holosol traffic.</li>
           <li>Cairn API derives state but canonical is false until k distinct independently staked verifiers exist; live spot-check audits at p_audit remain false (no outside auditor yet).</li>
           <li>Arrow routing is live and self-run on serve-b; the 56/60 result is on generated category prompts, not independent traffic, and traces are not yet audit-replayable end-to-end.</li>
-          <li>Realtime bonding-curve charges are implemented/tested in the spec module and simulation; live billing still charges flat 2 credits per call. Automated creator fee split remains configured, not enforced by this site.</li>
+          <li>Realtime bonding-curve charges are live: paid chat paths derive credits from the live scoped quote (verified deployment 2026-12-17; simulation results/bonding_curve_credit_pricing.json); paid obligations feed the curve. Automated creator fee split remains configured, not enforced by this site.</li>
           <li>HoloIO-2 is served but not exact on every protocol item; only HoloIO-1 has the exact-codec replay path.</li>
           <li>Benchmark results are self-run, not a win; some suites are harness pending or partially run.</li>
         </ul>
@@ -592,7 +592,7 @@ export function WhitepaperPage() {
         <ul className="flex list-disc flex-col gap-2 pl-5">
           <li>HoloIO-4 final eval 428/436 is uploaded to the release and recorded; monitor HoloIO-5/6/7 training and keep burning toward the reserve target.</li>
           <li>Train additional seeds and variants per hfindex category, keep Qwen4 and Qwen3.5 specialist matrices live, and add more NVIDIA/Decision lanes after A/B routing checks.</li>
-          <li>Wire realtime bonding-curve charges (global/base/variant/node) into live x402/aichat billing and receipts with per-scope traces.</li>
+          <li>Extend the live bonding-curve quote traces into per-scope receipt detail and x402 top-up pricing (paid chat billing now uses the live scoped quote).</li>
           <li>Expand Arrow live routing to both serve pods and Qwen4 specialists; add replayable router traces and independent audits.</li>
           <li>Run the Arrow refusal-routing litmus using abliteration v3; keep lm-eval deltas visible; get an outside verifier.</li>
           <li>Complete the lm-eval bench cycle with per-item signed publishes; keep protocol results separate and self-run flagged.</li>

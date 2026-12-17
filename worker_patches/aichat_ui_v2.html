@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <title>aichat.fyi</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b0d12'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%237c9cff'/%3E%3Ccircle cx='19' cy='13' r='3.2' fill='%2367e8f9'/%3E%3C/svg%3E" />
-<meta name="description" content="Fast, comfortable HoloIO chat. Conversations, streaming, signed receipts, 2 credits per reply." />
+<meta name="description" content="Fast, comfortable HoloIO chat. Conversations, streaming, signed receipts, bonding-curve priced credits per reply." />
 <style>
 :root {
   --bg: #0b0d12;
@@ -496,7 +496,7 @@ a { color: var(--accent-2); }
         <div class="empty" id="empty">
           <div class="empty-orb"></div>
           <h1>What can I help with?</h1>
-          <p>HoloIO byte-protocol models. No outside AI. 2 credits per reply.</p>
+          <p>HoloIO byte-protocol models. No outside AI. bonding-curve priced credits per reply.</p>
           <div class="suggestions" id="suggestions">
             <button class="suggestion" data-prompt="Explain how something works in simple terms: "><span class="dot"></span>Explain something simply</button>
             <button class="suggestion" data-prompt="Write a clean function that "><span class="dot"></span>Write or fix code</button>
@@ -534,7 +534,7 @@ a { color: var(--accent-2); }
             </div>
           </div>
         </div>
-        <div class="hint" id="hint">HoloIO byte-protocol models. No outside AI. 2 credits per reply.</div>
+        <div class="hint" id="hint">HoloIO byte-protocol models. No outside AI. bonding-curve priced credits per reply.</div>
       </div>
     </div>
   </main>
@@ -566,7 +566,7 @@ a { color: var(--accent-2); }
     </div>
     <div class="acct-card">
       <div class="acct-tier"><span id="acctTier">No key</span><span id="acctCredits" class="tag green">No key</span></div>
-      <div class="acct-sub" id="acctSub">2 credits per reply. Add credits to chat; credits stay server-side in HoloSol billing.</div>
+      <div class="acct-sub" id="acctSub">bonding-curve priced credits per reply. Add credits to chat; credits stay server-side in HoloSol billing.</div>
     </div>
     <div class="acct-card">
       <div class="acct-tier"><span>Top up credits</span><span class="tag">Same-site</span></div>
@@ -613,7 +613,7 @@ a { color: var(--accent-2); }
         </div>
       </div>
     </details>
-    <div class="acct-note">Prepaid keys share one balance across Holosol RPC and aichat.fyi. With a key connected, Auto/Fast/Cheap and protocol calls charge 2 credits per reply and create a paid obligation; Free mode stays free. Payments never change trust or routing. Chat uses graph-discovered models from the live HoloWire registry (Qwen3.5-9B, Qwen3.5-0.8B specialists, Qwen4-35B-A3B; more appear automatically when serving probes pass). Credits are server-side in HoloSol billing; the UI only displays server balances. holoio-1/2/3/4 are byte-protocol receipt models. Wallet top-ups: x402 upto on EVM chains and x402 exact on Solana. Self-run, not canonical.</div>
+    <div class="acct-note">Prepaid keys share one balance across Holosol RPC and aichat.fyi. With a key connected, Auto/Fast/Cheap and protocol calls charge bonding-curve priced credits per reply and create a paid obligation; Free mode stays free. Payments never change trust or routing. Chat uses graph-discovered models from the live HoloWire registry (Qwen3.5-9B, Qwen3.5-0.8B specialists, Qwen4-35B-A3B; more appear automatically when serving probes pass). Credits are server-side in HoloSol billing; the UI only displays server balances. holoio-1/2/3/4 are byte-protocol receipt models. Wallet top-ups: x402 upto on EVM chains and x402 exact on Solana. Self-run, not canonical.</div>
   </div>
 </div>
 
@@ -896,7 +896,7 @@ a { color: var(--accent-2); }
     $("sideAccountTitle").textContent = chatKey ? "Credits active" : "Add credits";
     $("sideAccountSub").textContent = chatKey ? ((credits === null ? "Checking..." : credits.toLocaleString("en-US") + " credits left") + " - 2 credits/reply") : "Add credits - 2 credits/reply";
     if (busy) return;
-    var paidHint = chatKey ? "2 credits per reply." : "Connect a key or add credits to chat.";
+    var paidHint = chatKey ? "bonding-curve priced credits per reply." : "Connect a key or add credits to chat.";
     if (mode === "auto") hintEl.textContent = "Auto: Arrow specialist if confident, else graph chat. " + paidHint;
     else if (mode === "fast") hintEl.textContent = "Fast: Qwen3.5-9B graph chat. " + paidHint;
     else if (mode === "cheap") hintEl.textContent = "Cheap: Qwen4-35B-A3B graph chat. " + paidHint;
@@ -934,10 +934,10 @@ a { color: var(--accent-2); }
     var ordered = holoModels.slice().sort(function (a, b) { return ((isGraphChat(b) || isGraphSpecialist(b)) ? 1 : 0) - ((isGraphChat(a) || isGraphSpecialist(a)) ? 1 : 0); });
     ordered.forEach(function (m) {
       if (isGraphChat(m)) {
-        modelWrap.appendChild(modelOption("model:" + m.id, m.id, "Graph-discovered chat model - 2 credits per reply", "Chat", "green"));
+        modelWrap.appendChild(modelOption("model:" + m.id, m.id, "Graph-discovered chat model - bonding-curve priced credits per reply", "Chat", "green"));
       } else if (isGraphSpecialist(m)) {
         var cat = String(m.domain || "").split(":").slice(1).join(":") || "specialist";
-        modelWrap.appendChild(modelOption("model:" + m.id, m.id, "Specialist - " + cat + " - " + String(m.model || m.id) + " - 2 credits per reply", "Specialist", "green"));
+        modelWrap.appendChild(modelOption("model:" + m.id, m.id, "Specialist - " + cat + " - " + String(m.model || m.id) + " - bonding-curve priced credits per reply", "Specialist", "green"));
       } else {
         modelWrap.appendChild(modelOption("model:" + m.id, m.id, (m.domain || "HoloIO") + " - byte task model with signed receipt", String(m.domain || "HoloIO").slice(0, 12), "green"));
       }
@@ -1575,7 +1575,7 @@ a { color: var(--accent-2); }
     var text = typeof overrideText === "string" ? overrideText : promptEl.value.trim();
     if (!text && pendingAtts.length === 0) return;
     var specPre = pickRequestSpec(activeConv() || { messages: [] }, false);
-    if (specPre.kind === "need_key") { openSheet("accountModal"); setAcctMsg("Chat uses 2 credits per reply. Add credits or connect a key below.", "err"); return; }
+    if (specPre.kind === "need_key") { openSheet("accountModal"); setAcctMsg("Chat uses bonding-curve priced credits per reply. Add credits or connect a key below.", "err"); return; }
     if (specPre.kind === "no_credits") { openSheet("accountModal"); setAcctMsg("Under 2 credits left. Add credits to continue.", "err"); return; }
     var conv = ensureConv();
     var atts = pendingAtts.splice(0);
@@ -1629,7 +1629,7 @@ a { color: var(--accent-2); }
   function refreshAccountUI() {
     $("acctTier").textContent = chatKey ? "Prepaid key" : "No key";
     $("acctCredits").textContent = chatKey ? (credits === null ? "Checking" : credits.toLocaleString("en-US") + " credits") : "No key";
-    $("acctSub").textContent = chatKey ? "Key connected. Credits update from the shared Holosol balance." : "Every chat and protocol call charges 2 credits per reply ($0.0001) and creates a paid obligation for model/node/operator pools. Add credits to chat.";
+    $("acctSub").textContent = chatKey ? "Key connected. Credits update from the shared Holosol balance." : "Every chat and protocol call charges bonding-curve priced credits per reply ($0.0001) and creates a paid obligation for model/node/operator pools. Add credits to chat.";
     $("keyConnected").hidden = !chatKey;
     $("keyConnect").hidden = !!chatKey;
     updatePills();

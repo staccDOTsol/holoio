@@ -277,10 +277,10 @@ def _pricing_payload():
         profile = ScopedPricingProfile(
             floor_micro_usd=2, base_micro_usd=100, ceiling_micro_usd=5000,
             scopes={
-                "global": RateScope(bump_bps=50, half_life_seconds=180, ceiling_bps=15000),
-                "base": RateScope(bump_bps=100, half_life_seconds=120, ceiling_bps=20000),
-                "variant": RateScope(bump_bps=300, half_life_seconds=60, ceiling_bps=30000),
-                "node": RateScope(bump_bps=700, half_life_seconds=30, ceiling_bps=50000),
+                "global": RateScope(bump_bps=150, half_life_seconds=180, ceiling_bps=15000),
+                "base": RateScope(bump_bps=400, half_life_seconds=120, ceiling_bps=20000),
+                "variant": RateScope(bump_bps=1000, half_life_seconds=60, ceiling_bps=30000),
+                "node": RateScope(bump_bps=2500, half_life_seconds=30, ceiling_bps=50000),
             },
         )
         per_model = {}
@@ -304,14 +304,20 @@ def _pricing_payload():
                                   "surges_bps": {k: v["surge_bps"] for k, v in tr["scopes"].items()}, "profile": "global_only_no_model_events"}
         except Exception:
             pass
+        fallback_evs = {k: events[k][-200:] for k in ("global", "base", "variant", "node")}
+        trf = pricing_trace(profile, profile.base_micro_usd, fallback_evs, now)
         return {"service": "holoio-pricing/1", "mode": "scoped_bonding_curve", "deterministic": "Q32 integer micro-USD",
-                "scope_rates": {"global": {"bump_bps": 50, "half_life_s": 180, "ceiling_bps": 15000},
-                                "base": {"bump_bps": 100, "half_life_s": 120, "ceiling_bps": 20000},
-                                "variant": {"bump_bps": 300, "half_life_s": 60, "ceiling_bps": 30000},
-                                "node": {"bump_bps": 700, "half_life_s": 30, "ceiling_bps": 50000}},
+                "scope_rates": {"global": {"bump_bps": 150, "half_life_s": 180, "ceiling_bps": 15000},
+                                "base": {"bump_bps": 400, "half_life_s": 120, "ceiling_bps": 20000},
+                                "variant": {"bump_bps": 1000, "half_life_s": 60, "ceiling_bps": 30000},
+                                "node": {"bump_bps": 2500, "half_life_s": 30, "ceiling_bps": 50000}},
                 "base_micro_usd": 100, "floor_micro_usd": 2, "ceiling_micro_usd": 5000,
                 "micro_usd_per_credit": 50, "paid_obligation_events": len(obs), "models": per_model,
-                "live_billing": "aichat derives chargeCredits from this live scoped quote: half-up nearest integer credit from effective_price_micro_usd (1 credit = 50 micro-USD); HoloSol ChatBilling consumes costCredits and records paid obligations; exact quote micro-USD exposed separately",
+                "fallback_effective_price_micro_usd": trf["price_micro_usd"],
+                "fallback_credits_equiv": micro_usd_to_credits_str(trf["price_micro_usd"]),
+                "fallback_surges_bps": {k: v["surge_bps"] for k, v in trf["scopes"].items()},
+                "credit_rule": "chargeCredits = max(1, floor((effective_price_micro_usd + 25) / 50)) (half-up nearest whole credit; 1 credit = 50 micro-USD)",
+                "live_billing": "all paid aichat chat paths derive chargeCredits from this live scoped bonding-curve quote; HoloSol ChatBilling consumes costCredits and paid obligations feed the curve; exact quote micro-USD exposed in response headers",
                 "generated_unix": now}
     except Exception as e:
         return {"service": "holoio-pricing/1", "error": type(e).__name__ + ": " + str(e)[:200], "paid_obligation_events": len(obs), "generated_unix": now}

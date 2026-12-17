@@ -49,8 +49,7 @@ Every graph chat/specialist response carries:
 - CLI: `holo price live`, `holo price quote`, `holo price simulate`.
 - TS SDK: `fetchPricing`, `bondingPriceMicroUsd`, `chooseBestValue`.
 - Python SDK: `fetch_pricing`.
-- Honest limit: live billing still charges flat 2 credits/reply; curve quotes
-  are live and exposed in receipts/UI.
+- Live billing now charges the curve quote on all paid chat paths: `chargeCredits = max(1, floor((effective_price_micro_usd + 25)/50))`, with live scope rates global 150 bps/180s, base 400 bps/120s, variant 1000 bps/60s, node 2500 bps/30s; idle base is 2 credits and one fresh paid call raises the next quote to 3 credits. Paid obligations feed the curve. Exact micro-USD quote exposed in X-Holoio-Price-* headers and receipts.
 
 ## Payments and burn
 

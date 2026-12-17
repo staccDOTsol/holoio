@@ -10,10 +10,10 @@ Four independent surge scopes can each be configured with their own bump, half-l
 
 | Scope | Meaning | Example bump | Example half-life | Example ceiling |
 |---|---|---:|---:|---:|
-| `global` | whole network demand | 50 bps | 180 s | 15000 bps |
-| `base` | base model (e.g. Qwen3.5-0.8B vs Qwen4-35B-A3B) | 100 bps | 120 s | 20000 bps |
-| `variant` | category/adapter (e.g. coding, legal) | 300 bps | 60 s | 30000 bps |
-| `node` | serving node/operator | 700 bps | 30 s | 50000 bps |
+| `global` | whole network demand | 150 bps | 180 s | 15000 bps |
+| `base` | base model (e.g. Qwen3.5-0.8B vs Qwen4-35B-A3B) | 400 bps | 120 s | 20000 bps |
+| `variant` | category/adapter (e.g. coding, legal) | 1000 bps | 60 s | 30000 bps |
+| `node` | serving node/operator | 2500 bps | 30 s | 50000 bps |
 
 Every paid use appends `(timestamp, units)` to the relevant scope event lists (a bump). Each
 use **multiplies** the scope multiplier by `(1 + bump_bps/10000)` (compounding), and between uses
@@ -58,5 +58,5 @@ holo price simulate
 ## Live status (honest)
 
 - Module + tests + simulation are implemented and passing.
-- Live billing now derives the chat debit from the live quote: aichat passes costCredits = half-up nearest whole credit from effective_price_micro_usd (1 credit = 50 micro-USD) to HoloSol ChatBilling; verified live paid call quote 131 micro-USD (2.62 cr) -> charged 3 credits with signed receipt. Exact quote micro-USD is exposed separately; HoloSol ledger remains integer credits.
-- Wiring the scoped curves into live x402/aichat billing is a remaining item.
+- Live billing (deployed 2026-12-17) derives chargeCredits from the live scoped curve quote on all paid chat paths (graph chat, specialist, helper, OpenAI/Anthropic/OpenRouter/MCP/bridge): `chargeCredits = max(1, floor((effective_price_micro_usd + 25) / 50))` (1 credit = 50 micro-USD, half-up whole credit). HoloSol ChatBilling consumes costCredits; paid calls write paid obligations that feed the curve; exact quote micro-USD exposed in X-Holoio-Price-* headers and receipts.
+- Live curve parameters (holoio-pricing/1): base 100 micro-USD (2 credits at idle), floor 2, ceiling 5000 micro-USD; scopes global 150 bps/180s, base 400 bps/120s, variant 1000 bps/60s, node 2500 bps/30s. One fresh paid call raises quote to 145 micro-USD (2.90 cr) -> 3 credits; 2 recent calls 208 -> 4 credits; 5 recent calls 585 -> 12 credits; 10 recent calls 2028 -> 41 credits. Simulation: results/bonding_curve_credit_pricing.json. Live endpoint verified: https://rpc.holosol.xyz/holoio/v1/pricing.
