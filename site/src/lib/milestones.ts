@@ -138,7 +138,7 @@ export const MILESTONES: Milestone[] = [
   {
     id: "qwen4-specialist-fleet",
     date: "2026-12-17",
-    title: "Qwen4 15-category specialist fleet live; 30 specialists in registry",
+    title: "Qwen4 15 specialist categories live; 30 specialists in registry",
     state: "done",
     detail: "PEFT LoRA r=8 on Qwen/Qwen4-35B-A3B (bf16, 2x RTX PRO 6000 Blackwell): 15/15 categories improved (14 at 1.0; coding 0.9; structured-output 0.7; 10 self-run items each). Served at ntbpoovu0bv5o9-19123.proxy.runpod.net via multi-adapter PEFT server; registry lists 37 models / 30 specialists (15 Qwen3.5-0.8B + 15 Qwen4-35B-A3B); Auto + Arrow routes to qwen4-35b-a3b/<category>.",
   },
