@@ -27,7 +27,7 @@ except Exception:
         _adapter = None
 
 LOCK = threading.Lock()
-STATE = {"model": None, "tok": None, "model_id": "local", "t0": time.time(), "device": "cpu", "max_new": 128}
+STATE = {"model": None, "tok": None, "model_id": "local", "base_model_id": "", "t0": time.time(), "device": "cpu", "max_new": 128}
 _SIGN = {"slot": 0, "started": False}
 
 
@@ -59,7 +59,9 @@ def _receipt_header(raw: bytes, input_sha: str, model_id: str):
     if _adapter is None or int(_SIGN.get("slot") or 0) <= 0:
         return None
     try:
-        hdr, _rc = _adapter.make_receipt_header(raw, input_sha, _adapter.sha256_hex(raw), model_id, model_id, int(_SIGN["slot"]))
+        base_id = STATE.get("base_model_id") or model_id
+        hdr, _rc = _adapter.make_receipt_header(raw, input_sha, _adapter.sha256_hex(raw), model_id, model_id, int(_SIGN["slot"]),
+                                                extra_fields={"base": base_id})
         return hdr
     except Exception:
         return None
@@ -155,6 +157,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model-path", required=True)
     ap.add_argument("--model-id", required=True)
+    ap.add_argument("--base-model-id", default="")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=19125)
     ap.add_argument("--threads", type=int, default=int(os.environ.get("HOLOIO_LOCAL_THREADS", "8")))
@@ -169,9 +172,9 @@ def main():
     dtype = torch.bfloat16 if a.dtype == "bfloat16" else torch.float32
     model = AutoModelForCausalLM.from_pretrained(a.model_path, torch_dtype=dtype, trust_remote_code=True)
     model.eval()
-    STATE.update({"model": model, "tok": tok, "model_id": a.model_id, "max_new": a.max_new})
+    STATE.update({"model": model, "tok": tok, "model_id": a.model_id, "base_model_id": (a.base_model_id or a.model_id), "max_new": a.max_new})
     _start_signer()
-    print(json.dumps({"event": "loaded", "model_id": a.model_id, "path": a.model_path, "dtype": a.dtype, "threads": a.threads}), flush=True)
+    print(json.dumps({"event": "loaded", "model_id": a.model_id, "base_model_id": STATE["base_model_id"], "path": a.model_path, "dtype": a.dtype, "threads": a.threads}), flush=True)
     ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
 
 

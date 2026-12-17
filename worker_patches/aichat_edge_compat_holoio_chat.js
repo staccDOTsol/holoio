@@ -7746,7 +7746,8 @@ async function __holoioChatIntercept(request, env, ctx) {
         __pick = __chatEntries.find((e) => /qwen4/i.test(String(e.id || "") + " " + String(e.model || ""))) || __chatEntries[__chatEntries.length - 1];
       } else {
         const __complex = __lastText.length > 80 || /\b(code|python|javascript|function|script|bug|debug|math|reason|explain|prove|algorithm|sql|json|class|api)\b/i.test(__lastText);
-        __pick = (__complex ? __chatEntries.find((e) => /qwen4/i.test(String(e.id || "") + " " + String(e.model || ""))) : __chatEntries.find((e) => /3\.5/i.test(String(e.id || "") + " " + String(e.model || "")))) || __chatEntries[0];
+        const __ablitDefault = __chatEntries.find((e) => /abliteration/i.test(String(e.id || "") + " " + String(e.model || "")));
+        __pick = (__complex ? __chatEntries.find((e) => /qwen4/i.test(String(e.id || "") + " " + String(e.model || ""))) : (__ablitDefault || __chatEntries.find((e) => /3\.5/i.test(String(e.id || "") + " " + String(e.model || ""))))) || __chatEntries[0];
       }
       entry = __pick;
       raw.__autoGraphChat = true;

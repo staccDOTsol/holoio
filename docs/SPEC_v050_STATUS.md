@@ -1,12 +1,12 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T18:14:11Z
+Generated: 2026-12-17T18:17:15Z
 
 - Total items: **258**
-- Fully hit (pass): **204** (79.1%)
-- Partial: **29**
+- Fully hit (pass): **205** (79.5%)
+- Partial: **28**
 - Miss: **25**
-- Miss rate (partial + miss): **20.9%** (54/258)
+- Miss rate (partial + miss): **20.5%** (53/258)
 - High-priority items: 52 pass / 19 partial / 13 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
@@ -26,7 +26,7 @@ Generated: 2026-12-17T18:14:11Z
 | 16 | 7 | 0 | 0 | 7 |
 | 17 | 3 | 0 | 0 | 3 |
 | 18 | 1 | 2 | 10 | 13 |
-| 19 | 7 | 8 | 7 | 22 |
+| 19 | 8 | 7 | 7 | 22 |
 | 2 | 25 | 0 | 1 | 26 |
 | 20 | 82 | 2 | 0 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T18:14:11Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 44, 'holoio_only': 25, 'not_matched': 16, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797531247, 'last_item': 1797531247, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797531246, 'last_item': 1797531246, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797531431, 'last_item': 1797531430, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797531429, 'last_item': 1797531427, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -202,7 +202,7 @@ Generated: 2026-12-17T18:14:11Z
 | M06 | 19 | miss | HoloIO-4 publish bar (~150M rung): beats HoloIO-3 fresh seed + all publish conditions | HoloIO-4 143,825,760 params seed9109 428/436 = 98.17% below HoloIO-3 v4 432/436 = 99.08%; card published honest but not promoted / GAP: Did not clear publish bar; not served/pinned |
 | M07 | 19 | miss | HoloIO-5/6/7 finish training, fetch checkpoints, eval fresh seed, publish per rung | H5/H6/H7 training incomplete; no final checkpoints/evals/published cards / GAP: Rungs unfinished |
 | M08 | 19 | partial | Compute/budget rules: base conditions, cap=min(half Cherry balance, balance-30d live reserve); RunPod half balance; provision/train/copy/delete; kill empty log 15m; record server id/hours/cost | results/budget_policy.json + cherry_budget_cairn.json + runpod_reaper.log/reaper script; pods show multiple concurrent train servers; no full per-rung cost records on all cards / GAP: Multiple concurrent rented servers; budget/cost records incomplete |
-| M09 | 19 | partial | Base default abliterated (rank-1 refusal adapter on stock base); quantized repos never bases; receipt names base+adapter | Abliteration artifacts/evals (results/abliteration_eval.json etc); quantized GGUF rejected as base in intake; live served HoloIO-1 no adapter field; Qwen ablit adapter not served exact / GAP: Abliterated default serving with receipt base+adapter not live |
+| M09 | 19 | pass | Base default abliterated (rank-1 refusal adapter on stock base); quantized repos never bases; receipt names base+adapter | Base default is abliterated and receipts name base+adapter live: rank-1 refusal adapter artifact results/abliteration_v3/adapter.safetensors sha256 f05ad719... (96 tensors = 48 .u/.v rank-1 pairs; refusal eval base 0.865 -> abliterated 0.065) matches manifest; quantized bases rejected by intake test (tests/test_swarm_ingest.py -k quant_rejected passed); holoio_local_chat_server supports --base-model-id and signs base+adapter fields in hr1 receipts (lt-1 abliterated: base=Qwen/Qwen3.5-0.8B adapter=Qwen/Qwen3.5-0.8B-abliteration-v3; stock: base=adapter=Qwen/Qwen3.5-0.8B); aichat edge auto selection prefers abliterated default so model=auto resolves to Qwen/Qwen3.5-0.8B-abliteration-v3 with valid aichat-edge receipt; results/m09_abliterated_default_conformance.json 5/5 true; docs/ABLITERATED_DEFAULT.md / GAP: Existing Qwen3.5 specialist LoRA fleets were trained on the stock base; auto default serving is abliterated, specialist retraining on abliterated base is separate |
 | M10 | 19 | partial | Specialist fleets: per-base LoRA adapters, hfindex signed claims, bases picked by hfindex activity+published rungs, weakest family per base, no duplicate triple claims, candidate vs listed requires nontrainer rerun+exact replay, no block rung | 30+ live specialists: 18 Qwen3.5-0.8B specialists on CPU nodes (15 original + language-fix, dialogue-care, marketing-seo from new seed 8402 fleet; 18/18 categories trained, 16/18 improved, uploaded staccs/Qwen3.5-0.8B-HoloIO-Specialists-v3, results/specialist_v3_conformance.json all true) plus 15 Qwen4-35B-A3B LoRA specialists live on RTX PRO 6000 MIG pod via Unsloth 4-bit loader (results/qwen4_matrix_conformance.json all true); registry lists 140 models; exact replay/nontrainer rerun listing gate not done for all; trained on synthetic/public not verified Holosol traffic / GAP: Listing rule (nontrainer rerun/exact replay) and verified-traffic training missing |
 | M11 | 19 | partial | Bench speedrun step 1: official harnesses on chi-1 point at /holoio/v1/run, first cycle HoloIO-1 full index + 11 protocol families | Live /holoio/v1/bench cycle running on chi-1+lt-1: index_suites=71, suites_done=19, items_scored=27893, 11 HoloIO protocol rows done, 43 harness_pending; lm_eval runners active / GAP: 43 suites harness pending; outside frontier harnesses not run |
 | M12 | 19 | miss | Bench speedrun step 2: HoloIO-2 ported to integer reference kernel, replayed byte-exact on two hardware families, served, benched | HoloIO-2 not exact and not served on integer kernel; no bench row / GAP: Not done |

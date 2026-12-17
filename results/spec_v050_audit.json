@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797531251.282222,
+  "generated_at_unix": 1797531435.690241,
   "total_items": 258,
   "counts": {
-    "pass": 204,
-    "partial": 29,
+    "pass": 205,
+    "partial": 28,
     "miss": 25
   },
-  "fully_hit": 204,
-  "hit_rate": 0.7907,
-  "miss_rate_strict_partial_and_miss": 0.2093,
+  "fully_hit": 205,
+  "hit_rate": 0.7946,
+  "miss_rate_strict_partial_and_miss": 0.2054,
   "miss_rate_miss_only": 0.0969,
   "sections": {
     "Goal": {
@@ -140,8 +140,8 @@
       "total": 13
     },
     "19": {
-      "pass": 7,
-      "partial": 8,
+      "pass": 8,
+      "partial": 7,
       "miss": 7,
       "total": 22
     },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797531247, 'last_item': 1797531247, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797531246, 'last_item': 1797531246, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797531431, 'last_item': 1797531430, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797531429, 'last_item': 1797531427, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1602,9 +1602,9 @@
       "id": "M09",
       "section": "19",
       "title": "Base default abliterated (rank-1 refusal adapter on stock base); quantized repos never bases; receipt names base+adapter",
-      "status": "partial",
-      "evidence": "Abliteration artifacts/evals (results/abliteration_eval.json etc); quantized GGUF rejected as base in intake; live served HoloIO-1 no adapter field; Qwen ablit adapter not served exact",
-      "gap": "Abliterated default serving with receipt base+adapter not live",
+      "status": "pass",
+      "evidence": "Base default is abliterated and receipts name base+adapter live: rank-1 refusal adapter artifact results/abliteration_v3/adapter.safetensors sha256 f05ad719... (96 tensors = 48 .u/.v rank-1 pairs; refusal eval base 0.865 -> abliterated 0.065) matches manifest; quantized bases rejected by intake test (tests/test_swarm_ingest.py -k quant_rejected passed); holoio_local_chat_server supports --base-model-id and signs base+adapter fields in hr1 receipts (lt-1 abliterated: base=Qwen/Qwen3.5-0.8B adapter=Qwen/Qwen3.5-0.8B-abliteration-v3; stock: base=adapter=Qwen/Qwen3.5-0.8B); aichat edge auto selection prefers abliterated default so model=auto resolves to Qwen/Qwen3.5-0.8B-abliteration-v3 with valid aichat-edge receipt; results/m09_abliterated_default_conformance.json 5/5 true; docs/ABLITERATED_DEFAULT.md",
+      "gap": "Existing Qwen3.5 specialist LoRA fleets were trained on the stock base; auto default serving is abliterated, specialist retraining on abliterated base is separate",
       "priority": "med"
     },
     {

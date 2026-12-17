@@ -1,0 +1,50 @@
+{
+  "schema": "holoio/m09-abliterated-default-conformance/1",
+  "generated_unix": 1797531334,
+  "checks": {
+    "rank1_abliteration_adapter_artifact_matches_manifest": true,
+    "quantized_base_rejected_by_intake": true,
+    "live_abliterated_receipt_names_base_and_adapter": true,
+    "live_stock_base_receipt_names_base_and_adapter": true,
+    "aichat_auto_default_resolves_to_abliterated": true
+  },
+  "details": {
+    "adapter": {
+      "path": "results/abliteration_v3/adapter.safetensors",
+      "sha256": "f05ad719e84aef31ebfa594e35cd10d098f9e607c06eb82f575381a9e7ab64fb",
+      "tensors": 96,
+      "u": 48,
+      "v": 48,
+      "base_refusal_rate": 0.865,
+      "abl_refusal_rate": 0.065
+    },
+    "quant_test": {
+      "ok": true,
+      "tail": "1 passed, 20 deselected in 0.10s"
+    },
+    "abliterated_receipt": {
+      "status": 200,
+      "base": "Qwen/Qwen3.5-0.8B",
+      "adapter": "Qwen/Qwen3.5-0.8B-abliteration-v3",
+      "slot": 482702545,
+      "f_version": "holo-f/1",
+      "body_ok": true,
+      "trace_root_ok": true
+    },
+    "stock_base_receipt": {
+      "status": 200,
+      "base": "Qwen/Qwen3.5-0.8B",
+      "adapter": "Qwen/Qwen3.5-0.8B",
+      "slot": 482702538,
+      "body_ok": true
+    },
+    "aichat_auto": {
+      "status": 200,
+      "resolved": "Qwen/Qwen3.5-0.8B-abliteration-v3",
+      "response_model": "Qwen/Qwen3.5-0.8B-abliteration-v3",
+      "edge_receipt_ok": true,
+      "adapter_header": "aichat-edge"
+    }
+  },
+  "all_checks_true": true
+}
