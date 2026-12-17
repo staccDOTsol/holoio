@@ -8,8 +8,14 @@ RELEASE="${HOLOIO_RELEASE_URL:-https://github.com/staccDOTsol/holoio/releases/do
 mkdir -p /workspace/models /workspace/specialists
 python3 -m pip install -q -U numpy safetensors cryptography transformers accelerate
 if [ ! -s /workspace/models/holoio3_v4.safetensors ]; then
-  curl -fL -sS --retry 5 -o /workspace/models/holoio3_v4.safetensors.part "$RELEASE/holoio3_v4.safetensors"
-  mv /workspace/models/holoio3_v4.safetensors.part /workspace/models/holoio3_v4.safetensors
+  while true; do
+    if curl -fL -sS --retry 2 --max-time 900 -o /workspace/models/holoio3_v4.safetensors.part "$RELEASE/holoio3_v4.safetensors"; then
+      mv /workspace/models/holoio3_v4.safetensors.part /workspace/models/holoio3_v4.safetensors
+      echo "[bootstrap] holoio3 checkpoint downloaded" >&2
+      break
+    fi
+    sleep 15
+  done
 fi
 if [ ! -s /workspace/models/holoio4.safetensors ]; then
   (
