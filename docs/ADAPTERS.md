@@ -144,3 +144,10 @@ OpenAI-compatible `/v1/audio/transcriptions`, `/v1/audio/translations`, `/v1/aud
 ## Streaming audio (10/10 conformance)
 
 Deepgram-style WebSocket `/v1/listen` and ElevenLabs-style `/v1/text-to-speech/{voice_id}[/stream]` + `/v1/voices` live via holoio-audio-ws.service with hr1 receipts; streaming TTS -> STT roundtrip verified. See docs/AUDIO_ENDPOINTS.md.
+
+## Signing proxy for cairn-server and bench (OR01)
+
+Service `holoio-sign-proxy.service` on lt-1 and chi-1 (`scripts/holoio_sign_proxy.py`, 127.0.0.1:17490), used by Caddy for `handle_path /cairn/*` and `@holoio_bench path /holoio/v1/bench /holoio/v1/bench/*`.
+- Non-SSE 200 responses from cairn-server (127.0.0.1:17426) and holo-gw bench (127.0.0.1:8080) get `X-Holo-Receipt` hr1 Ed25519 over exact body bytes with live finalized slot.
+- Unbounded SSE streams (`/holoio/v1/bench/events`, `/cairn/runs/{id}/stream`) pass through live without buffering and therefore have no receipt.
+- Conformance: results/all_success_receipts_conformance.json 25/25 (cairn openapi/projects/runs stats/settings, bench/cycles/series/cycle detail, registry GETs, WebRTC health, adapter utility routes). OR01 remains partial only for the unbounded pass-through SSE streams and Ollama NDJSON header-only receipts.

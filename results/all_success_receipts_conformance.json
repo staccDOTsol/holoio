@@ -1,6 +1,6 @@
 {
   "schema": "holoio/all-success-receipts-conformance/1",
-  "generated_unix": 1797509460,
+  "generated_unix": 1797509779,
   "checks": {
     "receipt_get_health_0": true,
     "receipt_get_api_tags_1": true,
@@ -18,7 +18,15 @@
     "receipt_get_holoio_openapi.json_13": true,
     "receipt_get_holoio_v1_cairns_14": true,
     "receipt_get_holoio_v1_cairns_anchor_15": true,
-    "receipt_get_holoio_rtc_health_16": true
+    "receipt_get_holoio_rtc_health_16": true,
+    "receipt_get_cairn_openapi.json_17": true,
+    "receipt_get_cairn_projects_18": true,
+    "receipt_get_cairn_runs_stats_19": true,
+    "receipt_get_cairn_settings_20": true,
+    "receipt_get_holoio_v1_bench_21": true,
+    "receipt_get_holoio_v1_bench_cycles_22": true,
+    "receipt_get_holoio_v1_bench_series_23": true,
+    "receipt_get_holoio_v1_bench_cycles_20261217T040000Z_24": true
   },
   "details": {
     "routes": {
@@ -96,13 +104,13 @@
       },
       "GET /holoio/v1/pricing #12": {
         "status": 200,
-        "bytes": 9720,
+        "bytes": 9723,
         "receipt": true,
         "adapter": "holowire-registry"
       },
       "GET /holoio/openapi.json #13": {
         "status": 200,
-        "bytes": 35909,
+        "bytes": 37497,
         "receipt": true,
         "adapter": "holowire-registry"
       },
@@ -123,6 +131,54 @@
         "bytes": 89,
         "receipt": true,
         "adapter": "holoio-webrtc"
+      },
+      "GET /cairn/openapi.json #17": {
+        "status": 200,
+        "bytes": 30786,
+        "receipt": true,
+        "adapter": "holoio-sign-proxy"
+      },
+      "GET /cairn/projects #18": {
+        "status": 200,
+        "bytes": 44937,
+        "receipt": true,
+        "adapter": "holoio-sign-proxy"
+      },
+      "GET /cairn/runs/stats #19": {
+        "status": 200,
+        "bytes": 499,
+        "receipt": true,
+        "adapter": "holoio-sign-proxy"
+      },
+      "GET /cairn/settings #20": {
+        "status": 200,
+        "bytes": 41,
+        "receipt": true,
+        "adapter": "holoio-sign-proxy"
+      },
+      "GET /holoio/v1/bench #21": {
+        "status": 200,
+        "bytes": 51671,
+        "receipt": true,
+        "adapter": "holoio-sign-proxy"
+      },
+      "GET /holoio/v1/bench/cycles #22": {
+        "status": 200,
+        "bytes": 663,
+        "receipt": true,
+        "adapter": "holoio-sign-proxy"
+      },
+      "GET /holoio/v1/bench/series #23": {
+        "status": 200,
+        "bytes": 40057,
+        "receipt": true,
+        "adapter": "holoio-sign-proxy"
+      },
+      "GET /holoio/v1/bench/cycles/20261217T040000Z #24": {
+        "status": 200,
+        "bytes": 51672,
+        "receipt": true,
+        "adapter": "holoio-sign-proxy"
       }
     }
   },

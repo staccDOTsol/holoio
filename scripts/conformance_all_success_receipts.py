@@ -66,6 +66,14 @@ def main() -> int:
         ("GET", "/holoio/v1/cairns", None, None),
         ("GET", "/holoio/v1/cairns/anchor", None, None),
         ("GET", "/holoio/rtc/health", None, None),
+        ("GET", "/cairn/openapi.json", None, None),
+        ("GET", "/cairn/projects", None, None),
+        ("GET", "/cairn/runs/stats", None, None),
+        ("GET", "/cairn/settings", None, None),
+        ("GET", "/holoio/v1/bench", None, None),
+        ("GET", "/holoio/v1/bench/cycles", None, None),
+        ("GET", "/holoio/v1/bench/series", None, None),
+        ("GET", "/holoio/v1/bench/cycles/20261217T040000Z", None, None),
     ]
     results = {}
     for i, (m, p, body, hdrs) in enumerate(cases):

@@ -1,7 +1,7 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797509695.788069,
+  "generated_at_unix": 1797509813.5668612,
   "total_items": 258,
   "counts": {
     "pass": 182,
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797509691, 'last_item': 1797509691, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797509692, 'last_item': 1797509690, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797509810, 'last_item': 1797509809, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797509808, 'last_item': 1797509808, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -2081,7 +2081,7 @@
       "title": "Organ: hr1 receipt on every success, on every adapter and transport",
       "status": "partial",
       "evidence": "Every adapter HTTP 200 success is auto-signed with an Ed25519 hr1 X-Holo-Receipt over exact body bytes (_send auto-signer) and every adapter/transport path verified: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens + Live WS transcript, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket transcript receipt, WebRTC DataChannel transcript receipt, Vercel AI SDK streams, gRPC Chat/ChatStream/Embed canonical payload + trailing metadata receipts, MCP 2026-07-28 responses, embeddings/rerank, Cohere chat, provider aliases, Azure, Bedrock Converse/ConverseStream, Vertex, Gemini Files, A2A/AG-UI/ACP, HF Inference, moderation/input, read-only utility routes (health, api/tags, files lists, mcp spans/card, agent cards, ACP initialize/session/new, A2A tasks/get) verified in results/all_success_receipts_conformance.json 11/11 (results/*_conformance.json)",
-      "gap": "All SSE streams carry the uniform final in-stream receipt event; holowire registry GET routes (/v1/models, pricing, cairns, openapi) and WebRTC /holoio/rtc/health and ping/pong now also carry hr1 receipts; remaining unsigned: cairn-server /cairn/* and holo-gw /holoio/v1/bench* (separate services)",
+      "gap": "All adapter SSE streams carry the uniform final in-stream receipt event; holowire registry GET routes, WebRTC health/pong, and via holoio-sign-proxy all non-SSE cairn-server /cairn/* and holo-gw /holoio/v1/bench* JSON routes carry hr1 receipts (results/all_success_receipts_conformance.json 25/25); remaining gap: unbounded pass-through SSE streams /holoio/v1/bench/events and /cairn/runs/{id}/stream forward live without a receipt (buffering them would break live streaming), plus Ollama NDJSON streams carry header receipts only",
       "priority": "high"
     },
     {
