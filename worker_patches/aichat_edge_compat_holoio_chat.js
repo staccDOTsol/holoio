@@ -7443,7 +7443,8 @@ async function __holoioMergeModels(buf) {
       seen.add(e.id);
       __holoioModels.push({
         id: e.id, object: "model", owned_by: "holoio", source: "holoio", holoio_id: e.holoio_id || e.id,
-        model_sha: e.model_sha || null, domain: e.domain || null, endpoint: e.endpoint || null,
+        model: e.model || null, model_sha: e.model_sha || null, domain: e.domain || null, endpoint: e.endpoint || null,
+        helper: Boolean(e.helper || /helper/.test(String(e.domain || "")) || String(e.model || "").indexOf("cloudflare/") === 0),
         listed: true, canonical: false, available: true, self_run: true, default_source: "holoio",
         manifest_slot: e.manifest_slot || meta.slot || null
       });
@@ -7562,7 +7563,71 @@ async function __holoioChatIntercept(request, env, ctx) {
   const __chatRoutes = new Set(["/v1/chat/completions", "/chat/completions", "/openrouter/v1/chat/completions", "/api/v1/chat/completions"]);
   if (!__holoioLooksLikeTask(raw)) {
     if (__chatRoutes.has(route)) {
-      return __holoioChatError(route, 422, "no_holoio_chat_model", "No conversational HoloIO model is in the graph yet. HoloIO-1 and HoloIO-2 are byte-protocol models: send task hex or JSON {task, src_hex}. No outside AI fallback is used.", requested);
+      let __hSess = { present: false, ok: false };
+      try { __hSess = await checkHolosolSession(request, null, env); } catch (e) { __hSess = { present: false, ok: false }; }
+      if (__hSess && __hSess.unavailable) return unavailable();
+      if (!__hSess || !__hSess.ok) {
+        return __holoioChatError(route, 402, "payment_required", (__hSess && __hSess.present && __hSess.error) || "Prepaid key required: 2 credits per reply. Add credits in Account & credits.", requested);
+      }
+      const __isHelper = Boolean(entry.helper || /helper/.test(String(entry.domain || "")) || String(entry.model || "").indexOf("cloudflare/") === 0);
+      const __providerModel = String(entry.model || "").replace(/^cloudflare\//, "");
+      if (!__isHelper || !__providerModel || !env?.AI) {
+        return __holoioChatError(route, 422, "no_holoio_chat_model", "Model is not a graph-listed chat helper. Send task hex or JSON {task, src_hex}. No hidden fallback is used.", requested);
+      }
+      const __rawMsgs = Array.isArray(raw.messages) ? raw.messages : [];
+      let __vText = "", __vImages = [];
+      for (let __vi = __rawMsgs.length - 1; __vi >= 0; __vi--) {
+        const __mm = __rawMsgs[__vi];
+        if (!__mm || __mm.role !== "user" || !Array.isArray(__mm.content)) continue;
+        const __imgs = __mm.content.filter((p) => p && (p.type === "image_url" || p.type === "image")).map((p) => (p.image_url && p.image_url.url) || p.url || p.data || "").filter(Boolean);
+        if (__imgs.length) { __vImages = __imgs; __vText = __mm.content.map((p) => (p && typeof p.text === "string") ? p.text : "").join(" ").trim(); break; }
+      }
+      const __consume = async (headers) => {
+        try {
+          const hk = extractHolosolSessionToken(request, null);
+          const cres = await env.HOLOSOL_BILLING.consume(hk.token, false);
+          if (!cres.valid || cres.charged !== 2) return null;
+          await __holoRecordPaidCall(0.0001, entry.id, "aichat edge", "stacc", "prepay_credits");
+          headers.set("X-Aichat-Rail", "holosol_prepaid_key");
+          headers.set("X-Holosol-Credits-Charged", "2");
+          if (cres.remaining !== undefined) headers.set("X-Holosol-Credits-Remaining", String(cres.remaining));
+          headers.set("X-Holoio-Helper", entry.id + " (" + __providerModel + ")");
+          return headers;
+        } catch (e) { return null; }
+      };
+      if (__vImages.length) {
+        let out = "", err = "";
+        try {
+          const vr = await env.AI.run(__providerModel, { messages: [{ role: "user", content: [{ type: "text", text: __vText || "Describe this image." }, { type: "image_url", image_url: { url: __vImages[0] } }] }], max_tokens: 512 });
+          out = typeof vr === "string" ? vr : (vr && (vr.response || vr.description || vr.text || (vr.choices && vr.choices[0] && vr.choices[0].message && vr.choices[0].message.content))) || "";
+          if (!out && vr) out = JSON.stringify(vr).slice(0, 200);
+        } catch (e) { err = String(e && e.message || e); }
+        if (!out.trim()) return __holoioChatError(route, 503, "helper_unavailable", "Graph helper unavailable: " + (err || "empty response"), entry.id);
+        const chunk = { id: "chatcmpl-" + crypto.randomUUID(), object: "chat.completion.chunk", created: Math.floor(Date.now() / 1000), model: __providerModel, choices: [{ index: 0, delta: { role: "assistant", content: out.trim() }, finish_reason: "stop" }] };
+        const body = "data: " + JSON.stringify(chunk) + "\n\ndata: [DONE]\n\n";
+        const hdrs = new Headers({ "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", "X-Aichat-Resolved-Model": __providerModel, "access-control-allow-origin": "*", "access-control-expose-headers": "X-Aichat-Resolved-Model,X-Holoio-Helper,X-Aichat-Rail,X-Holosol-Credits-Remaining" });
+        const charged = await __consume(hdrs);
+        if (!charged) return __holoioChatError(route, 402, "insufficient_balance", "Check your key balance at /api/v1/key.", entry.id);
+        return new Response(body, { status: 200, headers: charged });
+      }
+      const qMsgs = [];
+      for (const m of __rawMsgs) {
+        if (!m || typeof m !== "object") continue;
+        let c = m.content;
+        if (Array.isArray(c)) c = c.map((x) => (x && typeof x === "object" && typeof x.text === "string") ? x.text : "").join(" ").trim();
+        if (typeof c !== "string" || !c.trim()) continue;
+        qMsgs.push({ role: m.role === "assistant" ? "assistant" : "user", content: c });
+      }
+      try {
+        const stream = await env.AI.run(__providerModel, { messages: [{ role: "system", content: "Answer directly and concisely." }, ...qMsgs.slice(-8)], max_tokens: Math.min(512, Math.max(1, Number(raw.max_tokens) || 512)), stream: true });
+        if (!(stream instanceof ReadableStream)) return __holoioChatError(route, 503, "helper_unavailable", "Graph helper returned no stream.", entry.id);
+        const hdrs = new Headers({ "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", "X-Aichat-Resolved-Model": __providerModel, "access-control-allow-origin": "*", "access-control-expose-headers": "X-Aichat-Resolved-Model,X-Holoio-Helper,X-Aichat-Rail,X-Holosol-Credits-Remaining" });
+        const charged = await __consume(hdrs);
+        if (!charged) { stream.cancel().catch(() => {}); return __holoioChatError(route, 402, "insufficient_balance", "Check your key balance at /api/v1/key.", entry.id); }
+        return new Response(openAIStream(stream, null), { status: 200, headers: charged });
+      } catch (e) {
+        return __holoioChatError(route, 503, "helper_unavailable", "Graph helper unavailable: " + String(e && e.message || e), entry.id);
+      }
     }
     return null;
   }
