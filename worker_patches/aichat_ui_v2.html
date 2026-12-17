@@ -613,7 +613,7 @@ a { color: var(--accent-2); }
         </div>
       </div>
     </details>
-    <div class="acct-note">Prepaid keys share one balance across Holosol RPC and aichat.fyi. Payments never change trust or routing. Chat modes use graph-listed HoloIO helpers (holoio-chat, holoio-vision); holoio-1/2 are byte-protocol receipt models. Wallet top-ups: x402 upto on EVM chains and x402 exact on Solana. Self-run, not canonical.</div>
+    <div class="acct-note">Prepaid keys share one balance across Holosol RPC and aichat.fyi. With a key connected, Auto/Fast/Cheap and protocol calls charge 2 credits per reply and create a paid obligation; Free mode stays free. Payments never change trust or routing. Chat modes use graph-listed HoloIO helpers (holoio-chat, holoio-vision); holoio-1/2 are byte-protocol receipt models. Wallet top-ups: x402 upto on EVM chains and x402 exact on Solana. Self-run, not canonical.</div>
   </div>
 </div>
 
@@ -896,23 +896,25 @@ a { color: var(--accent-2); }
     $("sideAccountTitle").textContent = chatKey ? "Paid key" : "Free chat";
     $("sideAccountSub").textContent = chatKey ? ((credits === null ? "Checking..." : credits.toLocaleString("en-US") + " credits left") + " - optional API key") : "HoloIO router - free chat";
     if (busy) return;
-    if (mode === "auto") hintEl.textContent = "Auto: HoloIO router chat helper. Free.";
-    else if (mode === "fast") hintEl.textContent = "Fast: HoloIO router chat helper. Free.";
-    else if (mode === "cheap") hintEl.textContent = "Cheap: HoloIO graph chat helper, 2 credits per reply.";
-    else if (mode === "free") hintEl.textContent = "Free: HoloIO router chat helper. No account needed.";
+    var paidHint = chatKey ? "2 credits per reply." : "Free.";
+    if (mode === "auto") hintEl.textContent = "Auto: HoloIO graph chat helper. " + paidHint;
+    else if (mode === "fast") hintEl.textContent = "Fast: HoloIO graph chat helper. " + paidHint;
+    else if (mode === "cheap") hintEl.textContent = chatKey ? "Cheap: HoloIO graph chat helper, 2 credits per reply." : "Cheap needs a key. Free chat is still available.";
+    else if (mode === "free") hintEl.textContent = "Free: HoloIO graph chat helper. Always free, key not charged.";
     else if (mode.indexOf("model:") === 0) {
       var id = mode.slice(6);
       hintEl.textContent = "HoloIO " + id + ": byte task model with signed receipt (task hex or JSON). Plain chat routes to the HoloIO chat helper." + (chatKey ? " Paid key: 2 credits per reply." : " Free.");
     }
+    if (typeof renderModelSheet === "function") renderModelSheet();
   }
   function renderModelSheet() {
     var modeWrap = $("modeOptions");
     modeWrap.replaceChildren();
     var modes = [
-      { id: "auto", icon: "A", title: "Auto", desc: "HoloIO router chat helper. Free.", tag: "Recommended" },
-      { id: "fast", icon: "F", title: "Fast", desc: "HoloIO router chat helper. Free.", tag: "Free" },
-      { id: "cheap", icon: "$", title: "Cheap", desc: "2 credits per reply. Needs key.", tag: "2 credits" },
-      { id: "free", icon: "0", title: "Free", desc: "Free chat, no account.", tag: "Free" }
+      { id: "auto", icon: "A", title: "Auto", desc: chatKey ? "HoloIO graph chat helper. 2 credits per reply." : "HoloIO graph chat helper. Free.", tag: chatKey ? "2 credits" : "Recommended" },
+      { id: "fast", icon: "F", title: "Fast", desc: chatKey ? "HoloIO graph chat helper. 2 credits per reply." : "HoloIO graph chat helper. Free.", tag: chatKey ? "2 credits" : "Free" },
+      { id: "cheap", icon: "$", title: "Cheap", desc: "2 credits per reply. Needs key.", tag: chatKey ? "Key ready" : "Needs key" },
+      { id: "free", icon: "0", title: "Free", desc: "Always free. Key is not charged.", tag: "Free" }
     ];
     modes.forEach(function (m) {
       var b = document.createElement("button");
@@ -1360,17 +1362,25 @@ a { color: var(--accent-2); }
   }
 
   function pickRequestSpec(conv, regen) {
-    if (mode === "cheap") {
-      if (!chatKey) return { kind: "need_key" };
+    if (mode === "free") return { kind: "chat", model: "holoio-chat" };
+    if (mode === "auto" || mode === "fast" || mode === "cheap") {
+      if (mode === "cheap" && !chatKey) return { kind: "need_key" };
+      if (!chatKey) return { kind: "chat", model: "holoio-chat" };
       if (credits !== null && credits < 2) return { kind: "no_credits" };
       return { kind: "chat-paid", model: "holoio-chat" };
     }
     if (mode.indexOf("model:") === 0) {
       var mid = mode.slice(6);
-      if (mid === "holoio-chat" || mid === "holoio-vision") return { kind: "chat", model: mid };
+      if (mid === "holoio-chat" || mid === "holoio-vision") {
+        if (!chatKey) return { kind: "chat", model: mid };
+        if (credits !== null && credits < 2) return { kind: "no_credits" };
+        return { kind: "chat-paid", model: mid };
+      }
       if (/^holoio/i.test(mid) && holoModels.some(function (m) { return m.id === mid; })) return { kind: "holoio", model: mid };
     }
-    return { kind: "chat", model: "holoio-chat" };
+    if (!chatKey) return { kind: "chat", model: "holoio-chat" };
+    if (credits !== null && credits < 2) return { kind: "no_credits" };
+    return { kind: "chat-paid", model: "holoio-chat" };
   }
 
   function doRequest(spec, conv, msg, msgIndex, triedFallback) {
@@ -1538,7 +1548,7 @@ a { color: var(--accent-2); }
   function refreshAccountUI() {
     $("acctTier").textContent = chatKey ? "Prepaid key" : "Free chat";
     $("acctCredits").textContent = chatKey ? (credits === null ? "Checking" : credits.toLocaleString("en-US") + " credits") : "Free";
-    $("acctSub").textContent = chatKey ? "Key connected. Credits update from the shared Holosol balance." : "Auto, Fast and Free are free. Cheap uses 2 credits per reply. Pick a pack to add credits.";
+    $("acctSub").textContent = chatKey ? "Key connected. Credits update from the shared Holosol balance." : "With a key connected Auto, Fast, Cheap and protocol calls charge 2 credits per reply; Free mode never charges. Pick a pack to add credits.";
     $("keyConnected").hidden = !chatKey;
     $("keyConnect").hidden = !!chatKey;
     updatePills();
