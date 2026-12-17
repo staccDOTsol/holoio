@@ -1,0 +1,163 @@
+{
+  "schema": "holoio/hf-evidence-sync/1",
+  "generated_unix": 1797503564,
+  "repos": {
+    "staccs/HoloIO-1": {
+      "type": "model",
+      "files": [
+        {
+          "path": "evidence/SPEC_v050_STATUS.md",
+          "ok": true,
+          "commit": "15a64fbb8bcaa470c2d82df55aa9405f734446ff"
+        },
+        {
+          "path": "evidence/spec_v050_audit.json",
+          "ok": true,
+          "commit": "cc3a14f175e545704335a8dc539e238f86c87365"
+        },
+        {
+          "path": "evidence/cairn_research_batch_002.json",
+          "ok": true,
+          "commit": "d31afa037bbae9cd21b9f4aeedf4bab2ddbfa636"
+        },
+        {
+          "path": "evidence/bench_index_cairn.json",
+          "ok": true,
+          "commit": "f5d698ac2463d90344eaf317f06b7210c47b118c"
+        },
+        {
+          "path": "evidence/bench_index_source_check.json",
+          "ok": true,
+          "commit": "dbb7d727c8b40900b96e21dab17917f9c7a5aede"
+        }
+      ]
+    },
+    "staccs/HoloIO-2": {
+      "type": "model",
+      "files": [
+        {
+          "path": "evidence/SPEC_v050_STATUS.md",
+          "ok": true,
+          "commit": "a1780adc64b820edaae84e163f20101f7466d46c"
+        },
+        {
+          "path": "evidence/spec_v050_audit.json",
+          "ok": true,
+          "commit": "93bd0b438bd5ee0f77cf26f2ba422ba19d4f7cde"
+        },
+        {
+          "path": "evidence/cairn_research_batch_002.json",
+          "ok": true,
+          "commit": "2873683b8dc1b3b26f35b74a706828d14aac44ce"
+        },
+        {
+          "path": "evidence/bench_index_cairn.json",
+          "ok": true,
+          "commit": "0a7eb9dbb404054f7d7043bed329078ab19fccb4"
+        },
+        {
+          "path": "evidence/bench_index_source_check.json",
+          "ok": true,
+          "commit": "2d3c298340e7b9bd36f7be9ca4e2fbf1e63c4cd8"
+        }
+      ]
+    },
+    "staccs/HoloIO-3": {
+      "type": "model",
+      "files": [
+        {
+          "path": "evidence/SPEC_v050_STATUS.md",
+          "ok": true,
+          "commit": "14aaa1f2c5e4ecce47327d288fba15c6b7a500c3"
+        },
+        {
+          "path": "evidence/spec_v050_audit.json",
+          "ok": true,
+          "commit": "1cfeb90f8e949fb6bdee37ac6cd358820289b9ff"
+        },
+        {
+          "path": "evidence/cairn_research_batch_002.json",
+          "ok": true,
+          "commit": "01132f9ad8992a6446e97c4516a5774e51a4ff27"
+        },
+        {
+          "path": "evidence/bench_index_cairn.json",
+          "ok": true,
+          "commit": "2acb9ca61cbaf7476185fc8335bd78193dbf2b9d"
+        },
+        {
+          "path": "evidence/bench_index_source_check.json",
+          "ok": true,
+          "commit": "2ae6f0ffc9700e9662187bfaee47039f3579d354"
+        }
+      ]
+    },
+    "staccs/HoloIO-4": {
+      "type": "model",
+      "files": [
+        {
+          "path": "evidence/SPEC_v050_STATUS.md",
+          "ok": true,
+          "commit": "72952ff823ebc9a3e58bfd379b47548ac930b4e1"
+        },
+        {
+          "path": "evidence/spec_v050_audit.json",
+          "ok": true,
+          "commit": "2ac2794d05db7e23e72848a231757260a6646155"
+        },
+        {
+          "path": "evidence/cairn_research_batch_002.json",
+          "ok": true,
+          "commit": "bbb09e5d949bfdefd5b9acadc17eb3a32cd0268b"
+        },
+        {
+          "path": "evidence/bench_index_cairn.json",
+          "ok": true,
+          "commit": "7abcf23d15fcc036ccf3783ff2c05f415d5b2edd"
+        },
+        {
+          "path": "evidence/bench_index_source_check.json",
+          "ok": true,
+          "commit": "ad4173c34d851eefdf63f649c867bb18545f19dd"
+        }
+      ]
+    },
+    "staccs/holoio-cairns": {
+      "type": "dataset",
+      "files": [
+        {
+          "path": "evidence/SPEC_v050_STATUS.md",
+          "ok": true,
+          "commit": "de897170bdcd1d4887956e032b16f53603dd9ddf"
+        },
+        {
+          "path": "evidence/spec_v050_audit.json",
+          "ok": true,
+          "commit": "40086d2c6ea37aa17fe4653236f446c081ba608a"
+        },
+        {
+          "path": "evidence/cairn_research_batch_002.json",
+          "ok": true,
+          "commit": "b53028c704189ae1be6f479eac490815968fb7a6"
+        },
+        {
+          "path": "evidence/bench_index_cairn.json",
+          "ok": true,
+          "commit": "c2688813b5cb5dff8092a4959c7989dffae27323"
+        },
+        {
+          "path": "evidence/bench_index_source_check.json",
+          "ok": true,
+          "commit": "7288ee418c3c99a0aec4cdf9e2334a0dc1c751c7"
+        }
+      ]
+    }
+  },
+  "files": [
+    "evidence/SPEC_v050_STATUS.md",
+    "evidence/spec_v050_audit.json",
+    "evidence/cairn_research_batch_002.json",
+    "evidence/bench_index_cairn.json",
+    "evidence/bench_index_source_check.json"
+  ]
+}

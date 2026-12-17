@@ -1,13 +1,13 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T10:32:40Z
+Generated: 2026-12-17T10:37:06Z
 
 - Total items: **258**
-- Fully hit (pass): **116** (45.0%)
-- Partial: **57**
+- Fully hit (pass): **119** (46.1%)
+- Partial: **54**
 - Miss: **85**
-- Miss rate (partial + miss): **55.0%** (142/258)
-- High-priority items: 34 pass / 25 partial / 25 miss
+- Miss rate (partial + miss): **53.9%** (139/258)
+- High-priority items: 35 pass / 24 partial / 25 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
 ## By section
@@ -22,13 +22,13 @@ Generated: 2026-12-17T10:32:40Z
 | 12 | 3 | 3 | 3 | 9 |
 | 13 | 3 | 5 | 0 | 8 |
 | 14 | 4 | 2 | 0 | 6 |
-| 15 | 4 | 2 | 1 | 7 |
+| 15 | 5 | 1 | 1 | 7 |
 | 16 | 7 | 0 | 0 | 7 |
 | 17 | 3 | 0 | 0 | 3 |
 | 18 | 1 | 2 | 10 | 13 |
 | 19 | 5 | 9 | 8 | 22 |
 | 2 | 24 | 0 | 2 | 26 |
-| 20 | 16 | 19 | 49 | 84 |
+| 20 | 18 | 17 | 49 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
 | 4 | 1 | 0 | 2 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T10:32:40Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=71, rows=71, counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797503555, 'last_item': 1797503555, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797503556, 'last_item': 1797503556, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797503823, 'last_item': 1797503821, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797503823, 'last_item': 1797503822, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -168,7 +168,7 @@ Generated: 2026-12-17T10:32:40Z
 | D02 | 15.2 | pass | Live item 2: receipts appear in an anchored cairn batch within one window | results/deployment_checklist.json item2 anchored_batch true; results/live_anchored_cairn_batch.json |
 | D03 | 15.3 | pass | Live item 3: spot-check audits fire at configured p_audit on live receipts | results/live_spotcheck_audits.json all_audits_passed true (2 high-value receipts audited p_audit=0.10 pass; 4 gateway receipts p_audit=0.01 0 audited); first-party auditor only / GAP: First-party auditor; outside verifier remains missing |
 | D04 | 15.4 | pass | Live item 4: offline simulations never count toward live checklist | results/deployment_checklist.json item_4_offline_sims_excluded true |
-| D05 | 15.5 | partial | Live item 5: HF cards and GitHub repo pushed after every gate change so public record matches gate file | results/deployment_checklist.json item_5 true and results/hf_cards_published.json; but recent runtime/gate-relevant changes (Cairn run API, worker patch) not mirrored to HF cards / GAP: Not updated after latest gate-relevant changes |
+| D05 | 15.5 | pass | Live item 5: HF cards and GitHub repo pushed after every gate change so public record matches gate file | results/hf_evidence_sync.json: 5 evidence files uploaded to staccs/HoloIO-1, HoloIO-2, HoloIO-3, HoloIO-4 and staccs/holoio-cairns (25/25 ok), GitHub pushed at fd0686a |
 | D06 | 15.6 | partial | No operator side: every role (gateway, anchorer, cairn relay, vault crank, verifier, auditor) permissionless; two RPC witnesses not both party; day-one only Stacc keys is fact not role | Permissions: registry accepts any signed cairn, any anchorer; day one only Stacc keys active; live audits first-party auditor; no vault crank/outside verifier / GAP: All live roles effectively Stacc-operated; no outside verifier |
 | D07 | 15.1 | miss | Routed call receipt (after 2.9 ships) adds manifest, f version, seed and trace root | HoloIO-1 live receipt has model/input/output/body/slot/f but no manifest/seed/trace_root; aichat receipts HMAC no trace / GAP: Routed receipt fields missing live |
 | X01 | 16 | pass | Complexity pass table and five scaling fixes documented with costs | SPEC.md §16 table; results/complexity_bench.json 46/46 |
@@ -216,7 +216,7 @@ Generated: 2026-12-17T10:32:40Z
 | M20 | 19 | pass | Per-result publish (not cycle end): signed result published when scored; /holoio/v1/bench and holoio.app/bench show running totals per row with SSE/poll feed | Live rpc.holosol.xyz/holoio/v1/bench 200 schema with running totals per row (items_scored/items_total/status running); holoio.app/bench 200; site Bench.tsx polls and has failed-items drilldown / GAP: Cycle running totals present; SSE endpoint not independently verified |
 | M21 | 19 | miss | Any MIME in/any MIME out: pinned deterministic pre/post processors (OCR/layout/ASR/PDF/table/code exec) hashed in receipt; multimodal+audio rows open; non-replay stages bench-only | No pre/post processor pipeline, no MIME adapters, no OCR/ASR/image/table stages, no stage hash in receipt / GAP: Entire MIME pipeline missing |
 | M22 | 19 | partial | Never parked: no HoloIO lane pauses for other projects; spare capacity only; ladder never pauses for launch work | No explicit pause found; but H5/H6/H7 concurrent + incomplete and bench pending; operational rule not verified by monitoring / GAP: Not monitored/evidenced |
-| IO01 | 20 Chat | partial | OpenAI Chat Completions: /v1/chat/completions, /v1/completions, /v1/models; SSE data chunks + [DONE]; hr1 receipt; official SDK conformance | aichat.fyi /v1/chat/completions + /v1/models + streaming live; /v1/completions 404; receipts HMAC not hr1 Ed25519; no official SDK conformance row / GAP: /v1/completions missing; receipt not hr1; SDK conformance not run |
+| IO01 | 20 Chat | pass | OpenAI Chat Completions: /v1/chat/completions, /v1/completions, /v1/models; SSE data chunks + [DONE]; hr1 receipt; official SDK conformance | Live OpenAI adapter at https://rpc.holosol.xyz/v1/chat/completions + /v1/completions (+ registry /v1/models): official openai 3.72.0 SDK chat, streaming chat, completions and models.list pass; SSE data chunks + [DONE]; Ed25519 hr1 X-Holo-Receipt verified against pinned holo-gw pubkey and exact response body bytes (results/openai_adapter_conformance.json 10/10 checks true) |
 | IO02 | 20 Chat | miss | OpenAI Responses /v1/responses (input items, tools, reasoning, background) typed SSE events | aichat /v1/responses returned 402 to empty probe; no adapter/conformance / GAP: Not built |
 | IO03 | 20 Chat | miss | OpenAI Realtime WebSocket/WebRTC sessions audio frames | No WebRTC/Realtime adapter / GAP: Not built |
 | IO04 | 20 Chat | miss | Anthropic Messages /v1/messages, count_tokens, batches; full SSE event set | No Anthropic Messages adapter; aichat /v1/messages 402 probe not implemented / GAP: Not built |
@@ -262,7 +262,7 @@ Generated: 2026-12-17T10:32:40Z
 | OR05 | 20 20.1 | miss | Organ: NDJSON framing | No NDJSON |
 | OR06 | 20 20.1 | miss | Organ: gRPC transport | No gRPC |
 | OR07 | 20 20.1 | miss | Organ: Vercel AI SDK data stream | Not built |
-| OR08 | 20 20.1 | partial | Organ: OpenAI Chat Completions shape | aichat OpenAI-like /v1/chat/completions + /v1/models + SSE / GAP: No /v1/completions; HMAC receipt; SDK conformance missing |
+| OR08 | 20 20.1 | pass | Organ: OpenAI Chat Completions shape | Organ OpenAI Chat Completions shape live via holoio_openai_adapter.service on lt-1 (port 17430, Caddy /v1/chat/completions + /v1/completions), official OpenAI SDK conformance and hr1 Ed25519 receipt verified (results/openai_adapter_conformance.json) |
 | OR09 | 20 20.1 | miss | Organ: Open Responses spec adapter | Not built |
 | OR10 | 20 20.1 | miss | Organ: Anthropic Messages full SSE event set | Not built |
 | OR11 | 20 20.1 | miss | Organ: JSON Schema 2020-12 + grammar-constrained output greedy | Not built (structured-output specialist is not constrained decoder) |

@@ -1,0 +1,89 @@
+{
+  "schema": "holoio/openai-adapter-conformance/1",
+  "generated_unix": 1797503790,
+  "checks": {
+    "raw_chat_200_shape": true,
+    "raw_chat_receipt_ed25519_body": true,
+    "raw_completions_200_shape": true,
+    "raw_completions_receipt_ed25519_body": true,
+    "raw_chat_stream_sse": true,
+    "raw_chat_stream_receipt": true,
+    "sdk_chat_ok": true,
+    "sdk_chat_stream_ok": true,
+    "sdk_completions_ok": true,
+    "sdk_models_ok": true
+  },
+  "raw_chat": {
+    "status": 200,
+    "model": "holowire-qwen3.5-9b",
+    "content": "Hello",
+    "receipt": {
+      "ok": true,
+      "sig_ok": true,
+      "kid": "holo-gw",
+      "body_ok": true,
+      "slot": 482574337,
+      "model_sha": "295dc7f459c9796cdfc1194c920a69a4b38414c4835e89cd4915d074118512e1",
+      "f": "holo-f/1",
+      "v": "holo/receipt/1",
+      "body_sha": "888c042eb8da3066d71a504f4d649e3d07bb6864f18c4d7140116e0a90d50626"
+    }
+  },
+  "raw_completions": {
+    "status": 200,
+    "model": "holowire-qwen3.5-9b",
+    "text": "hello",
+    "receipt": {
+      "ok": true,
+      "sig_ok": true,
+      "kid": "holo-gw",
+      "body_ok": true,
+      "slot": 482574373,
+      "model_sha": "295dc7f459c9796cdfc1194c920a69a4b38414c4835e89cd4915d074118512e1",
+      "f": "holo-f/1",
+      "v": "holo/receipt/1",
+      "body_sha": "6f14423c5512b8fbc4e9b5607bf44230102eb72a5d2751df6e836455be151c41"
+    }
+  },
+  "raw_chat_stream": {
+    "status": 200,
+    "content_type": "text/event-stream; charset=utf-8",
+    "ends_done": true,
+    "has_stop": true,
+    "receipt": {
+      "ok": true,
+      "sig_ok": true,
+      "kid": "holo-gw",
+      "body_ok": true,
+      "slot": 482574373,
+      "model_sha": "295dc7f459c9796cdfc1194c920a69a4b38414c4835e89cd4915d074118512e1",
+      "f": "holo-f/1",
+      "v": "holo/receipt/1",
+      "body_sha": "2beca2813c9ae9c45d6943e49051724fa07ad310b7079aea5ad86700e0862844"
+    },
+    "bytes": 499
+  },
+  "sdk_chat": {
+    "id": "chatcmpl-29abfc81930045eb9f77b3e1",
+    "model": "holowire-qwen3.5-9b",
+    "content": "Hello"
+  },
+  "sdk_chat_stream": {
+    "content": "Hello",
+    "finish_reason": "stop"
+  },
+  "sdk_completions": {
+    "id": "cmpl-b636087b849a486aa9e2eddd",
+    "model": "holowire-qwen3.5-9b",
+    "text": "hello"
+  },
+  "sdk_models": {
+    "count": 37,
+    "first": [
+      "holoio-2",
+      "holoio-3",
+      "holoio-4"
+    ]
+  },
+  "all_checks_true": true
+}

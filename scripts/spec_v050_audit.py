@@ -610,6 +610,9 @@ CORRECTIONS = {
     "M15": ("pass", "docs/bench_index.json has dated entries including live_cycle_snapshot 20261217T040000Z; holo/cairn/1 result cairn posted for bench index sha256 4fb23795... (results/bench_index_cairn.json)", ""),
     "G05": ("pass", "docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json)", ""),
     "OR22": ("pass", "Live OpenAPI 3.1 JSON at https://rpc.holosol.xyz/holoio/openapi.json with 40 paths covering HoloIO gateway, protocol cairns, Cairn engine and run API routes, discovery and health; deployed on lt-1/chi-1", ""),
+    "IO01": ("pass", "Live OpenAI adapter at https://rpc.holosol.xyz/v1/chat/completions + /v1/completions (+ registry /v1/models): official openai 3.72.0 SDK chat, streaming chat, completions and models.list pass; SSE data chunks + [DONE]; Ed25519 hr1 X-Holo-Receipt verified against pinned holo-gw pubkey and exact response body bytes (results/openai_adapter_conformance.json 10/10 checks true)", ""),
+    "OR08": ("pass", "Organ OpenAI Chat Completions shape live via holoio_openai_adapter.service on lt-1 (port 17430, Caddy /v1/chat/completions + /v1/completions), official OpenAI SDK conformance and hr1 Ed25519 receipt verified (results/openai_adapter_conformance.json)", ""),
+    "D05": ("pass", "results/hf_evidence_sync.json: 5 evidence files uploaded to staccs/HoloIO-1, HoloIO-2, HoloIO-3, HoloIO-4 and staccs/holoio-cairns (25/25 ok), GitHub pushed at fd0686a", ""),
 }
 
 

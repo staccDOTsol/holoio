@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797503560.3732321,
+  "generated_at_unix": 1797503826.627466,
   "total_items": 258,
   "counts": {
-    "pass": 116,
-    "partial": 57,
+    "pass": 119,
+    "partial": 54,
     "miss": 85
   },
-  "fully_hit": 116,
-  "hit_rate": 0.4496,
-  "miss_rate_strict_partial_and_miss": 0.5504,
+  "fully_hit": 119,
+  "hit_rate": 0.4612,
+  "miss_rate_strict_partial_and_miss": 0.5388,
   "miss_rate_miss_only": 0.3295,
   "sections": {
     "Goal": {
@@ -116,8 +116,8 @@
       "total": 6
     },
     "15": {
-      "pass": 4,
-      "partial": 2,
+      "pass": 5,
+      "partial": 1,
       "miss": 1,
       "total": 7
     },
@@ -146,15 +146,15 @@
       "total": 22
     },
     "20": {
-      "pass": 16,
-      "partial": 19,
+      "pass": 18,
+      "partial": 17,
       "miss": 49,
       "total": 84
     }
   },
   "high_priority": {
-    "pass": 34,
-    "partial": 25,
+    "pass": 35,
+    "partial": 24,
     "miss": 25
   },
   "items": [
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797503555, 'last_item': 1797503555, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797503556, 'last_item': 1797503556, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797503823, 'last_item': 1797503821, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797503823, 'last_item': 1797503822, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1296,9 +1296,9 @@
       "id": "D05",
       "section": "15.5",
       "title": "Live item 5: HF cards and GitHub repo pushed after every gate change so public record matches gate file",
-      "status": "partial",
-      "evidence": "results/deployment_checklist.json item_5 true and results/hf_cards_published.json; but recent runtime/gate-relevant changes (Cairn run API, worker patch) not mirrored to HF cards",
-      "gap": "Not updated after latest gate-relevant changes",
+      "status": "pass",
+      "evidence": "results/hf_evidence_sync.json: 5 evidence files uploaded to staccs/HoloIO-1, HoloIO-2, HoloIO-3, HoloIO-4 and staccs/holoio-cairns (25/25 ok), GitHub pushed at fd0686a",
+      "gap": "",
       "priority": "med"
     },
     {
@@ -1728,9 +1728,9 @@
       "id": "IO01",
       "section": "20 Chat",
       "title": "OpenAI Chat Completions: /v1/chat/completions, /v1/completions, /v1/models; SSE data chunks + [DONE]; hr1 receipt; official SDK conformance",
-      "status": "partial",
-      "evidence": "aichat.fyi /v1/chat/completions + /v1/models + streaming live; /v1/completions 404; receipts HMAC not hr1 Ed25519; no official SDK conformance row",
-      "gap": "/v1/completions missing; receipt not hr1; SDK conformance not run",
+      "status": "pass",
+      "evidence": "Live OpenAI adapter at https://rpc.holosol.xyz/v1/chat/completions + /v1/completions (+ registry /v1/models): official openai 3.72.0 SDK chat, streaming chat, completions and models.list pass; SSE data chunks + [DONE]; Ed25519 hr1 X-Holo-Receipt verified against pinned holo-gw pubkey and exact response body bytes (results/openai_adapter_conformance.json 10/10 checks true)",
+      "gap": "",
       "priority": "high"
     },
     {
@@ -2142,9 +2142,9 @@
       "id": "OR08",
       "section": "20 20.1",
       "title": "Organ: OpenAI Chat Completions shape",
-      "status": "partial",
-      "evidence": "aichat OpenAI-like /v1/chat/completions + /v1/models + SSE",
-      "gap": "No /v1/completions; HMAC receipt; SDK conformance missing",
+      "status": "pass",
+      "evidence": "Organ OpenAI Chat Completions shape live via holoio_openai_adapter.service on lt-1 (port 17430, Caddy /v1/chat/completions + /v1/completions), official OpenAI SDK conformance and hr1 Ed25519 receipt verified (results/openai_adapter_conformance.json)",
+      "gap": "",
       "priority": "med"
     },
     {
