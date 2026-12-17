@@ -8,6 +8,7 @@
     "build": "tsc -p tsconfig.json --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir .ssr --emptyOutDir && node scripts/prerender.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "uat": "node scripts/uat.mjs",
+    "test:proxy": "node scripts/proxy-test.mjs",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {

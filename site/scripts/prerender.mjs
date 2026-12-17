@@ -24,6 +24,11 @@ const routes = [
     title: "Status - Holo",
     description: "HoloIO-1 served, receipt on success, key on Solana, HoloIO-2, and what is not yet.",
   },
+  {
+    path: "/bench",
+    title: "Bench - Holo",
+    description: "A finished bench cycle, or Not yet.",
+  },
 ];
 
 const escapeHtml = (value) =>

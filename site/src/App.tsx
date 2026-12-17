@@ -4,6 +4,7 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PAGE_META } from "@/lib/meta";
+import { BenchPage } from "@/pages/Bench";
 import { HomePage } from "@/pages/Home";
 import { ReceiptPage } from "@/pages/Receipt";
 import { RunPage } from "@/pages/Run";
@@ -30,18 +31,22 @@ function RouteEffects() {
 }
 
 export function App() {
+  const { pathname } = useLocation();
+  const wide = pathname === "/bench";
+
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text">
       <RouteEffects />
       <SiteHeader />
       <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 pt-6 sm:px-6 sm:pt-12">
-        <div className="w-full max-w-[68ch]">
+        <div className={wide ? "w-full" : "w-full max-w-[68ch]"}>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/run" element={<RunPage />} />
             <Route path="/specialize" element={<SpecializePage />} />
             <Route path="/receipt" element={<ReceiptPage />} />
             <Route path="/status" element={<StatusPage />} />
+            <Route path="/bench" element={<BenchPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>
         </div>

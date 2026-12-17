@@ -36,6 +36,62 @@ function finishGroup(name, before) {
 
 const norm = (value) => value.replace(/\s+/g, " ").trim();
 
+const DEFAULT_MODELS = {
+  object: "list",
+  data: [
+    {
+      id: "holoio-1",
+      holoio_id: "holoio-1",
+      listed: true,
+      canonical: false,
+    },
+  ],
+};
+
+const BENCH_CYCLE = [
+  {
+    suite: "gsm8k",
+    date: "2026-12-17",
+    model: "holoio-1",
+    score: 0.42,
+    usd_per_item: 0.00012,
+    tokens: { in: 120, out: 8 },
+    time: { p50: 1.2, p95: 2.4 },
+    harness: { name: "lm-evaluation-harness", commit: "abc1234" },
+    other_side: { score: 0.95, model: "GPT-4o", date: "2025-05-01" },
+    note: "5-shot vs 0-shot",
+  },
+  {
+    suite: { name: "human_eval", date: "2026-12-17" },
+    model: { name: "holoio-1" },
+    score: 0.3,
+    cost_usd_per_item: 0.0002,
+    tokens_in: 80,
+    tokens_out: 12,
+    p50_ms: 250,
+    p95_ms: 400,
+    harness_name: "evalplus",
+    harness_commit: "def5678",
+    other_side: { citation: "90.0, 2025-04-01", date: "2025-04-01" },
+    saturated: true,
+    shot_count_diff: true,
+  },
+  {
+    suite: "arc",
+    date: "2026-12-17",
+    model: "holoio-1",
+    score: 0.1,
+    usd_per_item: 0.00001,
+    tokens_in: 10,
+    tokens_out: 2,
+    time_p50: 0.5,
+    time_p95: 0.9,
+    other_side: "99.0 (2026-01-01)",
+  },
+];
+
+const isLiveBase = !/^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?(?:\/|$)/i.test(base);
+
 const PAGES = {
   "/": {
     title: "Holo",
@@ -129,7 +185,7 @@ const PAGES = {
       "On Hugging Face",
       "Not served. Not exact. 394/436 on seed 7007.",
       "/v1/models",
-      "holoio-1 listed, canonical false. Memo 2XQFMZ7b… is a hash list, not a manifest.",
+      "holoio-1 listed, canonical false.",
       "Bench",
       "Not yet",
       "Second verifier",
@@ -139,9 +195,37 @@ const PAGES = {
       "Coin",
       "aichat.fyi",
       "A different model.",
-      "a stale manifest slot returns 409.",
+      "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.",
+    ],
+    staticRequired: [
+      "HoloIO-1 served",
+      "5.25M. One URL. Exact.",
+      "Receipt on success",
+      "Not a check.",
+      "Key on Solana",
+      "Two witnesses.",
+      "HoloIO-2",
+      "On Hugging Face",
+      "Not served. Not exact. 394/436 on seed 7007.",
+      "/v1/models",
+      "Bench",
+      "Not yet",
+      "Second verifier",
+      "Audits",
+      "Retrain",
+      "Listing and paid traffic",
+      "Coin",
+      "aichat.fyi",
+      "A different model.",
+      "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.",
     ],
     absent: ["holoio.v1", "qwen", "%", "89.68", "90.37", "391/436", "seed 3003", "Tape", "7 days", "Stale slot returns 409", "Weights on a chain", "Theirs are", "Frontier", "families measured", "0 measured", "Cherry", "ladder"],
+  },
+  "/bench": {
+    title: "Bench - Holo",
+    h1: "Bench",
+    required: ["Not yet"],
+    absent: ["aichat", "coin", "holoio.v1", "wares", "qwen", "HoloIO-1", "HoloIO-2", "Unmatched", "Saturated", "harness"],
   },
 };
 
@@ -200,9 +284,11 @@ const FORBIDDEN = [
   ["refusal", /refusal/i],
   ["benchmark list", /benchmark (?:list|wishlist)/i],
   ["wishlist", /wishlist/i],
-  ["bench link path", /\/holoio\/v1\/bench|\/bench\b/i],
   ["beat or win language", /\b(?:beat|beats|win|wins|winner)\b/i],
-  ["unmatched/saturated/harness copy before a finished cycle", /\bunmatched\b|\bsaturated\b|\bharness\b/i],
+  ["rpc bench path", /holoio\/v1\/bench/i],
+  ["wares", /\bwares\b/i],
+  ["zeroSdk", /zeroSdkClaim/i],
+  ["activeGames", /activeGames/i],
   ["old combined replay line", /320\/320 mac,\s*600\/600 AMD/i],
   ["old Scheme is hr1", /scheme is hr1/i],
   ["until binary public", /until the binary is public/i],
@@ -219,6 +305,7 @@ const NAV = [
   ["/specialize", "Specialize"],
   ["/receipt", "Receipt"],
   ["/status", "Status"],
+  ["/bench", "Bench"],
 ];
 
 const browser = await chromium.launch({
@@ -227,20 +314,47 @@ const browser = await chromium.launch({
   args: hostResolve ? [`--host-resolver-rules=MAP holoio.app ${hostResolve}`] : [],
 });
 
-async function newPage(viewport, initScript) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+async function newPage(viewport, initScript, options = {}) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: options.deviceScaleFactor ?? 1 });
   if (initScript) await context.addInitScript(initScript);
+  if (options.interceptApis !== false) {
+    const api = options.api ?? {};
+    const benchStatus = api.benchStatus ?? 200;
+    const benchBody = typeof api.benchBody === "string" ? api.benchBody : JSON.stringify(api.bench ?? []);
+    const modelsStatus = api.modelsStatus ?? 200;
+    const modelsBody = typeof api.modelsBody === "string" ? api.modelsBody : JSON.stringify(api.models ?? DEFAULT_MODELS);
+    await context.route("**/api/bench", (route) =>
+      route.fulfill({
+        status: benchStatus,
+        contentType: "application/json; charset=utf-8",
+        headers: { "cache-control": "public, max-age=30" },
+        body: benchBody,
+      }),
+    );
+    await context.route("**/api/models", (route) =>
+      route.fulfill({
+        status: modelsStatus,
+        contentType: "application/json; charset=utf-8",
+        headers: { "cache-control": "public, max-age=30" },
+        body: modelsBody,
+      }),
+    );
+  }
   const page = await context.newPage();
   const errors = [];
   const badResponses = [];
+  const rpcRequests = [];
   page.on("console", (msg) => {
     if (msg.type() === "error") errors.push(msg.text());
   });
   page.on("pageerror", (err) => errors.push(String(err)));
+  page.on("request", (req) => {
+    if (/^https:\/\/rpc\.holosol\.xyz(?:\/|$)/i.test(req.url())) rpcRequests.push(req.url());
+  });
   page.on("response", (res) => {
     if (res.status() >= 400) badResponses.push(`${res.status()} ${res.url()}`);
   });
-  return { context, page, errors, badResponses };
+  return { context, page, errors, badResponses, rpcRequests };
 }
 
 const desktop = { width: 1440, height: 900 };
@@ -252,7 +366,7 @@ const mobile = { width: 375, height: 812 };
 {
   const before = failures;
   group("Content & invariants (SSR + hydrated)");
-  const { context, page, errors } = await newPage(desktop);
+  const { context, page, errors, rpcRequests } = await newPage(desktop);
 
   const nojsContext = await browser.newContext({ viewport: desktop, javaScriptEnabled: false });
   const staticPage = await nojsContext.newPage();
@@ -260,6 +374,7 @@ const mobile = { width: 375, height: 812 };
   for (const route of ROUTES) {
     const spec = PAGES[route];
     await page.goto(`${base}${route}`, { waitUntil: "load" });
+    await page.waitForTimeout(160);
 
     const data = await page.evaluate(() => {
       const main = document.querySelector("main");
@@ -330,7 +445,7 @@ const mobile = { width: 375, height: 812 };
       !/f73172f01e65e259/i.test(bodyNorm) && !/[0-9a-f]{64}/i.test(bodyNorm) && !bodyNorm.includes("/pubkey"),
     );
 
-    // Nav is exactly the four text links, no brand/logo mark.
+    // Nav is exactly the five text links, no brand/logo mark.
     record(
       `${route}: nav links exact`,
       JSON.stringify(data.navLinks.map((l) => [l.href, l.text])) === JSON.stringify(NAV),
@@ -362,16 +477,24 @@ const mobile = { width: 375, height: 812 };
       JSON.stringify(data.anchors.filter((a) => !a.href || !a.href.startsWith("/"))),
     );
 
+    record(
+      `${route}: no RPC bench or proxy API anchor`,
+      data.anchors.every((a) => !/\/holoio\/v1\/bench|\/api\//i.test(a.href)),
+      JSON.stringify(data.anchors.filter((a) => /\/holoio\/v1\/bench|\/api\//i.test(a.href))),
+    );
+
     // Static, no-JS render contains content (status fallback stays).
     const res = await staticPage.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
     const staticText = norm(await staticPage.evaluate(() => document.body.innerText));
     const staticH1 = await staticPage.evaluate(() => document.querySelector("h1")?.textContent?.trim());
+    const staticRequired = spec.staticRequired ?? spec.required;
     record(`${route}: static SSR html 200`, res?.status() === 200, `status=${res?.status()}`);
-    record(`${route}: static SSR has content (no JS)`, staticH1 === spec.h1 && spec.required.every((p) => staticText.includes(p)));
+    record(`${route}: static SSR has content (no JS)`, staticH1 === spec.h1 && staticRequired.every((p) => staticText.includes(p)));
   }
 
   // Page-specific structural invariants.
   await page.goto(`${base}/status`, { waitUntil: "load" });
+  await page.waitForTimeout(160);
   const table = await page.evaluate(() => {
     const rows = [...document.querySelectorAll("table tbody tr")].map((tr) => ({
       label: tr.querySelector("th")?.textContent?.trim(),
@@ -417,9 +540,8 @@ const mobile = { width: 375, height: 812 };
     JSON.stringify(table.rows[3]),
   );
   record(
-    "/status: /v1/models row: listed, canonical false, memo hash list not manifest",
-    norm(table.rows[4].value) === "holoio-1 listed, canonical false. Memo 2XQFMZ7b… is a hash list, not a manifest." &&
-      table.rows[4].badges.length === 0,
+    "/status: /v1/models row from proxy lists holoio-1 canonical false",
+    norm(table.rows[4].value) === "holoio-1 listed, canonical false." && table.rows[4].badges.length === 0,
     JSON.stringify(table.rows[4]),
   );
   record("/status: Bench row is Not yet", expectedLabels[5] === "Bench" && table.rows[5].badges.join("|") === "Not yet" && norm(table.rows[5].value) === "Not yet", JSON.stringify(table.rows[5]));
@@ -436,12 +558,13 @@ const mobile = { width: 375, height: 812 };
     norm(table.rows[11].value) === "A different model." && table.rows[11].badges.length === 0 && table.aichatLink === false,
     JSON.stringify(table.rows[11]),
   );
-  record("/status: muted 409 line under table", table.note.some((p) => p === "a stale manifest slot returns 409."), JSON.stringify(table.note));
+  const expectedNote = "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.";
+  record("/status: muted 409 + memo note under table", table.note.some((p) => p === expectedNote), JSON.stringify(table.note));
   record(
-    "/status: no old Weights/Frontier rows; lowercase 409 note only",
+    "/status: no old Weights/Frontier rows; new note only",
     !table.rows.some((r) => /Weights on a chain|Frontier/i.test(r.label)) &&
       table.note.length === 1 &&
-      table.note[0] === "a stale manifest slot returns 409." &&
+      table.note[0] === expectedNote &&
       !table.note.some((p) => /^Stale /.test(p)),
     JSON.stringify({ labels: table.rows.map((r) => r.label), note: table.note }),
   );
@@ -460,16 +583,6 @@ const mobile = { width: 375, height: 812 };
   record("/: Run is filled primary (near-white/ink)", homeDoors[0].bg === "rgb(244, 244, 245)" && homeDoors[0].color === "rgb(10, 10, 11)", JSON.stringify(homeDoors[0]));
   record("/: Specialize is ghost (transparent, text)", homeDoors[1].bg === "rgba(0, 0, 0, 0)" && homeDoors[1].color === "rgb(244, 244, 245)" && homeDoors[1].border === "rgba(244, 244, 245, 0.22)", JSON.stringify(homeDoors[1]));
   record("/: buttons 44px+, radius 8px", homeDoors.every((d) => d.height >= 44 && d.radius === "8px"), JSON.stringify(homeDoors));
-  for (const route of ROUTES) {
-    await page.goto(`${base}${route}`, { waitUntil: "load" });
-    const benchLinks = await page.evaluate(() =>
-      [...document.querySelectorAll("a")].filter(
-        (a) => /bench/i.test(a.getAttribute("href") ?? "") || /^bench$/i.test((a.textContent ?? "").trim()),
-      ).length,
-    );
-    record(`${route}: Bench not linked and not in nav before a finished cycle`, benchLinks === 0, `benchLinks=${benchLinks}`);
-  }
-
   for (const route of ROUTES) {
     await page.goto(`${base}${route}`, { waitUntil: "load" });
     const fills = await page.evaluate(() =>
@@ -545,17 +658,18 @@ const mobile = { width: 375, height: 812 };
   );
 
   // Cross-page checks for coin and aichat.
-  for (const route of ["/", "/run", "/specialize", "/receipt"]) {
+  for (const route of ["/", "/run", "/specialize", "/receipt", "/bench"]) {
     await page.goto(`${base}${route}`, { waitUntil: "load" });
     const text = norm(await page.locator("body").innerText());
     record(`${route}: coin not mentioned`, !/\bcoin\b/i.test(text));
   }
-  for (const route of ["/", "/run", "/specialize", "/receipt"]) {
+  for (const route of ["/", "/run", "/specialize", "/receipt", "/bench"]) {
     await page.goto(`${base}${route}`, { waitUntil: "load" });
     const text = norm(await page.locator("body").innerText());
     record(`${route}: aichat not mentioned`, !/aichat/i.test(text));
   }
 
+  record("browser made zero RPC requests across content pass", rpcRequests.length === 0, rpcRequests.join(" | "));
   record("no console errors across content pass", errors.length === 0, errors.join(" | "));
   finishGroup("Content & invariants (SSR + hydrated)", before);
   await context.close();
@@ -568,7 +682,7 @@ const mobile = { width: 375, height: 812 };
 {
   const before = failures;
   group("Navigation, history & keyboard");
-  const { context, page, errors, badResponses } = await newPage(desktop);
+  const { context, page, errors, badResponses, rpcRequests } = await newPage(desktop);
 
   await page.goto(`${base}/`, { waitUntil: "load" });
   await page.getByRole("link", { name: "Run", exact: true }).last().click();
@@ -580,6 +694,7 @@ const mobile = { width: 375, height: 812 };
     ["/specialize", "Specialize", "Specialize"],
     ["/receipt", "Receipt", "Receipt"],
     ["/status", "Status", "Status"],
+    ["/bench", "Bench", "Bench"],
   ]) {
     await page.locator(`nav a[href="${href}"]`).click();
     await page.waitForURL(`**${href}`);
@@ -591,7 +706,7 @@ const mobile = { width: 375, height: 812 };
   record("Footer Holo -> Home", (await page.locator("h1").innerText()) === "Holo" && (await page.locator("nav a[aria-current]").count()) === 0 && (await page.title()) === "Holo");
 
   await page.goBack();
-  await page.waitForURL("**/status");
+  await page.waitForURL("**/bench");
   await page.goForward();
   await page.waitForURL(`${base}/`);
   record("Browser back/forward", (await page.locator("h1").innerText()) === "Holo");
@@ -600,7 +715,7 @@ const mobile = { width: 375, height: 812 };
   record("Reload home keeps content & styles", (await page.locator("h1").innerText()) === "Holo" && (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)) === "rgb(10, 10, 11)");
 
   // Deep links load hydrated and match route.
-  for (const route of ["/run", "/specialize", "/receipt", "/status"]) {
+  for (const route of ["/run", "/specialize", "/receipt", "/status", "/bench"]) {
     await page.goto(`${base}${route}`, { waitUntil: "load" });
     record(`Deep link ${route}`, (await page.locator("h1").innerText()) === PAGES[route].h1 && (await page.locator('nav a[aria-current="page"]').count()) === 1);
   }
@@ -618,13 +733,14 @@ const mobile = { width: 375, height: 812 };
   await page.keyboard.press("Tab");
   const firstFocus = await page.evaluate(() => document.activeElement?.textContent?.trim());
   record("Keyboard: first Tab lands on Run nav link", firstFocus === "Run", firstFocus);
-  for (let i = 0; i < 4; i += 1) await page.keyboard.press("Tab");
+  for (let i = 0; i < 5; i += 1) await page.keyboard.press("Tab");
   const focused = await page.evaluate(() => ({ text: document.activeElement?.textContent?.trim(), tag: document.activeElement?.tagName }));
-  record("Keyboard: fifth Tab lands on primary Run button", focused.text === "Run" && focused.tag === "A", JSON.stringify(focused));
+  record("Keyboard: sixth Tab lands on primary Run button", focused.text === "Run" && focused.tag === "A", JSON.stringify(focused));
   await page.keyboard.press("Enter");
   await page.waitForURL("**/run");
   record("Keyboard: Enter activates Run", (await page.locator("h1").innerText()) === "Run a node");
 
+  record("browser made zero RPC requests across navigation", rpcRequests.length === 0, rpcRequests.join(" | "));
   record("no console errors across navigation", errors.length === 0, errors.join(" | "));
   record("no failed network responses across navigation", badResponses.length === 0, badResponses.join(" | "));
   finishGroup("Navigation, history & keyboard", before);
@@ -770,6 +886,7 @@ const mobile = { width: 375, height: 812 };
 
   for (const route of ROUTES) {
     await page.goto(`${base}${route}`, { waitUntil: "load" });
+    await page.waitForTimeout(160);
     const audit = await page.evaluate(() => {
       const visible = (el) => {
         const cs = getComputedStyle(el);
@@ -836,6 +953,7 @@ const mobile = { width: 375, height: 812 };
   const pillAudit = [];
   for (const route of ROUTES) {
     await page.goto(`${base}${route}`, { waitUntil: "load" });
+    await page.waitForTimeout(160);
     const pills = await page.evaluate(() =>
       [...document.querySelectorAll("body *")]
         .filter((el) => getComputedStyle(el).borderRadius === "9999px")
@@ -852,6 +970,7 @@ const mobile = { width: 375, height: 812 };
 
   // Status badges: colour only on small badges, quiet surfaces.
   await page.goto(`${base}/status`, { waitUntil: "load" });
+  await page.waitForTimeout(160);
   const statusColors = await page.evaluate(() => {
     const allowed = new Set(["rgb(244, 244, 245)", "rgb(161, 161, 170)", "rgb(130, 199, 157)", "rgb(216, 179, 108)", "rgb(220, 143, 143)"]);
     const els = [...document.querySelectorAll("main *")].filter((el) => {
@@ -884,6 +1003,7 @@ const mobile = { width: 375, height: 812 };
     await page.setViewportSize({ width, height: width < 640 ? 760 : 900 });
     for (const route of ROUTES) {
       await page.goto(`${base}${route}`, { waitUntil: "load" });
+      if (route === "/status" || route === "/bench") await page.waitForTimeout(160);
       const layout = await page.evaluate(() => {
         const vw = window.innerWidth;
         const de = document.documentElement;
@@ -924,6 +1044,22 @@ const mobile = { width: 375, height: 812 };
   ];
   for (const [name, width, height, dpr] of shotViewports) {
     const shotContext = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr });
+    await shotContext.route("**/api/bench", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json; charset=utf-8",
+        headers: { "cache-control": "public, max-age=30" },
+        body: JSON.stringify([]),
+      }),
+    );
+    await shotContext.route("**/api/models", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json; charset=utf-8",
+        headers: { "cache-control": "public, max-age=30" },
+        body: JSON.stringify(DEFAULT_MODELS),
+      }),
+    );
     const shotPage = await shotContext.newPage();
     await shotPage.addInitScript(() => {
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => {} } });
@@ -952,6 +1088,7 @@ const mobile = { width: 375, height: 812 };
     const { context, page } = await newPage(viewport);
     for (const route of ROUTES) {
       await page.goto(`${base}${route}`, { waitUntil: "load" });
+      if (route === "/status" || route === "/bench") await page.waitForTimeout(160);
       await page.addScriptTag({ content: axeSource });
       const axe = await page.evaluate(async () => {
         const result = await window.axe.run(document, {
@@ -978,7 +1115,7 @@ const mobile = { width: 375, height: 812 };
   group("HTTP endpoints & assets");
   const { context, page } = await newPage(desktop);
   await page.goto(`${base}/`, { waitUntil: "load" });
-  const paths = ["/", "/run", "/specialize", "/receipt", "/status", "/status/", "/robots.txt", "/favicon.svg"];
+  const paths = ["/", "/run", "/specialize", "/receipt", "/status", "/bench", "/status/", "/robots.txt", "/favicon.svg"];
   const httpResults = await page.evaluate(async (urls) => {
     const out = {};
     for (const path of urls) {
@@ -990,7 +1127,7 @@ const mobile = { width: 375, height: 812 };
   for (const path of paths) {
     const res = httpResults[path];
     record(`GET ${path} -> 200`, res.status === 200, `status=${res.status}`);
-    if (path === "/status" || path === "/") {
+    if (path === "/status" || path === "/" || path === "/bench") {
       record(`GET ${path} content-type text/html`, res.type.includes("text/html"), res.type);
     }
   }
@@ -1011,6 +1148,314 @@ const mobile = { width: 375, height: 812 };
   }
   await context.close();
   finishGroup("HTTP endpoints & assets", before);
+}
+
+// ---------------------------------------------------------------------------
+// 8. Proxy-backed UI states (mocked /api responses, deterministic)
+// ---------------------------------------------------------------------------
+{
+  const before = failures;
+  group("Proxy-backed UI states (Bench cycle, Status models/bench, wares isolation)");
+
+  const readBench = (page) =>
+    page.evaluate(() => {
+      const table = document.querySelector("table.bench-table");
+      const main = document.querySelector("main");
+      if (!table) return { hasTable: false, headers: [], rows: [], notes: [], main: main?.innerText ?? "" };
+      return {
+        hasTable: true,
+        headers: [...table.querySelectorAll("thead th")].map((th) => th.textContent.trim()),
+        rows: [...table.querySelectorAll("tbody tr.bench-row")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.innerText.trim())),
+        notes: [...table.querySelectorAll("tbody tr.bench-notes")].map((tr) => tr.innerText.replace(/\s+/g, " ").trim()),
+        main: main?.innerText ?? "",
+      };
+    });
+
+  // Valid cycle from /api/bench renders exactly those rows.
+  {
+    const { context, page, rpcRequests } = await newPage(desktop, null, { api: { bench: BENCH_CYCLE, models: DEFAULT_MODELS } });
+    await page.goto(`${base}/bench`, { waitUntil: "load" });
+    await page.waitForSelector("table.bench-table tbody tr.bench-row", { timeout: 5000 });
+    const bench = await readBench(page);
+    const expectedHeaders = ["Suite", "Model", "Score", "USD / item", "Tokens in, out", "Time p50, p95", "Other side"];
+    record("Bench cycle: one table with seven headers", bench.hasTable && JSON.stringify(bench.headers) === JSON.stringify(expectedHeaders), JSON.stringify(bench.headers));
+    const expectedRows = [
+      ["gsm8k, 2026-12-17", "holoio-1", "0.42", "0.00012", "120, 8", "1.2, 2.4", "0.95 (GPT-4o, 2025-05-01)"],
+      ["human_eval, 2026-12-17", "holoio-1", "0.3", "0.0002", "80, 12", "250, 400", "90.0, 2025-04-01"],
+      ["arc, 2026-12-17", "holoio-1", "0.1", "0.00001", "10, 2", "0.5, 0.9", "Unmatched"],
+    ];
+    record("Bench cycle: rows only from proxy, exact own-side numbers", JSON.stringify(bench.rows) === JSON.stringify(expectedRows), JSON.stringify(bench.rows));
+    record(
+      "Bench cycle: harness + note muted under rows; unmatched row has no harness line",
+      bench.notes.length === 2 &&
+        bench.notes[0].includes("lm-evaluation-harness @ abc1234") &&
+        bench.notes[0].includes("5-shot vs 0-shot") &&
+        bench.notes[1].includes("evalplus @ def5678") &&
+        bench.notes[1].includes("Different shot count.") &&
+        bench.notes[1].includes("Saturated") &&
+        bench.notes.every((n) => !n.includes("arc")),
+      JSON.stringify(bench.notes),
+    );
+    record("Bench cycle: no beat/win/frontier wording", !/\b(?:beat|beats|win|wins|winner|frontier)\b/i.test(bench.main), bench.main.slice(0, 200));
+    record("Bench cycle: no percent sign invented", !bench.main.includes("%"));
+    const benchStyle = await page.evaluate(() => {
+      const table = document.querySelector("table.bench-table");
+      const cells = [...table.querySelectorAll("th, td")];
+      const colors = [...new Set(cells.map((el) => getComputedStyle(el).color))];
+      const badges = table.querySelectorAll(".rounded-pill").length;
+      const weights = [...new Set(cells.map((el) => getComputedStyle(el).fontWeight))];
+      return {
+        colors,
+        badges,
+        weights,
+        mono: /mono/i.test(getComputedStyle(table).fontFamily),
+        tabular: getComputedStyle(table).fontVariantNumeric.includes("tabular-nums"),
+        statusColored: [...document.querySelectorAll("main *")].filter((el) => ["rgb(130, 199, 157)", "rgb(216, 179, 108)", "rgb(220, 143, 143)"].includes(getComputedStyle(el).color)).length,
+      };
+    });
+    record(
+      "Bench cycle: no winner colours, no badges, mono tabular table",
+      benchStyle.badges === 0 &&
+        benchStyle.statusColored === 0 &&
+        benchStyle.colors.every((c) => c === "rgb(244, 244, 245)" || c === "rgb(161, 161, 170)") &&
+        benchStyle.mono &&
+        benchStyle.tabular &&
+        benchStyle.weights.every((w) => ["400", "500", "600"].includes(w)),
+      JSON.stringify(benchStyle),
+    );
+    await page.screenshot({ path: `${shotDir}/desktop-bench-cycle.png`, fullPage: true });
+
+    // Responsive cycle table at phone, tablet, desktop widths.
+    for (const width of [320, 375, 768, 900, 1024, 1440]) {
+      await page.setViewportSize({ width, height: width < 640 ? 760 : 900 });
+      await page.goto(`${base}/bench`, { waitUntil: "load" });
+      await page.waitForSelector("table.bench-table tbody tr.bench-row", { timeout: 5000 });
+      const layout = await page.evaluate(() => {
+        const vw = window.innerWidth;
+        const de = document.documentElement;
+        const small = [...document.querySelectorAll("a, button")]
+          .map((el) => {
+            const r = el.getBoundingClientRect();
+            return { text: (el.textContent ?? "").trim().slice(0, 24), w: r.width, h: r.height };
+          })
+          .filter((t) => t.w < 43.5 || t.h < 43.5);
+        const overflowing = [...document.querySelectorAll("main *")]
+          .filter((el) => {
+            const cs = getComputedStyle(el);
+            if (cs.position === "absolute" && el.classList.contains("sr-only")) return false;
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && (r.right > vw + 0.5 || r.left < -0.5);
+          })
+          .map((el) => `${el.tagName}.${String(el.className).slice(0, 30)}[${Math.round(el.getBoundingClientRect().right)}]`);
+        return { scrollW: de.scrollWidth, bodyScrollW: document.body.scrollWidth, vw, small, overflowing: overflowing.slice(0, 5) };
+      });
+      record(`${width}px /bench cycle: no horizontal scroll`, layout.scrollW <= layout.vw && layout.bodyScrollW <= layout.vw, `scrollW=${layout.scrollW}/${layout.bodyScrollW} vw=${layout.vw}`);
+      record(`${width}px /bench cycle: nothing clipped past viewport`, layout.overflowing.length === 0, layout.overflowing.join(", "));
+      record(`${width}px /bench cycle: tap targets >= 44px`, layout.small.length === 0, JSON.stringify(layout.small));
+    }
+    record("Bench cycle: browser made zero RPC requests", rpcRequests.length === 0, rpcRequests.join(" | "));
+    await context.close();
+  }
+
+  // Axe on the populated Bench table, desktop + mobile.
+  for (const [vpName, viewport] of [
+    ["desktop", desktop],
+    ["mobile", mobile],
+  ]) {
+    const { context, page } = await newPage(viewport, null, { api: { bench: BENCH_CYCLE, models: DEFAULT_MODELS } });
+    await page.goto(`${base}/bench`, { waitUntil: "load" });
+    await page.waitForSelector("table.bench-table tbody tr.bench-row", { timeout: 5000 });
+    if (vpName === "mobile") await page.screenshot({ path: `${shotDir}/mobile-bench-cycle.png`, fullPage: true });
+    await page.addScriptTag({ content: axeSource });
+    const axe = await page.evaluate(async () => {
+      const result = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } });
+      return result.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")) }));
+    });
+    record(`${vpName} /bench cycle: axe violations = 0`, axe.length === 0, JSON.stringify(axe));
+    await context.close();
+  }
+
+  // Status dynamic states.
+  const readStatusRows = (page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("table tbody tr")].map((tr) => ({
+        label: tr.querySelector("th")?.textContent?.trim(),
+        value: tr.querySelector("td")?.innerText.replace(/\s+/g, " ").trim() ?? "",
+        badges: [...tr.querySelectorAll("td .rounded-pill")].map((b) => b.textContent.trim()),
+      })),
+    );
+
+  {
+    const { context, page } = await newPage(desktop, null, { api: { bench: [], models: { data: [] } } });
+    await page.goto(`${base}/status`, { waitUntil: "load" });
+    await page.waitForTimeout(180);
+    const rows = await readStatusRows(page);
+    record("Status mock empty: /v1/models row is Not yet", rows[4]?.label === "/v1/models" && rows[4].badges.join("|") === "Not yet" && rows[4].value === "Not yet", JSON.stringify(rows[4]));
+    record("Status mock empty: Bench row is Not yet", rows[5]?.label === "Bench" && rows[5].badges.join("|") === "Not yet" && rows[5].value === "Not yet", JSON.stringify(rows[5]));
+    const note = norm(await page.locator("main p").innerText());
+    record("Status mock empty: note keeps 409 + memo sentence", note === "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.", note);
+    await context.close();
+  }
+
+  {
+    const { context, page } = await newPage(desktop, null, { api: { bench: BENCH_CYCLE, models: DEFAULT_MODELS } });
+    await page.goto(`${base}/status`, { waitUntil: "load" });
+    await page.waitForTimeout(180);
+    const rows = await readStatusRows(page);
+    record(
+      "Status mock populated: /v1/models row says holoio-1 listed, canonical false",
+      rows[4]?.label === "/v1/models" && rows[4].badges.length === 0 && rows[4].value === "holoio-1 listed, canonical false.",
+      JSON.stringify(rows[4]),
+    );
+    record(
+      "Status mock populated: Bench row reflects cached cycle (On, 3 suites)",
+      rows[5]?.label === "Bench" && rows[5].badges.join("|") === "On" && rows[5].value.includes("3 suites."),
+      JSON.stringify(rows[5]),
+    );
+    await context.close();
+  }
+
+  {
+    const { context, page } = await newPage(desktop, null, {
+      api: { bench: [], models: { data: [{ id: "holoio-1", listed: true, canonical: true }] } },
+    });
+    await page.goto(`${base}/status`, { waitUntil: "load" });
+    await page.waitForTimeout(180);
+    const rows = await readStatusRows(page);
+    record("Status mock canonical true: does not claim canonical false", rows[4]?.badges.join("|") === "Not yet" && rows[4].value === "Not yet", JSON.stringify(rows[4]));
+    await context.close();
+  }
+
+  {
+    const { context, page } = await newPage(desktop, null, { api: { bench: [{ suite: "gsm8k", model: "holoio-1" }], models: {} } });
+    await page.goto(`${base}/bench`, { waitUntil: "load" });
+    await page.waitForTimeout(180);
+    const bench = await readBench(page);
+    record("Invalid bench payload (missing four numbers) stays Not yet", !bench.hasTable && norm(bench.main).includes("Not yet"), JSON.stringify(bench).slice(0, 300));
+    await context.close();
+  }
+
+  {
+    const waresBody = JSON.stringify({
+      discovery: "https://holosol.xyz/.well-known/x402.json",
+      error: "not found",
+      wares: { activeGames: [{ product: "lping" }], arena: "https://holosol.xyz/api/x402/arena" },
+    });
+    const { context, page } = await newPage(desktop, null, {
+      api: { benchStatus: 404, benchBody: waresBody, modelsStatus: 404, modelsBody: waresBody },
+    });
+    await page.goto(`${base}/bench`, { waitUntil: "load" });
+    await page.waitForTimeout(180);
+    const benchText = norm(await page.locator("body").innerText());
+    record("Mock 404 wares on /api/bench: Bench page stays Not yet, no wares body", benchText.includes("Not yet") && !/wares|activeGames|discovery|https?:\/\//i.test(benchText), benchText.slice(0, 240));
+    await page.goto(`${base}/status`, { waitUntil: "load" });
+    await page.waitForTimeout(180);
+    const statusText = norm(await page.locator("body").innerText());
+    record("Mock 404 wares on /api/models: Status rows stay Not yet, no wares body", !/wares|activeGames|discovery|https?:\/\//i.test(statusText) && (await readStatusRows(page))[4].value === "Not yet", statusText.slice(0, 240));
+    await context.close();
+  }
+
+  finishGroup("Proxy-backed UI states (Bench cycle, Status models/bench, wares isolation)", before);
+}
+
+// ---------------------------------------------------------------------------
+// 9. Live proxy + browser-never-calls-RPC checks (production only)
+// ---------------------------------------------------------------------------
+if (isLiveBase) {
+  const before = failures;
+  group("Live proxy & browser network");
+  const { context, page, rpcRequests } = await newPage(desktop, null, { interceptApis: false });
+
+  for (const route of ["/", "/run", "/specialize", "/receipt", "/status", "/bench"]) {
+    await page.goto(`${base}${route}`, { waitUntil: "load" });
+    if (route === "/status" || route === "/bench") await page.waitForTimeout(600);
+  }
+
+  const apis = await page.evaluate(async () => {
+    const get = async (url, options) => {
+      const res = await fetch(url, { cache: "no-store", ...(options ?? {}) });
+      const text = await res.text();
+      let body = null;
+      try {
+        body = JSON.parse(text);
+      } catch {
+        body = null;
+      }
+      return { status: res.status, cacheControl: res.headers.get("cache-control") ?? "", text, body };
+    };
+    return {
+      bench: await get("/api/bench"),
+      models: await get("/api/models"),
+      unknown: await get("/api/unknown"),
+      postBench: await get("/api/bench", { method: "POST" }),
+    };
+  });
+
+  const benchRows = Array.isArray(apis.bench.body) ? apis.bench.body : null;
+  record(
+    "Live /api/bench 200 JSON array (never 404 wares body)",
+    apis.bench.status === 200 && benchRows !== null && !/wares|zeroSdkClaim|activeGames|discovery/i.test(apis.bench.text),
+    `status=${apis.bench.status} body=${apis.bench.text.slice(0, 160)}`,
+  );
+  record("Live /api/bench cache-control public, max-age=30, no stale-while-revalidate", apis.bench.cacheControl === "public, max-age=30", apis.bench.cacheControl);
+  record(
+    "Live /api/models 200 with data list",
+    apis.models.status === 200 && typeof apis.models.body === "object" && apis.models.body !== null && Array.isArray(apis.models.body.data),
+    `status=${apis.models.status} body=${apis.models.text.slice(0, 160)}`,
+  );
+  record("Live /api/models cache-control public, max-age=30, no stale-while-revalidate", apis.models.cacheControl === "public, max-age=30", apis.models.cacheControl);
+  const modelsListed =
+    apis.models.status === 200 &&
+    apis.models.body &&
+    Array.isArray(apis.models.body.data) &&
+    apis.models.body.data.some((m) => m && (m.id === "holoio-1" || m.holoio_id === "holoio-1") && m.canonical === false && m.listed !== false);
+  record("Live /api/models lists holoio-1, canonical false", modelsListed, apis.models.text.slice(0, 240));
+  record("Live unknown API -> 404 no-store JSON", apis.unknown.status === 404 && /no-store/i.test(apis.unknown.cacheControl), JSON.stringify(apis.unknown));
+  record("Live POST /api/bench -> 405 no-store", apis.postBench.status === 405 && /no-store/i.test(apis.postBench.cacheControl), JSON.stringify(apis.postBench));
+
+  // Live Bench page reflects whatever /api/bench cached.
+  await page.goto(`${base}/bench`, { waitUntil: "load" });
+  await page.waitForTimeout(600);
+  const liveBench = await page.evaluate(() => ({
+    text: document.querySelector("main")?.innerText ?? "",
+    rows: document.querySelectorAll("table.bench-row").length,
+    headers: [...document.querySelectorAll("table.bench-table thead th")].map((th) => th.textContent.trim()),
+  }));
+  if (benchRows && benchRows.length === 0) {
+    record("Live Bench: empty proxy renders Not yet, no table rows", norm(liveBench.text).includes("Not yet") && liveBench.rows === 0, JSON.stringify(liveBench));
+  } else {
+    record("Live Bench: renders cached cycle rows only", benchRows !== null && liveBench.rows === benchRows.length && liveBench.headers.length === 7, JSON.stringify(liveBench));
+  }
+
+  // Live Status reflects /api/models and /api/bench.
+  await page.goto(`${base}/status`, { waitUntil: "load" });
+  await page.waitForTimeout(700);
+  const liveRows = await page.evaluate(() =>
+    [...document.querySelectorAll("table tbody tr")].map((tr) => ({
+      label: tr.querySelector("th")?.textContent?.trim(),
+      value: tr.querySelector("td")?.innerText.replace(/\s+/g, " ").trim() ?? "",
+      badges: [...tr.querySelectorAll("td .rounded-pill")].map((b) => b.textContent.trim()),
+    })),
+  );
+  record(
+    "Live Status /v1/models row reflects /api/models",
+    modelsListed ? liveRows[4]?.value === "holoio-1 listed, canonical false." : liveRows[4]?.value === "Not yet",
+    JSON.stringify(liveRows[4]),
+  );
+  const benchEmpty = !benchRows || benchRows.length === 0;
+  record(
+    "Live Status Bench row reflects /api/bench",
+    benchEmpty ? liveRows[5]?.value === "Not yet" : liveRows[5]?.badges.includes("On"),
+    JSON.stringify(liveRows[5]),
+  );
+  record(
+    "Live Status note keeps 409 + memo sentence",
+    /a stale manifest slot returns 409\. Memo 2XQFMZ7b… is a hash list, not a manifest\./.test(norm(await page.locator("main p").innerText())),
+  );
+  record("Live browser made zero requests to rpc.holosol.xyz", rpcRequests.length === 0, rpcRequests.join(" | "));
+
+  finishGroup("Live proxy & browser network", before);
+  await context.close();
 }
 
 await browser.close();

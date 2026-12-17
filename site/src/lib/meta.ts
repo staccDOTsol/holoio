@@ -24,4 +24,8 @@ export const PAGE_META: Record<string, PageMeta> = {
     title: "Status - Holo",
     description: "HoloIO-1 served, receipt on success, key on Solana, HoloIO-2, and what is not yet.",
   },
+  "/bench": {
+    title: "Bench - Holo",
+    description: "A finished bench cycle, or Not yet.",
+  },
 };
