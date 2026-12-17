@@ -73,7 +73,10 @@ export function WhitepaperPage() {
           Qwen3.5-0.8B specialist LoRA categories served on RunPod. A Qwen4 specialist fleet (15 categories) is not live yet.
           HoloIO-3 v4 scores 432/436 on seed 9109 (self-run); HoloIO-4 final 20k checkpoint (sha256 abe0c2e2...) is uploaded
           to release holoio-ladder-20261217 and its final 20k seed-9109 eval landed at 428/436 (0.9817, self-run chi-1 CPU,
-          slightly below HoloIO-3 v4); HoloIO-5 430.7M, HoloIO-6 1.076B and HoloIO-7 1.24B are training on RunPod. Arrow routing is live on serve-b with GenKnowSub and a
+          slightly below HoloIO-3 v4); HoloIO-5 430.7M (step 4670), HoloIO-6 1.076B (step 1550) and HoloIO-7 1.24B
+          (step 3600) are training on RunPod. The Qwen4 15-category specialist fleet is live (PEFT LoRA, 15/15 improved:
+          fourteen 1.0, coding 0.9, structured-output 0.7 on 10 self-run items each); live registry now lists 37 models
+          with 30 specialists (15 Qwen3.5-0.8B + 15 Qwen4-35B-A3B). Arrow routing is live on serve-b with GenKnowSub and a
           two-hop prompt classifier (self-run routing check: 56/60 fresh category prompts correct, all 56 non-gated; legal
           is gated because its v2 eval did not improve). aichat.fyi routes plain chat to graph-discovered chat models
           (no Cloudflare/outside fallback), charges 2 credits per reply against server-side HoloSol billing, and supports
@@ -97,6 +100,7 @@ export function WhitepaperPage() {
           <li><span className="text-text">Buy-and-burn:</span> backfilled $6 Solana + $1 Base top-ups; verified burn $1.40 total, 196,432.05 WIRE burned (burn tx 2YpSr4..., buy tx 4oPzJL...); pending burn 0.</li>
           <li><span className="text-text">Arrow on serve-b:</span> Ridge two-hop classifier + GenKnowSub + token-max Arrow (top-2 z-score) live; 56/60 fresh self-run category prompts (all 56 non-gated; legal gated).</li>
           <li><span className="text-text">Cairn protocol API:</span> POST/GET rpc.holosol.xyz/holoio/v1/cairns auto-verifies signed+PoW qwg/cairn/1 posts, persists deduped, derives task state (claim/result/verify/retract, verified_unconfirmed when distinct verifier), /anchor returns merkle root. Live anchored batch: Solana memo tx 2z8h9NR9... slot 482534125 (max delta 7 &lt;= 150 window).</li>
+          <li><span className="text-text">Qwen4 specialist fleet:</span> 15/15 category adapters trained + served on 2-GPU pod (37 registry models, 30 specialists); Auto routes via Arrow then serves Qwen4 specialist explicitly with Adapter sha + eval_base/after in response.</li>
           <li><span className="text-text">Cairn engine (staccDOTsol/cairn):</span> full source vendored (server, dispatcher, Claude/Codex/Pi workers, local mode, tests). Live FastAPI server at rpc.holosol.xyz/cairn with projects, facts, intents, hints, reason, complete, reopen, export, settings and UI at /cairn/; live project proj_001 ("HoloIO Cairn") with hint + intent verified.</li>
           <li><span className="text-text">Realtime pricing:</span> scoped global/base/variant/node compounding multiplier curves with exponential decay, floor/ceiling clamps and sub-credit micro-USD debit; live quote endpoint at rpc.holosol.xyz/holoio/v1/pricing from paid-obligation events, surfaced in aichat receipts/UI; billing remains flat 2 credits/reply.</li>
         </ul>

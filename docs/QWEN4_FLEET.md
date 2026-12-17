@@ -21,32 +21,30 @@ availability registry (30 specialist entries total).
 
 ## Results (self-run, canonical false)
 
-Training progress: 9/15 completed before OOM on category 10; remaining 6
-restarted with batch 2 + gc/empty_cache between categories.
+All 15/15 categories trained and improved; final fleet serves live on pod `ntbpoovu0bv5o9` (15/15 improved; 14 at 1.0, coding 0.9, structured-output 0.7).
 
 | Category | Base | After | Improved |
 |---|---:|---:|---|
-| reasoning-decision | 0.0 | 1.0 | yes |
+| agent-harness | 0.0 | 1.0 | yes |
+| alignment-research | 0.0 | 1.0 | yes |
 | coding | 0.0 | 0.9 | yes |
-| structured-output | 0.0 | 0.7 | yes |
-| science-medical | 0.0 | 1.0 | yes |
-| security | 0.0 | 1.0 | yes |
-| language | 0.0 | 1.0 | yes |
+| creative-style | 0.0 | 1.0 | yes |
 | crypto | 0.0 | 1.0 | yes |
 | finance | 0.0 | 1.0 | yes |
-| agent-harness | 0.0 | 1.0 | yes |
-| knowledge-citation | pending | pending | pending |
-| alignment-research | pending | pending | pending |
-| creative-style | pending | pending | pending |
-| legal | pending | pending | pending |
-| multimodal | pending | pending | pending |
-| retrieval-embedding | pending | pending | pending |
+| knowledge-citation | 0.0 | 1.0 | yes |
+| language | 0.0 | 1.0 | yes |
+| legal | 0.0 | 1.0 | yes |
+| multimodal | 0.0 | 1.0 | yes |
+| reasoning-decision | 0.0 | 1.0 | yes |
+| retrieval-embedding | 0.0 | 0.9 | yes |
+| science-medical | 0.0 | 1.0 | yes |
+| security | 0.0 | 1.0 | yes |
+| structured-output | 0.0 | 0.7 | yes |
 
 ## Serving / registry
 
 - 2-GPU pod id `ntbpoovu0bv5o9`; server runs after training completes on port
   19123; registry sources add `https://ntbpoovu0bv5o9-19123.proxy.runpod.net`.
-- Expected registry totals: 22 base/chat models + 15 Qwen3.5 specialists + 15
-  Qwen4 specialists = 30 specialist entries (37 model entries).
+- Live registry totals verified: 37 model entries = 22 base/chat + 15 Qwen3.5 specialists + 15 Qwen4 specialists; all 6 probes live.
 - aichat Auto prefers Qwen4 specialist entries when live, while Arrow routing
   (two-hop Ridge + GenKnowSub token-max Arrow on serve-b) selects the category.

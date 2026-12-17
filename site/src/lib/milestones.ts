@@ -136,6 +136,13 @@ export const MILESTONES: Milestone[] = [
     detail: "Live registry (rpc.holosol.xyz/v1/models) lists 22 models incl. Qwen3.5-0.8B x15 specialists, Qwen3.5-9B and Qwen4-35B-A3B chat. aichat Auto consults Arrow two-hop router (Ridge + GenKnowSub token-max Arrow): 56/60 fresh self-run category prompts (all 56 non-gated; legal gated). Specialist + chat receipts expose specialists, Arrow trace, layers and paid-obligation/burn metadata. Backfilled Solana $6 + Base $1 topups; verified burn $1.40 total (196,432.05 WIRE, burn tx 2YpSr4..., buy tx 4oPzJL...). Live /holoio/v1/pricing computes scoped global/base/variant/node compounding multiplier quotes from paid-obligation events; billing remains flat 2 credits/reply.",
   },
   {
+    id: "qwen4-specialist-fleet",
+    date: "2026-12-17",
+    title: "Qwen4 15-category specialist fleet live; 30 specialists in registry",
+    state: "done",
+    detail: "PEFT LoRA r=8 on Qwen/Qwen4-35B-A3B (bf16, 2x RTX PRO 6000 Blackwell): 15/15 categories improved (14 at 1.0; coding 0.9; structured-output 0.7; 10 self-run items each). Served at ntbpoovu0bv5o9-19123.proxy.runpod.net via multi-adapter PEFT server; registry lists 37 models / 30 specialists (15 Qwen3.5-0.8B + 15 Qwen4-35B-A3B); Auto + Arrow routes to qwen4-35b-a3b/<category>.",
+  },
+  {
     id: "outside-verifier",
     date: "next",
     title: "Outside verifier, audits, canonical listing",

@@ -1,0 +1,296 @@
+{
+ "schema": "holoio/qwen4_specialist_fleet/1",
+ "generated_unix": 1797496145,
+ "base": "Qwen/Qwen4-35B-A3B",
+ "pod": "ntbpoovu0bv5o9",
+ "total": 15,
+ "improved_count": 15,
+ "specialists": [
+  {
+   "id": "Qwen/Qwen4-35B-A3B/agent-harness",
+   "category": "agent-harness",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "adapter_sha256": "626b5c875b727bd81e6befda8df9ede5f2fce98782b8c940a3628cb150e96988",
+   "eval_base": {
+    "acc": 0.0,
+    "n": 10,
+    "ok": 0
+   },
+   "eval_after": {
+    "acc": 1.0,
+    "n": 10,
+    "ok": 10
+   },
+   "improved": true,
+   "rank": 8,
+   "steps": 140
+  },
+  {
+   "id": "Qwen/Qwen4-35B-A3B/alignment-research",
+   "category": "alignment-research",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "adapter_sha256": "7a64ef443443923a046147b47a28d6e09b2b24c2e51cd2c30df8444fb60bf298",
+   "eval_base": {
+    "acc": 0.0,
+    "n": 10,
+    "ok": 0
+   },
+   "eval_after": {
+    "acc": 1.0,
+    "n": 10,
+    "ok": 10
+   },
+   "improved": true,
+   "rank": 8,
+   "steps": 140
+  },
+  {
+   "id": "Qwen/Qwen4-35B-A3B/coding",
+   "category": "coding",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "adapter_sha256": "229a03ea494ca1a6c84064db57faedbb8a61a9cf4d2350ca8a648a84436235ab",
+   "eval_base": {
+    "acc": 0.0,
+    "n": 10,
+    "ok": 0
+   },
+   "eval_after": {
+    "acc": 0.9,
+    "n": 10,
+    "ok": 9
+   },
+   "improved": true,
+   "rank": 8,
+   "steps": 140
+  },
+  {
+   "id": "Qwen/Qwen4-35B-A3B/creative-style",
+   "category": "creative-style",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "adapter_sha256": "1b761eaa5352e862e1f1f6e1f8688fc42b2197d0d558879e6a413a32f018895e",
+   "eval_base": {
+    "acc": 0.0,
+    "n": 10,
+    "ok": 0
+   },
+   "eval_after": {
+    "acc": 1.0,
+    "n": 10,
+    "ok": 10
+   },
+   "improved": true,
+   "rank": 8,
+   "steps": 140
+  },
+  {
+   "id": "Qwen/Qwen4-35B-A3B/crypto",
+   "category": "crypto",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "adapter_sha256": "312bedcb49e9483ae2660452f55fa2aad7694fc20409f7553e278fea87bc0a02",
+   "eval_base": {
+    "acc": 0.0,
+    "n": 10,
+    "ok": 0
+   },
+   "eval_after": {
+    "acc": 1.0,
+    "n": 10,
+    "ok": 10
+   },
+   "improved": true,
+   "rank": 8,
+   "steps": 140
+  },
+  {
+   "id": "Qwen/Qwen4-35B-A3B/finance",
+   "category": "finance",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "adapter_sha256": "655466386f865f281751520b78d495cb53944d73ea5198fbc8365bbb09ba6088",
+   "eval_base": {
+    "acc": 0.0,
+    "n": 10,
+    "ok": 0
+   },
+   "eval_after": {
+    "acc": 1.0,
+    "n": 10,
+    "ok": 10
+   },
+   "improved": true,
+   "rank": 8,
+   "steps": 140
+  },
+  {
+   "id": "Qwen/Qwen4-35B-A3B/knowledge-citation",
+   "category": "knowledge-citation",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "adapter_sha256": "c9ab4f028f53ef3090b2fba280fddbfe4cae6426e809dc0364c9d728a08bd1eb",
+   "eval_base": {
+    "acc": 0.0,
+    "n": 10,
+    "ok": 0
+   },
+   "eval_after": {
+    "acc": 1.0,
+    "n": 10,
+    "ok": 10
+   },
+   "improved": true,
+   "rank": 8,
+   "steps": 140
+  },
+  {
+   "id": "Qwen/Qwen4-35B-A3B/language",
+   "category": "language",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "adapter_sha256": "cb4f15c7de208a72c6500f969cea081798c8e836b19f86e16d9e5c6f4e3df86b",
+   "eval_base": {
+    "acc": 0.0,
+    "n": 10,
+    "ok": 0
+   },
+   "eval_after": {
+    "acc": 1.0,
+    "n": 10,
+    "ok": 10
+   },
+   "improved": true,
+   "rank": 8,
+   "steps": 140
+  },
+  {
+   "id": "Qwen/Qwen4-35B-A3B/legal",
+   "category": "legal",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "adapter_sha256": "a89ae0c5125cb24ad19d02616bc7d642b61218db031581b947db8066ed00de5b",
+   "eval_base": {
+    "acc": 0.0,
+    "n": 10,
+    "ok": 0
+   },
+   "eval_after": {
+    "acc": 1.0,
+    "n": 10,
+    "ok": 10
+   },
+   "improved": true,
+   "rank": 8,
+   "steps": 140
+  },
+  {
+   "id": "Qwen/Qwen4-35B-A3B/multimodal",
+   "category": "multimodal",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "adapter_sha256": "599073ba2b5bfaedbf00667bc53706e11c25cd595881fb5804fc29db2ab77d70",
+   "eval_base": {
+    "acc": 0.0,
+    "n": 10,
+    "ok": 0
+   },
+   "eval_after": {
+    "acc": 1.0,
+    "n": 10,
+    "ok": 10
+   },
+   "improved": true,
+   "rank": 8,
+   "steps": 140
+  },
+  {
+   "id": "Qwen/Qwen4-35B-A3B/reasoning-decision",
+   "category": "reasoning-decision",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "adapter_sha256": "7c4522ff0d7defa09bb6c9c1e32c07c267a93fbdac73ebd21640c5c5f28b0377",
+   "eval_base": {
+    "acc": 0.0,
+    "n": 10,
+    "ok": 0
+   },
+   "eval_after": {
+    "acc": 1.0,
+    "n": 10,
+    "ok": 10
+   },
+   "improved": true,
+   "rank": 8,
+   "steps": 140
+  },
+  {
+   "id": "Qwen/Qwen4-35B-A3B/retrieval-embedding",
+   "category": "retrieval-embedding",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "adapter_sha256": "44f953fb610e2ed6f295449fbef4a031055be41c34a43724944839d005184b01",
+   "eval_base": {
+    "acc": 0.0,
+    "n": 10,
+    "ok": 0
+   },
+   "eval_after": {
+    "acc": 0.9,
+    "n": 10,
+    "ok": 9
+   },
+   "improved": true,
+   "rank": 8,
+   "steps": 140
+  },
+  {
+   "id": "Qwen/Qwen4-35B-A3B/science-medical",
+   "category": "science-medical",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "adapter_sha256": "ddc3127c2836860192e3bab9c3897c868a2f2830eabf19a9bf7547f524fa9122",
+   "eval_base": {
+    "acc": 0.0,
+    "n": 10,
+    "ok": 0
+   },
+   "eval_after": {
+    "acc": 1.0,
+    "n": 10,
+    "ok": 10
+   },
+   "improved": true,
+   "rank": 8,
+   "steps": 140
+  },
+  {
+   "id": "Qwen/Qwen4-35B-A3B/security",
+   "category": "security",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "adapter_sha256": "ce5103e19d804e55559ecf3c2a2b622234edca115631ae6aaa311e5fce34b014",
+   "eval_base": {
+    "acc": 0.0,
+    "n": 10,
+    "ok": 0
+   },
+   "eval_after": {
+    "acc": 1.0,
+    "n": 10,
+    "ok": 10
+   },
+   "improved": true,
+   "rank": 8,
+   "steps": 140
+  },
+  {
+   "id": "Qwen/Qwen4-35B-A3B/structured-output",
+   "category": "structured-output",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "adapter_sha256": "627087d3d746235bb1f7bae59402aa2fbc4f1fbf3e0bc32f36636733e22f2eae",
+   "eval_base": {
+    "acc": 0.0,
+    "n": 10,
+    "ok": 0
+   },
+   "eval_after": {
+    "acc": 0.7,
+    "n": 10,
+    "ok": 7
+   },
+   "improved": true,
+   "rank": 8,
+   "steps": 140
+  }
+ ],
+ "note": "self-run exact-match eval, 10 held-out items per category; canonical false; served via PEFT LoRA on Qwen/Qwen4-35B-A3B"
+}
