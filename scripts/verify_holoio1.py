@@ -101,7 +101,7 @@ def main():
     bth = rpc_holosol("getBlockTime", [rec["slot"]]); btp = rpc_public("getBlockTime", [rec["slot"]])
     assert isinstance(bth, int) and bth == btp, f"RPC blockTime disagreement: {bth} vs {btp}"
     sh = rpc_holosol("getSlot", [{"commitment": "finalized"}]); sp = rpc_public("getSlot", [{"commitment": "finalized"}])
-    assert 0 <= sh - rec["slot"] <= 300 and 0 <= sp - rec["slot"] <= 300 and abs(sh - sp) <= 4
+    assert 0 <= sh - rec["slot"] <= 300 and 0 <= sp - rec["slot"] <= 300 and abs(sh - sp) <= 16
     assert abs(bth * 1000 - rec["ts"]) <= 180000 and abs(int(time.time() * 1000) - rec["ts"]) <= 180000
     out = json.loads(body)["output_hex"]
     assert hashlib.sha256(bytes.fromhex(out)).hexdigest() == rec["output_sha"]

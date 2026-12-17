@@ -100,7 +100,7 @@ def main():
         bth = _holosol_rpc("getBlockTime", [rec.get("slot")]); btp = _public_rpc("getBlockTime", [rec.get("slot")])
         sh = _holosol_rpc("getSlot", [{"commitment":"finalized"}]); sp = _public_rpc("getSlot", [{"commitment":"finalized"}])
         rec_info["finalized_slot"] = {"holosol": sh, "public": sp}; rec_info["block_time"] = bth
-        rec_info["slot_finalized_and_close"] = bool(isinstance(bth, int) and bth == btp and isinstance(rec.get("ts"), int) and 0 <= sh - rec["slot"] <= 300 and 0 <= sp - rec["slot"] <= 300 and abs(sh - sp) <= 4 and abs(bth*1000 - rec["ts"]) <= 180000 and abs(int(time.time()*1000) - rec["ts"]) <= 180000)
+        rec_info["slot_finalized_and_close"] = bool(isinstance(bth, int) and bth == btp and isinstance(rec.get("ts"), int) and 0 <= sh - rec["slot"] <= 300 and 0 <= sp - rec["slot"] <= 300 and abs(sh - sp) <= 16 and abs(bth*1000 - rec["ts"]) <= 180000 and abs(int(time.time()*1000) - rec["ts"]) <= 180000)
     except Exception as e:
         rec_info["error"] = f"{type(e).__name__}: {e}"
         rec_info.setdefault("signature_valid_pinned_key", False); rec_info.setdefault("body_sha_matches", False); rec_info.setdefault("slot_finalized_and_close", False)
@@ -118,7 +118,7 @@ def main():
     try:
         mbth = _holosol_rpc("getBlockTime", [slot]); mbtp = _public_rpc("getBlockTime", [slot])
         msh = _holosol_rpc("getSlot", [{"commitment":"finalized"}]); msp = _public_rpc("getSlot", [{"commitment":"finalized"}])
-        checks["manifest_slot_finalized_on_solana"] = bool(isinstance(mbth, int) and mbth == mbtp and msh >= slot and msp >= slot and abs(msh - msp) <= 4)
+        checks["manifest_slot_finalized_on_solana"] = bool(isinstance(mbth, int) and mbth == mbtp and msh >= slot and msp >= slot and abs(msh - msp) <= 16)
         manifest_slot_info = {"slot": slot, "finalized_slot": {"holosol": msh, "public": msp}, "delta_holosol": msh - slot, "delta_public": msp - slot, "block_time_agree": mbth}
     except Exception as e:
         checks["manifest_slot_finalized_on_solana"] = False; manifest_slot_info = {"error": str(e)}

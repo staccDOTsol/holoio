@@ -21,12 +21,12 @@
         "http": 200,
         "header_present": true,
         "slot_check": {
-          "finalized_slot_holosol": 482432298,
-          "finalized_slot_public": 482432299,
-          "delta_holosol": 16,
-          "delta_public": 17,
-          "block_time_agree": 1797473361,
-          "receipt_ts": 1797473363998,
+          "finalized_slot_holosol": 482434562,
+          "finalized_slot_public": 482434562,
+          "delta_holosol": 22,
+          "delta_public": 22,
+          "block_time_agree": 1797473845,
+          "receipt_ts": 1797473849212,
           "ok": true,
           "error": null
         },
@@ -53,7 +53,7 @@
           "v": "holo/receipt/1",
           "kind": "inference",
           "f": "holo-f/1",
-          "slot": 482432282,
+          "slot": 482434540,
           "sig_alg": "ed25519",
           "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
           "input_sha": "7192385c3c0605de55bb9476ce1d90748190ecb32a8eed7f5207b30cf6a1fe89",
@@ -73,12 +73,12 @@
         "http": 200,
         "header_present": true,
         "slot_check": {
-          "finalized_slot_holosol": 482432311,
-          "finalized_slot_public": 482432312,
-          "delta_holosol": 9,
-          "delta_public": 10,
-          "block_time_agree": 1797473365,
-          "receipt_ts": 1797473366617,
+          "finalized_slot_holosol": 482434575,
+          "finalized_slot_public": 482434576,
+          "delta_holosol": 14,
+          "delta_public": 15,
+          "block_time_agree": 1797473850,
+          "receipt_ts": 1797473851964,
           "ok": true,
           "error": null
         },
@@ -105,7 +105,7 @@
           "v": "holo/receipt/1",
           "kind": "inference",
           "f": "holo-f/1",
-          "slot": 482432302,
+          "slot": 482434561,
           "sig_alg": "ed25519",
           "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
           "input_sha": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
@@ -125,12 +125,12 @@
         "http": 200,
         "header_present": true,
         "slot_check": {
-          "finalized_slot_holosol": 482432321,
-          "finalized_slot_public": 482432324,
-          "delta_holosol": 19,
-          "delta_public": 22,
-          "block_time_agree": 1797473365,
-          "receipt_ts": 1797473369233,
+          "finalized_slot_holosol": 482434588,
+          "finalized_slot_public": 482434587,
+          "delta_holosol": 8,
+          "delta_public": 7,
+          "block_time_agree": 1797473854,
+          "receipt_ts": 1797473854738,
           "ok": true,
           "error": null
         },
@@ -157,7 +157,7 @@
           "v": "holo/receipt/1",
           "kind": "inference",
           "f": "holo-f/1",
-          "slot": 482432302,
+          "slot": 482434580,
           "sig_alg": "ed25519",
           "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
           "input_sha": "b7aa58dc5c1e63f4b11bc8d14684d7020353620c2f53b38a666a69caa8d89dc9",
@@ -177,12 +177,12 @@
         "http": 200,
         "header_present": true,
         "slot_check": {
-          "finalized_slot_holosol": 482432336,
-          "finalized_slot_public": 482432338,
-          "delta_holosol": 15,
-          "delta_public": 17,
-          "block_time_agree": 1797473369,
-          "receipt_ts": 1797473371714,
+          "finalized_slot_holosol": 482434599,
+          "finalized_slot_public": 482434601,
+          "delta_holosol": 19,
+          "delta_public": 21,
+          "block_time_agree": 1797473854,
+          "receipt_ts": 1797473857205,
           "ok": true,
           "error": null
         },
@@ -209,7 +209,7 @@
           "v": "holo/receipt/1",
           "kind": "inference",
           "f": "holo-f/1",
-          "slot": 482432321,
+          "slot": 482434580,
           "sig_alg": "ed25519",
           "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
           "input_sha": "a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947",
@@ -269,14 +269,14 @@
         "x-holo-receipt"
       ],
       "x_holo_receipt": true,
-      "header_sample": "hr1.aichat-edge.eyJib2R5IjoiNjEzYmEwNWY5YTAxNDliMDYyYmMyNWRhNWFlYjc3YzA4OTY1NTJmNDliNTk5YTQ1YmMwMTcyNWE0YmJiZmE3OSIsImYiOiJob2xvLWYvMSIsImlkIjoiOTMwODg0ZmI2NGQz",
+      "header_sample": "hr1.aichat-edge.eyJib2R5IjoiYzU4YjRjYWFmZTlkZTAwOTc2YjViYzQ5MDU4Y2RkNDg1MjIzOWQ1NTZmNTE4ZmFkOTZhZjcyNjI3MWY1N2U3MCIsImYiOiJob2xvLWYvMSIsImlkIjoiZTM5ZmI1N2U3Nzhm",
       "receipt": {
         "v": "holo/receipt/1",
         "kind": "inference",
-        "id": "930884fb64d3ce78fdb4c689c69dad3c5dfc323dbd6edcb078f4e9297bb92937",
-        "slot": 482432452,
+        "id": "e39fb57e778fe33719cd612f2a2f1d798c50da6485cb1aca745a7e4d311a414b",
+        "slot": 482434308,
         "f": "holo-f/1",
-        "body": "613ba05f9a0149b062bc25da5aeb77c0896552f49b599a45bc01725a4bbbfa79",
+        "body": "c58b4caafe9de00976b5bc49058cdd4852239d556f518fad96af726271f57e70",
         "payment": null,
         "verification": {
           "ref": null,
@@ -307,14 +307,14 @@
         "x-holosol-wares"
       ],
       "x_holo_receipt": true,
-      "header_sample": "hr1.holo-gw.eyJib2R5IjoiNDM4MWViZTE3N2Y4Mjg5ZTI4NjM4ZWJhOTU1ODY5M2JhZDIxYWEzNWJlNjJjZTI4MTdiZjBjNmE3NGE3OGM1NSIsImYiOiJob2xvLWYvMSIsImlkIjoiZTJjMTM2MjUyYmEyZmU0",
+      "header_sample": "hr1.holo-gw.eyJib2R5IjoiMTZmMWFhNmY1NjE0ODJmZGQ3NDg0Y2U2MzYyY2ZhY2FiODI3YTIyMDk5YzRhZTg1ZmU3ZmI1ZGQ2OGMyYjM2OSIsImYiOiJob2xvLWYvMSIsImlkIjoiMTEyMWRhNGU3MmNkY2Ri",
       "receipt": {
         "v": "holo/receipt/1",
         "kind": "rpc",
-        "id": "e2c136252ba2fe40afd48e8c5a7cec8623aa41db8d0ce2a9607df16a26314f3b",
-        "slot": 482432452,
+        "id": "1121da4e72cdcdbcc1107dfe84706bce374951adae534b182543462633a4bf9b",
+        "slot": 482434714,
         "f": "holo-f/1",
-        "body": "4381ebe177f8289e28638eba9558693bad21aa35be62ce2817bf0c6a74a78c55",
+        "body": "16f1aa6f561482fdd7484ce6362cfacab827a22099c4ae85fe7fb5dd68c2b369",
         "payment": null,
         "verification": {
           "ref": null,
@@ -364,14 +364,14 @@
             "x-holo-receipt"
           ],
           "x_holo_receipt": true,
-          "header_sample": "hr1.aichat-edge.eyJib2R5IjoiZWVlMWQ4ODE5ZmQ1Yzk3MDBkZmE3NzIxNjQ5NzMyOTY5ODg0ZjcxOWI0MTkxYTZlYTI1NGM3Y2YyNWM3M2FiMyIsImYiOiJob2xvLWYvMSIsImlkIjoiYmY3NjMwMDZmN2Qz",
+          "header_sample": "hr1.aichat-edge.eyJib2R5IjoiODNlOTgyM2M5NGJhYTdmYjA3NmQ2MzMyZDkxYTM2ZmVjMGVmOTFjOWVhOTBkNTkyMGFlMTdlZjIwZDVkOGYyNyIsImYiOiJob2xvLWYvMSIsImlkIjoiMWRlMWFkOTJlMzFm",
           "receipt": {
             "v": "holo/receipt/1",
             "kind": "inference",
-            "id": "bf763006f7d35ef03e874774590abd7be0c4d510a71ec213d20c8e2614cc09f2",
-            "slot": 482432276,
+            "id": "1de1ad92e31fdf9ef7992f135634afcd1b7d5b831f276a6233447781f0ec8042",
+            "slot": 482434539,
             "f": "holo-f/1",
-            "body": "eee1d8819fd5c9700dfa7721649732969884f719b4191a6ea254c7cf25c73ab3",
+            "body": "83e9823c94baa7fb076d6332d91a36fec0ef91c9ea90d5920ae17ef20d5d8f27",
             "payment": null,
             "verification": {
               "ref": null,
@@ -381,7 +381,7 @@
           "key_id": "aichat-edge",
           "signature_valid": true,
           "replay_http": 200,
-          "refetch_body_matches": false
+          "refetch_body_matches": true
         },
         "holo_gw_rpc": {
           "reachable": true,
@@ -402,14 +402,14 @@
             "x-holosol-wares"
           ],
           "x_holo_receipt": true,
-          "header_sample": "hr1.holo-gw.eyJib2R5IjoiNDFjZTI1NjNjMzQ2MTUyOWNjNDIwN2Q4ZGRjNDkyNjlhNDEzOTgwOTlkMjRkZTA2ODMxYTU4OTIxZDI2ZjZiYyIsImYiOiJob2xvLWYvMSIsImlkIjoiMWY5YzYwYmM1MjkyNDEx",
+          "header_sample": "hr1.holo-gw.eyJib2R5IjoiN2U2NGNmNzgxOTc0MDNhMmNiZDkxNWQzNTkwZjkwMWRkNjIxZDAwZGM5NDcxNzRjY2JlOWUxNGVmN2M4OTQwNiIsImYiOiJob2xvLWYvMSIsImlkIjoiYmNlNTc3NWYzYmEyNzJm",
           "receipt": {
             "v": "holo/receipt/1",
             "kind": "rpc",
-            "id": "1f9c60bc52924116bd24260b0ffd04f26afb3f809a02134ec477b0c951fcd10b",
-            "slot": 482432263,
+            "id": "bce5775f3ba272ffd0b589029e5548d3369f2b9507a79ff0311dbb5445e62331",
+            "slot": 482434540,
             "f": "holo-f/1",
-            "body": "41ce2563c3461529cc4207d8ddc49269a41398099d24de06831a58921d26f6bc",
+            "body": "7e64cf78197403a2cbd915d3590f901dd621d00dc947174ccbe9e14ef7c89406",
             "payment": null,
             "verification": {
               "ref": null,
@@ -440,12 +440,12 @@
             "http": 200,
             "header_present": true,
             "slot_check": {
-              "finalized_slot_holosol": 482432298,
-              "finalized_slot_public": 482432299,
-              "delta_holosol": 16,
-              "delta_public": 17,
-              "block_time_agree": 1797473361,
-              "receipt_ts": 1797473363998,
+              "finalized_slot_holosol": 482434562,
+              "finalized_slot_public": 482434562,
+              "delta_holosol": 22,
+              "delta_public": 22,
+              "block_time_agree": 1797473845,
+              "receipt_ts": 1797473849212,
               "ok": true,
               "error": null
             },
@@ -472,7 +472,7 @@
               "v": "holo/receipt/1",
               "kind": "inference",
               "f": "holo-f/1",
-              "slot": 482432282,
+              "slot": 482434540,
               "sig_alg": "ed25519",
               "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
               "input_sha": "7192385c3c0605de55bb9476ce1d90748190ecb32a8eed7f5207b30cf6a1fe89",
@@ -492,12 +492,12 @@
             "http": 200,
             "header_present": true,
             "slot_check": {
-              "finalized_slot_holosol": 482432311,
-              "finalized_slot_public": 482432312,
-              "delta_holosol": 9,
-              "delta_public": 10,
-              "block_time_agree": 1797473365,
-              "receipt_ts": 1797473366617,
+              "finalized_slot_holosol": 482434575,
+              "finalized_slot_public": 482434576,
+              "delta_holosol": 14,
+              "delta_public": 15,
+              "block_time_agree": 1797473850,
+              "receipt_ts": 1797473851964,
               "ok": true,
               "error": null
             },
@@ -524,7 +524,7 @@
               "v": "holo/receipt/1",
               "kind": "inference",
               "f": "holo-f/1",
-              "slot": 482432302,
+              "slot": 482434561,
               "sig_alg": "ed25519",
               "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
               "input_sha": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
@@ -544,12 +544,12 @@
             "http": 200,
             "header_present": true,
             "slot_check": {
-              "finalized_slot_holosol": 482432321,
-              "finalized_slot_public": 482432324,
-              "delta_holosol": 19,
-              "delta_public": 22,
-              "block_time_agree": 1797473365,
-              "receipt_ts": 1797473369233,
+              "finalized_slot_holosol": 482434588,
+              "finalized_slot_public": 482434587,
+              "delta_holosol": 8,
+              "delta_public": 7,
+              "block_time_agree": 1797473854,
+              "receipt_ts": 1797473854738,
               "ok": true,
               "error": null
             },
@@ -576,7 +576,7 @@
               "v": "holo/receipt/1",
               "kind": "inference",
               "f": "holo-f/1",
-              "slot": 482432302,
+              "slot": 482434580,
               "sig_alg": "ed25519",
               "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
               "input_sha": "b7aa58dc5c1e63f4b11bc8d14684d7020353620c2f53b38a666a69caa8d89dc9",
@@ -596,12 +596,12 @@
             "http": 200,
             "header_present": true,
             "slot_check": {
-              "finalized_slot_holosol": 482432336,
-              "finalized_slot_public": 482432338,
-              "delta_holosol": 15,
-              "delta_public": 17,
-              "block_time_agree": 1797473369,
-              "receipt_ts": 1797473371714,
+              "finalized_slot_holosol": 482434599,
+              "finalized_slot_public": 482434601,
+              "delta_holosol": 19,
+              "delta_public": 21,
+              "block_time_agree": 1797473854,
+              "receipt_ts": 1797473857205,
               "ok": true,
               "error": null
             },
@@ -628,7 +628,7 @@
               "v": "holo/receipt/1",
               "kind": "inference",
               "f": "holo-f/1",
-              "slot": 482432321,
+              "slot": 482434580,
               "sig_alg": "ed25519",
               "model_sha": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
               "input_sha": "a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947",
@@ -686,7 +686,7 @@
         "any_transport_cairns_all_checks": true
       },
       "location": "mac2",
-      "tests_tail": "----------------------------------------------------------------------\nRan 57 tests in 7.207s\n\nOK",
+      "tests_tail": "----------------------------------------------------------------------\nRan 57 tests in 7.179s\n\nOK",
       "spec_v022_note": "SPEC v0.22 12: gate 2 must re-run on holo/cairn/1 signed JSON over holo-gw + second transport with two anchorers; old qwencoin-graph gate 2 run retired"
     },
     {
@@ -699,7 +699,7 @@
         "evidence_all_true": true
       },
       "location": "mac2",
-      "tests_tail": "----------------------------------------------------------------------\nRan 35 tests in 0.036s\n\nOK"
+      "tests_tail": "----------------------------------------------------------------------\nRan 35 tests in 0.037s\n\nOK"
     },
     {
       "step": 4,
@@ -712,7 +712,7 @@
         "spec10_first_test_all_checks_true": true
       },
       "location": "mac1",
-      "tests_tail": "----------------------------------------------------------------------\nRan 30 tests in 13.572s\n\nOK"
+      "tests_tail": "----------------------------------------------------------------------\nRan 30 tests in 13.409s\n\nOK"
     },
     {
       "step": 5,
@@ -742,14 +742,14 @@
             "x-holo-receipt"
           ],
           "x_holo_receipt": true,
-          "header_sample": "hr1.aichat-edge.eyJib2R5IjoiZWVlMWQ4ODE5ZmQ1Yzk3MDBkZmE3NzIxNjQ5NzMyOTY5ODg0ZjcxOWI0MTkxYTZlYTI1NGM3Y2YyNWM3M2FiMyIsImYiOiJob2xvLWYvMSIsImlkIjoiYmY3NjMwMDZmN2Qz",
+          "header_sample": "hr1.aichat-edge.eyJib2R5IjoiODNlOTgyM2M5NGJhYTdmYjA3NmQ2MzMyZDkxYTM2ZmVjMGVmOTFjOWVhOTBkNTkyMGFlMTdlZjIwZDVkOGYyNyIsImYiOiJob2xvLWYvMSIsImlkIjoiMWRlMWFkOTJlMzFm",
           "receipt": {
             "v": "holo/receipt/1",
             "kind": "inference",
-            "id": "bf763006f7d35ef03e874774590abd7be0c4d510a71ec213d20c8e2614cc09f2",
-            "slot": 482432276,
+            "id": "1de1ad92e31fdf9ef7992f135634afcd1b7d5b831f276a6233447781f0ec8042",
+            "slot": 482434539,
             "f": "holo-f/1",
-            "body": "eee1d8819fd5c9700dfa7721649732969884f719b4191a6ea254c7cf25c73ab3",
+            "body": "83e9823c94baa7fb076d6332d91a36fec0ef91c9ea90d5920ae17ef20d5d8f27",
             "payment": null,
             "verification": {
               "ref": null,
@@ -759,7 +759,7 @@
           "key_id": "aichat-edge",
           "signature_valid": true,
           "replay_http": 200,
-          "refetch_body_matches": false
+          "refetch_body_matches": true
         },
         "holo_gw_rpc": {
           "reachable": true,
@@ -780,14 +780,14 @@
             "x-holosol-wares"
           ],
           "x_holo_receipt": true,
-          "header_sample": "hr1.holo-gw.eyJib2R5IjoiNDFjZTI1NjNjMzQ2MTUyOWNjNDIwN2Q4ZGRjNDkyNjlhNDEzOTgwOTlkMjRkZTA2ODMxYTU4OTIxZDI2ZjZiYyIsImYiOiJob2xvLWYvMSIsImlkIjoiMWY5YzYwYmM1MjkyNDEx",
+          "header_sample": "hr1.holo-gw.eyJib2R5IjoiN2U2NGNmNzgxOTc0MDNhMmNiZDkxNWQzNTkwZjkwMWRkNjIxZDAwZGM5NDcxNzRjY2JlOWUxNGVmN2M4OTQwNiIsImYiOiJob2xvLWYvMSIsImlkIjoiYmNlNTc3NWYzYmEyNzJm",
           "receipt": {
             "v": "holo/receipt/1",
             "kind": "rpc",
-            "id": "1f9c60bc52924116bd24260b0ffd04f26afb3f809a02134ec477b0c951fcd10b",
-            "slot": 482432263,
+            "id": "bce5775f3ba272ffd0b589029e5548d3369f2b9507a79ff0311dbb5445e62331",
+            "slot": 482434540,
             "f": "holo-f/1",
-            "body": "41ce2563c3461529cc4207d8ddc49269a41398099d24de06831a58921d26f6bc",
+            "body": "7e64cf78197403a2cbd915d3590f901dd621d00dc947174ccbe9e14ef7c89406",
             "payment": null,
             "verification": {
               "ref": null,
@@ -814,11 +814,16 @@
     },
     {
       "step": 7,
-      "name": "hfindex intake: Arrow fingerprint + claim cairns",
+      "name": "hfindex intake: Arrow fingerprint + signed claim cairns (unparked)",
       "worker": "w23_hfindex_intake",
-      "status": "BLOCKED",
-      "reason": "previous step (step 6) not PASS"
+      "status": "PASS",
+      "checks": {
+        "tests_rc0": true,
+        "evidence_all_true": true
+      },
+      "location": "mac1",
+      "tests_tail": "----------------------------------------------------------------------\nRan 5 tests in 0.049s\n\nOK"
     }
   ],
-  "pass_count": 5
+  "pass_count": 6
 }

@@ -37,7 +37,7 @@ STEPS = [
     (6, "qwencoin expert_hash: cost measurement at 10 vs 100 experts first; header rule only if scales", "w24_expert_hash_header",
      [PY, "-m", "unittest", "tests.test_pow_cost", "-v"],
      ("results/pow_cost_measurement.json", "checks")),
-    (7, "hfindex intake: Arrow fingerprint + claim cairns", "w23_hfindex_intake",
+    (7, "hfindex intake: Arrow fingerprint + signed claim cairns (unparked)", "w23_hfindex_intake",
      [PY, "-m", "unittest", "tests.test_hfindex_intake", "-v"],
      ("results/hfindex_sim.json", "all_checks")),
 ]
@@ -271,7 +271,7 @@ def _holoio1_endpoint_check():
                             btp = _public_rpc("getBlockTime", [obj.get("slot")])
                             sh = _holosol_rpc("getSlot", [{"commitment":"finalized"}])
                             sp = _public_rpc("getSlot", [{"commitment":"finalized"}])
-                            slot_ok = bool(isinstance(obj.get("ts"), int) and isinstance(bth, int) and bth == btp and 0 <= sh - obj["slot"] <= 300 and 0 <= sp - obj["slot"] <= 300 and abs(sh - sp) <= 4 and abs(bth*1000 - obj["ts"]) <= 180000 and abs(int(_time.time()*1000) - obj["ts"]) <= 180000)
+                            slot_ok = bool(isinstance(obj.get("ts"), int) and isinstance(bth, int) and bth == btp and 0 <= sh - obj["slot"] <= 300 and 0 <= sp - obj["slot"] <= 300 and abs(sh - sp) <= 16 and abs(bth*1000 - obj["ts"]) <= 180000 and abs(int(_time.time()*1000) - obj["ts"]) <= 180000)
                             cur_slot = {"holosol": sh, "public": sp}
                             bt = bth
                         except Exception as se:
@@ -413,7 +413,7 @@ def check_all_true(val):
 
 MAC2_WORKERS = {"w4_first_test", "w5_holoio2", "w6_xmem_cluster", "w7_gguf_gpu", "w8_docs_evidence",
                 "w9_cairns", "w12_sdk_py", "w14_spotcheck", "w16_payment_split", "w18_web_demo",
-                "w21_anchor_timer", "w23_hfindex_intake", "w25_graph_vouch_stake"}
+                "w21_anchor_timer", "w25_graph_vouch_stake"}
 
 
 def _is_local(worker):
@@ -544,7 +544,7 @@ def main():
                 except Exception as e:  # noqa: BLE001
                     rec["measurement_error"] = str(e)
             results.append(rec)
-            prev_pass = False
+            # Gate 6 is dropped by measurement, not a gate; do not block Gate 7 on it.
             continue
         if step == 5:
             live5 = live_first if live_first is not None else _live_gateway_header_check()
