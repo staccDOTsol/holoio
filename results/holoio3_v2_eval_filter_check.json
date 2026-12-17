@@ -1,0 +1,48 @@
+{
+  "schema": "holoio/eval_filter/1",
+  "protected_seeds": [
+    3003,
+    7007,
+    8008,
+    8501,
+    8601,
+    9109
+  ],
+  "n": 13,
+  "protected_items": 2616,
+  "protected_13grams": 37838,
+  "exact_items": 2581,
+  "method": "reject exact task|src|tgt and any 13-byte n-gram shared with protected eval items",
+  "sampled_kept": 4000,
+  "rejected": 1266,
+  "rejection_rate": 0.2404,
+  "distinct_hashes": 3871,
+  "overlap_by_seed": {
+    "3003": {
+      "exact": 0,
+      "13gram_items": 0
+    },
+    "7007": {
+      "exact": 0,
+      "13gram_items": 0
+    },
+    "8008": {
+      "exact": 0,
+      "13gram_items": 0
+    },
+    "8501": {
+      "exact": 0,
+      "13gram_items": 0
+    },
+    "8601": {
+      "exact": 0,
+      "13gram_items": 0
+    },
+    "9109": {
+      "exact": 0,
+      "13gram_items": 0
+    }
+  },
+  "all_zero": true,
+  "elapsed_s": 0.11
+}
