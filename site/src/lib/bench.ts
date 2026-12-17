@@ -59,6 +59,20 @@ export type BenchCycle = {
   runners: Runner[];
 };
 
+export type CycleSummary = {
+  cycleId: string;
+  status: string;
+  finishedUnix: number | null;
+  items: number | null;
+  suites: number | null;
+  protocolOk: number | null;
+  protocolN: number | null;
+  holoioOnly: number | null;
+  harnessPending: number | null;
+  notMatched: number | null;
+  outside: number | null;
+};
+
 export type DiffRow = { label: string; left: string; right: string };
 export type DiffData = { sentence: string | null; leftLabel: string; rightLabel: string; rows: DiffRow[] };
 export type SeriesRow = { cycle: string; seed: string; passed: string; usdPerItem: string; timeP50: string; overlap: string };
@@ -560,6 +574,34 @@ export function normalizeBenchCycle(payload: unknown): BenchCycle | null {
     rows,
     runners,
   };
+}
+
+export function normalizeCycleSummaries(payload: unknown): CycleSummary[] | null {
+  let entries: unknown[] | null = null;
+  if (Array.isArray(payload)) entries = payload;
+  else if (isDict(payload) && Array.isArray(payload.cycles)) entries = payload.cycles;
+  if (!entries) return null;
+  const out: CycleSummary[] = [];
+  for (const entry of entries) {
+    if (!isDict(entry)) continue;
+    const cycleId = firstStr(entry.cycle_id, entry.id, entry.cycle);
+    if (!cycleId) continue;
+    const counts = isDict(entry.counts) ? entry.counts : {};
+    out.push({
+      cycleId,
+      status: firstStr(entry.status) ?? "",
+      finishedUnix: firstNum(entry.finished_unix, entry.finished),
+      items: firstNum(entry.items, entry.items_scored),
+      suites: firstNum(entry.suites, entry.suites_done),
+      protocolOk: firstNum(entry.protocol_ok),
+      protocolN: firstNum(entry.protocol_n),
+      holoioOnly: firstNum(counts.holoio_only, counts.holoioOnly),
+      harnessPending: firstNum(counts.harness_pending, counts.harnessPending),
+      notMatched: firstNum(counts.not_matched, counts.notMatchedYet),
+      outside: firstNum(counts.outside),
+    });
+  }
+  return out;
 }
 
 export function normalizeCyclesIndex(payload: unknown): string[] | null {

@@ -1,0 +1,52 @@
+{
+  "schema": "holoio/bench-digest-live-check/1",
+  "generated_unix": 1797507494,
+  "live_url": "https://holoio.app/bench",
+  "checks": {
+    "previous_finished_cycle_listed": true,
+    "digest_line4_rendered_number": true,
+    "scored_row_shows_passed_total_percent": true,
+    "live_bench_rows_85": true
+  },
+  "digest_line4": "33911 items scored since last finished cycle 20261217T032155Z.",
+  "sample_row_score": "1/3000 (0.03%)",
+  "cycles": [
+    {
+      "cycle_id": "20261217T040000Z",
+      "status": "running",
+      "finished_unix": null,
+      "items": 33856,
+      "suites": 85,
+      "protocol_ok": 659,
+      "protocol_n": 699
+    },
+    {
+      "cycle_id": "20261217T032155Z",
+      "status": "finished",
+      "finished_unix": 1797477715,
+      "items": 446,
+      "suites": 12,
+      "protocol_ok": 396,
+      "protocol_n": 436
+    }
+  ],
+  "live_cycle": {
+    "cycle_id": "20261217T040000Z",
+    "rows": 85,
+    "items_scored": 33857,
+    "counts": {
+      "harness_pending": 43,
+      "holoio_only": 25,
+      "not_matched": 17,
+      "outside": 0
+    }
+  },
+  "uat": "1332/1332 checks passed against http://127.0.0.1:4173",
+  "deploy": {
+    "worker": "holoio",
+    "domain": "holoio.app",
+    "version_id": "5975061a-1d9a-44be-9b1c-c2a8202397e8",
+    "asset": "assets/index-DJ2OxwTP.js"
+  },
+  "all_checks_true": true
+}

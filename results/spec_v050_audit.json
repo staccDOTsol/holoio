@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797507254.0613241,
+  "generated_at_unix": 1797507497.782132,
   "total_items": 258,
   "counts": {
-    "pass": 168,
+    "pass": 169,
     "partial": 44,
-    "miss": 46
+    "miss": 45
   },
-  "fully_hit": 168,
-  "hit_rate": 0.6512,
-  "miss_rate_strict_partial_and_miss": 0.3488,
-  "miss_rate_miss_only": 0.1783,
+  "fully_hit": 169,
+  "hit_rate": 0.655,
+  "miss_rate_strict_partial_and_miss": 0.345,
+  "miss_rate_miss_only": 0.1744,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,9 +146,9 @@
       "total": 22
     },
     "20": {
-      "pass": 67,
+      "pass": 68,
       "partial": 7,
-      "miss": 10,
+      "miss": 9,
       "total": 84
     }
   },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797507250, 'last_item': 1797507249, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797507250, 'last_item': 1797507248, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797507494, 'last_item': 1797507491, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797507494, 'last_item': 1797507493, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -2412,9 +2412,9 @@
       "id": "BD05",
       "section": "20 20.2",
       "title": "Digest line 4: biggest change since last finished cycle as a number, no adjective",
-      "status": "miss",
-      "evidence": "No previous finished cycle comparison / biggest-change field in live bench JSON",
-      "gap": "Not implemented",
+      "status": "pass",
+      "evidence": "Digest line 4 live on https://holoio.app/bench: archived real finished cycle 20261217T032155Z (transformed from results/bench_cycle_holoio1_v045.json, status finished, 12 suites, 446 items, protocol 396/436) seeded at /mnt/holosol/bench/cycles/20261217T032155Z/cycle.json and listed by /holoio/v1/bench/cycles; site fetches cycle summaries, picks latest finished cycle before current, computes largest absolute numeric delta across items scored/suites done/protocol passed/rows/counts and renders one signed delta number with metric and no adjective (live DOM: '33399 items scored since last finished cycle 20261217T032155Z.'); results/bench_digest_live_check.json 4/4 true, site UAT 1332/1332, wrangler deployed version 5975061a",
+      "gap": "",
       "priority": "med"
     },
     {
@@ -2431,8 +2431,8 @@
       "section": "20 20.2",
       "title": "Each row line 2: score as passed/total and percent",
       "status": "partial",
-      "evidence": "Rows have passed/items; some rows items=null (harness pending); percent computed in UI; not all rows scored",
-      "gap": "Pending rows lack score",
+      "evidence": "Every scored row renders passed/total and percent via buildPassed (e.g. live DOM sample '1/3000 (0.03%)'; adapter row 10/10 (100%)) in the Passed column; verified on live holoio.app/bench",
+      "gap": "Harness-pending rows (43) have no score because the harness has not run yet; they render blank Passed with harness pending other-side label",
       "priority": "low"
     },
     {

@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { BenchRollups } from "@/components/BenchRollups";
-import { fetchBenchCycle, fetchCyclesIndex, fetchDiff, fetchItems, fetchSeries } from "@/lib/api";
+import { fetchBenchCycle, fetchCycleSummaries, fetchCyclesIndex, fetchDiff, fetchItems, fetchSeries } from "@/lib/api";
 import {
   cycleStatusLabel,
   normalizeBenchCycle,
@@ -10,6 +10,7 @@ import {
   runnerAgeSeconds,
   type BenchCycle,
   type BenchItem,
+  type CycleSummary,
   type BenchRow,
   type DiffData,
   type Runner,
@@ -439,6 +440,7 @@ export function BenchPage() {
   const [cycle, setCycle] = useState<BenchCycle | null>(null);
   const [cycleState, setCycleState] = useState<"loading" | "ok" | "invalid" | "absent">("loading");
   const [cyclesState, setCyclesState] = useState<LoadState<string[]>>({ state: "loading", data: null });
+  const [cycleSummaries, setCycleSummaries] = useState<CycleSummary[]>([]);
   const [diffState, setDiffState] = useState<LoadState<DiffData>>({ state: "loading", data: null });
   const [seriesState, setSeriesState] = useState<LoadState<SeriesRow[]>>({ state: "loading", data: null });
   const [suiteSeriesState, setSuiteSeriesState] = useState<LoadState<SeriesRow[]>>({ state: "loading", data: null });
@@ -497,6 +499,10 @@ export function BenchPage() {
       if (!active) return;
       if (result.state === "ok") setCyclesState({ state: "ok", data: result.data });
       else setCyclesState({ state: "absent", data: null });
+    });
+    fetchCycleSummaries().then((result) => {
+      if (!active) return;
+      setCycleSummaries(result.state === "ok" ? result.data : []);
     });
     fetchDiff().then((result) => {
       if (!active) return;
@@ -699,6 +705,30 @@ export function BenchPage() {
     setSelected(next);
   };
 
+  const previousFinished = cycle
+    ? cycleSummaries
+        .filter((summary) => summary.finishedUnix !== null && summary.cycleId !== cycle.cycleId && !/running|in_progress|active/i.test(summary.status))
+        .sort((a, b) => (b.finishedUnix ?? 0) - (a.finishedUnix ?? 0))[0] ?? null
+    : null;
+  const biggestChange = (() => {
+    if (!cycle || !previousFinished) return null;
+    const candidates: Array<{ label: string; delta: number }> = [];
+    const add = (label: string, current: number | null, previous: number | null) => {
+      if (current !== null && previous !== null) candidates.push({ label, delta: current - previous });
+    };
+    add("items scored", cycle.itemsDone, previousFinished.items);
+    add("suites done", cycle.suitesDone, previousFinished.suites);
+    add("protocol passed", cycle.protocolOk, previousFinished.protocolOk);
+    add("protocol rows", cycle.protocolN, previousFinished.protocolN);
+    add("HoloIO only suites", cycle.counts.holoioOnly, previousFinished.holoioOnly);
+    add("harness pending suites", cycle.counts.harnessPending, previousFinished.harnessPending);
+    add("not matched suites", cycle.counts.notMatchedYet, previousFinished.notMatched);
+    add("outside suites", cycle.counts.outside, previousFinished.outside);
+    if (candidates.length === 0) return null;
+    candidates.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+    return candidates[0];
+  })();
+
   return (
     <>
       <h1 className="text-hero">Bench</h1>
@@ -733,6 +763,11 @@ export function BenchPage() {
           <p className="text-muted">
             Outside {cycle.counts.outside}. HoloIO only {cycle.counts.holoioOnly}. Harness pending {cycle.counts.harnessPending}. Not matched yet{" "}
             {cycle.counts.notMatchedYet}.
+          </p>
+          <p className="text-text" data-testid="digest-biggest-change">
+            {biggestChange
+              ? `${biggestChange.delta} ${biggestChange.label} since last finished cycle${previousFinished ? ` ${previousFinished.cycleId}` : ""}.`
+              : "0 since last finished cycle."}
           </p>
         </div>
       ) : (

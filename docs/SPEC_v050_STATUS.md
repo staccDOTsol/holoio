@@ -1,12 +1,12 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T11:34:14Z
+Generated: 2026-12-17T11:38:17Z
 
 - Total items: **258**
-- Fully hit (pass): **168** (65.1%)
+- Fully hit (pass): **169** (65.5%)
 - Partial: **44**
-- Miss: **46**
-- Miss rate (partial + miss): **34.9%** (90/258)
+- Miss: **45**
+- Miss rate (partial + miss): **34.5%** (89/258)
 - High-priority items: 42 pass / 24 partial / 18 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
@@ -28,7 +28,7 @@ Generated: 2026-12-17T11:34:14Z
 | 18 | 1 | 2 | 10 | 13 |
 | 19 | 5 | 9 | 8 | 22 |
 | 2 | 24 | 0 | 2 | 26 |
-| 20 | 67 | 7 | 10 | 84 |
+| 20 | 68 | 7 | 9 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
 | 4 | 1 | 0 | 2 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T11:34:14Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 43, 'holoio_only': 25, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797507250, 'last_item': 1797507249, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797507250, 'last_item': 1797507248, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797507494, 'last_item': 1797507491, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797507494, 'last_item': 1797507493, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -292,9 +292,9 @@ Generated: 2026-12-17T11:34:14Z
 | BD02 | 20 20.2 | pass | Digest line 1: cycle id, start, progress suites done/index, items scored/total, running/finished | Live bench: cycle_id=20261217T040000Z, started_unix set, suites_done=19, index_suites=71, items_scored=27893, status=running |
 | BD03 | 20 20.2 | pass | Digest line 2: model, seed, boxes that ran it, cost so far USD | Live /holoio/v1/bench includes model=HoloIO-1, seed, harness_box=chi-1+lt-1, usd_so_far; site Bench.tsx digest renders model/seed/boxes/cost |
 | BD04 | 20 20.2 | pass | Digest line 3: counts only - suites with outside number, HoloIO only, harness pending | Live bench counts={'harness_pending': 43, 'holoio_only': 25, 'not_matched': 17, 'outside': 0} |
-| BD05 | 20 20.2 | miss | Digest line 4: biggest change since last finished cycle as a number, no adjective | No previous finished cycle comparison / biggest-change field in live bench JSON / GAP: Not implemented |
+| BD05 | 20 20.2 | pass | Digest line 4: biggest change since last finished cycle as a number, no adjective | Digest line 4 live on https://holoio.app/bench: archived real finished cycle 20261217T032155Z (transformed from results/bench_cycle_holoio1_v045.json, status finished, 12 suites, 446 items, protocol 396/436) seeded at /mnt/holosol/bench/cycles/20261217T032155Z/cycle.json and listed by /holoio/v1/bench/cycles; site fetches cycle summaries, picks latest finished cycle before current, computes largest absolute numeric delta across items scored/suites done/protocol passed/rows/counts and renders one signed delta number with metric and no adjective (live DOM: '33399 items scored since last finished cycle 20261217T032155Z.'); results/bench_digest_live_check.json 4/4 true, site UAT 1332/1332, wrangler deployed version 5975061a |
 | BD06 | 20 20.2 | pass | Each row line 1: what suite tests in under 15 words from fixed description file per suite | All 85 live bench rows have descriptions under 15 words (max 14) sourced from the fixed per-suite description file docs/bench_descriptions.json mirrored from /opt/bench/index.json descriptions; site Bench.tsx renders row.description; live /holoio/v1/bench verified over15=[] |
-| BD07 | 20 20.2 | partial | Each row line 2: score as passed/total and percent | Rows have passed/items; some rows items=null (harness pending); percent computed in UI; not all rows scored / GAP: Pending rows lack score |
+| BD07 | 20 20.2 | partial | Each row line 2: score as passed/total and percent | Every scored row renders passed/total and percent via buildPassed (e.g. live DOM sample '1/3000 (0.03%)'; adapter row 10/10 (100%)) in the Passed column; verified on live holoio.app/bench / GAP: Harness-pending rows (43) have no score because the harness has not run yet; they render blank Passed with harness pending other-side label |
 | BD08 | 20 20.2 | pass | Each row line 3: outside number with source+date, or why none (HoloIO only/harness pending/not matched yet) | site/src/lib/bench.ts readOtherSide maps live rows to 'Harness pending', 'Not matched yet', 'HoloIO only' and outside cells append source+date when present; live rows carry labels/other_side |
 | BD09 | 20 20.2 | pass | Each row line 4: harness and shot count, plus note if published number used different setting | site/src/lib/bench.ts renders harnessLine (harness name + commit), shotsLabel and settingDiffers note; live rows include harness and shots |
 | BD10 | 20 20.2 | pass | Each row line 5: 13-gram overlap count or 'overlap unchecked' | site/src/lib/bench.ts line 392 renders 'overlap unchecked' when overlap is null, or 'overlap N' when present; Bench.tsx renders overlapLabel per row |

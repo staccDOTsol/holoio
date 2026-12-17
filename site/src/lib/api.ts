@@ -1,11 +1,13 @@
 import {
   normalizeBenchCycle,
+  normalizeCycleSummaries,
   normalizeCyclesIndex,
   normalizeDiff,
   normalizeItems,
   normalizeSeries,
   type BenchCycle,
   type BenchItem,
+  type CycleSummary,
   type DiffData,
   type SeriesRow,
 } from "./bench";
@@ -83,6 +85,13 @@ export async function fetchCyclesIndex(): Promise<ProxyState<string[]>> {
   if (result.state !== "ok") return result;
   const ids = normalizeCyclesIndex(result.data);
   return ids ? { state: "ok", data: ids } : { state: "invalid" };
+}
+
+export async function fetchCycleSummaries(): Promise<ProxyState<CycleSummary[]>> {
+  const result = await fetchJson("/api/bench/cycles");
+  if (result.state !== "ok") return result;
+  const summaries = normalizeCycleSummaries(result.data);
+  return summaries ? { state: "ok", data: summaries } : { state: "invalid" };
 }
 
 export async function fetchDiff(): Promise<ProxyState<DiffData>> {
