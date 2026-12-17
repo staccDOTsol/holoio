@@ -8,6 +8,9 @@
 ## One-liner
 **HoloIO** — byte-native I/O models with an Ed25519 receipt a stranger can check. One call, one proof, no account.
 
+## Pitch
+**Condor maths by the Air Force with PlayStations.** In 2010 AFRL built the Condor Cluster from ~1,700 PS3s + 156 Tesla GPUs (~500 TFLOPS peak, 271.6 sustained, ~$2M). HoloIO does the cheap-fleet version with Macs, an AMD box, rented GPUs, a ladder of small byte-native bases and routed specialists. Frontier scoreboard (Dec 17): **0 families measured, 0 won** — scored family by family on same public benchmark items, fresh seed, same script. Ladder rungs ~3x bigger one at a time (HoloIO-3 48.1M training).
+
 ## Short bio
 HoloIO Lab builds byte-native models (raw bits in, raw bits out) and verifiable receipts. HoloIO-1 is a 5.25M model served at `https://rpc.holosol.xyz/holoio/v1/run` with an Ed25519-signed receipt: model sha, input sha, output sha, finalized Solana slot, body sha. The signing key is pinned in Solana memo `4PQxcE6wfFTqwBiMgYLAiAXUNybx9SR5YgHz8u3wRM5cnYjW2oicpWgWVfB5Est2mj3PMsoxtjL4gVViYPARzdNk` and read through holosol + one independent RPC. HoloIO-2 is 14.37M, 394/436 = 90.37% on fresh held-out seed 7007 (not exact; ctx 19/40, dns_q 20/40). Gates 1–5 + 7 pass (self-run); no outside verifier yet; the coin is not minted.
 
