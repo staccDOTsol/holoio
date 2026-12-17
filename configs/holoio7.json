@@ -1,0 +1,36 @@
+{
+  "rung": "holoio7",
+  "target_params_approx": "~1.24B",
+  "config": {
+    "vocab_size": 272,
+    "dim": 1920,
+    "n_layers": 28,
+    "n_heads": 24,
+    "n_kv_heads": 24,
+    "ff_dim": 5120,
+    "max_len": 176,
+    "rope_base": 10000.0
+  },
+  "expected_params": 1239784320,
+  "corpus": "v2",
+  "previous_rung": {
+    "rung": "holoio-6",
+    "fresh_eval_seed": 9109,
+    "overall": null,
+    "ok": null,
+    "n": 436,
+    "note": "training in progress"
+  },
+  "fresh_eval_seed": 9109,
+  "required_hardware_families": [
+    "apple_metal",
+    "amd_vulkan"
+  ],
+  "publish_requirements": [
+    "fresh held-out seed 9109 clears HoloIO-3 v4 432/436 at equal or wider v2 task coverage",
+    "exact replay identical bytes across apple_metal + amd_vulkan",
+    "served via /run with model_sha in receipt and listed in /v1/models under new manifest slot",
+    "model_sha and serving key pinned in Solana memo read through two RPC witnesses",
+    "HF card and GitHub pushed before rung called published"
+  ]
+}
