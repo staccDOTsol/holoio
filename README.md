@@ -181,6 +181,51 @@ Holograms are a **memory/blob organ in the same checkpoint and runtime**, not a 
 
 *MIT. Experimental research software — verify everything, trust nothing you can't replay.*
 
+## Consolidated evidence (w8, 2026-12-17): live network, xMemory, AMD Vulkan, clean checkpoint
+
+Every value below is read directly from the JSON files in `results/` and the `model.safetensors` header (verified by `python -m holoio.docs_evidence --out results/docs_evidence.json`); nothing is copied on trust. Evidence paths are relative to this bundle.
+
+### Live Tor v3 onion HTTP fetch
+- Real `tor 0.4.9.8` bootstrapped **100%** with a hidden service on port 80 → `127.0.0.1:17401` (mac1 HOLOIO daemon).
+- Circuit-generated hostname: `htgsihh7zgzwdacexf6qg3mgcrmt3cybpq2a6hpoq5ztqvixmvfsolyd.onion` (seed `001122…eeff`).
+- `curl --socks5-hostname 127.0.0.1:9053 http://<onion>/` returned **HTTP 200 in 4.17 s** (`time_total_s: 4.169657`), live circuit, response from mac1 daemon (`step: 15500`, MLX, 5,254,400 params): `{"holoio":"onion-http-greeting","message":"bits n bytes over tor v3"}`.
+- Separate offline identity test: AMD NumPy daemon identity accepted by real `tor` (`DisableNetwork` identity check): same hostname, `accepted_by_real_tor: true`, `node_ms: 81.82`.
+- Evidence: `results/e2e/tor_live_onion_http.json`, `results/e2e/tor_remote.json`.
+
+### Live BitTorrent swarm handshakes
+- Model-generated 68-byte handshake from the **AMD NumPy daemon** (`CMD_BT_HS`) sent to public peers discovered through real HTTP/UDP trackers.
+- **3 live peer handshakes completed** out of 25 peers tried: Ubuntu 24.04.5 ISO peer `185.125.190.59:6950` (connect 116.8 ms) + 2 Sintel peers `79.127.147.31:57289` (253.1 ms) and `198.167.203.119:16881` (160.0 ms).
+- Each successful handshake: 68 bytes, `handshake_ok: true`, `infohash_echo_ok: true`; `all_model_handshakes_valid: true`; model also sent `interested` (`0000000102`).
+- Honest scope: handshake-level only; following peer-wire reads timed out, no piece download was attempted or claimed.
+- Evidence: `results/e2e/live_bittorrent_swarm.json`.
+
+### AMD raw socket test
+- 46-byte raw IPv4+UDP packet with payload `HOLOIO-RAW-WIRE-OK` built from circuits, sent via admin Windows `SOCK_RAW`/`IP_HDRINCL` on AMD.
+- Ordinary UDP receiver observed `HOLOIO-RAW-WIRE-OK` from peer `127.0.0.1:40001` (`success: true`, `len: 46`, `sent_bytes: 46`). Two attempts were made (`127.0.0.1`, `192.168.2.10`); the loopback attempt is the one received.
+- Evidence: `results/e2e/amd_raw_socket.json`.
+
+### xMemory benchmark
+- Synthetic agent-memory stream: 83 messages, 2,745 tokens; 36 queries (18 state, 12 detail, 6 abstention); ingest 51.07 ms, persistence reload identical.
+- **xMemory 100% accuracy vs 63.9% best flat RAG** (`flat_rag_hybrid_k5`, exact JSON 63.89%; +36.11 points). State queries **100% vs 27.8%** (best RAG exact 27.78%).
+- Avg context tokens: **35.8** top-down / 22.6 backbone-only vs **101.4** best flat RAG (‑64.69% / ‑77.71% token reduction).
+- Throughput-equivalent at same decode tokens/s: **2.83×** top-down, **4.49×** backbone-only. Expansion rate 16.67%; retrieval 0.095 ms top-down / 0.147 ms backbone vs 0.96 ms best RAG.
+- Honest scope: synthetic stream with deterministic extractive reader; paper-reported LoCoMo/PerLTQA numbers are not reproduced.
+- Evidence: `results/xmemory_bench.json`.
+
+### AMD Vulkan GGUF exact inference
+- GGUF `qwen2` arch served by llama.cpp Vulkan on AMD Radeon 8060S: **6/6 tasks exact**, generation **170.1–1,073.8 tok/s**.
+- Per task: echo 16 B @ 290.7 tok/s; frame 7 B @ 607.7; bt_hs 68 B @ 1,073.8; bt_msg 17 B @ 539.2; tracker 33 B @ 753.2; ctx 4 B @ 170.1 (all `exact_match: true`).
+- 20-request echo burst: 20/20 ok in 0.756 s = **26.47 req/s** (≈26.5), 608.8 generated tok/s (`all_exact: true`).
+- Evidence: `results/e2e/amd_vulkan_bench.json`.
+
+### Clean checkpoint step 15500
+- Published clean checkpoint `model.safetensors` sha256 `4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f`, 79 tensors, 26.4 MB, metadata `step: "15500"`, `format: "holoio-1"` (8000 + 4000 + 1500 + 2000 steps).
+- `results/eval_final.json` was produced on a pre-clean checkpoint whose metadata still records historical `step: "19500"` (arithmetic slip, weights unchanged); clean checkpoint and live onion daemon both report `15500`. Held-out 276/276 exact, loss 0.00194 nats; unit suite 8/8 sections; cluster E2E mac1/mac2/amd 13/13 each with consistent cross-node onion (`results/e2e/cluster_main.json`).
+
+### Evidence verification check
+- `python -m holoio.docs_evidence --out results/docs_evidence.json` verifies all numbers above against their JSON files + checkpoint header and checks this README/REPORT/`docs/SPEC_REVIEW.md` carry the required evidence terms; `python -m unittest tests.test_docs_evidence -v` runs the same assertions.
+- Spec critique and first-test/build-order definition of done: [`docs/SPEC_REVIEW.md`](docs/SPEC_REVIEW.md).
+
 <!-- holoio-bookend-bottom -->
 ---
 ### HoloIO Lab — verify everything, trust nothing you can't replay

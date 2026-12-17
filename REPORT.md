@@ -131,6 +131,57 @@ Checked against leCore `CAPABILITIES.md` (2026-12-17):
 | `staccs/HoloIO-2` | `0304aee87097` | HOLOIO-2 polish2 packed 97-tensor checkpoint; fresh held-out seed 7007 90.37% (394/436); pre-polish seed 3003 89.68% |
 | `staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e` | collection | HoloIO-1 + HoloIO-2 |
 
+## Consolidated evidence (w8, 2026-12-17): live network, xMemory, AMD Vulkan, clean checkpoint
+
+All values below are extracted from the JSON files in `results/` and the `model.safetensors` header (re-verified by `python -m holoio.docs_evidence --out results/docs_evidence.json`). Evidence paths are relative to this worker bundle.
+
+### 1. Live Tor v3 onion HTTP fetch
+- Real `tor 0.4.9.8` bootstrapped **100%** (`Bootstrapped 100% (done)`), SOCKS `127.0.0.1:9053`, hidden service port `80 -> 127.0.0.1:17401` (mac1 HOLOIO daemon).
+- Hostname (seed `001122…eeff`): `htgsihh7zgzwdacexf6qg3mgcrmt3cybpq2a6hpoq5ztqvixmvfsolyd.onion`.
+- Command `curl -sS -m 45 --socks5-hostname 127.0.0.1:9053 http://htgsihh7zgzwdacexf6qg3mgcrmt3cybpq2a6hpoq5ztqvixmvfsolyd.onion/` -> **HTTP 200**, `time_total_s: 4.169657` (4.17 s), `live_circuit: true`.
+- Response from mac1 daemon: `{"holoio":"onion-http-greeting","node":{"name":"mac1","format":"holoio-1","backend":"mlx","params":5254400,"step":15500,"requests":3},"message":"bits n bytes over tor v3"}`.
+- Identity acceptance (`DisableNetwork` real tor): AMD NumPy identity hostname `htgsihh7zgzwdacexf6qg3mgcrmt3cybpq2a6hpoq5ztqvixmvfsolyd.onion`, `accepted_by_real_tor: true`, `node_ms: 81.82`.
+- Evidence: `results/e2e/tor_live_onion_http.json`, `results/e2e/tor_remote.json`.
+- Scope: hidden service is local on mac1 (hidden-service port mapped to daemon); no onion left running after the test.
+
+### 2. Live BitTorrent swarm handshakes
+- Model-generated 68-byte handshake from AMD NumPy daemon (`daemon 100.116.59.23:17401 CMD_BT_HS (amd/numpy)`) sent to real peers from real trackers.
+- **3 live handshakes completed** / 25 peers tried (`live_handshakes_ok_total: 3`, `all_model_handshakes_valid: true`):
+  - Ubuntu 24.04.5 live-server ISO: peer `185.125.190.59:6950`, connect 116.8 ms, 1/1.
+  - Sintel: peers `79.127.147.31:57289` (253.1 ms) and `198.167.203.119:16881` (160.0 ms), 2/24 tried.
+- Every successful handshake: `handshake_len: 68`, `handshake_ok: true`, `infohash_echo_ok: true`; model sent `interested` (`0000000102`).
+- Honest scope: handshake-level only; peer-wire reads after handshake timed out (recorded as `TimeoutError`), no piece download claimed.
+- Evidence: `results/e2e/live_bittorrent_swarm.json`.
+
+### 3. AMD raw socket test
+- Raw IPv4+UDP packet built from model circuits, 46 bytes, payload `HOLOIO-RAW-WIRE-OK` (`packet_hex` 4500002e484f40004011f46d7f0000017f0000019c41445b001ac961484f4c4f494f2d5241572d574952452d4f4b), sent via admin Windows `SOCK_RAW`/`IP_HDRINCL`.
+- UDP receiver got `HOLOIO-RAW-WIRE-OK` from `127.0.0.1:40001` (`received: [{data, peer}]`, `success: true`); attempt 1 to `127.0.0.1` (46 bytes) and attempt 2 to `192.168.2.10` (46 bytes); only loopback receive recorded.
+- Evidence: `results/e2e/amd_raw_socket.json`.
+
+### 4. xMemory benchmark results
+- Stream: 83 messages, 2,745 tokens, 48 events, 80 components (46 active, 34 superseded), 22 groups; ingest 51.07 ms; `persistence_reload_identical: true`; 36 queries.
+- Accuracy: **xMemory 100%** (both `xmemory_no_expand` and `xmemory_topdown`) vs **63.9% best flat RAG** (`flat_rag_hybrid_k5` = 63.89%, +36.11 points); vs `flat_rag_hybrid_k3` 58.33% (+41.67 points).
+- State queries: **100% vs 27.8%** (best flat RAG 0.2778); detail and abstention 100% both sides.
+- Avg context tokens: **35.8** top-down and **22.6** backbone-only vs **101.4** best flat RAG; token reduction 64.69% / 77.71%.
+- Throughput-equivalent at identical decode tokens/s: **2.83×** top-down and **4.49×** backbone-only; expansion rate 16.67% (only uncertain queries expand); retrieval 0.095 ms top-down / 0.147 ms backbone vs 0.96 ms best flat RAG.
+- Honest scope: synthetic agent-memory stream with deterministic extractive reader; paper-reported LoCoMo/PerLTQA numbers are not reproduced here.
+- Evidence: `results/xmemory_bench.json`.
+
+### 5. AMD Vulkan GGUF exact inference
+- Server `http://127.0.0.1:8080/completion`, GGUF `qwen2` arch, llama.cpp Vulkan `-dev Vulkan0 -ngl 99`.
+- **6/6 tasks exact** (`all_exact: true`): echo 16 gen tokens @ 290.7 tok/s; frame 7 @ 607.7; bt_hs 68 @ 1,073.8; bt_msg 17 @ 539.2; tracker 33 @ 753.2; ctx 4 @ 170.1.
+- Burst: 20 requests, 20 ok, 0.756 s = **26.47 req/s** (≈26.5), 608.8 generated tok/s.
+- Evidence: `results/e2e/amd_vulkan_bench.json`.
+
+### 6. Clean checkpoint step 15500
+- `model.safetensors` sha256 `4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f`, 26,417,386 bytes, 79 tensors, metadata `step: "15500"`, `format: "holoio-1"`, `phase: "phase1 mac1 8000 + phase2 mac2 4000 + polish mac1 1500 + polish2 mac1 2000"`.
+- Historical metadata slip: `results/eval_final.json` meta records `step: "19500"` on the pre-clean checkpoint (weights unchanged; 8000+4000+1500+2000=15500). Held-out test 276/276 exact, loss 0.00194 nats, ablations pass; unit suite 8/8; cluster E2E mac1/mac2/amd 13/13 each (`all_nodes_ok: true`, `cross_node_onion_consistent: true`).
+- Evidence: `model.safetensors` header, `results/eval_final.json`, `results/unit_tests.json`, `results/e2e/cluster_main.json`, `results/e2e/tor_live_onion_http.json` (daemon step 15500).
+
+### Cross-references
+- SPEC.md section-by-section review, acceptance criteria, First Test + build-order definition of done, threats/mitigations, and REBUILD map: [`docs/SPEC_REVIEW.md`](docs/SPEC_REVIEW.md).
+- Automated evidence consistency check: `python -m holoio.docs_evidence --out results/docs_evidence.json`; unit test `python -m unittest tests.test_docs_evidence -v`.
+
 <!-- holoio-bookend-bottom -->
 ---
 ### HoloIO Lab — verify everything, trust nothing you can't replay

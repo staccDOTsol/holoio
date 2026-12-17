@@ -47,7 +47,8 @@ def check(clause_id: str, section: str, description: str):
 
 
 def spec_norm() -> str:
-    return " ".join((ROOT / "SPEC.md").read_text(encoding="utf-8").split())
+    p = (ROOT / "SPEC_v0.8.md") if (ROOT / "SPEC_v0.8.md").exists() else (ROOT / "SPEC.md")
+    return " ".join(p.read_text(encoding="utf-8").split())
 
 
 def spec_has(*phrases: str) -> str:
