@@ -1,0 +1,33 @@
+[
+  {
+    "mode": "dry_run",
+    "vault": "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD",
+    "amount_sol": 0.02,
+    "expected_wire_out": 117562.312053,
+    "route": [
+      "Pump.fun Amm"
+    ],
+    "wire_supply_before": 964546661.179385,
+    "simulated": true,
+    "ts": 1797488891,
+    "kind": "buy_burn_simulated"
+  },
+  {
+    "ts": 1797488899,
+    "kind": "buy_and_burn_live",
+    "vault": "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD",
+    "amount_sol": 0.02,
+    "buy_tx": "5B8cxQaCBA2WYLjAmmNnPhV1d5dZHfngcGFSmgewf3uJwL3pdhyYqHZXvXTDQfP1WpHUAtRP4AedrLZk9TnGwnMg",
+    "burn_tx": "ZRA9gVnt5DrgtHmjfRhg4yYcotkNPWdhoezXpesVNKWukJv6Xk1XefH4rpCEMepY8koJ83t6ZL9gXRpxvuPyoAi",
+    "bought_wire_raw": 117562312053,
+    "burned_wire_raw": 117562312053,
+    "burned_wire": 117562.312053,
+    "wire_supply_before": 964546661.179385,
+    "wire_supply_after": 964429098.867332,
+    "supply_delta_raw": 117562312053,
+    "route": [
+      "Pump.fun Amm"
+    ],
+    "sol_price_usd": 55.7326460089578
+  }
+]

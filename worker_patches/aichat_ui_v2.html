@@ -1,0 +1,1516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>aichat.fyi</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b0d12'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%237c9cff'/%3E%3Ccircle cx='19' cy='13' r='3.2' fill='%2367e8f9'/%3E%3C/svg%3E" />
+<meta name="description" content="Fast, comfortable AI chat. Free micro-PoW tier, hosted Qwen, and HoloIO receipt models." />
+<style>
+:root {
+  --bg: #0b0d12;
+  --sidebar: #0e1117;
+  --panel: #121620;
+  --elevated: #171c28;
+  --hover: #1c2231;
+  --border: #232a38;
+  --border-hi: #34405a;
+  --text: #f3f4f6;
+  --muted: #9aa3b5;
+  --dim: #6f7a90;
+  --accent: #7c9cff;
+  --accent-2: #67e8f9;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #fb7185;
+  --radius: 14px;
+  --shadow: 0 18px 50px rgba(0,0,0,0.45);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--text); font-family: var(--font);
+  -webkit-font-smoothing: antialiased; overflow: hidden;
+}
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent-2); }
+
+#app { display: flex; height: 100dvh; width: 100%; }
+
+/* Sidebar */
+.sidebar {
+  width: 272px; flex-shrink: 0; background: var(--sidebar);
+  border-right: 1px solid var(--border); display: flex; flex-direction: column;
+  min-height: 0; transition: margin-left 180ms ease; z-index: 30;
+}
+.sidebar.closed { margin-left: -272px; }
+.side-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 12px 10px 16px;
+}
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; text-decoration: none; color: var(--text); }
+.brand-orb { width: 20px; height: 20px; border-radius: 7px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 16px rgba(124,156,255,0.45); }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 10px; border: 1px solid transparent;
+  background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.icon-btn:hover { background: var(--hover); color: var(--text); }
+.icon-btn svg { width: 18px; height: 18px; }
+.new-chat {
+  margin: 4px 12px 10px; height: 44px; border-radius: 12px; border: 1px solid var(--border-hi);
+  background: var(--elevated); color: var(--text); font-weight: 600; font-size: 14px;
+  display: flex; align-items: center; gap: 9px; padding: 0 14px;
+  transition: background 130ms ease, border-color 130ms ease, transform 120ms ease;
+}
+.new-chat:hover { background: var(--hover); border-color: var(--accent); }
+.new-chat:active { transform: scale(0.985); }
+.new-chat svg { width: 17px; height: 17px; color: var(--accent-2); }
+.conv-list { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 8px 12px; }
+.conv-group { margin: 12px 8px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+.conv-item {
+  position: relative; display: flex; align-items: center; border-radius: 10px;
+  margin-bottom: 2px; min-height: 40px;
+}
+.conv-item:hover { background: var(--hover); }
+.conv-item.active { background: var(--elevated); }
+.conv-open {
+  flex: 1; min-width: 0; border: none; background: transparent; text-align: left;
+  padding: 9px 36px 9px 11px; font-size: 13.5px; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 10px;
+}
+.conv-item:not(.active) .conv-open { color: #c9cfdb; }
+.conv-del {
+  position: absolute; right: 5px; width: 30px; height: 30px; border-radius: 8px;
+  border: none; background: transparent; color: var(--dim); display: inline-flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 120ms ease, background 120ms ease, color 120ms ease;
+}
+.conv-item:hover .conv-del, .conv-del:focus-visible { opacity: 1; }
+.conv-del:hover { background: rgba(251,113,133,0.15); color: var(--red); }
+.conv-del svg { width: 15px; height: 15px; }
+.side-foot { border-top: 1px solid var(--border); padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.side-account {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px;
+  border-radius: 11px; border: 1px solid var(--border); background: var(--panel);
+  padding: 8px 12px; font-size: 13px; color: var(--text); text-align: left;
+}
+.side-account:hover { border-color: var(--border-hi); background: var(--elevated); }
+.side-account small { display: block; color: var(--muted); font-size: 11px; margin-top: 1px; }
+.side-links { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 12px; color: var(--dim); }
+.side-links a { color: var(--muted); text-decoration: none; padding: 6px 4px; }
+.side-links a:hover { color: var(--text); }
+
+#scrim { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 25; }
+
+/* Main */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; background: var(--bg); }
+.topbar {
+  height: 56px; flex-shrink: 0; display: flex; align-items: center; gap: 8px;
+  padding: 0 14px; border-bottom: 1px solid rgba(35,42,56,0.65);
+  background: rgba(11,13,18,0.86); backdrop-filter: blur(12px); z-index: 10;
+}
+.topbar-title {
+  flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 2px;
+}
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.pill {
+  height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--panel); color: var(--text); font-size: 13px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; max-width: 190px;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.pill:hover { border-color: var(--border-hi); background: var(--elevated); }
+.pill .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pill svg { width: 14px; height: 14px; color: var(--muted); flex-shrink: 0; }
+.pill.credits { color: #c7f9e2; border-color: rgba(52,211,153,0.3); background: rgba(52,211,153,0.08); }
+.pill.credits.paid { color: #dbe4ff; border-color: rgba(124,156,255,0.4); background: rgba(124,156,255,0.12); }
+
+.thread { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 16px 12px; scroll-behavior: smooth; }
+.thread-inner { width: 100%; max-width: 780px; margin: 0 auto; }
+.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56vh; text-align: center; padding: 22px 8px; }
+.empty-orb {
+  width: 54px; height: 54px; border-radius: 18px; margin-bottom: 18px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 38px rgba(124,156,255,0.38), 0 0 70px rgba(103,232,249,0.16);
+  animation: floaty 5s ease-in-out infinite;
+}
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.empty h1 { margin: 0; font-size: clamp(24px, 4.5vw, 32px); letter-spacing: -0.035em; font-weight: 700; }
+.empty p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.suggestions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 26px; width: 100%; max-width: 520px; }
+.suggestion {
+  min-height: 54px; border-radius: 14px; border: 1px solid var(--border); background: var(--panel);
+  color: #dbe1ee; font-size: 13.5px; text-align: left; padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+  transition: transform 130ms ease, border-color 130ms ease, background 130ms ease;
+}
+.suggestion:hover { background: var(--elevated); border-color: var(--border-hi); transform: translateY(-1px); }
+.suggestion .dot { width: 8px; height: 8px; border-radius: 99px; flex-shrink: 0; background: var(--accent-2); }
+.suggestion:nth-child(2) .dot { background: var(--accent); }
+.suggestion:nth-child(3) .dot { background: var(--green); }
+.suggestion:nth-child(4) .dot { background: var(--amber); }
+
+.msg { margin-bottom: 22px; animation: msgIn 180ms ease both; }
+@keyframes msgIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.msg-user { display: flex; justify-content: flex-end; }
+.msg-user .bubble {
+  max-width: 86%; background: var(--elevated); border: 1px solid var(--border);
+  border-radius: 18px 18px 4px 18px; padding: 11px 15px; font-size: 15px; line-height: 1.55;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.msg-atts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.msg-att-img { max-width: 180px; max-height: 130px; border-radius: 10px; border: 1px solid var(--border); object-fit: cover; display: block; }
+.msg-att-file { font-size: 12px; color: #cfd6e4; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; }
+.msg-assistant { display: flex; gap: 12px; align-items: flex-start; }
+.assistant-avatar {
+  width: 28px; height: 28px; border-radius: 10px; flex-shrink: 0; margin-top: 2px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 16px rgba(124,156,255,0.25);
+}
+.assistant-col { flex: 1; min-width: 0; }
+.assistant-body { font-size: 15px; line-height: 1.65; color: #eef1f7; overflow-wrap: anywhere; }
+.assistant-body.streaming::after {
+  content: ""; display: inline-block; width: 7px; height: 15px; margin-left: 4px; vertical-align: -2px;
+  border-radius: 2px; background: var(--accent-2); animation: blink 0.8s steps(2, start) infinite;
+}
+@keyframes blink { to { visibility: hidden; } }
+.assistant-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border-radius: 8px;
+  border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 12px;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.chip:hover { background: var(--hover); color: var(--text); }
+.chip svg { width: 14px; height: 14px; }
+.chip.badge { cursor: default; border-color: var(--border); background: var(--panel); padding: 0 8px; font-size: 11.5px; }
+.chip.badge.holo { color: #bfdbfe; border-color: rgba(103,232,249,0.35); background: rgba(103,232,249,0.08); }
+.chip.copied { color: var(--green); }
+.thinking-line { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+/* Markdown */
+.md-root { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.md-p { margin: 0; }
+.md-h1, .md-h2, .md-h3, .md-h4 { margin: 6px 0 0; font-weight: 650; line-height: 1.3; letter-spacing: -0.015em; }
+.md-h1 { font-size: 1.25em; } .md-h2 { font-size: 1.14em; } .md-h3 { font-size: 1.04em; } .md-h4 { font-size: 0.97em; }
+.md-ul, .md-ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 5px; }
+.md-ul li::marker { color: var(--accent-2); }
+.md-ol li::marker { color: var(--accent); }
+.md-code { font-family: var(--mono); font-size: 0.87em; color: #b9f3fd; background: rgba(103,232,249,0.08); border: 1px solid rgba(103,232,249,0.18); padding: 1px 5px; border-radius: 6px; overflow-wrap: anywhere; }
+.md-pre-wrap { width: 100%; border-radius: 12px; overflow: hidden; background: #0a0d14; border: 1px solid var(--border); }
+.md-pre-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02); font-size: 11.5px; color: var(--muted); }
+.md-pre-lang { font-family: var(--mono); text-transform: lowercase; }
+.md-pre-copy { border: 1px solid var(--border); background: var(--panel); color: var(--muted); border-radius: 7px; padding: 5px 10px; font-size: 11.5px; min-height: 30px; }
+.md-pre-copy:hover { color: var(--text); border-color: var(--border-hi); }
+.md-pre-copy.copied { color: var(--green); border-color: rgba(52,211,153,0.5); }
+.md-pre { margin: 0; padding: 12px 13px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; color: #e5e7eb; white-space: pre; }
+.md-quote { margin: 0; padding: 6px 12px; border-left: 2.5px solid var(--accent); background: rgba(124,156,255,0.06); border-radius: 0 8px 8px 0; color: #d1d5db; }
+.md-link { color: var(--accent-2); text-decoration: none; border-bottom: 1px solid rgba(103,232,249,0.35); }
+.md-link:hover { border-color: var(--accent-2); }
+.md-hr { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+
+/* Composer */
+.composer-wrap { flex-shrink: 0; padding: 6px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.composer-inner { width: 100%; max-width: 780px; margin: 0 auto; }
+.attach-tray { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+.attach-tray:empty { display: none; }
+.att-chip { display: inline-flex; align-items: center; gap: 7px; max-width: 240px; background: var(--elevated); border: 1px solid var(--border-hi); border-radius: 11px; padding: 4px 6px 4px 5px; }
+.att-thumb { width: 34px; height: 34px; border-radius: 7px; object-fit: cover; border: 1px solid var(--border); }
+.att-badge { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--accent-2); background: rgba(103,232,249,0.1); border: 1px solid rgba(103,232,249,0.25); border-radius: 6px; padding: 2px 6px; }
+.att-name { font-size: 12px; max-width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.att-rm { width: 26px; height: 26px; border-radius: 8px; border: none; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
+.att-rm:hover { background: rgba(251,113,133,0.15); color: var(--red); }
+.composer {
+  border: 1px solid var(--border-hi); border-radius: 20px; background: var(--panel);
+  padding: 12px 12px 9px 15px; box-shadow: 0 8px 26px rgba(0,0,0,0.28);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.composer:focus-within { border-color: rgba(124,156,255,0.75); box-shadow: 0 0 0 3px rgba(124,156,255,0.12), 0 10px 30px rgba(0,0,0,0.32); }
+#prompt { width: 100%; border: none; outline: none; resize: none; background: transparent; color: var(--text); font-size: 15.5px; line-height: 1.5; min-height: 24px; max-height: 168px; padding: 0; }
+#prompt::placeholder { color: var(--dim); }
+.composer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.composer-left, .composer-right { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.attach-btn {
+  width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--border); background: var(--elevated);
+  color: var(--text); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.attach-btn:hover { border-color: var(--border-hi); background: var(--hover); }
+.attach-btn svg { width: 17px; height: 17px; }
+.mode-btn {
+  height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent;
+  color: var(--muted); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; max-width: 170px;
+}
+.mode-btn:hover { color: var(--text); border-color: var(--border-hi); background: var(--elevated); }
+.mode-btn .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mode-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+#status { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+.send-btn {
+  width: 38px; height: 38px; border-radius: 999px; border: none; flex-shrink: 0;
+  background: var(--text); color: #0b0d12; display: inline-flex; align-items: center; justify-content: center;
+  transition: transform 130ms ease, opacity 130ms ease, background 130ms ease;
+}
+.send-btn:hover { transform: scale(1.05); }
+.send-btn:active { transform: scale(0.94); }
+.send-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
+.send-btn svg { width: 18px; height: 18px; }
+.send-btn.stop { background: var(--elevated); color: var(--text); border: 1px solid var(--border-hi); }
+.send-btn.stop .stop-square { width: 12px; height: 12px; border-radius: 3px; background: var(--text); }
+.hint { text-align: center; color: var(--dim); font-size: 11.5px; margin-top: 8px; min-height: 15px; }
+
+/* Sheets / modals */
+.sheet-wrap { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-wrap[hidden] { display: none; }
+@media (min-width: 720px) { .sheet-wrap { align-items: center; } }
+.sheet-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); }
+.sheet {
+  position: relative; width: 100%; max-width: 460px; max-height: 84dvh; overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--border-hi); border-radius: 20px 20px 0 0;
+  padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: var(--shadow);
+  animation: sheetIn 180ms ease both;
+}
+@media (min-width: 720px) { .sheet { border-radius: 20px; padding: 18px 16px 16px; } }
+@keyframes sheetIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px; }
+.sheet-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.sheet-sub { color: var(--muted); font-size: 12.5px; padding: 0 4px 8px; line-height: 1.45; }
+.sheet-section { margin: 10px 6px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+.opt {
+  width: 100%; display: flex; align-items: center; gap: 11px; text-align: left;
+  border: 1px solid transparent; background: transparent; border-radius: 12px; padding: 10px 11px; min-height: 52px;
+}
+.opt:hover { background: var(--hover); }
+.opt.selected { background: var(--elevated); border-color: rgba(124,156,255,0.45); }
+.opt-icon { width: 32px; height: 32px; border-radius: 10px; background: var(--elevated); color: var(--accent-2); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; font-weight: 700; }
+.opt.selected .opt-icon { background: rgba(124,156,255,0.16); }
+.opt-text { flex: 1; min-width: 0; }
+.opt-title { font-size: 14px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.opt-desc { font-size: 12px; color: var(--muted); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opt-check { color: var(--accent-2); font-size: 15px; flex-shrink: 0; }
+.tag { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 6px; border-radius: 6px; border: 1px solid rgba(103,232,249,0.3); color: #b9f3fd; background: rgba(103,232,249,0.08); }
+.tag.green { color: #a7f3d0; border-color: rgba(52,211,153,0.3); background: rgba(52,211,153,0.08); }
+.tag.amber { color: #fde68a; border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.08); }
+
+.acct-card { border: 1px solid var(--border); background: var(--bg); border-radius: 13px; padding: 12px 13px; margin: 4px; }
+.acct-tier { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; }
+.acct-sub { color: var(--muted); font-size: 12.5px; margin-top: 4px; line-height: 1.45; }
+.key-row { display: flex; gap: 8px; margin: 10px 4px 4px; }
+.key-input { flex: 1; min-width: 0; height: 44px; border-radius: 11px; border: 1px solid var(--border-hi); background: var(--bg); padding: 0 12px; color: var(--text); font-size: 13.5px; outline: none; }
+.key-input:focus { border-color: var(--accent); }
+.btn {
+  min-height: 44px; border-radius: 11px; border: 1px solid var(--border-hi); background: var(--elevated);
+  color: var(--text); font-weight: 600; font-size: 13.5px; padding: 0 15px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none;
+}
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--text); color: #0b0d12; border-color: transparent; }
+.btn.primary:hover { opacity: 0.92; background: var(--text); }
+.btn.full { width: 100%; margin: 8px 4px 0; width: calc(100% - 8px); }
+.acct-msg { font-size: 12.5px; margin: 8px 6px 0; min-height: 17px; color: var(--muted); }
+.acct-msg.ok { color: var(--green); }
+.acct-msg.err { color: var(--red); }
+.acct-note { font-size: 11.5px; color: var(--dim); margin: 12px 6px 0; line-height: 1.5; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 15px); opacity: 0;
+  background: var(--elevated); border: 1px solid var(--border-hi); color: var(--text);
+  padding: 9px 14px; border-radius: 12px; box-shadow: var(--shadow); z-index: 80;
+  font-size: 13px; display: flex; align-items: center; gap: 10px; pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease; max-width: calc(100vw - 28px);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast button { border: none; background: transparent; color: var(--accent-2); font-weight: 600; padding: 6px 4px; min-height: 32px; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #232a38; border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (max-width: 860px) {
+  .sidebar { position: fixed; top: 0; left: 0; bottom: 0; margin-left: 0; transform: translateX(-100%); transition: transform 200ms ease; box-shadow: var(--shadow); }
+  .sidebar.open { transform: translateX(0); }
+  #scrim.show { display: block; }
+  .sidebar.closed { margin-left: 0; }
+  .topbar { padding: 0 10px; }
+  .topbar-title { font-size: 13px; }
+  .pill { height: 36px; padding: 0 10px; font-size: 12.5px; max-width: 140px; }
+  .thread { padding: 18px 12px 8px; }
+  .suggestions { grid-template-columns: 1fr; }
+  .composer-wrap { padding: 4px 10px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  #status { max-width: 110px; }
+  .hint { font-size: 11px; }
+  .msg-user .bubble { max-width: 92%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar" class="sidebar" aria-label="Conversations">
+    <div class="side-head">
+      <a class="brand" href="/"><span class="brand-orb"></span>aichat.fyi</a>
+      <button class="icon-btn" id="closeSidebar" aria-label="Close sidebar" title="Close sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <button class="new-chat" id="newChatBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      New chat
+    </button>
+    <div class="conv-list" id="convList"></div>
+    <div class="side-foot">
+      <button class="side-account" id="sideAccountBtn">
+        <span><strong id="sideAccountTitle">Free chat</strong><small id="sideAccountSub">micro-PoW - 512 tokens</small></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <div class="side-links">
+        <a href="/pricing" target="_blank" rel="noreferrer">Pricing</a>
+        <a href="/llms.txt" target="_blank" rel="noreferrer">API docs</a>
+        <a href="https://holoio.app" target="_blank" rel="noreferrer">HoloIO</a>
+      </div>
+    </div>
+  </aside>
+  <div id="scrim"></div>
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="menuBtn" aria-label="Open sidebar" title="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="topbar-title" id="chatTitle">New chat</div>
+      <div class="topbar-actions">
+        <button class="pill" id="modelPill" aria-haspopup="dialog" aria-expanded="false">
+          <span class="label" id="modelPillLabel">Auto</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <button class="pill credits" id="accountPill" aria-haspopup="dialog" aria-expanded="false">
+          <span class="label" id="accountPillLabel">Free</span>
+        </button>
+      </div>
+    </header>
+    <div class="thread" id="thread">
+      <div class="thread-inner" id="threadInner">
+        <div class="empty" id="empty">
+          <div class="empty-orb"></div>
+          <h1>What can I help with?</h1>
+          <p>Ask anything. Free, no account needed.</p>
+          <div class="suggestions" id="suggestions">
+            <button class="suggestion" data-prompt="Explain how something works in simple terms: "><span class="dot"></span>Explain something simply</button>
+            <button class="suggestion" data-prompt="Write a clean function that "><span class="dot"></span>Write or fix code</button>
+            <button class="suggestion" data-prompt="Summarize this into 5 short bullets: "><span class="dot"></span>Summarize anything</button>
+            <button class="suggestion" data-prompt="Give me 5 quick ideas for "><span class="dot"></span>Brainstorm ideas</button>
+          </div>
+        </div>
+        <div id="messages"></div>
+      </div>
+    </div>
+    <div class="composer-wrap">
+      <div class="composer-inner">
+        <div class="attach-tray" id="attachTray"></div>
+        <div class="composer">
+          <textarea id="prompt" rows="1" placeholder="Message aichat..." autocomplete="off"></textarea>
+          <div class="composer-row">
+            <div class="composer-left">
+              <button class="attach-btn" id="attachBtn" aria-label="Attach files" title="Attach files">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <button class="mode-btn" id="modeBtn" aria-haspopup="dialog" aria-expanded="false">
+                <span class="label" id="modeBtnLabel">Auto</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+            </div>
+            <div class="composer-right">
+              <span id="status" aria-live="polite"></span>
+              <button class="send-btn" id="sendBtn" aria-label="Send">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="hint" id="hint">Free chat uses micro-PoW. No account needed.</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="sheet-wrap" id="modelSheet" hidden>
+  <div class="sheet-backdrop" data-close="modelSheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Choose how to chat">
+    <div class="sheet-head">
+      <div class="sheet-title">Choose how to chat</div>
+      <button class="icon-btn" data-close="modelSheet" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="modeOptions"></div>
+    <div class="sheet-section">Models</div>
+    <div id="modelOptions"></div>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="accountModal" hidden>
+  <div class="sheet-backdrop" data-close="accountModal"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Account and credits">
+    <div class="sheet-head">
+      <div class="sheet-title">Account &amp; credits</div>
+      <button class="icon-btn" data-close="accountModal" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="acct-card">
+      <div class="acct-tier"><span id="acctTier">Free chat</span><span id="acctCredits" class="tag green">PoW</span></div>
+      <div class="acct-sub" id="acctSub">Free tier: 512 tokens per reply with a micro proof-of-work. No account needed. HoloIO receipt models are free without PoW.</div>
+    </div>
+    <div id="keyConnected" hidden>
+      <button class="btn full" id="disconnectBtn">Disconnect key</button>
+    </div>
+    <div id="keyConnect">
+      <div class="key-row">
+        <input class="key-input" id="keyInput" type="password" placeholder="Paste hs_ API key" autocomplete="off" spellcheck="false" />
+        <button class="btn primary" id="connectBtn">Connect</button>
+      </div>
+      <a class="btn full" href="/pricing" target="_blank" rel="noreferrer">Get credits - card or crypto</a>
+    </div>
+    <div class="acct-msg" id="acctMsg"></div>
+    <div class="acct-note">Prepaid keys share one balance across Holosol RPC and aichat.fyi. Hosted chat uses 2 credits per reply. Payments never change trust or routing. HoloIO models return a signed receipt header and are self-run, not canonical.</div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" multiple hidden />
+<div class="toast" id="toast"><span id="toastText"></span><button id="toastAction" hidden></button></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var STORE_CONV = "aichat.conversations.v2";
+  var STORE_ACTIVE = "aichat.active.v2";
+  var STORE_MODE = "aichat.mode.v2";
+  var STORE_KEY = "aichat.key.v2";
+  var STORE_SIDEBAR = "aichat.sidebar.v2";
+
+  var convs = [];
+  var activeId = null;
+  var mode = "auto";
+  var chatKey = "";
+  var credits = null;
+  var freeAuto = null;
+  var allModels = [];
+  var chatModels = [];
+  var holoModels = [];
+  var hostedModel = null;
+  var busy = false;
+  var abortController = null;
+  var pendingAtts = [];
+  var nextAttId = 1;
+  var lastDeleted = null;
+  var toastTimer = null;
+  var statusTimer = null;
+
+  try { convs = JSON.parse(localStorage.getItem(STORE_CONV) || "[]"); if (!Array.isArray(convs)) convs = []; } catch (e) { convs = []; }
+  try { activeId = localStorage.getItem(STORE_ACTIVE) || null; } catch (e) {}
+  try { mode = localStorage.getItem(STORE_MODE) || "auto"; } catch (e) {}
+  try { chatKey = localStorage.getItem(STORE_KEY) || ""; } catch (e) {}
+
+  var thread = $("thread");
+  var messagesEl = $("messages");
+  var emptyEl = $("empty");
+  var promptEl = $("prompt");
+  var sendBtn = $("sendBtn");
+  var statusEl = $("status");
+  var hintEl = $("hint");
+  var sidebar = $("sidebar");
+  var scrim = $("scrim");
+
+  function uid() { return "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8); }
+  function shortName(id) {
+    var tail = String(id || "Auto").split("/").pop() || "Auto";
+    return tail.replace(/-GGUF$/i, "").replace(/-Qwencoin$/i, "").replace(/-ablit.*$/i, "").slice(0, 26);
+  }
+  function fmtTime(ts) { return new Date(ts || Date.now()).toISOString(); }
+  function saveState() {
+    try {
+      localStorage.setItem(STORE_CONV, JSON.stringify(convs));
+    } catch (e) {
+      try {
+        var slim = convs.map(function (c) {
+          return { id: c.id, title: c.title, created: c.created, updated: c.updated, messages: c.messages.map(function (m) {
+            var content = m.content;
+            if (Array.isArray(content)) content = content.map(function (p) { return p && p.type === "text" ? p : { type: "text", text: "[image]" }; });
+            return { role: m.role, content: content, ts: m.ts, meta: m.meta, attachments: (m.attachments || []).map(function (a) { return { kind: a.kind, name: a.name, extLabel: a.extLabel }; }) };
+          }) };
+        });
+        localStorage.setItem(STORE_CONV, JSON.stringify(slim.slice(0, 40)));
+      } catch (e2) {}
+    }
+    try { if (activeId) localStorage.setItem(STORE_ACTIVE, activeId); else localStorage.removeItem(STORE_ACTIVE); } catch (e) {}
+    try { localStorage.setItem(STORE_MODE, mode); } catch (e) {}
+    try { if (chatKey) localStorage.setItem(STORE_KEY, chatKey); else localStorage.removeItem(STORE_KEY); } catch (e) {}
+  }
+
+  function showToast(text, actionLabel, actionFn) {
+    var t = $("toast"), label = $("toastText"), btn = $("toastAction");
+    label.textContent = text;
+    if (actionLabel && actionFn) {
+      btn.hidden = false; btn.textContent = actionLabel;
+      btn.onclick = function () { actionFn(); hideToast(); };
+    } else { btn.hidden = true; btn.onclick = null; }
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, actionLabel ? 4500 : 1900);
+  }
+  function hideToast() { $("toast").classList.remove("show"); }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(String(text)).catch(function () { fallbackCopy(text); });
+    fallbackCopy(text);
+    return Promise.resolve();
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = String(text); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+    } catch (e) {}
+  }
+  function flash(btn, doneText) {
+    if (!btn) return;
+    var prev = btn.dataset.label || btn.textContent;
+    btn.dataset.label = prev;
+    if (btn.dataset.label === "Copied" || btn.dataset.label === "Copied!") btn.dataset.label = "Copy";
+    btn.textContent = doneText; btn.classList.add("copied");
+    setTimeout(function () { btn.textContent = btn.dataset.label || "Copy"; btn.classList.remove("copied"); }, 1300);
+  }
+
+  function renderMarkdownInto(container, rawText) {
+    while (container.firstChild) container.removeChild(container.firstChild);
+    var src = String(rawText || "").replace(/\r\n?/g, "\n");
+    if (!src) return;
+    var root = document.createElement("div");
+    root.className = "md-root";
+    var lines = src.split("\n");
+    var i = 0;
+    var FENCE_RE = /^\s*```([^`\n]*)$/;
+    var HEADING_RE = /^\s*(#{1,4})\s+(\S.*)$/;
+    var HR_RE = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/;
+    var QUOTE_RE = /^\s*>\s?/;
+    var UL_RE = /^\s*[-*+]\s+/;
+    var OL_RE = /^\s*\d+\.\s+/;
+    var isBlockStart = function (ln) {
+      return FENCE_RE.test(ln) || HEADING_RE.test(ln) || UL_RE.test(ln) || OL_RE.test(ln) || QUOTE_RE.test(ln) || HR_RE.test(ln);
+    };
+    function isSafeHref(rawUrl) {
+      var u = String(rawUrl || "").trim();
+      if (!u || /[\u0000-\u001f\s]/.test(u)) return "";
+      if (/^https?:\/\//i.test(u)) return u;
+      if (u.startsWith("/") && !u.startsWith("//")) return u;
+      return "";
+    }
+    function appendInline(parent, text) {
+      var s = String(text || "");
+      var tokenRe = /(`+)([^`\n]+?)\1|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*\n]+)\*\*|__([^_\n]+)__|\*([^*\n]+)\*|_([^_\n]+)_/g;
+      var last = 0, m;
+      while ((m = tokenRe.exec(s)) !== null) {
+        var isUnderscore = m[6] !== undefined || m[8] !== undefined;
+        if (isUnderscore) {
+          var prevCh = m.index > 0 ? s[m.index - 1] : "";
+          var nextCh = tokenRe.lastIndex < s.length ? s[tokenRe.lastIndex] : "";
+          if (/[A-Za-z0-9_]/.test(prevCh) || /[A-Za-z0-9_]/.test(nextCh)) {
+            parent.appendChild(document.createTextNode(s.slice(last, m.index + 1)));
+            last = m.index + 1; tokenRe.lastIndex = last; continue;
+          }
+        }
+        if (m.index > last) parent.appendChild(document.createTextNode(s.slice(last, m.index)));
+        if (m[2] !== undefined) {
+          var code = document.createElement("code"); code.className = "md-code"; code.textContent = m[2]; parent.appendChild(code);
+        } else if (m[3] !== undefined && m[4] !== undefined) {
+          var safe = isSafeHref(m[4]);
+          if (safe) {
+            var a = document.createElement("a"); a.className = "md-link"; a.href = safe;
+            if (/^https?:\/\//i.test(safe)) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+            a.textContent = m[3]; parent.appendChild(a);
+          } else parent.appendChild(document.createTextNode(m[3]));
+        } else if (m[5] !== undefined || m[6] !== undefined) {
+          var strong = document.createElement("strong"); appendInline(strong, m[5] !== undefined ? m[5] : m[6]); parent.appendChild(strong);
+        } else if (m[7] !== undefined || m[8] !== undefined) {
+          var em = document.createElement("em"); appendInline(em, m[7] !== undefined ? m[7] : m[8]); parent.appendChild(em);
+        }
+        last = tokenRe.lastIndex;
+      }
+      if (last < s.length) parent.appendChild(document.createTextNode(s.slice(last)));
+    }
+    while (i < lines.length) {
+      var line = lines[i];
+      if (!line.trim()) { i++; continue; }
+      var fence = line.match(FENCE_RE);
+      if (fence) {
+        var lang = (fence[1] || "").trim().split(/\s+/)[0].slice(0, 24);
+        var codeLines = []; i++;
+        while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) { codeLines.push(lines[i]); i++; }
+        if (i < lines.length && /^\s*```\s*$/.test(lines[i])) i++;
+        var codeText = codeLines.join("\n");
+        var wrap = document.createElement("div"); wrap.className = "md-pre-wrap";
+        var head = document.createElement("div"); head.className = "md-pre-head";
+        var langSpan = document.createElement("span"); langSpan.className = "md-pre-lang"; langSpan.textContent = lang || "code";
+        var cp = document.createElement("button"); cp.type = "button"; cp.className = "md-pre-copy"; cp.textContent = "Copy";
+        cp.onclick = function (txt) { return function () { copyText(txt); flash(cp, "Copied"); }; }(codeText);
+        head.appendChild(langSpan); head.appendChild(cp);
+        var pre = document.createElement("pre"); pre.className = "md-pre";
+        var codeEl = document.createElement("code"); codeEl.textContent = codeText; pre.appendChild(codeEl);
+        wrap.appendChild(head); wrap.appendChild(pre); root.appendChild(wrap); continue;
+      }
+      var hm = line.match(HEADING_RE);
+      if (hm) {
+        var lvl = Math.min(4, hm[1].length);
+        var h = document.createElement("h" + lvl); h.className = "md-h" + lvl;
+        appendInline(h, hm[2].replace(/\s+#+\s*$/, "").trim() || hm[2].trim());
+        root.appendChild(h); i++; continue;
+      }
+      if (HR_RE.test(line)) { var hr = document.createElement("hr"); hr.className = "md-hr"; root.appendChild(hr); i++; continue; }
+      if (QUOTE_RE.test(line)) {
+        var q = document.createElement("blockquote"); q.className = "md-quote";
+        var qLines = [];
+        while (i < lines.length && QUOTE_RE.test(lines[i])) { qLines.push(lines[i].replace(QUOTE_RE, "")); i++; }
+        qLines.forEach(function (ql, idx) { if (idx > 0) q.appendChild(document.createElement("br")); appendInline(q, ql); });
+        root.appendChild(q); continue;
+      }
+      if (UL_RE.test(line)) {
+        var ul = document.createElement("ul"); ul.className = "md-ul";
+        while (i < lines.length && UL_RE.test(lines[i])) {
+          var li = document.createElement("li"); appendInline(li, lines[i].replace(UL_RE, "")); ul.appendChild(li); i++;
+        }
+        root.appendChild(ul); continue;
+      }
+      if (OL_RE.test(line)) {
+        var ol = document.createElement("ol"); ol.className = "md-ol";
+        while (i < lines.length && OL_RE.test(lines[i])) {
+          var li2 = document.createElement("li"); appendInline(li2, lines[i].replace(OL_RE, "")); ol.appendChild(li2); i++;
+        }
+        root.appendChild(ol); continue;
+      }
+      var pLines = [];
+      do { pLines.push(lines[i]); i++; } while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i]));
+      var p = document.createElement("p"); p.className = "md-p";
+      pLines.forEach(function (pl, idx) { if (idx > 0) p.appendChild(document.createElement("br")); appendInline(p, pl); });
+      root.appendChild(p);
+    }
+    container.appendChild(root);
+  }
+
+  /* ----- Models & modes ----- */
+  function loadModels() {
+    return fetch("/v1/catalog", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("catalog");
+      return r.json();
+    }).then(function (d) {
+      freeAuto = d && d.free_auto && d.free_auto.requires_fast_flag ? d.free_auto : null;
+      var list = Array.isArray(d && d.data) ? d.data : [];
+      setModels(list);
+    }).catch(function () {
+      return fetch("/v1/models", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { data: [] }; }).then(function (d) {
+        setModels(Array.isArray(d && d.data) ? d.data : []);
+      });
+    });
+  }
+  function setModels(list) {
+    allModels = list.filter(function (m) {
+      if (!m || typeof m.id !== "string" || !m.id.trim()) return false;
+      if (/^(?:(?:aichat|openrouter)\/)?auto$/i.test(m.id)) return false;
+      if (m.available === false) return false;
+      return true;
+    });
+    holoModels = allModels.filter(function (m) { return m.source === "holoio" || /^holoio/i.test(m.id); });
+    chatModels = allModels.filter(function (m) {
+      if (m.source === "holoio" || /^holoio/i.test(m.id)) return false;
+      if (m.live_workers === undefined || m.live_workers === null) return false;
+      return Number(m.live_workers) > 0;
+    });
+    hostedModel = chatModels[0] || null;
+    renderModelSheet();
+    updatePills();
+  }
+  function hostedId() { return hostedModel ? hostedModel.id : "staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF"; }
+  function currentModeLabel() {
+    if (mode === "auto") return "Auto";
+    if (mode === "fast") return "Fast";
+    if (mode === "cheap") return "Cheap";
+    if (mode === "free") return "Free";
+    if (mode.indexOf("model:") === 0) return shortName(mode.slice(6));
+    return "Auto";
+  }
+  function updatePills() {
+    $("modelPillLabel").textContent = currentModeLabel();
+    $("modeBtnLabel").textContent = currentModeLabel();
+    var acctLabel = chatKey ? ((credits === null ? "Checking" : credits.toLocaleString("en-US")) + " credits") : "Free";
+    $("accountPillLabel").textContent = acctLabel;
+    $("accountPill").classList.toggle("paid", !!chatKey);
+    $("sideAccountTitle").textContent = chatKey ? "Paid key" : "Free chat";
+    $("sideAccountSub").textContent = chatKey ? ((credits === null ? "Checking..." : credits.toLocaleString("en-US") + " credits left") + " - 2 credits/reply") : (mode === "fast" ? "Fast - free micro-PoW" : "micro-PoW - 512 tokens");
+    if (busy) return;
+    if (mode === "auto") hintEl.textContent = chatKey ? "Auto picks the best live model. 2 credits per reply." : (freeAuto ? "Auto uses free fast replies first. No account needed." : "Auto uses free micro-PoW. No account needed.");
+    else if (mode === "fast") hintEl.textContent = freeAuto ? "Fast mode: free quick replies." : "Fast mode uses the hosted model with free micro-PoW.";
+    else if (mode === "cheap") hintEl.textContent = chatKey ? "Cheap mode: hosted model, 2 credits per reply." : "Cheap mode needs a credit key. Free chat is always available.";
+    else if (mode === "free") hintEl.textContent = "Free mode: micro-PoW, 512 tokens per reply. Key not used.";
+    else if (mode.indexOf("model:") === 0) {
+      var id = mode.slice(6);
+      hintEl.textContent = /^holoio/i.test(id) ? "HoloIO " + id + ": byte protocol model with signed receipt. Plain text echoes bytes." : "Model: " + shortName(id) + (chatKey ? " - 2 credits per reply." : " - free micro-PoW.");
+    }
+  }
+  function renderModelSheet() {
+    var modeWrap = $("modeOptions");
+    modeWrap.replaceChildren();
+    var modes = [
+      { id: "auto", icon: "A", title: "Auto", desc: "Best available. Free first.", tag: "Recommended" },
+      { id: "fast", icon: "F", title: "Fast", desc: freeAuto ? "Instant replies, free." : "Quick hosted replies, free.", tag: "Free" },
+      { id: "cheap", icon: "$", title: "Cheap", desc: "Hosted model, 2 credits per reply.", tag: chatKey ? "Key ready" : "Needs key" },
+      { id: "free", icon: "0", title: "Free", desc: "micro-PoW, 512 tokens. No key.", tag: "PoW" }
+    ];
+    modes.forEach(function (m) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "opt" + (mode === m.id ? " selected" : "");
+      var ic = document.createElement("span"); ic.className = "opt-icon"; ic.textContent = m.icon;
+      var tx = document.createElement("span"); tx.className = "opt-text";
+      var tt = document.createElement("span"); tt.className = "opt-title"; tt.textContent = m.title;
+      var tg = document.createElement("span"); tg.className = "tag" + (m.id === "free" || m.id === "fast" ? " green" : m.id === "cheap" ? " amber" : ""); tg.textContent = m.tag; tt.appendChild(tg);
+      var ds = document.createElement("span"); ds.className = "opt-desc"; ds.textContent = m.desc;
+      tx.appendChild(tt); tx.appendChild(ds); b.appendChild(ic); b.appendChild(tx);
+      if (mode === m.id) { var ck = document.createElement("span"); ck.className = "opt-check"; ck.textContent = "✓"; b.appendChild(ck); }
+      b.onclick = function () { setMode(m.id); closeSheet("modelSheet"); promptEl.focus(); };
+      modeWrap.appendChild(b);
+    });
+    var modelWrap = $("modelOptions");
+    modelWrap.replaceChildren();
+    chatModels.forEach(function (m) {
+      modelWrap.appendChild(modelOption(m.id, shortName(m.id), "Hosted live worker", "Hosted", ""));
+    });
+    holoModels.forEach(function (m) {
+      modelWrap.appendChild(modelOption("model:" + m.id, m.id, "HoloIO receipt model - byte protocol - free", "HoloIO", "green"));
+    });
+    if (chatModels.length === 0 && holoModels.length === 0) {
+      var none = document.createElement("div"); none.className = "sheet-sub"; none.textContent = "Models are loading. The default hosted model still works.";
+      modelWrap.appendChild(none);
+    }
+  }
+  function modelOption(modeId, title, desc, tagText, tagClass) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "opt" + (mode === modeId ? " selected" : "");
+    var ic = document.createElement("span"); ic.className = "opt-icon"; ic.textContent = title.slice(0, 1).toUpperCase();
+    var tx = document.createElement("span"); tx.className = "opt-text";
+    var tt = document.createElement("span"); tt.className = "opt-title"; tt.textContent = title;
+    var tg = document.createElement("span"); tg.className = "tag " + (tagClass || ""); tg.textContent = tagText; tt.appendChild(tg);
+    var ds = document.createElement("span"); ds.className = "opt-desc"; ds.textContent = desc;
+    tx.appendChild(tt); tx.appendChild(ds); b.appendChild(ic); b.appendChild(tx);
+    if (mode === modeId) { var ck = document.createElement("span"); ck.className = "opt-check"; ck.textContent = "✓"; b.appendChild(ck); }
+    b.onclick = function () { setMode(modeId); closeSheet("modelSheet"); promptEl.focus(); };
+    return b;
+  }
+  function setMode(next) { mode = next; saveState(); updatePills(); renderModelSheet(); }
+
+  function openSheet(id) {
+    closeSheets();
+    var el = $(id); el.hidden = false;
+    $(id === "modelSheet" ? "modelPill" : "accountPill").setAttribute("aria-expanded", "true");
+    if (id === "accountModal") refreshAccountUI();
+    var first = el.querySelector("button, input, a"); if (first) setTimeout(function () { first.focus(); }, 30);
+  }
+  function closeSheet(id) {
+    var el = $(id); el.hidden = true;
+    $(id === "modelSheet" ? "modelPill" : "accountPill").setAttribute("aria-expanded", "false");
+  }
+  function closeSheets() { ["modelSheet", "accountModal"].forEach(function (id) { $(id).hidden = true; }); $("modelPill").setAttribute("aria-expanded", "false"); $("accountPill").setAttribute("aria-expanded", "false"); }
+
+  /* ----- Conversations ----- */
+  function activeConv() { return convs.find(function (c) { return c.id === activeId; }) || null; }
+  function ensureConv() {
+    var c = activeConv();
+    if (c) return c;
+    c = { id: uid(), title: "New chat", created: Date.now(), updated: Date.now(), messages: [] };
+    convs.unshift(c); activeId = c.id;
+    return c;
+  }
+  function newChat() {
+    if (busy && abortController) abortController.abort();
+    activeId = null;
+    promptEl.value = ""; autoGrow(); pendingAtts = []; renderAttachTray();
+    saveState(); renderAll(); closeMobileSidebar(); promptEl.focus();
+  }
+  function openConv(id) {
+    if (busy && abortController) abortController.abort();
+    activeId = id; saveState(); renderAll(); closeMobileSidebar(); promptEl.focus();
+  }
+  function deleteConv(id) {
+    var idx = convs.findIndex(function (c) { return c.id === id; });
+    if (idx < 0) return;
+    var removed = convs.splice(idx, 1)[0];
+    lastDeleted = { conv: removed, idx: idx };
+    if (activeId === id) activeId = convs.length ? convs[0].id : null;
+    saveState(); renderAll();
+    showToast("Chat deleted", "Undo", function () {
+      if (!lastDeleted) return;
+      convs.splice(Math.min(lastDeleted.idx, convs.length), 0, lastDeleted.conv);
+      activeId = lastDeleted.conv.id; lastDeleted = null; saveState(); renderAll();
+    });
+  }
+  function titleFrom(text) {
+    var clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return "New chat";
+    return clean.length > 44 ? clean.slice(0, 44).trim() + "..." : clean;
+  }
+  function renderSidebar() {
+    var list = $("convList"); list.replaceChildren();
+    if (!convs.length) {
+      var none = document.createElement("div"); none.className = "conv-group"; none.textContent = "No chats yet";
+      list.appendChild(none); return;
+    }
+    var now = Date.now(), day = 86400000;
+    var sorted = convs.slice().sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
+    var groups = [
+      { label: "Today", test: function (c) { return now - (c.updated || 0) < day; } },
+      { label: "Previous 7 days", test: function (c) { return now - (c.updated || 0) >= day && now - (c.updated || 0) < 7 * day; } },
+      { label: "Older", test: function (c) { return now - (c.updated || 0) >= 7 * day; } }
+    ];
+    groups.forEach(function (g) {
+      var items = sorted.filter(g.test);
+      if (!items.length) return;
+      var h = document.createElement("div"); h.className = "conv-group"; h.textContent = g.label; list.appendChild(h);
+      items.forEach(function (c) {
+        var row = document.createElement("div"); row.className = "conv-item" + (c.id === activeId ? " active" : "");
+        var open = document.createElement("button"); open.type = "button"; open.className = "conv-open"; open.textContent = c.title || "New chat"; open.title = c.title || "New chat";
+        open.onclick = function () { openConv(c.id); };
+        var del = document.createElement("button"); del.type = "button"; del.className = "conv-del"; del.setAttribute("aria-label", "Delete " + (c.title || "chat"));
+        del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>';
+        del.onclick = function (ev) { ev.stopPropagation(); deleteConv(c.id); };
+        row.appendChild(open); row.appendChild(del); list.appendChild(row);
+      });
+    });
+  }
+
+  function messageText(m) {
+    if (typeof m.content === "string") return m.content;
+    if (Array.isArray(m.content)) {
+      return m.content.map(function (p) { return p && p.type === "text" ? p.text : ""; }).filter(Boolean).join("\n");
+    }
+    return "";
+  }
+  function assistantLabel(meta) {
+    if (!meta) return "";
+    if (meta.receipt || meta.holoio) return "HoloIO - receipt";
+    if (meta.resolved) return "Cloudflare - " + shortName(meta.resolved);
+    if (meta.model) return shortName(meta.model);
+    return "";
+  }
+  function buildMessageEl(m, index, conv) {
+    if (m.role === "user") {
+      var row = document.createElement("div"); row.className = "msg msg-user";
+      var bub = document.createElement("div"); bub.className = "bubble";
+      var txt = messageText(m);
+      bub.textContent = txt;
+      var atts = m.attachments || [];
+      if (atts.length) {
+        var at = document.createElement("div"); at.className = "msg-atts";
+        atts.forEach(function (a) {
+          if (a.kind === "image" && a.dataUrl) {
+            var im = document.createElement("img"); im.className = "msg-att-img"; im.src = a.dataUrl; im.alt = a.name || "image"; at.appendChild(im);
+          } else {
+            var f = document.createElement("span"); f.className = "msg-att-file"; f.textContent = (a.extLabel || "FILE") + " - " + (a.name || "file"); at.appendChild(f);
+          }
+        });
+        if (at.childNodes.length) bub.appendChild(at);
+      }
+      row.appendChild(bub); return row;
+    }
+    var rowA = document.createElement("div"); rowA.className = "msg msg-assistant";
+    var av = document.createElement("div"); av.className = "assistant-avatar";
+    var col = document.createElement("div"); col.className = "assistant-col";
+    var body = document.createElement("div"); body.className = "assistant-body";
+    var meta = m.meta || {};
+    if (m.streaming) {
+      body.classList.add("streaming");
+      if (!m.content && m.statusText) { var st = document.createElement("span"); st.className = "thinking-line"; st.textContent = m.statusText; body.appendChild(st); }
+      else renderMarkdownInto(body, m.content || "");
+    } else {
+      if (m.error) {
+        body.textContent = m.content || "Request failed.";
+      } else renderMarkdownInto(body, m.content || "");
+    }
+    col.appendChild(body);
+    var metaRow = document.createElement("div"); metaRow.className = "assistant-meta";
+    if (m.error) {
+      var retry = document.createElement("button"); retry.type = "button"; retry.className = "chip";
+      retry.textContent = "Retry";
+      retry.onclick = function () { regenerateFrom(index, conv); };
+      metaRow.appendChild(retry);
+    }
+    if (!m.streaming && !m.error && (m.content || "").trim()) {
+      var copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "chip";
+      copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg><span>Copy</span>';
+      copyBtn.onclick = function () { copyText(messageText(m)); var span = copyBtn.querySelector("span"); if (span) { span.textContent = "Copied"; copyBtn.classList.add("copied"); setTimeout(function () { span.textContent = "Copy"; copyBtn.classList.remove("copied"); }, 1200); } };
+      metaRow.appendChild(copyBtn);
+      var isLastAssistant = !conv.messages.slice(index + 1).some(function (x) { return x.role === "assistant"; });
+      if (isLastAssistant) {
+        var regen = document.createElement("button"); regen.type = "button"; regen.className = "chip";
+        regen.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-2.6-6.4M21 3v6h-6"/></svg><span>Regenerate</span>';
+        regen.onclick = function () { regenerateFrom(index, conv); };
+        metaRow.appendChild(regen);
+      }
+      var label = assistantLabel(meta);
+      if (label) {
+        var badge = document.createElement("span"); badge.className = "chip badge" + (meta.receipt || meta.holoio ? " holo" : "");
+        badge.textContent = label + (meta.receipt ? " - signed" : "");
+        if (meta.receipt) badge.title = "X-Holo-Receipt present. Self-run, unverified by an outside verifier.";
+        metaRow.appendChild(badge);
+      }
+      if (meta.stopped) { var stp = document.createElement("span"); stp.className = "chip badge"; stp.textContent = "Stopped"; metaRow.appendChild(stp); }
+    }
+    col.appendChild(metaRow);
+    rowA.appendChild(av); rowA.appendChild(col);
+    return rowA;
+  }
+  function renderAll() {
+    renderSidebar();
+    var conv = activeConv();
+    $("chatTitle").textContent = conv && conv.messages.length ? conv.title : "New chat";
+    messagesEl.replaceChildren();
+    if (!conv || conv.messages.length === 0) {
+      emptyEl.style.display = ""; messagesEl.style.display = "none";
+    } else {
+      emptyEl.style.display = "none"; messagesEl.style.display = "";
+      conv.messages.forEach(function (m, i) { messagesEl.appendChild(buildMessageEl(m, i, conv)); });
+    }
+    updateSendButton();
+    scrollToBottom(true);
+  }
+  function scrollToBottom(force) {
+    var near = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 160;
+    if (force || near) thread.scrollTop = thread.scrollHeight;
+  }
+  function updateMessageDom(conv, index, streaming) {
+    var m = conv.messages[index];
+    var old = messagesEl.children[index];
+    if (!old) { renderAll(); return; }
+    var fresh = buildMessageEl(m, index, conv);
+    // preserve streaming class based on message state
+    if (streaming) { var b = fresh.querySelector(".assistant-body"); if (b) { b.classList.add("streaming"); } }
+    messagesEl.replaceChild(fresh, old);
+  }
+
+  /* ----- Attachments ----- */
+  function formatBytes(n) {
+    var v = Number(n || 0);
+    if (v < 1024) return v + " B";
+    if (v < 1048576) return (v / 1024).toFixed(1) + " KB";
+    return (v / 1048576).toFixed(1) + " MB";
+  }
+  function renderAttachTray() {
+    var tray = $("attachTray"); tray.replaceChildren();
+    $("attachBtn").classList.toggle("has-files", pendingAtts.length > 0);
+    pendingAtts.forEach(function (att) {
+      var chip = document.createElement("div"); chip.className = "att-chip";
+      if (att.kind === "image") {
+        var img = document.createElement("img"); img.className = "att-thumb"; img.src = att.dataUrl; img.alt = att.name; chip.appendChild(img);
+      } else {
+        var b = document.createElement("span"); b.className = "att-badge"; b.textContent = att.extLabel || "FILE"; chip.appendChild(b);
+      }
+      var nm = document.createElement("span"); nm.className = "att-name"; nm.textContent = att.name + " - " + formatBytes(att.size); chip.appendChild(nm);
+      var rm = document.createElement("button"); rm.type = "button"; rm.className = "att-rm"; rm.setAttribute("aria-label", "Remove " + att.name); rm.textContent = "×";
+      rm.onclick = function () { pendingAtts = pendingAtts.filter(function (x) { return x.id !== att.id; }); renderAttachTray(); };
+      chip.appendChild(rm); tray.appendChild(chip);
+    });
+  }
+  function readAsDataURL(file) {
+    return new Promise(function (resolve, reject) { var fr = new FileReader(); fr.onload = function () { resolve(String(fr.result || "")); }; fr.onerror = function () { reject(fr.error); }; fr.readAsDataURL(file); });
+  }
+  function compressImage(dataUrl, mime) {
+    if (dataUrl.length <= 1800000 || mime === "image/svg+xml" || mime === "image/gif") return Promise.resolve(dataUrl);
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var maxDim = 1400, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) { var s = maxDim / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+          var c = document.createElement("canvas"); c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          var out = c.toDataURL("image/jpeg", 0.84);
+          resolve(out.length < dataUrl.length ? out : dataUrl);
+        } catch (e) { resolve(dataUrl); }
+      };
+      img.onerror = function () { resolve(dataUrl); };
+      img.src = dataUrl;
+    });
+  }
+  function addFiles(files) {
+    Array.from(files || []).forEach(function (file) {
+      if (!file) return;
+      var rawName = file.name || ("paste-" + nextAttId + ".png");
+      var ext = rawName.indexOf(".") >= 0 ? rawName.split(".").pop().toLowerCase() : "";
+      var isImg = (file.type && file.type.indexOf("image/") === 0) || ["png", "jpg", "jpeg", "gif", "webp", "bmp", "avif", "svg"].indexOf(ext) >= 0;
+      if (isImg) {
+        readAsDataURL(file).then(function (url) { return compressImage(url, file.type || "image/png"); }).then(function (dataUrl) {
+          pendingAtts.push({ id: nextAttId++, kind: "image", name: rawName, size: file.size || 0, dataUrl: dataUrl });
+          renderAttachTray();
+        }).catch(function () {});
+      } else {
+        var reader = file.text ? file.text() : readAsDataURL(file).then(function () { return ""; });
+        Promise.resolve(reader).then(function (txt) {
+          txt = String(txt || "").slice(0, 120000);
+          pendingAtts.push({ id: nextAttId++, kind: "text", name: rawName, size: file.size || txt.length, extLabel: (ext || "TXT").toUpperCase().slice(0, 6), text: txt });
+          renderAttachTray();
+        }).catch(function () {});
+      }
+    });
+  }
+
+  /* ----- PoW + streaming ----- */
+  function sha256Hex(str) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)).then(function (buf) {
+      var arr = new Uint8Array(buf), out = "";
+      for (var i = 0; i < arr.length; i++) out += arr[i].toString(16).padStart(2, "0");
+      return out;
+    });
+  }
+  function leadingZeroBitsHex(hex) {
+    var bits = 0;
+    for (var i = 0; i < hex.length; i++) {
+      var v = parseInt(hex[i], 16);
+      if (v === 0) bits += 4; else { bits += 4 - v.toString(2).length; break; }
+    }
+    return bits;
+  }
+  function solvePow(challenge, bits) {
+    var n = 0;
+    function step() {
+      if (n >= 500000) return Promise.reject(new Error("PoW budget exceeded"));
+      return sha256Hex(challenge + ":" + n).then(function (h) {
+        if (leadingZeroBitsHex(h) >= bits) return { challenge: challenge, nonce: String(n) };
+        n++;
+        if (n % 128 === 0) return new Promise(function (r) { setTimeout(r, 0); }).then(step);
+        return step();
+      });
+    }
+    return step();
+  }
+  function getFreeHeader() {
+    return fetch("/v1/pow-challenge", { cache: "no-store", signal: AbortSignal.timeout(10000) }).then(function (r) {
+      if (!r.ok) throw new Error("PoW challenge unavailable");
+      return r.json();
+    }).then(function (d) { return solvePow(d.challenge, d.bits || 12); }).then(function (p) { return p.challenge + ":" + p.nonce; });
+  }
+  function setStatus(text) { statusEl.textContent = text || ""; }
+  function startStatusTicker(base) {
+    stopStatusTicker();
+    var started = Date.now();
+    setStatus(base);
+    statusTimer = setInterval(function () { setStatus(base + " - " + Math.floor((Date.now() - started) / 1000) + "s"); }, 1000);
+  }
+  function stopStatusTicker() { if (statusTimer) { clearInterval(statusTimer); statusTimer = null; } }
+
+  function parseErrorText(txt) {
+    try {
+      var j = JSON.parse(txt);
+      if (j && j.error) return String(j.error.message || j.error.code || j.error || txt);
+    } catch (e) {}
+    return String(txt || "Request failed").slice(0, 280);
+  }
+  function streamSSE(resp, onDelta, onMeta) {
+    var ctype = (resp.headers.get("content-type") || "").toLowerCase();
+    if (ctype.indexOf("application/json") >= 0) {
+      return resp.text().then(function (txt) {
+        var j = JSON.parse(txt);
+        var content = "";
+        if (j.choices && j.choices[0]) content = (j.choices[0].message && j.choices[0].message.content) || (j.choices[0].delta && j.choices[0].delta.content) || "";
+        if (!content && Array.isArray(j.output)) content = j.output.map(function (o) { return (o.content || []).map(function (c) { return c.text || ""; }).join(""); }).join("");
+        if (content) onDelta(content);
+        return content;
+      });
+    }
+    var reader = resp.body.getReader();
+    var dec = new TextDecoder();
+    var buf = "";
+    var acc = "";
+    function pump() {
+      return reader.read().then(function (res) {
+        if (res.done) {
+          if (buf.trim()) processLine(buf);
+          return acc;
+        }
+        buf += dec.decode(res.value, { stream: true });
+        var lines = buf.split("\n");
+        buf = lines.pop() || "";
+        for (var i = 0; i < lines.length; i++) processLine(lines[i]);
+        return pump();
+      });
+    }
+    function processLine(rawLine) {
+      var ln = String(rawLine || "").trim();
+      if (!ln || ln.indexOf("data:") !== 0) return;
+      var payload = ln.slice(5).trim();
+      if (!payload || payload === "[DONE]") return;
+      try {
+        var obj = JSON.parse(payload);
+        if (obj.error) return;
+        var delta = obj.choices && obj.choices[0] && obj.choices[0].delta && obj.choices[0].delta.content;
+        if (typeof delta === "string" && delta) { acc += delta; onDelta(delta, acc); }
+        else if (obj.choices && obj.choices[0] && obj.choices[0].message && typeof obj.choices[0].message.content === "string" && !acc) {
+          acc += obj.choices[0].message.content; onDelta(acc, acc);
+        }
+      } catch (e) {}
+    }
+    return pump();
+  }
+
+  function historyForApi(conv) {
+    var out = [];
+    conv.messages.forEach(function (m) {
+      if (m.streaming || m.error) return;
+      if (m.role === "user" || m.role === "assistant") {
+        var content = m.content;
+        if (!content) return;
+        out.push({ role: m.role, content: content });
+      }
+    });
+    return out.slice(-16);
+  }
+
+  function pickRequestSpec(conv, regen) {
+    var key = chatKey;
+    if (mode.indexOf("model:") === 0) {
+      var mid = mode.slice(6);
+      if (/^holoio/i.test(mid)) return { kind: "holoio", model: mid };
+      return key ? { kind: "paid", model: mid, maxTokens: 1024 } : { kind: "free", model: mid };
+    }
+    if (mode === "fast") {
+      if (freeAuto) return { kind: "fast", model: "aichat/auto", fast: true };
+      return { kind: "free", model: hostedId() };
+    }
+    if (mode === "free") return { kind: "free", model: hostedId() };
+    if (mode === "cheap") {
+      if (!key) return { kind: "need_key" };
+      if (credits !== null && credits < 2) return { kind: "no_credits" };
+      return { kind: "paid", model: hostedId(), maxTokens: 1024 };
+    }
+    if (key) return { kind: "paid", model: hostedId(), maxTokens: 2048 };
+    var userCount = conv.messages.filter(function (m) { return m.role === "user"; }).length;
+    if (freeAuto && userCount <= 4 && !pendingAtts.some(function (a) { return a.kind === "image"; })) return { kind: "fast", model: "aichat/auto", fast: true };
+    return { kind: "free", model: hostedId() };
+  }
+
+  function doRequest(spec, conv, msg, msgIndex, triedFallback) {
+    var history = historyForApi(conv);
+    var headers = { "Content-Type": "application/json", "Accept": "text/event-stream" };
+    var body = null;
+    var needsPow = spec.kind === "free" || spec.kind === "fast";
+    if (spec.kind === "holoio") {
+      body = { model: spec.model, messages: history, stream: true };
+    } else if (spec.kind === "fast") {
+      body = { model: "aichat/auto", fast: true, messages: history.slice(-8), stream: true, max_tokens: 512 };
+    } else if (spec.kind === "paid") {
+      headers["X-Holosol-Session"] = chatKey;
+      headers["X-Aichat-Require-Text"] = "1";
+      body = { model: spec.model, messages: history, stream: true, max_tokens: spec.maxTokens || 1024 };
+    } else {
+      body = { model: spec.model, messages: history, stream: true, max_tokens: 512 };
+    }
+    var pre = Promise.resolve();
+    if (needsPow) {
+      msg.statusText = "Free check";
+      updateMessageDom(conv, msgIndex, true);
+      startStatusTicker("Free check");
+      pre = getFreeHeader().then(function (h) { headers["X-Qwencoin-Work"] = h; });
+    } else {
+      msg.statusText = spec.kind === "holoio" ? "Bridging HoloIO" : "Connecting";
+      updateMessageDom(conv, msgIndex, true);
+      startStatusTicker(msg.statusText);
+    }
+    return pre.then(function () {
+      abortController = new AbortController();
+      msg.statusText = spec.kind === "fast" ? "Connecting fast model" : spec.kind === "holoio" ? "Bridging HoloIO" : "Thinking";
+      updateMessageDom(conv, msgIndex, true);
+      startStatusTicker(msg.statusText);
+      return fetch("/v1/chat/completions", {
+        method: "POST", headers: headers, body: JSON.stringify(body),
+        signal: abortController.signal, cache: "no-store", redirect: "error"
+      });
+    }).then(function (resp) {
+      if (!resp.ok) {
+        return resp.text().catch(function () { return "HTTP " + resp.status; }).then(function (txt) {
+          var err = new Error(parseErrorText(txt));
+          err.status = resp.status; err.bodyText = txt;
+          throw err;
+        });
+      }
+      var resolved = resp.headers.get("X-Aichat-Resolved-Model") || "";
+      var receipt = resp.headers.get("x-holo-receipt") || "";
+      var meta = { model: spec.kind === "holoio" ? spec.model : (spec.kind === "fast" ? (resolved || "cloudflare") : spec.model) };
+      if (resolved) meta.resolved = resolved;
+      if (receipt) meta.receipt = receipt.slice(0, 120);
+      if (spec.kind === "holoio") meta.holoio = true;
+      msg.meta = Object.assign({}, msg.meta || {}, meta);
+      if (spec.kind === "paid") {
+        var rem = Number(resp.headers.get("X-Holosol-Credits-Remaining"));
+        if (Number.isFinite(rem)) { credits = rem; updatePills(); refreshAccountUI(); }
+        else if (credits !== null) { credits = Math.max(0, credits - 2); updatePills(); refreshAccountUI(); }
+      }
+      startStatusTicker(spec.kind === "holoio" ? "HoloIO running" : "Writing");
+      var lastPaint = 0;
+      return streamSSE(resp, function (delta, acc) {
+        msg.content = acc;
+        msg.statusText = "";
+        var now = Date.now();
+        if (now - lastPaint > 55) {
+          lastPaint = now;
+          updateMessageDom(conv, msgIndex, true);
+          scrollToBottom(false);
+        }
+      }).then(function (acc) {
+        if (!acc || !String(acc).trim()) throw new Error("No text returned. Try again.");
+        msg.content = acc;
+        msg.streaming = false;
+        return acc;
+      });
+    }).catch(function (err) {
+      if (err && err.name === "AbortError") {
+        msg.streaming = false;
+        if (!msg.content) msg.error = true;
+        msg.meta = Object.assign({}, msg.meta || {}, { stopped: true });
+        return "stopped";
+      }
+      if (spec.kind === "fast" && !triedFallback && err && [403, 413, 429, 500, 502, 503, 504].indexOf(err.status) >= 0) {
+        return doRequest({ kind: "free", model: hostedId() }, conv, msg, msgIndex, true);
+      }
+      if (err && (err.status === 402 || err.status === 403) && !chatKey && spec.kind !== "holoio") {
+        msg.error = true; msg.content = "Free limit hit or request blocked. Retry in a moment or connect a key.";
+      } else if (err && err.status === 404) {
+        msg.error = true; msg.content = "Model unavailable: " + (err.message || "not found") + ". Try Auto.";
+      } else {
+        msg.error = true; msg.content = (err && err.message ? err.message : "Request failed") || "Request failed";
+      }
+      msg.streaming = false;
+      return "error";
+    });
+  }
+
+  function runCompletion(conv, msg, msgIndex) {
+    return new Promise(function (resolve) {
+      var spec = pickRequestSpec(conv, false);
+      if (spec.kind === "need_key") {
+        conv.messages.splice(msgIndex, 1);
+        renderAll();
+        openSheet("accountModal");
+        setAcctMsg("Cheap mode uses 2 credits per reply. Connect a key, or switch to Free.", "err");
+        resolve();
+        return;
+      }
+      if (spec.kind === "no_credits") {
+        conv.messages.splice(msgIndex, 1);
+        renderAll();
+        openSheet("accountModal");
+        setAcctMsg("Under 2 credits left. Free chat is always on.", "err");
+        resolve();
+        return;
+      }
+      busy = true; updateSendButton();
+      updateMessageDom(conv, msgIndex, true);
+      doRequest(spec, conv, msg, msgIndex, false).then(function (outcome) {
+        stopStatusTicker(); abortController = null; busy = false;
+        if (outcome === "error" && !msg.content) { msg.content = "Request failed."; }
+        if (msg.content && msg.content.trim()) {
+          if (!msg.meta) msg.meta = {};
+          msg.meta.model = msg.meta.model || spec.model;
+        }
+        conv.updated = Date.now();
+        if (conv.title === "New chat") {
+          var firstUser = conv.messages.find(function (m) { return m.role === "user"; });
+          if (firstUser) conv.title = titleFrom(messageText(firstUser));
+        }
+        saveState(); renderAll(); updatePills(); updateSendButton(); setStatus("");
+        resolve();
+      });
+    });
+  }
+  function regenerateFrom(index, conv) {
+    if (busy) return;
+    if (conv.messages[index] && conv.messages[index].role === "assistant") conv.messages.splice(index);
+    if (!conv.messages.length || conv.messages[conv.messages.length - 1].role !== "user") { renderAll(); return; }
+    conv.messages.push({ role: "assistant", content: "", streaming: true, meta: {}, ts: Date.now() });
+    var msgIndex = conv.messages.length - 1;
+    var msg = conv.messages[msgIndex];
+    if (emptyEl) emptyEl.style.display = "none";
+    messagesEl.style.display = "";
+    renderAll();
+    runCompletion(conv, msg, msgIndex);
+  }
+
+  function sendMessage(overrideText) {
+    if (busy) return;
+    var text = typeof overrideText === "string" ? overrideText : promptEl.value.trim();
+    if (!text && pendingAtts.length === 0) return;
+    var specCheck = pickRequestSpec(activeConv() || { messages: [] }, false);
+    if (specCheck.kind === "need_key") { openSheet("accountModal"); setAcctMsg("Cheap mode uses 2 credits per reply. Connect a key, or switch to Free.", "err"); return; }
+    if (specCheck.kind === "no_credits") { openSheet("accountModal"); setAcctMsg("Under 2 credits left. Free chat is always on.", "err"); return; }
+    var conv = ensureConv();
+    var atts = pendingAtts.splice(0);
+    renderAttachTray();
+    var textAtts = atts.filter(function (a) { return a.kind === "text"; });
+    var imgAtts = atts.filter(function (a) { return a.kind === "image"; });
+    var textParts = [];
+    if (text) textParts.push(text);
+    textAtts.forEach(function (ta) { textParts.push("[File: " + ta.name + " (" + formatBytes(ta.size) + ")]\n```" + (ta.extLabel || "").toLowerCase() + "\n" + ta.text + "\n```"); });
+    var combined = textParts.join("\n\n") || "Analyze the attached image(s).";
+    var outbound;
+    if (imgAtts.length > 0) {
+      outbound = [{ type: "text", text: combined }];
+      imgAtts.forEach(function (ia) { outbound.push({ type: "image_url", image_url: { url: ia.dataUrl } }); });
+    } else outbound = combined;
+    var storedContent = combined;
+    var userMsg = { role: "user", content: outbound, ts: Date.now(), attachments: atts.map(function (a) { return a.kind === "image" ? { kind: "image", name: a.name, dataUrl: a.dataUrl } : { kind: "text", name: a.name, extLabel: a.extLabel, size: a.size }; }) };
+    conv.messages.push(userMsg);
+    if (conv.title === "New chat") conv.title = titleFrom(text || (atts[0] && atts[0].name) || "New chat");
+    conv.messages.push({ role: "assistant", content: "", streaming: true, meta: {}, ts: Date.now() });
+    var msgIndex = conv.messages.length - 1;
+    var msg = conv.messages[msgIndex];
+    promptEl.value = ""; autoGrow();
+    conv.updated = Date.now();
+    renderAll(); saveState();
+    runCompletion(conv, msg, msgIndex);
+  }
+
+  function updateSendButton() {
+    if (busy) {
+      sendBtn.classList.add("stop");
+      sendBtn.setAttribute("aria-label", "Stop");
+      sendBtn.innerHTML = '<span class="stop-square"></span>';
+      sendBtn.disabled = false;
+    } else {
+      sendBtn.classList.remove("stop");
+      sendBtn.setAttribute("aria-label", "Send");
+      sendBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+      var has = promptEl.value.trim().length > 0 || pendingAtts.length > 0;
+      sendBtn.disabled = !has;
+    }
+  }
+  function autoGrow() {
+    promptEl.style.height = "auto";
+    promptEl.style.height = Math.min(168, Math.max(24, promptEl.scrollHeight)) + "px";
+    updateSendButton();
+  }
+
+  /* ----- Account ----- */
+  function setAcctMsg(text, cls) { var el = $("acctMsg"); el.textContent = text || ""; el.className = "acct-msg" + (cls ? " " + cls : ""); }
+  function refreshAccountUI() {
+    $("acctTier").textContent = chatKey ? "Prepaid key" : "Free chat";
+    $("acctCredits").textContent = chatKey ? (credits === null ? "Checking" : credits.toLocaleString("en-US") + " credits") : "PoW";
+    $("acctSub").textContent = chatKey ? "Hosted chat uses 2 credits per reply. Free mode and HoloIO models stay free." : "Free tier: 512 tokens per reply with a micro proof-of-work. No account needed. HoloIO receipt models are free without PoW.";
+    $("keyConnected").hidden = !chatKey;
+    $("keyConnect").hidden = !!chatKey;
+    updatePills();
+  }
+  function connectKey() {
+    var raw = $("keyInput").value.trim();
+    if (!raw) { setAcctMsg("Paste a Holosol API key first.", "err"); return; }
+    $("connectBtn").disabled = true; setAcctMsg("Checking balance...", "");
+    fetch("/api/v1/key", { headers: { "X-Holosol-Session": raw }, cache: "no-store", redirect: "error" }).then(function (r) {
+      if (!r.ok) throw new Error("Key not recognized. Copy the key again from Holosol.");
+      return r.json();
+    }).then(function (j) {
+      var data = j && j.data ? j.data : j;
+      if (!data || data.label === "invalid-holosol-key") throw new Error("Key not recognized. Copy the key again from Holosol.");
+      if (data.verified !== true || !Number.isSafeInteger(data.credits_remaining)) throw new Error("Could not verify this key.");
+      if (data.is_free_tier === true) throw new Error("Trial keys have the same 512-token limit as free chat.");
+      if (data.credits_remaining < 2) throw new Error("Under 2 credits left. Free chat is still on.");
+      if (data.is_free_tier !== false || data.max_completion_tokens !== 4096) throw new Error("Could not verify this key.");
+      chatKey = raw; credits = data.credits_remaining;
+      $("keyInput").value = ""; saveState(); refreshAccountUI();
+      setAcctMsg("Connected. " + credits.toLocaleString("en-US") + " credits left.", "ok");
+      loadModels();
+      showToast("Key connected");
+    }).catch(function (e) {
+      $("connectBtn").disabled = false;
+      setAcctMsg(e && e.message ? e.message : "Could not check balance.", "err");
+    }).finally(function () { $("connectBtn").disabled = false; });
+  }
+  function disconnectKey() {
+    chatKey = ""; credits = null; saveState(); refreshAccountUI(); setAcctMsg("Key disconnected. Free chat is on.", "ok");
+  }
+  function checkSavedKey() {
+    if (!chatKey) { refreshAccountUI(); return; }
+    setStatus("");
+    fetch("/api/v1/key", { headers: { "X-Holosol-Session": chatKey }, cache: "no-store", redirect: "error" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var data = j && j.data ? j.data : j;
+      if (data && data.verified === true && Number.isSafeInteger(data.credits_remaining) && data.is_free_tier === false) {
+        credits = data.credits_remaining;
+      } else if (data && data.verified === true && data.is_free_tier === true) {
+        credits = data.credits_remaining;
+      }
+      refreshAccountUI();
+    }).catch(function () { refreshAccountUI(); });
+  }
+
+  /* ----- Sidebar / mobile ----- */
+  function openMobileSidebar() { sidebar.classList.add("open"); sidebar.classList.remove("closed"); scrim.classList.add("show"); }
+  function closeMobileSidebar() { if (window.innerWidth <= 860) { sidebar.classList.remove("open"); scrim.classList.remove("show"); } }
+  function toggleDesktopSidebar() {
+    if (window.innerWidth <= 860) {
+      if (sidebar.classList.contains("open")) closeMobileSidebar(); else openMobileSidebar();
+    } else {
+      sidebar.classList.toggle("closed");
+      try { localStorage.setItem(STORE_SIDEBAR, sidebar.classList.contains("closed") ? "0" : "1"); } catch (e) {}
+    }
+  }
+
+  /* ----- Events ----- */
+  $("newChatBtn").onclick = newChat;
+  $("menuBtn").onclick = toggleDesktopSidebar;
+  $("closeSidebar").onclick = function () { if (window.innerWidth <= 860) closeMobileSidebar(); else { sidebar.classList.add("closed"); } };
+  scrim.onclick = closeMobileSidebar;
+  $("modelPill").onclick = function () { openSheet("modelSheet"); };
+  $("modeBtn").onclick = function () { openSheet("modelSheet"); };
+  $("accountPill").onclick = function () { openSheet("accountModal"); };
+  $("sideAccountBtn").onclick = function () { openSheet("accountModal"); };
+  $("connectBtn").onclick = connectKey;
+  $("disconnectBtn").onclick = disconnectKey;
+  $("keyInput").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); connectKey(); } });
+  document.querySelectorAll("[data-close]").forEach(function (el) {
+    el.addEventListener("click", function () { closeSheet(el.getAttribute("data-close")); if (!el.classList.contains("sheet-backdrop")) { closeSheet(el.getAttribute("data-close")); } });
+  });
+  document.querySelectorAll(".sheet-backdrop").forEach(function (el) { el.addEventListener("click", function () { closeSheet(el.parentElement.id); }); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeSheets(); closeMobileSidebar(); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); newChat(); }
+  });
+  promptEl.addEventListener("input", autoGrow);
+  promptEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) sendMessage(); }
+  });
+  promptEl.addEventListener("paste", function (e) {
+    var items = e.clipboardData && e.clipboardData.files;
+    if (items && items.length) { e.preventDefault(); addFiles(items); }
+  });
+  sendBtn.onclick = function () {
+    if (busy) { if (abortController) abortController.abort(); return; }
+    sendMessage();
+  };
+  $("attachBtn").onclick = function () { $("fileInput").click(); };
+  $("fileInput").onchange = function () { if (this.files && this.files.length) addFiles(this.files); this.value = ""; };
+  $("suggestions").addEventListener("click", function (e) {
+    var b = e.target.closest(".suggestion"); if (!b || busy) return;
+    var base = b.getAttribute("data-prompt") || "";
+    promptEl.value = base; autoGrow(); promptEl.focus();
+    if (base.endsWith(": ") || base.endsWith("that ") || base.endsWith("for ")) {
+      promptEl.setSelectionRange(base.length, base.length);
+    } else sendMessage(base);
+  });
+  window.addEventListener("resize", function () { if (window.innerWidth > 860) { scrim.classList.remove("show"); sidebar.classList.remove("open"); } });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) updateSendButton(); });
+
+  /* ----- Boot ----- */
+  try { if (localStorage.getItem(STORE_SIDEBAR) === "0" && window.innerWidth > 860) sidebar.classList.add("closed"); } catch (e) {}
+  if (window.innerWidth <= 860) sidebar.classList.remove("closed");
+  renderAll(); updatePills(); refreshAccountUI();
+  loadModels();
+  checkSavedKey();
+  setTimeout(function () { promptEl.focus(); }, 80);
+})();
+</script>
+</body>
+</html>
