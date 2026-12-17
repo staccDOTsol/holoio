@@ -218,6 +218,20 @@ def _pricing_payload():
             per_model[m] = {"model": m, "paid_events": len(info["events"]), "effective_price_micro_usd": tr["price_micro_usd"],
                             "credits_equiv": micro_usd_to_credits_str(tr["price_micro_usd"]),
                             "surges_bps": {k: v["surge_bps"] for k, v in tr["scopes"].items()}}
+        # Include every live graph-listed model in quotes (no model-specific events -> global/base profile only).
+        try:
+            man = fetch("https://rpc.holosol.xyz/v1/models", timeout=4.0)
+            for entry in (man.get("data") or []):
+                mid = entry.get("id") if isinstance(entry, dict) else None
+                if not mid or mid in per_model:
+                    continue
+                evs = {"global": events["global"][-200:], "base": [], "variant": [], "node": []}
+                tr = pricing_trace(profile, profile.base_micro_usd, evs, now)
+                per_model[mid] = {"model": mid, "paid_events": 0, "effective_price_micro_usd": tr["price_micro_usd"],
+                                  "credits_equiv": micro_usd_to_credits_str(tr["price_micro_usd"]),
+                                  "surges_bps": {k: v["surge_bps"] for k, v in tr["scopes"].items()}, "profile": "global_only_no_model_events"}
+        except Exception:
+            pass
         return {"service": "holoio-pricing/1", "mode": "scoped_bonding_curve", "deterministic": "Q32 integer micro-USD",
                 "scope_rates": {"global": {"bump_bps": 50, "half_life_s": 180, "ceiling_bps": 15000},
                                 "base": {"bump_bps": 100, "half_life_s": 120, "ceiling_bps": 20000},

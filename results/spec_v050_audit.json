@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797503826.627466,
+  "generated_at_unix": 1797504231.9229372,
   "total_items": 258,
   "counts": {
-    "pass": 119,
-    "partial": 54,
-    "miss": 85
+    "pass": 122,
+    "partial": 53,
+    "miss": 83
   },
-  "fully_hit": 119,
-  "hit_rate": 0.4612,
-  "miss_rate_strict_partial_and_miss": 0.5388,
-  "miss_rate_miss_only": 0.3295,
+  "fully_hit": 122,
+  "hit_rate": 0.4729,
+  "miss_rate_strict_partial_and_miss": 0.5271,
+  "miss_rate_miss_only": 0.3217,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,16 +146,16 @@
       "total": 22
     },
     "20": {
-      "pass": 18,
-      "partial": 17,
-      "miss": 49,
+      "pass": 21,
+      "partial": 16,
+      "miss": 47,
       "total": 84
     }
   },
   "high_priority": {
-    "pass": 35,
+    "pass": 36,
     "partial": 24,
-    "miss": 25
+    "miss": 24
   },
   "items": [
     {
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797503823, 'last_item': 1797503821, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797503823, 'last_item': 1797503822, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797504228, 'last_item': 1797504227, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797504228, 'last_item': 1797504226, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1755,9 +1755,9 @@
       "id": "IO04",
       "section": "20 Chat",
       "title": "Anthropic Messages /v1/messages, count_tokens, batches; full SSE event set",
-      "status": "miss",
-      "evidence": "No Anthropic Messages adapter; aichat /v1/messages 402 probe not implemented",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "Live Anthropic Messages adapter at https://rpc.holosol.xyz/v1/messages (+ count_tokens + batches): JSON and SSE full event set (message_start, content_block_start, ping, content_block_delta, content_block_stop, message_delta, message_stop); official anthropic SDK 2.22.0 messages.create, stream, count_tokens, batches create/results all pass; Ed25519 hr1 receipt verified against pinned pubkey and body bytes (results/anthropic_adapter_conformance.json 8/8)",
+      "gap": "",
       "priority": "high"
     },
     {
@@ -2088,9 +2088,9 @@
       "id": "OR02",
       "section": "20 20.1",
       "title": "Organ: SSE transport",
-      "status": "partial",
-      "evidence": "aichat SSE streaming live; not all adapters; no hr1 final event",
-      "gap": "Partial",
+      "status": "pass",
+      "evidence": "SSE transport live on OpenAI adapter (chat/completions and completions streaming) and Anthropic adapter (full event set) with hr1 Ed25519 receipts; aichat SSE also live (results/openai_adapter_conformance.json, results/anthropic_adapter_conformance.json)",
+      "gap": "",
       "priority": "med"
     },
     {
@@ -2160,8 +2160,8 @@
       "id": "OR10",
       "section": "20 20.1",
       "title": "Organ: Anthropic Messages full SSE event set",
-      "status": "miss",
-      "evidence": "Not built",
+      "status": "pass",
+      "evidence": "Organ Anthropic Messages full SSE event set live via holoio-openai-adapter.service (Caddy /v1/messages*) with Ed25519 hr1 receipts and official anthropic SDK streaming conformance",
       "gap": "",
       "priority": "med"
     },

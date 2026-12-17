@@ -152,6 +152,9 @@ def extract_session(headers) -> str:
     tok = (headers.get("X-Holosol-Session") or headers.get("x-holosol-session") or "").strip()
     if SESSION_RE.match(tok):
         return tok
+    tok = (headers.get("x-api-key") or headers.get("X-Api-Key") or "").strip()
+    if SESSION_RE.match(tok):
+        return tok
     return ""
 
 
@@ -182,6 +185,70 @@ def upstream_chat(session: str, model: str, messages: list, max_tokens: int | No
         return {"status": e.code, "json": parsed, "headers": {k.lower(): v for k, v in e.headers.items()}, "raw": raw}
 
 
+_BATCHES: dict[str, dict] = {}
+
+
+def anthropic_to_openai(body: dict) -> tuple[list, str, int]:
+    msgs = []
+    sys_prompt = body.get("system")
+    if isinstance(sys_prompt, list):
+        sys_prompt = " ".join(str(b.get("text") or "") for b in sys_prompt if isinstance(b, dict))
+    if isinstance(sys_prompt, str) and sys_prompt.strip():
+        msgs.append({"role": "system", "content": sys_prompt})
+    for m in body.get("messages") or []:
+        if not isinstance(m, dict):
+            continue
+        role = str(m.get("role") or "user")
+        if role not in ("user", "assistant", "system"):
+            role = "user"
+        c = m.get("content")
+        if isinstance(c, list):
+            parts = []
+            for blk in c:
+                if isinstance(blk, dict) and blk.get("type") in ("text", "input_text") and isinstance(blk.get("text"), str):
+                    parts.append(blk["text"])
+                elif isinstance(blk, str):
+                    parts.append(blk)
+            c = " ".join(parts)
+        if not isinstance(c, str):
+            c = str(c or "")
+        msgs.append({"role": role, "content": c})
+    model = str(body.get("model") or DEFAULT_MODEL)
+    max_tokens = int(body.get("max_tokens") or 512)
+    return msgs, model, max_tokens
+
+
+def anthropic_message_obj(msg_id: str, resolved: str, content: str, usage: dict) -> dict:
+    in_tok = int(usage.get("prompt_tokens", 0) or 0)
+    out_tok = int(usage.get("completion_tokens", 0) or 0)
+    return {
+        "id": msg_id, "type": "message", "role": "assistant", "model": resolved,
+        "content": [{"type": "text", "text": content}],
+        "stop_reason": "end_turn", "stop_sequence": None,
+        "usage": {"input_tokens": in_tok, "output_tokens": out_tok},
+    }
+
+
+def anthropic_sse_body(msg_id: str, resolved: str, content: str, usage: dict) -> bytes:
+    in_tok = int(usage.get("prompt_tokens", 0) or 0)
+    out_tok = int(usage.get("completion_tokens", 0) or 0)
+    msg0 = {"id": msg_id, "type": "message", "role": "assistant", "model": resolved, "content": [], "stop_reason": None, "stop_sequence": None,
+            "usage": {"input_tokens": in_tok, "output_tokens": 0}}
+    events = [
+        ("message_start", {"type": "message_start", "message": msg0}),
+        ("content_block_start", {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}),
+        ("ping", {"type": "ping"}),
+        ("content_block_delta", {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": content}}),
+        ("content_block_stop", {"type": "content_block_stop", "index": 0}),
+        ("message_delta", {"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None}, "usage": {"output_tokens": out_tok}}),
+        ("message_stop", {"type": "message_stop"}),
+    ]
+    out = []
+    for ev, payload in events:
+        out.append(f"event: {ev}\ndata: " + json.dumps(payload, separators=(",", ":")) + "\n\n")
+    return "".join(out).encode()
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -208,6 +275,82 @@ class Handler(BaseHTTPRequestHandler):
         body = json.dumps({"error": {"message": message, "type": type_, "param": None, "code": code}}).encode()
         self._send(status, body)
 
+    def _anthropic_error(self, status: int, message: str, type_: str = "invalid_request_error"):
+        body = json.dumps({"type": "error", "error": {"type": type_, "message": message}}).encode()
+        self._send(status, body)
+
+    def _handle_anthropic_post(self, path: str, req: dict, session: str):
+        if path == "/v1/messages/count_tokens":
+            msgs, model, _ = anthropic_to_openai(req)
+            text = " ".join(str(m.get("content") or "") for m in msgs)
+            n = max(1, (len(text) + 3) // 4)
+            body = json.dumps({"input_tokens": n}).encode()
+            in_sha = sha256_hex(canonical_json({"model": model, "messages": msgs}))
+            slot = finalized_slot()
+            if slot > 0:
+                hdr, _rc = make_receipt_header(body, in_sha, sha256_hex(body), model, model, slot)
+                return self._send(200, body, extra_headers={"X-Holo-Receipt": hdr, "X-Holoio-Adapter": "anthropic-messages"})
+            return self._send(200, body)
+        if path == "/v1/messages/batches":
+            requests = req.get("requests")
+            if not isinstance(requests, list) or not requests:
+                return self._anthropic_error(400, "requests must be a non-empty list")
+            bid = "msgbatch_" + uuid.uuid4().hex[:24]
+            results = []
+            succeeded = 0
+            created = int(time.time())
+            for item in requests[:50]:
+                cid = str(item.get("custom_id") or uuid.uuid4().hex[:12])
+                params = item.get("params") or {}
+                msgs, model, max_tokens = anthropic_to_openai(params)
+                up = upstream_chat(session, model, msgs, max_tokens, params)
+                if up["status"] == 200:
+                    uj = up["json"]; content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+                    resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+                    usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+                    msg = anthropic_message_obj("msg_" + uuid.uuid4().hex[:24], resolved, content, usage)
+                    results.append({"custom_id": cid, "result": {"type": "succeeded", "message": msg}})
+                    succeeded += 1
+                else:
+                    results.append({"custom_id": cid, "result": {"type": "errored", "error": {"type": "api_error", "message": "upstream error"}}})
+            meta = {"id": bid, "type": "message_batch", "processing_status": "ended",
+                    "request_counts": {"processing": 0, "succeeded": succeeded, "errored": len(requests) - succeeded, "canceled": 0, "expired": 0},
+                    "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(created)),
+                    "expires_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(created + 86400)),
+                    "results_url": f"/v1/messages/batches/{bid}/results", "archived_at": None}
+            _BATCHES[bid] = {"meta": meta, "results": results}
+            body = json.dumps(meta).encode()
+            return self._send(200, body)
+        # /v1/messages
+        msgs, model, max_tokens = anthropic_to_openai(req)
+        if not msgs:
+            return self._anthropic_error(400, "messages required")
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._anthropic_error(503, "Finalized Solana slot unavailable; retry", "overloaded_error")
+        up = upstream_chat(session, model, msgs, max_tokens, req)
+        if up["status"] != 200:
+            err = up["json"]; msg = (err.get("error") or {}).get("message") if isinstance(err, dict) else "upstream error"
+            return self._anthropic_error(up["status"], str(msg or "upstream error"), "api_error")
+        uj = up["json"]; choice = (uj.get("choices") or [{}])[0]
+        content = ((choice.get("message") or {}).get("content")) or ""
+        resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+        usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+        mid = "msg_" + uuid.uuid4().hex[:24]
+        in_sha = sha256_hex(canonical_json({"model": model, "messages": msgs}))
+        out_sha = sha256_hex(content)
+        extra = {"X-Holoio-Adapter": "anthropic-messages", "X-Aichat-Resolved-Model": resolved}
+        if req.get("stream"):
+            body = anthropic_sse_body(mid, resolved, content, usage)
+            hdr, _rc = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+            extra["X-Holo-Receipt"] = hdr
+            return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
+        obj = anthropic_message_obj(mid, resolved, content, usage)
+        body = json.dumps(obj, separators=(",", ":")).encode()
+        hdr, _rc = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+        extra["X-Holo-Receipt"] = hdr
+        return self._send(200, body, extra_headers=extra)
+
     def do_OPTIONS(self):
         self._send(204, b"")
 
@@ -215,6 +358,23 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path == "/health":
             return self._send(200, json.dumps({"ok": True, "service": "holoio-openai-adapter/1", "kid": load_key()[1]}).encode())
+        if path == "/v1/messages/batches" or path.startswith("/v1/messages/batches/"):
+            data = list(_BATCHES.values())
+            if path == "/v1/messages/batches":
+                return self._send(200, json.dumps({"data": [b["meta"] for b in data], "has_more": False, "first_id": data[0]["meta"]["id"] if data else None, "last_id": data[-1]["meta"]["id"] if data else None}).encode())
+            rest = path[len("/v1/messages/batches/"):]
+            if rest.endswith("/results"):
+                bid = rest[:-len("/results")].strip("/")
+                b = _BATCHES.get(bid)
+                if not b:
+                    return self._anthropic_error(404, "Batch not found", "not_found_error")
+                lines = "".join(json.dumps(r, separators=(",", ":")) + "\n" for r in b["results"])
+                return self._send(200, lines.encode(), content_type="application/x-ndjson")
+            bid = rest.strip("/")
+            b = _BATCHES.get(bid)
+            if not b:
+                return self._anthropic_error(404, "Batch not found", "not_found_error")
+            return self._send(200, json.dumps(b["meta"]).encode())
         if path == "/v1/models":
             cat = model_catalog()
             data = []
@@ -228,7 +388,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?", 1)[0]
-        if path not in ("/v1/chat/completions", "/v1/completions"):
+        if path not in ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches"):
             return self._error(404, "Not found", "not_found")
         try:
             n = int(self.headers.get("Content-Length") or 0)
@@ -238,8 +398,12 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             return self._error(400, "Invalid JSON body: " + str(e)[:120])
         session = extract_session(self.headers)
+        if path.startswith("/v1/messages") and not session:
+            return self._anthropic_error(401, "Provide a HoloSol prepaid key via x-api-key or Authorization: Bearer hs_...", "authentication_error")
         if not session:
             return self._error(401, "Provide a HoloSol prepaid key: Authorization: Bearer hs_... or X-Holosol-Session", "missing_api_key")
+        if path.startswith("/v1/messages"):
+            return self._handle_anthropic_post(path, req, session)
         model = str(req.get("model") or DEFAULT_MODEL).strip()
         if path == "/v1/chat/completions":
             messages = req.get("messages")

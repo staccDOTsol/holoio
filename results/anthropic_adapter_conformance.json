@@ -1,0 +1,81 @@
+{
+  "schema": "holoio/anthropic-adapter-conformance/1",
+  "generated_unix": 1797503898,
+  "checks": {
+    "raw_messages_200": true,
+    "raw_messages_receipt": true,
+    "raw_stream_events": true,
+    "raw_stream_receipt": true,
+    "sdk_messages_ok": true,
+    "sdk_stream_ok": true,
+    "sdk_count_tokens_ok": true,
+    "sdk_batches_ok": true
+  },
+  "raw_messages": {
+    "status": 200,
+    "type": "message",
+    "model": "holowire-qwen3.5-9b",
+    "content": [
+      {
+        "type": "text",
+        "text": "Hello"
+      }
+    ],
+    "receipt": {
+      "ok": true,
+      "sig": true,
+      "body_ok": true,
+      "slot": 482574842
+    }
+  },
+  "raw_stream": {
+    "status": 200,
+    "events": [
+      "message_start",
+      "content_block_start",
+      "ping",
+      "content_block_delta",
+      "content_block_stop",
+      "message_delta",
+      "message_stop"
+    ],
+    "content_type": "text/event-stream; charset=utf-8",
+    "receipt": {
+      "ok": true,
+      "sig": true,
+      "body_ok": true,
+      "slot": 482574868
+    }
+  },
+  "sdk_messages": {
+    "id": "msg_849a7118737d4f9aa059d1e1",
+    "model": "holowire-qwen3.5-9b",
+    "stop_reason": "end_turn",
+    "text": "hello"
+  },
+  "sdk_stream": {
+    "text": "Hello",
+    "stop_reason": "end_turn"
+  },
+  "sdk_count_tokens": {
+    "input_tokens": 3
+  },
+  "sdk_batch": {
+    "id": "msgbatch_5765c97b3d074035bf485013",
+    "status": "ended",
+    "counts": {
+      "canceled": 0,
+      "errored": 0,
+      "expired": 0,
+      "processing": 0,
+      "succeeded": 1
+    }
+  },
+  "sdk_batch_results": [
+    {
+      "custom_id": "r1",
+      "type": "succeeded"
+    }
+  ],
+  "all_checks_true": true
+}
