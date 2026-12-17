@@ -215,6 +215,8 @@ def chat_prompt(tok, text):
 def eval_items(torch, tok, model, items, device, max_new=24, batch=8):
     ok = 0; samples = []
     model.eval()
+    prev_pad = getattr(tok, "padding_side", "right")
+    tok.padding_side = "left"
     for i in range(0, len(items), batch):
         sub = items[i:i + batch]
         prompts = [chat_prompt(tok, p) for p, _ in sub]
@@ -229,6 +231,7 @@ def eval_items(torch, tok, model, items, device, max_new=24, batch=8):
             ok += int(good)
             if len(samples) < 4:
                 samples.append({"prompt": prompt[:90], "want": ans, "got": pred[:60], "ok": good})
+    tok.padding_side = prev_pad
     return round(ok / max(1, len(items)), 4), ok, len(items), samples
 
 
