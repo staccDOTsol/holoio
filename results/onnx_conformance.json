@@ -1,0 +1,78 @@
+{
+  "schema": "holoio/onnx-conformance/1",
+  "generated_unix": 1797507636,
+  "checks": {
+    "onnx_manifest_live": true,
+    "onnx_artifact_sha256_matches": true,
+    "onnx_manifest_receipt": true,
+    "onnx_manifest_parity_all_ok": true,
+    "onnx_manifest_shapes": true,
+    "onnx_run_parity_vs_numpy": true,
+    "onnx_run_receipts": true,
+    "onnx_run_logits_sha256": true,
+    "onnx_run_deterministic": true,
+    "onnx_run_validation_400": true
+  },
+  "details": {
+    "manifest": {
+      "status": 200,
+      "onnx_sha256": "07a36868556863d959b53fb8d505f470beb14143fc7539dbc1d2c46d4be76308",
+      "onnx_bytes": 21037954,
+      "opset": 18,
+      "runtime": {
+        "onnxruntime": "1.32.0",
+        "providers": [
+          "CPUExecutionProvider"
+        ]
+      },
+      "receipt": true
+    },
+    "runs": [
+      {
+        "len": 7,
+        "status": 200,
+        "max_abs_diff": 8.47e-06,
+        "argmax": 257,
+        "argmax_ok": true,
+        "top5_ok": true,
+        "sha_ok": true,
+        "run_ms": 6.162,
+        "receipt": true
+      },
+      {
+        "len": 32,
+        "status": 200,
+        "max_abs_diff": 1.037e-05,
+        "argmax": 184,
+        "argmax_ok": true,
+        "top5_ok": true,
+        "sha_ok": true,
+        "run_ms": 8.25,
+        "receipt": true
+      },
+      {
+        "len": 128,
+        "status": 200,
+        "max_abs_diff": 1.322e-05,
+        "argmax": 224,
+        "argmax_ok": true,
+        "top5_ok": true,
+        "sha_ok": true,
+        "run_ms": 36.919,
+        "receipt": true
+      }
+    ],
+    "determinism": {
+      "same_last_logits": true,
+      "same_sha": true,
+      "receipts": true
+    },
+    "errors": {
+      "empty": 400,
+      "too_long": 400,
+      "out_of_range": 400,
+      "not_int": 400
+    }
+  },
+  "all_checks_true": true
+}

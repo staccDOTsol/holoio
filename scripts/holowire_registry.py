@@ -503,6 +503,9 @@ def _openapi_payload():
         "/holoio/ag-ui": op("AG-UI event stream (SSE)", "post", True),
         "/holoio/rtc/offer": op("WebRTC SDP offer/answer signaling for the HoloIO data-channel transport (ICE UDP 20000-20099)", "post", True),
         "/holoio/rtc/health": op("WebRTC transport health and active peers"),
+        "/holoio/v1/onnx/health": op("ONNX serving health (HoloIO-1 opset 18 onnxruntime)"),
+        "/holoio/v1/onnx/manifest": op("ONNX export manifest: sha256, shapes, parity, runtime"),
+        "/holoio/v1/onnx/run": op("ONNX forward run: ids int64[1..128] -> logits summary and last logits with hr1 receipt", "post", True),
         "/models/{model}": op("Hugging Face Inference task endpoint text-generation (JSON + SSE token stream)", "post", True, params=[{"name": "model", "in": "path", "required": True, "schema": {"type": "string"}}]),
         "/holoio/acp": op("Agent Client Protocol over HTTP NDJSON", "post", True),
     }

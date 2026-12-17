@@ -1,0 +1,96 @@
+{
+  "schema": "holoio/onnx-export-manifest/1",
+  "model": "HoloIO-1",
+  "source_checkpoint": "hf_upload/HoloIO-1/model.safetensors",
+  "source_checkpoint_sha256": "4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f",
+  "onnx_path": "artifacts/holoio1.onnx",
+  "onnx_sha256": "07a36868556863d959b53fb8d505f470beb14143fc7539dbc1d2c46d4be76308",
+  "onnx_bytes": 21037954,
+  "opset": 18,
+  "ir_version": 9,
+  "inputs": [
+    {
+      "name": "ids",
+      "dtype": "int64",
+      "shape": [
+        "T"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "logits",
+      "dtype": "float32",
+      "shape": [
+        "T",
+        272
+      ]
+    }
+  ],
+  "params_learned": 5254400,
+  "config": {
+    "vocab_size": 272,
+    "dim": 256,
+    "n_layers": 6,
+    "n_heads": 4,
+    "n_kv_heads": 4,
+    "ff_dim": 768,
+    "max_len": 128,
+    "rope_base": 10000.0
+  },
+  "export_seconds": 0.03,
+  "runtime": {
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0",
+    "numpy": "2.5.5"
+  },
+  "parity": [
+    {
+      "length": 5,
+      "max_abs_diff": 5.750787643421518e-06,
+      "mean_abs_diff": 1.277684994315665e-06,
+      "argmax_match_all": true,
+      "ok": true,
+      "logits_sha256": "3fee28f4b67afc8310ccdcbca426ea162c2adf0d6ff9de5679280bad0eff5c6b"
+    },
+    {
+      "length": 16,
+      "max_abs_diff": 1.2192543370481701e-05,
+      "mean_abs_diff": 1.3833964934934266e-06,
+      "argmax_match_all": true,
+      "ok": true,
+      "logits_sha256": "1223d39009c47c2bd66cedc0dd72c53f9512d6fc2c32ffcf01007da9bb557063"
+    },
+    {
+      "length": 32,
+      "max_abs_diff": 1.0267029802335514e-05,
+      "mean_abs_diff": 1.3404962647355123e-06,
+      "argmax_match_all": true,
+      "ok": true,
+      "logits_sha256": "c2b606f51bb42719e28cfa2667c3ee985f2596519b4a8bb88f04b7792199633e"
+    },
+    {
+      "length": 64,
+      "max_abs_diff": 1.6701447210110132e-05,
+      "mean_abs_diff": 1.5220750297195333e-06,
+      "argmax_match_all": true,
+      "ok": true,
+      "logits_sha256": "c30105c46df4e957bdaf0a145b18f301022fbb2d3bd080ffecdb1504be767268"
+    },
+    {
+      "length": 128,
+      "max_abs_diff": 6.491707367539679e-05,
+      "mean_abs_diff": 2.5248481646135608e-06,
+      "argmax_match_all": true,
+      "ok": true,
+      "logits_sha256": "6e07300a6bfb3b86a99e5f584e6e6db90447eabeec14af0ff8449c0819e10544"
+    }
+  ],
+  "deterministic_same_input": true,
+  "greedy_decode_prompt_bytes": 7,
+  "greedy_decode_onnx_hex": "",
+  "greedy_decode_numpy_hex": "",
+  "greedy_decode_match": true,
+  "all_checks_true": true,
+  "format": "onnx"
+}

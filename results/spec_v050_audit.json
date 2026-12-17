@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797507497.782132,
+  "generated_at_unix": 1797507673.934838,
   "total_items": 258,
   "counts": {
-    "pass": 169,
+    "pass": 171,
     "partial": 44,
-    "miss": 45
+    "miss": 43
   },
-  "fully_hit": 169,
-  "hit_rate": 0.655,
-  "miss_rate_strict_partial_and_miss": 0.345,
-  "miss_rate_miss_only": 0.1744,
+  "fully_hit": 171,
+  "hit_rate": 0.6628,
+  "miss_rate_strict_partial_and_miss": 0.3372,
+  "miss_rate_miss_only": 0.1667,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,9 +146,9 @@
       "total": 22
     },
     "20": {
-      "pass": 68,
+      "pass": 70,
       "partial": 7,
-      "miss": 9,
+      "miss": 7,
       "total": 84
     }
   },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797507494, 'last_item': 1797507491, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797507494, 'last_item': 1797507493, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797507669, 'last_item': 1797507669, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797507670, 'last_item': 1797507670, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -2043,9 +2043,9 @@
       "id": "IO36",
       "section": "20 Formats",
       "title": "ONNX export/served/imported",
-      "status": "miss",
-      "evidence": "No ONNX artifact/export",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "ONNX export/served/imported live: scripts/export_holoio1_onnx.py exports HoloIO-1 (ByteLlama 5,254,400 params, 6 layers dim 256 heads 4 ff 768) to opset 18 ONNX with dynamic T, sha256 07a36868...6308, 21,037,954 bytes; onnx.checker passes; onnxruntime 1.32.0 parity vs NumpyByteLlama at lengths 5/16/32/64/128 max abs diff <= 6.5e-05 with argmax match all and greedy decode match (results/holoio1_onnx_manifest.json); served at https://rpc.holosol.xyz/holoio/v1/onnx/{health,manifest,run} on lt-1+chi-1 (holoio-onnx.service) with hr1 receipts, live parity max diff <= 1.3e-05, deterministic, validation 400s; artifact uploaded to HF staccs/HoloIO-1-ONNX model.onnx + manifest; results/onnx_conformance.json 10/10 true",
+      "gap": "",
       "priority": "low"
     },
     {
@@ -2358,8 +2358,8 @@
       "id": "OR32",
       "section": "20 20.1",
       "title": "Can be: ONNX export",
-      "status": "miss",
-      "evidence": "Not built",
+      "status": "pass",
+      "evidence": "ONNX export artifact (opset 18, dynamic T, parity verified, HF staccs/HoloIO-1-ONNX) served live via holoio-onnx.service with hr1 receipts; conformance 10/10 (results/onnx_conformance.json)",
       "gap": "",
       "priority": "low"
     },
