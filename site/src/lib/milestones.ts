@@ -26,7 +26,7 @@ export const MILESTONES: Milestone[] = [
     date: "2026-12-17",
     title: "aichat.fyi migrated to HoloIO manifest + payment index",
     state: "done",
-    detail: "HoloIO-first /v1/models order; /holoio/v1/manifest, /holoio/v1/payments, /quote and /run proxies; signed HoloIO receipts passthrough; x402 discovery carries holoio.primary.",
+    detail: "HoloIO-first /v1/models order; /holoio/v1/manifest, /holoio/v1/payments, /quote and /run proxies; signed HoloIO receipts passthrough; x402 manifest carries holoio.primary.",
     href: "https://aichat.fyi/v1/models",
     hrefLabel: "aichat.fyi/v1/models",
   },

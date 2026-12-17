@@ -8,7 +8,7 @@ const VAULT = "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-12 border-t border-border pt-6">
+    <section className="mt-12 min-w-0 border-t border-border pt-6">
       <h2 className="text-body font-medium text-text">{title}</h2>
       <div className="mt-4 flex flex-col gap-4 text-body leading-relaxed text-text">{children}</div>
     </section>
@@ -17,8 +17,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Table({ headers, rows }: { headers: string[]; rows: ReactNode[][] }) {
   return (
-    <div className="overflow-x-auto border border-border">
-      <table className="w-full min-w-[660px] border-collapse font-mono text-meta tabular-nums">
+    <div tabIndex={0} className="w-full min-w-0 overflow-x-auto border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg">
+      <table className="w-full min-w-[620px] border-collapse font-mono text-meta tabular-nums">
         <thead>
           <tr className="border-b border-border text-left text-muted">
             {headers.map((h) => (
@@ -46,7 +46,7 @@ function Table({ headers, rows }: { headers: string[]; rows: ReactNode[][] }) {
 
 export function WhitepaperPage() {
   return (
-    <div className="max-w-[900px]">
+    <div className="w-full min-w-0 max-w-[900px]">
       <h1 className="text-hero">Whitepaper</h1>
 
       <p className="mt-6 text-body text-text">
@@ -57,7 +57,7 @@ export function WhitepaperPage() {
       <div className="mt-6 border border-border bg-elevated p-4 text-meta text-muted">
         <p className="text-text">
           HoloWire (WIRE) is live on pump.fun ·{" "}
-          <a className="underline underline-offset-4 hover:text-text" href={PUMP} target="_blank" rel="noreferrer">
+          <a className="inline-flex min-h-[44px] items-center break-all underline underline-offset-4 hover:text-text" href={PUMP} target="_blank" rel="noreferrer">
             {MINT}
           </a>
         </p>
@@ -316,14 +316,14 @@ export function WhitepaperPage() {
       </Section>
 
       <Section title="8. Token and economics">
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="w-full min-w-0 overflow-x-auto border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg">
           <table className="w-full border-collapse font-mono text-meta tabular-nums">
             <tbody>
               <tr className="border-t border-border"><th scope="row" className="py-2 pr-4 text-left font-normal text-muted">Name</th><td className="py-2 text-text">HoloWire</td></tr>
               <tr className="border-t border-border"><th scope="row" className="py-2 pr-4 text-left font-normal text-muted">Symbol</th><td className="py-2 text-text">WIRE</td></tr>
               <tr className="border-t border-border"><th scope="row" className="py-2 pr-4 text-left font-normal text-muted">Chain</th><td className="py-2 text-text">Solana · Token-2022</td></tr>
               <tr className="border-t border-border"><th scope="row" className="py-2 pr-4 text-left font-normal text-muted">Mint</th><td className="py-2 text-text break-all">{MINT}</td></tr>
-              <tr className="border-t border-border"><th scope="row" className="py-2 pr-4 text-left font-normal text-muted">Pump</th><td className="py-2 text-text"><a className="underline underline-offset-4 hover:text-text" href={PUMP} target="_blank" rel="noreferrer">pump.fun/coin/{MINT}</a></td></tr>
+              <tr className="border-t border-border"><th scope="row" className="py-2 pr-4 text-left font-normal text-muted">Pump</th><td className="py-2 text-text"><a className="inline-flex min-h-[44px] items-center break-all underline underline-offset-4 hover:text-text" href={PUMP} target="_blank" rel="noreferrer">pump.fun/coin/{MINT}</a></td></tr>
               <tr className="border-t border-border"><th scope="row" className="py-2 pr-4 text-left font-normal text-muted">Supply</th><td className="py-2 text-text">1,000,000,000 (6 decimals)</td></tr>
               <tr className="border-t border-border"><th scope="row" className="py-2 pr-4 text-left font-normal text-muted">Authorities</th><td className="py-2 text-text">mint null · freeze null · update null</td></tr>
               <tr className="border-t border-border"><th scope="row" className="py-2 pr-4 text-left font-normal text-muted">Vault (90% creator fees)</th><td className="py-2 text-text break-all">{VAULT}</td></tr>
@@ -496,17 +496,17 @@ export function WhitepaperPage() {
 
       <Section title="14. Further reading">
         <ul className="flex list-disc flex-col gap-2 pl-5">
-          <li><a className="underline underline-offset-4 hover:text-text" href="/run">Run - endpoints and live probes</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="/receipt">Receipt - fields, key pin, replay</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="/status">Status - live truth table</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="/bench">Bench - live cycle and suite rows</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="/specialize">Specialize - local SDK training</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="/why">Why us - comparison by axis</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="https://github.com/staccDOTsol/holoio">GitHub - source, SPEC, evidence</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="https://rpc.holosol.xyz/v1/models">/v1/models - live manifest</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="https://rpc.holosol.xyz/holoio/v1/payments">/holoio/v1/payments - draft payment index</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="https://aichat.fyi/v1/models">aichat.fyi/v1/models - HoloIO-first gateway</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href={PUMP} target="_blank" rel="noreferrer">HoloWire (WIRE) on pump.fun</a></li>
+          <li><a className="inline-flex min-h-[44px] items-center break-all underline underline-offset-4 hover:text-text" href="/run">Run - endpoints and live probes</a></li>
+          <li><a className="inline-flex min-h-[44px] items-center break-all underline underline-offset-4 hover:text-text" href="/receipt">Receipt - fields, key pin, replay</a></li>
+          <li><a className="inline-flex min-h-[44px] items-center break-all underline underline-offset-4 hover:text-text" href="/status">Status - live truth table</a></li>
+          <li><a className="inline-flex min-h-[44px] items-center break-all underline underline-offset-4 hover:text-text" href="/bench">Bench - live cycle and suite rows</a></li>
+          <li><a className="inline-flex min-h-[44px] items-center break-all underline underline-offset-4 hover:text-text" href="/specialize">Specialize - local SDK training</a></li>
+          <li><a className="inline-flex min-h-[44px] items-center break-all underline underline-offset-4 hover:text-text" href="/why">Why us - comparison by axis</a></li>
+          <li><a className="inline-flex min-h-[44px] items-center break-all underline underline-offset-4 hover:text-text" href="https://github.com/staccDOTsol/holoio">GitHub - source, SPEC, evidence</a></li>
+          <li><a className="inline-flex min-h-[44px] items-center break-all underline underline-offset-4 hover:text-text" href="https://rpc.holosol.xyz/v1/models">/v1/models - live manifest</a></li>
+          <li><a className="inline-flex min-h-[44px] items-center break-all underline underline-offset-4 hover:text-text" href="https://rpc.holosol.xyz/holoio/v1/payments">/holoio/v1/payments - draft payment index</a></li>
+          <li><a className="inline-flex min-h-[44px] items-center break-all underline underline-offset-4 hover:text-text" href="https://aichat.fyi/v1/models">aichat.fyi/v1/models - HoloIO-first gateway</a></li>
+          <li><a className="inline-flex min-h-[44px] items-center break-all underline underline-offset-4 hover:text-text" href={PUMP} target="_blank" rel="noreferrer">HoloWire (WIRE) on pump.fun</a></li>
         </ul>
       </Section>
     </div>

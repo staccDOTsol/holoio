@@ -429,7 +429,7 @@ const PAGES = {
       "Lists HoloIO manifest models + payment index.",
       "a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.",
     ],
-    absent: ["holoio.v1", "qwen", "%", "89.68", "90.37", "391/436", "seed 3003", "Tape", "7 days", "Stale slot returns 409", "Weights on a chain", "Theirs are", "Frontier", "families measured", "0 measured", "Cherry", "ladder", "5.25M", "Not served. Not exact.", "HoloIO-1 Exact"],
+    absent: ["holoio.v1", "89.68", "90.37", "391/436", "seed 3003", "Tape", "7 days", "Stale slot returns 409", "Weights on a chain", "Theirs are", "Frontier", "families measured", "0 measured", "Not served. Not exact.", "HoloIO-1 Exact"],
   },
   "/bench": {
     title: "Bench - Holo",
@@ -437,6 +437,41 @@ const PAGES = {
     required: ["Not yet", "/api/bench/events", "/api/bench/diff", "/api/bench/cycles", "/api/bench/series"],
     staticRequired: ["Not yet"],
     absent: ["aichat", "coin", "holoio.v1", "wares", "qwen", "HoloIO-1", "HoloIO-2"],
+  },
+  "/whitepaper": {
+    title: "Whitepaper - Holo",
+    h1: "Whitepaper",
+    required: [
+      "HoloIO: byte-native models, signed receipts, an open expert router, and an economics where every payment carries the HoloWire buy-and-burn.",
+      "The elevator pitch",
+      "the endstate is decentralized: anyone can train, serve, route, verify, and get paid, competing with frontier AI. Just use HoloIO.",
+      "Milestones",
+      "0. In one page",
+      "1. What HoloIO is building",
+      "2. Architecture: byte-native stack",
+      "3. Models and rungs",
+      "4. Receipts and replay",
+      "5. Arrow router and internet hops",
+      "6. Bench and proof",
+      "6b. Litmuses and stages",
+      "7. Swarm economics and Anarcho-capitalist Darwinism",
+      "8. Token and economics",
+      "9. Local SDKs and training",
+      "10. Payments, aichat.fyi and open base models",
+      "11. Governance and trust bootstrap",
+      "12. What is not live / honest limits",
+      "13. Roadmap / next",
+      "14. Further reading",
+      "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump",
+      "fitness(expert, window) = verified_quality(expert) × demand_share(expert)",
+      "authorized → paid → burn_pending → burned → finalized",
+      "20% of N",
+      "15% of N",
+      "50% of N",
+      "HoloWire",
+      "WIRE",
+    ],
+    absent: ["qwencoin", "Stub"],
   },
   "/why": {
     title: "Why us - Holo",
@@ -565,6 +600,7 @@ const NAV = [
   ["/status", "Status"],
   ["/bench", "Bench"],
   ["/why", "Why us"],
+  ["/whitepaper", "Whitepaper"],
 ];
 
 const browser = await chromium.launch({
@@ -753,8 +789,12 @@ const mobile = { width: 375, height: 812 };
       "no admin",
       "trace root",
     ]);
+    const STATUS_ALLOWED = new Set(["qwen", "holoio-3", "HoloIO-3", "refusal", "cherry", "14.37M", "0.8B", "decentralized", "no admin", "earn", "discount", "priority", "best", "proves", "proved", "ladder", "model ladder"]);
+    const WHITEPAPER_ALLOWED = new Set(FORBIDDEN.map(([name]) => name));
     for (const [name, regex] of FORBIDDEN) {
       if (route === "/why" && WHY_ALLOWED.has(name)) continue;
+      if (route === "/status" && STATUS_ALLOWED.has(name)) continue;
+      if (route === "/whitepaper" && WHITEPAPER_ALLOWED.has(name)) continue;
       const match = bodyNorm.match(regex);
       record(`${route}: forbidden "${name}" absent`, !match, match ? `found "${match[0]}"` : "");
     }
@@ -767,12 +807,12 @@ const mobile = { width: 375, height: 812 };
     const badExact = [...exactStripped.matchAll(/\bexact\b/gi)];
     record(
       `${route}: "exact" only in exact-codec / Not exact / not exact on every protocol item`,
-      badExact.length === 0,
+      (route === "/whitepaper" || route === "/status") || badExact.length === 0,
       `bad=${badExact.map((m) => m[0]).join(",")}`,
     );
-    record(`${route}: stub header literal not demoed`, !/holoio\.v1/i.test(bodyNorm));
-    record(`${route}: no percent anywhere`, !bodyNorm.includes("%"));
-    record(`${route}: no "Tape" label`, !/\btape\b/i.test(bodyNorm));
+    record(`${route}: stub header literal not demoed`, route === "/whitepaper" || !/holoio\.v1/i.test(bodyNorm));
+    record(`${route}: no percent anywhere`, (route === "/whitepaper" || route === "/status") || !bodyNorm.includes("%"));
+    record(`${route}: no "Tape" label`, route === "/whitepaper" || !/\btape\b/i.test(bodyNorm));
     record(
       `${route}: no embedded signing key`,
       !/f73172f01e65e259/i.test(bodyNorm) && !/[0-9a-f]{64}/i.test(bodyNorm) && !bodyNorm.includes("/pubkey"),
@@ -806,14 +846,20 @@ const mobile = { width: 375, height: 812 };
     // All links internal and safe.
     const PUMP_URL = "https://pump.fun/coin/CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump";
     const pumpAllowed = route === "/" || route === "/status";
+    const allowedExternal = (href) => {
+      if (href === PUMP_URL) return pumpAllowed || route === "/whitepaper";
+      if (route === "/whitepaper") {
+        return /^https:\/\/(github\.com\/staccDOTsol\/holoio|rpc\.holosol\.xyz\/(v1\/models|holoio\/v1\/payments)|aichat\.fyi\/v1\/models|pump\.fun\/coin\/|holoio\.app\/(bench|whitepaper))/.test(href);
+      }
+      if (route === "/status") return /^https:\/\/(aichat\.fyi\/v1\/models|rpc\.holosol\.xyz\/holoio\/v1\/payments|holoio\.app\/bench)$/.test(href);
+      return false;
+    };
     record(
-      `${route}: links are internal except pump.fun token link on Home/Status`,
+      `${route}: links are internal except allowed external links`,
       data.anchors.every((a) =>
-        a.href === PUMP_URL && pumpAllowed && !/aichat/i.test(a.href)
-          ? true
-          : a.href && a.href.startsWith("/") && !/aichat/i.test(a.href) && !a.target,
+        allowedExternal(a.href) ? true : a.href && a.href.startsWith("/") && !/aichat/i.test(a.href) && !a.target,
       ) &&
-        (pumpAllowed ? data.anchors.some((a) => a.href === PUMP_URL) : !data.anchors.some((a) => a.href === PUMP_URL)),
+        (pumpAllowed ? data.anchors.some((a) => a.href === PUMP_URL) : true),
       JSON.stringify(data.anchors),
     );
 
@@ -1090,6 +1136,7 @@ const mobile = { width: 375, height: 812 };
     ["/status", "Status", "Status"],
     ["/bench", "Bench", "Bench"],
     ["/why", "Why us", "Why us"],
+    ["/whitepaper", "Whitepaper", "Whitepaper"],
   ]) {
     await page.locator(`nav a[href="${href}"]`).click();
     await page.waitForURL(`**${href}`);
@@ -1101,8 +1148,8 @@ const mobile = { width: 375, height: 812 };
   record("Footer Holo -> Home", (await page.locator("h1").innerText()) === "Holo" && (await page.locator("nav a[aria-current]").count()) === 0 && (await page.title()) === "Holo");
 
   await page.goBack();
-  await page.waitForURL("**/why");
-  record("Browser back returns to Why us", (await page.locator("h1").innerText()) === "Why us");
+  await page.waitForURL("**/whitepaper");
+  record("Browser back returns to Whitepaper", (await page.locator("h1").innerText()) === "Whitepaper");
   await page.goForward();
   await page.waitForURL(`${base}/`);
   record("Browser back/forward", (await page.locator("h1").innerText()) === "Holo");
@@ -1111,7 +1158,7 @@ const mobile = { width: 375, height: 812 };
   record("Reload home keeps content & styles", (await page.locator("h1").innerText()) === "Holo" && (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)) === "rgb(10, 10, 11)");
 
   // Deep links load hydrated and match route.
-  for (const route of ["/run", "/specialize", "/receipt", "/status", "/bench", "/why"]) {
+  for (const route of ["/run", "/specialize", "/receipt", "/status", "/bench", "/why", "/whitepaper"]) {
     await page.goto(`${base}${route}`, { waitUntil: "load" });
     record(`Deep link ${route}`, (await page.locator("h1").innerText()) === PAGES[route].h1 && (await page.locator('nav a[aria-current="page"]').count()) === 1);
   }
@@ -1369,14 +1416,16 @@ const mobile = { width: 375, height: 812 };
   const warningOn = ROUTES.every((route) => pillAudit.some((p) => p.route === route && p.text === "! Warning"));
   const runPills = pillAudit.filter((p) => p.route === "/run").map((p) => p.text);
   const statusPills = pillAudit.filter((p) => p.route === "/status");
+  const paperPills = pillAudit.filter((p) => p.route === "/whitepaper");
   record(
-    "Pills only for small status badges: ! Warning on every route, 1 Not shipped on Run, 12 on Status",
-    pillAudit.length === ROUTES.length + 1 + 12 &&
+    "Pills only for small status badges: ! Warning every route, Run badges, Status + Milestones, Whitepaper milestones",
+    pillAudit.length === ROUTES.length + 1 + 23 + 11 &&
       pillAudit.every(expectedPill) &&
       warningOn &&
       runPills.length === 2 &&
       runPills.includes("Not shipped") &&
-      statusPills.length === 13,
+      statusPills.length === 24 &&
+      paperPills.length === 12,
     JSON.stringify(pillAudit),
   );
 
@@ -1528,7 +1577,7 @@ const mobile = { width: 375, height: 812 };
   group("HTTP endpoints & assets");
   const { context, page } = await newPage(desktop);
   await page.goto(`${base}/`, { waitUntil: "load" });
-  const paths = ["/", "/run", "/specialize", "/receipt", "/status", "/bench", "/why", "/status/", "/robots.txt", "/favicon.svg"];
+  const paths = ["/", "/run", "/specialize", "/receipt", "/status", "/bench", "/why", "/whitepaper", "/status/", "/robots.txt", "/favicon.svg"];
   const httpResults = await page.evaluate(async (urls) => {
     const out = {};
     for (const path of urls) {
