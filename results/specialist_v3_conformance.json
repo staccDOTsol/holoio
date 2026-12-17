@@ -1,0 +1,97 @@
+{
+  "schema": "holoio/specialist-v3-conformance/1",
+  "generated_unix": 1797526516,
+  "checks": {
+    "registry_has_18_qwen35_specialists": true,
+    "new_categories_listed": true,
+    "new_specialists_answer_live": true,
+    "new_specialists_report_adapter_sha": true,
+    "training_covered_18_categories": true
+  },
+  "details": {
+    "registry": {
+      "status": 200,
+      "total_models": 140,
+      "qwen35_specialists": 18,
+      "ids": [
+        "qwen3.5-0.8b/agent-harness",
+        "qwen3.5-0.8b/alignment-research",
+        "qwen3.5-0.8b/coding",
+        "qwen3.5-0.8b/creative-style",
+        "qwen3.5-0.8b/crypto",
+        "qwen3.5-0.8b/dialogue-care",
+        "qwen3.5-0.8b/finance",
+        "qwen3.5-0.8b/knowledge-citation",
+        "qwen3.5-0.8b/language",
+        "qwen3.5-0.8b/language-fix",
+        "qwen3.5-0.8b/legal",
+        "qwen3.5-0.8b/marketing-seo",
+        "qwen3.5-0.8b/multimodal",
+        "qwen3.5-0.8b/reasoning-decision",
+        "qwen3.5-0.8b/retrieval-embedding",
+        "qwen3.5-0.8b/science-medical",
+        "qwen3.5-0.8b/security",
+        "qwen3.5-0.8b/structured-output"
+      ]
+    },
+    "new_specialists": [
+      {
+        "category": "language-fix",
+        "status": 200,
+        "ok": true,
+        "output": "receive",
+        "adapter_sha256": "1af278786bcf0554e340b95e37b56924c9352d6adf734317c46ea869e4a4964e",
+        "improved": null,
+        "eval_base": null,
+        "eval_after": null
+      },
+      {
+        "category": "dialogue-care",
+        "status": 200,
+        "ok": true,
+        "output": "CARE-tired",
+        "adapter_sha256": "d28a8e069e8aa533b5340f7a5df2e9103eb9b39b7678cd105c9e16daadd0a7c6",
+        "improved": null,
+        "eval_base": null,
+        "eval_after": null
+      },
+      {
+        "category": "marketing-seo",
+        "status": 200,
+        "ok": true,
+        "output": "cipher-builders",
+        "adapter_sha256": "3d992797c22a090d2d241d81a4ccbe9622c0c47c921728720a396c0cebc349d9",
+        "improved": null,
+        "eval_base": null,
+        "eval_after": null
+      }
+    ],
+    "training_summary": {
+      "base": "/workspace/qwen35base",
+      "total": 18,
+      "improved_count": 16,
+      "categories": [
+        "reasoning-decision",
+        "coding",
+        "structured-output",
+        "science-medical",
+        "security",
+        "language",
+        "crypto",
+        "finance",
+        "agent-harness",
+        "knowledge-citation",
+        "alignment-research",
+        "creative-style",
+        "legal",
+        "multimodal",
+        "retrieval-embedding",
+        "language-fix",
+        "dialogue-care",
+        "marketing-seo"
+      ],
+      "seed": 8402
+    }
+  },
+  "all_checks_true": true
+}

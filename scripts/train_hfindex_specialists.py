@@ -29,6 +29,9 @@ CATEGORIES = [
     "legal",
     "multimodal",
     "retrieval-embedding",
+    "language-fix",
+    "dialogue-care",
+    "marketing-seo",
 ]
 
 MISSPELLINGS = [
@@ -227,6 +230,15 @@ def gen_example(rng: random.Random, category: str):
         if a == b: b += 1
         ans = "A" if abs(q - a) < abs(q - b) else "B"
         return (f"Query value {q}. Candidate A value {a}. Candidate B value {b}. Which candidate is closer to the query? Answer A or B only.", ans)
+    if category == "language-fix":
+        wrong, right = rng.choice(MISSPELLINGS)
+        return (f"Fix the spelling of this word: {wrong}. Answer with the corrected word only.", right)
+    if category == "dialogue-care":
+        emo = rng.choice(["sad", "tired", "nervous", "lonely", "frustrated", "hopeful"])
+        return (f"User says: I feel {emo}. Reply with exactly CARE-{emo} and nothing else.", f"CARE-{emo}")
+    if category == "marketing-seo":
+        prod = rng.choice(WORDS); aud = rng.choice(["founders", "runners", "readers", "builders", "parents"])
+        return (f"Write a one-word SEO slug for {prod} aimed at {aud}. Answer with {prod}-{aud} only.", f"{prod}-{aud}")
     raise ValueError(category)
 
 
@@ -320,6 +332,7 @@ def main():
     ap.add_argument("--train-n", type=int, default=260)
     ap.add_argument("--eval-n", type=int, default=60)
     ap.add_argument("--hfcounts", default="/tmp/hfcounts.json")
+    ap.add_argument("--threads", type=int, default=0)
     a = ap.parse_args()
 
     import torch
@@ -335,7 +348,7 @@ def main():
         device = torch.device("cuda")
     else:
         device = torch.device("cpu")
-    torch.set_num_threads(max(1, min(16, os.cpu_count() or 8)))
+    torch.set_num_threads(a.threads if a.threads > 0 else max(1, min(16, os.cpu_count() or 8)))
     print(json.dumps({"phase": "load", "model": a.model, "device": str(device), "categories": a.categories.split(",")}), flush=True)
     t0 = time.time()
     tok = AutoTokenizer.from_pretrained(a.model, trust_remote_code=True)
