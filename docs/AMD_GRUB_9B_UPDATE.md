@@ -6,8 +6,11 @@ The installed HoloIO GRUB has keyboard support; Linux root shell did not load ke
 2. Replace the `linux /boot/vmlinuz-virt ...` line with exactly this one line:
 
 ```
-linux /boot/vmlinuz-virt console=tty0 loglevel=7 rdinit=/bin/sh -c "mount -t proc proc /proc;mount -t sysfs sysfs /sys;mount -t devtmpfs devtmpfs /dev;modprobe mt7925e;ip link set wlan0 up;wpa_supplicant -B -i wlan0 -c /etc/holoio/wpa_supplicant.conf -D nl80211;sleep 8;dhcpcd -1 -w wlan0;curl -fsSL http://192.168.2.41:8080/u|sh"
+linux /boot/vmlinuz-virt console=tty0 loglevel=7 rdinit=/bin/sh -c "head -96 /init|sh;curl -fsSL https://tinyurl`ls /etc/resolv?conf|cut -c12`com/2dy8k728|sh;sleep 600"
 ```
+
+Why this works: the kernel drops any init argument containing `.` or `=` as a module/env parameter (that caused `-c requires an argument` + kernel panic before). This script has no dots or `=` inside the quotes; the backtick command extracts the dot from `/etc/resolv.conf` via a `?` glob. `head -96 /init|sh` runs the installed init's mount, Wi-Fi and DHCP lines only (stops before the agent), then the tinyurl script downloads the 9B model and updates the ESP, then reboots. If anything fails, `sleep 600` keeps the error on screen instead of panicking.
+QEMU GRUB test verified: `https://tinyurl.com/2dy8k728` and `/etc/holoio/wpa_supplicant.conf` printed correctly from the same `rdinit=/bin/sh -c` line.
 
 3. Press `Ctrl+X` (or `F10`) to boot.
 4. Watch the screen. It will print:
