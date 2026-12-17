@@ -8,6 +8,9 @@
 ## One-liner
 **HoloIO** — byte-native I/O models with an Ed25519 receipt a stranger can check. One call, one proof, no account.
 
+## Elevator pitch
+**Just use HoloIO.** One endpoint; the router picks the model and specialist, and every answer carries a signed receipt naming the model that gave it. Nobody has to work out what to run or who to pay.
+
 ## Pitch
 **Condor maths by the Air Force with PlayStations.** In 2010 AFRL built the Condor Cluster from ~1,700 PS3s + 156 Tesla GPUs (~500 TFLOPS peak, 271.6 sustained, ~$2M). HoloIO does the cheap-fleet version with Macs, an AMD box, rented GPUs, a ladder of small byte-native bases and routed specialists. Frontier scoreboard (Dec 17): **0 families measured, 0 won** — scored family by family on same public benchmark items, fresh seed, same script. Ladder rungs ~3x bigger one at a time (HoloIO-3 48.1M training).
 

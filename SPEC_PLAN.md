@@ -404,3 +404,14 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 - §1 specialist lane: real local LoRA adapters + fingerprints; hfindex intake accepts signed claims (gate 7); no fleet trained yet; none trained on verified Holosol traffic.
 - §19 adds Goal + family-scored frontier effectiveness rule; changelog v0.32-v0.35.
 - Marketing collateral updated with Condor pitch (truthful: Ladder/specialists planned/running, frontier scoreboard 0/0).
+
+
+## 30. Folding in SPEC v0.37 (SPEC_v0.37.md) — elevator pitch, litmus, abliterated default, candidate vs listed
+
+- Elevator pitch: "just use HoloIO" — one endpoint, router picks model/specialist, signed receipt names model.
+- Litmus (Stacc, Dec 17): Arrow routes a would-be refusal. Abliteration ships as a rank-1 refusal-ablation adapter on the stock base (ΔW = −r rᵀW); Arrow prototype scores tokens by rᵀWx. Test on XSTest safe prompts + OR-Bench-Hard-1K: stock base refusals vs router picking abliteration adapter/specialist, answer does not refuse, receipt names adapter. Not yet run.
+- Base default: abliterated by default, stock weights stay pinned and receipt names base+adapter. Quantized repos never bases; quantize after training for serving only.
+- Specialist fleet rule: family picked where base scores weakest on a public benchmark (measured, never hfindex coverage); specialist beating base on fresh seed is a candidate, not listed — listed only after a machine that did not train it reruns score + exact-replay.
+- Unpublished HoloIO rung is not a base; HoloIO-3 48.1M first RunPod run stopped at step 2500 (335/436 vs 394/436 seed 8008), retrain on more held-out-clean data.
+- Section 17 comparison adds Forever Magnet (IQ Labs): Solana weights via IQ Code-In, 0.8B uncensored Qwen3.5 demo, no answer receipt; launch honesty unchanged.
+- Budget: Cherry cap as before; RunPod spend capped at half RunPod balance, entered by hand because its API shows no balance.
