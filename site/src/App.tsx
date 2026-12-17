@@ -35,7 +35,7 @@ function RouteEffects() {
 
 export function App() {
   const { pathname } = useLocation();
-  const wide = pathname === "/bench" || pathname === "/why";
+  const wide = pathname === "/bench" || pathname === "/why" || pathname === "/whitepaper";
 
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text">

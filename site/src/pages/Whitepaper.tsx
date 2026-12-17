@@ -8,21 +8,21 @@ const VAULT = "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-10">
-      <h2 className="text-meta font-medium text-muted">{title}</h2>
-      <div className="mt-3 flex flex-col gap-3 text-body text-text">{children}</div>
+    <section className="mt-12 border-t border-border pt-6">
+      <h2 className="text-body font-medium text-text">{title}</h2>
+      <div className="mt-4 flex flex-col gap-4 text-body leading-relaxed text-text">{children}</div>
     </section>
   );
 }
 
 function Table({ headers, rows }: { headers: string[]; rows: ReactNode[][] }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse font-mono text-meta tabular-nums">
+    <div className="overflow-x-auto border border-border">
+      <table className="w-full min-w-[660px] border-collapse font-mono text-meta tabular-nums">
         <thead>
           <tr className="border-b border-border text-left text-muted">
             {headers.map((h) => (
-              <th key={h} scope="col" className="py-2 pr-3 font-normal last:pr-0">
+              <th key={h} scope="col" className="py-2 pr-4 font-normal last:pr-0">
                 {h}
               </th>
             ))}
@@ -32,7 +32,7 @@ function Table({ headers, rows }: { headers: string[]; rows: ReactNode[][] }) {
           {rows.map((row, i) => (
             <tr key={i} className="border-t border-border">
               {row.map((cell, j) => (
-                <td key={j} className="py-2 pr-3 align-top text-text last:pr-0">
+                <td key={j} className="py-3 pr-4 align-top leading-relaxed text-text last:pr-0">
                   {cell}
                 </td>
               ))}
@@ -46,7 +46,7 @@ function Table({ headers, rows }: { headers: string[]; rows: ReactNode[][] }) {
 
 export function WhitepaperPage() {
   return (
-    <>
+    <div className="max-w-[900px]">
       <h1 className="text-hero">Whitepaper</h1>
 
       <p className="mt-6 text-body text-text">
@@ -332,7 +332,7 @@ export function WhitepaperPage() {
         </div>
         <p className="text-muted">Creator fees: 90% to the work/buy-and-burn vault, 10% to operator treasury.</p>
 
-        <h3 className="mt-6 font-mono text-meta text-text">Principles</h3>
+        <h3 className="mt-8 border-t border-border pt-5 text-body font-medium text-text">Principles</h3>
         <ol className="flex list-decimal flex-col gap-2 pl-5">
           <li><span className="text-text">USD is the unit of account.</span> Every call, credit pack, subscription, and invoice is priced in USD. Crypto assets are settlement wrappers converted at the receipt's slot/TWAP.</li>
           <li><span className="text-text">Payment is never truth.</span> A paid call is demand. It never raises trust, buys routing weight, grants canonical status, or exempts an audit.</li>
@@ -342,7 +342,7 @@ export function WhitepaperPage() {
           <li><span className="text-text">No admin cut or discretion.</span> No operator role picks winners, changes splits, decides trust, or redirects burn proceeds.</li>
         </ol>
 
-        <h3 className="mt-6 font-mono text-meta text-text">Fee waterfall</h3>
+        <h3 className="mt-8 border-t border-border pt-5 text-body font-medium text-text">Fee waterfall</h3>
         <p>
           Gross USD price; if paid in WIRE apply discount <code className="font-mono text-meta">d</code> (default 20%, clamped
           0-40%, 7-day TWAP, slot-stamped quote, stale refused; shrinks when 1h spot deviates more than 15% from the 7-day
@@ -364,7 +364,7 @@ export function WhitepaperPage() {
           buy cap 1% of pool depth. All splits are percentages of net fee N.
         </p>
 
-        <h3 className="mt-6 font-mono text-meta text-text">Worked examples</h3>
+        <h3 className="mt-8 border-t border-border pt-5 text-body font-medium text-text">Worked examples</h3>
         <Table
           headers={["Payment", "Collected", "Burn", "Vault", "Experts", "Treasury"]}
           rows={[
@@ -375,7 +375,7 @@ export function WhitepaperPage() {
         />
         <p className="text-muted">Settlement costs are deducted before the split and shown on every receipt.</p>
 
-        <h3 className="mt-6 font-mono text-meta text-text">Payment rails</h3>
+        <h3 className="mt-8 border-t border-border pt-5 text-body font-medium text-text">Payment rails</h3>
         <ul className="flex list-disc flex-col gap-2 pl-5">
           <li><span className="text-text">x402 exact</span> - per-call settlement; burn at settlement.</li>
           <li><span className="text-text">x402 upto</span> - authorize max, meter actual usage; burn on actual; unused released.</li>
@@ -392,7 +392,7 @@ export function WhitepaperPage() {
           holosol-native, Relay.link, deBridge, and Stripe are entries in an open index, never a silo.
         </p>
 
-        <h3 className="mt-6 font-mono text-meta text-text">Plans</h3>
+        <h3 className="mt-8 border-t border-border pt-5 text-body font-medium text-text">Plans</h3>
         <ul className="flex list-disc flex-col gap-2 pl-5">
           <li><span className="text-text">Pay-as-you-go (PAYG)</span> - per call via x402 exact/upto; no commitment; default for low/unknown usage.</li>
           <li><span className="text-text">Prepay credits</span> - fixed packs; fee recognized and 20% burn at top-up; no recurring charge; card/crypto/wallet funded.</li>
@@ -405,7 +405,7 @@ export function WhitepaperPage() {
           executed is non-refundable. Refunds/chargebacks affect only unspent/unburned balances. Taxes handled per jurisdiction.
         </p>
 
-        <h3 className="mt-6 font-mono text-meta text-text">Buy-and-burn and settlement states</h3>
+        <h3 className="mt-8 border-t border-border pt-5 text-body font-medium text-text">Buy-and-burn and settlement states</h3>
         <p>
           Every payment creates a burn obligation: the receipt records the obligation hash and USD value; a permissionless
           crank batches obligations per anchor window; executed buys produce a Solana burn instruction; the receipt is updated
@@ -420,7 +420,7 @@ export function WhitepaperPage() {
           <li>No operator key control: route and burn destination protocol-fixed/PDA where possible; cranks permissionless; gaps visible.</li>
         </ul>
 
-        <h3 className="mt-6 font-mono text-meta text-text">Token role and security loop</h3>
+        <h3 className="mt-8 border-t border-border pt-5 text-body font-medium text-text">Token role and security loop</h3>
         <ul className="flex list-disc flex-col gap-2 pl-5">
           <li><span className="text-text">Bonds</span> - serving nodes bond WIRE; verifiers bond to receive audits; challengers bond; eval-set contributors bond.</li>
           <li><span className="text-text">Slashing</span> - every slash burns 1 - beta of bond; beta goes to challenger/verifier.</li>
@@ -509,6 +509,6 @@ export function WhitepaperPage() {
           <li><a className="underline underline-offset-4 hover:text-text" href={PUMP} target="_blank" rel="noreferrer">HoloWire (WIRE) on pump.fun</a></li>
         </ul>
       </Section>
-    </>
+    </div>
   );
 }
