@@ -13,6 +13,7 @@ Response framing:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import socket
@@ -40,6 +41,12 @@ class HoloDaemon:
         else:
             self.logf = None
         self.log_lock = threading.Lock()
+
+    def _hash(self, data: bytes) -> bytes:
+        """Hash bytes for request logs; works on learned-only checkpoints."""
+        if self.rt.cb is not None:
+            return sha256(self.rt.cb, data)
+        return hashlib.sha256(data).digest()
 
     def _log(self, rec: dict):
         if not self.logf:
@@ -86,8 +93,8 @@ class HoloDaemon:
             self._log({
                 "ts": time.time(), "node": self.name, "proto": "udp", "peer": f"{peer[0]}:{peer[1]}",
                 "cmd": CMD_NAMES.get(cmd, hex(cmd)), "in_len": len(payload),
-                "in_sha": sha256(self.rt.cb, payload).hex()[:16],
-                "out_len": len(out), "out_sha": sha256(self.rt.cb, out).hex()[:16],
+                "in_sha": self._hash(payload).hex()[:16],
+                "out_len": len(out), "out_sha": self._hash(out).hex()[:16],
                 "status": status, "ms": ms, "err": err,
             })
 
@@ -119,8 +126,8 @@ class HoloDaemon:
                         conn.sendall(resp)
                         self._log({
                             "ts": time.time(), "node": self.name, "proto": "tcp-http", "peer": f"{peer[0]}:{peer[1]}",
-                            "cmd": "http_greeting", "in_len": len(buf), "in_sha": sha256(self.rt.cb, buf).hex()[:16],
-                            "out_len": len(resp), "out_sha": sha256(self.rt.cb, resp).hex()[:16],
+                            "cmd": "http_greeting", "in_len": len(buf), "in_sha": self._hash(buf).hex()[:16],
+                            "out_len": len(resp), "out_sha": self._hash(resp).hex()[:16],
                             "status": 0, "ms": 0.0, "err": None,
                         })
                         return
@@ -143,8 +150,8 @@ class HoloDaemon:
                 self._log({
                     "ts": time.time(), "node": self.name, "proto": "tcp", "peer": f"{peer[0]}:{peer[1]}",
                     "cmd": CMD_NAMES.get(cmd, hex(cmd)), "in_len": len(payload),
-                    "in_sha": sha256(self.rt.cb, payload).hex()[:16],
-                    "out_len": len(out), "out_sha": sha256(self.rt.cb, out).hex()[:16],
+                    "in_sha": self._hash(payload).hex()[:16],
+                    "out_len": len(out), "out_sha": self._hash(out).hex()[:16],
                     "status": status, "ms": ms, "err": err,
                 })
         except Exception:
@@ -194,7 +201,8 @@ def main():
     rt = HoloIO(args.checkpoint, persist_path=args.persist, name=args.name)
     d = HoloDaemon(rt, name=args.name, udp_port=args.udp_port, tcp_port=args.tcp_port, log_path=args.log)
     print(f"[{args.name}] model params={rt.model.nparams():,} step={rt.meta.get('step')} "
-          f"holo_dim={rt.holo.dim} ram={rt.ram.slots}x{rt.ram.width} checkpoint={args.checkpoint}", flush=True)
+          f"corpus={rt.meta.get('corpus', 'v1')} holo_dim={rt.holo.dim if rt.holo is not None else None} "
+          f"has_circuits={rt.cb is not None} ram={rt.ram.slots}x{rt.ram.width} checkpoint={args.checkpoint}", flush=True)
     d.serve_forever()
 
 

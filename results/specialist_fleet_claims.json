@@ -1,0 +1,179 @@
+{
+  "schema": "holoio/specialist_fleet_claims/1",
+  "generated_at_unix": 1797478371,
+  "base": "Qwen/Qwen3.5-0.8B",
+  "seed": 8301,
+  "machine": "holio-cherry-chi1",
+  "slot": 482455606,
+  "categories_total": 15,
+  "claim_count": 15,
+  "stored_count": 15,
+  "claims": [
+    {
+      "family": "agent-harness",
+      "hfindex_count": 123,
+      "hash": "d4280a14e8ce44fdb0d3282be5705b1f9241b73c4e787ad7811c93e27b95329d",
+      "duplicate": false,
+      "post_status": 200,
+      "stored": true,
+      "valid": true,
+      "task": "3340f5e1b394c4271f5ff8f08161bf07706f89001ac2aebab7940b4764ecb751",
+      "stored_on_transport": true
+    },
+    {
+      "family": "alignment-research",
+      "hfindex_count": 11,
+      "hash": "e10f5022f4923136f9581305ed6605121bf113de2c160d38632d00533538ee43",
+      "duplicate": false,
+      "post_status": 200,
+      "stored": true,
+      "valid": true,
+      "task": "af15c22c007da5504a4d8a07968be796c574908631fb22fa48e29dd0ec58d9e8",
+      "stored_on_transport": true
+    },
+    {
+      "family": "coding",
+      "hfindex_count": 308,
+      "hash": "5def5c2b629d445b0d9f2c54230b26d8301f0d6be53f57434529552b97ba26d2",
+      "duplicate": false,
+      "post_status": 200,
+      "stored": true,
+      "valid": true,
+      "task": "4d7a2ab64694ea787c85585f15f9fa839853fa24ef65d7c47e15faa773b82266",
+      "stored_on_transport": true
+    },
+    {
+      "family": "creative-style",
+      "hfindex_count": 5,
+      "hash": "a995921bc4783aa7e90298024a43036e8f2c5e014e3f0f4aaa76da327b8a707a",
+      "duplicate": false,
+      "post_status": 200,
+      "stored": true,
+      "valid": true,
+      "task": "5a00110211d09c9e4bfe7258e391d70f6ff7fbc06949038ccac143f8674e331d",
+      "stored_on_transport": true
+    },
+    {
+      "family": "crypto",
+      "hfindex_count": 44,
+      "hash": "4c11dcaaf65ebd417f6a2761fb9be1ffd247778c54dea0899b07ec764b7afa57",
+      "duplicate": false,
+      "post_status": 200,
+      "stored": true,
+      "valid": true,
+      "task": "77fb104a39fd7619dbfa6ef68b38077daa27ba538f6cc7a6affa1af8cdfba234",
+      "stored_on_transport": true
+    },
+    {
+      "family": "finance",
+      "hfindex_count": 25,
+      "hash": "317ab6f582d827494c988dc42171cac8315add150729e91c3bd93e57e1650f68",
+      "duplicate": false,
+      "post_status": 200,
+      "stored": true,
+      "valid": true,
+      "task": "015515d7169ad53869159f8040e8d66bf87e8d6ae276b224e2159a6294f1341e",
+      "stored_on_transport": true
+    },
+    {
+      "family": "knowledge-citation",
+      "hfindex_count": 2,
+      "hash": "a68762932f84e209dd6b62530a9459f2ea1763dbe14aa747771590e2c7786095",
+      "duplicate": false,
+      "post_status": 200,
+      "stored": true,
+      "valid": true,
+      "task": "7a0438e703edae78c111eab0de9e4ca574bc134aee2d5d41c08c191db4b295d9",
+      "stored_on_transport": true
+    },
+    {
+      "family": "language",
+      "hfindex_count": 171,
+      "hash": "2f5f760b3d68002823129c9359f6638db39fafdf1cf287c6cdba679ab2abee45",
+      "duplicate": false,
+      "post_status": 200,
+      "stored": true,
+      "valid": true,
+      "task": "1505e1f9cbf958115aa8ffc1850f7105472c0a8aacb73150113497359674f34d",
+      "stored_on_transport": true
+    },
+    {
+      "family": "legal",
+      "hfindex_count": 4,
+      "hash": "f8ccd5670af4e162f63f65ea7df6814278e347e18876b77807d3567fcb7f58f7",
+      "duplicate": false,
+      "post_status": 200,
+      "stored": true,
+      "valid": true,
+      "task": "54179dcfe73447e0a080ef3f8c75d7bc45e4c95491b7769f2a01fc3d6815f170",
+      "stored_on_transport": true
+    },
+    {
+      "family": "multimodal",
+      "hfindex_count": 259,
+      "hash": "683718b1d3a5bf87dcb2a5a2077ffccd9236659a97265cda3bd8551361471276",
+      "duplicate": false,
+      "post_status": 200,
+      "stored": true,
+      "valid": true,
+      "task": "6d71d617c89acfccb0c0800fa42dfe9e42dac5670ec4446f77663576413b05d7",
+      "stored_on_transport": true
+    },
+    {
+      "family": "reasoning-decision",
+      "hfindex_count": 615,
+      "hash": "bfd8e6b659799a3e067f77047f995e9619b653f15f889bf35203572952f5bd54",
+      "duplicate": false,
+      "post_status": 200,
+      "stored": true,
+      "valid": true,
+      "task": "65e88c6d2cf89aeb4e74d72793207c2a96a4bb0a3455c9e3043c5387bfb7973a",
+      "stored_on_transport": true
+    },
+    {
+      "family": "retrieval-embedding",
+      "hfindex_count": 165,
+      "hash": "63bab28975795bfa0e69bd15da5c57008cd52bbf6e7ead3cf10d54d605219205",
+      "duplicate": false,
+      "post_status": 200,
+      "stored": true,
+      "valid": true,
+      "task": "e9add718900ef3fac99451b004aa8a537c75143c6afc6deb21e44408854d08f6",
+      "stored_on_transport": true
+    },
+    {
+      "family": "science-medical",
+      "hfindex_count": 48,
+      "hash": "722620a021a8401a2c4274644846c40d939a78c52fe6d8b3414b81d53e436d3b",
+      "duplicate": false,
+      "post_status": 200,
+      "stored": true,
+      "valid": true,
+      "task": "e4f0cb8ba07562133ad7a159b5ad03c29d475f0b22bf8c4bc3a7b4896e9cb197",
+      "stored_on_transport": true
+    },
+    {
+      "family": "security",
+      "hfindex_count": 13,
+      "hash": "b95716b98830d766c2fbe8c34ab700701270991357100e0eeff30c9375f7f245",
+      "duplicate": false,
+      "post_status": 200,
+      "stored": true,
+      "valid": true,
+      "task": "1f9bbbaef0dc270d9e45b7f8c1d71b3555f994ccb8c037772c8399ad805fcd00",
+      "stored_on_transport": true
+    },
+    {
+      "family": "structured-output",
+      "hfindex_count": 45,
+      "hash": "9bf38790e3c31a65ddfa75a59762a83ad169c01e4161e2a4fc6c9f6887d10085",
+      "duplicate": false,
+      "post_status": 200,
+      "stored": true,
+      "valid": true,
+      "task": "0772206a0387d13ecd7d3e069431871e4eb8050faa4047819ea2b0ba1aa8a18f",
+      "stored_on_transport": true
+    }
+  ],
+  "note": "every hfindex specialization category claimed for Qwen/Qwen3.5-0.8B seed 8301 (SPEC v0.45 fleet coverage); listing still requires fresh-seed base-vs-specialist proof and non-trainer replay"
+}

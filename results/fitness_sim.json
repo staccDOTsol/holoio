@@ -3,8 +3,8 @@
   "spec": "SPEC v0.7 \u00a714 + \u00a76",
   "worker": "w28_fitness",
   "f_version": "f-fitness-0.7",
-  "generated_at": "2026-12-17T01:17:14Z",
-  "elapsed_s": 0.0503,
+  "generated_at": "2026-12-17T08:08:23Z",
+  "elapsed_s": 0.0449,
   "params": {
     "rho": 0.1,
     "s_max": 0.25,

@@ -1,0 +1,360 @@
+{
+  "schema": "holoio/marketing_claims/1",
+  "generated_at_unix": 1797494878,
+  "truth": {
+    "real_signed_receipt_deployed": false,
+    "signed_receipt_pending_worker": "w41_real_receipt",
+    "gate1": "HEADER_ONLY",
+    "gate5": "BLOCKED",
+    "gate6": "MEASURED_DROPPED",
+    "coin_launched": false,
+    "coin_minted": false,
+    "ca": "TBD",
+    "holoio2_polish2_published": false,
+    "external_audit_published": false,
+    "outside_verifier_present": false,
+    "verified_paid_calls": 0
+  },
+  "documents": {
+    "docs/marketing/HOLOIO_LAUNCH.md": {
+      "exists": true,
+      "sha256": "a3c537f92b547ad3afad127bd06a72a9959cec84b47b4eca71a6c54d1af009e4",
+      "lines": 127,
+      "draft_markers": 8,
+      "missing_required_patterns": []
+    },
+    "docs/marketing/CLAIMS.md": {
+      "exists": true,
+      "sha256": "e17babf35d2e9c307fbf7be0d5fc1539abe833ec467e12ec7fc91009a8ebffeb",
+      "lines": 41,
+      "ledger_rows": 15
+    }
+  },
+  "checks": {
+    "launch_doc_exists": true,
+    "claims_doc_exists": true,
+    "launch_doc_has_draft_do_not_post": true,
+    "launch_doc_has_x_thread": true,
+    "launch_doc_has_pump_fun_template": true,
+    "launch_doc_has_ca_tbd": true,
+    "launch_doc_has_pinned_faq": true,
+    "launch_doc_has_reply_hooks": true,
+    "truth_statements_present": true,
+    "claims_lint_clean": true,
+    "no_forbidden_claims_in_docs": true,
+    "no_live_receipt_claim_while_undeployed": true,
+    "no_coin_launch_claim": true,
+    "holoio2_post_polish_metrics_absent": true,
+    "claims_ledger_rows_parse": true,
+    "required_claim_ids_present": true,
+    "claims_ledger_all_mapped": true,
+    "claims_evidence_files_exist": true,
+    "claims_evidence_content_verified": true,
+    "no_posting_actions_or_claims": true,
+    "real_signed_receipt_not_claimed_deployed": true,
+    "coin_not_launched_in_truth": true,
+    "all_checks": true
+  },
+  "all_checks": true,
+  "all_checks_true": true,
+  "violations": [],
+  "backstop_hits": [],
+  "posting_hits": [],
+  "claims": [
+    {
+      "id": "header_present_only",
+      "status": "true",
+      "evidence": "`SPEC_PLAN.md` \u00a715 truth correction; `REPORT.md` Public gateway honesty (2026-12-17 correction)",
+      "evidence_paths": [
+        {
+          "path": "SPEC_PLAN.md",
+          "exists": true
+        },
+        {
+          "path": "REPORT.md",
+          "exists": true
+        }
+      ],
+      "not_yet": false,
+      "line": 9
+    },
+    {
+      "id": "receipt_stub_not_signed",
+      "status": "true",
+      "evidence": "`SPEC_PLAN.md` \u00a715 truth correction; `REPORT.md` Public gateway honesty (2026-12-17 correction)",
+      "evidence_paths": [
+        {
+          "path": "SPEC_PLAN.md",
+          "exists": true
+        },
+        {
+          "path": "REPORT.md",
+          "exists": true
+        }
+      ],
+      "not_yet": false,
+      "line": 10
+    },
+    {
+      "id": "signed_receipt_pending_w41",
+      "status": "not yet",
+      "evidence": "not yet (w41_real_receipt in progress; no passing live probe in this worker)",
+      "evidence_paths": [],
+      "not_yet": true,
+      "line": 11
+    },
+    {
+      "id": "gate1_header_only",
+      "status": "true",
+      "evidence": "`SPEC_PLAN.md` \u00a715 truth correction; `REPORT.md` Public gateway honesty (2026-12-17 correction)",
+      "evidence_paths": [
+        {
+          "path": "SPEC_PLAN.md",
+          "exists": true
+        },
+        {
+          "path": "REPORT.md",
+          "exists": true
+        }
+      ],
+      "not_yet": false,
+      "line": 12
+    },
+    {
+      "id": "gate5_blocked",
+      "status": "true",
+      "evidence": "`SPEC_PLAN.md` \u00a715 truth correction; `REPORT.md` Public gateway honesty (2026-12-17 correction)",
+      "evidence_paths": [
+        {
+          "path": "SPEC_PLAN.md",
+          "exists": true
+        },
+        {
+          "path": "REPORT.md",
+          "exists": true
+        }
+      ],
+      "not_yet": false,
+      "line": 13
+    },
+    {
+      "id": "gate6_measured_dropped",
+      "status": "true",
+      "evidence": "`SPEC_PLAN.md` \u00a715 truth correction; `REPORT.md` Public gateway honesty (2026-12-17 correction)",
+      "evidence_paths": [
+        {
+          "path": "SPEC_PLAN.md",
+          "exists": true
+        },
+        {
+          "path": "REPORT.md",
+          "exists": true
+        }
+      ],
+      "not_yet": false,
+      "line": 14
+    },
+    {
+      "id": "coin_not_launched",
+      "status": "true",
+      "evidence": "`SPEC_PLAN.md` \u00a715 (\u00a718.5 note and truth correction)",
+      "evidence_paths": [
+        {
+          "path": "SPEC_PLAN.md",
+          "exists": true
+        }
+      ],
+      "not_yet": false,
+      "line": 15
+    },
+    {
+      "id": "coin_launch_waits_signed_receipt",
+      "status": "true",
+      "evidence": "`SPEC_PLAN.md` \u00a715; `STEER_NUDGE.md` gated-order rule",
+      "evidence_paths": [
+        {
+          "path": "SPEC_PLAN.md",
+          "exists": true
+        },
+        {
+          "path": "STEER_NUDGE.md",
+          "exists": true
+        }
+      ],
+      "not_yet": false,
+      "line": 16
+    },
+    {
+      "id": "holoio2_polish2_pending",
+      "status": "pending",
+      "evidence": "`SPEC_PLAN.md` \u00a71 status (polish2 must rescore on fresh held-out before republish)",
+      "evidence_paths": [
+        {
+          "path": "SPEC_PLAN.md",
+          "exists": true
+        }
+      ],
+      "not_yet": false,
+      "line": 17
+    },
+    {
+      "id": "holoio1_5_25m",
+      "status": "true",
+      "evidence": "`results/eval_final.json` (params 5254400)",
+      "evidence_paths": [
+        {
+          "path": "results/eval_final.json",
+          "exists": true
+        }
+      ],
+      "not_yet": false,
+      "line": 18
+    },
+    {
+      "id": "no_external_audit",
+      "status": "true",
+      "evidence": "`SPEC_PLAN.md` \u00a717 truth correction (audits do not run with only operator keys)",
+      "evidence_paths": [
+        {
+          "path": "SPEC_PLAN.md",
+          "exists": true
+        }
+      ],
+      "not_yet": false,
+      "line": 19
+    },
+    {
+      "id": "no_fraud_proof_claim",
+      "status": "true",
+      "evidence": "`SPEC_PLAN.md` \u00a717 truth correction",
+      "evidence_paths": [
+        {
+          "path": "SPEC_PLAN.md",
+          "exists": true
+        }
+      ],
+      "not_yet": false,
+      "line": 20
+    },
+    {
+      "id": "no_outside_verifier",
+      "status": "true",
+      "evidence": "`SPEC_PLAN.md` \u00a717 truth correction",
+      "evidence_paths": [
+        {
+          "path": "SPEC_PLAN.md",
+          "exists": true
+        }
+      ],
+      "not_yet": false,
+      "line": 21
+    },
+    {
+      "id": "verified_paid_calls_none",
+      "status": "not yet",
+      "evidence": "not yet (no paid-call evidence file in this worker)",
+      "evidence_paths": [],
+      "not_yet": true,
+      "line": 22
+    },
+    {
+      "id": "token_not_required",
+      "status": "true (design)",
+      "evidence": "`SPEC_PLAN.md` \u00a715 (\u00a718.2)",
+      "evidence_paths": [
+        {
+          "path": "SPEC_PLAN.md",
+          "exists": true
+        }
+      ],
+      "not_yet": false,
+      "line": 23
+    }
+  ],
+  "not_yet_claim_ids": [
+    "signed_receipt_pending_w41",
+    "verified_paid_calls_none"
+  ],
+  "missing_claim_ids": [],
+  "evidence_problems": [],
+  "evidence_content": {
+    "ok": true,
+    "checks": [
+      {
+        "path": "SPEC_PLAN.md",
+        "exists": true,
+        "missing": [],
+        "ok": true
+      },
+      {
+        "path": "REPORT.md",
+        "exists": true,
+        "missing": [],
+        "ok": true
+      },
+      {
+        "path": "STEER_NUDGE.md",
+        "exists": true,
+        "missing": [],
+        "ok": true
+      },
+      {
+        "path": "results/eval_final.json",
+        "exists": true,
+        "missing": [],
+        "ok": true
+      }
+    ]
+  },
+  "evidence_paths_checked": [
+    "REPORT.md",
+    "SPEC_PLAN.md",
+    "STEER_NUDGE.md",
+    "results/eval_final.json"
+  ],
+  "lint_rule_count": 42,
+  "lint_rules": [
+    "receipt_affirmative_status",
+    "receipt_status_before_subject",
+    "receipt_live_bare",
+    "signed_receipt_affirmative",
+    "gateway_returns_signed_receipt",
+    "header_passes",
+    "receipt_is_signed_receipt",
+    "six_pass_literal",
+    "pass_count_six",
+    "all_gates_pass",
+    "gates_1_5_7_pass",
+    "gate1_pass",
+    "gate5_pass",
+    "gate6_pass",
+    "gate_is_pass_gate",
+    "manifest_gating_pass",
+    "coin_affirmative",
+    "coin_status_before_subject",
+    "launched_on_pump_fun",
+    "ca_non_tbd",
+    "mint_address_non_tbd",
+    "pump_fun_coin_url",
+    "audited_claim",
+    "audit_passed",
+    "no_fraud_possible",
+    "fraud_proof_claim",
+    "trustless_claim",
+    "paid_calls_claim",
+    "verified_calls_claim",
+    "paid_buyers_claim",
+    "paid_users_claim",
+    "counted_audience_metric",
+    "percent_metric",
+    "percent_perf_metric",
+    "perf_multiplier",
+    "latency_metric",
+    "throughput_metric",
+    "inline_latency_metric",
+    "money_metric",
+    "eval_fraction_metric",
+    "post_polish2_metric",
+    "polish2_number"
+  ]
+}

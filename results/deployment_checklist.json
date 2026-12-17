@@ -1,17 +1,17 @@
 {
   "schema": "holoio.deployment_checklist.v0.9",
   "spec": "SPEC v0.9 \u00a715 live deployment checklist",
-  "generated_at_utc": "2026-12-17T01:15:00+00:00",
+  "generated_at_utc": "2026-12-17T08:11:46+00:00",
   "worker": "w34_deployment_checklist",
   "status": {
     "live_ready": false,
     "items_1_3_all_true": false,
-    "item_1_live_headers": false,
+    "item_1_live_headers": true,
     "item_2_anchored_batch": false,
     "item_3_live_audits": false,
     "item_4_offline_sims_excluded": true,
-    "item_5_public_record_ok": true,
-    "honest_note": "Live deployment not ready: items 1-3 false until gateways emit X-Holo-Receipt and live anchored receipts/audits are observed. Offline simulations never count."
+    "item_5_public_record_ok": false,
+    "honest_note": "Live deployment not ready: 2_anchored_batch, 3_live_audits false. Offline simulations never count."
   },
   "gateways_probed": [
     "https://aichat.fyi/v1/models",
@@ -19,22 +19,119 @@
   ],
   "receipt_header": "X-Holo-Receipt",
   "rebuild_gates_crosscheck": {
-    "path": "/Users/stacc/holoio-swarm/workers/w34_deployment_checklist/results/rebuild_gates.json",
-    "present": false,
-    "live_gateway_header_probe": null,
-    "matches_live_probe": null,
-    "detail": "rebuild_gates.json absent; no recorded live_gateway_header_probe to cross-check"
+    "path": "/Users/stacc/holoio/results/rebuild_gates.json",
+    "present": true,
+    "live_gateway_header_probe": {
+      "aichat_v1_models": {
+        "reachable": true,
+        "header_present": true,
+        "signed_receipt_format": true,
+        "receipt_fields_valid": true,
+        "body_commitment_matches": true,
+        "replay_body_matches": false,
+        "replayable": true,
+        "valid_signed_receipt": true,
+        "http": 200,
+        "header_names": [
+          "x-holo-receipt"
+        ],
+        "x_holo_receipt": true,
+        "header_sample": "hr1.aichat-edge.eyJib2R5IjoiYzU4YjRjYWFmZTlkZTAwOTc2YjViYzQ5MDU4Y2RkNDg1MjIzOWQ1NTZmNTE4ZmFkOTZhZjcyNjI3MWY1N2U3MCIsImYiOiJob2xvLWYvMSIsImlkIjoiZTM5ZmI1N2U3Nzhm",
+        "receipt": {
+          "v": "holo/receipt/1",
+          "kind": "inference",
+          "id": "e39fb57e778fe33719cd612f2a2f1d798c50da6485cb1aca745a7e4d311a414b",
+          "slot": 482434308,
+          "f": "holo-f/1",
+          "body": "c58b4caafe9de00976b5bc49058cdd4852239d556f518fad96af726271f57e70",
+          "payment": null,
+          "verification": {
+            "ref": null,
+            "status": "unverified"
+          }
+        },
+        "key_id": "aichat-edge",
+        "signature_valid": true,
+        "replay_http": 200,
+        "refetch_body_matches": false
+      },
+      "holo_gw_rpc": {
+        "reachable": true,
+        "header_present": true,
+        "signed_receipt_format": true,
+        "receipt_fields_valid": true,
+        "body_commitment_matches": true,
+        "replay_body_matches": false,
+        "replayable": true,
+        "valid_signed_receipt": true,
+        "http": 200,
+        "header_names": [
+          "x-holo-receipt",
+          "x-holosol-arena",
+          "x-holosol-claim",
+          "x-holosol-discovery",
+          "x-holosol-top-ev",
+          "x-holosol-wares"
+        ],
+        "x_holo_receipt": true,
+        "header_sample": "hr1.holo-gw.eyJib2R5IjoiMTZmMWFhNmY1NjE0ODJmZGQ3NDg0Y2U2MzYyY2ZhY2FiODI3YTIyMDk5YzRhZTg1ZmU3ZmI1ZGQ2OGMyYjM2OSIsImYiOiJob2xvLWYvMSIsImlkIjoiMTEyMWRhNGU3MmNkY2Ri",
+        "receipt": {
+          "v": "holo/receipt/1",
+          "kind": "rpc",
+          "id": "1121da4e72cdcdbcc1107dfe84706bce374951adae534b182543462633a4bf9b",
+          "slot": 482434714,
+          "f": "holo-f/1",
+          "body": "16f1aa6f561482fdd7484ce6362cfacab827a22099c4ae85fe7fb5dd68c2b369",
+          "payment": null,
+          "verification": {
+            "ref": null,
+            "status": "unverified"
+          }
+        },
+        "key_id": "holo-gw",
+        "signature_valid": true,
+        "replay_http": 200,
+        "refetch_body_matches": true
+      },
+      "live_header_deployed": true,
+      "live_receipts_valid_and_replayable": true
+    },
+    "per_gateway": {
+      "aichat": {
+        "recorded_key": "aichat_v1_models",
+        "recorded_header_present": true,
+        "local_header_present": true,
+        "header_present_agree": true,
+        "recorded_http": 200,
+        "local_http": 200,
+        "http_agree": true,
+        "header_names_agree": true
+      },
+      "rpc": {
+        "recorded_key": "holo_gw_rpc",
+        "recorded_header_present": true,
+        "local_header_present": true,
+        "header_present_agree": true,
+        "recorded_http": 200,
+        "local_http": 200,
+        "http_agree": true,
+        "header_names_agree": true
+      }
+    },
+    "matches_live_probe": true,
+    "detail": "recorded probe matches local live probe",
+    "recorded_live_header_deployed": true
   },
   "items": {
     "1_gateways_x_holo_receipt_live": {
-      "status": false,
+      "status": true,
       "expected_today": false,
       "gate5_depends": true,
       "probes": {
         "aichat": {
           "url": "https://aichat.fyi/v1/models",
           "method": "GET",
-          "probed_at_utc": "2026-12-17T01:14:59+00:00",
+          "probed_at_utc": "2026-12-17T08:11:43+00:00",
           "http_status": 200,
           "header_names": [
             "Date",
@@ -47,22 +144,23 @@
             "Access-Control-Allow-Headers",
             "Access-Control-Allow-Methods",
             "Access-Control-Expose-Headers",
+            "X-Holo-Receipt",
             "Report-To",
             "Nel",
             "Server",
             "CF-RAY",
             "alt-svc"
           ],
-          "x_holo_receipt_present": false,
-          "x_holo_receipt_value": null,
-          "body_bytes": 1334,
-          "body_head": "{\"object\":\"list\",\"data\":[{\"id\":\"staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF\",\"object\":\"model\",\"owned_by\":\"staccs\",\"huggingface_url\":\"https://huggingface.co/staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF\",\"local_cmd\"",
+          "x_holo_receipt_present": true,
+          "x_holo_receipt_value": "hr1.aichat-edge.eyJib2R5IjoiNTIzYmI2NGQzZTY1ZGExYmZhODY4ZjRlMWEwMmJkNWY0NGU4ZmI4ZmU1ZGM0OTFmYjM4YzNiMjI4ZmVkMjAyMiIsImYiOiJob2xvLWYvMSIsImlkIjoiYjE0YzNlYmJiNjljMWEyMmIzZmU1MGFiZTQzMjRkMDgyNDg3ZDI4NmYyYmUxYjMxZGZlMWRhNWM1NjM4Mjg2MSIsImtpbmQiOiJpbmZlcmVuY2UiLCJwYXltZW50IjpudWxsLCJzbG90Ijo0ODI1MzM3MzUsInYiOiJob2xvL3JlY2VpcHQvMSIsInZlcmlmaWNhdGlvbiI6eyJyZWYiOm51bGwsInN0YXR1cyI6InVudmVyaWZpZWQifX0.xLLpxwbFF2P-k0_WfYk7F5a4xiHHYx8Vvo-DMhFwNF8",
+          "body_bytes": 18235,
+          "body_head": "{\"object\":\"list\",\"data\":[{\"id\":\"holoio-2\",\"object\":\"model\",\"owned_by\":\"holoio\",\"source\":\"holoio\",\"holoio_id\":\"holoio-2\",\"model\":\"holoio-2\",\"model_sha\":\"a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc",
           "error": null
         },
         "rpc": {
           "url": "https://rpc.holosol.xyz/",
           "method": "GET",
-          "probed_at_utc": "2026-12-17T01:14:59+00:00",
+          "probed_at_utc": "2026-12-17T08:11:46+00:00",
           "http_status": 200,
           "header_names": [
             "Access-Control-Allow-Origin",
@@ -73,6 +171,7 @@
             "Link",
             "Server",
             "Vary",
+            "X-Holo-Receipt",
             "X-Holosol-Arena",
             "X-Holosol-Claim",
             "X-Holosol-Discovery",
@@ -80,28 +179,28 @@
             "X-Holosol-Wares",
             "Connection"
           ],
-          "x_holo_receipt_present": false,
-          "x_holo_receipt_value": null,
-          "body_bytes": 3871,
+          "x_holo_receipt_present": true,
+          "x_holo_receipt_value": "hr1.holo-gw.eyJib2R5IjoiNDhiYjA5ZWFmMTIxYjk5YjdhYzc0OTA5NmZjNWU3Zjk4NWY2NzkwZjM5ZTRkODU4Mjc3ZTRhZjNhNzU4NGNjZiIsImYiOiJob2xvLWYvMSIsImlkIjoiZGEzYTk4NjZmNmUzZmNjNDcyNTczOTk1ZDdiMWIxMTRiYTg0NzQ2YzAzZDJhNjRjYzI3NDUzNTk0ODJkNzdhZCIsImtpbmQiOiJycGMiLCJwYXltZW50IjpudWxsLCJzaWdfYWxnIjoiZWQyNTUxOSIsInNsb3QiOjQ4MjUzMzcyNywidHMiOjE3OTc0OTUxMDY0OTYsInYiOiJob2xvL3JlY2VpcHQvMSIsInZlcmlmaWNhdGlvbiI6eyJyZWYiOm51bGwsInN0YXR1cyI6InVudmVyaWZpZWQifX0.97r-_ciFB2NmeDjGW7eIMDLI0ygwUOhVboNSFve8dl5EFQYKC7IImjVIlDFic2yZ-0EpOjwbOb2hjh3FIcUjAA",
+          "body_bytes": 3893,
           "body_head": "{\"arena\":\"https://holosol.xyz/api/x402/arena\",\"discovery\":\"https://holosol.xyz/.well-known/x402.json\",\"genesisEndpoint\":\"https://rpc.holosol.xyz/genesis.tar.bz2\",\"mcp\":\"https://holosol.xyz/mcp\",\"node\"",
           "error": null
         }
       },
-      "both_live": false,
+      "both_live": true,
       "rule": "X-Holo-Receipt present AND HTTP 200-399 on both live gateways"
     },
     "2_receipts_in_anchored_cairn_batch_one_window": {
       "status": false,
       "requires": "live X-Holo-Receipt on both gateways AND live anchored cairn batch evidence within one anchor window",
-      "gateway_both_live": false,
-      "evidence": "missing live evidence file /Users/stacc/holoio-swarm/workers/w34_deployment_checklist/results/live_anchored_cairn_batch.json",
+      "gateway_both_live": true,
+      "evidence": "missing live evidence file /Users/stacc/holoio/results/live_anchored_cairn_batch.json",
       "note": "offline/local cairn sims never count; expected false today"
     },
     "3_spotcheck_audits_live_at_p_audit": {
       "status": false,
       "requires": "live X-Holo-Receipt on both gateways AND live spot-check audit evidence at configured p_audit",
-      "gateway_both_live": false,
-      "evidence": "missing live evidence file /Users/stacc/holoio-swarm/workers/w34_deployment_checklist/results/live_spotcheck_audits.json",
+      "gateway_both_live": true,
+      "evidence": "missing live evidence file /Users/stacc/holoio/results/live_spotcheck_audits.json",
       "note": "offline/local spot-check sims never count; expected false today"
     },
     "4_offline_sims_never_count": {
@@ -131,34 +230,20 @@
         },
         {
           "worker": "w29_first_test_ext",
-          "present": true,
-          "result_files": [
-            "w29_first_test_ext/results/eval_final.json",
-            "w29_first_test_ext/results/first_test_v07.json",
-            "w29_first_test_ext/results/unit_tests.json",
-            "w29_first_test_ext/results/xmemory_bench.json"
-          ],
+          "present": false,
+          "result_files": [],
           "counted_as_live": false
         },
         {
           "worker": "w30_spec_v7_conformance",
-          "present": true,
-          "result_files": [
-            "w30_spec_v7_conformance/results/eval_final.json",
-            "w30_spec_v7_conformance/results/spec_v7_conformance.json",
-            "w30_spec_v7_conformance/results/unit_tests.json",
-            "w30_spec_v7_conformance/results/xmemory_bench.json"
-          ],
+          "present": false,
+          "result_files": [],
           "counted_as_live": false
         },
         {
           "worker": "w31_bribe_router",
-          "present": true,
-          "result_files": [
-            "w31_bribe_router/results/eval_final.json",
-            "w31_bribe_router/results/unit_tests.json",
-            "w31_bribe_router/results/xmemory_bench.json"
-          ],
+          "present": false,
+          "result_files": [],
           "counted_as_live": false
         },
         {
@@ -181,49 +266,83 @@
       ]
     },
     "5_public_record_freshness": {
-      "status": true,
+      "status": false,
       "guidance_only": true,
       "gate_file": {
-        "path": "/Users/stacc/holoio-swarm/workers/w34_deployment_checklist/results/rebuild_gates.json",
-        "exists": false,
-        "mtime_utc": null
+        "path": "/Users/stacc/holoio/results/rebuild_gates.json",
+        "exists": true,
+        "mtime_utc": "2026-12-17T02:18:06+00:00"
       },
       "local_git": {
-        "repo_root": "/Users/stacc/holoio-swarm/workers/w34_deployment_checklist",
-        "git_repo_present": false,
-        "head_sha": null,
-        "head_commit_time_utc": null,
-        "head_timestamp": null,
-        "dirty": null,
-        "status_porcelain_lines": [],
-        "error": "fatal: not a git repository (or any of the parent directories): .git"
-      },
-      "hf_latest_commits": {
-        "repos": {
-          "staccs/HoloIO-1": {
-            "repo": "staccs/HoloIO-1",
-            "latest_commit_sha": "819b6c0e39303d9cf4748decadb4ca4c1867a3ba",
-            "last_modified_utc": "2026-12-17T01:04:20+00:00",
-            "error": null
-          },
-          "staccs/HoloIO-2": {
-            "repo": "staccs/HoloIO-2",
-            "latest_commit_sha": "e2f5edbf0d820a6ed7850ab77ff52e3cf4fe454e",
-            "last_modified_utc": "2026-12-17T01:07:19+00:00",
-            "error": null
-          }
-        },
-        "all_resolved": true,
+        "repo_root": "/Users/stacc/holoio",
+        "git_repo_present": true,
+        "head_sha": "095fd524ca017214c43dd6585bec72b84ac322c8",
+        "head_commit_time_utc": "2026-12-17T08:10:53+00:00",
+        "head_timestamp": 1797495053,
+        "dirty": true,
+        "status_porcelain_lines": [
+          " M hf_upload/HoloIO-1/SPEC.md",
+          " M hf_upload/HoloIO-1/SPEC_PLAN.md",
+          " M hf_upload/HoloIO-2/SPEC.md",
+          " M hf_upload/HoloIO-2/SPEC_PLAN.md",
+          " M holoio/daemon.py",
+          " M holoio/xmemory.py",
+          " M results/burn_crank_log.json",
+          " M results/first_test_v07.json",
+          " M results/fitness_sim.json",
+          "?? .wrangler/",
+          "?? conformance/__init__.py",
+          "?? conformance/v8_impl.py",
+          "?? hf_upload/HoloIO-1/SITE.md",
+          "?? hf_upload/HoloIO-1/docs/bench_index.json",
+          "?? hf_upload/HoloIO-2/SITE.md",
+          "?? hf_upload/HoloIO-2/docs/bench_index.json",
+          "?? holoio/docs_evidence.py",
+          "?? holoio/xmem_receipt.py",
+          "?? holoio_swarm.egg-info/",
+          "?? patches/",
+          "?? results/abliteration_eval.json",
+          "?? results/abliteration_v3/",
+          "?? results/bench_cycle_holoio1_first.log",
+          "?? results/eval_holoio2_seed8601.log",
+          "?? results/eval_holoio3_v2_step10000_seed8008.log",
+          "?? results/eval_holoio3_v2_step500_seed8008.json",
+          "?? results/holoio3_v2_runpod_train.jsonl",
+          "?? results/holoio3_v4_train_final.jsonl",
+          "?? results/marketing_claims.json",
+          "?? results/runpod_post_eval.log",
+          "?? results/runpod_reaper.log",
+          "?? results/spec_v8_conformance.json",
+          "?? results/specialist_fleet_claims.json",
+          "?? results/specialist_qwen08_hard_speedrun.json",
+          "?? results/specialist_qwen3.5-0.8b_adapters.zip",
+          "?? results/specialist_qwen3.5-0.8b_adapters_v2.zip",
+          "?? results/specialist_speedrun_v2.json",
+          "?? results/specialist_tinyllama_hard_speedrun.json",
+          "?? results/specialist_train.log",
+          "?? results/specialists/",
+          "?? results/specialists_v2/",
+          "?? web/evidence/",
+          "?? web/landing_api.py",
+          "?? web/test_landing_api.py",
+          "?? web/test_zero_order.mjs",
+          "?? web/zero_order.mjs",
+          "?? web/zero_order_demo.html"
+        ],
         "error": null
       },
+      "hf_latest_commits": {
+        "repos": {},
+        "all_resolved": false,
+        "error": "huggingface_hub unavailable: ModuleNotFoundError: No module named 'huggingface_hub'"
+      },
       "stale_flags": {
-        "gate_file_newer_than_git_head": null,
+        "gate_file_newer_than_git_head": false,
         "gate_file_newer_than_hf_push": null
       },
       "stale": false,
       "guidance": [
-        "results/rebuild_gates.json not written yet; run rebuild gates before comparing public record",
-        "no local git repo found; push GitHub repo and record HEAD for freshness comparisons"
+        "public record consistent with gate file timestamps"
       ]
     }
   }

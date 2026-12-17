@@ -1,0 +1,583 @@
+{
+  "component": "w18_web_demo",
+  "ok": true,
+  "generated_at": "2026-12-17T07:26:21.313326+00:00",
+  "manifest": {
+    "component": "w18_web_demo",
+    "kind": "marketing_spec_web_door",
+    "entrypoint": "web/index.html",
+    "single_file": true,
+    "offline_demos": [
+      "byte_echo",
+      "xmemory_toy",
+      "zero_order_trainer"
+    ],
+    "title": "HoloIO Lab \u2014 byte-native, verifiable I/O",
+    "headline": "All I/O is bits n bytes. Receipts you can replay.",
+    "sections": [
+      "demos",
+      "proof",
+      "organs",
+      "swarm"
+    ],
+    "hero_stats": [
+      {
+        "value": "276/276",
+        "label": "HoloIO-1 held-out exact (seed 3003)"
+      },
+      {
+        "value": "1,074",
+        "label": "tok/s AMD Radeon 8060S Vulkan bt_hs"
+      },
+      {
+        "value": "4.49x",
+        "label": "xMemory throughput-equivalent vs best flat RAG"
+      },
+      {
+        "value": "HTTP 200",
+        "label": "live Tor v3 onion in 4.17 s"
+      }
+    ],
+    "proof_bullets": [
+      {
+        "k": "276/276",
+        "t": "HoloIO-1 held-out exact across 7 byte tasks; byte loss 0.00194 nats",
+        "source": "results/eval_final.json"
+      },
+      {
+        "k": "HTTP 200 in 4.17 s",
+        "t": "live Tor v3 onion served by a circuit-generated key; 3 live BitTorrent peer handshakes; 1,074 tok/s AMD Vulkan",
+        "source": "results/e2e/tor_live_onion_http.json, results/e2e/live_bittorrent_swarm.json, results/e2e/amd_vulkan_bench.json"
+      },
+      {
+        "k": "4.49x / +36.1 pts",
+        "t": "xMemory backbone-only 100% accuracy at 22.6 avg context tokens vs best flat RAG 63.9% at 101.4",
+        "source": "results/xmemory_bench.json"
+      }
+    ],
+    "cta": {
+      "label": "Open HoloIO Lab collection",
+      "url": "https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e",
+      "secondary_label": "One live check: ack receipt",
+      "secondary_url": "https://rpc.holosol.xyz/holoio/v1/run?task=ack&src=000000070040",
+      "disclosure": "Gates 1-5 + 7 PASS (self-run) | Gate 6 measured/dropped | no outside verifier yet | coin not minted"
+    },
+    "collection_url": "https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e",
+    "github_url": "https://github.com/staccDOTsol/holoio",
+    "live_call_url": "https://rpc.holosol.xyz/holoio/v1/run?task=ack&src=000000070040",
+    "spec_terms": {
+      "receipt_fields": [
+        "payment",
+        "verification",
+        "slot"
+      ],
+      "cairn_schema": "qwg/cairn/1",
+      "cairn_schema_spec_v022": "holo/cairn/1",
+      "cairn_kinds": [
+        "claim",
+        "result",
+        "verify",
+        "handoff",
+        "retract"
+      ],
+      "manifest": "manifest(S) = f(manifest(S-1), all cairns covered by a finalized anchor at or before slot S)",
+      "verify_rule": "only verify cairns from f-assigned keys move trust; result without verify counts for nothing"
+    },
+    "lanes": [
+      {
+        "name": "Compiled",
+        "status": "seed",
+        "note": "HoloIO-1 5.25M exact codec + in-weight circuits"
+      },
+      {
+        "name": "Specialist",
+        "status": "not_built_on_verified_traffic",
+        "note": "adapters from verified Holosol examples"
+      },
+      {
+        "name": "Personal",
+        "status": "later",
+        "note": "per-user private adapters"
+      },
+      {
+        "name": "Router",
+        "status": "local_sim_only",
+        "note": "Arrow over same-base adapters + GenKnowSub"
+      }
+    ],
+    "honest_disclosures": [
+      "Gates 1-5 + 7 PASS self-run; Gate 6 measured/dropped",
+      "No outside verifier yet",
+      "Coin not minted",
+      "HoloIO-2 is not exact: 394/436 = 90.37% on fresh seed 7007",
+      "Day one is trust-the-operator plus replay of HoloIO-1"
+    ],
+    "files": {
+      "index_html": "web/index.html",
+      "smoke_test": "web/test.mjs",
+      "api": "web/landing_api.py",
+      "launch_copy": "web/LAUNCH_COPY.md",
+      "evidence": "web/evidence/web_demo.json"
+    },
+    "index_html_sha256": "3b728888ed2a2d875803c2b86412756527d2c4059c3fef75b4360fb077bca97c"
+  },
+  "static_checks": {
+    "required_terms_present": true,
+    "missing_terms": [],
+    "no_external_script": true,
+    "no_external_stylesheet": true,
+    "no_css_import": true,
+    "no_network_calls": true,
+    "no_cdn_reference": true,
+    "collection_cta_present": true,
+    "collection_cta_count": 4,
+    "demo_ids_present": true,
+    "missing_ids": [],
+    "launch_copy_present": true,
+    "ok": true
+  },
+  "smoke_test": {
+    "ok": true,
+    "tool": "web/test.mjs",
+    "node": "v24.11.1",
+    "checks_total": 46,
+    "checks_passed": 46,
+    "checks_failed": 0,
+    "failed": [],
+    "checks": [
+      {
+        "name": "single index.html exists",
+        "ok": true,
+        "detail": {
+          "bytes": 34616
+        }
+      },
+      {
+        "name": "no external <script src>",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "no external stylesheet <link>",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "no CSS @import",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "no network calls in page",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "no external CDN reference",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "collection CTA present",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "collection link count >= 2 (hero + footer)",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "SPEC + marketing terms present",
+        "ok": true,
+        "detail": {
+          "missing": []
+        }
+      },
+      {
+        "name": "interactive demo element ids present",
+        "ok": true,
+        "detail": {
+          "requiredIds": [
+            "echo-in",
+            "echo-big",
+            "echo-metrics",
+            "xm-events",
+            "xm-query",
+            "xm-big",
+            "zo-seed",
+            "zo-steps",
+            "zo-run",
+            "zo-big",
+            "zo-spark"
+          ]
+        }
+      },
+      {
+        "name": "holoio-core script block found",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "holoio-ui script block found",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "core exposes API",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "core constants",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "echo exact copy 12 bytes",
+        "ok": true,
+        "detail": {
+          "n_bytes": 12,
+          "input_hex": "62697473206e206279746573",
+          "output_hex": "62697473206e206279746573",
+          "digest": "174f4ddc",
+          "exact": true,
+          "engine": "byte-echo/1"
+        }
+      },
+      {
+        "name": "echo hex matches Buffer utf8",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "echo digest matches independent FNV-1a-32",
+        "ok": true,
+        "detail": {
+          "digest": "174f4ddc"
+        }
+      },
+      {
+        "name": "echo deterministic across calls",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "echo binary bytes incl. NUL/0xff",
+        "ok": true,
+        "detail": {
+          "n_bytes": 4,
+          "input_hex": "00ff8001",
+          "output_hex": "00ff8001",
+          "digest": "b745edb3",
+          "exact": true,
+          "engine": "byte-echo/1"
+        }
+      },
+      {
+        "name": "echo empty input",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "xMemory returns superseding value",
+        "ok": true,
+        "detail": {
+          "answer": "12C",
+          "key": "seat"
+        }
+      },
+      {
+        "name": "xMemory counts supersede + stale echo",
+        "ok": true,
+        "detail": {
+          "superseded": 1,
+          "stale": 1
+        }
+      },
+      {
+        "name": "xMemory active components sorted",
+        "ok": true,
+        "detail": {
+          "drink": "oat latte",
+          "gate": "B7",
+          "seat": "12C",
+          "wifi": "holosol"
+        }
+      },
+      {
+        "name": "xMemory backbone compact",
+        "ok": true,
+        "detail": "drink=oat latte; gate=B7; seat=12C; wifi=holosol"
+      },
+      {
+        "name": "xMemory token savings",
+        "ok": true,
+        "detail": {
+          "b": 12,
+          "f": 22,
+          "pct": 45.5
+        }
+      },
+      {
+        "name": "xMemory no expansion on hit",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "xMemory deterministic across calls",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "xMemory abstains + expands on miss",
+        "ok": true,
+        "detail": {
+          "found": false,
+          "answer": null,
+          "key": null,
+          "expanded": true,
+          "abstain": true,
+          "active": {
+            "drink": "oat latte",
+            "gate": "B7",
+            "seat": "12C",
+            "wifi": "holosol"
+          },
+          "backbone": "drink=oat latte; gate=B7; seat=12C; wifi=holosol",
+          "raw_messages": 6,
+          "components": 4,
+          "superseded": 1,
+          "stale_echoes_dropped": 1,
+          "tokens_backbone": 12,
+          "tokens_flat": 22,
+          "saved_pct": 45.5,
+          "engine": "xmemory-toy/1"
+        }
+      },
+      {
+        "name": "xMemory pure echo does not count as update",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "trainer starts at w=0.5 / loss=16.875",
+        "ok": true,
+        "detail": {
+          "theta0": 0.5,
+          "loss_start": 16.875
+        }
+      },
+      {
+        "name": "trainer converges to target w=2",
+        "ok": true,
+        "detail": {
+          "theta": 2
+        }
+      },
+      {
+        "name": "trainer loss drops to ~0",
+        "ok": true,
+        "detail": {
+          "loss": 0
+        }
+      },
+      {
+        "name": "trainer is forward-only",
+        "ok": true,
+        "detail": {
+          "evals": 400
+        }
+      },
+      {
+        "name": "trainer trace snapshots deterministic",
+        "ok": true,
+        "detail": {
+          "t1": {
+            "step": 10,
+            "loss": 0.00010826736607062967,
+            "theta": 1.9962005725682128
+          },
+          "tlen": 21
+        }
+      },
+      {
+        "name": "trainer deterministic across calls",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "trainer short run still improving",
+        "ok": true,
+        "detail": {
+          "theta": 1.9962005725682128,
+          "loss": 0.00010826736607062967
+        }
+      },
+      {
+        "name": "seeded PRNG deterministic and seed-sensitive",
+        "ok": true,
+        "detail": {
+          "s7": [
+            0.011704753153026104,
+            0.06195825757458806,
+            0.97690763277933
+          ],
+          "s42": [
+            0.6011037519201636,
+            0.44829055899754167,
+            0.8524657934904099
+          ]
+        }
+      },
+      {
+        "name": "trainer seed 42 short run also converges",
+        "ok": true,
+        "detail": {
+          "seed42": 1.9962005725682128
+        }
+      },
+      {
+        "name": "trainer clamps steps to 2000",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "runDefaults echo matches direct call",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "runDefaults xmemory matches direct call",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "runDefaults trainer matches direct call",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "runDefaults stable across calls",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "UI renders byte echo on load",
+        "ok": true,
+        "detail": {
+          "big": "12 B \u2192 12 B"
+        }
+      },
+      {
+        "name": "UI renders xMemory answer on load",
+        "ok": true,
+        "detail": {
+          "big": "12C"
+        }
+      },
+      {
+        "name": "UI renders trainer result on load",
+        "ok": true,
+        "detail": {
+          "big": "\u03b8 = 2.0000 / 2.000"
+        }
+      }
+    ],
+    "outputs_digest_sha256": "1b2a13966f22fa89750fa055e0c99d639a75692790b5f43d11eabbbe38341edd",
+    "core_script_sha256": "257c7a1ca932234f392328fdb73427ae0a533fc67433e61bfbd2259c2ad38573",
+    "index_html_sha256": "3b728888ed2a2d875803c2b86412756527d2c4059c3fef75b4360fb077bca97c",
+    "outputs": {
+      "echo": {
+        "n_bytes": 12,
+        "input_hex": "62697473206e206279746573",
+        "output_hex": "62697473206e206279746573",
+        "digest": "174f4ddc",
+        "exact": true,
+        "engine": "byte-echo/1"
+      },
+      "xmemory": {
+        "found": true,
+        "answer": "12C",
+        "key": "seat",
+        "expanded": false,
+        "abstain": false,
+        "active": {
+          "drink": "oat latte",
+          "gate": "B7",
+          "seat": "12C",
+          "wifi": "holosol"
+        },
+        "backbone": "drink=oat latte; gate=B7; seat=12C; wifi=holosol",
+        "raw_messages": 6,
+        "components": 4,
+        "superseded": 1,
+        "stale_echoes_dropped": 1,
+        "tokens_backbone": 12,
+        "tokens_flat": 22,
+        "saved_pct": 45.5,
+        "engine": "xmemory-toy/1"
+      },
+      "zero_order": {
+        "seed": 7,
+        "steps": 200,
+        "lr": 0.03,
+        "theta0": 0.5,
+        "theta": 2,
+        "loss_start": 16.875,
+        "loss": 0,
+        "evals": 400,
+        "gradient_calls": 0,
+        "converged": true,
+        "trace_head": [
+          {
+            "step": 0,
+            "loss": 16.875,
+            "theta": 0.5
+          },
+          {
+            "step": 10,
+            "loss": 0.00010826736607062967,
+            "theta": 1.9962005725682128
+          },
+          {
+            "step": 20,
+            "loss": 6.946265218167632e-10,
+            "theta": 1.9999903762341271
+          },
+          {
+            "step": 30,
+            "loss": 4.4566153109250004e-15,
+            "theta": 1.9999999756234668
+          }
+        ]
+      }
+    },
+    "returncode": 0,
+    "stderr_tail": ""
+  },
+  "files": {
+    "web/index.html": {
+      "sha256": "3b728888ed2a2d875803c2b86412756527d2c4059c3fef75b4360fb077bca97c",
+      "bytes": 34730
+    },
+    "web/test.mjs": {
+      "sha256": "e7813b2c10d6298d0a695023ad06563e246cd65dda9d8097c7e866c9bcb5d1e2",
+      "bytes": 11625
+    },
+    "web/landing_api.py": {
+      "sha256": "edcd9533b687c9d23dc336f6cd3cf75d2120de3bc1265821b16032fb91d7fdfa",
+      "bytes": 12314
+    },
+    "web/LAUNCH_COPY.md": {
+      "sha256": "002ca0acb27be91c1356a1653bd06c8c78fe328bc2799a334ef30283c9a8f5d2",
+      "bytes": 2302
+    }
+  },
+  "gate_claims": {
+    "self_run_gates": "1-5 + 7 PASS (self-run), 6 measured/dropped",
+    "outside_verifier": false,
+    "coin_minted": false,
+    "simulations_never_unlock_gates": true
+  }
+}

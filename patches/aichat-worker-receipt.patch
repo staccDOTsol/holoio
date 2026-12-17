@@ -1,0 +1,169 @@
+--- a/worker.js
++++ b/worker.js
+@@ -7364,57 +7364,135 @@
+   let str = "";
+   for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+   return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
++}
++function __holoHex(bytes) {
++  let out = "";
++  for (let i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, "0");
++  return out;
++}
++function __holoCanonical(value) {
++  if (value === null || typeof value !== "object") return JSON.stringify(value);
++  if (Array.isArray(value)) return "[" + value.map(__holoCanonical).join(",") + "]";
++  const keys = Object.keys(value).filter((k) => value[k] !== void 0).sort();
++  return "{" + keys.map((k) => JSON.stringify(k) + ":" + __holoCanonical(value[k])).join(",") + "}";
++}
++function __holoReceiptKey(env) {
++  const raw = String((env && (env.HOLO_RECEIPT_KEY || env.HOLO_RECEIPT_KEY_HEX)) || "").trim();
++  if (!raw) return null;
++  let bytes = null;
++  if (raw.length % 2 === 0 && /^[0-9a-fA-F]+$/.test(raw)) {
++    bytes = new Uint8Array(raw.length / 2);
++    for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(raw.slice(i * 2, i * 2 + 2), 16);
++  } else {
++    try {
++      const norm = raw.replace(/-/g, "+").replace(/_/g, "/");
++      const bin = atob(norm + "=".repeat((4 - (norm.length % 4)) % 4));
++      bytes = new Uint8Array(bin.length);
++      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
++    } catch (e) {
++      bytes = null;
++    }
++  }
++  return bytes && bytes.length >= 8 ? bytes : null;
+ }
+ var __holoSlotCache = { slot: 0, ts: 0 };
+-async function __holoFinalizedSlot() {
++async function __holoFinalizedSlot(env) {
++  const override = env && env.HOLO_RECEIPT_SLOT ? Number(env.HOLO_RECEIPT_SLOT) : 0;
++  if (Number.isInteger(override) && override > 0) return override;
+   const now = Date.now();
+-  if (__holoSlotCache.slot > 0 && now - __holoSlotCache.ts < 4000) return __holoSlotCache.slot;
+-  for (const url of ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com"]) {
++  if (__holoSlotCache.slot > 0 && now - __holoSlotCache.ts < 4e3) return __holoSlotCache.slot;
++  const rawUrls = (env && env.HOLO_RECEIPT_SLOT_RPC) || "https://api.mainnet-beta.solana.com,https://solana-rpc.publicnode.com";
++  const urls = String(rawUrls).split(",").map((s) => s.trim()).filter(Boolean);
++  for (const url of urls) {
+     try {
+-      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getSlot", params: [{ commitment: "finalized" }] }), signal: AbortSignal.timeout(1500) });
++      const r = await fetch(url, {
++        method: "POST",
++        headers: { "Content-Type": "application/json" },
++        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getSlot", params: [{ commitment: "finalized" }] }),
++        signal: AbortSignal.timeout(1500)
++      });
+       if (r.ok) {
+         const j = await r.json();
+-        if (j && Number.isInteger(j.result) && j.result > 0) { __holoSlotCache = { slot: j.result, ts: now }; return j.result; }
++        if (j && Number.isInteger(j.result) && j.result > 0) {
++          __holoSlotCache = { slot: j.result, ts: now };
++          return j.result;
++        }
+       }
+     } catch (e) {}
+   }
+-  return __holoSlotCache.slot || 0;
++  if (__holoSlotCache.slot > 0 && now - __holoSlotCache.ts < 6e4) return __holoSlotCache.slot;
++  return 0;
+ }
+-function __holoHex(bytes) {
+-  let out = "";
+-  for (let i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, "0");
+-  return out;
++function __holoPayment(headers, path) {
++  try {
++    const enc = headers && headers.get ? headers.get("payment-response") : null;
++    if (enc) {
++      const norm = String(enc).trim().replace(/-/g, "+").replace(/_/g, "/");
++      const bin = atob(norm + "=".repeat((4 - (norm.length % 4)) % 4));
++      const bytes = new Uint8Array(bin.length);
++      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
++      const val = JSON.parse(new TextDecoder().decode(bytes));
++      const tx = typeof val.transaction === "string" ? val.transaction : "";
++      const payer = typeof val.payer === "string" && val.payer ? val.payer : "session";
++      const amount = Number.isInteger(val.credits_charged) && val.credits_charged >= 0 ? String(val.credits_charged) : "0";
++      const resource = String(path || "/").slice(0, 128) || "/";
++      if (tx && tx.length <= 128 && payer.length <= 128 && /^[0-9]{1,18}$/.test(amount)) {
++        return { method: "x402", tx, payer, amount, resource };
++      }
++    }
++  } catch (e) {}
++  return { method: "free" };
++}
++async function __holoReceiptHeader(env, request, status, bodyBytes, headers) {
++  const key = __holoReceiptKey(env);
++  if (!key) return null;
++  const slot = await __holoFinalizedSlot(env);
++  if (!Number.isInteger(slot) || slot <= 0) return null;
++  const u8 = bodyBytes instanceof Uint8Array ? bodyBytes : new Uint8Array(bodyBytes);
++  const bodyHex = __holoHex(new Uint8Array(await crypto.subtle.digest("SHA-256", u8)));
++  const path = new URL(request.url).pathname || "/";
++  const kind = /^\/(rpc|evm)(\/|$)/.test(path) ? "rpc" : "inference";
++  const payment = __holoPayment(headers, path);
++  const idBytes = new TextEncoder().encode(bodyHex + "|" + String(slot) + "|" + String(Date.now()) + "|" + String(Math.random()));
++  const id = __holoHex(new Uint8Array(await crypto.subtle.digest("SHA-256", idBytes)));
++  const receipt = {
++    v: "holo/receipt/1",
++    kind,
++    id,
++    slot,
++    f: "holo-f/1",
++    body: bodyHex,
++    payment,
++    verification: { status: "unverified", ref: null }
++  };
++  const payloadB64 = __holoB64u(new TextEncoder().encode(__holoCanonical(receipt)));
++  let kid = String((env && env.HOLO_RECEIPT_KEY_ID) || "aichat-edge").trim();
++  if (!/^[A-Za-z0-9_-]{1,32}$/.test(kid)) kid = "aichat-edge";
++  const signingInput = "hr1." + kid + "." + payloadB64;
++  const ck = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
++  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", ck, new TextEncoder().encode(signingInput)));
++  const header = signingInput + "." + __holoB64u(mac);
++  return header.length <= 1024 ? header : null;
+ }
+ var worker_default = {
+   async fetch(request, env, ctx) {
+     const resp = await worker_default.__holoInner(request, env, ctx);
+     if ((request.headers.get("Upgrade") || "").toLowerCase() === "websocket" || resp.webSocket) return resp;
+     const ct = (resp.headers.get("Content-Type") || "").toLowerCase();
+-    if (ct.includes("text/event-stream")) return resp;
++    if (resp.status === 101 || ct.includes("text/event-stream") || ct.includes("application/x-ndjson")) return resp;
+     const buf = await resp.arrayBuffer();
+     const h = new Headers(resp.headers);
+     h.delete("X-Holo-Receipt");
+-    try {
+-      const keyHex = (env && env.HOLO_RECEIPT_KEY_HEX) ? String(env.HOLO_RECEIPT_KEY_HEX).trim() : "";
+-      const slot = await __holoFinalizedSlot();
+-      if (keyHex && slot > 0) {
+-        const bodyHex = __holoHex(new Uint8Array(await crypto.subtle.digest("SHA-256", buf)));
+-        const idBytes = new TextEncoder().encode(bodyHex + "|" + String(slot) + "|" + String(Date.now()) + "|" + Math.random());
+-        const id = __holoHex(new Uint8Array(await crypto.subtle.digest("SHA-256", idBytes)));
+-        const receipt = { body: bodyHex, f: "holo-f/1", id: id, kind: "inference", payment: null, slot: slot, v: "holo/receipt/1", verification: { ref: null, status: "unverified" } };
+-        const payloadB64 = __holoB64u(new TextEncoder().encode(JSON.stringify(receipt)));
+-        const kid = (env && env.HOLO_RECEIPT_KEY_ID) ? String(env.HOLO_RECEIPT_KEY_ID) : "aichat-edge";
+-        const signingInput = "hr1." + kid + "." + payloadB64;
+-        const rawKey = new Uint8Array(keyHex.match(/.{2}/g).map((x) => parseInt(x, 16)));
+-        const ck = await crypto.subtle.importKey("raw", rawKey, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+-        const mac = new Uint8Array(await crypto.subtle.sign("HMAC", ck, new TextEncoder().encode(signingInput)));
+-        h.set("X-Holo-Receipt", signingInput + "." + __holoB64u(mac));
+-      }
+-    } catch (e) {
+-      h.delete("X-Holo-Receipt");
++    if (buf.byteLength <= 2 * 1024 * 1024) {
++      try {
++        const receipt = await __holoReceiptHeader(env, request, resp.status, buf, h);
++        if (receipt) h.set("X-Holo-Receipt", receipt);
++      } catch (e) {
++        h.delete("X-Holo-Receipt");
++      }
+     }
+-    const ex = h.get("Access-Control-Expose-Headers");
+-    if (ex && !/x-holo-receipt/i.test(ex)) h.set("Access-Control-Expose-Headers", ex + ", X-Holo-Receipt");
++    const ex = h.get("Access-Control-Expose-Headers") || "";
++    if (!/x-holo-receipt/i.test(ex)) h.set("Access-Control-Expose-Headers", ex ? ex + ", X-Holo-Receipt" : "X-Holo-Receipt");
+     return new Response(buf, { status: resp.status, statusText: resp.statusText, headers: h });
+   },
+   async __holoInner(request, env, ctx) {

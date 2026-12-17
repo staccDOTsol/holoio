@@ -521,7 +521,8 @@ class XMemory:
     # ------------------------------------------------------------- persistence
     def to_dict(self):
         return {"dim": self.dim, "expand_threshold": self.expand_threshold,
-                "next_id": self._next_id, "messages": self.messages, "events": self.events,
+                "next_id": self._next_id, "pending_event_id": self._pending_event_id,
+                "messages": self.messages, "events": self.events,
                 "components": self.components, "groups": self.groups}
 
     def save(self, path: str | None = None):
@@ -540,6 +541,7 @@ class XMemory:
             d = json.load(f)
         self.dim = d["dim"]; self.expand_threshold = d["expand_threshold"]
         self._next_id = d["next_id"]; self.messages = d["messages"]; self.events = d["events"]
+        self._pending_event_id = d.get("pending_event_id")
         self.components = d["components"]; self.groups = d["groups"]
         return self
 

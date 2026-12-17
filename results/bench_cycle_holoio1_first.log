@@ -1,0 +1,38 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/7473 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 7473/7473 [00:00<00:00, 843102.83 examples/s]
+Generating test split:   0%|          | 0/1319 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 1319/1319 [00:00<00:00, 552676.02 examples/s]
+  0%|          | 0/10 [00:00<?, ?it/s]100%|██████████| 10/10 [00:00<00:00, 527.11it/s]
+fatal: not a git repository (or any of the parent directories): .git
+{
+ "ok": true,
+ "out": "/mnt/holosol/holoio_bench_cycle.json",
+ "protocol": {
+  "protocol_ok": 396,
+  "protocol_n": 436,
+  "protocol_score": 0.9083,
+  "endpoint_calls": 446
+ },
+ "lm_eval_row": {
+  "suite": "gsm8k",
+  "category": "Math (lm-eval smoke; partial)",
+  "score": null,
+  "items": 10,
+  "passed": null,
+  "usd_per_item": 0.0,
+  "usd_per_correct": 0.0,
+  "tokens_in_per_item": 64.0,
+  "tokens_out_per_item": 64.0,
+  "time_p50_ms": 0.22,
+  "time_p95_ms": 0.68,
+  "harness": "lm-evaluation-harness 0.4.13",
+  "harness_commit": "pip lm-eval==0.4.13",
+  "harness_settings": "gsm8k, limit 10, generation output from endpoint echo task",
+  "other_side": "unmatched",
+  "other_side_note": "cited frontier gsm8k number harness not confirmed lm-eval; row unmatched",
+  "partial": true,
+  "endpoint_calls": 10,
+  "endpoint_errors": 0,
+  "elapsed_s": 15.7
+ },
+ "lm_eval_error": null
+}

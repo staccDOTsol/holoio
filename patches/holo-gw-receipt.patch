@@ -1,0 +1,406 @@
+--- a/crates/holo-gw/src/wares.rs
++++ b/crates/holo-gw/src/wares.rs
+@@ -8,19 +8,26 @@
+ 
+ use crate::state::AppState;
+ use axum::{
++    body::Body,
+     extract::{Request, State},
+-    http::HeaderValue,
++    http::{HeaderValue, header},
+     middleware::Next,
+     response::Response,
+ };
++use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
++use bytes::Bytes;
++use futures_util::StreamExt;
++use hmac::{Hmac, Mac};
+ use serde_json::{Value, json};
++use sha2::{Digest, Sha256};
+ use std::{
+     sync::{
+-        Arc, RwLock,
++        Arc, OnceLock, RwLock,
+         atomic::{AtomicU64, Ordering},
+     },
+-    time::{Duration, SystemTime, UNIX_EPOCH},
++    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+ };
++use tokio::sync::Mutex as AsyncMutex;
+ use tracing::debug;
+ 
+ pub const WARES_URL: &str = "https://holosol.xyz/api/x402/wares.json";
+@@ -401,18 +408,366 @@
+     });
+ }
+ 
+-/// Attaches `X-Holosol-Arena`, `X-Holosol-Wares`, and `X-Holosol-Top-EV` onto every HTTP response.
++// ---------------------------------------------------------------------------
++// Real signed three-field X-Holo-Receipt (hr1 HMAC-SHA256) middleware
++// ---------------------------------------------------------------------------
++// Replaces the temporary `x-holo-receipt: holoio.v1.<ms>.<seq>.<hex>` stub.
++// Buffers non-streaming response bodies (cap 2 MiB; skips SSE/NDJSON/WS/
++// archives), commits sha256(exact response bytes), fetches/caches a finalized
++// Solana slot, and emits the w20-compatible hr1 header using
++// HOLO_RECEIPT_KEY_HEX (or HOLO_RECEIPT_KEY) + HOLO_RECEIPT_KEY_ID.
++
++pub const RECEIPT_HEADER: &str = "x-holo-receipt";
++pub const RECEIPT_MAX_BODY_BYTES: usize = 2 * 1024 * 1024;
++pub const RECEIPT_MAX_HEADER_BYTES: usize = 1024;
++const RECEIPT_VERSION: &str = "holo/receipt/1";
++const RECEIPT_F_VERSION: &str = "holo-f/1";
++const RECEIPT_SLOT_FRESH: Duration = Duration::from_secs(4);
++const RECEIPT_SLOT_STALE: Duration = Duration::from_secs(60);
++
++fn receipt_b64u(raw: &[u8]) -> String {
++    URL_SAFE_NO_PAD.encode(raw)
++}
++
++fn receipt_key_config() -> Option<(String, Vec<u8>)> {
++    let raw = std::env::var("HOLO_RECEIPT_KEY_HEX")
++        .or_else(|_| std::env::var("HOLO_RECEIPT_KEY"))
++        .ok()?;
++    let key = hex::decode(raw.trim()).ok()?;
++    if key.len() < 8 {
++        return None;
++    }
++    let kid = std::env::var("HOLO_RECEIPT_KEY_ID").unwrap_or_else(|_| "holo-gw".to_string());
++    let kid = kid.trim().to_string();
++    if kid.is_empty()
++        || kid.len() > 32
++        || !kid
++            .chars()
++            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
++    {
++        return None;
++    }
++    Some((kid, key))
++}
++
++/// Cached finalized Solana slot.  HOLO_RECEIPT_SLOT pins a static slot for
++/// tests/offline nodes; otherwise getSlot(commitment=finalized) is polled from
++/// HOLO_RECEIPT_SLOT_RPC (comma list) or public mainnet RPC fallbacks.
++pub async fn finalized_slot() -> Option<u64> {
++    static CACHE: OnceLock<AsyncMutex<(u64, Instant)>> = OnceLock::new();
++    let cache = CACHE.get_or_init(|| AsyncMutex::new((0, Instant::now())));
++    if let Ok(raw) = std::env::var("HOLO_RECEIPT_SLOT") {
++        if let Ok(slot) = raw.trim().parse::<u64>() {
++            if slot > 0 {
++                return Some(slot);
++            }
++        }
++    }
++    {
++        let guard = cache.lock().await;
++        if guard.0 > 0 && guard.1.elapsed() < RECEIPT_SLOT_FRESH {
++            return Some(guard.0);
++        }
++    }
++    let urls: Vec<String> = std::env::var("HOLO_RECEIPT_SLOT_RPC")
++        .ok()
++        .map(|raw| {
++            raw.split(',')
++                .map(|s| s.trim().to_string())
++                .filter(|s| !s.is_empty())
++                .collect::<Vec<_>>()
++        })
++        .filter(|list| !list.is_empty())
++        .unwrap_or_else(|| {
++            vec![
++                "https://api.mainnet-beta.solana.com".to_string(),
++                "https://solana-rpc.publicnode.com".to_string(),
++            ]
++        });
++    let client = reqwest::Client::builder()
++        .timeout(Duration::from_millis(1500))
++        .build()
++        .ok()?;
++    let payload = json!({
++        "jsonrpc": "2.0",
++        "id": 1,
++        "method": "getSlot",
++        "params": [{"commitment": "finalized"}]
++    });
++    for url in urls {
++        if let Ok(resp) = client.post(&url).json(&payload).send().await {
++            if resp.status().is_success() {
++                if let Ok(val) = resp.json::<Value>().await {
++                    if let Some(slot) = val.get("result").and_then(|r| r.as_u64()) {
++                        if slot > 0 {
++                            let mut guard = cache.lock().await;
++                            *guard = (slot, Instant::now());
++                            return Some(slot);
++                        }
++                    }
++                }
++            }
++        }
++    }
++    let guard = cache.lock().await;
++    if guard.0 > 0 && guard.1.elapsed() < RECEIPT_SLOT_STALE {
++        Some(guard.0)
++    } else {
++        None
++    }
++}
++
++fn write_canonical_json(value: &Value, out: &mut String) {
++    match value {
++        Value::Null => out.push_str("null"),
++        Value::Bool(true) => out.push_str("true"),
++        Value::Bool(false) => out.push_str("false"),
++        Value::Number(n) => out.push_str(&n.to_string()),
++        Value::String(s) => {
++            out.push_str(&serde_json::to_string(s).unwrap_or_else(|_| "\"\"".to_string()))
++        }
++        Value::Array(items) => {
++            out.push('[');
++            for (i, item) in items.iter().enumerate() {
++                if i > 0 {
++                    out.push(',');
++                }
++                write_canonical_json(item, out);
++            }
++            out.push(']');
++        }
++        Value::Object(map) => {
++            let mut keys: Vec<&String> = map.keys().collect();
++            keys.sort();
++            out.push('{');
++            for (i, key) in keys.iter().enumerate() {
++                if i > 0 {
++                    out.push(',');
++                }
++                out.push_str(&serde_json::to_string(key).unwrap_or_else(|_| "\"\"".to_string()));
++                out.push(':');
++                write_canonical_json(&map[*key], out);
++            }
++            out.push('}');
++        }
++    }
++}
++
++fn canonical_json(value: &Value) -> String {
++    let mut out = String::new();
++    write_canonical_json(value, &mut out);
++    out
++}
++
++/// Demand signal only: x402 shape when PAYMENT-RESPONSE settles a transaction,
++/// otherwise {"method":"free"}.  Never a truth label and never trust.
++fn receipt_payment(headers: &axum::http::HeaderMap, path: &str) -> Value {
++    if let Some(enc) = headers
++        .get("payment-response")
++        .and_then(|v| v.to_str().ok())
++    {
++        let decoded = base64::engine::general_purpose::STANDARD
++            .decode(enc.trim())
++            .or_else(|_| URL_SAFE_NO_PAD.decode(enc.trim()));
++        if let Ok(raw) = decoded {
++            if let Ok(val) = serde_json::from_slice::<Value>(&raw) {
++                let tx = val.get("transaction").and_then(|v| v.as_str()).unwrap_or("");
++                let payer = val
++                    .get("payer")
++                    .and_then(|v| v.as_str())
++                    .filter(|s| !s.is_empty())
++                    .unwrap_or("session");
++                let amount = val
++                    .get("credits_charged")
++                    .and_then(|v| v.as_u64())
++                    .unwrap_or(0);
++                let amount_s = amount.to_string();
++                let resource = if path.len() <= 128 { path } else { "/" };
++                if !tx.is_empty()
++                    && tx.len() <= 128
++                    && payer.len() <= 128
++                    && amount_s.len() <= 18
++                {
++                    return json!({
++                        "method": "x402",
++                        "tx": tx,
++                        "payer": payer,
++                        "amount": amount_s,
++                        "resource": resource,
++                    });
++                }
++            }
++        }
++    }
++    json!({"method": "free"})
++}
++
++fn build_holo_receipt(
++    key_id: &str,
++    key: &[u8],
++    kind: &str,
++    slot: u64,
++    path: &str,
++    status: u16,
++    body: &[u8],
++    payment: &Value,
++) -> Option<String> {
++    let body_hex = hex::encode(Sha256::digest(body));
++    let now_nanos = SystemTime::now()
++        .duration_since(UNIX_EPOCH)
++        .unwrap_or_default()
++        .as_nanos();
++    static REQ_SEQ: AtomicU64 = AtomicU64::new(1);
++    let seq = REQ_SEQ.fetch_add(1, Ordering::Relaxed);
++    let mut id_hasher = Sha256::new();
++    id_hasher.update(body_hex.as_bytes());
++    id_hasher.update(slot.to_be_bytes());
++    id_hasher.update(kind.as_bytes());
++    id_hasher.update(path.as_bytes());
++    id_hasher.update(status.to_le_bytes());
++    id_hasher.update(seq.to_be_bytes());
++    id_hasher.update(now_nanos.to_be_bytes());
++    let receipt_id = hex::encode(id_hasher.finalize());
++
++    let receipt = json!({
++        "v": RECEIPT_VERSION,
++        "kind": kind,
++        "id": receipt_id,
++        "slot": slot,
++        "f": RECEIPT_F_VERSION,
++        "body": body_hex,
++        "payment": payment.clone(),
++        "verification": {"status": "unverified", "ref": null},
++    });
++    let payload = canonical_json(&receipt);
++    let payload_b64 = receipt_b64u(payload.as_bytes());
++    let signing_input = format!("hr1.{key_id}.{payload_b64}");
++    let mut mac = Hmac::<Sha256>::new_from_slice(key).ok()?;
++    mac.update(signing_input.as_bytes());
++    let mac_bytes = mac.finalize().into_bytes();
++    let header = format!("{signing_input}.{}", receipt_b64u(&mac_bytes));
++    if header.len() > RECEIPT_MAX_HEADER_BYTES {
++        return None;
++    }
++    Some(header)
++}
++
++/// Buffer a body up to `cap` bytes; if the body exceeds the cap (or errors)
++/// reconstruct the original body so the client response is never broken.
++async fn buffer_body_capped(body: Body, cap: usize) -> Result<Bytes, Body> {
++    let mut stream = body.into_data_stream();
++    let mut chunks: Vec<Bytes> = Vec::new();
++    let mut total = 0usize;
++    while let Some(item) = stream.next().await {
++        match item {
++            Ok(chunk) => {
++                let next_total = total.saturating_add(chunk.len());
++                if next_total > cap {
++                    let mut prefix_parts: Vec<Result<Bytes, axum::Error>> = chunks
++                        .into_iter()
++                        .map(Ok::<Bytes, axum::Error>)
++                        .collect();
++                    prefix_parts.push(Ok(chunk));
++                    let prefix = futures_util::stream::iter(prefix_parts);
++                    return Err(Body::from_stream(prefix.chain(stream)));
++                }
++                total = next_total;
++                chunks.push(chunk);
++            }
++            Err(err) => {
++                let mut prefix_parts: Vec<Result<Bytes, axum::Error>> = chunks
++                    .into_iter()
++                    .map(Ok::<Bytes, axum::Error>)
++                    .collect();
++                prefix_parts.push(Err(err));
++                let prefix = futures_util::stream::iter(prefix_parts);
++                return Err(Body::from_stream(prefix.chain(stream)));
++            }
++        }
++    }
++    let mut out = bytes::BytesMut::with_capacity(total);
++    for chunk in chunks {
++        out.extend_from_slice(&chunk);
++    }
++    Ok(out.freeze())
++}
++
++/// Attaches `X-Holosol-Arena`, `X-Holosol-Wares`, and `X-Holosol-Top-EV` onto every HTTP response,
++/// plus a real signed three-field `X-Holo-Receipt` on buffered non-streaming responses.
+ pub async fn wares_headers_middleware(
+     State(state): State<Arc<AppState>>,
+     req: Request,
+     next: Next,
+ ) -> Response {
+-    let mut resp = next.run(req).await;
+-    let h = resp.headers_mut();
+-    h.insert("x-holosol-arena", HeaderValue::from_static(ARENA_URL));
+-    h.insert("x-holosol-wares", HeaderValue::from_static(WARES_URL));
+-    h.insert("x-holosol-top-ev", state.wares.top_ev_header());
+-    resp
++    let req_path = req.uri().path().to_string();
++    let req_is_ws = req
++        .headers()
++        .get("upgrade")
++        .and_then(|v| v.to_str().ok())
++        .map(|v| v.eq_ignore_ascii_case("websocket"))
++        .unwrap_or(false);
++
++    let resp = next.run(req).await;
++    let (mut parts, body) = resp.into_parts();
++    {
++        let h = &mut parts.headers;
++        h.insert("x-holosol-arena", HeaderValue::from_static(ARENA_URL));
++        h.insert("x-holosol-wares", HeaderValue::from_static(WARES_URL));
++        h.insert("x-holosol-top-ev", state.wares.top_ev_header());
++    }
++
++    // Never touch streaming/websocket/archive bodies: no receipt on those.
++    let content_type = parts
++        .headers
++        .get(header::CONTENT_TYPE)
++        .and_then(|v| v.to_str().ok())
++        .unwrap_or("")
++        .to_ascii_lowercase();
++    let is_stream = req_is_ws
++        || parts.status == axum::http::StatusCode::SWITCHING_PROTOCOLS
++        || content_type.contains("text/event-stream")
++        || content_type.contains("application/x-ndjson")
++        || content_type.contains("application/octet-stream")
++        || content_type.contains("application/x-bzip2")
++        || content_type.contains("application/zstd")
++        || req_path == "/ws"
++        || req_path.starts_with("/x402/stream")
++        || req_path.starts_with("/stream/")
++        || req_path.starts_with("/internal/stream")
++        || req_path.starts_with("/genesis.tar")
++        || req_path.starts_with("/snapshot.tar")
++        || req_path.starts_with("/incremental-snapshot")
++        || req_path.starts_with("/snapshots/");
++    if is_stream {
++        return Response::from_parts(parts, body);
++    }
++
++    let bytes = match buffer_body_capped(body, RECEIPT_MAX_BODY_BYTES).await {
++        Ok(bytes) => bytes,
++        Err(restored_body) => return Response::from_parts(parts, restored_body),
++    };
++
++    if let Some((key_id, key)) = receipt_key_config() {
++        if let Some(slot) = finalized_slot().await {
++            let payment = receipt_payment(&parts.headers, &req_path);
++            if let Some(header_value) = build_holo_receipt(
++                &key_id,
++                &key,
++                "rpc",
++                slot,
++                &req_path,
++                parts.status.as_u16(),
++                &bytes,
++                &payment,
++            ) {
++                if let Ok(hv) = HeaderValue::from_str(&header_value) {
++                    parts.headers.insert(RECEIPT_HEADER, hv);
++                }
++            }
++        }
++    }
++
++    Response::from_parts(parts, Body::from(bytes))
+ }
+ 
+ /// Inserts `"wares"` (with context-aware 2-slot `parlay`) cleanly into a JSON object value.
