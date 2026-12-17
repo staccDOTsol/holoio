@@ -101,6 +101,18 @@ class TestScopedPricing(unittest.TestCase):
         self.assertEqual(low["price_micro_usd"], 100)
         self.assertTrue(low["clamped_floor"])
 
+    def test_on_use_bump_multiplies_and_compounds(self):
+        from swarm.realtime_pricing import scope_surge_bps, RateScope
+        sc = RateScope(bump_bps=500, half_life_seconds=60, ceiling_bps=50000)
+        ev = scoped_use(scoped_use({}, ["node"], 0), ["node"], 0)
+        # two uses at same time: 1.05^2 = 1.1025 -> 11025 bps (compounding, not 11000)
+        self.assertEqual(scope_surge_bps(sc, ev["node"], 0), 11025)
+        ev3 = scoped_use(ev, ["node"], 0)
+        # three uses: 1.05^3 = 1.157625 -> 11576 bps
+        self.assertEqual(scope_surge_bps(sc, ev3["node"], 0), 11576)
+        # after one half-life the excess above 1.0 halves: 1 + 0.1025/2 = 1.05125
+        self.assertAlmostEqual(scope_surge_bps(sc, ev["node"], 60), 10513, delta=1)
+
     def test_different_base_variant_node_rates_and_monotone_decay(self):
         ev = scoped_use(scoped_use(scoped_use({}, ["global"], 0), ["base"], 5), ["node"], 10)
         p0 = effective_price_micro_usd(self.profile, 1000, ev, 10)

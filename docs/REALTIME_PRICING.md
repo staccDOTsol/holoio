@@ -15,18 +15,21 @@ Four independent surge scopes can each be configured with their own bump, half-l
 | `variant` | category/adapter (e.g. coding, legal) | 300 bps | 60 s | 30000 bps |
 | `node` | serving node/operator | 700 bps | 30 s | 50000 bps |
 
-Every paid use appends `(timestamp, units)` to the relevant scope event lists (a bump). Between
-uses the bump decays smoothly by exponential half-life:
+Every paid use appends `(timestamp, units)` to the relevant scope event lists (a bump). Each
+use **multiplies** the scope multiplier by `(1 + bump_bps/10000)` (compounding), and between uses
+the excess above 1.0 decays smoothly by exponential half-life toward 1.0:
 
 ```
-decayed_bump_bps(scope, t) = sum_i bump_bps * units_i * 0.5 ** ((t - ts_i) / half_life_s)
-surge_bps(scope, t)        = min(ceiling_bps, 10000 + decayed_bump_bps)
-price(t)                   = clamp(base * prod(surge_bps(scope, t)) / 10000**n, floor, ceiling)
+m(scope, t) = compounding product of (1 + bump_bps/10000) per use, with excess decayed as 0.5 ** (age / half_life_s)
+surge_bps(scope, t) = 10000 * clamp(m, 1.0, ceiling_bps/10000)
+price(t)            = clamp(base * prod(m(scope, t)), floor, ceiling)
 ```
+
+Bump is a multiplier in bps (not a flat USD add); repeated uses compound.
 
 - All arithmetic is deterministic fixed-point Q32 integer micro-USD; every node computes the same
   quote from the same event list and timestamp.
-- On use: price bumps immediately.
+- On use: price multiplies by (1 + bump_bps/10000) immediately (compounds).
 - Over time: bump decays exponentially (smooth reduction).
 - Bounds: operator quote below the domain floor clamps up to the floor; congested surge clamps at
   the ceiling.

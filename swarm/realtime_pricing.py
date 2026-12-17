@@ -299,28 +299,63 @@ def scoped_use(
     return out
 
 
-def decayed_bump_bps(scope: RateScope, events: Iterable[Tuple[int, int]], now: int) -> int:
-    """Decayed bump for one scope in integer bps."""
+def _mult_q32_from_bps(bump_bps: int) -> int:
+    """Fixed-point Q32 multiplier for one use: 1 + bump_bps/10000."""
+    return (Q * (BPS + bump_bps)) // BPS
+
+
+def _advance_decay_q32(m_q: int, decay_q: int, dt_s: int) -> int:
+    """Decay excess above 1.0 (Q) by decay_q**dt_s in Q32."""
+    if dt_s <= 0:
+        return m_q
+    if m_q <= Q:
+        return Q
+    f = _fpow(decay_q, dt_s)
+    return Q + _fmul(m_q - Q, f)
+
+
+def scope_multiplier_q32(scope: RateScope, events: Iterable[Tuple[int, int]], now: int) -> int:
+    """Compounding multiplicative surge multiplier in Q32 at ``now``.
+
+    Each use multiplies the current multiplier by (1 + bump_bps/10000); between
+    uses the excess above 1.0 decays exponentially with the scope half-life.
+    Clamped to [1.0, ceiling_bps/10000].
+    """
     if not isinstance(scope, RateScope):
         raise TypeError("scope must be a RateScope")
     evs = _normalize_events(events, now)
     if not evs or scope.bump_bps == 0:
-        return 0
-    total_q = 0
+        return Q
+    mult_q = _mult_q32_from_bps(scope.bump_bps)
+    ceiling_q = (Q * scope.ceiling_bps) // BPS
+    m = Q
+    last_t = evs[0][0]
     for ts, units in evs:
-        remaining_q = _fpow(scope.decay_q32, now - ts)
-        total_q += scope.bump_bps * units * remaining_q
-    return total_q >> 32
+        if ts > last_t:
+            m = _advance_decay_q32(m, scope.decay_q32, ts - last_t)
+        if units:
+            m = _fmul(m, _fpow(mult_q, units))
+            if m > ceiling_q:
+                m = ceiling_q
+        last_t = ts
+    if now > last_t:
+        m = _advance_decay_q32(m, scope.decay_q32, now - last_t)
+    if m < Q:
+        m = Q
+    if m > ceiling_q:
+        m = ceiling_q
+    return m
 
 
 def scope_surge_bps(scope: RateScope, events: Iterable[Tuple[int, int]], now: int) -> int:
-    """Surge multiplier in bps for one scope at ``now`` (>= 10000)."""
-    val = BPS + decayed_bump_bps(scope, events, now)
-    if val > scope.ceiling_bps:
-        return scope.ceiling_bps
-    if val < BPS:
-        return BPS
-    return val
+    """Multiplier in bps for one scope at ``now`` (>= 10000)."""
+    m = scope_multiplier_q32(scope, events, now)
+    return int((m * BPS + Q // 2) // Q)
+
+
+def decayed_bump_bps(scope: RateScope, events: Iterable[Tuple[int, int]], now: int) -> int:
+    """Equivalent additive bps above 10000 (surge_bps - 10000) for traces."""
+    return max(0, scope_surge_bps(scope, events, now) - BPS)
 
 
 def _effective_price_trace(

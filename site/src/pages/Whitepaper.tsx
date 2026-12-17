@@ -365,7 +365,10 @@ export function WhitepaperPage() {
         </p>
         <p className="font-mono text-meta text-muted">price(t) = clamp(base_usd × ∏ scope_surge_bps(t) / 10000^n, floor, ceiling)</p>
         <p>
-          <code className="font-mono text-meta">scope_surge_bps(t) = min(ceiling_bps, 10000 + Σ_i bump_bps·units_i·0.5^((t-ts_i)/half_life))</code>.
+          Each use multiplies a scope by <code className="font-mono text-meta">(1 + bump_bps/10000)</code> (compounding
+          multiplier, not a flat add); between uses the excess above 1.0 decays by
+          <code className="font-mono text-meta">0.5^(age/half_life)</code>, clamped per-scope at <code className="font-mono text-meta">ceiling_bps</code>.
+          Floor/ceiling guardrails stop race-to-zero and exponential burst runaway; they are rule-fork parameters.
           All arithmetic is deterministic Q32 fixed-point integer micro-USD so every node computes the same price from the
           same event list. Routing selects best value <code className="font-mono text-meta">arrow_score × trust / effective_price</code>;
           nobody can buy routing weight. Bounds are clamp(floor, ceiling); an operator quote below the domain floor is raised

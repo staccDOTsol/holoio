@@ -65,11 +65,11 @@
     "variant",
     "node"
    ],
-   "price_micro_usd": 1140,
-   "raw_price_micro_usd": 1140,
+   "price_micro_usd": 1141,
+   "raw_price_micro_usd": 1141,
    "surges_bps": {
-    "global": 10147,
-    "base": 10197,
+    "global": 10148,
+    "base": 10198,
     "variant": 10300,
     "node": 10700
    }
@@ -79,13 +79,13 @@
    "use": [
     "node"
    ],
-   "price_micro_usd": 1194,
-   "raw_price_micro_usd": 1194,
+   "price_micro_usd": 1198,
+   "raw_price_micro_usd": 1198,
    "surges_bps": {
-    "global": 10141,
-    "base": 10186,
+    "global": 10142,
+    "base": 10187,
     "variant": 10267,
-    "node": 11255
+    "node": 11294
    }
   },
   {
@@ -93,13 +93,13 @@
    "use": [
     "variant"
    ],
-   "price_micro_usd": 1195,
-   "raw_price_micro_usd": 1195,
+   "price_micro_usd": 1200,
+   "raw_price_micro_usd": 1200,
    "surges_bps": {
-    "global": 10136,
-    "base": 10175,
-    "variant": 10538,
-    "node": 10996
+    "global": 10137,
+    "base": 10177,
+    "variant": 10545,
+    "node": 11027
    }
   },
   {
@@ -110,65 +110,65 @@
     "variant",
     "node"
    ],
-   "price_micro_usd": 1281,
-   "raw_price_micro_usd": 1281,
+   "price_micro_usd": 1292,
+   "raw_price_micro_usd": 1292,
    "surges_bps": {
-    "global": 10178,
-    "base": 10261,
-    "variant": 10752,
-    "node": 11404
+    "global": 10180,
+    "base": 10263,
+    "variant": 10772,
+    "node": 11477
    }
   }
  ],
  "decay": [
   {
    "t": 60,
-   "price_micro_usd": 1217,
+   "price_micro_usd": 1225,
    "surges_bps": {
-    "global": 10168,
-    "base": 10239,
-    "variant": 10632,
-    "node": 10993
+    "global": 10170,
+    "base": 10242,
+    "variant": 10649,
+    "node": 11045
    }
   },
   {
    "t": 90,
-   "price_micro_usd": 1135,
+   "price_micro_usd": 1140,
    "surges_bps": {
-    "global": 10150,
-    "base": 10201,
-    "variant": 10447,
-    "node": 10496
+    "global": 10151,
+    "base": 10203,
+    "variant": 10459,
+    "node": 10522
    }
   },
   {
    "t": 120,
-   "price_micro_usd": 1089,
+   "price_micro_usd": 1092,
    "surges_bps": {
-    "global": 10133,
-    "base": 10169,
-    "variant": 10316,
-    "node": 10248
+    "global": 10135,
+    "base": 10171,
+    "variant": 10325,
+    "node": 10261
    }
   },
   {
    "t": 180,
-   "price_micro_usd": 1045,
+   "price_micro_usd": 1046,
    "surges_bps": {
-    "global": 10106,
-    "base": 10119,
-    "variant": 10158,
-    "node": 10062
+    "global": 10107,
+    "base": 10121,
+    "variant": 10162,
+    "node": 10065
    }
   },
   {
    "t": 300,
    "price_micro_usd": 1017,
    "surges_bps": {
-    "global": 10066,
-    "base": 10059,
-    "variant": 10039,
-    "node": 10003
+    "global": 10067,
+    "base": 10060,
+    "variant": 10041,
+    "node": 10004
    }
   },
   {
@@ -176,7 +176,7 @@
    "price_micro_usd": 1003,
    "surges_bps": {
     "global": 10021,
-    "base": 10010,
+    "base": 10011,
     "variant": 10001,
     "node": 10000
    }
@@ -196,7 +196,7 @@
   "id": "qwen4/node-a/coding",
   "arrow_score": 0.91,
   "trust": 1.0,
-  "price_micro_usd": 1281
+  "price_micro_usd": 1292
  },
  "note": "Deterministic integer micro-USD; independent rates for global/base/variant/node; on-use bump, exponential decay, floor/ceiling clamp."
 }
