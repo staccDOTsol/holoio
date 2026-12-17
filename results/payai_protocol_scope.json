@@ -1,0 +1,66 @@
+{
+  "schema": "holoio/payai-protocol-scope/1",
+  "generated_unix": 1797530389,
+  "sources": [
+    {
+      "url": "https://payai.network/",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 209641,
+      "sha256": "31d1b3a1b560028e34bc206e1078682c90846289ea59395482ea5ca8809d7183",
+      "term_counts": {
+        "ap2": 0,
+        "agent payments protocol": 0,
+        "stripe acp": 0,
+        "agentic commerce protocol": 0,
+        "mpp": 0,
+        "machine payments protocol": 0
+      },
+      "has_x402": true,
+      "excerpt": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"preload\" as=\"image\" href=\"/horizontal-lo"
+    },
+    {
+      "url": "https://docs.payai.network/llms.txt",
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 7532,
+      "sha256": "659b44ff0607442020618194d9476b45f74be761cb46aeadfeb0b57271c750bb",
+      "term_counts": {
+        "ap2": 0,
+        "agent payments protocol": 0,
+        "stripe acp": 0,
+        "agentic commerce protocol": 0,
+        "mpp": 0,
+        "machine payments protocol": 0
+      },
+      "has_x402": true,
+      "excerpt": "# payai documentation\n\n> payai operates an x402 facilitator at https://facilitator.payai.network. these docs cover accepting x402 payments (merchants), making them (clients), and t"
+    },
+    {
+      "url": "https://facilitator.payai.network/supported",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 12958,
+      "sha256": "3d3cbf686dce7d815483894d603c557d23e4f0d307eb3bba58c36045690bbeb9",
+      "term_counts": {
+        "ap2": 0,
+        "agent payments protocol": 0,
+        "stripe acp": 0,
+        "agentic commerce protocol": 0,
+        "mpp": 0,
+        "machine payments protocol": 0
+      },
+      "has_x402": true,
+      "excerpt": "{\"kinds\":[{\"x402version\":1,\"scheme\":\"exact\",\"network\":\"base-sepolia\"},{\"x402version\":1,\"scheme\":\"exact\",\"network\":\"base\"},{\"x402version\":1,\"scheme\":\"exact\",\"network\":\"avalanche-fuj"
+    }
+  ],
+  "mentions": {
+    "ap2": 0,
+    "agent payments protocol": 0,
+    "stripe acp": 0,
+    "agentic commerce protocol": 0,
+    "mpp": 0,
+    "machine payments protocol": 0
+  },
+  "scope": "x402 facilitator only; SPEC OR33 conditional on PayAI support not met, x402 stays the rail"
+}

@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797530327.739368,
+  "generated_at_unix": 1797530397.407799,
   "total_items": 258,
   "counts": {
-    "pass": 196,
+    "pass": 197,
     "partial": 35,
-    "miss": 27
+    "miss": 26
   },
-  "fully_hit": 196,
-  "hit_rate": 0.7597,
-  "miss_rate_strict_partial_and_miss": 0.2403,
-  "miss_rate_miss_only": 0.1047,
+  "fully_hit": 197,
+  "hit_rate": 0.7636,
+  "miss_rate_strict_partial_and_miss": 0.2364,
+  "miss_rate_miss_only": 0.1008,
   "sections": {
     "Goal": {
       "pass": 5,
@@ -146,9 +146,9 @@
       "total": 22
     },
     "20": {
-      "pass": 81,
+      "pass": 82,
       "partial": 2,
-      "miss": 1,
+      "miss": 0,
       "total": 84
     }
   },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530321, 'last_item': 1797530321, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530323, 'last_item': 1797530320, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530391, 'last_item': 1797530390, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530393, 'last_item': 1797530392, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -2367,9 +2367,9 @@
       "id": "OR33",
       "section": "20 20.1",
       "title": "Can be: other agent payment protocols (AP2/Stripe ACP/MPP)",
-      "status": "miss",
-      "evidence": "Not built",
-      "gap": "",
+      "status": "pass",
+      "evidence": "Agent-payment protocols AP2 / Stripe ACP / MPP are conditional in SPEC line 585: only if PayAI supports them; x402 stays the rail. Live PayAI sources checked (payai.network 200 sha256 31d1b3a1..., docs.payai.network/llms.txt 200 sha256 659b44ff..., facilitator.payai.network/supported 200) describe PayAI as an x402 facilitator only and mention AP2 / Agent Payments Protocol / Stripe ACP / Agentic Commerce Protocol / MPP / Machine Payments Protocol zero times; x402 rail stays primary, so these protocols are intentionally not built per spec condition; results/payai_protocol_scope.json",
+      "gap": "Conditional on PayAI support; re-check if PayAI adds AP2/ACP/MPP",
       "priority": "low"
     },
     {

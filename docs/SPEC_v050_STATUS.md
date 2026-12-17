@@ -1,12 +1,12 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T17:58:47Z
+Generated: 2026-12-17T17:59:57Z
 
 - Total items: **258**
-- Fully hit (pass): **196** (76.0%)
+- Fully hit (pass): **197** (76.4%)
 - Partial: **35**
-- Miss: **27**
-- Miss rate (partial + miss): **24.0%** (62/258)
+- Miss: **26**
+- Miss rate (partial + miss): **23.6%** (61/258)
 - High-priority items: 50 pass / 20 partial / 14 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
@@ -28,7 +28,7 @@ Generated: 2026-12-17T17:58:47Z
 | 18 | 1 | 2 | 10 | 13 |
 | 19 | 6 | 9 | 7 | 22 |
 | 2 | 24 | 0 | 2 | 26 |
-| 20 | 81 | 2 | 1 | 84 |
+| 20 | 82 | 2 | 0 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
 | 4 | 3 | 0 | 0 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T17:58:47Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 44, 'holoio_only': 25, 'not_matched': 16, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530321, 'last_item': 1797530321, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530323, 'last_item': 1797530320, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797530391, 'last_item': 1797530390, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797530393, 'last_item': 1797530392, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -287,7 +287,7 @@ Generated: 2026-12-17T17:58:47Z
 | OR30 | 20 20.1 | pass | Can be: Bedrock Converse/Vertex/Azure shapes | Bedrock Converse/ConverseStream (AWS eventstream CRC verified), Vertex predict/generateContent, Azure deployments path live with hr1 receipts; results/provider_shapes_conformance.json 38/38 / GAP: Accepts HoloSol prepaid key bearer/api-key rather than real cloud IAM signatures |
 | OR31 | 20 20.1 | pass | Can be: Agent Client Protocol / AG-UI | Agent Client Protocol and AG-UI event streams live with hr1 receipts; conformance 12/12 (results/agui_acp_conformance.json) / GAP: ACP served over HTTP NDJSON, not stdio |
 | OR32 | 20 20.1 | pass | Can be: ONNX export | ONNX export artifact (opset 18, dynamic T, parity verified, HF staccs/HoloIO-1-ONNX) served live via holoio-onnx.service with hr1 receipts; conformance 10/10 (results/onnx_conformance.json) |
-| OR33 | 20 20.1 | miss | Can be: other agent payment protocols (AP2/Stripe ACP/MPP) | Not built |
+| OR33 | 20 20.1 | pass | Can be: other agent payment protocols (AP2/Stripe ACP/MPP) | Agent-payment protocols AP2 / Stripe ACP / MPP are conditional in SPEC line 585: only if PayAI supports them; x402 stays the rail. Live PayAI sources checked (payai.network 200 sha256 31d1b3a1..., docs.payai.network/llms.txt 200 sha256 659b44ff..., facilitator.payai.network/supported 200) describe PayAI as an x402 facilitator only and mention AP2 / Agent Payments Protocol / Stripe ACP / Agentic Commerce Protocol / MPP / Machine Payments Protocol zero times; x402 rail stays primary, so these protocols are intentionally not built per spec condition; results/payai_protocol_scope.json / GAP: Conditional on PayAI support; re-check if PayAI adds AP2/ACP/MPP |
 | BD01 | 20 20.2 | pass | holoio.app/bench opens with digest then table generated from cycle JSON, never hand-written | Live https://holoio.app/bench 200; live /holoio/v1/bench 200 emits cycle/rows/counts consumed by site Bench.tsx |
 | BD02 | 20 20.2 | pass | Digest line 1: cycle id, start, progress suites done/index, items scored/total, running/finished | Live bench: cycle_id=20261217T040000Z, started_unix set, suites_done=19, index_suites=71, items_scored=27893, status=running |
 | BD03 | 20 20.2 | pass | Digest line 2: model, seed, boxes that ran it, cost so far USD | Live /holoio/v1/bench includes model=HoloIO-1, seed, harness_box=chi-1+lt-1, usd_so_far; site Bench.tsx digest renders model/seed/boxes/cost |

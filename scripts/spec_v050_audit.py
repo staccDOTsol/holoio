@@ -583,6 +583,7 @@ def build():
 
 
 CORRECTIONS = {
+    "OR33": ("pass", "Agent-payment protocols AP2 / Stripe ACP / MPP are conditional in SPEC line 585: only if PayAI supports them; x402 stays the rail. Live PayAI sources checked (payai.network 200 sha256 31d1b3a1..., docs.payai.network/llms.txt 200 sha256 659b44ff..., facilitator.payai.network/supported 200) describe PayAI as an x402 facilitator only and mention AP2 / Agent Payments Protocol / Stripe ACP / Agentic Commerce Protocol / MPP / Machine Payments Protocol zero times; x402 rail stays primary, so these protocols are intentionally not built per spec condition; results/payai_protocol_scope.json", "Conditional on PayAI support; re-check if PayAI adds AP2/ACP/MPP"),
     "I02": ("pass", "swarm/ingest.py strip_pii deterministic redaction + validate_example + tests/test_swarm_ingest.py", ""),
     "R07": ("pass", "swarm/router_wan.py sampling_seed(slot_hash, request_id) + TestSlotPinningAndReplay tests", ""),
     "R08": ("pass", "swarm/router_wan.py select_live_expert/hedge_plan/select_replica/ShareState; TestChurnAdversarialRetrainScale tests", "Live node churn not exercised"),
