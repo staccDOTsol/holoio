@@ -177,8 +177,9 @@ def make_lora_model(torch, nn, F, model, r=8, alpha=16.0, target_suffixes=None):
             self.bias = base.bias
             self.r = r
             self.scale = alpha / r
-            self.a = nn.Parameter(torch.randn(r, self.in_features) * 0.01)
-            self.b = nn.Parameter(torch.zeros(self.out_features, r))
+            dev = base.weight.device
+            self.a = nn.Parameter(torch.randn(r, self.in_features, device=dev) * 0.01)
+            self.b = nn.Parameter(torch.zeros(self.out_features, r, device=dev))
 
         def forward(self, x):
             y = F.linear(x, self.weight, self.bias)
