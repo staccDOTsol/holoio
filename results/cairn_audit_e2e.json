@@ -1,0 +1,491 @@
+{
+  "schema": "holoio/cairn-audit-e2e/1",
+  "generated_at_unix": 1797500237,
+  "public": "https://rpc.holosol.xyz",
+  "engine_version": "0.2.1",
+  "checks": {
+    "openapi_live": true,
+    "openapi_all_expected_routes": true,
+    "cairn_ui_html_served": true,
+    "settings_get": true,
+    "settings_put_roundtrip": true,
+    "settings_put_rejects_below_min": true,
+    "project_create_201": true,
+    "project_create_origin_goal_hint": true,
+    "project_list_includes_new": true,
+    "project_get_detail": true,
+    "hint_create_201": true,
+    "project_detail_hints": true,
+    "project_title_update": true,
+    "project_status_stop": true,
+    "stopped_project_rejects_intent_403": true,
+    "project_status_active": true,
+    "project_status_invalid_422": true,
+    "intent_create_201": true,
+    "intent_heartbeat_claims": "2026-12-17T09:37:27Z",
+    "intent_heartbeat_conflict_409": true,
+    "intent_release_wrong_worker_409": true,
+    "intent_release_clears_worker": true,
+    "intent_reclaim_by_heartbeat": true,
+    "intent_conclude_creates_fact": "2026-12-17T09:37:29Z",
+    "intent_conclude_twice_409": true,
+    "intent_release_concluded_409": true,
+    "intent_create_preclaimed_201": true,
+    "intent_conclude_preclaimed": true,
+    "reason_claim": true,
+    "reason_claim_conflict_409": true,
+    "reason_heartbeat": true,
+    "reason_heartbeat_wrong_worker_409": true,
+    "reason_release_clears": true,
+    "reason_release_idempotent": true,
+    "validation_empty_title_422": true,
+    "validation_missing_goal_422": true,
+    "error_unknown_project_404": true,
+    "error_get_unknown_project_404": true,
+    "error_intent_from_goal_400": true,
+    "error_intent_missing_fact_404": true,
+    "error_intent_worker_mismatch_400": true,
+    "validation_empty_intent_description_422": true,
+    "error_unknown_intent_404": true,
+    "validation_empty_hint_creator_422": true,
+    "export_yaml_valid": true,
+    "export_timeline": true,
+    "export_bad_format_400": true,
+    "project_complete": true,
+    "project_status_completed": true,
+    "completed_status_change_409": true,
+    "completed_project_rejects_intent_403": true,
+    "completed_project_hint_allowed_201": true,
+    "project_reopen": true,
+    "project_recomplete": true,
+    "final_project_detail_completed": true,
+    "project_delete_204": true,
+    "project_deleted_404": true,
+    "project_deleted_export_404": true,
+    "protocol_distinct_worker_verifier_keys": true,
+    "protocol_claim_accepted": true,
+    "protocol_result_accepted": true,
+    "protocol_verify_accepted": true,
+    "protocol_tamper_rejected_400": true,
+    "protocol_insufficient_pow_rejected_400": true,
+    "protocol_state_verified_unconfirmed": true,
+    "protocol_task_filter_lists_three_posts": true,
+    "anchor_root_matches_store": true,
+    "solana_memo_anchor_confirmed": true,
+    "cli_sdk_state_parity": true,
+    "cli_sdk_engine_projects_parity": true,
+    "cli_verify_post_ok": true,
+    "public_matches_lt1_control": true,
+    "chi1_replica_matches_lt1": true
+  },
+  "checks_true": 73,
+  "checks_total": 73,
+  "all_checks_true": true,
+  "evidence": {
+    "openapi": {
+      "status": 200,
+      "version": "0.2.1",
+      "route_count": 19,
+      "missing_routes": []
+    },
+    "project_id": "proj_003",
+    "create_project": {
+      "status": 201,
+      "project": {
+        "id": "proj_003",
+        "title": "HoloIO Cairn E2E Audit 1797500237",
+        "status": "active",
+        "bootstrap_enabled": true,
+        "created_at": "2026-12-17T09:37:21Z",
+        "reason": null
+      },
+      "facts": [
+        {
+          "id": "origin",
+          "description": "Audit origin fact: scratch project for live API audit."
+        },
+        {
+          "id": "goal",
+          "description": "Audit goal fact: every scratch route exercised then deleted."
+        }
+      ],
+      "hints": [
+        {
+          "id": "h001",
+          "content": "Inline hint at creation.",
+          "creator": "auditor",
+          "created_at": "2026-12-17T09:37:21Z"
+        }
+      ]
+    },
+    "intent_1": {
+      "status": 201,
+      "intent": {
+        "id": "i001",
+        "from": [
+          "origin"
+        ],
+        "to": null,
+        "description": "Derive first audited fact.",
+        "creator": "worker-a",
+        "worker": null,
+        "last_heartbeat_at": null,
+        "created_at": "2026-12-17T09:37:26Z",
+        "concluded_at": null
+      }
+    },
+    "conclude_1": {
+      "status": 201,
+      "response": {
+        "fact": {
+          "id": "f001",
+          "description": "Fact f001: first audited derived fact."
+        },
+        "intent": {
+          "id": "i001",
+          "from": [
+            "origin"
+          ],
+          "to": "f001",
+          "description": "Derive first audited fact.",
+          "creator": "worker-a",
+          "worker": "worker-a",
+          "last_heartbeat_at": "2026-12-17T09:37:29Z",
+          "created_at": "2026-12-17T09:37:26Z",
+          "concluded_at": "2026-12-17T09:37:29Z"
+        }
+      }
+    },
+    "complete": {
+      "status": 200,
+      "response": {
+        "id": "i003",
+        "from": [
+          "f001",
+          "f002"
+        ],
+        "to": "goal",
+        "description": "Audit completion: goal reached.",
+        "creator": "worker-a",
+        "worker": "worker-a",
+        "last_heartbeat_at": "2026-12-17T09:37:41Z",
+        "created_at": "2026-12-17T09:37:41Z",
+        "concluded_at": "2026-12-17T09:37:41Z"
+      }
+    },
+    "reopen": {
+      "status": 200,
+      "response": {
+        "project": {
+          "id": "proj_003",
+          "title": "HoloIO Cairn E2E Audit 1797500237 renamed",
+          "status": "active",
+          "bootstrap_enabled": true,
+          "created_at": "2026-12-17T09:37:21Z",
+          "reason": null
+        },
+        "fact": {
+          "id": "f003",
+          "description": "External feedback fact."
+        },
+        "intent": {
+          "id": "i004",
+          "from": [
+            "f001",
+            "f002"
+          ],
+          "to": "f003",
+          "description": "external_feedback",
+          "creator": "verifier-b",
+          "worker": "verifier-b",
+          "last_heartbeat_at": "2026-12-17T09:37:44Z",
+          "created_at": "2026-12-17T09:37:44Z",
+          "concluded_at": "2026-12-17T09:37:44Z"
+        }
+      }
+    },
+    "protocol_submissions": [
+      {
+        "kind": "claim",
+        "status": 200,
+        "ok": true,
+        "post_hash": "9c74ba280366445f22786ee311c833b5fa828b65110d2437e8517796007fdcc0",
+        "cairn_hash": "aa806070e00dbe7c4a6ec44a83dd98966d47657cac15cc09a6d62c2d597f283f",
+        "task_status": "claimed",
+        "task_state": {
+          "authors": [
+            "a926a9670f2cfba0f042c3c0c215454be7740abc7136270aa85c750d4aad7343"
+          ],
+          "bonds": 0,
+          "canonical": false,
+          "claims": 1,
+          "handoffs": 0,
+          "latest_slot": 482557856,
+          "note": "API-derived from signed qwg/cairn/1 posts; canonical requires k distinct staked verifiers (not yet configured)",
+          "posts": [
+            "9c74ba280366445f22786ee311c833b5fa828b65110d2437e8517796007fdcc0"
+          ],
+          "results": 0,
+          "retracts": 0,
+          "status": "claimed",
+          "task": "6af2e22326a8f5b5e4eb31e5c2cb814b5ef276c2e501901b3b64c89bc124fe94",
+          "verifiers": [],
+          "verifies": 0
+        }
+      },
+      {
+        "kind": "result",
+        "status": 200,
+        "ok": true,
+        "post_hash": "fc426ec889097df92ed8cc04d9760988e9d1329f83f13c5993208d19b38ea513",
+        "cairn_hash": "0610a872c8683bd3096d136a1d9ad0ae38bfdcfe3ea39f61b2ad48c8699f1335",
+        "task_status": "result_submitted",
+        "task_state": {
+          "authors": [
+            "a926a9670f2cfba0f042c3c0c215454be7740abc7136270aa85c750d4aad7343"
+          ],
+          "bonds": 0,
+          "canonical": false,
+          "claims": 1,
+          "handoffs": 0,
+          "latest_slot": 482557856,
+          "note": "API-derived from signed qwg/cairn/1 posts; canonical requires k distinct staked verifiers (not yet configured)",
+          "posts": [
+            "9c74ba280366445f22786ee311c833b5fa828b65110d2437e8517796007fdcc0",
+            "fc426ec889097df92ed8cc04d9760988e9d1329f83f13c5993208d19b38ea513"
+          ],
+          "results": 1,
+          "retracts": 0,
+          "status": "result_submitted",
+          "task": "6af2e22326a8f5b5e4eb31e5c2cb814b5ef276c2e501901b3b64c89bc124fe94",
+          "verifiers": [],
+          "verifies": 0
+        }
+      },
+      {
+        "kind": "verify",
+        "status": 200,
+        "ok": true,
+        "post_hash": "afc6eb227157de15248d576f431ac4c5999e8aa7fd53ff83792b2f42a9d556b4",
+        "cairn_hash": "86349e4397baa282c875e35b901f77ca083c90bc7f133d113bb8248fedd75342",
+        "task_status": "verified_unconfirmed",
+        "task_state": {
+          "authors": [
+            "a926a9670f2cfba0f042c3c0c215454be7740abc7136270aa85c750d4aad7343",
+            "4b3d6c25e7946cb3f4a4472b14d949baf19fee0aa8948039ae56f89006424fad"
+          ],
+          "bonds": 0,
+          "canonical": false,
+          "claims": 1,
+          "handoffs": 0,
+          "latest_slot": 482557856,
+          "note": "API-derived from signed qwg/cairn/1 posts; canonical requires k distinct staked verifiers (not yet configured)",
+          "posts": [
+            "9c74ba280366445f22786ee311c833b5fa828b65110d2437e8517796007fdcc0",
+            "fc426ec889097df92ed8cc04d9760988e9d1329f83f13c5993208d19b38ea513",
+            "afc6eb227157de15248d576f431ac4c5999e8aa7fd53ff83792b2f42a9d556b4"
+          ],
+          "results": 1,
+          "retracts": 0,
+          "status": "verified_unconfirmed",
+          "task": "6af2e22326a8f5b5e4eb31e5c2cb814b5ef276c2e501901b3b64c89bc124fe94",
+          "verifiers": [
+            "4b3d6c25e7946cb3f4a4472b14d949baf19fee0aa8948039ae56f89006424fad"
+          ],
+          "verifies": 1
+        }
+      }
+    ],
+    "protocol_tamper": {
+      "status": 400,
+      "response": {
+        "error": "SignatureError: post signature does not verify",
+        "ok": false
+      }
+    },
+    "protocol_pow_reject": {
+      "status": 400,
+      "response": {
+        "error": "PowError: post needs 12 leading zero bits",
+        "ok": false
+      }
+    },
+    "protocol_task_state": {
+      "authors": [
+        "a926a9670f2cfba0f042c3c0c215454be7740abc7136270aa85c750d4aad7343",
+        "4b3d6c25e7946cb3f4a4472b14d949baf19fee0aa8948039ae56f89006424fad"
+      ],
+      "bonds": 0,
+      "canonical": false,
+      "claims": 1,
+      "handoffs": 0,
+      "latest_slot": 482557856,
+      "note": "API-derived from signed qwg/cairn/1 posts; canonical requires k distinct staked verifiers (not yet configured)",
+      "posts": [
+        "9c74ba280366445f22786ee311c833b5fa828b65110d2437e8517796007fdcc0",
+        "fc426ec889097df92ed8cc04d9760988e9d1329f83f13c5993208d19b38ea513",
+        "afc6eb227157de15248d576f431ac4c5999e8aa7fd53ff83792b2f42a9d556b4"
+      ],
+      "results": 1,
+      "retracts": 0,
+      "status": "verified_unconfirmed",
+      "task": "6af2e22326a8f5b5e4eb31e5c2cb814b5ef276c2e501901b3b64c89bc124fe94",
+      "verifiers": [
+        "4b3d6c25e7946cb3f4a4472b14d949baf19fee0aa8948039ae56f89006424fad"
+      ],
+      "verifies": 1
+    },
+    "protocol_task_posts": {
+      "status": 200,
+      "count": 3
+    },
+    "protocol_anchor": {
+      "anchor_response": {
+        "anchor_window_slots": 150,
+        "generated_unix": 1797500271,
+        "merkle_root": "4815552bf50e439b57a30412634b3750a43a2c6cc33e47a071ee74b4baa5b4ce",
+        "note": "submit root in Solana memo for finality",
+        "posts": 11,
+        "schema": "holoio/cairn-anchor/1"
+      },
+      "store_post_count": 11,
+      "recomputed_root": "4815552bf50e439b57a30412634b3750a43a2c6cc33e47a071ee74b4baa5b4ce",
+      "full_store_hash_list": true
+    },
+    "solana_anchor": {
+      "keypair": "player-1",
+      "address": "AZ5b8mPju2MFNbY1SKXXHfVxKpqNjMoZCRMSq2bAEsLe",
+      "memo": "holoio-cairn-audit:v1:root:4815552bf50e439b57a30412634b3750a43a2c6cc33e47a071ee74b4baa5b4ce:task:6af2e22326a8f5b5e4eb31e5c2cb814b5ef276c2e501901b3b64c89bc124fe94:posts:11",
+      "ok": true,
+      "signature": "N6B2y4mUhbQzS1Qt1QAwTzEesvhmoQKVSjTxjVj1w1vGkPUfW2oks39bLdtPRpDeT2ywvKR27fnsRKkQWBK8xK7",
+      "slot": 482557882,
+      "memo_on_chain": "holoio-cairn-audit:v1:root:4815552bf50e439b57a30412634b3750a43a2c6cc33e47a071ee74b4baa5b4ce:task:6af2e22326a8f5b5e4eb31e5c2cb814b5ef276c2e501901b3b64c89bc124fe94:posts:11",
+      "rpc": "https://api.mainnet-beta.solana.com",
+      "confirmations": null,
+      "memo_matches": true
+    },
+    "protocol_keys": {
+      "worker_pubkey": "a926a9670f2cfba0f042c3c0c215454be7740abc7136270aa85c750d4aad7343",
+      "verifier_pubkey": "4b3d6c25e7946cb3f4a4472b14d949baf19fee0aa8948039ae56f89006424fad",
+      "task_hash": "6af2e22326a8f5b5e4eb31e5c2cb814b5ef276c2e501901b3b64c89bc124fe94",
+      "body_hash": "f0d4a1c06fc895904bc3821fa4d06b7e96bfeaf1611bef8b35fdaca9f926cb72",
+      "slot": 482557856,
+      "post_hashes": [
+        "9c74ba280366445f22786ee311c833b5fa828b65110d2437e8517796007fdcc0",
+        "fc426ec889097df92ed8cc04d9760988e9d1329f83f13c5993208d19b38ea513",
+        "afc6eb227157de15248d576f431ac4c5999e8aa7fd53ff83792b2f42a9d556b4"
+      ],
+      "cairn_hashes": [
+        "aa806070e00dbe7c4a6ec44a83dd98966d47657cac15cc09a6d62c2d597f283f",
+        "0610a872c8683bd3096d136a1d9ad0ae38bfdcfe3ea39f61b2ad48c8699f1335",
+        "86349e4397baa282c875e35b901f77ca083c90bc7f133d113bb8248fedd75342"
+      ]
+    },
+    "replica_sync": {
+      "cairn_server": "active",
+      "db_changed": true,
+      "db_sha256": "a6706136983f3199",
+      "elapsed_ms": 8413,
+      "ok": true,
+      "schema": "holoio/cairn-replica-sync/1",
+      "source": "root@84.32.151.122",
+      "store_changed": true,
+      "store_sha256": "56ff608f16d05e6f",
+      "unix": 1797500279
+    },
+    "nodes": {
+      "lt-1": {
+        "ip": "84.32.151.122",
+        "role": "control (public DNS target)",
+        "public_dns_match": true,
+        "projects": [
+          "proj_001"
+        ],
+        "project_counts": {
+          "proj_001": [
+            2,
+            1,
+            1,
+            "active"
+          ]
+        },
+        "cairn_post_count": 11,
+        "cairn_task_count": 4,
+        "cairn_task_statuses": {
+          "67f9e71b65cabd7413a5ccae125d19d5a1192d43254bcb552ba1562f81db5ce9": "verified_unconfirmed",
+          "6af2e22326a8f5b5e4eb31e5c2cb814b5ef276c2e501901b3b64c89bc124fe94": "verified_unconfirmed",
+          "758950815898fb8fc9bbe7d373cf06f05b35337aabcde51077db29578748d9d8": "result_submitted",
+          "cacc1411a9136b5746de6190728d616acc254a0ff47ea2a9d83264293b3e4211": "verified_unconfirmed"
+        },
+        "anchor_root": "4815552bf50e439b57a30412634b3750a43a2c6cc33e47a071ee74b4baa5b4ce",
+        "running_services": [
+          "cairn-server.service",
+          "holowire-registry.service"
+        ],
+        "dispatcher_running": false
+      },
+      "chi-1": {
+        "ip": "185.8.107.229",
+        "role": "standby pull-replica",
+        "public_dns_match": false,
+        "projects": [
+          "proj_001"
+        ],
+        "project_counts": {
+          "proj_001": [
+            2,
+            1,
+            1,
+            "active"
+          ]
+        },
+        "cairn_post_count": 11,
+        "cairn_task_count": 4,
+        "cairn_task_statuses": {
+          "67f9e71b65cabd7413a5ccae125d19d5a1192d43254bcb552ba1562f81db5ce9": "verified_unconfirmed",
+          "6af2e22326a8f5b5e4eb31e5c2cb814b5ef276c2e501901b3b64c89bc124fe94": "verified_unconfirmed",
+          "758950815898fb8fc9bbe7d373cf06f05b35337aabcde51077db29578748d9d8": "result_submitted",
+          "cacc1411a9136b5746de6190728d616acc254a0ff47ea2a9d83264293b3e4211": "verified_unconfirmed"
+        },
+        "anchor_root": "4815552bf50e439b57a30412634b3750a43a2c6cc33e47a071ee74b4baa5b4ce",
+        "running_services": [
+          "cairn-server.service",
+          "holowire-registry.service"
+        ],
+        "dispatcher_running": false
+      }
+    },
+    "public_view": {
+      "projects": [
+        "proj_001"
+      ],
+      "project_counts": {
+        "proj_001": [
+          2,
+          1,
+          1,
+          "active"
+        ]
+      },
+      "cairn_post_count": 11,
+      "cairn_task_count": 4,
+      "cairn_task_statuses": {
+        "67f9e71b65cabd7413a5ccae125d19d5a1192d43254bcb552ba1562f81db5ce9": "verified_unconfirmed",
+        "6af2e22326a8f5b5e4eb31e5c2cb814b5ef276c2e501901b3b64c89bc124fe94": "verified_unconfirmed",
+        "758950815898fb8fc9bbe7d373cf06f05b35337aabcde51077db29578748d9d8": "result_submitted",
+        "cacc1411a9136b5746de6190728d616acc254a0ff47ea2a9d83264293b3e4211": "verified_unconfirmed"
+      },
+      "anchor_root": "4815552bf50e439b57a30412634b3750a43a2c6cc33e47a071ee74b4baa5b4ce"
+    },
+    "dispatcher_running_anywhere": false,
+    "findings": [
+      "Engine write routes are public/unauthenticated by design (permissionless blackboard); no rate limit in front of /cairn.",
+      "Single-writer deployment: public DNS points at lt-1; chi-1 is a standby pull-replica synced by cron (cairn_replica_sync.py); not consensus, standby writes are overwritten on next sync.",
+      "No Cairn dispatcher/worker loop is deployed on lt-1 or chi-1; workers are external clients of the fact-graph API."
+    ]
+  },
+  "honest_limits": [
+    "Self-run first-party audit; canonical=false. Protocol cairn state is API-derived and not canonical until k distinct staked outside verifiers are configured.",
+    "Scratch project is created and deleted inside this audit; live proj_001 is read-only untouched."
+  ]
+}
