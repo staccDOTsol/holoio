@@ -1,13 +1,13 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T15:00:02Z
+Generated: 2026-12-17T15:00:18Z
 
 - Total items: **258**
-- Fully hit (pass): **184** (71.3%)
+- Fully hit (pass): **185** (71.7%)
 - Partial: **41**
-- Miss: **33**
-- Miss rate (partial + miss): **28.7%** (74/258)
-- High-priority items: 45 pass / 22 partial / 17 miss
+- Miss: **32**
+- Miss rate (partial + miss): **28.3%** (73/258)
+- High-priority items: 46 pass / 22 partial / 16 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
 ## By section
@@ -22,7 +22,7 @@ Generated: 2026-12-17T15:00:02Z
 | 12 | 6 | 3 | 0 | 9 |
 | 13 | 3 | 5 | 0 | 8 |
 | 14 | 4 | 2 | 0 | 6 |
-| 15 | 5 | 1 | 1 | 7 |
+| 15 | 6 | 1 | 0 | 7 |
 | 16 | 7 | 0 | 0 | 7 |
 | 17 | 3 | 0 | 0 | 3 |
 | 18 | 1 | 2 | 10 | 13 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T15:00:02Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=85, rows=85, counts={'harness_pending': 44, 'holoio_only': 25, 'not_matched': 16, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797519597, 'last_item': 1797519597, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797519598, 'last_item': 1797519598, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797519613, 'last_item': 1797519613, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797519614, 'last_item': 1797519612, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | pass | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json dated entries incl live snapshot + holo/cairn/1 post (results/bench_index_cairn.json); Epoch AI benchmarks page and HF benchmark dataset search both fetched HTTP 200 (results/bench_index_source_check.json) |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -170,7 +170,7 @@ Generated: 2026-12-17T15:00:02Z
 | D04 | 15.4 | pass | Live item 4: offline simulations never count toward live checklist | results/deployment_checklist.json item_4_offline_sims_excluded true |
 | D05 | 15.5 | pass | Live item 5: HF cards and GitHub repo pushed after every gate change so public record matches gate file | results/hf_evidence_sync.json: 5 evidence files uploaded to staccs/HoloIO-1, HoloIO-2, HoloIO-3, HoloIO-4 and staccs/holoio-cairns (25/25 ok), GitHub pushed at fd0686a |
 | D06 | 15.6 | partial | No operator side: every role (gateway, anchorer, cairn relay, vault crank, verifier, auditor) permissionless; two RPC witnesses not both party; day-one only Stacc keys is fact not role | Permissions: registry accepts any signed cairn, any anchorer; day one only Stacc keys active; live audits first-party auditor; no vault crank/outside verifier / GAP: All live roles effectively Stacc-operated; no outside verifier |
-| D07 | 15.1 | miss | Routed call receipt (after 2.9 ships) adds manifest, f version, seed and trace root | HoloIO-1 live receipt has model/input/output/body/slot/f but no manifest/seed/trace_root; aichat receipts HMAC no trace / GAP: Routed receipt fields missing live |
+| D07 | 15.1 | pass | Routed call receipt (after 2.9 ships) adds manifest, f version, seed and trace root | Routed-call receipts carry manifest slot, f version, seed and trace root live: make_receipt_header embeds manifest_slot (live registry manifest slot 482468394), f_version/f holo-f/1, seed (request seed e.g. 8601 or deterministic default int(input_sha[:8],16)), and trace_root = sha256(canonical{f,input_sha,manifest_slot,model_sha,output_sha,seed,slot}) signed in hr1 Ed25519 receipt; per-request billing/seed state reset at start of every GET/POST/DELETE handler; verified live on /v1/chat/completions seed=8601 and /v1/embeddings default seed with trace root recomputed from receipt fields; results/d07_receipt_fields_conformance.json 4/4 true / GAP: trace_root commits adapter/upstream receipt fields and slot, not a staked 2.9 multi-hop router trace (2.9 live router still pending R26) |
 | X01 | 16 | pass | Complexity pass table and five scaling fixes documented with costs | SPEC.md §16 table; results/complexity_bench.json 46/46 |
 | X02 | 16.1 | pass | Fix 1: global hop uses pooled layer-0 embeddings/family centroids O(sqrt(E)d), clients don't run base model/hold all prototypes | swarm/global_hop_trace.py + results/complexity_bench.json E10/100/1000 centroid bytes sqrt scaling |
 | X03 | 16.2 | pass | Fix 2: per-token trace Merkle root O(1) in receipt, audit opens O(log(T*L)) paths; T=1024 | swarm/router_wan.py/router_trace_hash + tests; complexity_bench trace checks |

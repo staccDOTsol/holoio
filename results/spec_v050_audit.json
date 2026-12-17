@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797519602.5003,
+  "generated_at_unix": 1797519618.0488,
   "total_items": 258,
   "counts": {
-    "pass": 184,
+    "pass": 185,
     "partial": 41,
-    "miss": 33
+    "miss": 32
   },
-  "fully_hit": 184,
-  "hit_rate": 0.7132,
-  "miss_rate_strict_partial_and_miss": 0.2868,
-  "miss_rate_miss_only": 0.1279,
+  "fully_hit": 185,
+  "hit_rate": 0.7171,
+  "miss_rate_strict_partial_and_miss": 0.2829,
+  "miss_rate_miss_only": 0.124,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -116,9 +116,9 @@
       "total": 6
     },
     "15": {
-      "pass": 5,
+      "pass": 6,
       "partial": 1,
-      "miss": 1,
+      "miss": 0,
       "total": 7
     },
     "16": {
@@ -153,9 +153,9 @@
     }
   },
   "high_priority": {
-    "pass": 45,
+    "pass": 46,
     "partial": 22,
-    "miss": 17
+    "miss": 16
   },
   "items": [
     {
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797519597, 'last_item': 1797519597, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797519598, 'last_item': 1797519598, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797519613, 'last_item': 1797519613, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797519614, 'last_item': 1797519612, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1314,9 +1314,9 @@
       "id": "D07",
       "section": "15.1",
       "title": "Routed call receipt (after 2.9 ships) adds manifest, f version, seed and trace root",
-      "status": "miss",
-      "evidence": "HoloIO-1 live receipt has model/input/output/body/slot/f but no manifest/seed/trace_root; aichat receipts HMAC no trace",
-      "gap": "Routed receipt fields missing live",
+      "status": "pass",
+      "evidence": "Routed-call receipts carry manifest slot, f version, seed and trace root live: make_receipt_header embeds manifest_slot (live registry manifest slot 482468394), f_version/f holo-f/1, seed (request seed e.g. 8601 or deterministic default int(input_sha[:8],16)), and trace_root = sha256(canonical{f,input_sha,manifest_slot,model_sha,output_sha,seed,slot}) signed in hr1 Ed25519 receipt; per-request billing/seed state reset at start of every GET/POST/DELETE handler; verified live on /v1/chat/completions seed=8601 and /v1/embeddings default seed with trace root recomputed from receipt fields; results/d07_receipt_fields_conformance.json 4/4 true",
+      "gap": "trace_root commits adapter/upstream receipt fields and slot, not a staked 2.9 multi-hop router trace (2.9 live router still pending R26)",
       "priority": "high"
     },
     {
