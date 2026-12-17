@@ -151,3 +151,9 @@ Service `holoio-sign-proxy.service` on lt-1 and chi-1 (`scripts/holoio_sign_prox
 - Non-SSE 200 responses from cairn-server (127.0.0.1:17426) and holo-gw bench (127.0.0.1:8080) get `X-Holo-Receipt` hr1 Ed25519 over exact body bytes with live finalized slot.
 - Unbounded SSE streams (`/holoio/v1/bench/events`, `/cairn/runs/{id}/stream`) pass through live without buffering and therefore have no receipt.
 - Conformance: results/all_success_receipts_conformance.json 25/25 (cairn openapi/projects/runs stats/settings, bench/cycles/series/cycle detail, registry GETs, WebRTC health, adapter utility routes). OR01 remains partial only for the unbounded pass-through SSE streams and Ollama NDJSON header-only receipts.
+
+## Stream receipts and signing proxy completion
+
+- Ollama NDJSON streams (`/api/chat`, `/api/generate`) append a final receipt JSON line (ChatResponse-compatible fields plus `type:receipt`, `schema:holoio/sse-receipt/1`, hr1 over preceding transcript, header re-signed over full body); official ollama SDK streaming works (returns extra final empty chunk).
+- Unbounded pass-through SSE streams via holoio-sign-proxy (`/holoio/v1/bench/events`, `/cairn/runs/{id}/stream`) emit chained `data: {"type":"receipt","schema":"holoio/sse-receipt/1",...}` events at each upstream event boundary and final EOF, signing cumulative upstream bytes (`upstream_bytes`, `transcript_sha256`, hr1 receipt).
+- Evidence: results/sse_receipt_conformance.json 15/15 (12 adapter SSE + 2 NDJSON + pass-through bench events receipt verification), results/all_success_receipts_conformance.json 25/25.

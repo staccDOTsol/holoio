@@ -119,13 +119,33 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header(k, v)
             self.send_header("Connection", "close")
             self.end_headers()
+            upstream = bytearray()
+            seq = 0
+            def _emit_receipt(final: bool = False):
+                nonlocal seq
+                try:
+                    key, kid = _key()
+                    slot = _slot()
+                    up = bytes(upstream)
+                    hdr = receipt_header(up, path + "#stream:" + str(seq))
+                    ev = {"type": "receipt", "schema": "holoio/sse-receipt/1", "receipt": hdr, "transcript_sha256": hashlib.sha256(up).hexdigest(),
+                          "upstream_bytes": len(up), "seq": seq, "final": final, "slot": slot, "kid": kid, "model": "holoio-sign-proxy", "stream": True}
+                    self.wfile.write(("data: " + json.dumps(ev, separators=(",", ":")) + "\n\n").encode())
+                    self.wfile.flush()
+                    seq += 1
+                except Exception:
+                    pass
             try:
                 while True:
-                    chunk = resp.read(4096)
-                    if not chunk:
+                    line = resp.readline()
+                    if not line:
                         break
-                    self.wfile.write(chunk)
+                    upstream.extend(line)
+                    self.wfile.write(line)
                     self.wfile.flush()
+                    if line in (b"\n", b"\r\n"):
+                        _emit_receipt(False)
+                _emit_receipt(True)
             except Exception:
                 pass
             try:

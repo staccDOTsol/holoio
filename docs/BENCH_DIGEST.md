@@ -14,3 +14,5 @@ Previous finished cycle: archived real cycle `20261217T032155Z` from `results/be
 Row lines: description from fixed per-suite description file (all under 15 words), Passed column shows `passed/total (percent%)`, harness/shots/overlap meta line, failed items link.
 
 Deploy: `npm run build`, `npm run uat` (1332/1332 checks passed), `wrangler deploy` (version 5975061a-1d9a-44be-9b1c-c2a8202397e8).
+
+Pending-row display update: unscored rows now render "harness pending" (when harness pending) or "not scored" in the Passed column instead of blank; scored rows keep `passed/total (percent%)`. UAT updated and passes 1332/1332; deployed worker version d4694260; live check results/bench_bd07_live_check.json.

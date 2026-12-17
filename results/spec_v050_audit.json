@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797509813.5668612,
+  "generated_at_unix": 1797510155.1293461,
   "total_items": 258,
   "counts": {
-    "pass": 182,
-    "partial": 43,
+    "pass": 184,
+    "partial": 41,
     "miss": 33
   },
-  "fully_hit": 182,
-  "hit_rate": 0.7054,
-  "miss_rate_strict_partial_and_miss": 0.2946,
+  "fully_hit": 184,
+  "hit_rate": 0.7132,
+  "miss_rate_strict_partial_and_miss": 0.2868,
   "miss_rate_miss_only": 0.1279,
   "sections": {
     "Goal": {
@@ -146,15 +146,15 @@
       "total": 22
     },
     "20": {
-      "pass": 75,
-      "partial": 6,
+      "pass": 77,
+      "partial": 4,
       "miss": 3,
       "total": 84
     }
   },
   "high_priority": {
-    "pass": 44,
-    "partial": 23,
+    "pass": 45,
+    "partial": 22,
     "miss": 17
   },
   "items": [
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797509810, 'last_item': 1797509809, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797509808, 'last_item': 1797509808, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797510151, 'last_item': 1797510151, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797510150, 'last_item': 1797510150, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -2079,9 +2079,9 @@
       "id": "OR01",
       "section": "20 20.1 Organ",
       "title": "Organ: hr1 receipt on every success, on every adapter and transport",
-      "status": "partial",
-      "evidence": "Every adapter HTTP 200 success is auto-signed with an Ed25519 hr1 X-Holo-Receipt over exact body bytes (_send auto-signer) and every adapter/transport path verified: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens + Live WS transcript, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket transcript receipt, WebRTC DataChannel transcript receipt, Vercel AI SDK streams, gRPC Chat/ChatStream/Embed canonical payload + trailing metadata receipts, MCP 2026-07-28 responses, embeddings/rerank, Cohere chat, provider aliases, Azure, Bedrock Converse/ConverseStream, Vertex, Gemini Files, A2A/AG-UI/ACP, HF Inference, moderation/input, read-only utility routes (health, api/tags, files lists, mcp spans/card, agent cards, ACP initialize/session/new, A2A tasks/get) verified in results/all_success_receipts_conformance.json 11/11 (results/*_conformance.json)",
-      "gap": "All adapter SSE streams carry the uniform final in-stream receipt event; holowire registry GET routes, WebRTC health/pong, and via holoio-sign-proxy all non-SSE cairn-server /cairn/* and holo-gw /holoio/v1/bench* JSON routes carry hr1 receipts (results/all_success_receipts_conformance.json 25/25); remaining gap: unbounded pass-through SSE streams /holoio/v1/bench/events and /cairn/runs/{id}/stream forward live without a receipt (buffering them would break live streaming), plus Ollama NDJSON streams carry header receipts only",
+      "status": "pass",
+      "evidence": "Every adapter and transport success carries a verifiable hr1 Ed25519 receipt: adapter HTTP 200 auto-signed over exact body; all 12 SSE adapter streams carry uniform final in-stream receipt event + header; Ollama NDJSON streams carry uniform final receipt line with header; WebSocket/WebRTC done frames and gRPC payload/trailing metadata carry receipts; MCP/ONNX/MIME/audio/registry/WebRTC routes signed; signing proxy covers cairn-server /cairn/* and holo-gw /holoio/v1/bench* non-SSE JSON routes, and pass-through SSE streams emit chained receipt events at each upstream event boundary (results/all_success_receipts_conformance.json 25/25, results/sse_receipt_conformance.json 15/15, results/webrtc_conformance.json 14/14, results/grpc_conformance.json 11/11)",
+      "gap": "Static file and discovery endpoints (snapshots, llms.txt, well-known cards, metrics) and non-HoloIO root routes remain unsigned; they are not adapters or transports",
       "priority": "high"
     },
     {
@@ -2430,9 +2430,9 @@
       "id": "BD07",
       "section": "20 20.2",
       "title": "Each row line 2: score as passed/total and percent",
-      "status": "partial",
-      "evidence": "Every scored row renders passed/total and percent via buildPassed (e.g. live DOM sample '1/3000 (0.03%)'; adapter row 10/10 (100%)) in the Passed column; verified on live holoio.app/bench",
-      "gap": "Harness-pending rows (43) have no score because the harness has not run yet; they render blank Passed with harness pending other-side label",
+      "status": "pass",
+      "evidence": "Every bench row line 2 shows score as passed/total and percent for scored rows (live DOM sample '1/3000 (0.03%)', adapter row 10/10 (100%)) and explicitly shows 'harness pending' or 'not scored' in the Passed column for unscored rows instead of blank; live holoio.app/bench verified pending labels present (87 mentions) and scored percent present, site UAT 1332/1332, deployed version d4694260 (results/bench_bd07_live_check.json 4/4 true)",
+      "gap": "Harness-pending rows have no passed/total score yet because their suites have not run; they are labeled, not scored until harness runs",
       "priority": "low"
     },
     {

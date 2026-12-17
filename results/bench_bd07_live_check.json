@@ -1,0 +1,16 @@
+{
+  "schema": "holoio/bench-bd07-live-check/1",
+  "checks": {
+    "digest_present": true,
+    "pending_label_present": true,
+    "scored_percent_present": true,
+    "page_loaded_rows": true
+  },
+  "details": {
+    "digest": "35721 items scored since last finished cycle 20261217T032155Z.",
+    "pending_label_mentions": 87,
+    "scored_sample": "1/3000 (0.03%)",
+    "has_pending_passed": true,
+    "rows_visible": true
+  }
+}

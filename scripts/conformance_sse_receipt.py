@@ -73,6 +73,63 @@ def check_stream(name: str, path: str, body, headers=None):
     return det, bool(ok_status and ev_ok and trans_ok and stream_rec_ok and header_ok)
 
 
+def check_ndjson(name: str, path: str, body, headers=None):
+    st, h, rawb = raw(path, body, headers or {"Authorization": "Bearer " + KEY})
+    lines = rawb.splitlines(keepends=True)
+    ok = False; det = {"name": name, "status": st, "lines": len(lines), "ct": h.get("content-type")}
+    if st == 200 and "application/x-ndjson" in (h.get("content-type") or "") and len(lines) >= 2:
+        try:
+            ev = json.loads(lines[-1].decode("utf-8"))
+        except Exception:
+            ev = {}
+        prefix = b"".join(lines[:-1])
+        rec_ok = verify_payload(_parse_hr1(ev.get("receipt")), prefix)
+        trans_ok = ev.get("transcript_sha256") == hashlib.sha256(prefix).hexdigest()
+        head_ok = verify_payload(_parse_hr1(h.get("x-holo-receipt")), rawb)
+        ok = ev.get("type") == "receipt" and ev.get("schema") == "holoio/sse-receipt/1" and bool(ev.get("ndjson")) and rec_ok and trans_ok and head_ok and len(prefix) > 0
+        det.update({"receipt_event": {k: ev.get(k) for k in ("type", "schema", "ndjson", "transcript_sha256", "slot")}, "stream_receipt_ok": rec_ok, "transcript_ok": trans_ok, "header_receipt_ok": head_ok})
+    return det, ok
+
+
+def check_passthrough_stream(name: str, url: str, max_seconds: float = 6.0):
+    det = {"name": name, "url": url, "receipts": []}
+    ok = False
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "holoio-sse-receipt-conformance/1", "Accept": "text/event-stream"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            upstream = bytearray()
+            pending = bytearray()
+            deadline = time.time() + max_seconds
+            n_ok = 0
+            while time.time() < deadline and n_ok < 2:
+                line = r.readline()
+                if not line:
+                    break
+                pending.extend(line)
+                if line in (b"\n", b"\r\n"):
+                    block = bytes(pending); pending.clear()
+                    if block.startswith(b'data: {"type":"receipt"'):
+                        try:
+                            ev = json.loads(block[len(b"data: "):].strip().decode("utf-8"))
+                        except Exception:
+                            ev = {}
+                        up = bytes(upstream)
+                        r_ok = verify_payload(_parse_hr1(ev.get("receipt")), up)
+                        t_ok = ev.get("transcript_sha256") == hashlib.sha256(up).hexdigest()
+                        b_ok = int(ev.get("upstream_bytes") or -1) == len(up)
+                        det["receipts"].append({"seq": ev.get("seq"), "upstream_bytes": len(up), "receipt_ok": r_ok, "transcript_ok": t_ok, "bytes_ok": b_ok, "stream": ev.get("stream")})
+                        if r_ok and t_ok and b_ok and ev.get("stream") is True:
+                            n_ok += 1
+                    else:
+                        upstream.extend(block)
+            ok = n_ok >= 1 and len(upstream) > 0
+            det["verified_receipts"] = n_ok
+            det["upstream_event_bytes"] = len(upstream)
+    except Exception as e:
+        det["error"] = type(e).__name__ + ": " + str(e)[:200]
+    return det, bool(ok)
+
+
 def main() -> int:
     ev = {"schema": "holoio/sse-receipt-conformance/1", "generated_unix": int(time.time()), "checks": {}, "details": {}}
     c = ev["checks"]
@@ -99,6 +156,18 @@ def main() -> int:
     det, ok = check_stream("openai_structured_sse", "/v1/chat/completions", {"model": MODEL, "messages": [{"role": "user", "content": "Return JSON with ok true"}], "max_tokens": 80, "stream": True, "response_format": {"type": "json_schema", "json_schema": {"name": "ok_only", "schema": schema, "strict": True}}}, auth)
     ev["details"]["openai_structured_sse"] = det
     c["sse_receipt_openai_structured_sse"] = ok
+    # NDJSON streams (Ollama shapes) carry uniform final receipt line
+    for name, path, body in [
+        ("ollama_chat_ndjson", "/api/chat", {"model": MODEL, "messages": [{"role": "user", "content": "Reply with one word: hello"}], "stream": True, "options": {"num_predict": 8}}),
+        ("ollama_generate_ndjson", "/api/generate", {"model": MODEL, "prompt": "Reply with one word: hello", "stream": True, "options": {"num_predict": 8}}),
+    ]:
+        det, ok = check_ndjson(name, path, body)
+        ev["details"][name] = det
+        c["ndjson_receipt_" + name] = ok
+    # Pass-through unbounded SSE stream via signing proxy (bench events)
+    det, ok = check_passthrough_stream("bench_events_passthrough_sse", BASE + "/holoio/v1/bench/events")
+    ev["details"]["bench_events_passthrough_sse"] = det
+    c["passthrough_sse_receipt_bench_events"] = ok
     ev["all_checks_true"] = all(c.values())
     (ROOT / "results" / "sse_receipt_conformance.json").write_text(json.dumps(ev, indent=2) + "\n")
     print(json.dumps({"checks": c, "all": ev["all_checks_true"], "passed": sum(1 for v in c.values() if v), "total": len(c)}, indent=2))

@@ -397,11 +397,11 @@ function normalizeRow(row: Dict, fallbackSuite: string): BenchRow {
   const passedNum = firstNum(row.passed);
   const itemsNum = firstNum(row.items);
   const scoreNum = firstNum(row.score);
-  const passed = buildPassed(passedNum, itemsNum, scoreNum);
+  const other = readOtherSide(row, harness.name);
+  const passed = buildPassed(passedNum, itemsNum, scoreNum) || (other.kind === "harness_pending" ? "harness pending" : other.kind === "not_matched_yet" ? "not scored" : "");
   const tokensIn = firstNum(row.tokens_in_per_item, row.tokens_in, row.tokensIn, row.input_tokens);
   const tokensOut = firstNum(row.tokens_out_per_item, row.tokens_out, row.tokensOut, row.output_tokens);
   const tokens = tokensIn !== null && tokensOut !== null ? `${tokensIn}, ${tokensOut}` : "";
-  const other = readOtherSide(row, harness.name);
   const overlap = readOverlap(row);
   const overlapLabel = overlap !== null ? `overlap ${overlap}` : "overlap unchecked";
   const rowCostUsd = firstNum(row.row_cost_usd, row.rowCostUsd) ?? (readUsdValue(row) !== null && itemsNum !== null ? (readUsdValue(row) as number) * itemsNum : null);

@@ -1827,10 +1827,10 @@ const mobile = { width: 375, height: 812 };
       ["humaneval_plus", "120/160 (75%)", "0.00092", "90, 35", "", "0.95 (GPT-4o, 2025-05-01)"],
       ["echo", "40/40 (100%)", "0.00003834", "32, 32", "413.27, 471.54", "HoloIO only"],
       ["ctx", "0/40 (0%)", "0.00003831", "11, 4", "430.39, 475.06", "HoloIO only"],
-      ["gsm8k", "", "0.00013933", "64, 64", "", "Not matched yet"],
-      ["mmlu_pro", "", "", "0, 0", "", "Harness pending"],
+      ["gsm8k", "not scored", "0.00013933", "64, 64", "", "Not matched yet"],
+      ["mmlu_pro", "harness pending", "", "0, 0", "", "Harness pending"],
     ];
-    record("Bench suites: richest data rows first (humaneval, echo, ctx), unscored keep payload order, labels/percent/blank cells", JSON.stringify(bench.suite.rows) === JSON.stringify(expectedRows), JSON.stringify(bench.suite.rows));
+    record("Bench suites: richest data rows first (humaneval, echo, ctx), unscored keep payload order, labels/percent/pending text", JSON.stringify(bench.suite.rows) === JSON.stringify(expectedRows), JSON.stringify(bench.suite.rows));
     record(
       "Bench notes: descriptions, harness/shots/sha/overlap/Partial/setting/replay tokens",
       bench.suite.notes.length === 5 &&
