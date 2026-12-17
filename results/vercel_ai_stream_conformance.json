@@ -1,0 +1,80 @@
+{
+  "schema": "holoio/vercel-ai-stream-conformance/1",
+  "generated_unix": 1797505467,
+  "endpoint": "https://rpc.holosol.xyz/holoio/v1/stream",
+  "checks": {
+    "ui_stream_header_v1": true,
+    "ui_stream_part_sequence": true,
+    "ui_stream_text_assembled": true,
+    "ui_stream_usage_and_model": true,
+    "ui_stream_hr1_receipt": true,
+    "legacy_stream_header_v1": true,
+    "legacy_stream_text_and_finish": true,
+    "legacy_stream_hr1_receipt": true,
+    "missing_key_401_json_error": true
+  },
+  "details": {
+    "ui_message_stream": {
+      "status": 200,
+      "headers": {
+        "content-type": "text/event-stream; charset=utf-8",
+        "x-vercel-ai-ui-message-stream": "v1",
+        "x-holoio-adapter": "vercel-ai-ui-message-stream"
+      },
+      "types": [
+        "start",
+        "message-metadata",
+        "start-step",
+        "text-start",
+        "text-delta",
+        "text-end",
+        "data-holoio-usage",
+        "finish-step",
+        "finish"
+      ],
+      "text": "Hello",
+      "usage": {
+        "resolvedModel": "holowire-qwen3.5-9b",
+        "promptTokens": 7,
+        "completionTokens": 2,
+        "creditsCharged": 3,
+        "quoteMicroUsd": 165
+      },
+      "finish": {
+        "type": "finish",
+        "finishReason": "stop",
+        "messageMetadata": {
+          "model": "holowire-qwen3.5-9b",
+          "totalTokens": 9
+        }
+      },
+      "done_marker": true,
+      "receipt": true
+    },
+    "legacy_data_stream": {
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "header": "v1",
+      "lines": 2,
+      "text": "Hello",
+      "finish": {
+        "finishReason": "stop",
+        "usage": {
+          "promptTokens": 7,
+          "completionTokens": 2
+        }
+      },
+      "receipt": true
+    },
+    "missing_key": {
+      "status": 401,
+      "error": {
+        "message": "Provide Authorization: Bearer hs_... or X-Holosol-Session",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "missing_api_key"
+      }
+    }
+  },
+  "all_checks_true": true
+}

@@ -21,6 +21,7 @@ import json
 import os
 import pathlib
 import re
+import struct
 import time
 import urllib.error
 import urllib.request
@@ -270,6 +271,13 @@ def anthropic_sse_body(msg_id: str, resolved: str, content: str, usage: dict) ->
     for ev, payload in events:
         out.append(f"event: {ev}\ndata: " + json.dumps(payload, separators=(",", ":")) + "\n\n")
     return "".join(out).encode()
+
+
+WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+
+
+def ws_accept_key(key: str) -> str:
+    return base64.b64encode(hashlib.sha1((key + WS_GUID).encode()).digest()).decode()
 
 
 def iso_now() -> str:
@@ -920,6 +928,231 @@ class Handler(BaseHTTPRequestHandler):
         extra["X-Holo-Receipt"] = hdr
         return self._send(200, body, extra_headers=extra)
 
+    # ---------------- WebSocket transport ----------------
+    def _ws_read_exact(self, n: int) -> bytes:
+        data = b""
+        while len(data) < n:
+            chunk = self.rfile.read(n - len(data))
+            if not chunk:
+                raise EOFError("socket closed")
+            data += chunk
+        return data
+
+    def _ws_read_frame(self):
+        hdr = self._ws_read_exact(2)
+        b1, b2 = hdr[0], hdr[1]
+        opcode = b1 & 0x0F
+        masked = bool(b2 & 0x80)
+        ln = b2 & 0x7F
+        if ln == 126:
+            ln = struct.unpack("!H", self._ws_read_exact(2))[0]
+        elif ln == 127:
+            ln = struct.unpack("!Q", self._ws_read_exact(8))[0]
+        if ln > 4_000_000:
+            raise ValueError("frame too large")
+        mask = self._ws_read_exact(4) if masked else b""
+        payload = self._ws_read_exact(ln)
+        if masked and ln:
+            payload = bytes(payload[i] ^ mask[i % 4] for i in range(ln))
+        return opcode, payload
+
+    def _ws_send_frame(self, opcode: int, payload: bytes):
+        hdr = bytes([0x80 | opcode])
+        n = len(payload)
+        if n < 126:
+            hdr += bytes([n])
+        elif n < 65536:
+            hdr += bytes([126]) + struct.pack("!H", n)
+        else:
+            hdr += bytes([127]) + struct.pack("!Q", n)
+        try:
+            self.connection.sendall(hdr + payload)
+        except Exception:
+            pass
+
+    def _ws_send_json(self, obj):
+        self._ws_send_frame(0x1, json.dumps(obj, separators=(",", ":")).encode())
+
+    def _handle_websocket(self):
+        key = (self.headers.get("Sec-WebSocket-Key") or "").strip()
+        upgrade = (self.headers.get("Upgrade") or "").lower()
+        if not key or "websocket" not in upgrade:
+            return self._error(426, "WebSocket upgrade required (Sec-WebSocket-Key + Upgrade: websocket)", "upgrade_required")
+        session0 = extract_session(self.headers)
+        hs = ("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+              f"Sec-WebSocket-Accept: {ws_accept_key(key)}\r\n\r\n")
+        self.connection.sendall(hs.encode())
+        self.close_connection = True
+        try:
+            while True:
+                opcode, payload = self._ws_read_frame()
+                if opcode == 0x8:
+                    self._ws_send_frame(0x8, b"")
+                    break
+                if opcode == 0x9:
+                    self._ws_send_frame(0xA, payload)
+                    continue
+                if opcode == 0xA:
+                    continue
+                if opcode not in (0x1, 0x2):
+                    continue
+                try:
+                    msg = json.loads(payload.decode("utf-8"))
+                    if not isinstance(msg, dict):
+                        raise ValueError("object required")
+                except Exception as e:
+                    self._ws_send_json({"type": "error", "error": {"code": "invalid_json", "message": str(e)[:160]}})
+                    continue
+                if msg.get("type") == "ping":
+                    self._ws_send_json({"type": "pong", "ts": int(time.time())})
+                    continue
+                session = session0
+                ms = msg.get("session")
+                if isinstance(ms, str) and SESSION_RE.match(ms):
+                    session = ms
+                msgs_in = msg.get("messages")
+                if not isinstance(msgs_in, list):
+                    prompt = msg.get("prompt")
+                    msgs_in = [{"role": "user", "content": str(prompt or "")}]
+                sys_parts, conv = normalize_chat_messages(msgs_in)
+                if sys_parts:
+                    messages = [{"role": "system", "content": " ".join(sys_parts)}] + [m for m in conv if m.get("role") != "system"]
+                else:
+                    messages = conv
+                if not messages:
+                    self._ws_send_json({"type": "error", "error": {"code": "invalid_messages", "message": "messages or prompt required"}})
+                    continue
+                model = str(msg.get("model") or DEFAULT_MODEL)
+                max_tokens = int(msg.get("max_tokens") or 256)
+                if not session:
+                    self._ws_send_json({"type": "error", "error": {"code": "missing_api_key", "message": "Provide Authorization: Bearer hs_... on the WebSocket upgrade or a session field in the request"}})
+                    continue
+                slot = finalized_slot()
+                if slot <= 0:
+                    self._ws_send_json({"type": "error", "error": {"code": "receipt_slot_unavailable", "message": "Finalized Solana slot unavailable"}})
+                    continue
+                up = upstream_chat(session, model, messages, max_tokens, msg)
+                if up["status"] != 200:
+                    self._ws_send_json({"type": "error", "error": {"code": "upstream_error", "status": up["status"], "upstream": up.get("json")}})
+                    continue
+                uj = up["json"]
+                content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+                resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+                usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+                if not usage.get("total_tokens"):
+                    usage["total_tokens"] = int(usage.get("prompt_tokens", 0)) + int(usage.get("completion_tokens", 0))
+                cid = "ws-" + uuid.uuid4().hex[:20]
+                words = content.split(" ")
+                chunks = []
+                step = 6
+                for i in range(0, len(words), step):
+                    piece = " ".join(words[i:i + step])
+                    if i + step < len(words):
+                        piece += " "
+                    chunks.append(piece)
+                if not chunks:
+                    chunks = [""]
+                events = [{"type": "start", "id": cid, "model": resolved, "sequence_number": 0}]
+                seq = 1
+                for piece in chunks:
+                    events.append({"type": "delta", "id": cid, "delta": piece, "sequence_number": seq})
+                    seq += 1
+                transcript = json.dumps(events, sort_keys=True, separators=(",", ":")).encode()
+                in_sha = sha256_hex(canonical_json({"model": model, "messages": messages, "max_tokens": max_tokens, "stream": True}))
+                out_sha = sha256_hex(content)
+                hdr, _ = make_receipt_header(transcript, in_sha, out_sha, model, resolved, slot)
+                for ev in events:
+                    self._ws_send_json(ev)
+                self._ws_send_json({"type": "done", "id": cid, "model": resolved, "finish_reason": "stop", "usage": usage,
+                                    "sequence_number": seq, "content_sha256": out_sha, "transcript_sha256": sha256_hex(transcript),
+                                    "receipt": hdr, "adapter": "holoio-websocket"})
+        except (EOFError, ConnectionError, BrokenPipeError, OSError):
+            pass
+        except Exception:
+            pass
+        finally:
+            try:
+                self.connection.close()
+            except Exception:
+                pass
+
+    def _handle_vercel_stream_post(self, req: dict, session: str):
+        model = str(req.get("model") or DEFAULT_MODEL)
+        raw_msgs = req.get("messages") or []
+        msgs_in = []
+        for m in raw_msgs:
+            if not isinstance(m, dict):
+                continue
+            role = str(m.get("role") or "user")
+            parts = m.get("parts")
+            if isinstance(parts, list):
+                txt = " ".join(str(pt.get("text") or "") for pt in parts if isinstance(pt, dict) and pt.get("type") == "text" and isinstance(pt.get("text"), str))
+                msgs_in.append({"role": role, "content": txt})
+            else:
+                msgs_in.append(m)
+        sys_parts, conv = normalize_chat_messages(msgs_in)
+        messages = ([{"role": "system", "content": " ".join(sys_parts)}] if sys_parts else []) + conv
+        if not messages:
+            return self._error(400, "messages required", "invalid_messages")
+        max_tokens = int(req.get("max_tokens") or req.get("maxOutputTokens") or 128)
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._error(503, "Finalized Solana slot unavailable; retry", "receipt_slot_unavailable", "service_unavailable_error")
+        up = upstream_chat(session, model, messages, max_tokens, req)
+        if up["status"] != 200:
+            return self._send(up["status"], json.dumps(up["json"]).encode())
+        uj = up["json"]
+        content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+        resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+        usage = uj.get("usage") or {"prompt_tokens": 0, "completion_tokens": 0}
+        in_tok = int(usage.get("prompt_tokens", 0) or 0)
+        out_tok = int(usage.get("completion_tokens", 0) or 0)
+        try:
+            credits = int(up["headers"].get("x-holosol-credits-charged") or 0)
+            quote = int(up["headers"].get("x-holoio-price-micro-usd") or 0)
+        except Exception:
+            credits, quote = 0, 0
+        in_sha = sha256_hex(canonical_json({"model": model, "messages": messages}))
+        out_sha = sha256_hex(content)
+        words = content.split(" ")
+        chunks = []
+        for i in range(0, len(words), 6):
+            piece = " ".join(words[i:i + 6])
+            if i + 6 < len(words):
+                piece += " "
+            chunks.append(piece)
+        if not chunks:
+            chunks = [""]
+        legacy = (self.headers.get("x-vercel-ai-data-stream") or "").lower() == "v1" or "protocol=legacy" in self.path
+        extra = {"X-Aichat-Resolved-Model": resolved}
+        if legacy:
+            lines = ["0:" + json.dumps(piece, ensure_ascii=False) + "\n" for piece in chunks]
+            lines.append("d:" + json.dumps({"finishReason": "stop", "usage": {"promptTokens": in_tok, "completionTokens": out_tok}}) + "\n")
+            body = "".join(lines).encode("utf-8")
+            hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+            extra.update({"X-Vercel-AI-Data-Stream": "v1", "X-Holo-Receipt": hdr, "X-Holoio-Adapter": "vercel-ai-data-stream"})
+            return self._send(200, body, content_type="text/plain; charset=utf-8", extra_headers=extra)
+        mid = "msg_" + uuid.uuid4().hex[:24]
+        tid = "txt_" + uuid.uuid4().hex[:24]
+        evs = [
+            {"type": "start", "messageId": mid},
+            {"type": "message-metadata", "messageMetadata": {"model": resolved, "requestedModel": model}},
+            {"type": "start-step"},
+            {"type": "text-start", "id": tid},
+        ]
+        for piece in chunks:
+            evs.append({"type": "text-delta", "id": tid, "delta": piece})
+        evs += [
+            {"type": "text-end", "id": tid},
+            {"type": "data-holoio-usage", "data": {"resolvedModel": resolved, "promptTokens": in_tok, "completionTokens": out_tok, "creditsCharged": credits, "quoteMicroUsd": quote}},
+            {"type": "finish-step"},
+            {"type": "finish", "finishReason": "stop", "messageMetadata": {"model": resolved, "totalTokens": in_tok + out_tok}},
+        ]
+        body = ("".join("data: " + json.dumps(ev, separators=(",", ":"), ensure_ascii=False) + "\n\n" for ev in evs) + "data: [DONE]\n\n").encode("utf-8")
+        hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+        extra.update({"x-vercel-ai-ui-message-stream": "v1", "X-Holo-Receipt": hdr, "X-Holoio-Adapter": "vercel-ai-ui-message-stream"})
+        return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
+
     def do_DELETE(self):
         path = self.path.split("?", 1)[0]
         if path.startswith("/holoio/mcp"):
@@ -931,6 +1164,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
+        if path == "/holoio/ws":
+            return self._handle_websocket()
         if path in ("/holoio/mcp", "/holoio/mcp/server-card.json", "/holoio/mcp/spans"):
             srv = mcp_server()
             if srv is None:
@@ -1195,7 +1430,7 @@ class Handler(BaseHTTPRequestHandler):
                     pass
             return self._send(status, body if body else b"", content_type=ct, extra_headers=hdrs)
         is_gemini = path.startswith("/v1beta/models/")
-        if path not in ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches", "/api/chat", "/api/generate", "/completion", "/v1/responses") and not is_gemini:
+        if path not in ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches", "/api/chat", "/api/generate", "/completion", "/v1/responses", "/holoio/v1/stream") and not is_gemini:
             return self._error(404, "Not found", "not_found")
         try:
             n = int(self.headers.get("Content-Length") or 0)
@@ -1214,6 +1449,10 @@ class Handler(BaseHTTPRequestHandler):
             if not session:
                 return self._error(401, "Provide Authorization: Bearer hs_... or X-Holosol-Session", "missing_api_key")
             return self._handle_responses_post(req, session)
+        if path == "/holoio/v1/stream":
+            if not session:
+                return self._error(401, "Provide Authorization: Bearer hs_... or X-Holosol-Session", "missing_api_key")
+            return self._handle_vercel_stream_post(req, session)
         if is_gemini and not session:
             return self._error(401, "Provide key query or x-goog-api-key", "missing_api_key")
         if is_gemini:

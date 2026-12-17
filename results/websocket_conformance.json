@@ -1,0 +1,97 @@
+{
+  "schema": "holoio/websocket-conformance/1",
+  "generated_unix": 1797505403,
+  "endpoint": "wss://rpc.holosol.xyz/holoio/ws",
+  "checks": {
+    "http_426_without_upgrade": true,
+    "ping_pong": true,
+    "ws_start_delta_done_sequence": true,
+    "ws_content_assembled": true,
+    "ws_transcript_sha256": true,
+    "ws_hr1_receipt_verified": true,
+    "ws_usage_reported": true,
+    "ws_connection_reuse": true,
+    "ws_invalid_json_error_frame": true,
+    "ws_missing_key_error_frame": true,
+    "ws_session_field_fallback": true
+  },
+  "details": {
+    "no_upgrade": {
+      "status": 426,
+      "body": "{\"error\": {\"message\": \"WebSocket upgrade required (Sec-WebSocket-Key + Upgrade: websocket)\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"upgrade_re"
+    },
+    "pong": {
+      "type": "pong",
+      "ts": 1797505405
+    },
+    "chat1": {
+      "frames": 2,
+      "content": "hello",
+      "seqs": [
+        0,
+        1
+      ],
+      "done": {
+        "type": "done",
+        "id": "ws-5299798ad3464c2483b4",
+        "model": "holowire-qwen3.5-9b",
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7,
+          "completion_tokens": 2,
+          "total_tokens": 9
+        },
+        "sequence_number": 2,
+        "content_sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+        "transcript_sha256": "c159b7bd9143166ece2448ec173852780afed4c9f71ffd68c227f4528908e29e",
+        "receipt": "hr1.holo-gw.eyJib2R5IjoiYzE1OWI3YmQ5MTQz...",
+        "adapter": "holoio-websocket"
+      },
+      "receipt": {
+        "ok": true,
+        "body_ok": true,
+        "slot": 482581877,
+        "kid": "holo-gw",
+        "kind": "inference"
+      },
+      "transcript_sha_match": true
+    },
+    "chat2": {
+      "content": "world",
+      "receipt": {
+        "ok": true,
+        "body_ok": true,
+        "slot": 482581910,
+        "kid": "holo-gw",
+        "kind": "inference"
+      },
+      "id_differs": true
+    },
+    "invalid_json_error": {
+      "type": "error",
+      "error": {
+        "code": "invalid_json",
+        "message": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+      }
+    },
+    "missing_key_error": {
+      "type": "error",
+      "error": {
+        "code": "missing_api_key",
+        "message": "Provide Authorization: Bearer hs_... on the WebSocket upgrade or a session field in the request"
+      }
+    },
+    "session_field": {
+      "frames": 2,
+      "receipt": {
+        "ok": true,
+        "body_ok": true,
+        "slot": 482581937,
+        "kid": "holo-gw",
+        "kind": "inference"
+      },
+      "done_id": "ws-99b6a509b79649aeb67b"
+    }
+  },
+  "all_checks_true": true
+}

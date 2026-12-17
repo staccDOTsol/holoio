@@ -23,3 +23,24 @@ Live on the same adapter service, evidence results/function_calling_conformance.
 - Parallel calls verified in all three shapes; every response carries a verified Ed25519 hr1 receipt over exact body bytes.
 
 Implementation detail: the adapter runs a paid HoloIO planner call with a strict JSON tool-calling system prompt, parses tool_calls JSON (tolerating code fences), enforces tool_choice filtering, then maps to the provider shape. A second paid call handles the tool result round trip.
+
+## WebSocket transport (11/11 conformance)
+
+Endpoint: `wss://rpc.holosol.xyz/holoio/ws` (RFC6455 upgrade on adapter port 17430 through Caddy).
+Evidence: results/websocket_conformance.json, scripts/conformance_websocket.py.
+
+- Client sends JSON `{"model","messages"|"prompt","max_tokens","session"?}`; session comes from `Authorization: Bearer hs_...` on upgrade or per-message session field.
+- Server streams `{"type":"start","id","model","sequence_number":0}`, `{"type":"delta","delta","sequence_number":n}`, then `{"type":"done","finish_reason":"stop","usage","content_sha256","transcript_sha256","receipt":"hr1...."}`.
+- Receipt signs `sha256(canonical_json(events_without_done))`, verified against pinned holo-gw pubkey.
+- ping -> pong, invalid JSON -> error frame, missing key -> error frame, connection reusable for multiple requests, HTTP GET without upgrade -> 426.
+
+## Vercel AI SDK data stream protocol (9/9 conformance)
+
+Endpoint: `https://rpc.holosol.xyz/holoio/v1/stream`.
+Evidence: results/vercel_ai_stream_conformance.json, scripts/conformance_vercel.py.
+
+- UI Message Stream v1: response header `x-vercel-ai-ui-message-stream: v1`, SSE `data:` JSON parts in order: start, message-metadata, start-step, text-start, text-delta..., text-end, data-holoio-usage, finish-step, finish, then `data: [DONE]`.
+- Legacy data stream: send `x-vercel-ai-data-stream: v1` to get `text/plain` lines `0:"delta"` and `d:{"finishReason":"stop","usage":{...}}` with response header `x-vercel-ai-data-stream: v1`.
+- Both streams carry `X-Holo-Receipt` hr1 Ed25519 receipt over exact body bytes.
+
+Not exercised: the npm `ai` client library itself; conformance checks the wire protocol directly.

@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797505356.478018,
+  "generated_at_unix": 1797505495.755799,
   "total_items": 258,
   "counts": {
-    "pass": 136,
+    "pass": 140,
     "partial": 51,
-    "miss": 71
+    "miss": 67
   },
-  "fully_hit": 136,
-  "hit_rate": 0.5271,
-  "miss_rate_strict_partial_and_miss": 0.4729,
-  "miss_rate_miss_only": 0.2752,
+  "fully_hit": 140,
+  "hit_rate": 0.5426,
+  "miss_rate_strict_partial_and_miss": 0.4574,
+  "miss_rate_miss_only": 0.2597,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,16 +146,16 @@
       "total": 22
     },
     "20": {
-      "pass": 35,
+      "pass": 39,
       "partial": 14,
-      "miss": 35,
+      "miss": 31,
       "total": 84
     }
   },
   "high_priority": {
-    "pass": 39,
+    "pass": 40,
     "partial": 24,
-    "miss": 21
+    "miss": 20
   },
   "items": [
     {
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505351, 'last_item': 1797505351, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505352, 'last_item': 1797505352, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797505492, 'last_item': 1797505491, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797505492, 'last_item': 1797505492, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1971,9 +1971,9 @@
       "id": "IO28",
       "section": "20 Transport",
       "title": "WebSocket transport",
-      "status": "miss",
-      "evidence": "No WebSocket model adapter",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "WebSocket transport live at wss://rpc.holosol.xyz/holoio/ws via holoio-openai-adapter (RFC6455 upgrade through Caddy): JSON start/delta/done frames with monotonic sequence_number, ping/pong, connection reuse, session field fallback, invalid JSON and missing key error frames, HTTP 426 without upgrade; Ed25519 hr1 receipt over canonical transcript bytes in done frame; official websocket-client 1.9.2 client conformance 11/11 true (results/websocket_conformance.json)",
+      "gap": "",
       "priority": "high"
     },
     {
@@ -2016,9 +2016,9 @@
       "id": "IO33",
       "section": "20 Transport",
       "title": "Vercel AI SDK data stream protocol",
-      "status": "miss",
-      "evidence": "No Vercel AI SDK stream adapter",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "Vercel AI SDK data stream protocol live at https://rpc.holosol.xyz/holoio/v1/stream: UI Message Stream v1 SSE (x-vercel-ai-ui-message-stream: v1) with start/message-metadata/start-step/text-start/text-delta/text-end/data-holoio-usage/finish-step/finish/[DONE], plus legacy x-vercel-ai-data-stream: v1 lines 0:... and d:{finishReason,usage}; hr1 receipts over exact body bytes; conformance 9/9 true (results/vercel_ai_stream_conformance.json)",
+      "gap": "",
       "priority": "med"
     },
     {
@@ -2080,8 +2080,8 @@
       "section": "20 20.1 Organ",
       "title": "Organ: hr1 receipt on every success, on every adapter and transport",
       "status": "partial",
-      "evidence": "Ed25519 hr1 X-Holo-Receipt verified over exact response bytes on every live adapter: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens, Ollama chat/generate NDJSON, llama.cpp completion, and MCP 2026-07-28 responses (results/*_conformance.json)",
-      "gap": "Transports not yet built: WebSocket, WebRTC, gRPC, Vercel AI SDK stream; SSE receipt is a header not an in-stream final event",
+      "evidence": "Ed25519 hr1 X-Holo-Receipt verified over exact response bytes on every live adapter and transport: OpenAI Chat/Completions JSON+SSE, Anthropic Messages JSON+full SSE, OpenAI Responses JSON+typed SSE, Gemini generate/stream/countTokens, Ollama chat/generate NDJSON, llama.cpp completion, function calling in 3 shapes, WebSocket start/delta/done transcript, Vercel AI SDK UI Message Stream v1 and legacy data stream, MCP 2026-07-28 responses (results/*_conformance.json)",
+      "gap": "Transports not yet built: WebRTC, gRPC; SSE receipts are headers (WebSocket carries receipt inside done frame)",
       "priority": "high"
     },
     {
@@ -2097,8 +2097,8 @@
       "id": "OR03",
       "section": "20 20.1",
       "title": "Organ: WebSocket transport",
-      "status": "miss",
-      "evidence": "No WebSocket",
+      "status": "pass",
+      "evidence": "WebSocket transport organ live at wss://rpc.holosol.xyz/holoio/ws with streaming delta frames and signed hr1 receipt in the done frame; 11/11 conformance checks true (results/websocket_conformance.json)",
       "gap": "",
       "priority": "med"
     },
@@ -2133,8 +2133,8 @@
       "id": "OR07",
       "section": "20 20.1",
       "title": "Organ: Vercel AI SDK data stream",
-      "status": "miss",
-      "evidence": "Not built",
+      "status": "pass",
+      "evidence": "Vercel AI SDK data stream organ live (UI Message Stream v1 + legacy data stream) with usage metadata and hr1 Ed25519 receipts; conformance 9/9 (results/vercel_ai_stream_conformance.json)",
       "gap": "",
       "priority": "med"
     },
