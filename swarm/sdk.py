@@ -91,6 +91,13 @@ __all__ = [
     "cairn_verify_post",
     "cairn_submit",
     "cairn_state",
+    "CAIRN_ENGINE_API",
+    "cairn_engine_projects",
+    "cairn_engine_project",
+    "cairn_engine_create_project",
+    "cairn_engine_add_hint",
+    "cairn_engine_add_intent",
+    "cairn_engine_export",
 ]
 
 STATE_SCHEMA = "holoio-swarm-sdk-state/1"
@@ -1735,3 +1742,46 @@ def cairn_state(api: str = "https://rpc.holosol.xyz", timeout: float = 20.0) -> 
     req = _u.Request(api.rstrip("/") + "/holoio/v1/cairns/state", headers={"accept": "application/json", "user-agent": "holoio-sdk/1"})
     with _u.urlopen(req, timeout=timeout) as r:
         return _json.loads(r.read().decode("utf-8", "replace"))
+
+
+CAIRN_ENGINE_API = "https://rpc.holosol.xyz/cairn"
+
+
+def _cairn_engine_json(method: str, path: str, body: dict | None = None, api: str = CAIRN_ENGINE_API, timeout: float = 25.0):
+    import json as _json, urllib.request as _u
+    data = _json.dumps(body).encode() if body is not None else None
+    headers = {"accept": "application/json", "user-agent": "holoio-sdk/1"}
+    if data is not None: headers["content-type"] = "application/json"
+    req = _u.Request(api.rstrip("/") + path, data=data, method=method, headers=headers)
+    with _u.urlopen(req, timeout=timeout) as r:
+        raw = r.read().decode("utf-8", "replace")
+        try: return _json.loads(raw)
+        except Exception: return raw
+
+
+def cairn_engine_projects(api: str = CAIRN_ENGINE_API) -> list:
+    """List projects from the live staccDOTsol/cairn engine."""
+    return _cairn_engine_json("GET", "/projects", api=api)
+
+
+def cairn_engine_project(project_id: str, api: str = CAIRN_ENGINE_API) -> dict:
+    """Fetch one cairn engine project (facts + intents + hints)."""
+    return _cairn_engine_json("GET", f"/projects/{project_id}", api=api)
+
+
+def cairn_engine_create_project(title: str, origin: str, goal: str, api: str = CAIRN_ENGINE_API, bootstrap_enabled: bool = True) -> dict:
+    return _cairn_engine_json("POST", "/projects", {"title": title, "origin": origin, "goal": goal, "bootstrap_enabled": bootstrap_enabled}, api=api)
+
+
+def cairn_engine_add_hint(project_id: str, content: str, creator: str = "holo-sdk", api: str = CAIRN_ENGINE_API) -> dict:
+    return _cairn_engine_json("POST", f"/projects/{project_id}/hints", {"content": content, "creator": creator}, api=api)
+
+
+def cairn_engine_add_intent(project_id: str, from_fact_ids: list, description: str, creator: str = "holo-sdk", worker: str | None = None, api: str = CAIRN_ENGINE_API) -> dict:
+    body = {"from": list(from_fact_ids), "description": description, "creator": creator}
+    if worker is not None: body["worker"] = worker
+    return _cairn_engine_json("POST", f"/projects/{project_id}/intents", body, api=api)
+
+
+def cairn_engine_export(project_id: str, api: str = CAIRN_ENGINE_API) -> str:
+    return _cairn_engine_json("GET", f"/projects/{project_id}/export", api=api)

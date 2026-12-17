@@ -104,3 +104,20 @@ TS: `fetchGraphModels()`, `selectChatModel()`, `chatGraph()`, `routePrompt()`,
   and 150-slot anchor window for Solana memo finality.
 - CLI: `holo cairn keygen|post|verify|anchor|submit|state`.
 - Python SDK: `cairn_make_post()`, `cairn_verify_post()`.
+
+
+## Cairn engine (staccDOTsol/cairn)
+
+- Full source vendored at `vendor/cairn/` (server, dispatcher, Claude/Codex/Pi worker adapters, local mode, tests, specs).
+- Live FastAPI server on chi-1/lt-1 (`cairn-server.service`, uvicorn 127.0.0.1:17426) proxied at `https://rpc.holosol.xyz/cairn/`:
+  - `GET/POST /cairn/projects`, `GET /cairn/projects/{id}`
+  - `POST /cairn/projects/{id}/hints`
+  - `POST /cairn/projects/{id}/intents` (claim/result/verify/conclude via intents router)
+  - `POST /cairn/projects/{id}/reason/claim|heartbeat|release`, `/complete`, `/reopen`, `/title`, `/status`
+  - `GET /cairn/projects/{id}/export`, `GET/PUT /cairn/settings`
+  - static UI at `/cairn/`
+- Live project `proj_001` ("HoloIO Cairn": origin -> ship all spec items) with hint + intent verified.
+- Python SDK: `cairn_engine_projects()`, `cairn_engine_project()`,
+  `cairn_engine_create_project()`, `cairn_engine_add_hint()`,
+  `cairn_engine_add_intent()`, `cairn_engine_export()`.
+- CLI: `holo cairn engine projects|show|create|hint|intent|export`.

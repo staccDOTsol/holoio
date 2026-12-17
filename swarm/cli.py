@@ -614,6 +614,33 @@ def cmd_cairn_state(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_cairn_engine(args: argparse.Namespace) -> int:
+    from swarm import sdk as S
+    api = args.api
+    try:
+        if args.action == "projects":
+            d = S.cairn_engine_projects(api)
+        elif args.action == "show":
+            d = S.cairn_engine_project(args.id, api)
+        elif args.action == "create":
+            d = S.cairn_engine_create_project(args.title, args.origin, args.goal, api)
+        elif args.action == "hint":
+            d = S.cairn_engine_add_hint(args.id, args.content, args.creator, api)
+        elif args.action == "intent":
+            d = S.cairn_engine_add_intent(args.id, args.from_ids.split(","), args.description, args.creator, args.worker, api)
+        elif args.action == "export":
+            d = S.cairn_engine_export(args.id, api)
+        else:
+            raise ValueError("unknown action")
+    except Exception as e:
+        print(f"error: {e}", file=sys.stderr); return 1
+    if args.json or isinstance(d, str):
+        print(d if isinstance(d, str) else json.dumps(d, indent=2, sort_keys=True))
+    else:
+        _print_json(d)
+    return 0
+
+
 # ---------------------------------------------------------------------------
 # Parser
 # ---------------------------------------------------------------------------
@@ -794,6 +821,21 @@ def build_parser() -> argparse.ArgumentParser:
     cst.add_argument("--api", default="https://rpc.holosol.xyz")
     cst.add_argument("--json", action="store_true")
     cst.set_defaults(func=cmd_cairn_state)
+
+    ce = csub.add_parser("engine", help="staccDOTsol/cairn fact-graph engine API (projects/facts/intents/hints)")
+    ce.add_argument("action", choices=["projects", "show", "create", "hint", "intent", "export"])
+    ce.add_argument("id", nargs="?", default=None)
+    ce.add_argument("--api", default="https://rpc.holosol.xyz/cairn")
+    ce.add_argument("--title", default=None)
+    ce.add_argument("--origin", default=None)
+    ce.add_argument("--goal", default=None)
+    ce.add_argument("--content", default=None)
+    ce.add_argument("--description", default=None)
+    ce.add_argument("--from-ids", default="origin")
+    ce.add_argument("--creator", default="holo-cli")
+    ce.add_argument("--worker", default=None)
+    ce.add_argument("--json", action="store_true")
+    ce.set_defaults(func=cmd_cairn_engine)
 
     return parser
 
