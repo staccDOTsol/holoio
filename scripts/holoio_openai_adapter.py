@@ -2217,6 +2217,64 @@ class Handler(BaseHTTPRequestHandler):
             return self._send_signed_json(obj, "holoio-input", {"encoding": encoding, "sha256": obj["sha256"], "bytes": len(data)}, "holoio-input", slot)
         return self._send(200, json.dumps(obj).encode())
 
+    # ---------------- Hugging Face Inference task endpoints ----------------
+    def _handle_hf_inference(self, path: str, req: dict, session: str):
+        from urllib.parse import unquote
+        m = re.match(r"^/models/(.+?)(?:/text-generation)?$", path)
+        if not m:
+            return self._error(404, "Not found", "not_found")
+        model = unquote(m.group(1))
+        if model in ("holoio", "holoio-1", "HoloIO-1"):
+            model = DEFAULT_MODEL
+        inputs = req.get("inputs")
+        if isinstance(inputs, list):
+            inputs = " ".join(str(x) for x in inputs)
+        if not isinstance(inputs, str) or not inputs.strip():
+            return self._error(400, "inputs string required", "invalid_input")
+        params = req.get("parameters") if isinstance(req.get("parameters"), dict) else {}
+        max_tokens = int(params.get("max_new_tokens") or params.get("max_length") or 128)
+        max_tokens = max(1, min(max_tokens, 2048))
+        return_full = bool(params.get("return_full_text", False))
+        stream = bool(req.get("stream")) or ("text/event-stream" in (self.headers.get("Accept") or "").lower())
+        msgs = []
+        if isinstance(req.get("system"), str):
+            msgs.append({"role": "system", "content": req["system"]})
+        msgs.append({"role": "user", "content": inputs})
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._error(503, "Finalized Solana slot unavailable", "receipt_slot_unavailable", "service_unavailable_error")
+        up = upstream_chat(session, model, msgs, max_tokens, params)
+        if up["status"] != 200:
+            return self._send(up["status"], json.dumps(up["json"]).encode())
+        uj = up["json"]
+        content = (((uj.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+        resolved = up["headers"].get("x-aichat-resolved-model") or uj.get("model") or model
+        out_text = (inputs + " " + content) if return_full else content
+        extra = {"X-Holoio-Adapter": "hf-inference-text-generation", "X-Aichat-Resolved-Model": resolved}
+        in_sha = sha256_hex(canonical_json({"model": model, "inputs": inputs, "parameters": params}))
+        out_sha = sha256_hex(out_text)
+        if stream:
+            words = out_text.split(" ")
+            pieces = []
+            for i in range(0, len(words), 5):
+                pieces.append(" ".join(words[i:i + 5]) + (" " if i + 5 < len(words) else ""))
+            if not pieces:
+                pieces = [""]
+            lines = []
+            idx = 0
+            for piece in pieces:
+                lines.append("data: " + json.dumps({"token": {"text": piece, "special": False, "id": idx}}, separators=(",", ":")) + "\n\n")
+                idx += 1
+            body = ("".join(lines) + "data: [DONE]\n\n").encode()
+            hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+            extra["X-Holo-Receipt"] = hdr
+            return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
+        obj = [{"generated_text": out_text}]
+        body = json.dumps(obj, separators=(",", ":")).encode()
+        hdr, _ = make_receipt_header(body, in_sha, out_sha, model, resolved, slot)
+        extra["X-Holo-Receipt"] = hdr
+        return self._send(200, body, extra_headers=extra)
+
     def do_DELETE(self):
         path = self.path.split("?", 1)[0]
         if path.startswith("/v1/files/"):
@@ -2545,7 +2603,7 @@ class Handler(BaseHTTPRequestHandler):
         is_embed_path = bool(re.match(r"^/v1beta/models/(.+?):(embedContent|batchEmbedContents)$", path))
         _allowed_exact = ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches", "/api/chat", "/api/generate", "/completion", "/v1/responses", "/holoio/v1/stream",
                           "/v1/embeddings", "/v1/rerank", "/v2/embed", "/v2/rerank", "/api/embed", "/api/embeddings", "/v2/chat", "/v1/files", "/v1/batches", "/v1beta/files", "/upload/v1beta/files", "/holoio/a2a", "/holoio/ag-ui", "/holoio/acp", "/v1/moderations")
-        _allowed_prefix = ("/v1/files/", "/v1/batches/", "/v1beta/files/", "/model/", "/v1/projects/")
+        _allowed_prefix = ("/v1/files/", "/v1/batches/", "/v1beta/files/", "/model/", "/v1/projects/", "/models/")
         if path not in _allowed_exact and not is_gemini and not path.startswith(_allowed_prefix):
             return self._error(404, "Not found", "not_found")
         try:
@@ -2568,6 +2626,10 @@ class Handler(BaseHTTPRequestHandler):
                 session = qk
         if azure_deployment and isinstance(req, dict) and not req.get("model"):
             req["model"] = azure_deployment
+        if path.startswith("/models/"):
+            if not session:
+                return self._error(401, "Provide Authorization: Bearer hs_... or X-Holosol-Session", "missing_api_key")
+            return self._handle_hf_inference(path, req, session)
         if path == "/holoio/a2a":
             return self._handle_a2a_post(req, session if session else "")
         if path == "/holoio/ag-ui":

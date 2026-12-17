@@ -1,17 +1,17 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797506820.809479,
+  "generated_at_unix": 1797506936.833055,
   "total_items": 258,
   "counts": {
-    "pass": 164,
-    "partial": 44,
-    "miss": 50
+    "pass": 165,
+    "partial": 45,
+    "miss": 48
   },
-  "fully_hit": 164,
-  "hit_rate": 0.6357,
-  "miss_rate_strict_partial_and_miss": 0.3643,
-  "miss_rate_miss_only": 0.1938,
+  "fully_hit": 165,
+  "hit_rate": 0.6395,
+  "miss_rate_strict_partial_and_miss": 0.3605,
+  "miss_rate_miss_only": 0.186,
   "sections": {
     "Goal": {
       "pass": 2,
@@ -146,9 +146,9 @@
       "total": 22
     },
     "20": {
-      "pass": 63,
-      "partial": 7,
-      "miss": 14,
+      "pass": 64,
+      "partial": 8,
+      "miss": 12,
       "total": 84
     }
   },
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797506816, 'last_item': 1797506815, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797506817, 'last_item': 1797506816, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797506932, 'last_item': 1797506932, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797506933, 'last_item': 1797506931, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1791,9 +1791,9 @@
       "id": "IO08",
       "section": "20 Chat",
       "title": "Hugging Face Inference task endpoints including SSE text-generation",
-      "status": "miss",
-      "evidence": "No HF Inference adapter",
-      "gap": "Not built",
+      "status": "pass",
+      "evidence": "Hugging Face Inference task endpoints live at https://rpc.holosol.xyz/models/{model} (and /models/holoio alias): HF inputs/parameters/return_full_text JSON response [{generated_text}], SSE token stream data: {token:{text,special,id}} + [DONE] with hr1 receipt, official huggingface_hub InferenceClient text_generation pass; results/hf_inference_conformance.json 10/10 true",
+      "gap": "Emulates the HF Inference text-generation task API over routed HoloIO models; other HF task types and hosted provider routing are not modeled",
       "priority": "med"
     },
     {
@@ -1936,7 +1936,7 @@
       "section": "20 Tool/agent",
       "title": "OpenAPI: any OpenAPI 3 service as a tool; OpenAPI 3.1 description of every route",
       "status": "pass",
-      "evidence": "OpenAPI 3.1 description of every live route at https://rpc.holosol.xyz/holoio/openapi.json (96 paths incl gateway, adapter shapes, MCP, A2A, AG-UI, ACP, files/batches, embeddings/rerank, moderation, input, streaming) with operationIds; MCP tool holoio_openapi_call loads any public OpenAPI 3 document and invokes an operation by operationId or METHOD /path with path/query/body params, SSRF-blocked private hosts, tested against live /holoio/openapi.json pricing GET; results/mcp_2026_07_28_conformance.json 54/54 true",
+      "evidence": "OpenAPI 3.1 description of every live route at https://rpc.holosol.xyz/holoio/openapi.json (97 paths incl Hugging Face Inference task endpoint and all gateway, adapter shapes, MCP, A2A, AG-UI, ACP, files/batches, embeddings/rerank, moderation, input, streaming) with operationIds; MCP tool holoio_openapi_call loads any public OpenAPI 3 document and invokes an operation by operationId or METHOD /path with path/query/body params, SSRF-blocked private hosts, tested against live /holoio/openapi.json pricing GET; results/mcp_2026_07_28_conformance.json 54/54 true",
       "gap": "OpenAPI tool supports JSON request/response services; multipart OpenAPI request bodies not constructed by the tool",
       "priority": "med"
     },
@@ -2304,9 +2304,9 @@
       "id": "OR26",
       "section": "20 20.1",
       "title": "Can be: OpenAI Realtime / Gemini Live",
-      "status": "miss",
-      "evidence": "Not built",
-      "gap": "",
+      "status": "partial",
+      "evidence": "Gemini Live API WebSocket live at /ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent: setupComplete, clientContent -> serverContent text turns, usageMetadata, multi-turn reuse, transcript hr1 receipt (results/provider_shapes_conformance.json)",
+      "gap": "Audio frames are not implemented; OpenAI Realtime WebSocket/WebRTC session shape is not built",
       "priority": "low"
     },
     {

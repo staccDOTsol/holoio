@@ -1,0 +1,44 @@
+{
+  "schema": "holoio/hf-inference-conformance/1",
+  "generated_unix": 1797506907,
+  "checks": {
+    "hf_text_generation_json": true,
+    "hf_text_generation_receipt": true,
+    "hf_return_full_text": true,
+    "hf_sse_token_stream": true,
+    "hf_sse_receipt": true,
+    "hf_stream_body_flag": true,
+    "hf_alias_holoio_model": true,
+    "hf_missing_inputs_400": true,
+    "hf_missing_key_401": true,
+    "huggingface_hub_sdk_text_generation": true
+  },
+  "details": {
+    "text_generation": {
+      "status": 200,
+      "result": [
+        {
+          "generated_text": "hello"
+        }
+      ],
+      "receipt": true
+    },
+    "return_full_text": {
+      "status": 200,
+      "text": "Hello Hello! How can I help you today?",
+      "receipt": true
+    },
+    "sse_stream": {
+      "status": 200,
+      "ct": "text/event-stream; charset=utf-8",
+      "token_count": 1,
+      "text": "hello",
+      "done_marker": true,
+      "receipt": true
+    },
+    "huggingface_hub_sdk": {
+      "result": "hello"
+    }
+  },
+  "all_checks_true": true
+}

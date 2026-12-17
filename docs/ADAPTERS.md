@@ -98,3 +98,16 @@ Evidence: results/bench_adapter_conformance.json (3/3 checks true).
 - time_p50_ms/time_p95_ms from one live probe against rpc.holosol.xyz
 - tokens_in/tokens_out, credits charged from X-Holo-Credits-Charged, row_cost_usd and usd_per_item at 1 credit = $0.00005
 - harness name + commit, label holoio_only, other_side unmatched.
+
+## Hugging Face Inference task endpoints (10/10 conformance)
+
+Endpoint: `POST https://rpc.holosol.xyz/models/{model}` (alias `/models/holoio` -> default routed model).
+Evidence: results/hf_inference_conformance.json, scripts/conformance_hf_inference.py.
+
+- HF Inference text-generation body: `{"inputs": "...", "parameters": {"max_new_tokens": 16, "return_full_text": false}}`
+- Non-stream response: `[{"generated_text": "..."}]`
+- Streaming (Accept: text/event-stream or `stream: true`): SSE `data: {"token":{"text":"...","special":false,"id":0}}` chunks and `data: [DONE]`
+- `return_full_text: true` prepends the prompt
+- Official `huggingface_hub.InferenceClient(base_url=BASE + "/models/" + model, api_key=KEY).text_generation(...)` passes
+- hr1 Ed25519 receipt over exact response bytes on JSON and stream; missing inputs 400; missing key 401.
+- Honest limit: emulates the HF Inference text-generation task shape over routed HoloIO models; other HF task types are not modeled.
