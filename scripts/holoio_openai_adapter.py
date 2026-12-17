@@ -249,6 +249,26 @@ def upstream_chat(session: str, model: str, messages: list, max_tokens: int | No
         return {"status": e.code, "json": parsed, "headers": {k.lower(): v for k, v in e.headers.items()}, "raw": raw}
 
 
+def upstream_images(session: str, path: str, raw_body: bytes, content_type: str) -> dict:
+    url = "https://aichat.fyi" + path
+    req = urllib.request.Request(url, data=raw_body, method="POST", headers={
+        "User-Agent": "Mozilla/5.0",
+        "Content-Type": content_type,
+        "Accept": "application/json",
+        "X-Holosol-Session": session,
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            raw = r.read()
+            return {"status": r.status, "raw": raw, "headers": {k.lower(): v for k, v in r.headers.items()}}
+    except urllib.error.HTTPError as e:
+        raw = e.read()
+        return {"status": e.code, "raw": raw, "headers": {k.lower(): v for k, v in e.headers.items()}}
+    except Exception as e:
+        body = json.dumps({"error": {"message": "image upstream error: " + str(e)[:200], "type": "upstream_error"}}).encode()
+        return {"status": 502, "raw": body, "headers": {"content-type": "application/json; charset=utf-8"}}
+
+
 _MCP = {"server": None}
 
 
@@ -2657,6 +2677,55 @@ class Handler(BaseHTTPRequestHandler):
         _gcfg = ((req.get("toolConfig") or {}).get("functionCallingConfig") or {}) if isinstance(req.get("toolConfig"), dict) else {}
         if isinstance(req.get("tools"), list) and req.get("tools") and str(_gcfg.get("mode") or "AUTO").upper() != "NONE":
             return self._handle_gemini_tools_post(req, model, action, session)
+        _gc0 = req.get("generationConfig") or req.get("generation_config") or {}
+        _mods0 = (_gc0.get("responseModalities") or _gc0.get("response_modalities")) if isinstance(_gc0, dict) else None
+        if (isinstance(_mods0, list) and any(str(x).upper() == "IMAGE" for x in _mods0)) or "image" in model.lower():
+            prompt_text = ""
+            for m in reversed(msgs):
+                if isinstance(m, dict) and m.get("role") == "user" and str(m.get("content") or "").strip():
+                    prompt_text = str(m.get("content")).strip()
+                    break
+            if not prompt_text:
+                return self._error(400, "image prompt required", "invalid_prompt")
+            slot_img = finalized_slot()
+            if slot_img <= 0:
+                return self._error(503, "Finalized Solana slot unavailable; retry", "receipt_slot_unavailable", "service_unavailable_error")
+            img_req = json.dumps({"model": "flux-1-schnell", "prompt": prompt_text, "n": 1, "response_format": "b64_json", "steps": 4}).encode()
+            upi = upstream_images(session, "/v1/images/generations", img_req, "application/json")
+            if upi["status"] != 200:
+                ct_err = upi["headers"].get("content-type") or "application/json; charset=utf-8"
+                return self._send(upi["status"], upi["raw"], content_type=ct_err)
+            try:
+                ji = json.loads(upi["raw"])
+                b64 = str(((ji.get("data") or [{}])[0]).get("b64_json") or "")
+            except Exception:
+                b64 = ""
+            if not b64:
+                return self._error(502, "Image backend returned no image", "image_backend_error")
+            ih = upi["headers"]
+            if ih.get("x-holosol-credits-charged"):
+                _BILLING.credits = ih.get("x-holosol-credits-charged")
+            if ih.get("x-holoio-price-micro-usd"):
+                _BILLING.quote = ih.get("x-holoio-price-micro-usd")
+            resolved_img = ih.get("x-aichat-resolved-model") or "@cf/black-forest-labs/flux-1-schnell"
+            image_part = {"inlineData": {"mimeType": "image/jpeg", "data": b64}}
+            ntok = max(1, (len(prompt_text) + 3) // 4)
+            usage_meta = {"promptTokenCount": ntok, "candidatesTokenCount": 0, "totalTokenCount": ntok}
+            in_sha_img = sha256_hex(canonical_json({"model": model, "contents": req.get("contents")}))
+            out_sha_img = sha256_hex(b64)
+            extra = {"X-Holoio-Adapter": "google-gemini-image", "X-Aichat-Resolved-Model": resolved_img}
+            if action == "streamGenerateContent":
+                c1 = {"candidates": [{"content": {"parts": [image_part], "role": "model"}, "index": 0}], "usageMetadata": usage_meta, "modelVersion": resolved_img, "responseId": "resp_" + uuid.uuid4().hex[:20]}
+                c2 = {"candidates": [{"content": {"parts": [], "role": "model"}, "finishReason": "STOP", "index": 0}], "usageMetadata": usage_meta, "modelVersion": resolved_img, "responseId": "resp_" + uuid.uuid4().hex[:20]}
+                body = ("data: " + json.dumps(c1, separators=(",", ":")) + "\n\ndata: " + json.dumps(c2, separators=(",", ":")) + "\n\n").encode()
+                hdr, _ = make_receipt_header(body, in_sha_img, out_sha_img, model, resolved_img, slot_img)
+                extra["X-Holo-Receipt"] = hdr
+                return self._send(200, body, content_type="text/event-stream; charset=utf-8", extra_headers=extra)
+            obj_img = {"candidates": [{"content": {"parts": [image_part], "role": "model"}, "finishReason": "STOP", "index": 0}], "usageMetadata": usage_meta, "modelVersion": resolved_img, "responseId": "resp_" + uuid.uuid4().hex[:20]}
+            body = json.dumps(obj_img, separators=(",", ":")).encode()
+            hdr, _ = make_receipt_header(body, in_sha_img, out_sha_img, model, resolved_img, slot_img)
+            extra["X-Holo-Receipt"] = hdr
+            return self._send(200, body, extra_headers=extra)
         _gc = req.get("generationConfig") or req.get("generation_config") or {}
         _gschema = _gc.get("responseSchema") or _gc.get("response_schema") if isinstance(_gc, dict) else None
         _gmime = (_gc.get("responseMimeType") or _gc.get("response_mime_type")) if isinstance(_gc, dict) else None
@@ -2835,6 +2904,28 @@ class Handler(BaseHTTPRequestHandler):
         extra["X-Holo-Receipt"] = hdr
         return self._send(200, body, extra_headers=extra)
 
+    def _handle_images_post(self, path: str, raw_body: bytes, content_type: str, session: str):
+        is_edit = path.endswith("/edits")
+        model = "@cf/black-forest-labs/flux-2-klein-4b" if is_edit else "@cf/black-forest-labs/flux-1-schnell"
+        slot = finalized_slot()
+        if slot <= 0:
+            return self._error(503, "Finalized Solana slot unavailable; retry", "receipt_slot_unavailable", "service_unavailable_error")
+        up = upstream_images(session, path, raw_body, content_type)
+        if up["status"] != 200:
+            ct = up["headers"].get("content-type") or "application/json; charset=utf-8"
+            return self._send(up["status"], up["raw"], content_type=ct)
+        raw = up["raw"]
+        hdrs = up["headers"]
+        if hdrs.get("x-holosol-credits-charged"):
+            _BILLING.credits = hdrs.get("x-holosol-credits-charged")
+        if hdrs.get("x-holoio-price-micro-usd"):
+            _BILLING.quote = hdrs.get("x-holoio-price-micro-usd")
+        hdr, _rc = make_receipt_header(raw, sha256_hex(raw_body), sha256_hex(raw), model, model, slot)
+        extra = {"X-Holo-Receipt": hdr, "X-Holoio-Adapter": "openai-images", "X-Aichat-Resolved-Model": model}
+        if hdrs.get("x-holoio-price-mode"):
+            extra["X-Holoio-Price-Mode"] = hdrs.get("x-holoio-price-mode")
+        return self._send(200, raw, extra_headers=extra)
+
     def do_POST(self):
         _BILLING.credits = None; _BILLING.quote = None; _BILLING.seed = None
         raw_path = self.path
@@ -2893,10 +2984,31 @@ class Handler(BaseHTTPRequestHandler):
         is_gemini = path.startswith("/v1beta/models/")
         is_embed_path = bool(re.match(r"^/v1beta/models/(.+?):(embedContent|batchEmbedContents)$", path))
         _allowed_exact = ("/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/messages/count_tokens", "/v1/messages/batches", "/api/chat", "/api/generate", "/completion", "/v1/responses", "/holoio/v1/stream",
-                          "/v1/embeddings", "/v1/rerank", "/v2/embed", "/v2/rerank", "/api/embed", "/api/embeddings", "/v2/chat", "/v1/files", "/v1/batches", "/v1beta/files", "/upload/v1beta/files", "/holoio/a2a", "/holoio/ag-ui", "/holoio/acp", "/v1/moderations")
+                          "/v1/embeddings", "/v1/rerank", "/v2/embed", "/v2/rerank", "/api/embed", "/api/embeddings", "/v2/chat", "/v1/files", "/v1/batches", "/v1beta/files", "/upload/v1beta/files", "/holoio/a2a", "/holoio/ag-ui", "/holoio/acp", "/v1/moderations",
+                          "/v1/images/generations", "/v1/images/edits")
         _allowed_prefix = ("/v1/files/", "/v1/batches/", "/v1beta/files/", "/model/", "/v1/projects/", "/models/")
         if path not in _allowed_exact and not is_gemini and not path.startswith(_allowed_prefix):
             return self._error(404, "Not found", "not_found")
+        if path in ("/v1/images/generations", "/v1/images/edits"):
+            session_img = extract_session(self.headers)
+            if not session_img:
+                return self._error(401, "Provide a HoloSol prepaid key: Authorization: Bearer hs_... or X-Holosol-Session", "missing_api_key")
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                if n <= 0 or n > 12_000_000:
+                    raise ValueError("invalid content length")
+                raw_body = self.rfile.read(n)
+            except Exception as e:
+                return self._error(400, "Invalid request body: " + str(e)[:120])
+            ct_img = self.headers.get("Content-Type") or ("application/json" if path.endswith("/generations") else "multipart/form-data")
+            if path.endswith("/generations"):
+                try:
+                    json.loads(raw_body)
+                except Exception as e:
+                    return self._error(400, "Invalid JSON body: " + str(e)[:120])
+            elif "multipart/form-data" not in ct_img.lower():
+                return self._error(400, "multipart/form-data required for image edits", "invalid_content_type")
+            return self._handle_images_post(path, raw_body, ct_img, session_img)
         try:
             n = int(self.headers.get("Content-Length") or 0)
             if n <= 0 or n > 2_000_000:

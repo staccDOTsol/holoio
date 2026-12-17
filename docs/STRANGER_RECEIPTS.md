@@ -40,7 +40,7 @@ Signature input is ASCII bytes `hr1.<kid>.<b64u(JSON payload)>`. The payload `bo
 | `https://rpc.holosol.xyz/holoio/local-chat/v1/chat/completions` | `holo-gw` Ed25519 | `adapter=Qwen/Qwen3.5-0.8B` |
 | `https://rpc.holosol.xyz/holoio/local-chat-abliterated/v1/chat/completions` | `holo-gw` Ed25519 | `adapter=Qwen/Qwen3.5-0.8B-abliteration-v3` |
 
-Note: HoloIO-1 at `/holoio/v1/run` is excluded from L10 per spec and covered by L08.
+Note: HoloIO-1 at `/holoio/v1/run` is excluded from L10 per spec and covered by L08. Image endpoints (`/v1/images/generations` and `/v1/images/edits` on aichat.fyi and rpc) also emit Ed25519 receipts; see `docs/IMAGES.md`.
 
 ## Changes shipped
 

@@ -7597,6 +7597,95 @@ function __holoioLooksLikeTask(raw) {
   if (/^[a-z0-9_]+\s+[0-9a-fA-F]+$/.test(t)) return true;
   return false;
 }
+function __holoioBytesToB64(bytes) {
+  let out = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    out += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(out);
+}
+__name(__holoioBytesToB64, "__holoioBytesToB64");
+function __holoioImageError(status, code, message) {
+  return new Response(JSON.stringify({ error: { message: message || "image request failed", type: status >= 500 ? "server_error" : "invalid_request_error", param: null, code: code || "image_error" } }), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" }
+  });
+}
+__name(__holoioImageError, "__holoioImageError");
+async function __holoioImageRoute(request, env) {
+  const u = new URL(request.url);
+  const route = u.pathname;
+  const isEdit = route === "/v1/images/edits" || route === "/images/edits";
+  let prompt = "", n = 1, responseFormat = "b64_json", steps = 4, imageDataUrl = "";
+  try {
+    const ext = extractHolosolSessionToken(request, null);
+    if (!ext.present || !ext.validFormat) return __holoioImageError(401, "missing_api_key", "Provide a HoloIO prepaid key via Authorization: Bearer hs_... or X-Holosol-Session");
+    let bal = null;
+    try { bal = await env.HOLOSOL_BILLING.check(ext.token); } catch (e) { bal = null; }
+    if (!bal || !bal.valid) return __holoioImageError(402, "insufficient_balance", "Check your key balance at /api/v1/key.");
+    if (isEdit) {
+      let form;
+      try { form = await request.formData(); } catch (e) { return __holoioImageError(400, "invalid_multipart", "multipart form with image and prompt is required"); }
+      prompt = String(form.get("prompt") || "").trim();
+      n = Math.max(1, Math.min(4, Number(form.get("n") || 1) || 1));
+      responseFormat = String(form.get("response_format") || "b64_json");
+      const f = form.get("image");
+      if (!f || typeof f === "string") return __holoioImageError(400, "image_required", "image file part is required");
+      const arr = new Uint8Array(await f.arrayBuffer());
+      if (!arr.length) return __holoioImageError(400, "image_empty", "image file is empty");
+      imageDataUrl = "data:" + String(f.type || "image/jpeg") + ";base64," + __holoioBytesToB64(arr);
+    } else {
+      let raw;
+      try { raw = await request.json(); } catch (e) { return __holoioImageError(400, "invalid_json", "JSON body required"); }
+      prompt = String(raw.prompt || "").trim();
+      n = Math.max(1, Math.min(4, Number(raw.n || 1) || 1));
+      responseFormat = String(raw.response_format || "b64_json");
+      steps = Math.max(1, Math.min(8, Number(raw.steps || 4) || 4));
+    }
+    if (!prompt) return __holoioImageError(400, "prompt_required", "prompt is required");
+    const cost = 2 * n;
+    if (bal.remaining !== undefined && Number(bal.remaining) < cost) return __holoioImageError(402, "insufficient_balance", "Not enough credits for " + n + " image(s).");
+    const data = [];
+    const modelId = isEdit ? "@cf/black-forest-labs/flux-2-klein-4b" : "@cf/black-forest-labs/flux-1-schnell";
+    for (let i = 0; i < n; i++) {
+      let out;
+      if (isEdit) {
+        const fd = new FormData();
+        fd.append("prompt", prompt);
+        fd.append("image", imageDataUrl);
+        const ser = new Response(fd);
+        const ct = ser.headers.get("content-type");
+        out = await env.AI.run("@cf/black-forest-labs/flux-2-klein-4b", { multipart: { body: ser.body, contentType: ct } });
+      } else {
+        out = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: prompt, steps: steps });
+      }
+      const b64 = String((out && (out.image || (out.result && out.result.image))) || "");
+      if (!b64) throw new Error("image model returned empty image");
+      data.push(responseFormat === "url" ? { url: "data:image/jpeg;base64," + b64 } : { b64_json: b64 });
+    }
+    const cres = await env.HOLOSOL_BILLING.consume(ext.token, false, cost);
+    if (!cres || !cres.valid) return __holoioImageError(402, "insufficient_balance", "Check your key balance at /api/v1/key.");
+    const headers = new Headers({
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "access-control-allow-origin": "*",
+      "X-Aichat-Resolved-Model": modelId,
+      "X-Holoio-Adapter": "aichat-edge-images",
+      "X-Holoio-Price-Micro-USD": String(50 * cost),
+      "X-Holoio-Price-Credits": String(cost),
+      "X-Holoio-Price-Mode": "flat_per_image",
+      "X-Aichat-Rail": "holosol_prepaid_key",
+      "X-Holosol-Credits-Charged": String(cres.charged !== undefined ? cres.charged : cost)
+    });
+    if (cres.remaining !== undefined) headers.set("X-Holosol-Credits-Remaining", String(cres.remaining));
+    const body = JSON.stringify({ created: Math.floor(Date.now() / 1000), data: data, model: modelId, usage: { images: n, credits_charged: Number(cres.charged !== undefined ? cres.charged : cost) } });
+    return await __holoSignResponse(new Response(body, { status: 200, headers: headers }), env);
+  } catch (e) {
+    return __holoioImageError(502, "image_generation_failed", String(e && e.message || e).slice(0, 300));
+  }
+}
+__name(__holoioImageRoute, "__holoioImageRoute");
 async function __holoioChatIntercept(request, env, ctx) {
   const u = new URL(request.url);
   const route = u.pathname;
@@ -8494,6 +8583,10 @@ var worker_default = {
       if (__hoPath === "/holoio/v1/payment-plans") return __holoioProxy(request, "/holoio/v1/payment-plans");
       if (__hoPath === "/holoio/v1/quote") return __holoioProxy(request, "/holoio/v1/quote" + __hoUrl.search);
       if (__hoPath === "/holoio/v1/run" || __hoPath === "/holoio/v1/exact" || __hoPath === "/holoio/v2/run" || __hoPath === "/holoio/v2/exact") return __holoioProxy(request, __hoPath + __hoUrl.search);
+    }
+    if (__hoMethod === "POST" && (__hoPath === "/v1/images/generations" || __hoPath === "/v1/images/edits" || __hoPath === "/images/generations" || __hoPath === "/images/edits")) {
+      const __hoImage = await __holoioImageRoute(request, env);
+      if (__hoImage) return __hoImage;
     }
     if (__hoMethod === "POST") {
       const __hoHoloChat = await __holoioChatIntercept(request, env, ctx);

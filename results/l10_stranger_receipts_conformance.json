@@ -1,6 +1,6 @@
 {
   "schema": "holoio/l10-stranger-receipts-conformance/1",
-  "generated_unix": 1797529644,
+  "generated_unix": 1797530331,
   "keys": {
     "aichat_edge": {
       "url": "https://aichat.fyi/.well-known/holoio-pubkey.json",
@@ -46,7 +46,7 @@
         "sig_len": 64,
         "sig_ok": true,
         "body_ok": true,
-        "slot": 482694712,
+        "slot": 482697907,
         "f_version": "holo-f/1",
         "manifest_slot": null,
         "model_sha": null,
@@ -54,7 +54,7 @@
         "seed": null,
         "reason": null
       },
-      "body_sha256": "6ccebf4ba695f8c5bfed6bef973bb0ff3febf114ef85e004781d993337d60488",
+      "body_sha256": "7ffcf9cdc75c4eb3d8b8b332b49df676f49108f60ac7632e71c581ef1741bf07",
       "adapter_ok": true
     },
     "aichat_chat_sse": {
@@ -69,7 +69,7 @@
         "sig_len": 64,
         "sig_ok": true,
         "body_ok": true,
-        "slot": 482694712,
+        "slot": 482697935,
         "f_version": "holo-f/1",
         "manifest_slot": null,
         "model_sha": null,
@@ -78,7 +78,7 @@
         "reason": null
       },
       "contains_done": true,
-      "body_sha256": "46cbf3bdf67b62d63afd9490606bbc883f4de81cdd7cec5bec6cf24a93db2f28"
+      "body_sha256": "24c3f10a0daaf676bdbfb99870ea42042eb7caee02e1e688b6e663d328c83f60"
     },
     "rpc_chat_json": {
       "status": 200,
@@ -92,7 +92,7 @@
         "sig_len": 64,
         "sig_ok": true,
         "body_ok": true,
-        "slot": 482694725,
+        "slot": 482697941,
         "f_version": "holo-f/1",
         "manifest_slot": 482468394,
         "model_sha": "aa16881422b041cf2fda1fcf01ad5723f280cd62e0e9a76910708db7cdddc8ca",
@@ -113,7 +113,7 @@
         "sig_len": 64,
         "sig_ok": true,
         "body_ok": true,
-        "slot": 482694746,
+        "slot": 482697961,
         "f_version": "holo-f/1",
         "manifest_slot": 482468394,
         "model_sha": "7c02e8c650cc7e88369dfab5ffdb80cc0b89f8f9f0104bce861a98e2ca87feb7",
@@ -135,7 +135,7 @@
         "sig_len": 64,
         "sig_ok": true,
         "body_ok": true,
-        "slot": 482694755,
+        "slot": 482697963,
         "f_version": "holo-f/1",
         "manifest_slot": 482468394,
         "model_sha": "f949d72392821a316de01491e1d45524b25fce19eb297bd0f20c8e6894c688fe",
@@ -157,7 +157,7 @@
         "sig_len": 64,
         "sig_ok": true,
         "body_ok": true,
-        "slot": 482694767,
+        "slot": 482697991,
         "f_version": "holo-f/1",
         "manifest_slot": 482468394,
         "model_sha": "c6e6ba94406ea25d5370d8bcd13c34dd820dd4f66c589d8751fd88c2b4d282fe",
@@ -180,7 +180,7 @@
         "sig_len": 64,
         "sig_ok": true,
         "body_ok": true,
-        "slot": 482694759,
+        "slot": 482697991,
         "f_version": "holo-f/1",
         "manifest_slot": 482468394,
         "model_sha": "aa16881422b041cf2fda1fcf01ad5723f280cd62e0e9a76910708db7cdddc8ca",
@@ -202,7 +202,7 @@
         "sig_len": 64,
         "sig_ok": true,
         "body_ok": true,
-        "slot": 482694791,
+        "slot": 482697991,
         "f_version": "holo-f/1",
         "manifest_slot": 482468394,
         "model_sha": "98c04ab344f48a1599ca9e380122dc9c029855dfa940705ccb0f2584cb7555c0",

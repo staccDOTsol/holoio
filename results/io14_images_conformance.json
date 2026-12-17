@@ -1,0 +1,165 @@
+{
+  "schema": "holoio/io14-images-conformance/1",
+  "generated_unix": 1797530276,
+  "models": {
+    "generations": "@cf/black-forest-labs/flux-1-schnell",
+    "edits": "@cf/black-forest-labs/flux-2-klein-4b"
+  },
+  "checks": {
+    "rpc_images_generations_ed25519_receipt": true,
+    "rpc_images_generations_pricing_headers": true,
+    "rpc_images_edits_ed25519_receipt": true,
+    "rpc_gemini_image_output_ed25519_receipt": true,
+    "rpc_gemini_image_stream_ed25519_receipt": true,
+    "aichat_edge_images_generations_ed25519_receipt": true,
+    "aichat_edge_images_edits_ed25519_receipt": true,
+    "openai_sdk_images_generate": true
+  },
+  "details": {
+    "rpc_generations": {
+      "status": 200,
+      "receipt_ok": true,
+      "receipt": {
+        "ok": true,
+        "kid": "holo-gw",
+        "kid_ok": true,
+        "sig_alg": "ed25519",
+        "sig_len": 64,
+        "sig_ok": true,
+        "body_ok": true,
+        "slot": 482697640,
+        "f_version": "holo-f/1",
+        "manifest_slot": 482468394,
+        "adapter": "@cf/black-forest-labs/flux-1-schnell",
+        "reason": null
+      },
+      "image_bytes": 493495,
+      "image_sha256": "90a0dbfec19579086fc59d79160907166617d587025e4acd075dcbbf589ceff1",
+      "adapter_header": "openai-images",
+      "resolved": "@cf/black-forest-labs/flux-1-schnell",
+      "price_micro_usd": "100",
+      "credits_charged": "2",
+      "trace_root_ok": true
+    },
+    "rpc_edits": {
+      "status": 200,
+      "receipt_ok": true,
+      "receipt": {
+        "ok": true,
+        "kid": "holo-gw",
+        "kid_ok": true,
+        "sig_alg": "ed25519",
+        "sig_len": 64,
+        "sig_ok": true,
+        "body_ok": true,
+        "slot": 482697660,
+        "f_version": "holo-f/1",
+        "manifest_slot": 482468394,
+        "adapter": "@cf/black-forest-labs/flux-2-klein-4b",
+        "reason": null
+      },
+      "image_bytes": 189284,
+      "image_sha256": "904e60897c560629e7df551c72d043790095c078a4523a48053b7e782631a2ea",
+      "adapter_header": "openai-images",
+      "resolved": "@cf/black-forest-labs/flux-2-klein-4b",
+      "price_micro_usd": "100",
+      "credits_charged": "2"
+    },
+    "rpc_gemini_generate": {
+      "status": 200,
+      "receipt_ok": true,
+      "receipt": {
+        "ok": true,
+        "kid": "holo-gw",
+        "kid_ok": true,
+        "sig_alg": "ed25519",
+        "sig_len": 64,
+        "sig_ok": true,
+        "body_ok": true,
+        "slot": 482697685,
+        "f_version": "holo-f/1",
+        "manifest_slot": 482468394,
+        "adapter": "@cf/black-forest-labs/flux-1-schnell",
+        "reason": null
+      },
+      "mime_type": "image/jpeg",
+      "image_bytes": 335929,
+      "image_sha256": "a7aa2f5477629ca0336dd9906f2e00f1db2ebc45c5539e642cf3cd6eaf948910",
+      "adapter_header": "google-gemini-image",
+      "resolved": "@cf/black-forest-labs/flux-1-schnell",
+      "credits_charged": "2"
+    },
+    "rpc_gemini_stream": {
+      "status": 200,
+      "receipt_ok": true,
+      "receipt": {
+        "ok": true,
+        "kid": "holo-gw",
+        "kid_ok": true,
+        "sig_alg": "ed25519",
+        "sig_len": 64,
+        "sig_ok": true,
+        "body_ok": true,
+        "slot": 482697711,
+        "f_version": "holo-f/1",
+        "manifest_slot": 482468394,
+        "adapter": "holoio-stream",
+        "reason": null
+      },
+      "has_inline_data": true,
+      "adapter_header": "google-gemini-image"
+    },
+    "aichat_generations": {
+      "status": 200,
+      "receipt_ok": true,
+      "receipt": {
+        "ok": true,
+        "kid": "aichat-edge",
+        "kid_ok": true,
+        "sig_alg": "ed25519",
+        "sig_len": 64,
+        "sig_ok": true,
+        "body_ok": true,
+        "slot": 482697736,
+        "f_version": "holo-f/1",
+        "manifest_slot": null,
+        "adapter": "aichat-edge",
+        "reason": null
+      },
+      "image_bytes": 445415,
+      "image_sha256": "4d3711b24d0634e28e00727b22922a4d656639b7662b382c2715b6ba37465ec9",
+      "adapter_header": "aichat-edge-images",
+      "resolved": "@cf/black-forest-labs/flux-1-schnell",
+      "credits_charged": "2"
+    },
+    "aichat_edits": {
+      "status": 200,
+      "receipt_ok": true,
+      "receipt": {
+        "ok": true,
+        "kid": "aichat-edge",
+        "kid_ok": true,
+        "sig_alg": "ed25519",
+        "sig_len": 64,
+        "sig_ok": true,
+        "body_ok": true,
+        "slot": 482697764,
+        "f_version": "holo-f/1",
+        "manifest_slot": null,
+        "adapter": "aichat-edge",
+        "reason": null
+      },
+      "image_bytes": 189470,
+      "image_sha256": "da9c868c6846adcf7360f225ee9fd4d0da707798a9a340c9cc10e6011e43ce53",
+      "adapter_header": "aichat-edge-images",
+      "resolved": "@cf/black-forest-labs/flux-2-klein-4b",
+      "credits_charged": "2"
+    },
+    "openai_sdk": {
+      "ok": true,
+      "image_bytes": 439245,
+      "image_sha256": "e4a6aa04870ce6a07102341326e12379f7b27182b98fa74cbd58607642a58db2"
+    }
+  },
+  "all_checks_true": true
+}
