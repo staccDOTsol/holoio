@@ -5,7 +5,7 @@ Purpose: paste this into Grok or any agent so it has current state without askin
 LIVE SYSTEM
 - Repo/spec: github.com/staccDOTsol/holoio (SPEC.md v0.53)
 - Site: holoio.app ; Tor mirror: ngdvblcxyxatwwm453lijliu6kt5lekfieoil6qx6a45kakoncshczid.onion
-- Userland: github.com/staccDOTsol/holoio-userland (v0.2.0 release live with 17 assets: ISO, initramfs, vmlinuz, rootfs.tar.gz, HoloIO v3 Q4_K_M GGUF, SHA256SUMS, E2E logs/JSON; Q4_0/Q5_K_M/Q8_0 variant ISOs built and releasing as separate tags)
+- Userland: github.com/staccDOTsol/holoio-userland (v0.2.0 release live with 17 assets: ISO, initramfs, vmlinuz, rootfs.tar.gz, HoloIO v3 Q4_K_M GGUF, SHA256SUMS, E2E logs/JSON; variant ISO releases live: v0.2.0-q4_0, v0.2.0-q5_k_m, v0.2.0-q8_0, each direct-boot E2E 15/15)
 - Live APIs: https://rpc.holosol.xyz/v1/models , /holoio/v1/run , /holoio/v2/run , /holoio/v1/bench , /holoio/local-chat-abliterated ; https://aichat.fyi
 - Audit snapshot: results/spec_v050_audit.json = 258 items: 210 pass (81.4%), 23 partial, 25 miss (48/258 = 18.6% strict miss). High priority 54 pass / 17 partial / 13 miss.
 
