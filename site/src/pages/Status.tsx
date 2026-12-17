@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 
+import { Milestones } from "@/components/Milestones";
 import { Badge } from "@/components/ui/badge";
 import { fetchBenchCycle, fetchModelsPayload, normalizeModelsStatus, type ModelsStatusInfo } from "@/lib/api";
 import { cycleStatusLabel, runnerAgeSeconds, type BenchCycle } from "@/lib/bench";
@@ -212,6 +213,8 @@ export function StatusPage() {
       <p className="mt-4 text-meta text-muted">
         a stale manifest slot returns 409. Memo 2XQFMZ7b… is a hash list, not a manifest.
       </p>
+
+      <Milestones />
     </>
   );
 }

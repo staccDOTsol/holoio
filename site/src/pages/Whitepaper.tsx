@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { Milestones } from "@/components/Milestones";
+
 const MINT = "CafNJDCEJ1cBZzAt6gboYezTmW6RLE4bJr6NrVWopump";
 const PUMP = `https://pump.fun/coin/${MINT}`;
 const VAULT = "iyS2ASZVYvW1FUBsuzbNeAmzCpxQXCavmGFBHL9zPxD";
@@ -69,6 +71,8 @@ export function WhitepaperPage() {
           attempt v3 failed the publish baseline. No outside verifier has checked any result yet. Everything here is self-run.
         </p>
       </div>
+
+      <Milestones />
 
       <Section title="0. In one page">
         <ul className="flex list-disc flex-col gap-2 pl-5">
