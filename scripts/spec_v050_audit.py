@@ -601,6 +601,8 @@ CORRECTIONS = {
     "CA2": ("pass", "swarm/holo_cairn.py accepts holo/cairn/1 + legacy qwg/cairn/1, validates kind/task/prev/slot/body/key/sig/Ed25519/max 2000; tests/test_holo_cairn.py; live probe results/cairn_holo_schema_live.json", ""),
     "CA3": ("partial", "Live /holoio/v1/cairns now accepts holo/cairn/1 signed JSON directly with pow_bits_required=0 (claim/result/verify 200, verified_unconfirmed) per results/cairn_holo_schema_live.json; legacy qwg/cairn/1 PoW path still accepted for old posts",
            "HOLOIO stake tier not live; legacy PoW-only qwg path remains for backward compatibility"),
+    "M17": ("pass", "scripts/bench_runner.py line 42 watchdog raises SystemExit if no publish for 600s while items wait; systemd bench/lm-eval units Restart=always RestartSec=3 on chi-1+lt-1; site Bench.tsx displays runner lastRestart and stale heartbeat warning; live bench runners show restarted_unix", ""),
+    "BD03": ("pass", "Live /holoio/v1/bench includes model=HoloIO-1, seed, harness_box=chi-1+lt-1, usd_so_far; site Bench.tsx digest renders model/seed/boxes/cost", ""),
 }
 
 
@@ -643,7 +645,7 @@ def main():
     lines = [
         "# SPEC.md v0.50 itemized status (honest audit)",
         "",
-        f"Generated: {__import__('datetime').datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')}",
+        f"Generated: {__import__('datetime').datetime.now(__import__('datetime').timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}",
         "",
         f"- Total items: **{total}**",
         f"- Fully hit (pass): **{counts['pass']}** ({counts['pass']/total*100:.1f}%)",

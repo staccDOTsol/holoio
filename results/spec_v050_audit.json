@@ -1,16 +1,16 @@
 {
   "schema": "holoio/spec-v050-audit/1",
   "spec": "SPEC.md draft v0.50 (2026-12-17)",
-  "generated_at_unix": 1797502146.3287308,
+  "generated_at_unix": 1797502173.162768,
   "total_items": 258,
   "counts": {
-    "pass": 107,
-    "partial": 66,
+    "pass": 109,
+    "partial": 64,
     "miss": 85
   },
-  "fully_hit": 107,
-  "hit_rate": 0.4147,
-  "miss_rate_strict_partial_and_miss": 0.5853,
+  "fully_hit": 109,
+  "hit_rate": 0.4225,
+  "miss_rate_strict_partial_and_miss": 0.5775,
   "miss_rate_miss_only": 0.3295,
   "sections": {
     "Goal": {
@@ -140,14 +140,14 @@
       "total": 13
     },
     "19": {
-      "pass": 3,
-      "partial": 11,
+      "pass": 4,
+      "partial": 10,
       "miss": 8,
       "total": 22
     },
     "20": {
-      "pass": 10,
-      "partial": 25,
+      "pass": 11,
+      "partial": 24,
       "miss": 49,
       "total": 84
     }
@@ -181,7 +181,7 @@
       "section": "Goal",
       "title": "Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time",
       "status": "partial",
-      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797502141, 'last_item': 1797502141, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797502143, 'last_item': 1797502142, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
+      "evidence": "Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797502169, 'last_item': 1797502169, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797502169, 'last_item': 1797502169, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z",
       "gap": "Single in-progress cycle, not repeat/full coverage; many harnesses pending",
       "priority": "high"
     },
@@ -1674,9 +1674,9 @@
       "id": "M17",
       "section": "19",
       "title": "Runner watchdog: systemd Restart=always; runner publishing nothing 10min while items wait is killed/restarted and restart logged on bench page",
-      "status": "partial",
-      "evidence": "site Bench.tsx stale heartbeat threshold 600s; systemd services exist; restart log on page not verified",
-      "gap": "Watchdog kill/restart log not proven",
+      "status": "pass",
+      "evidence": "scripts/bench_runner.py line 42 watchdog raises SystemExit if no publish for 600s while items wait; systemd bench/lm-eval units Restart=always RestartSec=3 on chi-1+lt-1; site Bench.tsx displays runner lastRestart and stale heartbeat warning; live bench runners show restarted_unix",
+      "gap": "",
       "priority": "med"
     },
     {
@@ -2394,9 +2394,9 @@
       "id": "BD03",
       "section": "20 20.2",
       "title": "Digest line 2: model, seed, boxes that ran it, cost so far USD",
-      "status": "partial",
-      "evidence": "Live bench has model=HoloIO-1, seed, harness_box=chi-1+lt-1, per-row costs; top-level cost-so-far field not verified",
-      "gap": "Digest cost so far missing/not shown",
+      "status": "pass",
+      "evidence": "Live /holoio/v1/bench includes model=HoloIO-1, seed, harness_box=chi-1+lt-1, usd_so_far; site Bench.tsx digest renders model/seed/boxes/cost",
+      "gap": "",
       "priority": "med"
     },
     {

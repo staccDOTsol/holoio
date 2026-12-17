@@ -1,12 +1,12 @@
 # SPEC.md v0.50 itemized status (honest audit)
 
-Generated: 2026-12-17T10:09:06Z
+Generated: 2026-12-17T10:09:33Z
 
 - Total items: **258**
-- Fully hit (pass): **107** (41.5%)
-- Partial: **66**
+- Fully hit (pass): **109** (42.2%)
+- Partial: **64**
 - Miss: **85**
-- Miss rate (partial + miss): **58.5%** (151/258)
+- Miss rate (partial + miss): **57.8%** (149/258)
 - High-priority items: 33 pass / 26 partial / 25 miss
 - Strict miss rate treats partial + miss as not hit. Evidence in `results/spec_v050_audit.json`.
 
@@ -26,9 +26,9 @@ Generated: 2026-12-17T10:09:06Z
 | 16 | 7 | 0 | 0 | 7 |
 | 17 | 3 | 0 | 0 | 3 |
 | 18 | 1 | 2 | 10 | 13 |
-| 19 | 3 | 11 | 8 | 22 |
+| 19 | 4 | 10 | 8 | 22 |
 | 2 | 24 | 0 | 2 | 26 |
-| 20 | 10 | 25 | 49 | 84 |
+| 20 | 11 | 24 | 49 | 84 |
 | 3 | 11 | 0 | 1 | 12 |
 | 4 | 1 | 0 | 2 | 3 |
 | 5 | 1 | 0 | 0 | 1 |
@@ -44,7 +44,7 @@ Generated: 2026-12-17T10:09:06Z
 |---|---|---|---|---|
 | G01 | Goal | miss | Frontier scoreboard: per-task-family routed swarm vs named frontier model, same public items fresh seed same scorer, both published | No frontier families measured; live /holoio/v1/bench counts outside=0 / GAP: No frontier comparison run; scoreboard families passed = 0 |
 | G02 | Goal | partial | Every good public benchmark capability row in bench index is run (whole index every cycle, not sample) | Live bench endpoint: index_suites=71, rows=71, counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0}, status=running / GAP: 43 rows harness_pending, 17 not_matched, 0 outside; only 19 suites done; only HoloIO-1 cycle |
-| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797502141, 'last_item': 1797502141, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797502143, 'last_item': 1797502142, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
+| G03 | Goal | partial | Litmus: every public benchmark run 24/7 in repeat on a Cherry box, published in real time | Two bench runners active on chi-1 and lt-1 (runners=[{'box': 'chi-1', 'last_heartbeat_unix': 1797502169, 'last_item': 1797502169, 'restarted_unix': 1797482399}, {'box': 'lt-1', 'last_heartbeat_unix': 1797502169, 'last_item': 1797502169, 'restarted_unix': 1797482406}]); running cycle 20261217T040000Z / GAP: Single in-progress cycle, not repeat/full coverage; many harnesses pending |
 | G04 | Goal | partial | Every row reports score, USD cost/item and per correct item, tokens in/out, time to done p50/p95 for both sides | Live bench rows include passed/items, usd_per_item, row_cost_usd, tokens_in/out, time_p50/p95; outside=0 / GAP: No outside-side numbers (outside=0); not all rows have items/timings |
 | G05 | Goal | partial | Bench index is a dated file; each add/change/saturation is a new dated entry (cairn) checked against Epoch hub and HF | docs/bench_index.json exists (schema holoio/bench_index/1, updated 2026-12-17); hf_upload HoloIO-1/2 docs copies / GAP: Single initial entry; no dated per-change cairn log; no Epoch/HF discovery log |
 | G06 | Goal | miss | Cadence: function-level/knowledge/math/reasoning/factuality/multilingual/commonsense every cycle; repo/agent rows per rung | Only partial lm-eval runner state (gpqa_diamond/mgsm/truthfulqa running; ifeval/math_500 pending); no full cadence cycle / GAP: No complete multi-capability cycle |
@@ -210,7 +210,7 @@ Generated: 2026-12-17T10:09:06Z
 | M14 | 19 | miss | Bench speedrun step 4: each listed specialist then each published rung joins next cycle | Specialists served via aichat Ridge router not exact kernel; no bench rows / GAP: Not done |
 | M15 | 19 | partial | Bench index dated file with cairn per add/change/saturation | docs/bench_index.json exists dated; no per-change cairn anchoring/log / GAP: Cairn log missing |
 | M16 | 19 | pass | Two bench runners 24/7 on chi-1 and lt-1 active, shared queue leases, item published once/replay check, status both runners box/last item/heartbeat | Live bench endpoint runners=[chi-1,lt-1] heartbeats fresh; results/lm_eval_bench_runner.json runner_services both active, lease/publish checks true / GAP: Item replay-diff handling not fully verified |
-| M17 | 19 | partial | Runner watchdog: systemd Restart=always; runner publishing nothing 10min while items wait is killed/restarted and restart logged on bench page | site Bench.tsx stale heartbeat threshold 600s; systemd services exist; restart log on page not verified / GAP: Watchdog kill/restart log not proven |
+| M17 | 19 | pass | Runner watchdog: systemd Restart=always; runner publishing nothing 10min while items wait is killed/restarted and restart logged on bench page | scripts/bench_runner.py line 42 watchdog raises SystemExit if no publish for 600s while items wait; systemd bench/lm-eval units Restart=always RestartSec=3 on chi-1+lt-1; site Bench.tsx displays runner lastRestart and stale heartbeat warning; live bench runners show restarted_unix |
 | M18 | 19 | partial | Cherry boxes run HoloIO work on spare capacity; hourly rentals cap; generator check distinct examples published before train; stop step10k if fixed-seed under bar; keys on servers only signer+memo wallet | results/budget_policy.json, holoio3_v2_generator_check.json, runpod_reaper; H5/H6/H7 still running; keys on servers not audited recently / GAP: Generator/keys/server budget compliance partial; H5/H6/H7 incomplete |
 | M19 | 19 | partial | Whole bench index every cycle, all suites started in parallel across chi-1/lt-1/fullstacc-radio; missing harness still row (harness pending); other side HoloIO only for protocol rows/unmatched otherwise | Live bench: index_suites=71, harness_pending=43, holoio_only=11, not_matched=17, status running; runners only chi-1+lt-1 visible (no fullstacc-radio) / GAP: 43 harness pending; fullstacc-radio runner not shown; full index not running |
 | M20 | 19 | pass | Per-result publish (not cycle end): signed result published when scored; /holoio/v1/bench and holoio.app/bench show running totals per row with SSE/poll feed | Live rpc.holosol.xyz/holoio/v1/bench 200 schema with running totals per row (items_scored/items_total/status running); holoio.app/bench 200; site Bench.tsx polls and has failed-items drilldown / GAP: Cycle running totals present; SSE endpoint not independently verified |
@@ -290,7 +290,7 @@ Generated: 2026-12-17T10:09:06Z
 | OR33 | 20 20.1 | miss | Can be: other agent payment protocols (AP2/Stripe ACP/MPP) | Not built |
 | BD01 | 20 20.2 | pass | holoio.app/bench opens with digest then table generated from cycle JSON, never hand-written | Live https://holoio.app/bench 200; live /holoio/v1/bench 200 emits cycle/rows/counts consumed by site Bench.tsx |
 | BD02 | 20 20.2 | pass | Digest line 1: cycle id, start, progress suites done/index, items scored/total, running/finished | Live bench: cycle_id=20261217T040000Z, started_unix set, suites_done=19, index_suites=71, items_scored=27893, status=running |
-| BD03 | 20 20.2 | partial | Digest line 2: model, seed, boxes that ran it, cost so far USD | Live bench has model=HoloIO-1, seed, harness_box=chi-1+lt-1, per-row costs; top-level cost-so-far field not verified / GAP: Digest cost so far missing/not shown |
+| BD03 | 20 20.2 | pass | Digest line 2: model, seed, boxes that ran it, cost so far USD | Live /holoio/v1/bench includes model=HoloIO-1, seed, harness_box=chi-1+lt-1, usd_so_far; site Bench.tsx digest renders model/seed/boxes/cost |
 | BD04 | 20 20.2 | pass | Digest line 3: counts only - suites with outside number, HoloIO only, harness pending | Live bench counts={'harness_pending': 43, 'holoio_only': 11, 'not_matched': 17, 'outside': 0} |
 | BD05 | 20 20.2 | miss | Digest line 4: biggest change since last finished cycle as a number, no adjective | No previous finished cycle comparison / biggest-change field in live bench JSON / GAP: Not implemented |
 | BD06 | 20 20.2 | partial | Each row line 1: what suite tests in under 15 words from fixed description file per suite | Live bench rows have descriptions; not verified all under 15 words or sourced from fixed description file / GAP: Unverified |
