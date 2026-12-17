@@ -42,35 +42,36 @@ const PAGES = {
     h1: "Holo",
     required: [
       "Run it. Specialize it.",
-      "Replay the answer. Train the expert yourself.",
-      "Stub",
-      "The header on the public gateways is a clock and noise.",
-      "A receipt is a thing someone else can rerun.",
-      "Not a chat box you trust.",
-      "Not a file parked on a chain.",
-      "Not live audits.",
+      "HoloIO-1 returns a receipt. You can rerun the answer. The key is on Solana.",
+      "A receipt is not a check.",
+      "The weights are not on a chain.",
+      "5.25M. Not a bigger model.",
     ],
-    absent: ["aichat", "coin", "holoio.v1", "HoloIO-2", "HoloIO-1"],
+    absent: ["aichat", "coin", "holoio.v1", "HoloIO-2", "Stub", "Not yet", "Cherry", "ladder"],
   },
   "/run": {
     title: "Run - Holo",
     h1: "Run a node",
     required: [
       "One machine. It serves HoloIO-1.",
-      "Later it can serve experts. Later is not today.",
+      "The URL that returns a receipt is rpc.holosol.xyz/holoio/v1/run.",
+      "Other paths still send a clock. Ignore them.",
       "Not shipped",
-      "(until the binary is public)",
-      "Mac or AMD. The model is small.",
+      "until the binary is public",
+      "Mac or AMD. The model is small. 109 requests a second on Vulkan.",
       "You get",
       "a process that answers",
-      "a signature in the log",
+      "a receipt on success",
+      "nothing on error",
       "You do not get",
       "paid calls",
       "a listing",
-      "a check that is not you",
-      "Your signature is not a check.",
+      "a check",
+      "The signing key is that node's memo.",
+      "This page does not hold a copy.",
+      "Two RPC witnesses have to agree, and they cannot both be the box being checked.",
     ],
-    absent: ["aichat", "coin", "holoio.v1", "HoloIO-2", "Stub"],
+    absent: ["aichat", "coin", "holoio.v1", "HoloIO-2", "Stub", "Not yet", "Cherry", "ladder"],
   },
   "/specialize": {
     title: "Specialize - Holo",
@@ -84,54 +85,64 @@ const PAGES = {
       "a paid answer that failed the check",
       "a check you signed yourself",
       "Local only",
-      "No retrain ships until a verifier is assigned.",
+      "Nothing you train is served until a verifier is assigned.",
       "Until then it stays on your machine.",
     ],
-    absent: ["aichat", "coin", "holoio.v1", "HoloIO-2", "Not shipped", "Stub"],
+    absent: ["aichat", "coin", "holoio.v1", "HoloIO-2", "Not shipped", "Stub", "Not yet", "Cherry", "ladder"],
   },
   "/receipt": {
     title: "Receipt - Holo",
     h1: "Receipt",
     required: [
-      "A real one has three separate fields.",
-      "Paid",
-      "what they wanted. Not a truth label.",
-      "Check",
-      "someone else reran it.",
-      "Slot",
-      "which expert list was allowed.",
-      "Today",
-      "holoio.v1.<time>.<random>",
-      "Stub",
-      "Do not post it.",
-      "When the HoloIO-1 URL is up",
-      "model hash, slot, input hash, output hash, signature",
-      "320/320 mac. 600/600 AMD. 319/320 mac2, one UDP timeout.",
-      "Not yet for anything routed. No trace until the router ships.",
+      "On a successful HoloIO-1 call",
+      "model hash",
+      "input hash",
+      "output hash",
+      "body hash",
+      "finalized slot",
+      "Ed25519 signature",
+      "The key is memo 4PQxcE… on Solana.",
+      "Read it from two RPCs. Not from this page.",
+      "Errors",
+      "no receipt",
+      "Replay",
+      "the swarm's run matched",
+      "320/320 mac",
+      "600/600 AMD",
+      "319/320 mac2, one UDP timeout",
+      "Not this",
+      "a check by someone else",
+      "a router trace",
+      "a stub header from any other URL",
     ],
-    absent: ["aichat", "coin", "HoloIO-2", "exact"],
+    absent: ["aichat", "coin", "HoloIO-2", "exact", "holoio.v1", "%", "Tape", "Not yet", "Cherry", "ladder"],
   },
   "/status": {
     title: "Status - Holo",
     h1: "Status",
     required: [
-      "HoloIO-1 on HF",
-      "HoloIO-2 on HF",
-      "On",
-      "Not exact (89.68%)",
-      "Replayable receipt",
+      "HoloIO-1 served",
+      "5.25M. One URL.",
+      "Receipt on success",
+      "Not a check.",
+      "Key on Solana",
+      "Two witnesses.",
+      "HoloIO-2",
+      "On Hugging Face",
+      "Not served. Not exact.",
+      "Second verifier",
       "Audits",
       "Retrain",
       "Listing and paid traffic",
-      "Not yet",
       "Coin",
-      "Tape",
-      "until a verifier and 7 days of trades",
+      "Not yet",
+      "Weights on a chain",
+      "Theirs are. Ours are files.",
       "aichat.fyi",
       "A different model.",
-      "Not this",
+      "Stale manifest slot returns 409.",
     ],
-    absent: ["holoio.v1", "qwen"],
+    absent: ["holoio.v1", "qwen", "%", "89.68", "Tape", "7 days", "Cherry", "ladder"],
   },
 };
 
@@ -140,21 +151,28 @@ const ROUTES = Object.keys(PAGES);
 const FORBIDDEN = [
   ["qwencoin", /\bqwencoin\b/i],
   ["qwen", /\bqwen\b/i],
-  ["brok", /\bbrok\b/i],
-  ["weights.sol", /weights\.sol/i],
   ["neuron", /\bneuron\b/i],
   ["on-chain", /on-chain/i],
   ["every token", /every token/i],
   ["fraud", /fraud/i],
   ["audited", /\baudited\b/i],
   ["decentralized", /\bdecentralized\b/i],
+  ["faster than them", /faster than them/i],
+  ["all three beaten", /all three beaten/i],
+  ["no admin", /no admin/i],
   ["earn", /\bearn(?:s|ed|ing)?\b/i],
+  ["your node earns", /your node earns/i],
   ["discount", /\bdiscount/i],
-  ["priority", /\bpriority\b/i],
+  ["priority", /\bpriority/i],
   ["pay in the coin", /pay in the coin/i],
   ["curl", /\bcurl\b/i],
   ["trace root", /trace root/i],
   ["http(s) link", /https?:\/\//i],
+  ["cherry", /cherry/i],
+  ["cherry servers", /cherry servers/i],
+  ["model ladder", /model ladder/i],
+  ["ladder", /\bladder\b/i],
+  ["14.37M", /14\.37\s*M/i],
 ];
 
 const NAV = [
@@ -253,17 +271,20 @@ const mobile = { width: 375, height: 812 };
       record(`${route}: forbidden "${name}" absent`, !match, match ? `found "${match[0]}"` : "");
     }
 
-    // "exact" may only occur inside "Not exact (89.68%)".
+    // "exact" may only occur inside "Not exact." on Status.
     const exactMatches = [...bodyNorm.matchAll(/\bexact\b/gi)];
-    const badExact = exactMatches.filter((m) => {
-      const start = Math.max(0, m.index - 10);
-      const end = Math.min(bodyNorm.length, m.index + 30);
-      return !bodyNorm.slice(start, end).includes("Not exact (89.68%)");
-    });
+    const badExact = exactMatches.filter((m) => bodyNorm.slice(Math.max(0, m.index - 4), m.index + 6) !== "Not exact.");
     record(
-      `${route}: "exact" never standalone`,
-      badExact.length === 0 && (route !== "/status" ? exactMatches.length === 0 : exactMatches.length === 1),
+      `${route}: "exact" only in Status "Not exact."`,
+      badExact.length === 0 && exactMatches.length === (route === "/status" ? 1 : 0),
       `occurrences=${exactMatches.length}`,
+    );
+    record(`${route}: stub header literal not demoed`, !/holoio\.v1/i.test(bodyNorm));
+    record(`${route}: no percent anywhere`, !bodyNorm.includes("%"));
+    record(`${route}: no "Tape" label`, !/\btape\b/i.test(bodyNorm));
+    record(
+      `${route}: no embedded signing key`,
+      !/f73172f01e65e259/i.test(bodyNorm) && !/[0-9a-f]{64}/i.test(bodyNorm) && !bodyNorm.includes("/pubkey"),
     );
 
     // Nav is exactly the four text links, no brand/logo mark.
@@ -322,27 +343,51 @@ const mobile = { width: 375, height: 812 };
       aichatLink: cell ? Boolean(cell.querySelector("a")) : null,
       ff: getComputedStyle(document.querySelector("table")).fontVariantNumeric,
       tableFont: getComputedStyle(document.querySelector("table")).fontFamily,
+      note: [...document.querySelectorAll("main p")].map((p) => p.innerText.trim()),
     };
   });
   const expectedLabels = [
-    "HoloIO-1 on HF",
-    "HoloIO-2 on HF",
-    "Replayable receipt",
+    "HoloIO-1 served",
+    "Receipt on success",
+    "Key on Solana",
+    "HoloIO-2",
+    "Second verifier",
     "Audits",
     "Retrain",
     "Listing and paid traffic",
     "Coin",
+    "Weights on a chain",
     "aichat.fyi",
   ];
   record("/status: exactly one table", table.tableCount === 1, `tables=${table.tableCount}`);
-  record("/status: row labels and order", JSON.stringify(table.rows.map((r) => r.label)) === JSON.stringify(expectedLabels), JSON.stringify(table.rows.map((r) => r.label)));
-  record("/status: HoloIO-1 On", table.rows[0].badges.join("|") === "On", JSON.stringify(table.rows[0]));
-  record("/status: HoloIO-2 On + Not exact (89.68%)", table.rows[1].badges.includes("On") && table.rows[1].badges.includes("Not exact (89.68%)"), JSON.stringify(table.rows[1]));
-  for (const i of [2, 3, 4, 5]) {
-    record(`/status: ${expectedLabels[i]} Not yet`, table.rows[i].badges.join("|") === "Not yet", JSON.stringify(table.rows[i].badges));
+  record("/status: 11 row labels in order", JSON.stringify(table.rows.map((r) => r.label)) === JSON.stringify(expectedLabels), JSON.stringify(table.rows.map((r) => r.label)));
+  record("/status: HoloIO-1 served On + 5.25M + One URL", table.rows[0].badges.join("|") === "On" && norm(table.rows[0].value).includes("5.25M. One URL."), JSON.stringify(table.rows[0]));
+  record("/status: Receipt on success On + Not a check", table.rows[1].badges.join("|") === "On" && norm(table.rows[1].value).includes("Not a check."), JSON.stringify(table.rows[1]));
+  record("/status: Key on Solana On + Two witnesses", table.rows[2].badges.join("|") === "On" && norm(table.rows[2].value).includes("Two witnesses."), JSON.stringify(table.rows[2]));
+  record(
+    "/status: HoloIO-2 on HF, not served, not exact, no percent",
+    table.rows[3].badges.join("|") === "On Hugging Face" && norm(table.rows[3].value).includes("Not served. Not exact.") && !table.rows[3].value.includes("%"),
+    JSON.stringify(table.rows[3]),
+  );
+  for (const i of [4, 5, 6, 7, 8]) {
+    record(`/status: ${expectedLabels[i]} Not yet`, table.rows[i].badges.join("|") === "Not yet" && norm(table.rows[i].value) === "Not yet", JSON.stringify(table.rows[i]));
   }
-  record("/status: Coin Not yet + Tape + condition", table.rows[6].badges.includes("Not yet") && table.rows[6].badges.includes("Tape") && norm(table.rows[6].value).includes("until a verifier and 7 days of trades"), JSON.stringify(table.rows[6]));
-  record("/status: aichat different model, not a link", norm(table.rows[7].value).includes("A different model.") && table.rows[7].badges.includes("Not this") && table.aichatLink === false, JSON.stringify(table.rows[7]));
+  record(
+    "/status: Coin is Not yet only (no Tape, no 7 days)",
+    !/tape|7 days|verifier/i.test(table.rows[8].value) && norm(table.rows[8].value) === "Not yet",
+    JSON.stringify(table.rows[8]),
+  );
+  record(
+    "/status: Weights on a chain No; theirs are, ours are files",
+    table.rows[9].badges.join("|") === "No" && norm(table.rows[9].value).includes("Theirs are. Ours are files."),
+    JSON.stringify(table.rows[9]),
+  );
+  record(
+    "/status: aichat different model, plain text, not a link",
+    norm(table.rows[10].value) === "A different model." && table.rows[10].badges.length === 0 && table.aichatLink === false,
+    JSON.stringify(table.rows[10]),
+  );
+  record("/status: stale manifest 409 line under table", table.note.some((p) => p === "Stale manifest slot returns 409."), JSON.stringify(table.note));
   record("/status: tabular numbers + mono table", table.ff.includes("tabular-nums") && /mono/i.test(table.tableFont), `${table.ff} / ${table.tableFont}`);
 
   // Home: two doors, primary filled Run + ghost Specialize; no other primary fills site-wide.
@@ -386,26 +431,49 @@ const mobile = { width: 375, height: 812 };
   const runCommand = await page.evaluate(() => document.querySelector("main .font-mono")?.textContent.replace(/\s+/g, " ").trim());
   record("/run: command is exactly `$ holo run`", runCommand === "$ holo run", runCommand);
 
-  // Receipt: stress numbers attached, stub header labeled Stub, no coin/aichat.
+  // Receipt: fields, memo, errors, replay, not-this.
   await page.goto(`${base}/receipt`, { waitUntil: "load" });
   const receipt = await page.evaluate(() => {
     const main = document.querySelector("main");
-    const sections = [...main.querySelectorAll("section")].map((s) => ({ heading: s.querySelector("h2")?.textContent.trim(), text: s.innerText }));
+    const sections = [...main.querySelectorAll("section")].map((s) => ({
+      heading: s.querySelector("h2")?.textContent.trim(),
+      text: s.innerText,
+      items: [...s.querySelectorAll("li")].map((li) => li.innerText.trim()),
+    }));
     return { sections, html: main.innerText };
   });
-  const stress = receipt.sections.find((s) => s.heading === "When the HoloIO-1 URL is up");
+  const receiptFields = receipt.sections.find((s) => s.heading === "On a successful HoloIO-1 call");
   record(
-    "/receipt: stress numbers attached in one sentence",
-    stress?.text.includes("320/320 mac. 600/600 AMD. 319/320 mac2, one UDP timeout.") && !/\bexact\b/i.test(receipt.html),
-    JSON.stringify(stress),
+    "/receipt: six receipt fields in order",
+    JSON.stringify(receiptFields?.items) === JSON.stringify(["model hash", "input hash", "output hash", "body hash", "finalized slot", "Ed25519 signature"]),
+    JSON.stringify(receiptFields?.items),
   );
-  const today = receipt.sections.find((s) => s.heading === "Today");
   record(
-    "/receipt: public header labeled Stub, not a receipt",
-    today?.text.includes("holoio.v1.<time>.<random>") && today?.text.includes("Stub") && today?.text.includes("Do not post it."),
-    JSON.stringify(today),
+    "/receipt: memo key + two RPCs, not embedded",
+    receiptFields?.text.includes("The key is memo 4PQxcE… on Solana.") &&
+      receiptFields?.text.includes("Read it from two RPCs. Not from this page.") &&
+      !/f73172|[0-9a-f]{64}/i.test(receipt.html),
+    JSON.stringify(receiptFields),
   );
-  record("/receipt: no trace promise", !/trace root/i.test(receipt.html) && receipt.html.includes("No trace until the router ships."));
+  const receiptErrors = receipt.sections.find((s) => s.heading === "Errors");
+  record("/receipt: errors return no receipt", JSON.stringify(receiptErrors?.items) === JSON.stringify(["no receipt"]), JSON.stringify(receiptErrors));
+  const replay = receipt.sections.find((s) => s.heading === "Replay");
+  record(
+    "/receipt: replay matched + stress numbers attached, never exact",
+    replay?.text.includes("the swarm's run matched") &&
+      replay?.text.includes("320/320 mac") &&
+      replay?.text.includes("600/600 AMD") &&
+      replay?.text.includes("319/320 mac2, one UDP timeout") &&
+      !/\bexact\b/i.test(replay?.text ?? ""),
+    JSON.stringify(replay),
+  );
+  const notThis = receipt.sections.find((s) => s.heading === "Not this");
+  record(
+    "/receipt: Not this lists check, trace, stub header",
+    JSON.stringify(notThis?.items) === JSON.stringify(["a check by someone else", "a router trace", "a stub header from any other URL"]),
+    JSON.stringify(notThis?.items),
+  );
+  record("/receipt: no old stub demo / trace root promise", !/holoio\.v1|trace root|when the holoio-1 url is up/i.test(receipt.html));
 
   // Cross-page checks for coin and aichat.
   for (const route of ["/", "/run", "/specialize", "/receipt"]) {
@@ -413,7 +481,7 @@ const mobile = { width: 375, height: 812 };
     const text = norm(await page.locator("body").innerText());
     record(`${route}: coin not mentioned`, !/\bcoin\b/i.test(text));
   }
-  for (const route of ["/run", "/receipt"]) {
+  for (const route of ["/", "/run", "/specialize", "/receipt"]) {
     await page.goto(`${base}${route}`, { waitUntil: "load" });
     const text = norm(await page.locator("body").innerText());
     record(`${route}: aichat not mentioned`, !/aichat/i.test(text));
@@ -549,7 +617,7 @@ const mobile = { width: 375, height: 812 };
   const runCard = page.locator("main .rounded-card");
   record("Run: copy button visible & disabled", (await runCopy.count()) === 1 && (await runCopy.isDisabled()), `count=${await runCopy.count()} disabled=${await runCopy.isDisabled()}`);
   record("Run: copy label is Copy, aria-label mentions Not shipped", (await runCopy.innerText()) === "Copy" && /Not shipped/.test((await runCopy.getAttribute("aria-label")) ?? ""), `${await runCopy.innerText()} / ${await runCopy.getAttribute("aria-label")}`);
-  record("Run: card stays, status reads Not shipped + helper", (await runCard.count()) === 1 && (await runCard.innerText()).includes("Not shipped") && (await runCard.innerText()).includes("(until the binary is public)"));
+  record("Run: card stays, status reads Not shipped + helper", (await runCard.count()) === 1 && (await runCard.innerText()).includes("Not shipped") && (await runCard.innerText()).includes("until the binary is public"));
   const copiedBefore = await page.evaluate(() => window.__copied.length);
   await runCopy.click({ force: true });
   const copiedAfter = await page.evaluate(() => window.__copied.length);
@@ -691,14 +759,20 @@ const mobile = { width: 375, height: 812 };
   });
   record("Concentric card: 16px padding + 8px control = 24px radius", radii.cardRadius === "24px" && radii.cardPad === "16px" && radii.btnRadius === "8px", JSON.stringify(radii));
   record("Card surface #121214, border text 12%", radii.cardBg === "rgb(18, 18, 20)" && radii.cardBorder === "rgba(244, 244, 245, 0.12)", `${radii.cardBg} ${radii.cardBorder}`);
-  await page.goto(`${base}/`, { waitUntil: "load" });
-  const pillAudit = await page.evaluate(() => {
-    const pills = [...document.querySelectorAll("body *")].filter((el) => getComputedStyle(el).borderRadius === "9999px");
-    return pills.map((el) => ({ tag: el.tagName, text: el.textContent.trim(), radius: getComputedStyle(el).borderRadius, height: el.getBoundingClientRect().height }));
-  });
+  const pillAudit = [];
+  for (const route of ROUTES) {
+    await page.goto(`${base}${route}`, { waitUntil: "load" });
+    const pills = await page.evaluate(() =>
+      [...document.querySelectorAll("body *")]
+        .filter((el) => getComputedStyle(el).borderRadius === "9999px")
+        .map((el) => ({ tag: el.tagName, text: el.textContent.trim(), height: el.getBoundingClientRect().height })),
+    );
+    for (const pill of pills) pillAudit.push({ route, ...pill });
+  }
+  const expectedPill = (p) => p.tag === "SPAN" && p.height < 32 && (["/run", "/status"].includes(p.route));
   record(
-    "Pills only for small badges (Stub pill, height < 32px)",
-    pillAudit.length === 1 && pillAudit[0].tag === "SPAN" && pillAudit[0].text === "Stub" && pillAudit[0].height < 32,
+    "Pills only for small status badges (10 on Status, 1 Not shipped on Run)",
+    pillAudit.length === 11 && pillAudit.every(expectedPill) && pillAudit.filter((p) => p.route === "/run").map((p) => p.text).join("|") === "Not shipped" && pillAudit.filter((p) => p.route === "/status").length === 10,
     JSON.stringify(pillAudit),
   );
 

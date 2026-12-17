@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export function HomePage() {
@@ -10,7 +9,7 @@ export function HomePage() {
 
       <div className="mt-6 flex flex-col gap-1 text-body">
         <p>Run it. Specialize it.</p>
-        <p className="text-muted">Replay the answer. Train the expert yourself.</p>
+        <p className="text-muted">HoloIO-1 returns a receipt. You can rerun the answer. The key is on Solana.</p>
       </div>
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -22,19 +21,11 @@ export function HomePage() {
         </Button>
       </div>
 
-      <section className="mt-12 border-t border-border pt-8" aria-label="Stub">
-        <Badge tone="neutral">Stub</Badge>
-        <div className="mt-4 flex flex-col gap-1 text-body">
-          <p>The header on the public gateways is a clock and noise.</p>
-          <p className="text-muted">A receipt is a thing someone else can rerun.</p>
-        </div>
-      </section>
-
-      <section className="mt-12 flex flex-col gap-1 text-body text-muted" aria-label="What this is not">
-        <p>Not a chat box you trust.</p>
-        <p>Not a file parked on a chain.</p>
-        <p>Not live audits.</p>
-      </section>
+      <div className="mt-12 flex flex-col gap-1 border-t border-border pt-8 text-body text-muted">
+        <p>A receipt is not a check.</p>
+        <p>The weights are not on a chain.</p>
+        <p>5.25M. Not a bigger model.</p>
+      </div>
     </>
   );
 }

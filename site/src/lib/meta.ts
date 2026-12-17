@@ -18,10 +18,10 @@ export const PAGE_META: Record<string, PageMeta> = {
   },
   "/receipt": {
     title: "Receipt - Holo",
-    description: "A real one has three separate fields: paid, check, slot.",
+    description: "On a successful HoloIO-1 call: model hash, input hash, output hash, body hash, finalized slot, Ed25519 signature.",
   },
   "/status": {
     title: "Status - Holo",
-    description: "HoloIO-1, HoloIO-2, receipts, audits, retrain, listing, coin, aichat.fyi.",
+    description: "HoloIO-1 served, receipt on success, key on Solana, HoloIO-2, and what is not yet.",
   },
 };

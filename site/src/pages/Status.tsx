@@ -9,20 +9,43 @@ type StatusRow = {
 
 const rows: StatusRow[] = [
   {
-    label: "HoloIO-1 on HF",
-    value: <Badge tone="ok">On</Badge>,
-  },
-  {
-    label: "HoloIO-2 on HF",
+    label: "HoloIO-1 served",
     value: (
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Badge tone="ok">On</Badge>
-        <Badge tone="warn">Not exact (89.68%)</Badge>
+        <span className="text-muted">5.25M. One URL.</span>
       </div>
     ),
   },
   {
-    label: "Replayable receipt",
+    label: "Receipt on success",
+    value: (
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Badge tone="ok">On</Badge>
+        <span className="text-muted">Not a check.</span>
+      </div>
+    ),
+  },
+  {
+    label: "Key on Solana",
+    value: (
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Badge tone="ok">On</Badge>
+        <span className="text-muted">Two witnesses.</span>
+      </div>
+    ),
+  },
+  {
+    label: "HoloIO-2",
+    value: (
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Badge tone="neutral">On Hugging Face</Badge>
+        <span className="text-muted">Not served. Not exact.</span>
+      </div>
+    ),
+  },
+  {
+    label: "Second verifier",
     value: <Badge tone="neutral">Not yet</Badge>,
   },
   {
@@ -39,22 +62,20 @@ const rows: StatusRow[] = [
   },
   {
     label: "Coin",
+    value: <Badge tone="neutral">Not yet</Badge>,
+  },
+  {
+    label: "Weights on a chain",
     value: (
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <Badge tone="neutral">Not yet</Badge>
-        <Badge tone="warn">Tape</Badge>
-        <span className="w-full text-right text-muted sm:w-auto">until a verifier and 7 days of trades</span>
+        <Badge tone="neutral">No</Badge>
+        <span className="text-muted">Theirs are. Ours are files.</span>
       </div>
     ),
   },
   {
     label: "aichat.fyi",
-    value: (
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <span className="text-muted">A different model.</span>
-        <Badge tone="neutral">Not this</Badge>
-      </div>
-    ),
+    value: <span className="text-muted">A different model.</span>,
   },
 ];
 
@@ -78,6 +99,8 @@ export function StatusPage() {
           </tbody>
         </table>
       </div>
+
+      <p className="mt-4 text-meta text-muted">Stale manifest slot returns 409.</p>
     </>
   );
 }
