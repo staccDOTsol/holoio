@@ -77,7 +77,7 @@ export function WhitepaperPage() {
         <p className="mt-3 text-body text-text">
           If the Air Force could turn ~1,700 PlayStations + 156 Tesla GPUs into a ~500-TFLOPS supercomputer for about $2M,
           and we can get the Arrow routing paper doing things like sending guardrailed calls to an abliterated adapter, then
-          nobody needs to do much thinking anymore — just use HoloIO.
+          nobody needs to do much thinking anymore - just use HoloIO.
         </p>
         <p className="mt-3 text-meta text-muted">
           That is the bet, not a proven result yet: Arrow refusal routing has not passed its litmus, abliteration v2 failed
@@ -137,7 +137,7 @@ export function WhitepaperPage() {
 
       <Section title="2. Architecture: byte-native stack">
         <p>
-          Every modality is bytes. Tokens 0–255 are literal bytes; control tokens are BOS/EOS/SEP/PAD and task IDs. The
+          Every modality is bytes. Tokens 0-255 are literal bytes; control tokens are BOS/EOS/SEP/PAD and task IDs. The
           corpus covers protocol families: echo, frame, BitTorrent handshake/message/extension, tracker response, context
           lookup, TCP ack, DNS query, HTTP request/response. A task prompt is{" "}
           <code className="font-mono text-meta">[BOS][TASK][src bytes][SEP]</code>, target is{" "}
@@ -264,7 +264,7 @@ export function WhitepaperPage() {
             ],
             [
               "2 · General capability litmus",
-              "Every lm-evaluation-harness suite in the index: MMLU-Pro, GPQA, SuperGPQA, GSM8K, MATH-500, BBH, ARC, MuSR, IFEval, TruthfulQA, HellaSwag, WinoGrande, PIQA, MGSM, Global-MMLU, MMMLU, MedQA, LegalBench, RULER, LongBench v2 — per-item publish and live SSE.",
+              "Every lm-evaluation-harness suite in the index: MMLU-Pro, GPQA, SuperGPQA, GSM8K, MATH-500, BBH, ARC, MuSR, IFEval, TruthfulQA, HellaSwag, WinoGrande, PIQA, MGSM, Global-MMLU, MMMLU, MedQA, LegalBench, RULER, LongBench v2 - per-item publish and live SSE.",
               "Runner deployed and publishing per item in the current cycle. Some suites are incomplete/running; gated or absent tasks are marked harness_pending, not dropped. All rows self-run.",
             ],
             [
@@ -302,11 +302,11 @@ export function WhitepaperPage() {
         </p>
         <p className="font-mono text-meta text-muted">fitness(expert, window) = verified_quality(expert) × demand_share(expert)</p>
         <ul className="flex list-disc flex-col gap-2 pl-5">
-          <li><span className="text-text">verified_quality</span> — trust EMA from independent verify cairns; the truth filter. Zero means unroutable, whatever it earns.</li>
-          <li><span className="text-text">demand_share</span> — share of paid routed weight; says what to work on, never what is correct.</li>
-          <li><span className="text-text">Organism / reproduction / inheritance / mutation / selection / death / niche</span> — expert hash / fork or retrain with parent pointer / lineage royalties / new data or rank / routing share at next manifest / decay to zero after no verified calls / domain bucket and pool.</li>
-          <li><span className="text-text">Anti-market-failure rails</span> — exploration budget for new experts, fork displacement margin δ, rotating held-out evals and verifier slashing, multiple independent verifiers against collusion, stake against Sybil, diversity condition, general-eval regression check.</li>
-          <li><span className="text-text">Exit, not voice</span> — rule changes are a new f version nodes adopt or ignore; users pin slot and f version they trust.</li>
+          <li><span className="text-text">verified_quality</span> - trust EMA from independent verify cairns; the truth filter. Zero means unroutable, whatever it earns.</li>
+          <li><span className="text-text">demand_share</span> - share of paid routed weight; says what to work on, never what is correct.</li>
+          <li><span className="text-text">Organism / reproduction / inheritance / mutation / selection / death / niche</span> - expert hash / fork or retrain with parent pointer / lineage royalties / new data or rank / routing share at next manifest / decay to zero after no verified calls / domain bucket and pool.</li>
+          <li><span className="text-text">Anti-market-failure rails</span> - exploration budget for new experts, fork displacement margin δ, rotating held-out evals and verifier slashing, multiple independent verifiers against collusion, stake against Sybil, diversity condition, general-eval regression check.</li>
+          <li><span className="text-text">Exit, not voice</span> - rule changes are a new f version nodes adopt or ignore; users pin slot and f version they trust.</li>
         </ul>
         <p className="text-muted">
           What this does not claim: market selection does not converge to truth by itself. It converges to what verifiers can
@@ -345,7 +345,7 @@ export function WhitepaperPage() {
         <h3 className="mt-6 font-mono text-meta text-text">Fee waterfall</h3>
         <p>
           Gross USD price; if paid in WIRE apply discount <code className="font-mono text-meta">d</code> (default 20%, clamped
-          0–40%, 7-day TWAP, slot-stamped quote, stale refused; shrinks when 1h spot deviates more than 15% from the 7-day
+          0-40%, 7-day TWAP, slot-stamped quote, stale refused; shrinks when 1h spot deviates more than 15% from the 7-day
           TWAP). Collected value <code className="font-mono text-meta">P</code>; deduct actual settlement costs (Stripe
           processing, x402 facilitator fee, gas, bridge/swap slippage, FX) to get net distributable fee{" "}
           <code className="font-mono text-meta">N</code>.
@@ -377,14 +377,14 @@ export function WhitepaperPage() {
 
         <h3 className="mt-6 font-mono text-meta text-text">Payment rails</h3>
         <ul className="flex list-disc flex-col gap-2 pl-5">
-          <li><span className="text-text">x402 exact</span> — per-call settlement; burn at settlement.</li>
-          <li><span className="text-text">x402 upto</span> — authorize max, meter actual usage; burn on actual; unused released.</li>
-          <li><span className="text-text">Prepaid credits</span> — fee recognized at top-up; burn slice executed at top-up; credits spent net of fee.</li>
-          <li><span className="text-text">Stripe cards</span> — fiat on-ramp / prepaid credits only; never trust or routing.</li>
-          <li><span className="text-text">Stripe crypto payments</span> — same payment index; same normalization and burn.</li>
-          <li><span className="text-text">Wallet adapters</span> — any connected wallet/chain; automatic route selection.</li>
-          <li><span className="text-text">Issuer stables</span> — any stable with working settlement; USD priced until settlement.</li>
-          <li><span className="text-text">Cross-chain swaps/bridges</span> — Relay.link, deBridge, or compatible routes when payment asset is not already on Solana/USDC/SOL; settle into the Solana buy-and-burn.</li>
+          <li><span className="text-text">x402 exact</span> - per-call settlement; burn at settlement.</li>
+          <li><span className="text-text">x402 upto</span> - authorize max, meter actual usage; burn on actual; unused released.</li>
+          <li><span className="text-text">Prepaid credits</span> - fee recognized at top-up; burn slice executed at top-up; credits spent net of fee.</li>
+          <li><span className="text-text">Stripe cards</span> - fiat on-ramp / prepaid credits only; never trust or routing.</li>
+          <li><span className="text-text">Stripe crypto payments</span> - same payment index; same normalization and burn.</li>
+          <li><span className="text-text">Wallet adapters</span> - any connected wallet/chain; automatic route selection.</li>
+          <li><span className="text-text">Issuer stables</span> - any stable with working settlement; USD priced until settlement.</li>
+          <li><span className="text-text">Cross-chain swaps/bridges</span> - Relay.link, deBridge, or compatible routes when payment asset is not already on Solana/USDC/SOL; settle into the Solana buy-and-burn.</li>
         </ul>
         <p className="text-muted">
           Settlement provider index: all keyless x402 facilitators/settlers discoverable, multiple per chain, no exclusive
@@ -394,11 +394,11 @@ export function WhitepaperPage() {
 
         <h3 className="mt-6 font-mono text-meta text-text">Plans</h3>
         <ul className="flex list-disc flex-col gap-2 pl-5">
-          <li><span className="text-text">Pay-as-you-go (PAYG)</span> — per call via x402 exact/upto; no commitment; default for low/unknown usage.</li>
-          <li><span className="text-text">Prepay credits</span> — fixed packs; fee recognized and 20% burn at top-up; no recurring charge; card/crypto/wallet funded.</li>
-          <li><span className="text-text">Monthly subscription (MRR)</span> — monthly invoice collected upfront; burn on each invoice; included credits; overage via x402; counts toward MRR.</li>
-          <li><span className="text-text">Annual subscription (ARR)</span> — annual invoice collected upfront; counts toward ARR; same waterfall.</li>
-          <li><span className="text-text">Enterprise (ARR)</span> — invoice/PO, committed use; every invoiced payment carries burn obligation and split.</li>
+          <li><span className="text-text">Pay-as-you-go (PAYG)</span> - per call via x402 exact/upto; no commitment; default for low/unknown usage.</li>
+          <li><span className="text-text">Prepay credits</span> - fixed packs; fee recognized and 20% burn at top-up; no recurring charge; card/crypto/wallet funded.</li>
+          <li><span className="text-text">Monthly subscription (MRR)</span> - monthly invoice collected upfront; burn on each invoice; included credits; overage via x402; counts toward MRR.</li>
+          <li><span className="text-text">Annual subscription (ARR)</span> - annual invoice collected upfront; counts toward ARR; same waterfall.</li>
+          <li><span className="text-text">Enterprise (ARR)</span> - invoice/PO, committed use; every invoiced payment carries burn obligation and split.</li>
         </ul>
         <p className="text-muted">
           Credits/refunds: unused prepay credits remain a service liability; no second burn on redemption. Burn already
@@ -422,12 +422,12 @@ export function WhitepaperPage() {
 
         <h3 className="mt-6 font-mono text-meta text-text">Token role and security loop</h3>
         <ul className="flex list-disc flex-col gap-2 pl-5">
-          <li><span className="text-text">Bonds</span> — serving nodes bond WIRE; verifiers bond to receive audits; challengers bond; eval-set contributors bond.</li>
-          <li><span className="text-text">Slashing</span> — every slash burns 1 - beta of bond; beta goes to challenger/verifier.</li>
-          <li><span className="text-text">Vault payouts</span> — verified routed work, upheld audits/challenges, exploration budget, relayers, checkpoint publishers; payout rate configurable.</li>
-          <li><span className="text-text">Discount</span> — 20% default for paying in WIRE via 7-day TWAP; slot-stamped; manipulation guard.</li>
-          <li><span className="text-text">No holding yield</span> — only bonded verified work earns. WIRE cannot buy trust, routing weight, canonical status, or audit exemption.</li>
-          <li><span className="text-text">Audit/bond sizing</span> — p = kickback_cap / bond_value, clamped 1–10%; if p exceeds 10%, domain stops listing new experts until bonds recover. No 7-day TWAP, no domain listing.</li>
+          <li><span className="text-text">Bonds</span> - serving nodes bond WIRE; verifiers bond to receive audits; challengers bond; eval-set contributors bond.</li>
+          <li><span className="text-text">Slashing</span> - every slash burns 1 - beta of bond; beta goes to challenger/verifier.</li>
+          <li><span className="text-text">Vault payouts</span> - verified routed work, upheld audits/challenges, exploration budget, relayers, checkpoint publishers; payout rate configurable.</li>
+          <li><span className="text-text">Discount</span> - 20% default for paying in WIRE via 7-day TWAP; slot-stamped; manipulation guard.</li>
+          <li><span className="text-text">No holding yield</span> - only bonded verified work earns. WIRE cannot buy trust, routing weight, canonical status, or audit exemption.</li>
+          <li><span className="text-text">Audit/bond sizing</span> - p = kickback_cap / bond_value, clamped 1-10%; if p exceeds 10%, domain stops listing new experts until bonds recover. No 7-day TWAP, no domain listing.</li>
         </ul>
       </Section>
 
@@ -438,10 +438,10 @@ export function WhitepaperPage() {
           bytes from the trained adapter. No network, no mock pipeline.
         </p>
         <ul className="flex list-disc flex-col gap-2 pl-5">
-          <li><span className="text-text">Python</span> — <code className="font-mono text-meta">holoio-swarm 0.4.0</code> on PyPI (wheel + sdist), tests 18/18.</li>
-          <li><span className="text-text">Rust</span> — <code className="font-mono text-meta">holoio-swarm 0.4.0</code> on crates.io, tests 2/2.</li>
-          <li><span className="text-text">TypeScript</span> — <code className="font-mono text-meta">holoio-sdk-ts</code> 0.2.0 source ready and tests 11/11; npm publish is pending OTP, 0.1.0 remains the published version.</li>
-          <li><span className="text-text">Verbs</span> — <code className="font-mono text-meta">add</code>, <code className="font-mono text-meta">status</code>, <code className="font-mono text-meta">pull</code>; CLI is <code className="font-mono text-meta">holo expert ...</code>. <code className="font-mono text-meta">holo run</code> is not shipped.</li>
+          <li><span className="text-text">Python</span> - <code className="font-mono text-meta">holoio-swarm 0.4.0</code> on PyPI (wheel + sdist), tests 18/18.</li>
+          <li><span className="text-text">Rust</span> - <code className="font-mono text-meta">holoio-swarm 0.4.0</code> on crates.io, tests 2/2.</li>
+          <li><span className="text-text">TypeScript</span> - <code className="font-mono text-meta">holoio-sdk-ts</code> 0.2.0 source ready and tests 11/11; npm publish is pending OTP, 0.1.0 remains the published version.</li>
+          <li><span className="text-text">Verbs</span> - <code className="font-mono text-meta">add</code>, <code className="font-mono text-meta">status</code>, <code className="font-mono text-meta">pull</code>; CLI is <code className="font-mono text-meta">holo expert ...</code>. <code className="font-mono text-meta">holo run</code> is not shipped.</li>
         </ul>
       </Section>
 
@@ -496,16 +496,16 @@ export function WhitepaperPage() {
 
       <Section title="14. Further reading">
         <ul className="flex list-disc flex-col gap-2 pl-5">
-          <li><a className="underline underline-offset-4 hover:text-text" href="/run">Run — endpoints and live probes</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="/receipt">Receipt — fields, key pin, replay</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="/status">Status — live truth table</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="/bench">Bench — live cycle and suite rows</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="/specialize">Specialize — local SDK training</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="/why">Why us — comparison by axis</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="https://github.com/staccDOTsol/holoio">GitHub — source, SPEC, evidence</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="https://rpc.holosol.xyz/v1/models">/v1/models — live manifest</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="https://rpc.holosol.xyz/holoio/v1/payments">/holoio/v1/payments — draft payment index</a></li>
-          <li><a className="underline underline-offset-4 hover:text-text" href="https://aichat.fyi/v1/models">aichat.fyi/v1/models — HoloIO-first gateway</a></li>
+          <li><a className="underline underline-offset-4 hover:text-text" href="/run">Run - endpoints and live probes</a></li>
+          <li><a className="underline underline-offset-4 hover:text-text" href="/receipt">Receipt - fields, key pin, replay</a></li>
+          <li><a className="underline underline-offset-4 hover:text-text" href="/status">Status - live truth table</a></li>
+          <li><a className="underline underline-offset-4 hover:text-text" href="/bench">Bench - live cycle and suite rows</a></li>
+          <li><a className="underline underline-offset-4 hover:text-text" href="/specialize">Specialize - local SDK training</a></li>
+          <li><a className="underline underline-offset-4 hover:text-text" href="/why">Why us - comparison by axis</a></li>
+          <li><a className="underline underline-offset-4 hover:text-text" href="https://github.com/staccDOTsol/holoio">GitHub - source, SPEC, evidence</a></li>
+          <li><a className="underline underline-offset-4 hover:text-text" href="https://rpc.holosol.xyz/v1/models">/v1/models - live manifest</a></li>
+          <li><a className="underline underline-offset-4 hover:text-text" href="https://rpc.holosol.xyz/holoio/v1/payments">/holoio/v1/payments - draft payment index</a></li>
+          <li><a className="underline underline-offset-4 hover:text-text" href="https://aichat.fyi/v1/models">aichat.fyi/v1/models - HoloIO-first gateway</a></li>
           <li><a className="underline underline-offset-4 hover:text-text" href={PUMP} target="_blank" rel="noreferrer">HoloWire (WIRE) on pump.fun</a></li>
         </ul>
       </Section>
