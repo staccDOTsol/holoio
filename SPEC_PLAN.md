@@ -458,3 +458,9 @@ Symbols: E experts/pool, L layers, d hidden, r LoRA rank, k top-k, T tokens/requ
 - Official harness per suite: SWE-bench (Docker harness), SWE-bench Pro + SWE-rebench (own), Terminal-Bench (own), Agents on Rails (rails/lemans), ARC-AGI-2 (ARC Prize evaluator), LiveBench/LiveCodeBench/BFCL (their repos), tau2-bench (repo), HLE (repo), Epoch rows (Epoch published Inspect tasks); knowledge/math/code use harness named by cited model card or leaderboard (openai/simple-evals, Inspect evals, lm-evaluation-harness).
 - Row records harness name, commit, settings; frontier source not naming harness = unmatched. Own default harness only on rows with no frontier source.
 - Bench harness step on chi-1 now uses each suite's official harness pinned to cited commit.
+
+
+## 36. Folding in SPEC v0.43 (SPEC_v0.43.md) — no HoloIO lane parks
+
+- No HoloIO lane pauses for fullstacc or any other project. Another project only gets a machine's spare capacity, never the HoloIO lane on it.
+- Parked HoloIO lanes come back now: RunPod HoloIO-3 watched to 20k + checkpoint copied off + seed 8008 eval; bench official harnesses on chi-1 with first HoloIO-1 cycle + handler on lt-1 so rpc.holosol.xyz/holoio/v1/bench answers; specialist rework on mac1 or chi-1 CPU while AMD box makes beds.
