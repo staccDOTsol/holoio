@@ -1,0 +1,28 @@
+{
+  "schema": "holoio/amd-pi-strict-uat/1",
+  "time_unix": 1797587627,
+  "image_version": "20261218-pi-strict-1",
+  "initramfs_sha256": "20f9b6ea12d93fce44477ee22115b3883ffc8a57909f748c3b1b24217630c851",
+  "initramfs_size_bytes": 922266314,
+  "fixes": [
+    "objective=EARN; legal HoloIO goal verbs only CLAIM/PLAY/EXIT; BUILD and how-do-i-earn questions banned",
+    "one live call per round (PI_MAX_STEPS default 1) then stop that round",
+    "hard KILL (emit HOLOIO_USERLAND_PI_KILL, return rc=1 -> init stays on diagnostics, no poweroff, no autoreset) on HTTP 404 (incl curl exit 22), context compaction, or consecutive_stops>2",
+    "sh/cat commands as action are blocked (sandbox=blocked_action); do not execute",
+    "validation gate fixed so blocked/stop results no longer fall through to PI_STEP",
+    "model GGUF readable by bwrap after root switch; streaming sha256 (no 7GB read into RAM)"
+  ],
+  "tests": {
+    "question_loop_kills_on_third_stop": true,
+    "http_404_kills_immediately": true,
+    "curl_exit22_kills_immediately": true,
+    "compacted_kills_immediately": true,
+    "build_goal_rejected_then_killed": true,
+    "sh_cat_action_blocked": true,
+    "one_live_call_then_round_stop": true,
+    "qemu_oneshot_rc0": true,
+    "qemu_context_tokens_61440_compacted_false": true
+  },
+  "release_asset_live": true,
+  "all_checks_true": true
+}
