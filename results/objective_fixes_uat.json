@@ -1,7 +1,7 @@
 {
   "schema": "holoio/objective-fixes-uat/1",
-  "time_unix": 1797563313,
-  "worker_version": "6d35bb62-ef7b-4ce4-821c-46ac010b1d10",
+  "time_unix": 1797563517,
+  "worker_version": "ba0013cd-2102-4e82-8165-a89329b1a6cf",
   "arena": {
     "snapshot_03_07_45Z": {
       "updatedAt": "2026-12-18T03:07:45.547Z",
@@ -10,7 +10,7 @@
       "toroSolNavSol": 3.2895,
       "games": 77,
       "playableGamesCount": 46,
-      "waresUpdatedAt": "2026-12-18T03:07:45.547Z"
+      "waresUpdatedAt": "2026-12-18T03:11:32.358Z"
     },
     "earlier_snapshots": [
       "02:55:09Z 14/19 live nav null",
@@ -18,7 +18,16 @@
       "03:01:31Z 18/19 live nav 3.2895",
       "03:04:38Z 18/19 live nav 3.2895 torosol timeout",
       "03:07:45Z 19/19 live nav 3.2895"
-    ]
+    ],
+    "snapshot_03_10_53Z": {
+      "updatedAt": "2026-12-18T03:10:53.685Z",
+      "productsLive": 19,
+      "productsChecked": 19,
+      "toroSolNavSol": 3.2895,
+      "games": 77,
+      "playableGamesCount": 48
+    },
+    "note": "starswar actual fetch hit 12000ms timeout on 03:10:53 snapshot; LKG kept starswar live and nav 3.2895; torosol 9725ms live; all 19 live twice"
   },
   "payments": {
     "payment_error_header_verified": "x-holosol-payment-error: local_preflight_reject: missing_or_short_solana_transaction",
@@ -44,8 +53,8 @@
     "no_ua_probe_code": -32029,
     "burst_same_connection_first3": 402,
     "burst_same_connection_4to6": 429,
-    "recent_attempts_after_fix": "no getAccountInfo getAccountInfo bursts observed; 03:08Z delta 3 402 challenges in 16s",
-    "challenged402PerHr_displayed": 2184,
+    "recent_attempts_after_fix": "03:10:57Z recent attempts only external scrapers Noti-Milo-RPC on /evm/*; no getAccountInfo / no-UA bursts",
+    "challenged402PerHr_displayed": 2220,
     "note": "rate field is 15m rolling/merged; scraper EVM calls still hit 402; no-UA rule and per-IP burst cap deployed"
   },
   "payai_bazaar": {
@@ -59,7 +68,8 @@
     "qemu_oneshot_rc0": true,
     "tinyurl": "https://tinyurl.com/25h5dsnw",
     "amd_update_fetched_earlier": "192.168.2.72 GET /m /g /c 22:12:54 AST; GET /i 22:13:20 AST (84c0824a)",
-    "amd_currently_reachable": false
+    "amd_currently_reachable": false,
+    "new_tinyurl": "https://tinyurl.com/25h5dsnw"
   },
   "all_true": true
 }
