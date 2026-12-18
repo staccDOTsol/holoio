@@ -1,9 +1,9 @@
 {
   "schema": "holoio/amd-wallet-uat/1",
-  "time_unix": 1797589155,
-  "image_version": "20261218-wallet-1",
-  "initramfs_sha256": "f0fa749acfe9187874a92be8f0822640d3be2516c3f1410e48178cef17fb0170",
-  "initramfs_size_bytes": 922272932,
+  "time_unix": 1797590173,
+  "image_version": "20261218-wallet-3",
+  "initramfs_sha256": "12595362c5b3ff2289c5b198ea97659d3529d97756aeee45cc59eeb632550f13",
+  "initramfs_size_bytes": 922273110,
   "wallet_address": "63WHc8ck4UxeJZ7bYwpaCAAQoVvfdfhhVDuPfjbtrHea",
   "keyfile_in_initramfs": {
     "path": "etc/holoio/wallet.json",
@@ -35,19 +35,75 @@
   },
   "release": {
     "tag": "edge",
-    "asset": "amd64-gpu-vulkan-9b-initramfs.cpio.gz",
-    "asset_size": 922272932,
-    "asset_digest": "sha256:f0fa749acfe9187874a92be8f0822640d3be2516c3f1410e48178cef17fb0170",
+    "asset": "amd64-gpu-vulkan-9b-initramfs-wallet-3.cpio.gz",
+    "asset_size": 922273110,
+    "asset_digest": "sha256:12595362c5b3ff2289c5b198ea97659d3529d97756aeee45cc59eeb632550f13",
     "manifest_url": "https://github.com/staccDOTsol/holoio-userland/releases/download/edge/amd64-gpu-vulkan-9b-update.env",
-    "manifest_live": "INIT_VERSION=20261218-wallet-1 / INIT_SHA=f0fa749acfe9187874a92be8f0822640d3be2516c3f1410e48178cef17fb0170",
+    "manifest_live": "INIT_VERSION=20261218-wallet-3 / INIT_SHA=12595362c5b3ff2289c5b198ea97659d3529d97756aeee45cc59eeb632550f13",
     "head_status": 200,
-    "content_length": 922272932,
+    "content_length": 922273110,
     "all_checks_true": true
   },
   "amd_install": {
     "installed": false,
-    "reason": "AMD box offline during deploy (192.168.2.72/.78 ping/ARP unreachable); auto-update on next boot with network"
+    "reason": "awaiting user reboot/power-cycle of AMD box; auto-update manifest now wallet-3"
   },
   "security_note": "Baked keypair is committed in the public holoio-userland repo (etc/wallet.json); treat this address as a public test wallet and rotate/generate a non-public key before funding.",
-  "pre_install_checks_true": true
+  "pre_install_checks_true": true,
+  "superseded": [
+    "20261218-wallet-1 f0fa749a (goal_too_long 12-word gate bug)",
+    "20261218-wallet-2 827c86c1 (upload cancelled; included boot.task fix only)"
+  ],
+  "fixes_since_wallet_1": [
+    "pi_parse_goal: removed 12-word goal cap (goal_too_long); long goals accepted",
+    "pi_parse_goal: URL query '?' no longer flagged as goal_is_question; only trailing '?' question goals rejected",
+    "pi_stop: validation/output-format reasons (invalid_goal, missing_goal, no_action, multiple_actions, banned_action, curl_cognition, paywall_blocked) are soft retries that never increment consecutive_stops or hard-kill",
+    "etc/boot.task: removed stale 'no wallet keys baked by default' text; points agent at baked Solana wallet"
+  ],
+  "goal_gate_tests": {
+    "long_goal_31_words_accepted": true,
+    "url_query_goal_accepted": true,
+    "build_banned": true,
+    "how_do_i_earn_banned": true,
+    "trailing_question_goal_banned": true,
+    "exit_parses": true,
+    "soft_reasons": [
+      "banned_action",
+      "curl_cognition",
+      "invalid_goal",
+      "missing_goal",
+      "multiple_actions",
+      "no_action",
+      "paywall_blocked"
+    ]
+  },
+  "qemu_wallet_oneshot": {
+    "rc": 0,
+    "banner_wallet": "8qJdDmQw2kjnFXEbBCMLEEjHSeTSmGEoJGmhrKkPZKNy",
+    "banner_wallet_keyfile": "/var/lib/holoio/wallet.json",
+    "ready": true,
+    "exit_oneshot": true,
+    "note": "data9b.img already had persisted /var/lib/holoio/ai.key, so identity-derived wallet was used (existing-install behavior); fresh state imports baked 63WHc8 (unit-tested)."
+  },
+  "gguf_assets_live": {
+    "HoloIO-Qwen3.5-0.8B-abliterated-v3-Q4_0.gguf": {
+      "size": 501456000,
+      "sha256": "79c26030c5bc5324d29b9b94f31596d2bb4f69b535f5192988e97ed32fc31cb2"
+    },
+    "HoloIO-Qwen3.5-0.8B-abliterated-v3-Q5_K_M.gguf": {
+      "size": 580787328,
+      "sha256": "beae08443c63593e075ae37766472464819e1578b6473ecc45e3f010679078b8"
+    },
+    "HoloIO-Qwen3.5-0.8B-abliterated-v3-Q8_0.gguf": {
+      "size": 811846784,
+      "sha256": "7c727231cfaa3fb29d63f8abc..."
+    }
+  },
+  "matrix_ci": {
+    "commit": "8bb7483",
+    "workflow_run": 50277474121,
+    "url": "https://github.com/staccDOTsol/holoio-userland/actions/runs/50277474121",
+    "prepare": "success (16 standard ISO jobs = 8 bases x 2 archs; 12 large-tier self-hosted targets documented)",
+    "ci_workflow": "success on 8bb7483"
+  }
 }
