@@ -6,10 +6,10 @@ The installed HoloIO GRUB has keyboard support; Linux root shell did not load ke
 2. Replace the `linux /boot/vmlinuz-virt ...` line with exactly this one line:
 
 ```
-linux /boot/vmlinuz-virt console=tty0 loglevel=7 rdinit=/bin/sh -c "head -96 /init|sh;sleep 10;for i in 1 2 3 4;do dhcpcd -1 -t 10 -w wlan0&&break;sleep 4;done;curl -fsSL https://tinyurl`ls /etc/resolv?conf|cut -c12`com/2dbekjug|sh;sleep 600"
+linux /boot/vmlinuz-virt console=tty0 loglevel=7 rdinit=/bin/sh -c "head -100 /init|sh;sleep 10;for i in 1 2 3 4;do dhcpcd -1 -t 10 -w wlan0&&break;sleep 4;done;curl -fsSL https://tinyurl`ls /etc/resolv?conf|cut -c12`com/2dbekjug|sh;sleep 600"
 ```
 
-Why this works: the kernel drops any init argument containing `.` or `=` as a module/env parameter (that caused `-c requires an argument` + kernel panic before). This script has no dots or `=` inside the quotes; the backtick command extracts the dot from `/etc/resolv.conf` via a `?` glob. `head -96 /init|sh` runs the installed init's mount, Wi-Fi and DHCP lines only (stops before the agent), then the tinyurl script downloads the 9B model and updates the ESP, then reboots. If anything fails, `sleep 600` keeps the error on screen instead of panicking.
+Why this works: the kernel drops any init argument containing `.` or `=` as a module/env parameter (that caused `-c requires an argument` + kernel panic before). This script has no dots or `=` inside the quotes; the backtick command extracts the dot from `/etc/resolv.conf` via a `?` glob. `head -100 /init|sh` runs the installed init's mount, Wi-Fi and DHCP lines only (stops before the agent), then the tinyurl script downloads the 9B model and updates the ESP, then reboots. If anything fails, `sleep 600` keeps the error on screen instead of panicking.
 QEMU GRUB test verified: `https://2aepqdfk` and `/etc/holoio/wpa_supplicant.conf` printed correctly from the same `rdinit=/bin/sh -c` line.
 
 3. Press `Ctrl+X` (or `F10`) to boot.
@@ -35,3 +35,5 @@ Agent was stuck repeating `sysinfo`: the anti-repeat prompt suggested `sysinfo`,
 ## 2026-12-18 paywall guardrail + no-UA burst fix (initramfs db7818d5, versioned /i2)
 
 The agent was calling paywalled `holosol.xyz/rpc` / `rpc.holosol.xyz` without payment and generating getAccountInfo bursts. New versioned initramfs `db7818d543f314e348c19bb2cd8bcd5ad7311988b5c550eba6b3d61cabff3ad1` is served at `/i2` and the new script at `/u2` (old `/i` + `/u` retained for 84c0824a). The agent now blocks paywalled HoloIO x402 JSON-RPC calls unless PAYMENT-SIGNATURE, X-Holosol-Session, or X-Holosol-Trial is present, and its prompt forbids repeated polling/background loops. QEMU oneshot passed rc=0; evidence `results/amd_paywall_guardrail_uat.json`. New tinyurl: https://tinyurl.com/25h5dsnw
+
+Note: installed 84c0824a has 4 extra HID modprobe lines, so use `head -100 /init|sh` (not 96) to source through the end of the Wi-Fi wpa block.
