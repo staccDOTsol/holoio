@@ -1,6 +1,6 @@
 {
   "schema": "holoio/objective-fixes-uat/2",
-  "time_unix": 1797568512,
+  "time_unix": 1797568602,
   "workers": {
     "holosol_xyz_version": "324b240c-229e-49e9-a580-4cdad0fe1f26",
     "holosol_iaas_commit": "a803a72",
@@ -151,6 +151,22 @@
       "treasuryDeltaMicroUsdc": 100,
       "dailySpendUsd": 0.0004,
       "funnel_recent": "04:21:10 stacc settled_200 getSlot /rpc holosol-facilitator-rotate/2 (stacc-fleet)"
+    },
+    "treasury_usdc_ata_scan": {
+      "ata": "GpbdS3gc7c78u9GdYehUiSnTQEoF52wsdXrpXTWa2dXK",
+      "incoming_usdc_events": 9,
+      "amounts_micro_usdc": {
+        "100": 7,
+        "170": 2
+      },
+      "fee_payers_observed": [
+        "DGPxUsg8CXEAaniz7Qo5jXJpn5oGGBtWKQGcF2Z9XjKi",
+        "F742C4VfFLQ9zRQyithoj5229ZgtX2WqKCSFKgH2EThq",
+        "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww"
+      ],
+      "all_from_stacc_rotation_bot": true,
+      "outside_buyer_inflows": 0,
+      "note": "all 9 incoming USDC events match the stacc facilitator-rotate txs (3MoHJJ, TD76SAM, 2SMm3D, 4xGtpb, 42tVV6, 3cFyeT, 4Se8VL, 3rfwXR, xzG15X); no outside payer on-chain yet"
     }
   },
   "paywall": {
@@ -184,14 +200,32 @@
         "ua_empty": "429 -32029"
       }
     },
-    "recent_sample_04_33Z": "25 recentExternalX402 records: 13x429, 9x402, 3x200; after deploy 429 dominant for unknown EVM probes"
+    "recent_sample_04_33Z": "25 recentExternalX402 records: 13x429, 9x402, 3x200; after deploy 429 dominant for unknown EVM probes",
+    "displayed_challenges402PerHr_04_36Z": 686,
+    "node_60m_04_36Z": {
+      "lt1_external_402s_60m": 208,
+      "chi1_external_402s_60m": 479,
+      "sum": 687
+    },
+    "post_throttle_edge_sample_04_36Z": {
+      "records": 25,
+      "span_s": 18.68,
+      "statuses": {
+        "429": 19,
+        "200": 5,
+        "402": 1
+      },
+      "estimated_402_per_hr": 193,
+      "note": "down from ~3339/hr sample before EVM scraper throttle"
+    }
   },
   "payai_bazaar": {
     "resource": "https://holosol.xyz/rpc",
-    "offset_found": 80,
-    "rank_approx": 81,
-    "lastUpdated": "2026-12-18T03:50:57.707Z",
-    "note": "observed at offset 60 at 04:08Z, 71 at 04:28Z, 80 at 04:33Z (list growth); still recovered from rank 441"
+    "offset_found": 1,
+    "rank_approx": 2,
+    "lastUpdated": "2026-12-18T04:36:17.532Z",
+    "accepts_count": 9,
+    "note": "fresh PayAI Bazaar recrawl at 04:36:17Z; item now at offset 1 (rank ~2) of top-100 list; all 9 accepts advertise deterministic feePayer CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww"
   },
   "holoio_userland": {
     "initramfs_sha256": "db7818d543f314e348c19bb2cd8bcd5ad7311988b5c550eba6b3d61cabff3ad1",
@@ -201,10 +235,9 @@
     "guardrail_installed": false
   },
   "remaining": [
-    "no outside x402 buyer settled yet (stacc rotation bot paid calls are internal bucket)",
-    "external EVM scraper/prober traffic still present; throttled (429 dominant in sample) and hourly 402 display now uses trailing 60m node count (~675/hr)",
-    "PayAI Bazaar rank drifting with list growth (~offset 80/rank 81 at 04:33Z)",
-    "AMD box offline/unreachable; guardrail initramfs db7818d5 tinyurl 25h5dsnw not installed"
+    "no outside x402 buyer settled yet; treasury USDC ATA has only 9 inbound events, all from stacc rotation bot",
+    "external EVM scraper throttle verified: post-deploy sample 1x402 / 19x429 over 18.7s (~193/hr est); trailing-60m display 686/hr will keep declining as pre-throttle events age out",
+    "AMD box still offline/unreachable; guardrail initramfs db7818d5 tinyurl 25h5dsnw not installed (requires user power-on + GRUB head -100 /init|sh)"
   ],
   "all_checks_true": true
 }

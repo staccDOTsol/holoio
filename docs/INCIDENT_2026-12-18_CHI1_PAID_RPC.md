@@ -45,8 +45,9 @@
   - Legitimate requests still receive HTTP 402 with `payment-required` + all `x-holosol-*` discovery headers (verified).
   - Displayed `challenges402PerHr` previously multiplied the 15m rolling bucket by 4 (~2736/hr) while node `external_402s_60m` was 683 (a trailing-60m count); now reports the node 60m event count directly → **675/hr at 04:35Z** (lt-1 220 + chi-1 463 ≈ 683).
   - Recent 25-record sample at 04:33Z: 13×429, 9×402, 3×200; unknown EVM probes dominated by 429.
-- PayAI Bazaar: `https://holosol.xyz/rpc` at offset 80 (~rank 81) at 04:33Z, lastUpdated `2026-12-18T03:50:57.707Z` (offset 60 at 04:08Z, 71 at 04:28Z as list grows; still recovered from 441).
-- No outside buyer has settled yet; the post-recovery paid call was stacc's own rotation bot.
+- PayAI Bazaar: fresh recrawl at `04:36:17.532Z` puts `https://holosol.xyz/rpc` at offset 1 (rank ~2) of the top-100 list; 9 accepts all use deterministic PayAI feePayer `CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww`. Earlier drift: offset 60 at 04:08Z, 71 at 04:28Z, 80 at 04:33Z; recovered from 441.
+- No outside buyer has settled yet: treasury USDC ATA `GpbdS3gc7c78u9GdYehUiSnTQEoF52wsdXrpXTWa2dXK` has only 9 inbound USDC events total (7×100 + 2×170 micro-USDC, fee payers DGPx/F742/CjNFT), all matching stacc's facilitator-rotate txs; 0 outside inflows.
+- Post-throttle edge sample at 04:36:33Z: 25 records over 18.68s = 19×429, 5×200, 1×402 (~193 402/hr estimate, down from ~3339/hr before EVM throttle); trailing-60m display 686/hr (lt-1 208 + chi-1 479 = 687).
 
 ## Remaining
 - Snapshot download archives restored: root cause was agave purging the root full archive after bootstrap while the downloaded full stayed in `remote/` (removed on unpack), causing incremental archives to be discarded for lack of a base full archive. Re-downloaded full `snapshot-482798175-7JpV67….tar.zst` (116,589,415,627 bytes) to `/mnt/ledger/snapshots/`; `latest.json` now reports `availableCount: 2` (full + incremental `482870987`), verified via `https://chi1.holosol.xyz/snapshots/latest.json`; snapshot download endpoints return x402 `402` as designed.
