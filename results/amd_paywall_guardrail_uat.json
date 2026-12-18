@@ -1,0 +1,29 @@
+{
+  "schema": "holoio/amd-paywall-guardrail-uat/1",
+  "time_unix": 1797563173,
+  "symptom": "AMD agent loop generated unauthenticated holosol.xyz/rpc getAccountInfo bursts (16 every ~30s) and attempted paywalled RPC without a valid x402 header.",
+  "fix": [
+    "system prompt forbids paywalled holosol RPC loops/background polling and says no wallet keys baked",
+    "run_tool_blocks blocks holosol.xyz/rpc, rpc.holosol.xyz/ root, and holosol.xyz/evm/* without PAYMENT-SIGNATURE, X-Holosol-Session or X-Holosol-Trial; emits blocked tool record instead of executing"
+  ],
+  "qemu_check": {
+    "banner_model": "HoloIO Qwen3.5-9B abliterated Q4_K_M",
+    "boot_task_turn_output": true,
+    "ready": true,
+    "exit_rc": 0,
+    "log": "chi-1:/tmp/holoio-gpu-build/q_fix4_serial.log"
+  },
+  "new_initramfs_sha256": "db7818d543f314e348c19bb2cd8bcd5ad7311988b5c550eba6b3d61cabff3ad1",
+  "payload_files": {
+    "initramfs": "/Users/stacc/holoio/pxe/i2",
+    "script": "/Users/stacc/holoio/pxe/u2"
+  },
+  "checks": {
+    "qemu_oneshot_rc0": true,
+    "agent_py_compiles": true,
+    "init_syntax_ok": true,
+    "blocked_rpc_guard_added": true,
+    "prompt_updated": true
+  },
+  "all_checks_true": true
+}

@@ -31,3 +31,7 @@ First 9B boot reached the banner and Wi-Fi association, then failed `llama_model
 ## 2026-12-17 anti-repeat + jq + HID fix (initramfs 84c0824a...)
 
 Agent was stuck repeating `sysinfo`: the anti-repeat prompt suggested `sysinfo`, duplicate tool commands were not detected, and the model repeated it 150+ turns. New initramfs rotates 6 concrete different tasks when repeating, treats duplicate tool commands as repeats, force-executes a rotating useful command after 4 repeats, bakes `jq 1.8.2`, and modprobes `xhci_pci xhci_hcd usbhid hid_generic i2c_hid i2c_hid_acpi`. Note: this init adds 4 lines before the Wi-Fi block, so future GRUB update lines should use `head -100 /init|sh` instead of `head -96` (the line below still targets the currently installed init). QEMU oneshot 9B check passed rc=0; evidence `results/amd_antirepeat_fix_uat.json`.
+
+## 2026-12-18 paywall guardrail + no-UA burst fix (initramfs db7818d5, versioned /i2)
+
+The agent was calling paywalled `holosol.xyz/rpc` / `rpc.holosol.xyz` without payment and generating getAccountInfo bursts. New versioned initramfs `db7818d543f314e348c19bb2cd8bcd5ad7311988b5c550eba6b3d61cabff3ad1` is served at `/i2` and the new script at `/u2` (old `/i` + `/u` retained for 84c0824a). The agent now blocks paywalled HoloIO x402 JSON-RPC calls unless PAYMENT-SIGNATURE, X-Holosol-Session, or X-Holosol-Trial is present, and its prompt forbids repeated polling/background loops. QEMU oneshot passed rc=0; evidence `results/amd_paywall_guardrail_uat.json`. New tinyurl: https://tinyurl.com/25h5dsnw
