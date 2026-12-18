@@ -28,9 +28,10 @@
 
 ## Payment / RPC verification
 - Pre-recovery settlement (PayAI feePayer): tx `3MoHJJRq4hpUUUsLuSXYY17RN2xTiDJYK3i2rNmgfPDpRgg2Ci4r8UjEyDnGg5nSC33mhJQJkuPBTmugZ1q5qt1S`, slot `482844732`, blockTime `2026-12-18T02:50:32Z`, err null, fee 10060, feePayer `CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww`, USDC delta `331n… -100`, `Eimgzi… +100` (100 micro-USDC = $0.0001). Its RPC response was `-32603 upstream RPC unreachable` due to the outage.
-- Post-recovery paid call at 04:06 UTC (rotation bot, `holosol_session.ts --rotate-usdc-one`):
+- Post-recovery paid calls (rotation bot, `holosol_session.ts --rotate-usdc-one`):
   - `settledCount: 1`, `attemptedCount: 1`, `ok: true`, `rpcSlot: 482865081`, HTTP 200.
   - tx `TD76SAMrzaa4gvZt3a8LwTbj7KzF1xjuFWBFA6rSbcFU1U8j6tiSHtdUJ87k2q9TXFTaBcYrtGpJJUdV94J6rLe`, slot `482865573`, blockTime `04:06:03Z`, err null, fee 10050, feePayer `DGPxUsg8CXEAaniz7Qo5jXJpn5oGGBtWKQGcF2Z9XjKi` (Kobaru), USDC delta `331n… -100`, `Eimgzi… +100`; `paymentResponse.success: true`.
+- Second paid call at 04:21 UTC: `settledCount: 1`, `ok: true`, `rpcSlot: 482869730`, facilitator Ultravioleta; tx `2SMm3Dnu11VmEowB26jsQPvYbbr2bcpL2LaTP33SNQNirteGt1BsirXufmYWsizPNugo3vmH16nC6hy56GF3KqZJ`, slot `482869735`, blockTime `04:21:10Z`, err null, fee 10060, feePayer `F742C4VfFLQ9zRQyithoj5229ZgtX2WqKCSFKgH2EThq`, USDC delta `331n… -100`, `Eimgzi… +100`; funnel recorded stacc `settled_200 getSlot /rpc` at `04:21:10`.
 - Trial `POST https://holosol.xyz/rpc` with `X-Holosol-Trial: 1` returns real data:
   - `getSlot` → `482865856` HTTP 200 in 0.256s.
   - `getLatestBlockhash` → context slot `482865878`, blockhash `5KNZ6CDk6ZutqcxUX4dtjHf6ijGgvKVVPL5KZEgs7eSH`.
@@ -43,6 +44,6 @@
 - No outside buyer has settled yet; the post-recovery paid call was stacc's own rotation bot.
 
 ## Remaining
-- Snapshot download archives: `/mnt/ledger/snapshots/latest.json` currently reports `full:null, availableCount:0` after recovery; archives were purged from `remote/`; monitor agave snapshot packager to regenerate full/incremental archives or restore from remote if needed.
+- Snapshot download archives restored: root cause was agave purging the root full archive after bootstrap while the downloaded full stayed in `remote/` (removed on unpack), causing incremental archives to be discarded for lack of a base full archive. Re-downloaded full `snapshot-482798175-7JpV67….tar.zst` (116,589,415,627 bytes) to `/mnt/ledger/snapshots/`; `latest.json` now reports `availableCount: 2` (full + incremental `482870987`), verified via `https://chi1.holosol.xyz/snapshots/latest.json`; snapshot download endpoints return x402 `402` as designed.
 - AMD box unreachable/offline; paywall-guardrail initramfs `db7818d5` is published at `https://tinyurl.com/25h5dsnw` (`/i2` + `/u2`) but not installed on AMD.
-- Watch scraper 402 rate and external buyer funnel; consider additional anti-scraper filtering only if it does not break x402 discovery.
+- Watch scraper 402 rate (04:26Z: ~2424/hr displayed, 100% scrapers, x402Callers 0; lt-1 60m `external_402s_60m` 279) and external buyer funnel; consider additional anti-scraper filtering only if it does not break x402 discovery.

@@ -1,6 +1,6 @@
 {
   "schema": "holoio/objective-fixes-uat/2",
-  "time_unix": 1797566895,
+  "time_unix": 1797568029,
   "workers": {
     "holosol_xyz_version": "f44f46cb-c05e-4e5d-9104-c846b4bb842d",
     "holosol_iaas_commit": "26ce39c",
@@ -35,7 +35,15 @@
       "dcssquared": 31,
       "marchbreak": 38
     },
-    "not_live": []
+    "not_live": [],
+    "snapshot_04_26_50Z": {
+      "updatedAt": "2026-12-18T04:26:50.464Z",
+      "productsLive": 19,
+      "productsChecked": 19,
+      "toroSolNavSol": 3.2895,
+      "games": 77,
+      "playableGamesCount": 48
+    }
   },
   "chi1_recovery": {
     "incident": "mnt/ledger 100% full (176M free) from 113G orphan snapshot archive + 29G agave log; agave RPC 18899 down; holo-disk-reaper OOM-killed due MemoryMax=16M",
@@ -62,7 +70,24 @@
       "holo-old-faithful",
       "holo-gw",
       "holo-disk-reaper.timer"
-    ]
+    ],
+    "snapshot_archives": {
+      "latest_json_availableCount": 2,
+      "full": {
+        "filename": "snapshot-482798175-7JpV67PapifVUwJ7DyuxNQ1yeYb3pAyPewM21zbQmdJA.tar.zst",
+        "slot": 482798175,
+        "bytes": 116589415627
+      },
+      "incremental": {
+        "filename": "incremental-snapshot-482798175-482870987-CDQQwN5jTw95gpj8DExjH3eppPRKDkW77wyefrgfpetH.tar.zst",
+        "baseSlot": 482798175,
+        "slot": 482870987,
+        "bytes": 382438775
+      },
+      "root_cause_of_zero": "agave had purged root full archive after bootstrap while downloaded full stayed in remote/ and was removed on unpack; incremental archives are discarded when no base full archive is present in /mnt/ledger/snapshots",
+      "fix": "re-downloaded full snapshot 482798175 into /mnt/ledger/snapshots/ (116,589,415,627 bytes verified), manifest now pairs full + incremental; snapshot file endpoint returns x402 402 challenge as designed",
+      "chi1_latest_json_verified": true
+    }
   },
   "payments": {
     "pre_recovery_payai_settlement_tx": "3MoHJJRq4hpUUUsLuSXYY17RN2xTiDJYK3i2rNmgfPDpRgg2Ci4r8UjEyDnGg5nSC33mhJQJkuPBTmugZ1q5qt1S",
@@ -104,7 +129,28 @@
       "verify_failed": 1,
       "settled_200": 2
     },
-    "outside_buyer_settled": false
+    "outside_buyer_settled": false,
+    "post_recovery_second_paid_call": {
+      "settledCount": 1,
+      "attemptedCount": 1,
+      "ok": true,
+      "rpcSlot": 482869730,
+      "httpStatus": 200,
+      "facilitator": "https://facilitator.ultravioletadao.xyz",
+      "txSignature": "2SMm3Dnu11VmEowB26jsQPvYbbr2bcpL2LaTP33SNQNirteGt1BsirXufmYWsizPNugo3vmH16nC6hy56GF3KqZJ",
+      "onchain_slot": 482869735,
+      "onchain_blockTime": "2026-12-18T04:21:10Z",
+      "onchain_err": null,
+      "onchain_fee": 10060,
+      "onchain_feePayer": "F742C4VfFLQ9zRQyithoj5229ZgtX2WqKCSFKgH2EThq",
+      "onchain_usdc_delta": {
+        "payer_331n": -100,
+        "treasury_Eimgzi": 100
+      },
+      "treasuryDeltaMicroUsdc": 100,
+      "dailySpendUsd": 0.0004,
+      "funnel_recent": "04:21:10 stacc settled_200 getSlot /rpc holosol-facilitator-rotate/2 (stacc-fleet)"
+    }
   },
   "paywall": {
     "displayed_challenges402PerHr_04_07Z": 2316,
@@ -114,7 +160,13 @@
     "recent_attempts": "external EVM scrapers/probers only (lumiere-paycheck-prober/1.0, Mozilla eth_call, unknown IPs 429); no AMD getAccountInfo bursts",
     "no_ua_probe_http_status": 429,
     "no_ua_probe_code": -32029,
-    "burst_cap": "3 unauthenticated challenges/min per IP+path then 429"
+    "burst_cap": "3 unauthenticated challenges/min per IP+path then 429",
+    "displayed_challenges402PerHr_04_26Z": 2424,
+    "displayed_scrapers402PerHr_04_26Z": 2424,
+    "displayed_x402Callers402PerHr_04_26Z": 0,
+    "lt1_external_402s_60m_04_26Z": 279,
+    "lt1_external_reqs_60m_04_26Z": 305,
+    "recent_attempts_04_26Z": "stacc rotation settled_200 getSlot 04:21:10 + stacc ecosystem-player getSlot challenges; no AMD getAccountInfo bursts; external bucket shows scraper EVM probes (mostly 429/402)"
   },
   "payai_bazaar": {
     "resource": "https://holosol.xyz/rpc",
@@ -130,10 +182,10 @@
     "guardrail_installed": false
   },
   "remaining": [
-    "snapshot archives full:null/availableCount 0 after recovery; monitor/regenerate",
-    "AMD offline; guardrail db7818d5 tinyurl 25h5dsnw not installed",
-    "no outside x402 buyer settled yet",
-    "external EVM scraper bursts drive displayed 402 rate; monitor"
+    "no outside x402 buyer settled yet (stacc rotation bot paid calls are internal bucket)",
+    "external EVM scraper bursts drive displayed 402 rate (~2424/hr, scrapers share 100%, x402Callers 0); monitor",
+    "PayAI Bazaar rank drift (~offset 60 ~rank 61 at 04:08Z, lastUpdated 03:50:57Z); monitor",
+    "AMD box offline/unreachable; guardrail initramfs db7818d5 tinyurl 25h5dsnw not installed"
   ],
   "all_checks_true": true
 }
