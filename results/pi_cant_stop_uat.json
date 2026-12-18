@@ -1,0 +1,52 @@
+{
+  "schema": "holoio/pi-cant-stop-uat/1",
+  "time_unix": 1797606237,
+  "commit": "d6dac05+1fa2764",
+  "agent_source": "agent/userland_agent.py",
+  "changes": [
+    "pi_parse_goal: removed 12-word goal length gate (goal_too_long)",
+    "pi_parse_goal: accepts goals containing URL query '?' (only trailing '?' rejected)",
+    "pi_is_question: strips http(s) URLs before '?' check so URL queries in prose do not trigger question_not_action",
+    "pi_stop: invalid_goal/missing_goal/no_action/multiple_actions/banned_action/curl_cognition/paywall_blocked are soft retries (soft=1) that never increment consecutive_stops and never PI_KILL",
+    "hard kill only on http_404, compacted, or consecutive_stops > 2 (explicit stops/questions)"
+  ],
+  "integration_tests": {
+    "runner": "local python3 agent/userland_agent.py with fake llama completion + dummy model/meta; 5s timeout; agent stays up",
+    "long_30word_goal": {
+      "pi_kill": 0,
+      "pi_autoreset": 134,
+      "pi_step": 67,
+      "error": 0,
+      "goal_too_long_seen": false,
+      "result": "stayed_up_and_stepped"
+    },
+    "invalid_goal_repeated_BUILD": {
+      "pi_kill": 0,
+      "pi_autoreset": 138,
+      "pi_step": 0,
+      "consecutive_stops_in_sample": 0,
+      "result": "soft_retry_forever_no_kill"
+    },
+    "no_action_repeated": {
+      "pi_kill": 0,
+      "pi_autoreset": 152,
+      "pi_step": 0,
+      "consecutive_stops_in_sample": 0,
+      "result": "soft_retry_forever_no_kill"
+    },
+    "long_goal_31_words_parse": "ok",
+    "url_query_goal_parse": "ok",
+    "build_goal_rejected": "build_banned",
+    "how_do_i_earn_rejected": "question_goal_banned",
+    "trailing_question_goal_rejected": "goal_is_question",
+    "exit_parses": "EXIT"
+  },
+  "wallet_image": {
+    "version": "20261218-wallet-3",
+    "sha256": "12595362c5b3ff2289c5b198ea97659d3529d97756aeee45cc59eeb632550f13",
+    "size": 922273110,
+    "manifest_live": true,
+    "head_status": 200
+  },
+  "all_checks_true": true
+}
