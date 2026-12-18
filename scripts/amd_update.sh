@@ -2,7 +2,7 @@
 MAC=http://192.168.2.41:8080
 MODEL_SHA=d7eb4fac9389d53fa576f64a6ff53e914a00bc7705dc354d1065887565147320
 MODEL_SIZE=6979975392
-INIT_SHA=720402a91faa4f752203a2cfb176e92fcce521e21809ccb614f071de43603212
+INIT_SHA=84c0824af876f9afb7f147ed4a61075cda39d66db3140d7d63c4be7bd92c9088
 echo "HOLOIO_UPDATE_START model=Qwen3.5-9B-abliterated-Q4_K_M size=$MODEL_SIZE"
 mount -t proc proc /proc 2>/dev/null || true
 mount -t sysfs sysfs /sys 2>/dev/null || true

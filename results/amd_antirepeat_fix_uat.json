@@ -1,0 +1,29 @@
+{
+  "schema": "holoio/amd-antirepeat-fix-uat/1",
+  "time_unix": 1797559710,
+  "symptom": "AMD 9B agent stuck repeating sysinfo; HOLOIO_USERLAND_SELFHEAL anti_repeat repeat_count 11-12 because anti-repeat prompt suggested sysinfo every time.",
+  "fix": [
+    "anti-repeat prompt now rotates 6 concrete different tasks and forbids sysinfo/reusing previous commands",
+    "repeat detection also catches duplicate tool command lists",
+    "after 4 repeats, deterministic force_diversify executes a rotating useful command and resets outputs/cmds",
+    "baked jq 1.8.2 into initramfs",
+    "baked usbhid/xhci/i2c-hid modprobes for console keyboard"
+  ],
+  "qemu_check": {
+    "banner_model": "HoloIO Qwen3.5-9B abliterated Q4_K_M",
+    "boot_task_turn_output": true,
+    "ready": true,
+    "exit_rc": 0,
+    "log": "chi-1:/tmp/holoio-gpu-build/q_fix3_serial.log"
+  },
+  "new_initramfs_sha256": "84c0824af876f9afb7f147ed4a61075cda39d66db3140d7d63c4be7bd92c9088",
+  "checks": {
+    "qemu_oneshot_rc0": true,
+    "anti_repeat_rotation": true,
+    "tool_cmd_repeat_detection": true,
+    "force_diversify": true,
+    "jq_present": true,
+    "hid_modprobes": true
+  },
+  "all_checks_true": true
+}

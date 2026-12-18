@@ -10,7 +10,7 @@ linux /boot/vmlinuz-virt console=tty0 loglevel=7 rdinit=/bin/sh -c "head -96 /in
 ```
 
 Why this works: the kernel drops any init argument containing `.` or `=` as a module/env parameter (that caused `-c requires an argument` + kernel panic before). This script has no dots or `=` inside the quotes; the backtick command extracts the dot from `/etc/resolv.conf` via a `?` glob. `head -96 /init|sh` runs the installed init's mount, Wi-Fi and DHCP lines only (stops before the agent), then the tinyurl script downloads the 9B model and updates the ESP, then reboots. If anything fails, `sleep 600` keeps the error on screen instead of panicking.
-QEMU GRUB test verified: `https://tinyurl.com/2dbekjug` and `/etc/holoio/wpa_supplicant.conf` printed correctly from the same `rdinit=/bin/sh -c` line.
+QEMU GRUB test verified: `https://2aepqdfk` and `/etc/holoio/wpa_supplicant.conf` printed correctly from the same `rdinit=/bin/sh -c` line.
 
 3. Press `Ctrl+X` (or `F10`) to boot.
 4. Watch the screen. It will print:
@@ -27,3 +27,7 @@ If anything fails, send the line starting `HOLOIO_UPDATE_` or the last curl/erro
 ## 2026-12-17 model-load fix update (new initramfs d5aa5b19...)
 
 First 9B boot reached the banner and Wi-Fi association, then failed `llama_model_load_from_file_impl: failed to load model from /var/lib/holoio/models/model.gguf` inside bwrap. Root cause: bwrap mounted tmpfs over `/var/lib/holoio`, hiding the model on HOLOIO_DATA. New initramfs binds the model read-only at `/models/model.gguf` inside the sandbox, retries Wi-Fi DHCP up to 5x after association, and stays on with the error visible on crash. QEMU 9B test on a HOLOIO_DATA disk passed model load + turn output (`results/amd_9b_model_load_fix_uat.json`). The update skips the 6.6GB model download when its sha matches; only the 879MB initramfs is copied.
+
+## 2026-12-17 anti-repeat + jq + HID fix (initramfs 84c0824a...)
+
+Agent was stuck repeating `sysinfo`: the anti-repeat prompt suggested `sysinfo`, duplicate tool commands were not detected, and the model repeated it 150+ turns. New initramfs rotates 6 concrete different tasks when repeating, treats duplicate tool commands as repeats, force-executes a rotating useful command after 4 repeats, bakes `jq 1.8.2`, and modprobes `xhci_pci xhci_hcd usbhid hid_generic i2c_hid i2c_hid_acpi`. Note: this init adds 4 lines before the Wi-Fi block, so future GRUB update lines should use `head -100 /init|sh` instead of `head -96` (the line below still targets the currently installed init). QEMU oneshot 9B check passed rc=0; evidence `results/amd_antirepeat_fix_uat.json`.
