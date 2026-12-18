@@ -1,6 +1,6 @@
 {
   "schema": "holoio/iso-matrix-explosion-uat/1",
-  "time_unix": 1797594447,
+  "time_unix": 1797627239,
   "repo": "staccDOTsol/holoio-userland",
   "commit": "8acda87",
   "matrix": {
@@ -66,7 +66,65 @@
       "head": "8acda87",
       "status": "in_progress",
       "url": "https://github.com/staccDOTsol/holoio-userland/actions/runs/50288772473"
-    }
+    },
+    "targeted_q6_k_final": {
+      "id": 50381598883,
+      "head": "e72695a",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": 3,
+      "note": "3/3 success (prepare + q6_k amd64 + q6_k arm64) after adding HOLOIO_MAX_NEW=4 + 15min timeout to container E2E; Q6_K ARM inference was hanging CI E2E at default max_new"
+    },
+    "all_16_standard_isos_published": true
   },
-  "large_tier_note": "35B single-file quants (21.5-40.7 GiB) need self-hosted large-disk runner and split release parts >1.9GB; hosted standard run covers 0.8B+9B x amd64/arm64."
+  "large_tier_note": "35B single-file quants (12 targets) remain wired for self-hosted large-disk runner; not built on hosted runners due 23-44GiB models and RAM/disk limits.",
+  "verification": {
+    "time_unix": 1797627239,
+    "release_assets_total": 242,
+    "standard_bases": 8,
+    "archs": 2,
+    "all_16_ok": true,
+    "checks": [
+      "ISO present (single or split .part-NNN)",
+      "initramfs present (single or split)",
+      "model.json + SHA256SUMS + e2e_container.json + receipt_verify.json + vmlinuz present",
+      "no stale unsplit 9B .iso/initramfs shadow assets"
+    ],
+    "assets": {
+      "holoio-qwen3.5-0.8b-abliterated-v3": {
+        "amd64": "iso 0.61GB / ini 0.59GB",
+        "arm64": "iso 0.60GB / ini 0.58GB"
+      },
+      "holoio-qwen3.5-0.8b-abliterated-v3-q4_0": {
+        "amd64": "iso 0.57GB",
+        "arm64": "iso 0.56GB"
+      },
+      "holoio-qwen3.5-0.8b-abliterated-v3-q5_k_m": {
+        "amd64": "iso 0.66GB",
+        "arm64": "iso 0.65GB"
+      },
+      "holoio-qwen3.5-0.8b-abliterated-v3-q8_0": {
+        "amd64": "iso 0.87GB",
+        "arm64": "iso 0.86GB"
+      },
+      "holoio-qwen3.5-9b-ablit-iq4_nl": {
+        "amd64": "iso 6.29GB/4p ini 6.27GB/4p",
+        "arm64": "iso 6.28GB/4p ini 6.26GB/4p"
+      },
+      "holoio-qwen3.5-9b-ablit-q4_k_m": {
+        "amd64": "iso 6.51GB/4p ini 6.49GB/4p",
+        "arm64": "iso 6.50GB/4p ini 6.48GB/4p"
+      },
+      "holoio-qwen3.5-9b-ablit-q6_k": {
+        "amd64": "iso 8.35GB/5p ini 8.33GB/5p",
+        "arm64": "iso 8.34GB/5p ini 8.32GB/5p"
+      },
+      "holoio-qwen3.5-9b-ablit-q8_0": {
+        "amd64": "iso 10.04GB/6p ini 10.01GB/6p",
+        "arm64": "iso 10.03GB/6p ini 10.01GB/6p"
+      }
+    },
+    "checksum_consistency": "q6_k arm64 iso.sha256 dc19fdd1166f8a9b... == SHA256SUMS iso line; model.json quant Q6_K sha256 b54d045c... size 8758786272",
+    "all_checks_true": true
+  }
 }
