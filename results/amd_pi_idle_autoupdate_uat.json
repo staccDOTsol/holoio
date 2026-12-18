@@ -1,0 +1,39 @@
+{
+  "schema": "holoio/amd-pi-idle-autoupdate-uat/1",
+  "time_unix": 1797580342,
+  "image_version": "20261218-pi-idle-1",
+  "initramfs_sha256": "b38d7f0327e91740a50e2367d57d737a27573535db490ef3b889234f6867de50",
+  "initramfs_size_bytes": 922256273,
+  "release_asset_url": "https://github.com/staccDOTsol/holoio-userland/releases/download/edge/amd64-gpu-vulkan-9b-initramfs.cpio.gz",
+  "update_manifest_url": "https://github.com/staccDOTsol/holoio-userland/releases/download/edge/amd64-gpu-vulkan-9b-update.env",
+  "manual_install_files": {
+    "initramfs": "/Users/stacc/holoio/pxe/i4",
+    "script": "/Users/stacc/holoio/pxe/u4",
+    "tinyurl": "https://tinyurl.com/22agcey4",
+    "gist": "https://gist.github.com/staccDOTsol/fbc8a6065e1bb50460a2a584ff59d838"
+  },
+  "pi_idle_fix": {
+    "problem": "PI stop returned rc=0; init powers off on rc=0 so max_steps shut the box off",
+    "fix": "PI stop now enters HOLOIO_USERLAND_PI_IDLE staying_up=1; /new resets PI loop; /exit powers off; HOLOIO_PI_STOP_IDLE=0 restores old behavior",
+    "tests": {
+      "idle_stays_up_new_resets_exit_powers_off": true,
+      "all_prior_stop_reasons_test": true
+    }
+  },
+  "auto_update": {
+    "problem": "manual GRUB boot-menu edit per update costs the user ~5 minutes",
+    "fix": "init holoio_auto_update() fetches fixed GitHub release manifest, compares /etc/holoio/image_version, downloads asset, verifies sha256, writes /mnt/esp/boot/initramfs.cpio.gz, reboots; skipped for oneshot; HOLOIO_AUTO_UPDATE=0 disables",
+    "manifest_live_verified": true,
+    "asset_live_head_verified": true,
+    "asset_content_length": 922256273,
+    "future_updates_require_boot_menu": false
+  },
+  "checks": {
+    "py_compile": true,
+    "sh_n_init": true,
+    "qemu_oneshot_rc0": true,
+    "qemu_auto_update_skipped_oneshot": true,
+    "manifest_matches_asset": true
+  },
+  "all_checks_true": true
+}

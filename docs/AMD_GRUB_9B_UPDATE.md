@@ -55,3 +55,16 @@ GRUB update line (from installed 84c0824a, use head -100):
 ```
 linux /boot/vmlinuz-virt console=tty0 loglevel=7 rdinit=/bin/sh -c "head -100 /init|sh;sleep 10;for i in 1 2 3 4;do dhcpcd -1 -t 10 -w wlan0&&break;sleep 4;done;curl -fsSL https://tinyurl`ls /etc/resolv?conf|cut -c12`com/29e6kj8f|sh;sleep 600"
 ```
+
+## 2026-12-18 PI idle + auto-update (initramfs b38d7f03, version 20261218-pi-idle-1, /i4)
+
+Fix: PI stop previously returned rc=0, which init treats as a clean poweroff, so reaching 8 steps shut the box off. PI stop now enters `HOLOIO_USERLAND_PI_IDLE staying_up=1`; type `/new` on console to reset PI, `/exit` to power off. The box stays up (seller server alive) when the planner stops.
+
+Auto-update: `rootfs/init` now runs `holoio_auto_update()` on boot (skipped for oneshot). It fetches the fixed manifest `https://github.com/staccDOTsol/holoio-userland/releases/download/edge/amd64-gpu-vulkan-9b-update.env`, compares `/etc/holoio/image_version`, downloads `amd64-gpu-vulkan-9b-initramfs.cpio.gz`, verifies SHA256, writes the ESP initramfs, and reboots. After installing this image once, future updates are automatic — no boot-menu edit.
+
+One-time manual install: `/i4` + `/u4`, tinyurl https://tinyurl.com/22agcey4.
+GRUB line (one last time; from installed image use head -100):
+
+```
+linux /boot/vmlinuz-virt console=tty0 loglevel=7 rdinit=/bin/sh -c "head -100 /init|sh;sleep 10;for i in 1 2 3 4;do dhcpcd -1 -t 10 -w wlan0&&break;sleep 4;done;curl -fsSL https://tinyurl`ls /etc/resolv?conf|cut -c12`com/22agcey4|sh;sleep 600"
+```
