@@ -1,0 +1,56 @@
+{
+  "schema": "holoio/amd-pi-harness-uat/1",
+  "time_unix": 1797579361,
+  "initramfs_sha256": "de3ff7b1626eac0dd30ee433fcc1858afaec0c6d4822c350c65a8c0c08bcf763",
+  "payload_files": {
+    "initramfs": "/Users/stacc/holoio/pxe/i3",
+    "script": "/Users/stacc/holoio/pxe/u3"
+  },
+  "tinyurl": "https://tinyurl.com/29e6kj8f",
+  "gist": "https://gist.github.com/staccDOTsol/4b3536584af12454ac7573c061dfd2da",
+  "harness": {
+    "schema": "holoio/userland-pi/1",
+    "kind": "tiny planner loop around full baked canvas (no tool whitelist)",
+    "max_steps": 8,
+    "goal_format": "GOAL: <ONE VERB> <target> (or STOP: <reason>); questions/help/plan verbs rejected",
+    "one_action_per_step": true,
+    "stop_reasons": [
+      "compacted",
+      "http_404",
+      "question_not_action",
+      "invalid_goal",
+      "no_action",
+      "missing_goal",
+      "multiple_actions",
+      "curl_cognition",
+      "paywall_blocked",
+      "max_steps",
+      "agent_exit",
+      "agent_stop",
+      "model_failed"
+    ],
+    "curl_as_cognition": "blocked (search engines / how-to-earn queries / quoted question URLs); returns sandbox=blocked_cognition and PI_STOP",
+    "state_file": "/var/lib/holoio/pi_state.json",
+    "events": [
+      "HOLOIO_USERLAND_PI_STEP",
+      "HOLOIO_USERLAND_PI_STOP"
+    ]
+  },
+  "checks": {
+    "py_compile": true,
+    "unit_tests": {
+      "question_loop_stop": true,
+      "invalid_question_goal": true,
+      "http_404_stop": true,
+      "compacted_stop": true,
+      "max_8_steps": true,
+      "curl_cognition_block": true,
+      "explicit_exit": true
+    },
+    "qemu_oneshot_rc0": true,
+    "qemu_banner_turn_ready_exit": true,
+    "qemu_oneshot_log": "chi-1:/tmp/holoio-gpu-build/q_pi_serial.log",
+    "no_tool_whitelist": true
+  },
+  "all_checks_true": true
+}

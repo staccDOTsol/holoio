@@ -37,3 +37,21 @@ Agent was stuck repeating `sysinfo`: the anti-repeat prompt suggested `sysinfo`,
 The agent was calling paywalled `holosol.xyz/rpc` / `rpc.holosol.xyz` without payment and generating getAccountInfo bursts. New versioned initramfs `db7818d543f314e348c19bb2cd8bcd5ad7311988b5c550eba6b3d61cabff3ad1` is served at `/i2` and the new script at `/u2` (old `/i` + `/u` retained for 84c0824a). The agent now blocks paywalled HoloIO x402 JSON-RPC calls unless PAYMENT-SIGNATURE, X-Holosol-Session, or X-Holosol-Trial is present, and its prompt forbids repeated polling/background loops. QEMU oneshot passed rc=0; evidence `results/amd_paywall_guardrail_uat.json`. New tinyurl: https://tinyurl.com/25h5dsnw
 
 Note: installed 84c0824a has 4 extra HID modprobe lines, so use `head -100 /init|sh` (not 96) to source through the end of the Wi-Fi wpa block.
+
+## 2026-12-18 PI harness update (initramfs de3ff7b1, versioned /i3)
+
+The agent was looping on questions ("how do I earn") and curl/search-as-cognition after RPC failures/compaction. Added the PI tiny-planner harness to `userland_agent.py` (no tool whitelist; baked ISO remains the full minimum canvas):
+- goal must be one imperative verb (`GOAL: CLAIM x`, `PLAY y`, `EXIT`); questions/help/plan goals are rejected
+- one fenced action per step; max 8 steps
+- stops on context compaction, HTTP 404, question/no-action output, blocked paywalled RPC, curl/search-as-cognition, or explicit STOP/EXIT
+- emits `HOLOIO_USERLAND_PI_STEP` / `HOLOIO_USERLAND_PI_STOP`, persists `/var/lib/holoio/pi_state.json`
+- QEMU oneshot passed rc=0; evidence `results/amd_pi_harness_uat.json`
+
+New initramfs sha256 `de3ff7b1626eac0dd30ee433fcc1858afaec0c6d4822c350c65a8c0c08bcf763` is served at `/i3`; update script at `/u3`; tinyurl https://tinyurl.com/29e6kj8f.
+Mac LAN IP changed to 192.168.2.15 (fallback 192.168.2.41 baked in u3; override with HOLOIO_MAC=...). Old `/i2` + `/u2` (initramfs db7818d5, tinyurl 25h5dsnw) remain intact.
+
+GRUB update line (from installed 84c0824a, use head -100):
+
+```
+linux /boot/vmlinuz-virt console=tty0 loglevel=7 rdinit=/bin/sh -c "head -100 /init|sh;sleep 10;for i in 1 2 3 4;do dhcpcd -1 -t 10 -w wlan0&&break;sleep 4;done;curl -fsSL https://tinyurl`ls /etc/resolv?conf|cut -c12`com/29e6kj8f|sh;sleep 600"
+```
