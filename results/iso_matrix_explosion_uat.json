@@ -1,0 +1,72 @@
+{
+  "schema": "holoio/iso-matrix-explosion-uat/1",
+  "time_unix": 1797594447,
+  "repo": "staccDOTsol/holoio-userland",
+  "commit": "8acda87",
+  "matrix": {
+    "standard_bases": 8,
+    "large_bases": 6,
+    "archs": [
+      "amd64",
+      "arm64"
+    ],
+    "total_iso_targets": 28,
+    "standard_iso_jobs": 16,
+    "large_iso_jobs": 12,
+    "large_runner_labels": [
+      "self-hosted",
+      "large-disk"
+    ],
+    "doc": "docs/ISO_MATRIX.md"
+  },
+  "standard_bases": [
+    "holoio-qwen3.5-0.8b-abliterated-v3",
+    "holoio-qwen3.5-0.8b-abliterated-v3-q4_0",
+    "holoio-qwen3.5-0.8b-abliterated-v3-q5_k_m",
+    "holoio-qwen3.5-0.8b-abliterated-v3-q8_0",
+    "holoio-qwen3.5-9b-ablit-iq4_nl",
+    "holoio-qwen3.5-9b-ablit-q4_k_m",
+    "holoio-qwen3.5-9b-ablit-q6_k",
+    "holoio-qwen3.5-9b-ablit-q8_0"
+  ],
+  "scripts": [
+    "scripts/explode_matrix.py",
+    "scripts/publish_release_assets.py",
+    "scripts/ci_build_artifacts.sh",
+    ".github/workflows/build.yml"
+  ],
+  "tests": {
+    "explode_all_28_jobs": true,
+    "publish_split_and_sha256": true,
+    "yaml_parse_ok": true,
+    "ci_static_checks_ok": true,
+    "ci_bug_found_and_fixed": "OUT relative path broke initramfs redirect after cd rootfs (fixed 8acda87, resolved OUT absolute; local simulation produced dist/initramfs-holoio-userland.cpio.gz)"
+  },
+  "gguf_assets_live_on_edge": {
+    "HoloIO-Qwen3.5-0.8B-abliterated-v3-Q4_0.gguf": {
+      "size": 501456000,
+      "sha256": "79c26030c5bc5324d29b9b94f31596d2bb4f69b535f5192988e97ed32fc31cb2"
+    },
+    "HoloIO-Qwen3.5-0.8B-abliterated-v3-Q5_K_M.gguf": {
+      "size": 580787328,
+      "sha256": "beae08443c63593e075ae37766472464819e1578b6473ecc45e3f010679078b8"
+    },
+    "HoloIO-Qwen3.5-0.8B-abliterated-v3-Q8_0.gguf": {
+      "size": 811846784,
+      "sha256": "7c727231cfaa3fb29d63f798910f4c4de571aae14bf3e89466c06c5e0455631f"
+    }
+  },
+  "ci_runs": {
+    "first_matrix_run": {
+      "id": 50277474121,
+      "result": "failure: pre-existing OUT relative path bug in ci_build_artifacts.sh initramfs step; 14/16 jobs failed, prepare ok; cancelled remaining"
+    },
+    "fixed_matrix_run": {
+      "id": 50288772473,
+      "head": "8acda87",
+      "status": "in_progress",
+      "url": "https://github.com/staccDOTsol/holoio-userland/actions/runs/50288772473"
+    }
+  },
+  "large_tier_note": "35B single-file quants (21.5-40.7 GiB) need self-hosted large-disk runner and split release parts >1.9GB; hosted standard run covers 0.8B+9B x amd64/arm64."
+}
