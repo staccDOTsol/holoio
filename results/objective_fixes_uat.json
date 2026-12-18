@@ -1,0 +1,65 @@
+{
+  "schema": "holoio/objective-fixes-uat/1",
+  "time_unix": 1797563313,
+  "worker_version": "6d35bb62-ef7b-4ce4-821c-46ac010b1d10",
+  "arena": {
+    "snapshot_03_07_45Z": {
+      "updatedAt": "2026-12-18T03:07:45.547Z",
+      "productsLive": 19,
+      "productsChecked": 19,
+      "toroSolNavSol": 3.2895,
+      "games": 77,
+      "playableGamesCount": 46,
+      "waresUpdatedAt": "2026-12-18T03:07:45.547Z"
+    },
+    "earlier_snapshots": [
+      "02:55:09Z 14/19 live nav null",
+      "02:58:20Z 16/19 live nav 3.2895",
+      "03:01:31Z 18/19 live nav 3.2895",
+      "03:04:38Z 18/19 live nav 3.2895 torosol timeout",
+      "03:07:45Z 19/19 live nav 3.2895"
+    ]
+  },
+  "payments": {
+    "payment_error_header_verified": "x-holosol-payment-error: local_preflight_reject: missing_or_short_solana_transaction",
+    "body_paymentError_verified": true,
+    "stacc_dropoff_persisted": {
+      "attempted_payment": 1,
+      "verify_failed": 1,
+      "dropoff_bucket": "stacc",
+      "sampleUa": "stacc-pay-probe/1"
+    },
+    "payai_solana_feePayer_deterministic_3x": {
+      "amount": "100",
+      "feePayer": "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww",
+      "facilitator": "https://facilitator.payai.network"
+    },
+    "x402_json_matches_payai": true,
+    "payai_supported_solana_exact_v2": true,
+    "payai_verify_body_schema_accepted": true,
+    "outside_settlement_executed": false
+  },
+  "paywall": {
+    "no_ua_probe_http_status": 429,
+    "no_ua_probe_code": -32029,
+    "burst_same_connection_first3": 402,
+    "burst_same_connection_4to6": 429,
+    "recent_attempts_after_fix": "no getAccountInfo getAccountInfo bursts observed; 03:08Z delta 3 402 challenges in 16s",
+    "challenged402PerHr_displayed": 2184,
+    "note": "rate field is 15m rolling/merged; scraper EVM calls still hit 402; no-UA rule and per-IP burst cap deployed"
+  },
+  "payai_bazaar": {
+    "resource": "https://holosol.xyz/rpc",
+    "offset_found": 13,
+    "rank_approx": 14,
+    "lastUpdated": "2026-12-18T02:50:32.443Z"
+  },
+  "holoio_userland": {
+    "initramfs_sha256": "db7818d543f314e348c19bb2cd8bcd5ad7311988b5c550eba6b3d61cabff3ad1",
+    "qemu_oneshot_rc0": true,
+    "tinyurl": "https://tinyurl.com/25h5dsnw",
+    "amd_update_fetched_earlier": "192.168.2.72 GET /m /g /c 22:12:54 AST; GET /i 22:13:20 AST (84c0824a)",
+    "amd_currently_reachable": false
+  },
+  "all_true": true
+}
