@@ -1,6 +1,6 @@
 {
   "schema": "holoio/onnx-conformance/1",
-  "generated_unix": 1797507636,
+  "generated_unix": 1797519847,
   "checks": {
     "onnx_manifest_live": true,
     "onnx_artifact_sha256_matches": true,
@@ -36,7 +36,7 @@
         "argmax_ok": true,
         "top5_ok": true,
         "sha_ok": true,
-        "run_ms": 6.162,
+        "run_ms": 3.025,
         "receipt": true
       },
       {
@@ -47,7 +47,7 @@
         "argmax_ok": true,
         "top5_ok": true,
         "sha_ok": true,
-        "run_ms": 8.25,
+        "run_ms": 8.166,
         "receipt": true
       },
       {
@@ -58,7 +58,7 @@
         "argmax_ok": true,
         "top5_ok": true,
         "sha_ok": true,
-        "run_ms": 36.919,
+        "run_ms": 32.357,
         "receipt": true
       }
     ],

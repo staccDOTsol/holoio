@@ -1,0 +1,117 @@
+{
+  "schema": "holoio/hf-reship/1",
+  "time_unix": 1797557950,
+  "repos": {
+    "staccs/HoloIO-1": {
+      "readme_commit": "e0cc98c268a1",
+      "files": [
+        {
+          "path": "evidence/amd_9b_model_load_fix_uat.json",
+          "commit": "6eb4642db51c"
+        },
+        {
+          "path": "evidence/amd_loop_online_fix_uat.json",
+          "commit": "e4f6927be891"
+        },
+        {
+          "path": "evidence/rpc_cors_fix_uat.json",
+          "commit": "a092b53df8de"
+        },
+        {
+          "path": "evidence/build_compact_fallback_uat.json",
+          "commit": "039644b84296"
+        },
+        {
+          "path": "evidence/build_pinball_uat.json",
+          "commit": "63128b75425a"
+        },
+        {
+          "path": "evidence/gpu_vulkan_initramfs_uat.json",
+          "commit": "617fbcdf665d"
+        },
+        {
+          "path": "evidence/graph_buy_sell_uat.json",
+          "commit": "8ac0952f2b90"
+        },
+        {
+          "path": "evidence/SPEC_REINDEX_STATUS.md",
+          "commit": "eb8a8e138ae9"
+        },
+        {
+          "path": "evidence/GAP_SWARM_STATUS.md",
+          "commit": "4ecb8dd0225c"
+        },
+        {
+          "path": "evidence/AMD_GRUB_9B_UPDATE.md",
+          "commit": "c46029c40863"
+        },
+        {
+          "path": "evidence/gap_workers_status.json",
+          "commit": "40f7f3fbc944"
+        },
+        {
+          "path": "evidence/spec_reindex.json",
+          "commit": "534f0bd2ad42"
+        }
+      ]
+    },
+    "staccs/HoloIO-2": {
+      "readme_commit": "02d50ca454aa",
+      "files": [
+        {
+          "path": "evidence/amd_9b_model_load_fix_uat.json",
+          "commit": "9f48a83a080d"
+        },
+        {
+          "path": "evidence/amd_loop_online_fix_uat.json",
+          "commit": "2b063666ab80"
+        },
+        {
+          "path": "evidence/rpc_cors_fix_uat.json",
+          "commit": "6f2d2e37d9bd"
+        },
+        {
+          "path": "evidence/build_compact_fallback_uat.json",
+          "commit": "22489fe60c15"
+        },
+        {
+          "path": "evidence/build_pinball_uat.json",
+          "commit": "4660365dafdd"
+        },
+        {
+          "path": "evidence/gpu_vulkan_initramfs_uat.json",
+          "commit": "28dc92eface4"
+        },
+        {
+          "path": "evidence/graph_buy_sell_uat.json",
+          "commit": "02ea800b2e05"
+        },
+        {
+          "path": "evidence/SPEC_REINDEX_STATUS.md",
+          "commit": "938f9c77bb79"
+        },
+        {
+          "path": "evidence/GAP_SWARM_STATUS.md",
+          "commit": "e86a16171ca2"
+        },
+        {
+          "path": "evidence/AMD_GRUB_9B_UPDATE.md",
+          "commit": "ed76e7f7be9a"
+        },
+        {
+          "path": "evidence/gap_workers_status.json",
+          "commit": "0787fc045100"
+        },
+        {
+          "path": "evidence/spec_reindex.json",
+          "commit": "b3e042eab330"
+        }
+      ]
+    },
+    "staccs/Qwen3.5-9B-Ablit-Qwencoin-GGUF": {
+      "readme_commit": "acc9304268bf",
+      "evidence_commit": "5f46ed092af2"
+    }
+  },
+  "all_ok": true
+}

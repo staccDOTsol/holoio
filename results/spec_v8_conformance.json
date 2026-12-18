@@ -2,7 +2,7 @@
   "suite": "w32_spec_v8_conformance",
   "spec": "SPEC.md",
   "spec_status": "draft v0.8 (SPEC v0.8, 2026-12-17)",
-  "generated_at": "2026-12-17T08:08:16Z",
+  "generated_at": "2026-12-17T09:01:42Z",
   "total_clauses": 48,
   "passed": 48,
   "failed": 0,
@@ -54,7 +54,7 @@
       "check": "c_2_1_a",
       "result": true,
       "evidence": "pure deterministic hop: node=n_fast expert_set=['e1', 'e2'] manifest_hash=cd8e77f016d3\u2026",
-      "elapsed_ms": 0.114
+      "elapsed_ms": 0.109
     },
     {
       "clause": "2.1.b",
@@ -64,7 +64,7 @@
       "check": "c_2_1_b",
       "result": true,
       "evidence": "raw=10922; 100 ms penalty=3277 (=10% of 32767); a_slow=6990 z_fast=10267 -> node=z_fast",
-      "elapsed_ms": 0.047
+      "elapsed_ms": 0.051
     },
     {
       "clause": "2.1.c",
@@ -94,7 +94,7 @@
       "check": "c_2_9_1b",
       "result": true,
       "evidence": "altered signed hop rejected (hop mismatch: node has no discretion over eligible experts); serving e4 outside ['e1', 'e2'] rejected (served expert e4 not in signed eligible set ['e1', 'e2'])",
-      "elapsed_ms": 0.161
+      "elapsed_ms": 0.164
     },
     {
       "clause": "2.9.1c",
@@ -104,7 +104,7 @@
       "check": "c_2_9_1c",
       "result": true,
       "evidence": "route(slot=100,prompt) deterministic ({\"expert_set\":[\"\u2026); no operator/vote fields in hop or manifest; node=n_fast",
-      "elapsed_ms": 0.052
+      "elapsed_ms": 0.053
     },
     {
       "clause": "2.9.2a",
@@ -114,7 +114,7 @@
       "check": "c_2_9_2a",
       "result": true,
       "evidence": "6 chunk/layer picks committed to trace hash 54647bce90daaa94\u2026; weight/expert mutation changes hash and receipt hash",
-      "elapsed_ms": 0.118
+      "elapsed_ms": 0.124
     },
     {
       "clause": "2.9.2b",
@@ -124,7 +124,7 @@
       "check": "c_2_9_2b",
       "result": true,
       "evidence": "7 receipts batched at anchor_slot=150 root=90e96f564acb91d9\u2026; all 7 inclusion proofs verify, tampered receipt rejected",
-      "elapsed_ms": 0.513
+      "elapsed_ms": 0.515
     },
     {
       "clause": "2.9.2c",
@@ -134,7 +134,7 @@
       "check": "c_2_9_2c",
       "result": true,
       "evidence": "anchored receipt root=76ac06ae14e0\u2026; audit draw at later finalized slot=50000 -> selected=False; pre-commit/unfinalized draws rejected: audit draw requires a finalized cairn anchor; VRF slot must be later than the anchor slot; VRF slot must be later than the receipt serve slot",
-      "elapsed_ms": 0.097
+      "elapsed_ms": 0.102
     },
     {
       "clause": "2.9.3a",
@@ -144,7 +144,7 @@
       "check": "c_2_9_3a",
       "result": true,
       "evidence": "VRF ticket deterministic (0xc42212f614b96e\u2026), changes with later slot hash; threshold rule matches p_audit for solana-idl/ftl-tx",
-      "elapsed_ms": 0.011
+      "elapsed_ms": 0.008
     },
     {
       "clause": "2.9.3b",
@@ -154,7 +154,7 @@
       "check": "c_2_9_3b",
       "result": true,
       "evidence": "p_audit default=1/100 high-value=1/10; n=30000: observed default=311 (1.037%), high-value=3032 (10.107%)",
-      "elapsed_ms": 38.391
+      "elapsed_ms": 38.594
     },
     {
       "clause": "2.9.3c",
@@ -164,7 +164,7 @@
       "check": "c_2_9_3c",
       "result": true,
       "evidence": "200 draws assigned only ['v1', 'v4'] (staked, active, non-owner); node owner=nodeOwnerA & expert owner=ownerA excluded; owner-only set -> no assignment",
-      "elapsed_ms": 1.443
+      "elapsed_ms": 1.477
     },
     {
       "clause": "2.9.3d",
@@ -174,7 +174,7 @@
       "check": "c_2_9_3d",
       "result": true,
       "evidence": "serve_slot=100; audit requires later_slot>100; 8 different later slot hashes give 8 tickets and verifier draws ['v1', 'v4']; nothing selected at serve time",
-      "elapsed_ms": 0.141
+      "elapsed_ms": 0.146
     },
     {
       "clause": "2.9.4a",
@@ -184,7 +184,7 @@
       "check": "c_2_9_4a",
       "result": true,
       "evidence": "floor(median=1,p=1%)=100\u00d7; floor(median=1,p=10%)=10\u00d7; with 20% margin=120\u00d7; p*stake>=kickback exact at 1% and 10%",
-      "elapsed_ms": 0.051
+      "elapsed_ms": 0.055
     },
     {
       "clause": "2.9.4b",
@@ -204,7 +204,7 @@
       "check": "c_2_9_4c",
       "result": true,
       "evidence": "failed replay slash=1000 stake, trust 0.9->0.0, status=slashed",
-      "elapsed_ms": 0.132
+      "elapsed_ms": 0.138
     },
     {
       "clause": "2.9.4d",
@@ -214,7 +214,7 @@
       "check": "c_2_9_4d",
       "result": true,
       "evidence": "k=2 distinct staked supporters -> upheld, v_bad slashed 500 stake; 1 supporter / duplicate / unstaked not upheld (no slash)",
-      "elapsed_ms": 0.024
+      "elapsed_ms": 0.023
     },
     {
       "clause": "2.9.5a",
@@ -224,7 +224,7 @@
       "check": "c_2_9_5a",
       "result": true,
       "evidence": "unstaked key challenge accepted at anchor+10 and anchor+W (150), node slashed; late(challenge outside W slot window), early(challenge outside W slot window), unanchored(receipt not anchored) rejected",
-      "elapsed_ms": 0.189
+      "elapsed_ms": 0.197
     },
     {
       "clause": "2.9.5b",
@@ -234,7 +234,7 @@
       "check": "c_2_9_5b",
       "result": true,
       "evidence": "honest trace rejected (no router trace mismatch to retract); matching wrong trace rejected (posted trace matches receipt; no mismatching trace); bogus trace rejected (posted trace is not the canonical replay trace); no slash",
-      "elapsed_ms": 0.17
+      "elapsed_ms": 0.174
     },
     {
       "clause": "2.9.6",
@@ -244,7 +244,7 @@
       "check": "c_2_9_6",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: Why not ZK; proving per-token Arrow plus adapter application in a SNARK is too heavy today; Replayable fixed-point traces (2.3) plus random audits give the same no-bribe property cheaply; Revisit when proving cost per token falls below serving cost; model: ZK 25.0x > serving 1.0x today, expected audit cost p*replay=0.0005 << ZK proving cost",
-      "elapsed_ms": 0.758
+      "elapsed_ms": 0.662
     },
     {
       "clause": "2.9.open",
@@ -254,7 +254,7 @@
       "check": "c_2_9_open",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: Open parameters: p_audit 1% default, 10% for high-value domains; stake floor 100\u00d7 median per-call fee at 1%.; oracle constants match (1%=1/100, 10%=1/10, 100\u00d7=100)",
-      "elapsed_ms": 0.193
+      "elapsed_ms": 0.201
     },
     {
       "clause": "6.1",
@@ -264,7 +264,7 @@
       "check": "c_6_1",
       "result": true,
       "evidence": "VRF selected 5 audit samples over later-slot hashes; each replayed by VRF-assigned staked non-owner verifier; honest replay passes",
-      "elapsed_ms": 2.412
+      "elapsed_ms": 2.601
     },
     {
       "clause": "6.2",
@@ -274,7 +274,7 @@
       "check": "c_6_2",
       "result": true,
       "evidence": "spot check with canonical trace hash but wrong output hash -> mismatches=['output']; stake slashed to 0, trust dropped to 0",
-      "elapsed_ms": 0.165
+      "elapsed_ms": 0.18
     },
     {
       "clause": "6.3",
@@ -294,7 +294,7 @@
       "check": "c_6_4",
       "result": true,
       "evidence": "honest replay no slash (stake 1000, trust 0.7); trust None->0.5, verified-correct->0.55, verified-wrong->0.45; payment amount ignored",
-      "elapsed_ms": 0.154
+      "elapsed_ms": 0.166
     },
     {
       "clause": "10.8.1",
@@ -304,7 +304,7 @@
       "check": "c_10_8_1",
       "result": true,
       "evidence": "1000 receipts: off_trace_count=50 (rate 5.00%); audits=13, detections=0, slashed=False",
-      "elapsed_ms": 64.594
+      "elapsed_ms": 66.034
     },
     {
       "clause": "10.8.2",
@@ -314,7 +314,7 @@
       "check": "c_10_8_2",
       "result": true,
       "evidence": "p_audit=1%, q=5% -> expected ~2000 receipts/catch; caught at receipt #2761 after 30 audit(s); node slashed 1000 stake, trust 0, status=slashed; verifier=['v1', 'v3', 'v4']",
-      "elapsed_ms": 177.309
+      "elapsed_ms": 180.179
     },
     {
       "clause": "10.8.3",
@@ -324,7 +324,7 @@
       "check": "c_10_8_3",
       "result": true,
       "evidence": "high-value domain ftl-tx p_audit=10%, q=5% -> expected ~200 receipts/catch; caught at receipt #41 with 3 audit(s); node slashed",
-      "elapsed_ms": 2.86
+      "elapsed_ms": 2.877
     },
     {
       "clause": "10.8.4",
@@ -334,7 +334,7 @@
       "check": "c_10_8_4",
       "result": true,
       "evidence": "20 seeds \u00d7 1000 receipts = 20000 honest receipts, 204 VRF audits, 0 slashes",
-      "elapsed_ms": 1246.85
+      "elapsed_ms": 1254.828
     },
     {
       "clause": "10.8.5",
@@ -344,7 +344,7 @@
       "check": "c_10_8_5",
       "result": true,
       "evidence": "expected 1/(0.05*p): 2000 @1%, 200 @10%; 50k receipts: off_trace=2500, detections=19 (expected 25.0 \u00b1 20.0 4\u03c3), audits=476",
-      "elapsed_ms": 3194.145
+      "elapsed_ms": 3150.28
     },
     {
       "clause": "11.1",
@@ -354,7 +354,7 @@
       "check": "c_11_1",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: Offline v0.7/v0.8 workers (WAN router, fitness, section 10 items 6 to 8) are simulations; they do not count as gates and do not unlock anything ahead of step 4.; 5 offline workers (incl. w31, w32) counted_as_gate=False, unlocked=0; gate state unchanged; gate5 still blocked",
-      "elapsed_ms": 0.361
+      "elapsed_ms": 0.414
     },
     {
       "clause": "11.2",
@@ -364,7 +364,7 @@
       "check": "c_11_2",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: 1 receipt header live on both gateways (local pass only); gate1 status=local_pass scope='local pass only' live=False; gate2 start allowed",
-      "elapsed_ms": 0.159
+      "elapsed_ms": 0.166
     },
     {
       "clause": "11.3",
@@ -374,7 +374,7 @@
       "check": "c_11_3",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: 2 cairn bus (pass); gate2 status=pass; gate3 start allowed",
-      "elapsed_ms": 0.128
+      "elapsed_ms": 0.286
     },
     {
       "clause": "11.4",
@@ -384,7 +384,7 @@
       "check": "c_11_4",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: 3 anchor (pass); gate3 status=pass; gate4 start allowed",
-      "elapsed_ms": 0.127
+      "elapsed_ms": 0.194
     },
     {
       "clause": "11.5",
@@ -394,7 +394,7 @@
       "check": "c_11_5",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: 4 FTL simulate-as-verify (running; the first real measurement); gate4 status=running (first real measurement); gate5 blocked while running",
-      "elapsed_ms": 0.115
+      "elapsed_ms": 0.145
     },
     {
       "clause": "11.6",
@@ -404,7 +404,7 @@
       "check": "c_11_6",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: 5 manifest-gated /v1/models (requires 1 live); gate5 status=blocked requires='1 live'; gate5_can_pass(live=False)=False, (live=True,gate4=pass)=True",
-      "elapsed_ms": 0.116
+      "elapsed_ms": 0.138
     },
     {
       "clause": "11.7",
@@ -414,7 +414,7 @@
       "check": "c_11_7",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: 6 dropped; gate6 status=dropped, not startable",
-      "elapsed_ms": 0.108
+      "elapsed_ms": 0.119
     },
     {
       "clause": "11.8",
@@ -424,7 +424,7 @@
       "check": "c_11_8",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: 7 hfindex intake (parked); gate7 status=parked, not startable",
-      "elapsed_ms": 0.108
+      "elapsed_ms": 0.117
     },
     {
       "clause": "11.9",
@@ -434,7 +434,7 @@
       "check": "c_11_9",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: Built locally (swarm reports): receipt schema, CLI, TS and Python SDKs, web demo, Arrow router, cairns, consensus f, anchor clock, spot checks, payment splits, anti-collapse gate.; Gated live order (REBUILD):; all 11 built-locally items present, gated order present",
-      "elapsed_ms": 1.185
+      "elapsed_ms": 1.363
     },
     {
       "clause": "1.1",
@@ -444,7 +444,7 @@
       "check": "c_1_1",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: staccs/HoloIO-1` @819b6c0; exact codec \u226464 B; stress reported exact on mac1, AMD Vulkan 600/600; mac2 319/320; ledger: commit=819b6c0, codec\u226464 B, mac1=exact, AMD Vulkan=600/600, mac2=319/320",
-      "elapsed_ms": 0.096
+      "elapsed_ms": 0.101
     },
     {
       "clause": "1.2",
@@ -454,7 +454,7 @@
       "check": "c_1_2",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: staccs/HoloIO-2` @e2f5edb, 89.68% held-out, not exact (ctx 20/40, dns_q 17/40); ledger: commit=e2f5edb, held_out=89.68%, exact=False, weak={'ctx': '20/40', 'dns_q': '17/40'}",
-      "elapsed_ms": 0.099
+      "elapsed_ms": 0.118
     },
     {
       "clause": "1.3",
@@ -464,7 +464,7 @@
       "check": "c_1_3",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: polish 2 in progress, rescore on fresh held-out before republishing; ledger polish2='in progress', fresh held-out rescore required before republish",
-      "elapsed_ms": 0.098
+      "elapsed_ms": 0.107
     },
     {
       "clause": "1.4",
@@ -474,7 +474,7 @@
       "check": "c_1_4",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: real MLX LoRA adapters + fingerprints built locally (w17); none trained on verified Holosol traffic yet; ledger adapters='real MLX LoRA adapters + fingerprints built locally (w17)', trained_on_holosol_traffic=False",
-      "elapsed_ms": 0.095
+      "elapsed_ms": 0.106
     },
     {
       "clause": "1.5",
@@ -484,7 +484,7 @@
       "check": "c_1_5",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: Personal | per-user adapters, private | not built; ledger personal built=False",
-      "elapsed_ms": 0.093
+      "elapsed_ms": 0.104
     },
     {
       "clause": "1.6",
@@ -494,7 +494,7 @@
       "check": "c_1_6",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: local implementation (w3, 29 tests); WAN router 2.1 to 2.8 in progress (w27); 2.9 not built; ledger local=Arrow + GenKnowSub w3=29 tests, WAN=in progress (w27), 2.9_built=False",
-      "elapsed_ms": 0.092
+      "elapsed_ms": 0.104
     },
     {
       "clause": "1.7",
@@ -504,7 +504,7 @@
       "check": "c_1_7",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: Nothing is live on public gateways: aichat.fyi and rpc.holosol.xyz do not emit X-Holo-Receipt.; ledger live_public_gateways=0, both emission flags False",
-      "elapsed_ms": 0.091
+      "elapsed_ms": 0.103
     },
     {
       "clause": "1.8",
@@ -514,7 +514,7 @@
       "check": "c_1_8",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: Nothing yet learns from Holosol traffic.; ledger holosol_traffic_learning=False, specialist trained_on_holosol_traffic=False",
-      "elapsed_ms": 0.091
+      "elapsed_ms": 0.101
     },
     {
       "clause": "1.9",
@@ -524,7 +524,7 @@
       "check": "c_1_9",
       "result": true,
       "evidence": "SPEC.md v0.8 contains: Paper results are as their authors report; none reproduced here. Swarm results are as the swarm reports; not independently checked here.; HoloIO-2; forbidden overclaim scan clean (7 patterns); 5 truthful qualifiers present",
-      "elapsed_ms": 0.281
+      "elapsed_ms": 0.315
     }
   ]
 }

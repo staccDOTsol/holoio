@@ -1,0 +1,24 @@
+{
+  "schema": "holoio/bench_index/1",
+  "updated": "2026-12-17",
+  "status": "draft_design_no_cycle_finished",
+  "note": "Dated bench index file per SPEC v0.41. Every add, harness change or saturation mark becomes a new dated entry. Not yet live; only /holoio/v1/run is live.",
+  "entries": [
+    {
+      "date": "2026-12-17",
+      "action": "initial_design",
+      "harness": "lm-evaluation-harness (pinned; not yet installed on chi-1)",
+      "suites": [
+        "MMLU-Pro","GPQA Diamond","SuperGPQA","Humanity's Last Exam","GSM8K","MATH-500","AIME (latest two years)","HMMT","Omni-MATH",
+        "HumanEval+","MBPP+","BigCodeBench","CRUXEval","LiveCodeBench","SWE-bench Verified","SWE-bench Pro","SWE-rebench",
+        "Aider Polyglot","Terminal-Bench","Agents on Rails","BBH","ARC-Challenge","ARC-AGI-2","MuSR","ZebraLogic","IFEval","IFBench",
+        "RULER","LongBench v2","NoLiMa","OpenAI MRCR","BFCL","tau2-bench","GAIA","BrowseComp","WebArena","AppWorld","OSWorld",
+        "LiveBench","SimpleQA","TruthfulQA","FACTS Grounding","MGSM","Global-MMLU","MMMLU","HellaSwag","WinoGrande","PIQA",
+        "MedQA","LegalBench","FinanceBench","MMMU","MathVista","ChartQA","DocVQA","Epoch Chess Puzzles","XSTest","OR-Bench-Hard-1K",
+        "HoloIO protocol families (11)"
+      ],
+      "live_endpoint": false,
+      "cycle_finished": false
+    }
+  ]
+}

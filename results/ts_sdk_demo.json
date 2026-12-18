@@ -87,7 +87,7 @@
         "id": "job_0001",
         "status": "failed",
         "stage": "validate",
-        "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-WiXTsz/model-q4_0.gguf",
+        "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-9KxISj/model-q4_0.gguf",
         "base_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "domain": "solana-idl",
         "owner": "stacc-test",
@@ -156,7 +156,7 @@
         "id": "job_0002",
         "status": "failed",
         "stage": "validate",
-        "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-WiXTsz/fixture_3.jsonl",
+        "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-9KxISj/fixture_3.jsonl",
         "base_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "domain": "solana-idl",
         "owner": "stacc-test",
@@ -225,7 +225,7 @@
         "id": "job_0003",
         "status": "failed",
         "stage": "validate",
-        "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-WiXTsz/artifact.dat",
+        "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-9KxISj/artifact.dat",
         "base_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "domain": "solana-idl",
         "owner": "stacc-test",
@@ -298,7 +298,7 @@
         "id": "job_0004",
         "status": "failed",
         "stage": "validate",
-        "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-WiXTsz/fixture_4.jsonl",
+        "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-9KxISj/fixture_4.jsonl",
         "base_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "domain": "solana-idl",
         "owner": "stacc-test",
@@ -372,7 +372,7 @@
         "id": "job_0005",
         "status": "failed",
         "stage": "validate",
-        "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-WiXTsz/fixture_5.jsonl",
+        "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-9KxISj/fixture_5.jsonl",
         "base_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "domain": "solana-idl",
         "owner": "stacc-test",
@@ -470,7 +470,7 @@
       "id": "job_0006",
       "status": "failed",
       "stage": "verify",
-      "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-WiXTsz/fixture_6.jsonl",
+      "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-9KxISj/fixture_6.jsonl",
       "base_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "domain": "solana-idl",
       "owner": "stacc-test",
@@ -567,7 +567,7 @@
         "id": "job_0007",
         "status": "failed",
         "stage": "validate",
-        "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-WiXTsz/bad.jsonl",
+        "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-9KxISj/bad.jsonl",
         "base_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "domain": "solana-idl",
         "owner": "stacc-test",
@@ -618,7 +618,7 @@
           "error": {
             "code": "invalid_schema",
             "stage": "validate",
-            "message": "input not found: /var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-WiXTsz/does_not_exist.jsonl",
+            "message": "input not found: /var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-9KxISj/does_not_exist.jsonl",
             "details": {}
           }
         }
@@ -627,7 +627,7 @@
         "id": "job_0008",
         "status": "failed",
         "stage": "validate",
-        "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-WiXTsz/does_not_exist.jsonl",
+        "input_path": "/var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-9KxISj/does_not_exist.jsonl",
         "base_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "domain": "solana-idl",
         "owner": "stacc-test",
@@ -642,7 +642,7 @@
             "error": {
               "code": "invalid_schema",
               "stage": "validate",
-              "message": "input not found: /var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-WiXTsz/does_not_exist.jsonl",
+              "message": "input not found: /var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-9KxISj/does_not_exist.jsonl",
               "details": {}
             }
           }
@@ -652,7 +652,7 @@
         "error": {
           "code": "invalid_schema",
           "stage": "validate",
-          "message": "input not found: /var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-WiXTsz/does_not_exist.jsonl",
+          "message": "input not found: /var/folders/vp/dwrjqsm13wx6rwsbky6rwrsw0000gn/T/holoio-ts-sdk-9KxISj/does_not_exist.jsonl",
           "details": {}
         },
         "summary": {}
@@ -683,7 +683,7 @@
       "domain": "solana-idl",
       "expert_id": "exp_0001_a61499b6",
       "manifest_id": "man_exp_0001_a61499b6_slot1000",
-      "manifest_hash": "567f2eb07ed34911e8786204095fd788c56c17c8ef78c7d562abb515d905661c",
+      "manifest_hash": "c84e0e50ea8ac377bd2049c0d63018c31b9b99c4830cf46a3cd52b5d3a348c82",
       "manifest_slot": 1000,
       "adapter_hash": "a61499b66aa2b06b345ef1c71b05efc1fbea1aadd64c90d320cfe0fbff168930",
       "base_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -701,7 +701,7 @@
       "served_by": {
         "expert_id": "exp_0001_a61499b6",
         "manifest_id": "man_exp_0001_a61499b6_slot1000",
-        "manifest_hash": "567f2eb07ed34911e8786204095fd788c56c17c8ef78c7d562abb515d905661c",
+        "manifest_hash": "c84e0e50ea8ac377bd2049c0d63018c31b9b99c4830cf46a3cd52b5d3a348c82",
         "manifest_slot": 1000,
         "adapter_hash": "a61499b66aa2b06b345ef1c71b05efc1fbea1aadd64c90d320cfe0fbff168930",
         "base_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -723,7 +723,7 @@
       "served_by": {
         "expert_id": "exp_0002_13ae73bc",
         "manifest_id": "man_exp_0002_13ae73bc_slot1150",
-        "manifest_hash": "2a2cdbc1d056fa134801ad02ce5f897a1e5fcdc1e681101e4cd1ca8dfb006282",
+        "manifest_hash": "ef5eda1682a476a64d9011c2e37b6f88a61d2a17817aa4dce6eace32af7de0ed",
         "manifest_slot": 1150,
         "adapter_hash": "13ae73bc91df0f14ea801d2ccfd8435647f709db45923e9c6043984ddae25e81",
         "base_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -962,9 +962,9 @@
           "slot": 1000,
           "adapter_hash": "eb0cdfa5b2c7801b8e03ed3a990a802bafe6623ad9de826c8ac87f29461070e6",
           "base_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "manifest_hash": "287558ea2f03c070cbad017d8c6f6be7eb7043215e455176c7af699df6bbfd5d",
+          "manifest_hash": "efaee4d0193dc5cd6a6c076590dbc8d395fd0a7ea44a06444d9a2d003088d6a7",
           "sig_alg": "ed25519",
-          "signer": "ed25519:9b5269844ca80a1996fe1060"
+          "signer": "ed25519:788fb610917705aced76eff2"
         }
       },
       {
@@ -1094,12 +1094,12 @@
       "slot": 1000,
       "artifact_uri": "artifacts/eb0cdfa5b2c7801b8e03ed3a990a802bafe6623ad9de826c8ac87f29461070e6.json",
       "job_id": "job_0001",
-      "pubkey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEACjziBR/N8KWT56jeqcH3CO+2sAT6SyWvZiHOLDr0T+g=\n-----END PUBLIC KEY-----\n",
+      "pubkey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA4cKX/gQU21IkI22AtV/p+AN5SM/Wy/uIDcy1RQyDSyc=\n-----END PUBLIC KEY-----\n",
       "sig_alg": "ed25519",
-      "signer": "ed25519:9b5269844ca80a1996fe1060",
-      "sig": "+3S1wmsYrzgjIH2EPhxeeBOHj1z+DX6GcAqwScvdq2OEp+ImXBuQmf537rL3WvJCg30fQCZ+3aMIt5THuTraAQ=="
+      "signer": "ed25519:788fb610917705aced76eff2",
+      "sig": "jmb/ikWL2XYI38UOeUgZqMOMdHtwzyIrQb7CAzvzGmCNPGSwud+XDDkm4yK1PcgH8mnfPHUt1pNCQW/3FMMWBA=="
     },
-    "manifest_hash": "287558ea2f03c070cbad017d8c6f6be7eb7043215e455176c7af699df6bbfd5d",
+    "manifest_hash": "efaee4d0193dc5cd6a6c076590dbc8d395fd0a7ea44a06444d9a2d003088d6a7",
     "manifest_signature_valid": true,
     "adapter_hash": "eb0cdfa5b2c7801b8e03ed3a990a802bafe6623ad9de826c8ac87f29461070e6",
     "artifact_adapter": {

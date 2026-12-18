@@ -36,6 +36,14 @@ pipeline_tag: text-generation
 
 
 
+## HoloIO Userland 9B live on AMD Strix Halo (2026-12-17)
+
+- **Real hardware:** HoloIO Userland 9B (Qwen3.5-9B abliterated Q4_K_M, 6,979,975,392 bytes, sha256 `d7eb4fac...`) booted on a physical ASUS ROG Flow Z13 GZ302EA (Ryzen AI MAX+ 395, Radeon 8060S): GRUB 9B label, 9B banner, Wi-Fi association, and live HoloIO RPC turns confirmed on screen.
+- **Fixes shipped:** 9B model on `HOLOIO_DATA` is bind-mounted read-only at `/models/model.gguf` inside bwrap; Wi-Fi DHCP retries after association; online self-loop goal + preserved tool results end connectivity loops; crashes stay on screen.
+- **Also fixed/deployed:** `rpc.holosol.xyz` CORS preflight on registry/compute registry; Build canvas compact single-lane repair + validated deterministic fallback (0 lease charge on fallback); graph compute buy/sell seller endpoint UAT.
+- **Evidence:** `results/amd_9b_model_load_fix_uat.json`, `results/amd_loop_online_fix_uat.json`, `results/rpc_cors_fix_uat.json`, `results/build_compact_fallback_uat.json`, `results/build_pinball_uat.json`; userland repo `github.com/staccDOTsol/holoio-userland`.
+- **Honest limit:** real-hardware Vulkan throughput benchmark still pending; spec reindex is 234 pass / 55 partial / 22 miss / 2 blocked.
+
 # HOLOIO-1 — all I/O is bits n bytes
 
 **One byte-native model: learned byte weights + compiled in-weight circuits + an FHRR/VSA hologram organ + DeltaRAM. No tokenizers, no modality glue, no external protocol/crypto tools at inference.**

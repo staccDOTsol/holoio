@@ -1,6 +1,6 @@
 {
   "schema": "holoio/marketing_claims/1",
-  "generated_at_unix": 1797494878,
+  "generated_at_unix": 1797498084,
   "truth": {
     "real_signed_receipt_deployed": false,
     "signed_receipt_pending_worker": "w41_real_receipt",
