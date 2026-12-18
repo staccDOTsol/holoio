@@ -1,0 +1,44 @@
+{
+  "schema": "holoio/amd-pi-24x7-autoupdate-uat/1",
+  "time_unix": 1797581681,
+  "image_version": "20261218-pi-loop24-1",
+  "initramfs_sha256": "2d93e768e9d9f83ad8d11e6f4cb5c03ccfd897ba8059cdee96e7568e4da52caf",
+  "initramfs_size_bytes": 922257410,
+  "release_asset_url": "https://github.com/staccDOTsol/holoio-userland/releases/download/edge/amd64-gpu-vulkan-9b-initramfs.cpio.gz",
+  "update_manifest_url": "https://github.com/staccDOTsol/holoio-userland/releases/download/edge/amd64-gpu-vulkan-9b-update.env",
+  "manual_install_files": {
+    "initramfs": "/Users/stacc/holoio/pxe/i5",
+    "script": "/Users/stacc/holoio/pxe/u5",
+    "tinyurl": "https://tinyurl.com/27pe832x",
+    "gist": "https://gist.github.com/staccDOTsol/335b741544885da55d68fd7c6db034bf"
+  },
+  "behavior": {
+    "problem": "PI stop idled waiting for /new; user wants agent working 24/7",
+    "fix": "PI_STOP ends current 8-step round, resets goal/verb/steps, emits PI_AUTORESET, sleeps 0/2s backoff (up to 60s on repeated stops) then immediately starts fresh round; varied temp/seed on retries; /exit console still available for manual stop; no /new needed",
+    "auto_reset_reasons": [
+      "max_steps",
+      "http_404",
+      "compacted",
+      "question_not_action",
+      "invalid_goal",
+      "no_action",
+      "missing_goal",
+      "multiple_actions",
+      "curl_cognition",
+      "paywall_blocked",
+      "agent_exit",
+      "agent_stop",
+      "model_failed"
+    ],
+    "auto_update": "init still fetches fixed GitHub release manifest and self-updates on boot; manifest version 20261218-pi-loop24-1 points to asset 2d93e768 (922257410 bytes verified)"
+  },
+  "checks": {
+    "py_compile": true,
+    "max_steps_auto_reset_new_round_test": true,
+    "question_stop_auto_reset_to_action_test": true,
+    "pi_prompt_not_compacted": true,
+    "qemu_oneshot_rc0": true,
+    "release_asset_sha_matches_manifest": true
+  },
+  "all_checks_true": true
+}
