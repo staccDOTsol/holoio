@@ -96,7 +96,7 @@
     },
     "HoloIO-Qwen3.5-0.8B-abliterated-v3-Q8_0.gguf": {
       "size": 811846784,
-      "sha256": "7c727231cfaa3fb29d63f8abc..."
+      "sha256": "7c727231cfaa3fb29d63f798910f4c4de571aae14bf3e89466c06c5e0455631f"
     }
   },
   "matrix_ci": {
