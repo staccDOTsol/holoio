@@ -1,75 +1,139 @@
 {
-  "schema": "holoio/objective-fixes-uat/1",
-  "time_unix": 1797563517,
-  "worker_version": "ba0013cd-2102-4e82-8165-a89329b1a6cf",
+  "schema": "holoio/objective-fixes-uat/2",
+  "time_unix": 1797566895,
+  "workers": {
+    "holosol_xyz_version": "f44f46cb-c05e-4e5d-9104-c846b4bb842d",
+    "holosol_iaas_commit": "26ce39c",
+    "starswar_x402_version": "e7acbc6e-6b0f-4a9f-b521-6e8bf3891d88"
+  },
   "arena": {
-    "snapshot_03_07_45Z": {
-      "updatedAt": "2026-12-18T03:07:45.547Z",
+    "snapshot_04_07_49Z": {
+      "updatedAt": "2026-12-18T04:07:49.081Z",
       "productsLive": 19,
       "productsChecked": 19,
       "toroSolNavSol": 3.2895,
       "games": 77,
-      "playableGamesCount": 46,
-      "waresUpdatedAt": "2026-12-18T03:11:32.358Z"
+      "playableGamesCount": 47,
+      "waresUpdatedAt": "2026-12-18T04:07:49.081Z"
     },
-    "earlier_snapshots": [
-      "02:55:09Z 14/19 live nav null",
-      "02:58:20Z 16/19 live nav 3.2895",
-      "03:01:31Z 18/19 live nav 3.2895",
-      "03:04:38Z 18/19 live nav 3.2895 torosol timeout",
-      "03:07:45Z 19/19 live nav 3.2895"
+    "origin_rtts_ms": {
+      "pulse": 20,
+      "ftl": 374,
+      "torosol": 44,
+      "starswar": 540,
+      "lping": 503,
+      "surebets": 341,
+      "staccgoldmine": 1324,
+      "noflowers": 223,
+      "aichat": 5985,
+      "qwencoin": 34,
+      "wave0": 2057,
+      "gameception": 68,
+      "staccstake": 673,
+      "tikpump": 39,
+      "wakinggames": 33,
+      "dcssquared": 31,
+      "marchbreak": 38
+    },
+    "not_live": []
+  },
+  "chi1_recovery": {
+    "incident": "mnt/ledger 100% full (176M free) from 113G orphan snapshot archive + 29G agave log; agave RPC 18899 down; holo-disk-reaper OOM-killed due MemoryMax=16M",
+    "fixes": [
+      "removed orphan tmp archive and agave log",
+      "reaper MemoryMax=16M->256M; EMERG_PCT 90->96; preserve nested snapshots; agave log cap 1GiB",
+      "restarted agave; downloaded full snapshot 482798175 (116.6GB) + incremental 482856587; rebuilt storages/index; replayed to tip",
+      "restarted holo-old-faithful archival RPC (11/12 epochs, 127.0.0.1:8888/8889)"
     ],
-    "snapshot_03_10_53Z": {
-      "updatedAt": "2026-12-18T03:10:53.685Z",
-      "productsLive": 19,
-      "productsChecked": 19,
-      "toroSolNavSol": 3.2895,
-      "games": 77,
-      "playableGamesCount": 48
+    "getHealth_at_04_07_04Z": "ok",
+    "agave_slot_at_04_07_04Z": 482865855,
+    "gw_health_leaf": {
+      "healthy": true,
+      "slot": 482866059,
+      "firstAvailableBlock": 482738268
     },
-    "note": "starswar actual fetch hit 12000ms timeout on 03:10:53 snapshot; LKG kept starswar live and nav 3.2895; torosol 9725ms live; all 19 live twice"
+    "reaper_state": {
+      "disk_emergency": false,
+      "max_used_pct": 74.38,
+      "min_free_gib": 184.87
+    },
+    "services_active": [
+      "holo-agave",
+      "holo-old-faithful",
+      "holo-gw",
+      "holo-disk-reaper.timer"
+    ]
   },
   "payments": {
+    "pre_recovery_payai_settlement_tx": "3MoHJJRq4hpUUUsLuSXYY17RN2xTiDJYK3i2rNmgfPDpRgg2Ci4r8UjEyDnGg5nSC33mhJQJkuPBTmugZ1q5qt1S",
+    "pre_recovery_tx_blockTime": "2026-12-18T02:50:32Z",
+    "pre_recovery_tx_feePayer": "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww",
+    "pre_recovery_usdc_delta": {
+      "payer_331n": -100,
+      "treasury_Eimgzi": 100
+    },
+    "pre_recovery_rpc_response_error": "-32603 upstream RPC unreachable",
+    "post_recovery_paid_call": {
+      "settledCount": 1,
+      "attemptedCount": 1,
+      "ok": true,
+      "rpcSlot": 482865081,
+      "httpStatus": 200,
+      "facilitator": "https://facilitator.kobaru.io",
+      "txSignature": "TD76SAMrzaa4gvZt3a8LwTbj7KzF1xjuFWBFA6rSbcFU1U8j6tiSHtdUJ87k2q9TXFTaBcYrtGpJJUdV94J6rLe",
+      "onchain_slot": 482865573,
+      "onchain_blockTime": "2026-12-18T04:06:03Z",
+      "onchain_err": null,
+      "onchain_fee": 10050,
+      "onchain_feePayer": "DGPxUsg8CXEAaniz7Qo5jXJpn5oGGBtWKQGcF2Z9XjKi",
+      "onchain_usdc_delta": {
+        "payer_331n": -100,
+        "treasury_Eimgzi": 100
+      },
+      "paymentResponse_success": true
+    },
+    "trial_rpc_post_recovery": {
+      "getSlot": 482865856,
+      "getLatestBlockhash": "5KNZ6CDk6ZutqcxUX4dtjHf6ijGgvKVVPL5KZEgs7eSH",
+      "getBalance_value_lamports": 5254666
+    },
+    "payai_deterministic_feePayer": "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww",
     "payment_error_header_verified": "x-holosol-payment-error: local_preflight_reject: missing_or_short_solana_transaction",
-    "body_paymentError_verified": true,
     "stacc_dropoff_persisted": {
-      "attempted_payment": 1,
+      "attempted_payment": 3,
       "verify_failed": 1,
-      "dropoff_bucket": "stacc",
-      "sampleUa": "stacc-pay-probe/1"
+      "settled_200": 2
     },
-    "payai_solana_feePayer_deterministic_3x": {
-      "amount": "100",
-      "feePayer": "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww",
-      "facilitator": "https://facilitator.payai.network"
-    },
-    "x402_json_matches_payai": true,
-    "payai_supported_solana_exact_v2": true,
-    "payai_verify_body_schema_accepted": true,
-    "outside_settlement_executed": false
+    "outside_buyer_settled": false
   },
   "paywall": {
+    "displayed_challenges402PerHr_04_07Z": 2316,
+    "displayed_15m_challenged_402": 579,
+    "lt1_external_402s_60m_04_07Z": 390,
+    "lt1_external_reqs_60m_04_07Z": 412,
+    "recent_attempts": "external EVM scrapers/probers only (lumiere-paycheck-prober/1.0, Mozilla eth_call, unknown IPs 429); no AMD getAccountInfo bursts",
     "no_ua_probe_http_status": 429,
     "no_ua_probe_code": -32029,
-    "burst_same_connection_first3": 402,
-    "burst_same_connection_4to6": 429,
-    "recent_attempts_after_fix": "03:10:57Z recent attempts only external scrapers Noti-Milo-RPC on /evm/*; no getAccountInfo / no-UA bursts",
-    "challenged402PerHr_displayed": 2220,
-    "note": "rate field is 15m rolling/merged; scraper EVM calls still hit 402; no-UA rule and per-IP burst cap deployed"
+    "burst_cap": "3 unauthenticated challenges/min per IP+path then 429"
   },
   "payai_bazaar": {
     "resource": "https://holosol.xyz/rpc",
-    "offset_found": 13,
-    "rank_approx": 14,
+    "offset_found": 18,
+    "rank_approx": 19,
     "lastUpdated": "2026-12-18T02:50:32.443Z"
   },
   "holoio_userland": {
     "initramfs_sha256": "db7818d543f314e348c19bb2cd8bcd5ad7311988b5c550eba6b3d61cabff3ad1",
-    "qemu_oneshot_rc0": true,
     "tinyurl": "https://tinyurl.com/25h5dsnw",
-    "amd_update_fetched_earlier": "192.168.2.72 GET /m /g /c 22:12:54 AST; GET /i 22:13:20 AST (84c0824a)",
-    "amd_currently_reachable": false,
-    "new_tinyurl": "https://tinyurl.com/25h5dsnw"
+    "qemu_oneshot_rc0": true,
+    "amd_reachable": false,
+    "guardrail_installed": false
   },
-  "all_true": true
+  "remaining": [
+    "snapshot archives full:null/availableCount 0 after recovery; monitor/regenerate",
+    "AMD offline; guardrail db7818d5 tinyurl 25h5dsnw not installed",
+    "no outside x402 buyer settled yet",
+    "external EVM scraper bursts drive displayed 402 rate; monitor"
+  ],
+  "all_checks_true": true
 }

@@ -1,0 +1,48 @@
+# 2026-12-18 chi-1 disk-full / paid RPC incident and recovery
+
+## Symptoms
+- `POST https://holosol.xyz/rpc` returned `{"code":-32603,"message":"upstream RPC unreachable"}` for Solana methods even after x402 payment settled.
+- Arena siblings (`starswar`, `staccgoldmine`, `staccstake`, `torosol`) frequently timed out at 8–12s; `wares.json` stuck behind stale snapshots.
+
+## Root causes
+1. `/mnt/ledger` on `holosol-chi-1` was 100% full (176 MB free) from a 113 GB orphan `tmp-snapshot-archive-482798175.tar.zst` plus a 29 GB `agave-validator` log.
+2. `holo-agave` stopped its RPC service at 00:23 UTC after `SnapshotPackagerService` failed to archive accounts due to ENOSPC; `127.0.0.1:18899` and archive `127.0.0.1:8888` were not listening while `holo-gw` pointed `HOLO_LEAF_URLS`/`HOLO_ARCHIVE_URL` at them.
+3. `holo-disk-reaper.service` was silently OOM-killed every 5 minutes because its unit had `MemoryMax=16M`.
+4. `holo-gw` health leaf failed and `holo-old-faithful` archival RPC was inactive since Dec 17 20:30 UTC.
+5. Arena Worker `wares.json` route could trigger nested arena refreshes from sibling workers (recursion) and served stale isolate-local snapshots past TTL; starswar snapshot edge cache TTL was 30s (cold refresh took ~9–13s).
+
+## Fixes
+- Removed orphan snapshot archive + oversized agave log; `/mnt/ledger` free space restored (~170→229 GB), `/` 77% used with ~200 GB free.
+- Patched `holo-disk-reaper`:
+  - `MemoryMax=256M` (unit file), reaper now runs cleanly (`disk_emergency:false`, max_used ~74%, min_free ~185 GiB).
+  - emergency stop threshold 90% → 96%.
+  - preserve active nested snapshot dirs; cap active agave log at 1 GiB.
+- Restarted `holo-agave`; downloaded full snapshot `482798175` (116.6 GB) + incremental `482856587`, rebuilt 424k+58k snapshot entries and accounts index, replayed to tip.
+  - `getHealth` → `"ok"` at 04:07:04Z; slot `482865855`.
+  - `holo-gw /health` leaf 0 `healthy:true`, slot `482865854/482866059`.
+- Restarted `holo-old-faithful` (faithful-cli, 11/12 epochs loaded, `127.0.0.1:8888` JSON-RPC + 8889 gRPC active).
+- Arena Worker `holosol-xyz` version `f44f46cb-c05e-4e5d-9104-c846b4bb842d` (commit `26ce39c`):
+  - `wares.json` always cacheOnly (no refresh recursion; only `/api/x402/arena` or authorized `fresh=1` refreshes).
+  - never serve isolate/edge snapshot beyond 180s TTL; cacheOnly falls through to current KV snap.
+  - starswar worker `e7acbc6e-6b0f-4a9f-b521-6e8bf3891d88`: snapshot edge cache 30s → 300s, memory 20s → 60s.
+
+## Payment / RPC verification
+- Pre-recovery settlement (PayAI feePayer): tx `3MoHJJRq4hpUUUsLuSXYY17RN2xTiDJYK3i2rNmgfPDpRgg2Ci4r8UjEyDnGg5nSC33mhJQJkuPBTmugZ1q5qt1S`, slot `482844732`, blockTime `2026-12-18T02:50:32Z`, err null, fee 10060, feePayer `CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww`, USDC delta `331n… -100`, `Eimgzi… +100` (100 micro-USDC = $0.0001). Its RPC response was `-32603 upstream RPC unreachable` due to the outage.
+- Post-recovery paid call at 04:06 UTC (rotation bot, `holosol_session.ts --rotate-usdc-one`):
+  - `settledCount: 1`, `attemptedCount: 1`, `ok: true`, `rpcSlot: 482865081`, HTTP 200.
+  - tx `TD76SAMrzaa4gvZt3a8LwTbj7KzF1xjuFWBFA6rSbcFU1U8j6tiSHtdUJ87k2q9TXFTaBcYrtGpJJUdV94J6rLe`, slot `482865573`, blockTime `04:06:03Z`, err null, fee 10050, feePayer `DGPxUsg8CXEAaniz7Qo5jXJpn5oGGBtWKQGcF2Z9XjKi` (Kobaru), USDC delta `331n… -100`, `Eimgzi… +100`; `paymentResponse.success: true`.
+- Trial `POST https://holosol.xyz/rpc` with `X-Holosol-Trial: 1` returns real data:
+  - `getSlot` → `482865856` HTTP 200 in 0.256s.
+  - `getLatestBlockhash` → context slot `482865878`, blockhash `5KNZ6CDk6ZutqcxUX4dtjHf6ijGgvKVVPL5KZEgs7eSH`.
+  - `getBalance` for `331n…` → `value: 5254666` lamports.
+
+## Arena / paywall status at 04:07Z
+- Arena snapshot `2026-12-18T04:07:49.081Z`: **19/19 live**, `toroSolNavSol: 3.2895`, games `77`, playable `47`; `wares.json` timestamp matches `04:07:49.081Z`.
+- Paywall display rate at 04:07Z: `2316/hr` (15m rolling ×4: 579 challenged in window) driven by active external EVM scraper/prober traffic (`lumiere-paycheck-prober/1.0`, `Mozilla/5.0 ...` eth_call, unknown IPs getting 429). Recent attempts show no AMD `getAccountInfo` bursts; lt-1 60m `external_402s_60m` = 390. No-UA probes still `429 -32029`; stacc payment-error persistence still verified.
+- PayAI Bazaar: `https://holosol.xyz/rpc` at offset 18 (~rank 19), lastUpdated `2026-12-18T02:50:32.443Z`.
+- No outside buyer has settled yet; the post-recovery paid call was stacc's own rotation bot.
+
+## Remaining
+- Snapshot download archives: `/mnt/ledger/snapshots/latest.json` currently reports `full:null, availableCount:0` after recovery; archives were purged from `remote/`; monitor agave snapshot packager to regenerate full/incremental archives or restore from remote if needed.
+- AMD box unreachable/offline; paywall-guardrail initramfs `db7818d5` is published at `https://tinyurl.com/25h5dsnw` (`/i2` + `/u2`) but not installed on AMD.
+- Watch scraper 402 rate and external buyer funnel; consider additional anti-scraper filtering only if it does not break x402 discovery.
