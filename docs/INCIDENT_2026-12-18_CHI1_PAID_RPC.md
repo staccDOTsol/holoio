@@ -39,8 +39,13 @@
 
 ## Arena / paywall status at 04:07Z
 - Arena snapshot `2026-12-18T04:07:49.081Z`: **19/19 live**, `toroSolNavSol: 3.2895`, games `77`, playable `47`; `wares.json` timestamp matches `04:07:49.081Z`.
-- Paywall display rate at 04:07Z: `2316/hr` (15m rolling ×4: 579 challenged in window) driven by active external EVM scraper/prober traffic (`lumiere-paycheck-prober/1.0`, `Mozilla/5.0 ...` eth_call, unknown IPs getting 429). Recent attempts show no AMD `getAccountInfo` bursts; lt-1 60m `external_402s_60m` = 390. No-UA probes still `429 -32029`; stacc payment-error persistence still verified.
-- PayAI Bazaar: `https://holosol.xyz/rpc` at offset 18 (~rank 19), lastUpdated `2026-12-18T02:50:32.443Z`.
+- Paywall throttling + display fix (Worker `324b240c-229e-49e9-a580-4cdad0fe1f26`, commits `a0aef61` + follow-up):
+  - Known scraper UAs (`noti-milo-rpc`, `rpchub`, `fcb-relay`, `rpcscan-prober`, `lumiere-paycheck-prober`, `myrpc/`) on unauthenticated EVM RPC: max 1 x402 challenge per IP+path per 10 min (durable KV); same path second request returns `429 retry-after: 600`.
+  - EVM per-path cap 2/min per IP; cross-path EVM per-IP cap 4/min durable KV; placeholder/empty UA (`unknown`, `undefined`, `null`, blank) rejected `429 -32029`.
+  - Legitimate requests still receive HTTP 402 with `payment-required` + all `x-holosol-*` discovery headers (verified).
+  - Displayed `challenges402PerHr` previously multiplied the 15m rolling bucket by 4 (~2736/hr) while node `external_402s_60m` was 683 (a trailing-60m count); now reports the node 60m event count directly → **675/hr at 04:35Z** (lt-1 220 + chi-1 463 ≈ 683).
+  - Recent 25-record sample at 04:33Z: 13×429, 9×402, 3×200; unknown EVM probes dominated by 429.
+- PayAI Bazaar: `https://holosol.xyz/rpc` at offset 80 (~rank 81) at 04:33Z, lastUpdated `2026-12-18T03:50:57.707Z` (offset 60 at 04:08Z, 71 at 04:28Z as list grows; still recovered from 441).
 - No outside buyer has settled yet; the post-recovery paid call was stacc's own rotation bot.
 
 ## Remaining

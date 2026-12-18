@@ -1,10 +1,11 @@
 {
   "schema": "holoio/objective-fixes-uat/2",
-  "time_unix": 1797568029,
+  "time_unix": 1797568512,
   "workers": {
-    "holosol_xyz_version": "f44f46cb-c05e-4e5d-9104-c846b4bb842d",
-    "holosol_iaas_commit": "26ce39c",
-    "starswar_x402_version": "e7acbc6e-6b0f-4a9f-b521-6e8bf3891d88"
+    "holosol_xyz_version": "324b240c-229e-49e9-a580-4cdad0fe1f26",
+    "holosol_iaas_commit": "a803a72",
+    "starswar_x402_version": "e7acbc6e-6b0f-4a9f-b521-6e8bf3891d88",
+    "previous_version_throttle": "f6e179bb-afc7-41be-8074-d83b8c103009"
   },
   "arena": {
     "snapshot_04_07_49Z": {
@@ -166,13 +167,31 @@
     "displayed_x402Callers402PerHr_04_26Z": 0,
     "lt1_external_402s_60m_04_26Z": 279,
     "lt1_external_reqs_60m_04_26Z": 305,
-    "recent_attempts_04_26Z": "stacc rotation settled_200 getSlot 04:21:10 + stacc ecosystem-player getSlot challenges; no AMD getAccountInfo bursts; external bucket shows scraper EVM probes (mostly 429/402)"
+    "recent_attempts_04_26Z": "stacc rotation settled_200 getSlot 04:21:10 + stacc ecosystem-player getSlot challenges; no AMD getAccountInfo bursts; external bucket shows scraper EVM probes (mostly 429/402)",
+    "displayed_challenges402PerHr_04_35Z": 675,
+    "rate_metric_fix": "extChallenges402PerHr now reports upstream external_402s_60m trailing-60m event count directly instead of multiplying the 15m rolling bucket by 4; old display 2736/hr was ~4x the 60m node count (lt1 220 + chi1 463 = 683)",
+    "evm_throttle": {
+      "known_scraper_ua_re": "noti-milo-rpc|rpchub|fcb-relay|rpcscan-prober|lumiere-paycheck-prober|myrpc/",
+      "scraper_ua_limit": "1 x402 challenge per IP+path per 10 min (durable KV)",
+      "evm_per_path_limit": "2 challenges/min per IP+path (in-memory)",
+      "evm_cross_path_ip_limit": "4 challenges/min per IP across all /evm/* (durable KV)",
+      "placeholder_ua_rejected": "User-Agent empty or unknown/undefined/null -> 429 -32029",
+      "allowed_response_keeps_x402": "verified HTTP 402 with payment-required + x-holosol-* headers for x402-legit-probe/1 and x402-check/1",
+      "tests": {
+        "legit_first_4_requests": "402 with payment-required headers, 5th-8th -> 429 max 4/min per IP across /evm/*",
+        "scraper_noti_milo_first_path": "402 challenge, same path/method second -> 429 retry-after 600",
+        "ua_unknown": "429 -32029",
+        "ua_empty": "429 -32029"
+      }
+    },
+    "recent_sample_04_33Z": "25 recentExternalX402 records: 13x429, 9x402, 3x200; after deploy 429 dominant for unknown EVM probes"
   },
   "payai_bazaar": {
     "resource": "https://holosol.xyz/rpc",
-    "offset_found": 18,
-    "rank_approx": 19,
-    "lastUpdated": "2026-12-18T02:50:32.443Z"
+    "offset_found": 80,
+    "rank_approx": 81,
+    "lastUpdated": "2026-12-18T03:50:57.707Z",
+    "note": "observed at offset 60 at 04:08Z, 71 at 04:28Z, 80 at 04:33Z (list growth); still recovered from rank 441"
   },
   "holoio_userland": {
     "initramfs_sha256": "db7818d543f314e348c19bb2cd8bcd5ad7311988b5c550eba6b3d61cabff3ad1",
@@ -183,8 +202,8 @@
   },
   "remaining": [
     "no outside x402 buyer settled yet (stacc rotation bot paid calls are internal bucket)",
-    "external EVM scraper bursts drive displayed 402 rate (~2424/hr, scrapers share 100%, x402Callers 0); monitor",
-    "PayAI Bazaar rank drift (~offset 60 ~rank 61 at 04:08Z, lastUpdated 03:50:57Z); monitor",
+    "external EVM scraper/prober traffic still present; throttled (429 dominant in sample) and hourly 402 display now uses trailing 60m node count (~675/hr)",
+    "PayAI Bazaar rank drifting with list growth (~offset 80/rank 81 at 04:33Z)",
     "AMD box offline/unreachable; guardrail initramfs db7818d5 tinyurl 25h5dsnw not installed"
   ],
   "all_checks_true": true
