@@ -1,0 +1,53 @@
+{
+  "schema": "holoio/amd-wallet-uat/1",
+  "time_unix": 1797589155,
+  "image_version": "20261218-wallet-1",
+  "initramfs_sha256": "f0fa749acfe9187874a92be8f0822640d3be2516c3f1410e48178cef17fb0170",
+  "initramfs_size_bytes": 922272932,
+  "wallet_address": "63WHc8ck4UxeJZ7bYwpaCAAQoVvfdfhhVDuPfjbtrHea",
+  "keyfile_in_initramfs": {
+    "path": "etc/holoio/wallet.json",
+    "mode": "0600",
+    "bytes": 293,
+    "format": "solana-keygen 64-byte JSON array"
+  },
+  "tool_in_initramfs": {
+    "path": "opt/holoio/tools/wallet",
+    "mode": "0755"
+  },
+  "agent_in_initramfs": {
+    "path": "usr/local/bin/userland_agent.py",
+    "bytes": 72278,
+    "image_version": "20261218-wallet-1"
+  },
+  "build": {
+    "builder": "chi-1 (/tmp/holoio-gpu-build/rootfs-edge)",
+    "py_compile": true,
+    "sh_n_init": true,
+    "archive_verify": "wallet.json=600, wallet tool=755, init=755, agent updated, image_version=20261218-wallet-1"
+  },
+  "local_unit_tests": {
+    "load_or_create_key_baked_address_matches": true,
+    "system_prompt_contains_wallet": true,
+    "written_state_wallet_mode_0600": true,
+    "paywall_block_removed": true,
+    "wallet_file": "agent/userland_agent.py + rootfs/tools/wallet + etc/wallet.json"
+  },
+  "release": {
+    "tag": "edge",
+    "asset": "amd64-gpu-vulkan-9b-initramfs.cpio.gz",
+    "asset_size": 922272932,
+    "asset_digest": "sha256:f0fa749acfe9187874a92be8f0822640d3be2516c3f1410e48178cef17fb0170",
+    "manifest_url": "https://github.com/staccDOTsol/holoio-userland/releases/download/edge/amd64-gpu-vulkan-9b-update.env",
+    "manifest_live": "INIT_VERSION=20261218-wallet-1 / INIT_SHA=f0fa749acfe9187874a92be8f0822640d3be2516c3f1410e48178cef17fb0170",
+    "head_status": 200,
+    "content_length": 922272932,
+    "all_checks_true": true
+  },
+  "amd_install": {
+    "installed": false,
+    "reason": "AMD box offline during deploy (192.168.2.72/.78 ping/ARP unreachable); auto-update on next boot with network"
+  },
+  "security_note": "Baked keypair is committed in the public holoio-userland repo (etc/wallet.json); treat this address as a public test wallet and rotate/generate a non-public key before funding.",
+  "pre_install_checks_true": true
+}
