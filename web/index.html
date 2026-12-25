@@ -209,7 +209,7 @@
 
   <div class="strip" aria-label="Proof numbers">
     <div class="stat c"><b>276/276</b><span>held-out byte tasks exact</span></div>
-    <div class="stat l"><b>100%</b><span>xMemory acc · vs 63.9% best RAG</span></div>
+    <div class="stat l"><b>100%</b><span>xMemory acc · vs 63.9% best RAG · one run</span></div>
     <div class="stat v"><b>2048-D</b><span>hologram · 100% ≤64 B roundtrip</span></div>
     <div class="stat a"><b>6/6</b><span>AMD Vulkan exact · 170–1074 tok/s</span></div>
     <div class="stat c"><b>3/3</b><span>Tor v3 live HTTP 200 · 4.17 s</span></div>
@@ -291,7 +291,7 @@ Bob project = beacon</textarea>
             <div class="kv"><span class="k">groups · superseded</span><span class="v" id="xm-groups">—</span></div>
           </div>
         </div>
-        <p class="note"><b>Decouple then aggregate:</b> each message becomes a component grouped by entity + attribute; newer values supersede older ones; retrieval returns only the active components the question needs, or abstains. Measured on 36 queries: <b class="good">100%</b> accuracy at 22.6–35.8 context tokens vs best flat RAG hybrid@5 <b>63.9%</b> at 101.4 tokens.</p>
+        <p class="note"><b>Decouple then aggregate:</b> each message becomes a component grouped by entity + attribute; newer values supersede older ones; retrieval returns only the active components the question needs, or abstains. Measured once, on 36 queries over one synthetic chat (seed 42): <b class="good">100%</b> accuracy at 22.6–35.8 context tokens vs best flat RAG hybrid@5 <b>63.9%</b> at 101.4 tokens.</p>
       </div>
 
       <!-- zero order -->
@@ -357,7 +357,7 @@ Bob project = beacon</textarea>
         <h3>xMemory <span class="pill vi">100% acc</span></h3>
         <span class="num">−77.7% tokens</span>
         <p>Decouple-then-aggregate memory on an 83-message stream; 46 active components, 34 superseded, 22 groups.</p>
-        <span class="ev"><b>vs best flat RAG</b> 63.9% → 100% (+36.1 pts), 101.4 → 22.6 ctx tokens<br><b>throughput</b> 4.49× at equal decode speed</span>
+        <span class="ev"><b>vs best flat RAG</b> 63.9% → 100% (+36.1 pts), 101.4 → 22.6 ctx tokens<br><b>throughput</b> 4.49× at equal decode speed<br><b>scope</b> one run on one synthetic chat · seed 42 · 36 queries</span>
       </article>
       <article class="card">
         <h3>Byte model <span class="pill cy">from scratch</span></h3>

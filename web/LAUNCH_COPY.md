@@ -39,7 +39,7 @@ A 5.25M-parameter byte-native transformer that does crypto, wire formats, hologr
    Real Tor 0.4.9.8 bootstrapped 100% and fetched an onion HTTP 200 in 4.17 s. Model-generated 68-byte BitTorrent handshakes accepted by 3 live peers across 25 tried. HOLOIO-1 GGUF on AMD Radeon 8060S via Vulkan: 6/6 tasks exact, 170–1074 tok/s, 26.5 req/s burst. Three-node cluster: 13/13 checks each, 653 requests, 0 errors.
 
 3. **xMemory decouple-then-aggregate: 100% accuracy at a fraction of the context.**
-   36 queries, 83-message stream: **100%** vs 63.9% for the best flat RAG baseline (+36.1 points), **77.7% fewer context tokens**, 4.49× throughput at equal decode speed. Plus HoloIO Swarm: three-field receipts, verifier-only trust, signed cairns (`qwg/cairn/1`), and deterministic manifest consensus — weights fork freely, manifests agree.
+   One run on one synthetic chat (seed 42, 83 messages, 36 queries): **100%** vs 63.9% for the best flat RAG baseline (+36.1 points), **77.7% fewer context tokens**, 4.49× throughput at equal decode speed. Plus HoloIO Swarm: three-field receipts, verifier-only trust, signed cairns (`qwg/cairn/1`), and deterministic manifest consensus — weights fork freely, manifests agree.
 
 ---
 
@@ -64,7 +64,7 @@ Byte echo, xMemory toy, and a forward-only zero-order trainer run in the page wi
 ## One-liners (optional social / meta)
 
 - **Short:** Bits in, bits out, circuits in the weights. HoloIO Lab runs offline in your browser.
-- **Numbers-first:** 276/276 exact · 100% xMemory vs 63.9% RAG · Tor HTTP 200 · 6/6 Vulkan exact · 13/13 × 3 nodes.
+- **Numbers-first:** 276/276 exact · 100% xMemory vs 63.9% RAG (one run, 36 queries) · Tor HTTP 200 · 6/6 Vulkan exact · 13/13 × 3 nodes.
 - **Swarm:** Nobody agrees on weights. Everyone recomputes the same manifest from signed cairns. Payment is demand; verification is truth; the slot fixes eligibility.
 - **Honest:** Every claim above links to an evidence file; compiled organs are fixed-weight layers, then measured — not hand-waved.
 
