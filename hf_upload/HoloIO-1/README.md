@@ -22,7 +22,7 @@ pipeline_tag: text-generation
 
 **One byte-native model: learned byte weights + compiled in-weight circuits + an FHRR/VSA hologram organ + DeltaRAM. No tokenizers, no modality glue, no external protocol/crypto tools at inference.**
 
-**100% held-out exact (276/276)** · **1,074 tok/s on AMD Radeon 8060S Vulkan** · **live Tor v3 onion HTTP 200** · **live BitTorrent swarm handshakes** · **xMemory: 2.83–4.49× throughput-equivalent vs best flat RAG at +36.1 accuracy points**
+**100% held-out exact (276/276)** · **1,074 tok/s on AMD Radeon 8060S Vulkan** · **live Tor v3 onion HTTP 200** · **live BitTorrent swarm handshakes** · **xMemory: 2.83–4.49× throughput-equivalent vs best flat RAG at +36.1 accuracy points** (one synthetic chat, seed 42, 36 questions)
 
 > **HoloIO Lab collection:** [huggingface.co/collections/staccs/holoio-lab](https://huggingface.co/collections/staccs/holoio-lab-6b23317ef521ad6f1d8c5e5e) · **Code + evidence:** this repo (`code/`, `scripts/`, `evidence/`, `REPORT.md`)
 
@@ -66,12 +66,12 @@ Implementation of the *Beyond RAG for Agent Memory: Retrieval by Decoupling and 
 
 | Retriever | Accuracy | State queries | Detail | Abstain | Avg context tokens | Retrieval ms | Throughput-equivalent* |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Flat RAG hybrid k3 | 58.3% | 16.7% | 100% | 100% | 53.1 | 0.98 | 1.0× |
+| Flat RAG hybrid k3 | 58.3% | 22.2% | 91.7% | 100% | 53.1 | 0.98 | 1.91× |
 | Flat RAG hybrid k5 (best RAG) | 63.9% | 27.8% | 100% | 100% | 101.4 | 0.96 | 1.0× |
 | **xMemory backbone only** | **100%** | **100%** | **100%** | **100%** | **22.6** | **0.15** | **4.49×** |
 | **xMemory top-down** | **100%** | **100%** | **100%** | **100%** | **35.8** | **0.10** | **2.83×** |
 
-\* Same decode tokens/s, no human in the loop: prompt tokens per query cut 64.7–77.7% vs best flat RAG → proportionally more answers per second. Expansion rate 17% (only uncertain queries pay raw-message cost). Full JSON: `evidence/xmemory_bench.json`.
+\* Same decode tokens/s, no human in the loop: prompt tokens per query cut 64.7–77.7% vs best flat RAG → proportionally more answers per second. Expansion rate 17% (only uncertain queries pay raw-message cost). Full JSON: `evidence/xmemory_bench.json`. The whole table is one run on one synthetic chat (seed 42, 83 messages, 36 questions). No other seed is published in this repo, so +36.1 points is a single result, not an average.
 
 ### 3. Live network depth (not just parsers)
 
