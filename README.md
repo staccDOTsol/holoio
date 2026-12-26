@@ -200,7 +200,7 @@ Holograms are a **memory/blob organ in the same checkpoint and runtime**, not a 
 - Raw wire packets are also validated by scapy checksum re-serialization and real sockets carry protocol bytes; raw-socket transmission is demonstrated on AMD admin Windows only (no root on mac1/mac2).
 - xMemory benchmark is synthetic agent-memory stream with deterministic extractive reader; paper-reported LoCoMo/PerLTQA numbers are not reproduced here.
 - AMD GPU training uses torch-directml (slower than CUDA/MLX per-step; inference on Vulkan is fast). Checkpoint metadata `step` originally said 19500 (arithmetic slip); corrected to 15500 in this repo's `model.safetensors`; weights identical.
-- HOLOIO-2 (14.37M params, v2 tasks: DNS, HTTP, bt_ext) is training in the lab and will be published separately in the HoloIO Lab collection.
+- HOLOIO-2 (14.37M params, v2 tasks: DNS, HTTP, bt_ext) is published: [huggingface.co/staccs/HoloIO-2](https://huggingface.co/staccs/HoloIO-2) in the HoloIO Lab collection.
 - **HoloIO-4:** lineage: rung 4 after HoloIO-3, corpus v2, data seed 9301; benchmark: 428/436 (98.17%) on fresh held-out seed 9109 (`results/eval_holoio4_seed9109.json`), below HoloIO-3 v4 (432/436 = 99.08% on seed 9109); license: MIT per `hf_cards/HoloIO-4/README.md` (no root `LICENSE` file in repo); context window: 176 tokens (`configs/holoio4.json` `max_len`, 143,825,760 params, 16 layers, dim 864, 12 heads, ff 2304); purpose: ~150M-target byte-native protocol I/O transformer rung after HoloIO-3; publish rule status: has not met its publish rule (scored below HoloIO-3 v4 on seed 9109, `canonical: false`, no outside verifier, not promoted as a published base).
 
 ---
