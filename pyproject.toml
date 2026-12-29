@@ -1,8 +1,10 @@
 [project]
 name = "holoio-swarm"
-version = "0.4.0"
+version = "0.4.1"
 description = "HoloIO Swarm ingestion: real local LoRA training, evaluation and serving; one artifact in, one gated expert out"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = ["numpy", "cryptography"]
 
 [project.scripts]
