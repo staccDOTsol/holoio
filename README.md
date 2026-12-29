@@ -1,3 +1,5 @@
+> **Support independent research (one-time or monthly):** [Sponsor on GitHub Sponsors](https://github.com/sponsors/staccDOTsol)
+
 ---
 license: mit
 tags: [holoio, byte-level, holographic, hrr, fhrr, vsa, qwenputer, in-weight-memory, tcp, udp, bittorrent, tor-v3, xmemory, agent-memory, vulkan, gguf]
