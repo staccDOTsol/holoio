@@ -144,12 +144,20 @@ python scripts/llama_vulkan_bench.py 8080
 
 ## Repository map
 
-- `model.safetensors` — 79 tensors (learned base + `circ.*` + `holo.*` + `delta_ram.weight`), sha256 `4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f`.
+- `model.safetensors` — 79 tensors (learned base + `circ.*` + `holo.*` + `delta_ram.weight`), sha256 `4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f` (published on Hugging Face `staccs/HoloIO-1` and as GitHub release asset `holoio1.safetensors`; not tracked in git).
 - `config.json` — architecture + organ dimensions.
 - `code/holoio/` — runtime, daemon/client, MLX + NumPy models, circuits, wire, hologram, DeltaRAM, xMemory, training/eval/polish.
 - `scripts/` — export_gguf, llama_vulkan_bench, live_bittorrent_test, cluster_e2e, node_probe, xmem_bench, amd_raw_socket_test, amd_directml_polish, launch_pi_swarm.
 - `evidence/` — eval, unit tests, cluster/Tor/BitTorrent/Vulkan/raw-socket/xMemory JSON + daemon logs.
 - `REPORT.md`, `SPEC_PLAN.md` — engineering + obstacle log, HoloIO Swarm SPEC review and worker-swarm plan.
+
+### Artifact formats and tensor types
+
+- `results/holoio-1.gguf` (also GitHub release asset [`holoio-1.gguf`](https://github.com/staccDOTsol/holoio/releases/tag/holoio-ladder-20261217), sha256 `99cae97238822f16b4b9fb52e8394b795d114a711bef427567949662a7f416f5`): GGUF v3, `general.architecture=qwen2`, `general.file_type=0`. All 57 tensors are **F32**, 5,254,400 elements, 21,027,904 B (`scripts/export_gguf.py` casts every weight to `float32`).
+- [`staccs/HoloIO-1`](https://huggingface.co/staccs/HoloIO-1) `model.safetensors` (also release asset `holoio1.safetensors`, 26,417,386 B, sha256 `4cad764072a70523573cc0e312b7be039fb86ebbe98624ae59b049de2b5f5b9f`): 79 tensors total: 64 **F32** (57 learned transformer weight tensors totaling 5,254,400 elements plus 7 `holo.*` and `delta_ram.weight` buffers), 7 **U8**, 5 **U32**, and 3 **U64** (the 15 non-F32 tensors are non-weight `circ.*` constant buffers).
+- [`staccs/HoloIO-1-ONNX`](https://huggingface.co/staccs/HoloIO-1-ONNX) `model.onnx` (also release asset `holoio1.onnx`, opset 18, 21,037,954 B, sha256 `07a36868556863d959b53fb8d505f470beb14143fc7539dbc1d2c46d4be76308`): 157 initializers total: 75 **FLOAT (F32)** (all 57 learned weight tensors totaling 5,254,400 elements plus 18 F32 scalar/RoPE constants totaling 49 elements) and 82 **INT64** (85 shape/axis/slice index constants); `ids` input INT64, logits output FLOAT (F32). Companion [`holoio1_challenge.onnx`](https://huggingface.co/staccs/HoloIO-1-ONNX/blob/main/holoio1_challenge.onnx) (21,319,572 B, sha256 `a360f456c66e6d38fa5c0b4e7674cba044a4601907c5f027d7b5f8fef6c4c3b4`): 164 initializers: 80 **FLOAT (F32)** (5,324,595 elements) and 84 **INT64** (87 elements).
+- Other HoloIO safetensors checkpoints named in this README: [`staccs/HoloIO-2`](https://huggingface.co/staccs/HoloIO-2) `model.safetensors` (release asset `holoio2.safetensors`, 62,886,874 B, sha256 `a25e76defa24ef5ab4e678c726c262b7fcf8f97a281f52bc1fe0baa123434890`) has 97 tensors (82 **F32**, plus 15 non-weight `circ.*` buffers: 7 **U8**, 5 **U32**, 3 **U64**); [`staccs/HoloIO-3`](https://huggingface.co/staccs/HoloIO-3) `model.safetensors` (release asset `holoio3_v4.safetensors`, 192,425,256 B, sha256 `7bdf916fbbdf7239f69984ffdf8255eb815d9884a6ae07311b2ea0bff164523c`) has 111 tensors, all **F32**; [`staccs/HoloIO-4`](https://huggingface.co/staccs/HoloIO-4) `model.safetensors` (release asset `holoio4.safetensors`, 575,317,984 B, sha256 `abe0c2e2a644eef5ecd81eba7807ab8b6928e8fed208561d14f09de1914602a2`) has 147 tensors, all **F32**.
+- **No quantized HoloIO build is published.** No Q4, Q8, F16, BF16, or other quantized HoloIO-1/2/3/4 file exists in this repository, in the GitHub releases, or on Hugging Face under `staccs/HoloIO-*`. Quantized GGUF references in the userland sections and `inputs/userland/e2e_q4_0_v0.2.0.json` (`Qwen3.5-9B abliterated Q4_K_M`, `HoloIO Qwen3.5-0.8B abliterated v3 Q4_0`) are separate Qwen3.5 userland LLMs, not quantized HoloIO byte-native checkpoints.
 
 ## leCore provenance & truthful scope (CAPABILITIES.md crosswalk)
 
