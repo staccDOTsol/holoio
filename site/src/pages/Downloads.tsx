@@ -144,7 +144,7 @@ export function DownloadsPage() {
                   <td>
                     <div className="flex flex-wrap gap-2">
                       <LinkButton href={a.magnet}>Magnet</LinkButton>
-                      <LinkButton href={a.torrent_url}>File</LinkButton>
+                      <LinkButton href={a.torrent_url}>.torrent</LinkButton>
                     </div>
                   </td>
                   <td>
